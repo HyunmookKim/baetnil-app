@@ -733,11 +733,26 @@
     // 진동
     await call('Haptics', 'impact', { style:'LIGHT' }, true);
     // 폰이 거는 알림 — 권한 묻기 · 하루 뒤로 하나 걸고 · 걸렸는지 보고 · 지우기
-    await call('LocalNotifications', 'checkPermissions', undefined, true);
+    var lnPerm = await call('LocalNotifications', 'checkPermissions', undefined, true);
     var NID = 990059;
     await call('LocalNotifications', 'schedule', { notifications:[{ id:NID, title:'뱃일 자동검사', body:'R8', schedule:{ at:new Date(Date.now() + 864e5) }, extra:{ bt:'e2e' } }] }, true);
-    var pend = await call('LocalNotifications', 'getPending', undefined, true);
-    if(pend && !(pend.notifications || []).some(function(n){ return Number(n.id) === NID; })) probs.push('LocalNotifications — 건 알림이 목록에 없음');
+    // ★ 5.60 — 아이폰은 schedule 이 알림을 걸기 **전에** 답한다(@capacitor/local-notifications 7.0.7
+    //   LocalNotificationsPlugin.swift: center.add(…) 는 비동기, call.resolve 는 바로). 그리고 알림 권한이
+    //   없으면 애플이 그 알림을 받지 않는다(add 가 오류) — 시뮬레이터는 권한을 안 준 채로 돈다.
+    //   그래서 아이폰은 ① 권한이 있을 때만 「목록에 있어야 한다」를 따지고 ② 잠깐씩 다시 본다.
+    //   안드로이드는 권한과 상관없이 걸리므로 예전 그대로 바로 따진다.
+    var lnMust = android || (lnPerm && lnPerm.display === 'granted');
+    var lnHas = false, pend = null;
+    for(var li = 0; li < (android ? 1 : 6); li++){
+      if(li) await new Promise(function(r){ setTimeout(r, 500); });
+      pend = await call('LocalNotifications', 'getPending', undefined, true);
+      lnHas = !!(pend && (pend.notifications || []).some(function(n){ return Number(n.id) === NID; }));
+      if(lnHas) break;
+    }
+    if(pend && !lnHas){
+      if(lnMust) probs.push('LocalNotifications — 건 알림이 목록에 없음');
+      else seen.push('LocalNotifications 목록 확인 건너뜀(알림 권한 ' + (lnPerm && lnPerm.display) + ')');
+    }
     await call('LocalNotifications', 'cancel', { notifications:[{ id:NID }] }, true);
     // 서버 알림(FCM)
     await call('FirebaseMessaging', 'checkPermissions', undefined, true);
