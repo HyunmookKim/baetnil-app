@@ -1,0 +1,45 @@
+⚡️  Loading app at capacitor://localhost...
+[ FirebaseAuthentication ]  <CapacitorFirebaseAuthentication.RuntimeError: 0x1049b3be0>
+⚡️  To Native ->  App addListener 1477283
+⚡️  To Native ->  StatusBar setStyle 1477284
+⚡️  WebView loaded
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-app
+⚡️  TO JS {}
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-app
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-firestore
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-firestore
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-auth
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-auth
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-storage
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-storage
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-functions
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-functions
+⚡️  [log] - [baetnil-boot] 시작하기
+⚡️  [log] - [baetnil-boot] 자료방
+⚡️  [log] - [baetnil-boot] 로그인
+⚡️  [log] - [baetnil-boot] 사진창고
+⚡️  [log] - [baetnil-boot] 붙었습니다
+⚡️  To Native ->  BaetnilTrack status 1477285
+⚡️  TO JS {"pauses":0,"still":false,"running":false,"relaunch":false,"bytes":0}
+⚡️  To Native ->  StatusBar setStyle 1477286
+⚡️  TO JS {}
+⚡️  To Native ->  LocalNotifications createChannel 1477287
+ERROR MESSAGE:  {"errorMessage":"not implemented","data":{},"code":"UNIMPLEMENTED","message":"not implemented"}
+⚡️  To Native ->  LocalNotifications createChannel 1477288
+⚡️  [error] - {"errorMessage":"not implemented","data":{},"code":"UNIMPLEMENTED","message":"not implemented"}
+ERROR MESSAGE:  {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+⚡️  To Native ->  LocalNotifications getPending 1477289
+⚡️  [error] - {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  StatusBar setStyle 1477290
+⚡️  TO JS {}
+⚡️  [log] - [baetnil-e2e] NATIVE share
+⚡️  To Native ->  Filesystem writeFile 1477291
+⚡️  To Native ->  Filesystem appendFile 1477292
+⚡️  TO JS {"uri":"file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/EC361ABE-55A8-4DB5-ABC2-ECA9423CC4D6\/data\/Containers\/Data\/Application\/B9528E8F-46B1-4DCA-ACF6-39B27D019FA6\/Library\/Caches\/baetnil-e2e.txt"}
+⚡️  To Native ->  Filesystem getUri 1477293
+⚡️  TO JS undefined
+⚡️  TO JS {"uri":"file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/EC361ABE-55A8-4DB5-ABC2-ECA9423CC4D6\/data\/Containers\/Data\/Application\/B9528E8F-46B1-4DCA-ACF6-39B27D019FA6\/Library\/Caches\/baetnil-e2e.txt"}
+⚡️  To Native ->  Share share 1477294
