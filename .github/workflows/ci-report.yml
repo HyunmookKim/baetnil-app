@@ -1,0 +1,76 @@
+# ★ 2026-12-03 — 빌드·검사가 끝날 때마다 결과를 ci-results 가지에 파일로 남긴다.
+#   사장님: 「페일뜨는거 왜 매번 보고 안하냐」 · 「내가 깃허브 연결해줬는데」 → 「해라」
+#   깃허브 커넥터에는 액션 실행 결과를 보는 도구가 없다(파일·커밋만 읽는다). 그래서 결과를 파일로 남겨
+#   커넥터로 바로 읽는다 — 크롬 없이 성공·실패, 실패한 단계, 실패한 작업의 로그 끝 200줄을 본다.
+#   ★ 다른 워크플로는 건드리지 않는다. 그쪽이 끝나면(workflow_run · completed) 이것이 따로 돈다.
+#   파일: <워크플로 파일 이름>/<번호>.txt · <워크플로 파일 이름>/latest.txt · LOG.tsv(한 줄씩 쌓임)
+name: 결과 남기기
+on:
+  workflow_run:
+    workflows:
+      - 안드로이드 전체 기능 에뮬레이터 검사
+      - 안드로이드 효율 재기
+      - 안드로이드 앱 만들어 올리기
+      - iOS build check
+      - 아이폰 충돌보고서 가져오기
+      - 아이폰 전체 기능 시뮬레이터 검사
+      - 아이폰 효율 재기
+      - iOS 앱 만들어 올리기
+    types: [completed]
+
+permissions:
+  contents: write
+  actions: read
+
+# 여러 개가 한꺼번에 끝나도 가지에 차례로 쓴다 (서로 덮지 않게)
+concurrency:
+  group: ci-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 결과를 ci-results 가지에 적기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RID: ${{ github.event.workflow_run.id }}
+          WNAME: ${{ github.event.workflow_run.name }}
+          WFILE: ${{ github.event.workflow_run.path }}
+          RUNNO: ${{ github.event.workflow_run.run_number }}
+          CONC: ${{ github.event.workflow_run.conclusion }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          TITLE: ${{ github.event.workflow_run.display_title }}
+          STARTED: ${{ github.event.workflow_run.run_started_at }}
+          UPDATED: ${{ github.event.workflow_run.updated_at }}
+        run: |
+          set -e
+          base=$(basename "$WFILE" .yml)
+          R="$RUNNER_TEMP/report.txt"
+          {
+            echo "워크플로: $WNAME ($base) #$RUNNO"
+            echo "결과: $CONC"
+            echo "커밋: ${SHA:0:7} $TITLE"
+            echo "시작: $STARTED · 끝: $UPDATED"
+            echo "주소: https://github.com/$REPO/actions/runs/$RID"
+            echo
+            gh api "repos/$REPO/actions/runs/$RID/jobs?per_page=100" \
+              --jq '.jobs[] | "── 작업: \(.name) → \(.conclusion)\n" + ([.steps[] | "  \(.number). \(.name) → \(.conclusion // .status)"] | join("\n"))' || echo "(단계 목록을 못 받음)"
+          } > "$R"
+          for jid in $(gh api "repos/$REPO/actions/runs/$RID/jobs?per_page=100" --jq '.jobs[] | select(.conclusion=="failure" or .conclusion=="timed_out") | .id' || true); do
+            echo >> "$R"; echo "── 실패한 작업 $jid — 로그 끝 200줄" >> "$R"
+            gh api "repos/$REPO/actions/jobs/$jid/logs" 2>/dev/null | tail -n 200 >> "$R" || echo "(로그를 못 받음)" >> "$R"
+          done
+          cat "$R"
+          W="$RUNNER_TEMP/w"; rm -rf "$W"; mkdir -p "$W"; cd "$W"
+          git init -q -b ci-results
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add o "https://x-access-token:${GH_TOKEN}@github.com/$REPO.git"
+          if git fetch -q o ci-results 2>/dev/null; then git checkout -q -B ci-results FETCH_HEAD; fi
+          mkdir -p "$base"
+          cp "$R" "$base/$RUNNO.txt"; cp "$R" "$base/latest.txt"
+          printf '%s\t%s\t%s #%s\t%s\n' "$UPDATED" "$CONC" "$base" "$RUNNO" "${SHA:0:7}" >> LOG.tsv
+          git add -A
+          git commit -qm "$base #$RUNNO $CONC"
+          for i in 1 2 3; do git push -q o HEAD:ci-results && break; sleep 5; git fetch -q o ci-results && git rebase -q FETCH_HEAD || true; done
