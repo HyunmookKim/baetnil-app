@@ -5,3 +5,4 @@
 2026-12-06T12:55:28Z	success	ios-check #338	5c43def
 2026-12-06T12:56:49Z	success	ios-check #339	b2f3eb1
 2026-12-06T13:09:40Z	success	android-e2e #144	b2f3eb1
+2026-12-06T13:10:08Z	failure	android-e2e #143	b2f3eb1

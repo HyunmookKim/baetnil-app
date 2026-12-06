@@ -1,10 +1,10 @@
-워크플로: 안드로이드 전체 기능 에뮬레이터 검사 (android-e2e) #144
-결과: success
+워크플로: 안드로이드 전체 기능 에뮬레이터 검사 (android-e2e) #143
+결과: failure
 커밋: b2f3eb1 안드로이드 전체 기능 에뮬레이터 검사
-시작: 2026-12-06T12:53:56Z · 끝: 2026-12-06T13:09:40Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/47651831228
+시작: 2026-12-06T12:53:41Z · 끝: 2026-12-06T13:10:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/47651808931
 
-── 작업: e2e → success
+── 작업: e2e → failure
   1. Set up job → success
   2. Run actions/checkout@v4 → success
   3. Run actions/setup-java@v4 → success
@@ -18,8 +18,10 @@
   11. APK 짓기 (debug · 또는 스토어와 같은 release) → success
   12. KVM 켜기 (에뮬레이터를 빠르게) → success
   13. 에뮬레이터에서 전체 단계 → success
-  14. 결과를 e2e-android-results 가지에 올리기 → success
-  26. Post Run actions/setup-node@v4 → success
+  14. 결과를 e2e-android-results 가지에 올리기 → failure
+  26. Post Run actions/setup-node@v4 → skipped
   27. Post Run actions/setup-java@v4 → success
   28. Post Run actions/checkout@v4 → success
   29. Complete job → success
+
+── 실패한 작업 146089341200 — 로그 끝 200줄
