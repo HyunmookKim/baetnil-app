@@ -1,0 +1,44 @@
+⚡️  Loading app at capacitor://localhost...
+[ FirebaseAuthentication ]  <CapacitorFirebaseAuthentication.RuntimeError: 0x6000002700a0>
+⚡️  To Native ->  App addListener 108174993
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-app
+⚡️  To Native ->  StatusBar setStyle 108174994
+⚡️  TO JS {}
+⚡️  WebView loaded
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-app
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-firestore
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-firestore
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-auth
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-auth
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-storage
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-storage
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-functions
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-functions
+⚡️  [log] - [baetnil-boot] 시작하기
+⚡️  [log] - [baetnil-boot] 자료방
+⚡️  [log] - [baetnil-boot] 로그인
+⚡️  [log] - [baetnil-boot] 사진창고
+⚡️  [log] - [baetnil-boot] 붙었습니다
+⚡️  To Native ->  BaetnilTrack status 108174995
+⚡️  TO JS {"running":false,"bytes":0,"relaunch":false,"still":false,"pauses":0}
+⚡️  To Native ->  StatusBar setStyle 108174996
+⚡️  TO JS {}
+⚡️  To Native ->  LocalNotifications createChannel 108174997
+ERROR MESSAGE:  {"code":"UNIMPLEMENTED","errorMessage":"not implemented","data":{},"message":"not implemented"}
+⚡️  [error] - {"code":"UNIMPLEMENTED","errorMessage":"not implemented","data":{},"message":"not implemented"}
+⚡️  To Native ->  LocalNotifications createChannel 108174998
+ERROR MESSAGE:  {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+⚡️  [error] - {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+⚡️  To Native ->  LocalNotifications getPending 108174999
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  StatusBar setStyle 108175000
+⚡️  TO JS {}
+⚡️  [log] - [baetnil-e2e] NATIVE google
+⚡️  To Native ->  FirebaseAuthentication signInWithGoogle 108175001
+⚡️  To Native ->  Filesystem appendFile 108175002
+⚡️  TO JS undefined
+[ FirebaseAuthentication ]  The user canceled the sign-in flow.
+ERROR MESSAGE:  {"errorMessage":"The user canceled the sign-in flow.","message":"The user canceled the sign-in flow."}
+⚡️  [error] - {"errorMessage":"The user canceled the sign-in flow.","message":"The user canceled the sign-in flow."}
