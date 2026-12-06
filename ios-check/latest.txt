@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #338
+워크플로: iOS build check (ios-check) #339
 결과: success
-커밋: 5c43def 5.63 고를 것 6개 이상인 칸은 접고 누르면 아래로 펼침
-시작: 2026-12-06T12:50:42Z · 끝: 2026-12-06T12:55:28Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/47651541548
+커밋: b2f3eb1 검사 5.63 — 접는 고르기 칸 세 테마, sw 5.63
+시작: 2026-12-06T12:51:17Z · 끝: 2026-12-06T12:56:49Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/47651593619
 
 ── 작업: build → success
   1. Set up job → success
