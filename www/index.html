@@ -573,6 +573,21 @@ td{padding:3px 6px;border-top:1px solid #0f2030}
 .fopt span{color:#8a97a8;font-size:12px}
 .fopt.on{border-color:#4ad9ff;background:#12314a}
 .fopt.on b{color:#cfefff}
+/* ★ 5.63 — 접는 고르기 칸(6개 이상). 단추는 고른 것을 보여 주고, 누르면 바로 아래로 목록이 펼쳐진다 */
+.fdd{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:44px;
+  background:#0c1e30;border:1px solid #24486c;border-radius:9px;padding:10px 13px;cursor:pointer}
+.fdd.open{border-color:#4ad9ff}
+.fddv{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fddv b{color:#dfe8f2;font-size:14.5px;font-weight:700}
+.fddv b.fddnone{color:#8a97a8;font-weight:600}
+.fddv span{color:#8a97a8;font-size:12px}
+.fddi{flex:none;width:9px;height:9px;border-right:2px solid #8a97a8;border-bottom:2px solid #8a97a8;
+  transform:translateY(-3px) rotate(45deg);transition:transform .15s}
+.fdd.open .fddi{transform:translateY(2px) rotate(225deg)}
+.fddl{margin-top:7px}
+.fddl[hidden]{display:none}
+.fddq{margin-bottom:7px}
+@media (prefers-reduced-motion:reduce){.fddi{transition:none}}
 .formFoot{padding:12px 16px calc(12px + var(--sab));border-top:1px solid #1e3a5a;
   display:flex;gap:9px;align-items:center}
 .fbtn{flex:1;border-radius:9px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;
@@ -16176,6 +16191,29 @@ function openForm(o){
   const 칸그리기 = (o.fields||[]).map((f,i)=>{
     if(f.type === 'pick'){
       formPick[f.key] = f.value;
+      // ★ 5.63 — 고를 것이 6개 이상이면 접어 둔다. 누르면 바로 아래로 목록이 펼쳐지고, 고르면 다시 접힌다.
+      //   사장님 (2026-12-06, 새 글의 말머리·지역): 「이거 왜 쫙 목록이 뜨냐 · 누르면 목록 아래로 뜨게 하는게 원래 어플들 기본」
+      //   근거: NN/g 「Listboxes vs. Dropdown Lists」 — 5개 이하는 다 보여 주고(라디오), 5~15개는 화면이 좁으면 드롭다운.
+      //         Baymard — 5개 미만은 드롭다운을 피하라(열어 보기만 하고 닫는다). 둘 다 지키는 선이 6개다.
+      //   15개를 넘으면 NN/g 는 찾기 칸을 붙이라고 한다 — 장비 목록처럼 길어지는 칸에 찾기를 붙인다.
+      //   ★ 목록 상자(fp{i})와 단추(.fopt)는 그대로다 — formPickSet·검사가 지금처럼 돈다.
+      //   ★ 칸이 이것 하나뿐인 창(계통·장비·담당 고르기처럼 「누르면 목록이 뜨는」 창)은 접지 않는다.
+      //     이미 눌러서 연 목록인데 또 누르게 하면 한 번 더 일을 시킨다 — 그 창이 곧 펼쳐진 목록이다.
+      const opts = f.options || [];
+      if(opts.length >= 6 && (o.fields || []).length > 1){
+        const cur = opts.find(op => String(op.v) === String(f.value));
+        return `<div class="frow"><label>${esc(t(f.label||''))}</label>`
+          + `<button type="button" class="fdd" id="fd${i}" aria-expanded="false" onclick="formDdToggle(${i})">`
+          + `<span class="fddv">${formDdFace(cur)}</span><i class="fddi" aria-hidden="true"></i></button>`
+          + `<div class="fddl" id="fl${i}" hidden>`
+          + (opts.length > 15 ? `<input type="text" class="fddq" placeholder="${esc(t('찾기'))}" oninput="formDdFind(${i},this.value)">` : '')
+          + `<div class="fpick" id="fp${i}">`
+          + opts.map(op=>
+              `<button class="fopt${String(op.v)===String(f.value)?' on':''}" data-v="${esc(String(op.v))}"`
+              + ` onclick="formPickSet('${jsq(f.key)}',${i},'${jsq(String(op.v))}')">`
+              + `<b>${esc(t(op.name))}</b>${op.sub ? `<span>${esc(t(op.sub))}</span>` : ''}</button>`).join('')
+          + `</div></div></div>`;
+      }
       return `<div class="frow"><label>${esc(t(f.label||''))}</label><div class="fpick" id="fp${i}">`
         + (f.options||[]).map(op=>
             `<button class="fopt${String(op.v)===String(f.value)?' on':''}" data-v="${esc(String(op.v))}"`
@@ -16349,6 +16387,38 @@ function formPickSet(key, i, v){
   const box = document.getElementById('fp' + i);
   if(!box) return;
   [...box.children].forEach(b => b.classList.toggle('on', b.dataset.v === String(v)));
+  // ★ 5.63 — 접는 칸이면 고른 것을 단추에 적고 목록을 닫는다
+  const dd = document.getElementById('fd' + i);
+  if(dd){
+    const f = formCtx && (formCtx.fields || [])[i];
+    const op = f && (f.options || []).find(o => String(o.v) === String(v));
+    const face = dd.querySelector('.fddv'); if(face) face.innerHTML = formDdFace(op);
+    formDdToggle(i, false);
+  }
+}
+// ★ 5.63 — 접힌 칸의 얼굴: 고른 것의 이름(과 설명). 아직 안 골랐으면 「선택」
+function formDdFace(op){
+  if(!op) return `<b class="fddnone">${esc(t('선택'))}</b>`;
+  return `<b>${esc(t(op.name))}</b>${op.sub ? `<span>${esc(t(op.sub))}</span>` : ''}`;
+}
+function formDdToggle(i, open){
+  const dd = document.getElementById('fd' + i), l = document.getElementById('fl' + i);
+  if(!dd || !l) return;
+  const on = (open === undefined) ? l.hidden : !!open;
+  l.hidden = !on;
+  dd.setAttribute('aria-expanded', on ? 'true' : 'false');
+  dd.classList.toggle('open', on);
+  if(on){
+    // 펼친 목록이 화면 밖으로 내려가면 보이는 데까지 끌어 올린다
+    try{ l.scrollIntoView({ block:'nearest', behavior:'smooth' }); }catch(_){}
+  }else{
+    const q = l.querySelector('.fddq'); if(q && q.value){ q.value = ''; formDdFind(i, ''); }
+  }
+}
+function formDdFind(i, q){
+  const box = document.getElementById('fp' + i); if(!box) return;
+  const w = String(q || '').trim().toLowerCase();
+  [...box.children].forEach(b => { b.style.display = (!w || b.textContent.toLowerCase().includes(w)) ? '' : 'none'; });
 }
 function formChip(i, v){
   const el = document.getElementById('ff' + i);
@@ -27778,7 +27848,7 @@ function lkAdd(rect, zone, label){
 // 도형은 그림일 뿐이고, 물품은 수납칸에만 들어간다.
 // 앱 버전. 여기 한 곳만 고치면 화면 표시가 따라온다.
 // sw.js 의 캐시 이름(baetnil-x.y)과 같아야 한다 — 검사에서 확인한다.
-const APP_VER = '5.62';
+const APP_VER = '5.63';
 // 수납칸 모양. 좌표(x,y,w,h)는 그대로 두고 겉모습만 바꾼다 —
 // 옛 칸은 shape 가 없으므로 저절로 네모가 된다.
 const LK_SHAPES = [
