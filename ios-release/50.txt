@@ -1,0 +1,36 @@
+워크플로: iOS 앱 만들어 올리기 (ios-release) #50
+결과: success
+커밋: 4b49068 iOS 앱 만들어 올리기
+시작: 2026-12-06T11:52:45Z · 끝: 2026-12-06T12:13:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/47646145839
+
+── 작업: build → success
+  1. Set up job → success
+  2. 소스 받기 → success
+  3. Xcode 고르기 → success
+  4. node 준비 → success
+  5. npm 설치 → success
+  6. ★ 앱 판 번호 확인 (4.131 사고를 되풀이하지 않는 자리) → success
+  7. 파이어베이스 설정 파일 놓기 → success
+  8. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  9. cap sync ios → success
+  10. ★ 아이폰 설정 맞추기 (권한 안내문 네 나라 말 · 구글 로그인 주소 · 로그인 부품 확인) → success
+  11. pod install → success
+  12. ★ 검사 파일이 섞이지 않았는가 → success
+  13. ★ 시뮬레이터에서 켜 보기 — 오류가 나면 애플에 안 올린다 → success
+  14. 시뮬레이터 화면·자국 남겨 두기 → success
+  15. 인증서 보관함 (한 번 만든 배포 인증서를 다시 쓴다) → success
+  16. 애플 열쇠 놓기 → success
+  17. 배포용 인증서·프로파일 받아 오기 → success
+  18. App 타겟 서명 설정 (팟에는 손대지 않는다) → success
+  19. 보관본 만들기 (archive) → success
+  20. ★ 앱 알맹이에 GoogleService-Info.plist 가 들어갔는지 확인 → success
+  21. 내보내기 설정 만들기 → success
+  22. 내보내기 · 애플로 올리기 → success
+  23. 해독표(dSYM) 남겨 두기 — 충돌보고서를 사람 말로 읽기 위한 것 → success
+  24. 만든 파일 남겨 두기 → success
+  25. 열쇠 지우기 → success
+  48. Post 인증서 보관함 (한 번 만든 배포 인증서를 다시 쓴다) → success
+  49. Post node 준비 → success
+  50. Post 소스 받기 → success
+  51. Complete job → success
