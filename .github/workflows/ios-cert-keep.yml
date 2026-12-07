@@ -1,0 +1,36 @@
+# ★ 2026-12-07 — 아이폰 배포 인증서 보관함(ios-dist-cert-v1)이 지워지지 않게 닷새마다 한 번 열어 본다.
+#   사장님: 「4567 다해라」 (6 = 아이폰 인증서 문제 예방)
+#   까닭: 깃허브는 7일 넘게 아무도 열지 않은 캐시를 지운다
+#         (docs.github.com · Dependency caching reference). 12월 초 아이폰 올리기 #49 가 이렇게 보관함을 잃고
+#         배포 인증서를 새로 만들려다 「인증서 수 한도」 에 걸려 멈췄고, 사장님이 인증서를 하나 취소하셔야 했다.
+#   ★ 여는 것만 한다. 인증서를 만들거나 바꾸거나 애플에 접속하지 않는다.
+#   ★ 보관함은 iOS 앱 만들어 올리기(macos)가 만든 것이라 같은 macos 에서 연다(운영체제가 다르면 같은 보관함으로 안 잡힐 수 있다).
+name: 아이폰 인증서 보관함 살려 두기
+on:
+  schedule:
+    - cron: '23 5 */5 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: 인증서 보관함 열어 보기
+        id: c
+        uses: actions/cache/restore@v4
+        with:
+          path: certs
+          key: ios-dist-cert-v1
+      - name: 결과
+        run: |
+          if [ "${{ steps.c.outputs.cache-hit }}" = "true" ]; then
+            echo "보관함 있음 — 열어서 7일 시계를 다시 맞췄습니다"
+            ls -la certs | sed -n '1,10p'
+          else
+            echo "::error::인증서 보관함(ios-dist-cert-v1)이 없습니다. 다음 아이폰 올리기 때 인증서를 새로 만들게 됩니다(한도에 걸리면 사장님이 하나 취소하셔야 함)."
+            exit 1
+          fi

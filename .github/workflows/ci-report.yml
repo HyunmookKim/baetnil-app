@@ -16,6 +16,7 @@ on:
       - 아이폰 전체 기능 시뮬레이터 검사
       - 아이폰 효율 재기
       - iOS 앱 만들어 올리기
+      - 아이폰 인증서 보관함 살려 두기
     types: [completed]
 
 permissions:

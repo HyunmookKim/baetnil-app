@@ -149,10 +149,24 @@ jobs:
           for f in */logcat.txt; do [ -f "$f" ] && gzip -9 "$f"; done
           # ★ 옛 결과를 받아 온 다음 이번 결과를 그 위에 덮는다 (거꾸로 하면 옛것이 새것을 덮는다)
           rm -rf "$RUNNER_TEMP/new"; cp -r "$RUNNER_TEMP/out" "$RUNNER_TEMP/new"
-          git init -q -b e2e-android-results
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git remote add o "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
-          git fetch -q o e2e-android-results 2>/dev/null && git checkout -q o/e2e-android-results -- . 2>/dev/null || true
-          cp -r "$RUNNER_TEMP/new/." .
-          echo "android e2e run ${{ github.run_number }} · api ${{ inputs.api }} · ${{ inputs.kind }} · ${{ github.sha }}" > RUN.txt
-          git add -A && git commit -qm "android e2e ${{ github.run_number }}" && git push -qf o HEAD:e2e-android-results
+          # ★ 2026-12-07 — 15·14·13 세 검사를 같이 돌리면 거의 같은 때 끝나서 결과를 올리다 부딪혔다(#143 실패).
+          #   그리고 「받아 와서 덮고 강제로 올리기」 라, 먼저 올린 검사의 결과를 나중 것이 지울 수 있었다.
+          #   받아 온 그 판 그대로일 때만 올리고(--force-with-lease), 그사이 다른 검사가 올렸으면 새로 받아 다시 한다.
+          for TRY in 1 2 3 4 5 6 7 8; do
+            W="$RUNNER_TEMP/push$TRY"; rm -rf "$W"; mkdir -p "$W"; cd "$W"
+            git init -q -b e2e-android-results
+            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git remote add o "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+            BASE=""
+            if git fetch -q o e2e-android-results 2>/dev/null; then
+              BASE=$(git rev-parse FETCH_HEAD)
+              git checkout -q FETCH_HEAD -- . 2>/dev/null || true
+            fi
+            cp -r "$RUNNER_TEMP/new/." .
+            echo "android e2e run ${{ github.run_number }} · api ${{ inputs.api }} · ${{ inputs.kind }} · ${{ github.sha }}" > RUN.txt
+            git add -A && git commit -qm "android e2e ${{ github.run_number }}"
+            if [ -n "$BASE" ]; then LEASE="--force-with-lease=e2e-android-results:$BASE"; else LEASE="--force"; fi
+            if git push -q $LEASE o HEAD:e2e-android-results; then echo "결과 올림 ($TRY 번째)"; exit 0; fi
+            echo "다른 검사가 먼저 올림 — 다시 받아서 올립니다 ($TRY)"; sleep $((5 + RANDOM % 20))
+          done
+          echo "::error::결과 가지에 8번 올리지 못했습니다"; exit 1
