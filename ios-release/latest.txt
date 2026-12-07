@@ -1,8 +1,8 @@
-워크플로: iOS 앱 만들어 올리기 (ios-release) #50
+워크플로: iOS 앱 만들어 올리기 (ios-release) #51
 결과: success
-커밋: 4b49068 iOS 앱 만들어 올리기
-시작: 2026-12-06T11:52:45Z · 끝: 2026-12-06T12:13:37Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/47646145839
+커밋: b2f3eb1 iOS 앱 만들어 올리기
+시작: 2026-12-07T06:54:42Z · 끝: 2026-12-07T07:13:39Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/47767539873
 
 ── 작업: build → success
   1. Set up job → success
