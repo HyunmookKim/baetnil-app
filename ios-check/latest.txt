@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #339
+워크플로: iOS build check (ios-check) #340
 결과: success
-커밋: b2f3eb1 검사 5.63 — 접는 고르기 칸 세 테마, sw 5.63
-시작: 2026-12-06T12:51:17Z · 끝: 2026-12-06T12:56:49Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/47651593619
+커밋: d602556 검사 결과 동시 올리기 충돌 고침 · 아이폰 인증서 보관함 살려 두기
+시작: 2026-12-07T07:50:46Z · 끝: 2026-12-07T07:54:02Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/47775163451
 
 ── 작업: build → success
   1. Set up job → success
