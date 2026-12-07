@@ -1,0 +1,26 @@
+워크플로: 안드로이드 앱 만들어 올리기 (android-release) #57
+결과: success
+커밋: b2f3eb1 안드로이드 앱 만들어 올리기
+시작: 2026-12-07T06:54:21Z · 끝: 2026-12-07T06:59:00Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/47767494265
+
+── 작업: build → success
+  1. Set up job → success
+  2. 소스 받기 → success
+  3. 자바 21 준비 → success
+  4. node 준비 → success
+  5. npm 설치 → success
+  6. ★ 앱 판 번호 확인 (아이폰에서 겪은 사고를 막는 자리) → success
+  7. 파이어베이스 설정 파일 놓기 → success
+  8. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  9. cap sync android → success
+  10. 서명 열쇠 놓기 → success
+  11. AAB 짓기 → success
+  12. 서명이 붙었는지 확인 → success
+  13. 만든 파일 남겨 두기 → success
+  14. 구글 플레이에 올리기 → success
+  15. 열쇠 지우기 → success
+  28. Post node 준비 → success
+  29. Post 자바 21 준비 → success
+  30. Post 소스 받기 → success
+  31. Complete job → success
