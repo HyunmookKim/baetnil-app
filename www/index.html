@@ -25962,10 +25962,11 @@ function krCurrentKt(ts){
   const rows = (sp && sp.cur) ? sp.cur : (krCache.cur || null);
   if(!Array.isArray(rows) || !rows.length) return null;
   // { d:'2026-08-11', t:'13:00', v:2.4 } 형태를 찾는다
-  const d = new Date(ts);
-  const day = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0')
-            + '-' + String(d.getDate()).padStart(2,'0');
-  const hh = String(d.getHours()).padStart(2,'0');
+  // ★ 5.64 — 자료 시각은 한국 시간(KST)이다. curAt 처럼 KST 로 옮겨 읽는다 — 폰 시간대와 상관없이
+  const d = new Date(ts + 9 * 3600e3);
+  const day = d.getUTCFullYear() + '-' + String(d.getUTCMonth()+1).padStart(2,'0')
+            + '-' + String(d.getUTCDate()).padStart(2,'0');
+  const hh = String(d.getUTCHours()).padStart(2,'0');
   let best = null, bestGap = 1e9;
   rows.forEach(r=>{
     if(r.d && r.d !== day) return;
@@ -27848,7 +27849,7 @@ function lkAdd(rect, zone, label){
 // 도형은 그림일 뿐이고, 물품은 수납칸에만 들어간다.
 // 앱 버전. 여기 한 곳만 고치면 화면 표시가 따라온다.
 // sw.js 의 캐시 이름(baetnil-x.y)과 같아야 한다 — 검사에서 확인한다.
-const APP_VER = '5.63';
+const APP_VER = '5.64';
 // 수납칸 모양. 좌표(x,y,w,h)는 그대로 두고 겉모습만 바꾼다 —
 // 옛 칸은 shape 가 없으므로 저절로 네모가 된다.
 const LK_SHAPES = [
@@ -33272,7 +33273,7 @@ function mrField(k,v){
   // ★ 4.102 — 돈을 처음 적을 때 그 사람 나라의 화폐 단위를 함께 담는다 (나중에 「원」 으로 안 보이게)
   try{ if(k === 'cost' || k === 'price'){
          const it0 = getMR(mrOpenType, mrOpenId);
-         if(it0 && !it0.cur && String(v||'').trim()) it0.cur = curNow(); } }catch(_){}
+         if(it0 && typeof it0.cur !== 'string' && String(v||'').trim()) it0.cur = curNow(); } }catch(_){}
   const it=getMR(mrOpenType,mrOpenId); if(!it) return;
   const spec = NUM_FIELD[k];
   if(spec && String(v||'').trim()){
@@ -40351,11 +40352,15 @@ function checkDefaults(){
 //   ★ 적은 사람이 어느 나라인지 자료에 담아 두고(cur), 볼 때는 그것을 쓴다.
 //     옛 기록에는 cur 이 없다 — 그때만 「원」 으로 본다 (여태 다 한국 기록이었다).
 const CUR_BY_CC = { kr:'원', jp:'円', ru:'₽' };
-function curNow(){ return CUR_BY_CC[boatCc()] || t('원'); }
+// ★★★ 5.64 — 나라를 모르면 단위를 안 붙인다 (피클 점검 · 사장님: 「당연히 고쳐야지」)
+//   여태 나라를 모르면 「원」 을 붙였다. 모스크바·유럽 배의 기록에도 「원」 이 붙었다.
+//   위 boatCc 의 약속 그대로 — 모르면 **아무 나라 값도 들이밀지 않는다.** 숫자만 보인다.
+function curNow(){ return CUR_BY_CC[boatCc()] || ''; }
 function curOf(x){
-  const c = x && x.cur;
-  if(c) return t(String(c));
-  return t('원');                 // 옛 기록
+  if(x && typeof x.cur === 'string'){        // 적을 때 단위를 담아 둔 기록 — 빈 값이면 단위 없이
+    return x.cur ? t(x.cur) : '';
+  }
+  return t('원');                 // 옛 기록 (cur 칸이 아예 없다 — 여태 다 한국 기록이었다)
 }
 function boatCc(){
   // ① ★ 사람이 **처음 설정에서 고른 나라**가 제일 앞이다.
@@ -41777,7 +41782,12 @@ async function spotSave(){
     //   화면에서 자리 찍기를 안 보여 주는 것만으로는 모자라다. 값이 흘러 들어갈 길이
     //   하나라도 남아 있으면 언젠가 흘러 들어간다. 나가는 자리에서 한 번 더 못 박는다.
     lat: 자리.lat, lon: 자리.lon,
-    region: (typeof boatRegion === 'function' ? boatRegion() : '') || regionOfPoint(자리.lat, 자리.lon),
+    // ★ 5.64 — 정박지의 지역은 **정박지 자리**로 잡는다. 여태 내 배의 지역을 먼저 붙여서,
+    //   여수 배 주인이 일본 정박지를 올리면 「전남」 이 됐다.
+    //   ★ 한국 밖이면 원래 달려 있던 지역(일본 현 이름 등 공공 자료)을 그대로 둔다.
+    //     예전에 잘못 붙은 한국 지역 이름은 남기지 않는다.
+    region: regionOfPoint(자리.lat, 자리.lon)
+         || ((옛 && 옛.region && !REGIONS.includes(옛.region)) ? 옛.region : ''),
     open: Array.isArray(d.open) ? d.open : [],
     depth: String(d.depth||'').trim(), lowTide: !!d.lowTide,
     depthFrom: d.depthFrom || null,
@@ -41822,15 +41832,20 @@ async function spotSave(){
     openSpot(body.id);
   }catch(e){ tell(t('올리지 못했습니다.\n\n') + ((e&&e.message)||e), { kind:'bad' }); }
 }
-// 배 홈포트가 없을 때 좌표만으로 지역을 잡는다
+// 좌표만으로 한국 지역을 잡는다
+// ★★★ 5.64 — 거리 한도를 둔다 (사장님: 「한국위주로만 … 당연히 고쳐야지」)
+//   여태 얼마나 멀든 가장 가까운 한국 지역을 붙였다. 블라디보스토크 정박지가 「강원」,
+//   일본 정박지가 「경남」 이 되고, 항해 위치를 해역 이름으로 내보낼 때도 「강원 해역」 이라고 나갔다.
+//   4.97 에 boatRegion 에만 넣은 한도(REGION_FAR)를 여기에도 똑같이 건다 — 같은 꼴은 같이 고친다.
+//   ★ 한국 해역 밖이면 빈 값 — 모르는 것을 지어내지 않는다.
 function regionOfPoint(lat, lon){
-  if(typeof REGION_POINTS === 'undefined') return '';
+  if(typeof REGION_POINTS === 'undefined' || lat == null || lon == null) return '';
   let best = '', bd = Infinity;
   REGION_POINTS.forEach(p=>{
     const d = (p.lat-lat)*(p.lat-lat) + (p.lon-lon)*(p.lon-lon);
     if(d < bd){ bd = d; best = p.r; }
   });
-  return best;
+  return (bd <= REGION_FAR * REGION_FAR) ? best : '';
 }
 async function delSpot(id){
   if(guardEdit('정박지를 삭제합니다.', ()=>delSpot(id))) return;
@@ -47055,7 +47070,9 @@ const RV_USED = [
   { k:'y3',   n:'1~3년' },
   { k:'y3up', n:'3년 이상' }
 ];
-const RV_CURS = ['원','엔','달러','유로'];
+// ★ 5.64 — 루블이 없었다. 러시아 사용자가 고를 단위가 없었다. 기본값도 늘 「원」 이었다 → 배 나라 단위로.
+const RV_CURS = ['원','엔','₽','달러','유로'];
+function rvCurDef(){ return ({ kr:'원', jp:'엔', ru:'₽' })[boatCc()] || '원'; }
 
 // ★ 리뷰는 두 가지다 — 제품(부품)에 대한 것과 배 자체에 대한 것.
 //   민카라도 パーツレビュー 와 クルマレビュー 를 갈라 놓았다.
@@ -47378,7 +47395,7 @@ function rvBody(it){
     <div class="mrrow"><span class="mrlbl">${esc(isB ? t('구입 가격(배)') : t('구입 가격'))}</span>${unlocked
       ? `<input inputmode="decimal" value="${esc(String(it.price==null?'':it.price))}" style="width:110px" onchange="rvSetPrice(this.value)">
          <select onchange="mrField('cur',this.value)">${
-           RV_CURS.map(c => `<option value="${esc(c)}"${(it.cur||'원') === c ? ' selected' : ''}>${esc(t(c))}</option>`).join('')}</select>
+           RV_CURS.map(c => `<option value="${esc(c)}"${(it.cur||rvCurDef()) === c ? ' selected' : ''}>${esc(t(c))}</option>`).join('')}</select>
          <input type="date" value="${esc(it.bought||'')}" onchange="mrField('bought',this.value)">`
       : `<b class="mrv">${esc(rvPriceText(it) || '—')}${it.bought ? ' · ' + esc(it.bought) : ''}</b>`}</div>
     <div class="mrrow"><span class="mrlbl">${esc(t('가격 공개'))}</span>${unlocked
@@ -47475,7 +47492,7 @@ function rvPublic(r){
   // ★ 산 값은 사람이 켠 것만. 켜도 숫자로 다듬어 나간다.
   if(r.pubPrice === true){
     const n = rvPrice(r.price);
-    if(n != null){ o.price = n; o.cur = r.cur || '원'; if(r.bought) o.bought = r.bought; }
+    if(n != null){ o.price = n; o.cur = r.cur || rvCurDef(); if(r.bought) o.bought = r.bought; }
   }
   return o;
 }
@@ -51426,12 +51443,22 @@ function wxSelMove(d){ if(wxSel!=null){ wxSel += d*3600e3; renderWxSel(); } }
 //     「간조」 라고 적혀 있으니, 앱이 물때를 모른다고 읽힌다.
 //
 // ★ 고치는 자리는 여기 하나다 — 점을 만드는 문. 여기서 달아 주면 그리는 쪽은 그대로 둔다.
+// ★★★ 5.64 — 관측소 물때 시각은 **그 관측소의 시각**으로 읽는다 (피클 점검 · 사장님: 「당연히 고쳐야지」)
+//   여태 「09:08」 을 폰 시간대로 읽었다(new Date('…T00:00:00') + setHours).
+//   폰이 한국·일본 시간이 아니면 만조·간조가 통째로 밀렸다 — 모스크바 폰이면 6시간.
+//   지금 물높이·다음 만조까지·다리 통과 높이·저조위 환산 수심이 모두 이 점에서 나온다.
+//   ★ tide.json(국립해양조사원)·tide-jp.json(일본 기상청 潮位表)은 둘 다 UTC+9 표준시다.
+//     한국·일본은 일광절약시간이 없다 — 날마다 같은 +09:00.
+//   ★ 자료에 tz 가 적혀 오면 그것을 쓴다(앞으로 다른 나라 물때가 들어올 때).
+//   ★ 조류(curAt)는 이미 KST 로 읽고 있었다 — 같은 자리를 물때도 맞춘다.
 function tidePtsOf(sp){
   if(!sp || !sp.days) return [];
   const pts = [];
+  const TIDE_TZ = '+09:00';
+  const tz = (sp.tz && /^[+-]\d{2}:\d{2}$/.test(sp.tz)) ? sp.tz : TIDE_TZ;
   sp.days.forEach(day=>{
     const mk = (r, hi) => { const [hh,mm]=String(r.t).split(':').map(Number);
-      const d=new Date(day.d+'T00:00:00'); d.setHours(hh,mm,0,0);
+      const d=new Date(day.d+'T'+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+':00'+tz);
       return {t:d.getTime(), v:r.v/100, hi:!!hi}; };
     (day.h||[]).forEach(r=>pts.push(mk(r, true)));    // h = 만조
     (day.l||[]).forEach(r=>pts.push(mk(r, false)));   // l = 간조
