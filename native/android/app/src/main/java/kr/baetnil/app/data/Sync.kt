@@ -28,10 +28,17 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
         val now = System.currentTimeMillis()
         val seen = HashSet<String>()
         val put = ArrayList<Rec>()
+        val dead = deadIds(boatId, coll)
         for ((id, o) in p.rows ?: emptyList()) {
             seen.add(id)
+            if (id in dead) continue                                // 휴지통에 있는 것은 되살리지 않는다 (옛 deadIds)
             val m = mine[id]
-            if (m != null && (m.dirty || m.deleted)) continue      // 폰에서 고친 것이 이긴다 — 곧 올라간다
+            if (m != null && (m.dirty || m.deleted)) {
+                // 폰에서 고친 것 — 나중에 고친 쪽(_m)이 이긴다 (옛 keepMine 4.87)
+                val lm = Json.parse(m.json).jsonObject.n("_m") ?: 0.0
+                val cm = o.n("_m") ?: 0.0
+                if (cm <= lm) continue
+            }
             put.add(Rec(boatId, coll, id, Json.str(o), now))
         }
         dao.putAll(put)
@@ -42,6 +49,22 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
         dao.putState(SyncState(boatId, coll, p.u, p.n))
     }
 
+    // 옛 앱 deadIds — 휴지통(trash·mrtrash)에 든 번호
+    private suspend fun deadIds(boatId: String, coll: String): Set<String> {
+        val kinds = mapOf("maint" to listOf("maint","gear","mlog"), "repair" to listOf("repair"), "reviews" to listOf("review"),
+            "scheds" to listOf("sched"), "voyage" to listOf("voyage"), "fuel" to listOf("fuel"), "runs" to listOf("run"),
+            "contacts" to listOf("contact"), "vdocs" to listOf("vdoc"), "checkt" to listOf("check"))
+        val s = HashSet<String>()
+        kinds[coll]?.let { ks ->
+            dao.all(boatId, "mrtrash").forEach { r ->
+                val e = Json.parse(r.json).jsonObject
+                if (e.s("kind") in ks) (e["data"] as? JsonObject)?.s("id")?.let { s.add(it) }
+            }
+        }
+        if (coll == "items") dao.all(boatId, "trash").forEach { s.add(it.id) }
+        return s
+    }
+
     suspend fun push(boatId: String) {
         val pend = dao.pending(boatId)
         if (pend.isEmpty()) return
@@ -49,8 +72,12 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
             .mapValues { (_, v) -> v.associate { it.id to Json.parse(it.json).jsonObject } }
         val dels = pend.filter { it.deleted }.groupBy { it.coll }.mapValues { (_, v) -> v.map { it.id } }
         val (ok, _) = cloud.push(boatId, sets, dels)
+        // 올리는 사이에 또 고쳤으면(updatedAt 이 바뀜) 그대로 둔다 — 다음에 또 올린다
+        val nowRows = pend.map { it.coll }.toSet().flatMap { dao.all(boatId, it) }.associateBy { it.coll + "/" + it.id }
         pend.filter { it.coll in ok }.forEach { r ->
-            if (r.deleted) dao.drop(boatId, r.coll, r.id) else dao.put(r.copy(dirty = false))
+            val n = nowRows[r.coll + "/" + r.id] ?: return@forEach
+            if (n.updatedAt != r.updatedAt) return@forEach
+            if (r.deleted) dao.drop(boatId, r.coll, r.id) else dao.put(n.copy(dirty = false))
         }
     }
 }

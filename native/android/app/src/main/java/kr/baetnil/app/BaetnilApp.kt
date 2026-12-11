@@ -13,5 +13,6 @@ class BaetnilApp : Application() {
         if (FirebaseApp.getApps(this).isEmpty()) {
             runCatching { FirebaseApp.initializeApp(this) }
         }
+        kr.baetnil.app.data.Store.init(this)   // 폰 DB 를 열고, 뒤에서 서버와 맞춘다
     }
 }
