@@ -44,7 +44,10 @@ final class Cloud: @unchecked Sendable {
     func pull(_ boatId: String, base: [String: SyncState]) async throws -> [String: Pulled] {
         var out: [String: Pulled] = [:]
         for coll in Cloud.colls {
-            do { out[coll] = try await (base[coll].map { try await diff(boatId, coll, $0) } ?? full(boatId, coll)) }
+            do {
+                if let b = base[coll] { out[coll] = try await diff(boatId, coll, b) }
+                else { out[coll] = try await full(boatId, coll) }
+            }
             catch let e as NSError where e.domain == FirestoreErrorDomain && e.code == FirestoreErrorCode.permissionDenied.rawValue {
                 out[coll] = Pulled(mode: "skip", rows: nil, n: 0, u: "")
             }

@@ -37,6 +37,7 @@ final class Sync: @unchecked Sendable {
     private func merge(_ boatId: String, _ coll: String, _ p: Cloud.Pulled) async throws {
         let rows = (p.rows ?? []).map { ($0.0, JSONText.str($0.1)) }
         let now = Int64(Date().timeIntervalSince1970 * 1000)
+        let isFull = p.mode == "full", u = p.u, n = p.n      // 닫힌 블록 안으로는 보낼 수 있는 값만 넘긴다 (Swift 6)
         try await db.q.write { d in
             let mine = try Rec.filter(Column("boatId") == boatId && Column("coll") == coll).fetchAll(d)
             let byId = Dictionary(uniqueKeysWithValues: mine.map { ($0.id, $0) })
@@ -46,10 +47,10 @@ final class Sync: @unchecked Sendable {
                 if let m = byId[id], m.dirty || m.deleted { continue }
                 try Rec(boatId: boatId, coll: coll, id: id, json: json, updatedAt: now, dirty: false, deleted: false).save(d)
             }
-            if p.mode == "full" {
+            if isFull {
                 for m in mine where !seen.contains(m.id) && !m.dirty && !m.deleted { try m.delete(d) }
             }
-            try SyncState(boatId: boatId, coll: coll, u: p.u, n: p.n).save(d)
+            try SyncState(boatId: boatId, coll: coll, u: u, n: n).save(d)
         }
     }
 
