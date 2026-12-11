@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #5
+결과: success
+커밋: 6e56f60 새 안드로이드 앱 — 서버 주고받기(옛 앱과 같은 자료 모양) · 폰 DB 맞추기 · 항적 짧은 글자(옛 앱과 한 글자도 같…
+시작: 2026-12-11T21:13:40Z · 끝: 2026-12-11T21:18:59Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48876982201
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
