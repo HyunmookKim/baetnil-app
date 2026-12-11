@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #353
+워크플로: iOS build check (ios-check) #354
 결과: success
-커밋: 51ac5dd Add files via upload
-시작: 2026-12-11T20:44:14Z · 끝: 2026-12-11T20:49:32Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48871923142
+커밋: 9e2e569 새 아이폰 앱 — 폰 안 DB 객체를 Sendable 로 (Swift 6 규칙)
+시작: 2026-12-11T20:45:03Z · 끝: 2026-12-11T20:55:15Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48872063654
 
 ── 작업: build → success
   1. Set up job → success
