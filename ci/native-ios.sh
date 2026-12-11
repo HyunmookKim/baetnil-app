@@ -28,4 +28,4 @@ case "${1:-build}" in
     rm -f Baetnil/GoogleService-Info.plist
     exit $rc ;;
   *) echo "모르는 일: $1"; exit 1 ;;
-end
+esac
