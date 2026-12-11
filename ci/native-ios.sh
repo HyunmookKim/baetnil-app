@@ -9,7 +9,9 @@ if [ -n "$GOOGLE_SERVICE_PLIST" ]; then
   printf '%s' "$GOOGLE_SERVICE_PLIST" > /tmp/gs.raw
   if head -c5 /tmp/gs.raw | grep -q '<'; then cp /tmp/gs.raw Baetnil/GoogleService-Info.plist; else base64 --decode -i /tmp/gs.raw -o Baetnil/GoogleService-Info.plist; fi
   echo "GoogleService-Info.plist 넣음"
+  REV=$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" Baetnil/GoogleService-Info.plist 2>/dev/null || true)
 fi
+export REV
 xcodegen generate
 case "${1:-build}" in
   build)
@@ -18,7 +20,7 @@ case "${1:-build}" in
     SIM=$(xcrun simctl list devices available | grep -E "^\s+iPhone" | head -n 1 | grep -oE "[0-9A-F-]{36}")
     echo "시뮬레이터: $SIM"
     xcodebuild -project Baetnil.xcodeproj -scheme Baetnil -configuration Debug \
-      -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO test > build.log 2>&1
+      -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO REVERSED_CLIENT_ID="${REV:-com.googleusercontent.apps.none}" test > build.log 2>&1
     rc=$?
     grep -E "Test Suite .* (passed|failed)|Executed [0-9]+ test" build.log | tail -n 5
     tail -n 60 build.log
@@ -26,4 +28,4 @@ case "${1:-build}" in
     rm -f Baetnil/GoogleService-Info.plist
     exit $rc ;;
   *) echo "모르는 일: $1"; exit 1 ;;
-esac
+end

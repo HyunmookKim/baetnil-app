@@ -13,6 +13,9 @@ packages:
   GRDB:
     url: https://github.com/groue/GRDB.swift
     from: "7.0.0"
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: "8.0.0"
 targets:
   Baetnil:
     type: application
@@ -22,6 +25,14 @@ targets:
         excludes: ["i18n"]
       - path: Baetnil/i18n
         type: folder        # 사전 JSON 을 폴더째 앱에 넣는다 (Bundle.main 의 i18n/)
+    entitlements:
+      path: Baetnil/Baetnil.entitlements
+    info:
+      path: Baetnil/Info.plist
+      properties:
+        # 구글 로그인에서 앱으로 돌아오는 주소 — GoogleService-Info.plist 의 REVERSED_CLIENT_ID (빌드 때 ci/native-ios.sh 가 넣는다)
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: ["$(REVERSED_CLIENT_ID)"]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: kr.baetnil.app   # 옛 앱과 같은 번호 — 스토어에서 같은 앱 업데이트
@@ -39,6 +50,8 @@ targets:
         product: FirebaseFirestore
       - package: GRDB
         product: GRDB
+      - package: GoogleSignIn
+        product: GoogleSignIn
   BaetnilTests:
     type: bundle.unit-test
     platform: iOS
