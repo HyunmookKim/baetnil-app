@@ -1,15 +1,9 @@
-워크플로: 새 앱 빌드 (native-build) #3
+워크플로: 새 앱 빌드 (native-build) #4
 결과: success
-커밋: 24f9062 새 앱 설명 — 빌드 스크립트 자리 적기
-시작: 2026-12-11T20:59:46Z · 끝: 2026-12-11T21:05:05Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48874558235
+커밋: d4b1f6a 새 앱 스토어 스크립트 — 안드로이드 서명한 AAB 만들기 · 아이폰은 기능 다 옮긴 뒤 채움 (사장님: 「그래」 — 스토어…
+시작: 2026-12-11T21:04:15Z · 끝: 2026-12-11T21:10:34Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48875355312
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -20,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
