@@ -1,0 +1,27 @@
+워크플로: 새 앱 빌드 (native-build) #1
+결과: failure
+커밋: c132c2f 새 앱 설명 — native/ (안드로이드 Kotlin · 아이폰 Swift)
+시작: 2026-12-11T20:11:28Z · 끝: 2026-12-11T20:30:11Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48866159540
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 빌드 (디버그) → success
+  6. 크기 → success
+  10. Post Run gradle/actions/setup-gradle@v4 → success
+  11. Post Run actions/setup-java@v4 → success
+  12. Post Run actions/checkout@v4 → success
+  13. Complete job → success
+── 작업: ios → failure
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. xcodegen 깔기 → success
+  4. 프로젝트 만들기 → success
+  5. 아이폰 빌드 (시뮬레이터, 서명 없음) → failure
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+
+── 실패한 작업 150269906468 — 로그 끝 200줄
