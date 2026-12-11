@@ -1,0 +1,54 @@
+import SwiftUI
+import FirebaseCore
+import FirebaseAuth
+
+// ★ 켜자마자 그린다 — 로그인은 폰(키체인)에 저장된 것(Auth.auth().currentUser)을 바로 읽는다.
+//   서버 답을 기다리지 않는다. 옛 앱이 「로그인」·「클라우드 연결 안 됨」 을 보여 주던 것을 근본에서 없앤다.
+@main
+struct BaetnilApp: App {
+    init() {
+        // GoogleService-Info.plist 가 들어간 빌드(깃허브 비밀 칸)에서만 켠다. 없어도 폰 안 기록만으로 앱은 돈다.
+        if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+            FirebaseApp.configure()
+        }
+    }
+    var body: some Scene {
+        WindowGroup { RootView() }
+    }
+}
+
+enum Tab: String, CaseIterable, Identifiable {
+    case today = "오늘", myBoat = "내 배", others = "남의 배", community = "커뮤니티"
+    var id: String { rawValue }
+    var icon: String {
+        switch self {
+        case .today: return "house"
+        case .myBoat: return "sailboat"
+        case .others: return "ferry"
+        case .community: return "person.3"
+        }
+    }
+}
+
+struct RootView: View {
+    @State private var tab: Tab = .today
+    private var signedIn: String? {
+        guard FirebaseApp.app() != nil, let u = Auth.auth().currentUser else { return nil }
+        return u.displayName ?? u.email
+    }
+    var body: some View {
+        TabView(selection: $tab) {
+            ForEach(Tab.allCases) { t in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(t.rawValue).font(.title2.bold())
+                    Text(signedIn.map { "\($0) · 로그인됨" } ?? "이 기기에 기록 중")
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(20)
+                .tabItem { Label(t.rawValue, systemImage: t.icon) }
+                .tag(t)
+            }
+        }
+    }
+}
