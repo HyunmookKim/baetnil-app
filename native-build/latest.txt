@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #1
-결과: failure
-커밋: c132c2f 새 앱 설명 — native/ (안드로이드 Kotlin · 아이폰 Swift)
-시작: 2026-12-11T20:11:28Z · 끝: 2026-12-11T20:30:11Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48866159540
+워크플로: 새 앱 빌드 (native-build) #2
+결과: success
+커밋: 9e2e569 새 아이폰 앱 — 폰 안 DB 객체를 Sendable 로 (Swift 6 규칙)
+시작: 2026-12-11T20:45:03Z · 끝: 2026-12-11T20:48:55Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48872063780
 
 ── 작업: android → success
   1. Set up job → success
@@ -15,13 +15,11 @@
   11. Post Run actions/setup-java@v4 → success
   12. Post Run actions/checkout@v4 → success
   13. Complete job → success
-── 작업: ios → failure
+── 작업: ios → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
   3. xcodegen 깔기 → success
   4. 프로젝트 만들기 → success
-  5. 아이폰 빌드 (시뮬레이터, 서명 없음) → failure
+  5. 아이폰 빌드 (시뮬레이터, 서명 없음) → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-
-── 실패한 작업 150269906468 — 로그 끝 200줄
