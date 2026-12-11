@@ -1,0 +1,21 @@
+워크플로: iOS build check (ios-check) #355
+결과: success
+커밋: 220c4d4 ci 스크립트 — 결과 남기기·새 앱 빌드가 하는 일을 보통 파일로 (자동 작업 파일은 부르기만) · 사장님 허락 「해라」
+시작: 2026-12-11T20:56:32Z · 끝: 2026-12-11T21:03:10Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48874026277
+
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success
