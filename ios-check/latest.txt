@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #352
+워크플로: iOS build check (ios-check) #353
 결과: success
-커밋: c132c2f 새 앱 설명 — native/ (안드로이드 Kotlin · 아이폰 Swift)
-시작: 2026-12-11T20:11:28Z · 끝: 2026-12-11T20:24:39Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48866159740
+커밋: 51ac5dd Add files via upload
+시작: 2026-12-11T20:44:14Z · 끝: 2026-12-11T20:49:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48871923142
 
 ── 작업: build → success
   1. Set up job → success
