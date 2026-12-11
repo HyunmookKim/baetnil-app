@@ -1,8 +1,8 @@
-워크플로: 아이폰 인증서 보관함 살려 두기 (ios-cert-keep) #1
+워크플로: 아이폰 인증서 보관함 살려 두기 (ios-cert-keep) #2
 결과: success
-커밋: d602556 아이폰 인증서 보관함 살려 두기
-시작: 2026-12-07T07:51:08Z · 끝: 2026-12-07T07:51:18Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/47775215399
+커밋: 7589575 아이폰 인증서 보관함 살려 두기
+시작: 2026-12-11T22:02:42Z · 끝: 2026-12-11T22:02:51Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48885147953
 
 ── 작업: keep → success
   1. Set up job → success
