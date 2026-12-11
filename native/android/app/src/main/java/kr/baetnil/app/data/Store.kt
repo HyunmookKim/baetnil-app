@@ -1,0 +1,196 @@
+package kr.baetnil.app.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.tasks.await
+import kotlinx.serialization.json.*
+
+// ★ 앱 전체가 보는 한 곳 — 화면은 언제나 폰 DB 를 본다(Flow). 서버 맞추기는 뒤에서 한다.
+//   옛 앱의 boats · currentBoatId · items … 전역 변수와 saveLocal · cloudPull · pushNow 를 이것 하나로 모았다.
+object Store {
+    lateinit var db: LocalDb; private set
+    private lateinit var prefs: SharedPreferences
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    // 옛 앱 BOAT_FIELDS — 배 문서에 올리는 칸. 칸을 만들면 여기도 넣는다(옛 앱과 같아야 한다).
+    val BOAT_FIELDS = listOf("name","type","port","maker","model","year","lat","lon","code","phone","trkHide",
+        "cinfo","spec","members","memberNames","ranks","roster","openJoin","pub","intro","createdAt","tideStyle","fuelSet")
+    // 옛 앱 BOAT_TYPES
+    val BOAT_TYPES = linkedMapOf("sail" to "세일링 요트", "power" to "모터보트·요트", "fishing" to "낚시·유어선",
+        "fishery" to "어선", "other" to "기타")
+
+    val cur = MutableStateFlow<String?>(null)
+    val status = MutableStateFlow("")       // 머리줄 동기화 글자 — 비어 있으면 아무것도 안 쓴다
+    val locked = MutableStateFlow(false)    // 옛 앱 「편집 중」/「보기 전용」 (unlocked 반대)
+
+    fun init(c: Context) {
+        db = LocalDb.get(c)
+        prefs = c.getSharedPreferences("baetnil", Context.MODE_PRIVATE)
+        cur.value = prefs.getString("bt_curboat", null)
+        locked.value = prefs.getBoolean("bt_locked", false)
+        scope.launch {
+            // 고른 배가 없으면 폰에 있는 첫 배
+            if (cur.value == null) db.recs().boats().firstOrNull()?.let { pick(it.id) }
+            kick()
+        }
+    }
+
+    private fun uidSafe(): String? = runCatching { FirebaseApp.getInstance(); FirebaseAuth.getInstance().currentUser?.uid }.getOrNull()
+    private fun cloud(): Cloud? = if (uidSafe() != null) Cloud() else null
+
+    fun pick(id: String) { cur.value = id; prefs.edit().putString("bt_curboat", id).apply(); kick() }
+    fun setLocked(v: Boolean) { locked.value = v; prefs.edit().putBoolean("bt_locked", v).apply() }
+
+    // ── 배 목록
+    val boats: Flow<List<JsonObject>> = flow { emitAll(db.recs().watchBoats()) }
+        .map { l -> l.map { Json.parse(it.json).jsonObject } }
+    val boat: Flow<JsonObject?> = combine(boats, cur) { l, c -> l.firstOrNull { it.s("id") == c } ?: l.firstOrNull() }
+
+    // ── 기록: 지금 배의 한 칸
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun recs(coll: String): Flow<List<JsonObject>> = cur.flatMapLatest { b ->
+        if (b == null) flowOf(emptyList()) else db.recs().watch(b, coll).map { l -> l.map { Json.parse(it.json).jsonObject } }
+    }
+
+    // 고치기·넣기 — 옛 앱 stampEdits 처럼 사람이 고친 때(_m)를 찍는다. 서버에는 뒤에서 올린다.
+    fun put(coll: String, o: JsonObject) = scope.launch {
+        val b = cur.value ?: return@launch
+        val id = o.s("id") ?: return@launch
+        val body = JsonObject(o + ("_m" to JsonPrimitive(System.currentTimeMillis())))
+        db.recs().put(Rec(b, coll, id, Json.str(body), System.currentTimeMillis(), dirty = true))
+        kick()
+    }
+
+    // 물품 지우기 — 옛 앱 deleteItem: 상자면 속까지, 휴지통(trash)에 _delAt 을 붙여 옮긴다
+    fun deleteItems(ids: Collection<String>, all: List<JsonObject>) = scope.launch {
+        val b = cur.value ?: return@launch
+        val dead = HashSet(ids)
+        all.filter { it.s("parentId") in ids }.forEach { dead.add(it.s("id")!!) }
+        val now = System.currentTimeMillis()
+        all.filter { it.s("id") in dead }.forEach { it2 ->
+            val id = it2.s("id")!!
+            db.recs().put(Rec(b, "trash", id, Json.str(JsonObject(it2 + ("_delAt" to JsonPrimitive(now)))), now, dirty = true))
+            db.recs().all(b, "items").firstOrNull { it.id == id }?.let { r -> db.recs().put(r.copy(deleted = true, updatedAt = now)) }
+        }
+        kick()
+    }
+
+    // 다른 기록 지우기 — 옛 앱 mrTrash: {id: '<kind>_<id>', kind, data, delAt}
+    fun deleteRec(coll: String, kind: String, o: JsonObject) = scope.launch {
+        val b = cur.value ?: return@launch
+        val id = o.s("id") ?: return@launch
+        val now = System.currentTimeMillis()
+        val t = buildJsonObject {
+            put("id", "${kind}_$id"); put("kind", kind); put("data", o)
+            put("delAt", java.time.Instant.now().toString())
+        }
+        db.recs().put(Rec(b, "mrtrash", "${kind}_$id", Json.str(t), now, dirty = true))
+        db.recs().all(b, coll).firstOrNull { it.id == id }?.let { r -> db.recs().put(r.copy(deleted = true, updatedAt = now)) }
+        kick()
+    }
+
+    // ── 새 배 (옛 앱 createBoat — 기본 등급·연료 설정·공개 기본값 그대로)
+    fun createBoat(name: String, type: String, port: String, lat: Double?, lon: Double?) = scope.launch {
+        val id = newId()
+        val me = runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull()
+        val ranks = Seeds.ranks()
+        val owner = ranks.values.first { it.jsonObject["owner"]?.jsonPrimitive?.boolean == true }.jsonObject.s("id")!!
+        val nb = buildJsonObject {
+            put("id", id); put("name", name); put("type", type); put("port", port)
+            put("maker", ""); put("model", ""); put("year", JsonNull)
+            put("lat", lat?.let { JsonPrimitive(it) } ?: JsonNull); put("lon", lon?.let { JsonPrimitive(it) } ?: JsonNull)
+            put("code", boatCode(name)); put("createdAt", java.time.Instant.now().toString())
+            put("members", buildJsonObject { if (me != null) put(me.uid, owner) })
+            if (me != null) put("memberNames", buildJsonObject { put(me.uid, me.displayName ?: me.email ?: "이름 미등록") })
+            put("fuelSet", buildJsonObject { put("how", "gauge") })
+            put("pub", buildJsonObject { listOf("spec","intro","board","voyage","maint","gear","review").forEach { put(it, true) } })
+            put("ranks", ranks)
+        }
+        db.recs().putBoat(Boat(id, Json.str(nb), System.currentTimeMillis(), dirty = true))
+        pick(id)
+    }
+
+    fun saveBoat(o: JsonObject) = scope.launch {
+        val id = o.s("id") ?: return@launch
+        db.recs().putBoat(Boat(id, Json.str(o), System.currentTimeMillis(), dirty = true))
+        kick()
+    }
+
+    // ── 서버 맞추기 (뒤에서). 여러 번 불려도 한 번씩 차례로.
+    private var job: Job? = null
+    @Volatile private var again = false      // 도는 사이에 또 불렸다(배를 바꿨거나 또 고쳤다) — 끝나면 한 번 더
+    fun kick() {
+        if (job?.isActive == true) { again = true; return }
+        job = scope.launch {
+            do { again = false; runCatching { refresh() }.onFailure { status.value = "오프라인" } } while (again)
+        }
+    }
+
+    suspend fun refresh() {
+        val c = cloud() ?: return
+        val me = uidSafe() ?: return
+        status.value = "연결 중…"
+        // ① 내 배 목록 (옛 mergeCloudBoats — 구성원은 덮지 않고 합친다, 연료 설정은 나중에 고친 쪽)
+        val mine = db.recs().boats().associateBy { it.id }
+        for (cb in c.myBoats(me)) {
+            val id = cb.s("id")!!
+            val old = mine[id]
+            if (old == null) { db.recs().putBoat(Boat(id, Json.str(cb), System.currentTimeMillis())); continue }
+            val o = Json.parse(old.json).jsonObject.toMutableMap()
+            for (k in BOAT_FIELDS) {
+                if (k == "members" || k == "memberNames") continue
+                if (k == "fuelSet") {
+                    val lt = o[k]?.jsonObjectOrNull()?.n("_at") ?: 0.0; val ct = cb[k]?.jsonObjectOrNull()?.n("_at") ?: 0.0
+                    if (cb[k] is JsonObject && (o[k] !is JsonObject || ct >= lt)) o[k] = cb[k]!!
+                    continue
+                }
+                val v = cb[k]; if (v != null && v !is JsonNull && !old.dirty) o[k] = v
+            }
+            o["members"] = JsonObject((cb["members"]?.jsonObjectOrNull() ?: emptyMap()) + (o["members"]?.jsonObjectOrNull() ?: emptyMap()))
+            o["memberNames"] = JsonObject((cb["memberNames"]?.jsonObjectOrNull() ?: emptyMap()) + (o["memberNames"]?.jsonObjectOrNull() ?: emptyMap()))
+            db.recs().putBoat(old.copy(json = Json.str(JsonObject(o))))
+        }
+        // ② 폰에서 고친 배 올리기 (옛 __saveBoat — BOAT_FIELDS 만, merge)
+        for (b in db.recs().boats().filter { it.dirty }) {
+            val o = Json.parse(b.json).jsonObject
+            val body = HashMap<String, Any?>()
+            BOAT_FIELDS.forEach { k -> body[k] = o[k]?.let { Json.toFs(it) } }
+            runCatching {
+                FirebaseFirestore.getInstance().collection("boats").document(b.id).set(body, SetOptions.merge()).await()
+                db.recs().putBoat(b.copy(dirty = false))
+            }
+        }
+        if (cur.value == null) db.recs().boats().firstOrNull()?.let { cur.value = it.id; prefs.edit().putString("bt_curboat", it.id).apply() }
+        // ③ 지금 배 기록 받기 → 올리기
+        cur.value?.let { Sync(db.recs(), c).boat(it) }
+        status.value = ""
+    }
+
+    // 옛 앱 newId — 같은 밀리초에 겹치지 않게 일련번호를 붙인다
+    private var seq = 0
+    fun newId(): String = System.currentTimeMillis().toString() + "-" + (++seq).toString(36)
+    // 옛 앱 물품 id 는 숫자(Date.now()) — 같은 꼴로 만든다
+    private var lastNum = 0L
+    fun newNumId(): Long { var n = System.currentTimeMillis(); if (n <= lastNum) n = lastNum + 1; lastNum = n; return n }
+
+    // 옛 앱 makeBoatCode — 헷갈리는 글자(0,O,1,I)는 뺀다
+    fun boatCode(name: String): String {
+        val ab = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        var t = name.filter { it in 'A'..'Z' || it in 'a'..'z' }.take(3).uppercase()
+        while (t.length < 3) t += "X"
+        return t + "-" + (1..6).map { ab.random() }.joinToString("")
+    }
+}
+
+// JSON 짧은 도우미
+fun JsonObject.s(k: String): String? = (this[k] as? JsonPrimitive)?.let { if (it is JsonNull) null else it.content }
+fun JsonObject.n(k: String): Double? = (this[k] as? JsonPrimitive)?.doubleOrNull
+fun JsonObject.b(k: String): Boolean = (this[k] as? JsonPrimitive)?.booleanOrNull == true
+fun JsonElement.jsonObjectOrNull(): JsonObject? = this as? JsonObject
+fun JsonObject.arr(k: String): JsonArray = (this[k] as? JsonArray) ?: JsonArray(emptyList())
