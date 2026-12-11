@@ -40,13 +40,13 @@ struct RootView: View {
         TabView(selection: $tab) {
             ForEach(Tab.allCases) { t in
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(t.rawValue).font(.title2.bold())
-                    Text(signedIn.map { "\($0) · 로그인됨" } ?? "이 기기에 기록 중")
+                    Text(I18n.t(t.rawValue)).font(.title2.bold())
+                    Text(signedIn ?? I18n.t("이 기기에 기록 중"))
                     Spacer()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
-                .tabItem { Label(t.rawValue, systemImage: t.icon) }
+                .tabItem { Label(I18n.t(t.rawValue), systemImage: t.icon) }
                 .tag(t)
             }
         }

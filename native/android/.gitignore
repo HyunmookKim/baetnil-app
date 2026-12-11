@@ -3,3 +3,4 @@ build/
 local.properties
 app/google-services.json
 gradle/wrapper/gradle-wrapper.jar
+app/src/main/assets/i18n/

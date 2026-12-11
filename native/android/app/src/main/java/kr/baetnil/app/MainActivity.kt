@@ -41,16 +41,16 @@ private fun Root(signedIn: String?) {
     var tab by rememberSaveable { mutableStateOf(Tab.Today) }
     Scaffold(bottomBar = {
         NavigationBar {
-            Tab.entries.forEach { t ->
-                NavigationBarItem(selected = tab == t, onClick = { tab = t },
-                    icon = { Icon(t.icon, contentDescription = t.label) }, label = { Text(t.label) })
+            Tab.entries.forEach { tb ->
+                NavigationBarItem(selected = tab == tb, onClick = { tab = tb },
+                    icon = { Icon(tb.icon, contentDescription = t(tb.label)) }, label = { Text(t(tb.label)) })
             }
         }
     }) { pad ->
         Column(Modifier.padding(pad).padding(20.dp)) {
-            Text(tab.label, style = MaterialTheme.typography.headlineSmall)
+            Text(t(tab.label), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(8.dp))
-            Text(if (signedIn != null) "$signedIn · 로그인됨" else "이 기기에 기록 중")
+            Text(if (signedIn != null) "$signedIn" else t("이 기기에 기록 중"))
         }
     }
 }

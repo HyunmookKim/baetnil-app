@@ -17,7 +17,11 @@ targets:
   Baetnil:
     type: application
     platform: iOS
-    sources: [Baetnil]
+    sources:
+      - path: Baetnil
+        excludes: ["i18n"]
+      - path: Baetnil/i18n
+        type: folder        # 사전 JSON 을 폴더째 앱에 넣는다 (Bundle.main 의 i18n/)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: kr.baetnil.app   # 옛 앱과 같은 번호 — 스토어에서 같은 앱 업데이트

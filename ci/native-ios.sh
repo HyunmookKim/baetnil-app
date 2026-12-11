@@ -2,6 +2,7 @@
 # ★ 2026-12-11 — 새 아이폰 앱(native/ios) 빌드 (맥). 자동 작업 파일(native-build.yml)은 이것을 부르기만 한다.
 #   받는 값: $1 = 할 일(build) · GOOGLE_SERVICE_PLIST(있으면 파이어베이스가 붙은 빌드)
 set -e
+node "$(dirname "$0")/i18n-extract.js"   # 화면 말 사전(옛 앱 그대로)
 cd "$(dirname "$0")/../native/ios"
 command -v xcodegen >/dev/null || brew install xcodegen
 if [ -n "$GOOGLE_SERVICE_PLIST" ]; then
