@@ -1,19 +1,21 @@
-# ★ 2026-12-11 — 새 진짜 앱(native/)을 안드로이드·아이폰 둘 다 빌드한다.
-#   사장님: 「근본부터 다시 똑바로 만들라고」 · 「왜 안드로이드만 만드냐」
-#   ★ 스토어에 올리지 않는다. 서명도 쓰지 않는다. 빌드가 되는지만 본다(결과는 ci-report 가 남긴다).
-#   아이폰은 맥에서만 빌드된다 — 깃허브 맥 기계에서 xcodegen 으로 프로젝트를 만들고 시뮬레이터용으로 빌드한다.
+# ★ 2026-12-11 — 새 진짜 앱(native/) 빌드. 하는 일은 ci/native-android.sh · ci/native-ios.sh 에 있다(커넥터가 고칠 수 있는 보통 파일).
+#   이 파일은 기계를 고르고 스크립트를 부르기만 한다 — 사장님 손이 다시 안 들게.
+#   ★ 여기서 넘기는 비밀은 파이어베이스 설정 두 개뿐이다. 서명 열쇠·스토어 열쇠는 넘기지 않는다
+#     (스토어에 올리는 작업은 새 앱이 다 됐을 때 따로 — 사장님이 보고 넣는다).
 name: 새 앱 빌드
-
 on:
   push:
     branches: [main]
-    paths: ['native/**']
+    paths: ['native/**', 'ci/native-*.sh']
   workflow_dispatch:
-
+    inputs:
+      what:
+        description: '할 일 (build)'
+        default: build
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -23,33 +25,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.9.4'
-      - name: 안드로이드 빌드 (디버그)
-        working-directory: native/android
-        run: gradle --no-daemon :app:assembleDebug
-      - name: 크기
-        run: ls -la native/android/app/build/outputs/apk/debug/
-
+      - name: 안드로이드
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: bash ci/native-android.sh "${{ inputs.what || 'build' }}"
   ios:
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: xcodegen 깔기
-        run: brew install xcodegen
-      - name: 프로젝트 만들기
-        working-directory: native/ios
-        run: xcodegen generate
-      - name: 아이폰 빌드 (시뮬레이터, 서명 없음)
-        working-directory: native/ios
-        run: |
-          set +e
-          xcodebuild -project Baetnil.xcodeproj -scheme Baetnil -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1
-          rc=$?
-          tail -n 60 build.log
-          if [ $rc -ne 0 ]; then
-            echo "==== 오류 줄 ===="
-            grep -E "error:|\*\* BUILD FAILED" build.log | head -n 60
-            exit $rc
-          fi
+      - name: 아이폰
+        env:
+          GOOGLE_SERVICE_PLIST: ${{ secrets.GOOGLE_SERVICE_PLIST }}
+        run: bash ci/native-ios.sh "${{ inputs.what || 'build' }}"
