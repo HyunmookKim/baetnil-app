@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #355
+워크플로: iOS build check (ios-check) #356
 결과: success
-커밋: 220c4d4 ci 스크립트 — 결과 남기기·새 앱 빌드가 하는 일을 보통 파일로 (자동 작업 파일은 부르기만) · 사장님 허락 「해라」
-시작: 2026-12-11T20:56:32Z · 끝: 2026-12-11T21:03:10Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48874026277
+커밋: 1a6e3a3 Add files via upload
+시작: 2026-12-11T20:58:16Z · 끝: 2026-12-11T21:04:26Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48874313587
 
 ── 작업: build → success
   1. Set up job → success
