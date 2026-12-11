@@ -15,11 +15,21 @@ android {
         applicationId = "kr.baetnil.app"   // 옛 앱과 같은 번호 — 스토어에서 같은 앱 업데이트
         minSdk = 24
         targetSdk = 36
-        versionCode = 6000
-        versionName = "6.0-dev"
+        versionCode = (System.getenv("BAETNIL_VERSION_CODE") ?: "6000").toInt()
+        versionName = System.getenv("BAETNIL_VERSION_NAME") ?: "6.0-dev"
+    }
+    // 스토어용 서명 — 열쇠는 빌드 기계(ci/native-release-android.sh)가 그때만 넘긴다. 저장소에는 없다.
+    signingConfigs {
+        create("release") {
+            System.getenv("BAETNIL_KS")?.let { storeFile = file(it) }
+            storePassword = System.getenv("BAETNIL_KSPW")
+            keyAlias = System.getenv("BAETNIL_ALIAS")
+            keyPassword = System.getenv("BAETNIL_KEYPW")
+        }
     }
     buildTypes {
         release {
+            if (System.getenv("BAETNIL_KS") != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
