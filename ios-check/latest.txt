@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #357
+워크플로: iOS build check (ios-check) #358
 결과: success
-커밋: 24f9062 새 앱 설명 — 빌드 스크립트 자리 적기
-시작: 2026-12-11T20:59:46Z · 끝: 2026-12-11T21:07:47Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48874558332
+커밋: d4b1f6a 새 앱 스토어 스크립트 — 안드로이드 서명한 AAB 만들기 · 아이폰은 기능 다 옮긴 뒤 채움 (사장님: 「그래」 — 스토어…
+시작: 2026-12-11T21:04:15Z · 끝: 2026-12-11T21:09:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48875355370
 
 ── 작업: build → success
   1. Set up job → success
