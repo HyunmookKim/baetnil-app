@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #356
+워크플로: iOS build check (ios-check) #357
 결과: success
-커밋: 1a6e3a3 Add files via upload
-시작: 2026-12-11T20:58:16Z · 끝: 2026-12-11T21:04:26Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48874313587
+커밋: 24f9062 새 앱 설명 — 빌드 스크립트 자리 적기
+시작: 2026-12-11T20:59:46Z · 끝: 2026-12-11T21:07:47Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48874558332
 
 ── 작업: build → success
   1. Set up job → success
