@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #348
+결과: failure
+커밋: 22f3c50 새 안드로이드 앱 — 앱 이름 글자 바로잡기 (뱱일 → 뱃일)
+시작: 2026-12-11T20:05:02Z · 끝: 2026-12-11T20:20:59Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48865020414
+
+── 작업: build → cancelled
+
