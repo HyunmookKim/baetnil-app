@@ -1,10 +1,10 @@
-워크플로: iOS build check (ios-check) #367
+워크플로: iOS build check (ios-check) #368
 결과: success
-커밋: 7589575 새 앱: 배 목록·배 고르기·배 등록·적재표 목록(찾기·정렬·수량·수정·삭제) · 폰 DB 바로 그리고 뒤에서 맞추기(_m·…
-시작: 2026-12-11T22:02:13Z · 끝: 2026-12-11T22:17:03Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48885070989
+커밋: cc18c92 새 앱(안드로이드): Store·Seeds·앱 틀·적재표 목록
+시작: 2026-12-11T22:03:47Z · 끝: 2026-12-11T22:18:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48885323522
 
-── 작업: build → null
+── 작업: build → success
   1. Set up job → success
   2. checkout → success
   3. select Xcode → success
