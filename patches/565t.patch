@@ -1,0 +1,25 @@
+diff --git a/tests/depthtest.js b/tests/depthtest.js
+index 66de456..6725fbe 100644
+--- a/tests/depthtest.js
++++ b/tests/depthtest.js
+@@ -150,7 +150,9 @@ const T = (n, c) => { if(c){ pass++; console.log('통과: ' + n); } else { fail+
+       // ★ 5.10 — 관 물때표 거리 한도(tideOfficialNear, HC_NEAR_KM)도 같이 넣는다
+       'const HC_NEAR_KM = 150;\n' + grab(js, 'tideOfficialNear') + '\n' +
+       hav+'\n'+tas+'\n'+nsa+'\n'+tpo+'\n'+thl+'\n'+ta+'\n'+f+'\n return tideAtPlace;')(cache, {}, [], () => null);
+-    const mk = h => { const d=new Date('2026-08-12T00:00:00+09:00'); d.setHours(h,0,0,0); return d.getTime(); };
++    // ★ 5.64 — 관측소 물때 시각은 한국 시간이다. 검사의 시각도 한국 시간으로 만든다
++    //   (여태 검사 기계 시간대로 시각을 만들어, 폰 시간대로 읽던 잘못을 검사가 같이 따라가고 있었다)
++    const mk = h => new Date('2026-08-12T' + String(h).padStart(2,'0') + ':00:00+09:00').getTime();
+     out = { 만조: fn(34.70, 127.80, mk(10)), 간조: fn(34.70, 127.80, mk(4)),
+             중간: fn(34.70, 127.80, mk(7)), 밖: fn(34.70, 127.80, mk(23)),
+             먼곳: fn(43.11, 131.88, mk(10)) };
+diff --git a/tests/sw.js b/tests/sw.js
+index b0ced44..0f814c8 100644
+--- a/tests/sw.js
++++ b/tests/sw.js
+@@ -1,4 +1,4 @@
+-const CACHE = 'baetnil-5.63';
++const CACHE = 'baetnil-5.65';
+ const TILES = 'baetnil-tiles';   // 지도 타일 전용 (앱 버전을 올려도 지우지 않는다)
+ const PHOTOS = 'baetnil-photos'; // 창고 사진 전용 (앱 버전을 올려도 지우지 않는다)
+ 
