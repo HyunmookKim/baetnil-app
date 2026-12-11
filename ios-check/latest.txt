@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #347
+워크플로: iOS build check (ios-check) #349
 결과: success
-커밋: b8be28d 새 안드로이드 앱 뼈대 — 첫 화면(아래 탭 4개 · 폰에 저장된 로그인으로 바로 그리기) · 폰 안 데이터베이스(Room)
-시작: 2026-12-11T20:04:40Z · 끝: 2026-12-11T20:15:06Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48864955585
+커밋: 8b2a25f 새 아이폰 앱 뼈대 (Swift · SwiftUI · GRDB · Firebase, XcodeGen) — 근본부터 다시 만들…
+시작: 2026-12-11T20:05:58Z · 끝: 2026-12-11T20:15:58Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48865194534
 
 ── 작업: build → success
   1. Set up job → success
