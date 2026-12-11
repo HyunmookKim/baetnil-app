@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #360
+워크플로: iOS build check (ios-check) #362
 결과: success
-커밋: 6e56f60 새 안드로이드 앱 — 서버 주고받기(옛 앱과 같은 자료 모양) · 폰 DB 맞추기 · 항적 짧은 글자(옛 앱과 한 글자도 같…
-시작: 2026-12-11T21:13:40Z · 끝: 2026-12-11T21:25:28Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48876982244
+커밋: 8b19b54 새 아이폰 앱 — 실행 파일 이름을 영문(Baetnil)으로 (검사 대상이 앱을 못 찾던 것) · 화면 이름은 그대로 뱃일
+시작: 2026-12-11T21:21:01Z · 끝: 2026-12-11T21:27:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48878269047
 
 ── 작업: build → success
   1. Set up job → success
