@@ -1,22 +1,24 @@
-# ★ 2026-12-10 — 웹 저장소(baetnil)도 자동 작업이 끝날 때마다 결과를 ci-results 가지에 남긴다.
-#   앱 저장소(baetnil-app)의 ci-report.yml 을 그대로 옮겼다. 정박지 검수(spot-check) 실패를
-#   두 달 놓친 까닭이 이 저장소 결과를 안 보고 있었기 때문이다. 사장님: 「앞으로도 지속적으로 확인해」
-#   ★ 다른 워크플로는 건드리지 않는다. 웹사이트(main 가지)에도 손대지 않는다 — ci-results 가지에만 쓴다.
+# ★ 2026-12-03 — 빌드·검사가 끝날 때마다 결과를 ci-results 가지에 파일로 남긴다.
+#   사장님: 「페일뜨는거 왜 매번 보고 안하냐」 · 「내가 깃허브 연결해줬는데」 → 「해라」
+#   깃허브 커넥터에는 액션 실행 결과를 보는 도구가 없다(파일·커밋만 읽는다). 그래서 결과를 파일로 남겨
+#   커넥터로 바로 읽는다 — 크롬 없이 성공·실패, 실패한 단계, 실패한 작업의 로그 끝 200줄을 본다.
+#   ★ 다른 워크플로는 건드리지 않는다. 그쪽이 끝나면(workflow_run · completed) 이것이 따로 돈다.
 #   파일: <워크플로 파일 이름>/<번호>.txt · <워크플로 파일 이름>/latest.txt · LOG.tsv(한 줄씩 쌓임)
 name: 결과 남기기
 on:
   workflow_run:
     workflows:
-      - collect-current
-      - eot20-coast
-      - collect-jp
-      - collect-jp-tide
-      - collect-kr
-      - collect-metarea
-      - collect-news
-      - spot-check
-      - collect-tide
-      - build-web
+      - 안드로이드 전체 기능 에뮬레이터 검사
+      - 안드로이드 효율 재기
+      - 안드로이드 앱 만들어 올리기
+      - iOS build check
+      - 아이폰 충돌보고서 가져오기
+      - 아이폰 전체 기능 시뮬레이터 검사
+      - 아이폰 효율 재기
+      - iOS 앱 만들어 올리기
+      - 아이폰 인증서 보관함 살려 두기
+      - 새 앱 빌드
+      - 패치 붙이기
     types: [completed]
 
 permissions:
@@ -64,21 +66,14 @@ jobs:
             gh api "repos/$REPO/actions/jobs/$jid/logs" 2>/dev/null | tail -n 200 >> "$R" || echo "(로그를 못 받음)" >> "$R"
           done
           cat "$R"
-          # 여러 개가 거의 같이 끝나도 결과가 빠지지 않게 — 받아서 붙이고, 그사이 바뀌었으면 다시 (최대 8번)
-          for TRY in 1 2 3 4 5 6 7 8; do
-            W="$RUNNER_TEMP/w$TRY"; rm -rf "$W"; mkdir -p "$W"; cd "$W"
-            git init -q -b ci-results
-            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git remote add o "https://x-access-token:${GH_TOKEN}@github.com/$REPO.git"
-            BASE=""
-            if git fetch -q o ci-results 2>/dev/null; then BASE=$(git rev-parse FETCH_HEAD); git checkout -q -B ci-results FETCH_HEAD; fi
-            mkdir -p "$base"
-            cp "$R" "$base/$RUNNO.txt"; cp "$R" "$base/latest.txt"
-            printf '%s\t%s\t%s #%s\t%s\n' "$UPDATED" "$CONC" "$base" "$RUNNO" "${SHA:0:7}" >> LOG.tsv
-            git add -A
-            git commit -qm "$base #$RUNNO $CONC"
-            if [ -n "$BASE" ]; then LEASE="--force-with-lease=ci-results:$BASE"; else LEASE=""; fi
-            if git push -q $LEASE o HEAD:ci-results; then exit 0; fi
-            sleep $((5 + RANDOM % 20))
-          done
-          echo "결과를 8번 다 못 올림"; exit 1
+          W="$RUNNER_TEMP/w"; rm -rf "$W"; mkdir -p "$W"; cd "$W"
+          git init -q -b ci-results
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add o "https://x-access-token:${GH_TOKEN}@github.com/$REPO.git"
+          if git fetch -q o ci-results 2>/dev/null; then git checkout -q -B ci-results FETCH_HEAD; fi
+          mkdir -p "$base"
+          cp "$R" "$base/$RUNNO.txt"; cp "$R" "$base/latest.txt"
+          printf '%s\t%s\t%s #%s\t%s\n' "$UPDATED" "$CONC" "$base" "$RUNNO" "${SHA:0:7}" >> LOG.tsv
+          git add -A
+          git commit -qm "$base #$RUNNO $CONC"
+          for i in 1 2 3; do git push -q o HEAD:ci-results && break; sleep 5; git fetch -q o ci-results && git rebase -q FETCH_HEAD || true; done
