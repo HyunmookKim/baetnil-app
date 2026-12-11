@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #13
+워크플로: 새 앱 빌드 (native-build) #12
 결과: failure
-커밋: cc18c92 새 앱(안드로이드): Store·Seeds·앱 틀·적재표 목록
-시작: 2026-12-11T22:03:47Z · 끝: 2026-12-11T22:12:57Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48885323499
+커밋: 7589575 새 앱: 배 목록·배 고르기·배 등록·적재표 목록(찾기·정렬·수량·수정·삭제) · 폰 DB 바로 그리고 뒤에서 맞추기(_m·…
+시작: 2026-12-11T22:02:13Z · 끝: 2026-12-11T22:14:43Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48885070873
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → failure
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,215 +20,209 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
 
-── 실패한 작업 150337462590 — 로그 끝 200줄
+── 실패한 작업 150336552576 — 로그 끝 200줄
 (오류 줄만 먼저)
-2026-12-11T22:04:42.3053608Z > Task :app:compileDebugKotlin FAILED
-2026-12-11T22:04:42.4039334Z BUILD FAILED in 34s
+2026-12-11T22:03:33.5239300Z > Task :app:compileDebugKotlin FAILED
+2026-12-11T22:03:33.6242778Z BUILD FAILED in 48s
 (로그 끝)
-2026-12-11T22:03:54.3103579Z   cache-disabled: false
-2026-12-11T22:03:54.3103840Z   cache-read-only: false
-2026-12-11T22:03:54.3104130Z   cache-write-only: false
-2026-12-11T22:03:54.3104404Z   cache-overwrite-existing: false
-2026-12-11T22:03:54.3104887Z   cache-cleanup: on-success
-2026-12-11T22:03:54.3105191Z   gradle-home-cache-includes: caches
-notifications
-
-2026-12-11T22:03:54.3105525Z   add-job-summary: always
-2026-12-11T22:03:54.3105803Z   add-job-summary-as-pr-comment: never
-2026-12-11T22:03:54.3106098Z   dependency-graph: disabled
-2026-12-11T22:03:54.3106406Z   dependency-graph-report-dir: dependency-graph-reports
-2026-12-11T22:03:54.3106756Z   dependency-graph-continue-on-failure: true
-2026-12-11T22:03:54.3107062Z   build-scan-publish: false
-2026-12-11T22:03:54.3107330Z   validate-wrappers: true
-2026-12-11T22:03:54.3107647Z   allow-snapshot-wrappers: false
-2026-12-11T22:03:54.3107936Z   gradle-home-cache-strict-match: false
-2026-12-11T22:03:54.3108222Z   workflow-job-context: null
-2026-12-11T22:03:54.3109889Z   github-token: ***
-2026-12-11T22:03:54.3110135Z env:
-2026-12-11T22:03:54.3110441Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
-2026-12-11T22:03:54.3110864Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
-2026-12-11T22:03:54.3111211Z ##[endgroup***
-2026-12-11T22:03:55.9274074Z Merged default JDK locations into /home/runner/.m2/toolchains.xml
-2026-12-11T22:03:55.9275145Z Preparing cache for cleanup.
-2026-12-11T22:03:55.9285715Z ##[group***Restore Gradle state from cache
-2026-12-11T22:03:56.1013164Z Cache hit for restore-key: gradle-home-v1|Linux-X64|android[ba100222c7db15beeebe19a1254c3140***-75895751e35939ddcfa01fdbeaa0aa65ac62a364
-2026-12-11T22:03:56.9051773Z Received 7810519 of 7810519 (100.0%), 11.1 MBs/sec
-2026-12-11T22:03:56.9052470Z Cache Size: ~7 MB (7810519 B)
-2026-12-11T22:03:56.9086565Z [command***/usr/bin/tar -xf /home/runner/work/_temp/919c2f21-17a4-4a43-ab93-3d9a44371821/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
-2026-12-11T22:03:57.0425349Z Cache restored successfully
-2026-12-11T22:03:57.0432046Z Restored cache entry with key gradle-home-v1|Linux-X64|android[ba100222c7db15beeebe19a1254c3140***-cc18c920943f3ef0ee9d20318d5c22b6cda1df07 to /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 1115ms
-2026-12-11T22:03:57.1963151Z Cache hit for: gradle-groovy-dsl-v1-5ca8f1eda088c2de2aac0d909c05af8f
-2026-12-11T22:03:57.2225174Z Cache hit for: gradle-dependencies-v1-79599d993fa83cc62e1939a1bec6839e
-2026-12-11T22:03:57.2260391Z Cache hit for: gradle-instrumented-jars-v1-65c760fdbeb8ecfac4454d841826413b
-2026-12-11T22:03:57.2280636Z Cache hit for: gradle-kotlin-dsl-v1-521511f3ea473f7de1ddc2d6ae77b99c
-2026-12-11T22:03:57.2457825Z Cache hit for: gradle-transforms-v1-11769244e9b37d680c3559ffe5402455
-2026-12-11T22:03:57.2913970Z Received 77086 of 77086 (100.0%), 2.2 MBs/sec
-2026-12-11T22:03:57.2914485Z Cache Size: ~0 MB (77086 B)
-2026-12-11T22:03:57.2933906Z [command***/usr/bin/tar -xf /home/runner/work/_temp/fc8db3c7-2e07-4c21-b59a-0fea4daf0477/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
-2026-12-11T22:03:57.3049162Z Cache restored successfully
-2026-12-11T22:03:57.3051055Z Restored cache entry with key gradle-kotlin-dsl-v1-521511f3ea473f7de1ddc2d6ae77b99c to /home/runner/.gradle/caches/*/kotlin-dsl/accessors/*/,/home/runner/.gradle/caches/*/kotlin-dsl/scripts/*/ in 261ms
-2026-12-11T22:03:57.6908724Z Received 64252 of 64252 (100.0%), 0.2 MBs/sec
-2026-12-11T22:03:57.6909316Z Cache Size: ~0 MB (64252 B)
-2026-12-11T22:03:57.6911213Z Received 112113 of 112113 (100.0%), 0.3 MBs/sec
-2026-12-11T22:03:57.6911724Z Cache Size: ~0 MB (112113 B)
-2026-12-11T22:03:57.6929083Z [command***/usr/bin/tar -xf /home/runner/work/_temp/72c44d4f-946a-44fa-a1b8-254876562cf6/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
-2026-12-11T22:03:57.6957572Z [command***/usr/bin/tar -xf /home/runner/work/_temp/1a9034c0-27f2-4cb5-8fbc-a53f0850dffc/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
-2026-12-11T22:03:57.7022816Z Cache restored successfully
-2026-12-11T22:03:57.7024056Z Restored cache entry with key gradle-instrumented-jars-v1-65c760fdbeb8ecfac4454d841826413b to /home/runner/.gradle/caches/jars-*/*/ in 659ms
-2026-12-11T22:03:57.7141754Z Cache restored successfully
-2026-12-11T22:03:57.7143239Z Restored cache entry with key gradle-groovy-dsl-v1-5ca8f1eda088c2de2aac0d909c05af8f to /home/runner/.gradle/caches/*/groovy-dsl/*/ in 670ms
-2026-12-11T22:03:58.5040249Z Received 109051904 of 240215912 (45.4%), 95.2 MBs/sec
-2026-12-11T22:03:58.5196376Z Received 104857600 of 371800208 (28.2%), 99.9 MBs/sec
-2026-12-11T22:03:59.1671539Z Received 240215912 of 240215912 (100.0%), 130.5 MBs/sec
-2026-12-11T22:03:59.1672987Z Cache Size: ~229 MB (240215912 B)
-2026-12-11T22:03:59.1788887Z [command***/usr/bin/tar -xf /home/runner/work/_temp/24199b90-e7ec-4b98-b163-110197c4b16a/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
-2026-12-11T22:03:59.5201419Z Received 201326592 of 371800208 (54.1%), 96.0 MBs/sec
-2026-12-11T22:04:00.5207338Z Received 364904448 of 371800208 (98.1%), 115.9 MBs/sec
-2026-12-11T22:04:00.5557223Z Received 371800208 of 371800208 (100.0%), 116.8 MBs/sec
-2026-12-11T22:04:00.5564712Z Cache Size: ~355 MB (371800208 B)
-2026-12-11T22:04:00.5586648Z [command***/usr/bin/tar -xf /home/runner/work/_temp/54f0757f-2b6a-41c8-9222-e7b9d9f855fc/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
-2026-12-11T22:04:01.1615411Z Cache restored successfully
-2026-12-11T22:04:01.1738794Z Restored cache entry with key gradle-transforms-v1-11769244e9b37d680c3559ffe5402455 to /home/runner/.gradle/caches/transforms-4/*/,/home/runner/.gradle/caches/*/transforms/*/ in 4129ms
-2026-12-11T22:04:01.3030447Z Cache restored successfully
-2026-12-11T22:04:01.3179620Z Restored cache entry with key gradle-dependencies-v1-79599d993fa83cc62e1939a1bec6839e to /home/runner/.gradle/caches/modules-*/files-*/*/*/*/* in 4274ms
-2026-12-11T22:04:01.3379599Z ##[endgroup***
-2026-12-11T22:04:01.3463273Z ##[group***All Gradle Wrapper jars are valid
-2026-12-11T22:04:01.3464958Z ✓ Found known Gradle Wrapper JAR files:
-2026-12-11T22:04:01.3486335Z   2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046 android/gradle/wrapper/gradle-wrapper.jar
-2026-12-11T22:04:01.3487364Z ##[endgroup***
-2026-12-11T22:04:01.4456472Z ##[group***Provision Gradle 9.9.4
-2026-12-11T22:04:05.5749497Z Cache hit for: gradle-9.9.4
-2026-12-11T22:04:06.7270040Z Received 134217728 of 135012426 (99.4%), 127.9 MBs/sec
-2026-12-11T22:04:06.7530428Z Received 135012426 of 135012426 (100.0%), 125.4 MBs/sec
-2026-12-11T22:04:06.7531792Z Cache Size: ~129 MB (135012426 B)
-2026-12-11T22:04:06.7548200Z [command***/usr/bin/tar -xf /home/runner/work/_temp/29b25274-dc3c-4fdd-88a5-5ec76525ca89/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
-2026-12-11T22:04:06.8870121Z Cache restored successfully
-2026-12-11T22:04:06.8930150Z Restored Gradle distribution gradle-9.9.4 from cache to /home/runner/work/_temp/.gradle-actions/gradle-installations/downloads/gradle-9.9.4-bin.zip
-2026-12-11T22:04:06.8942007Z [command***/usr/bin/unzip -o -q /home/runner/work/_temp/.gradle-actions/gradle-installations/downloads/gradle-9.9.4-bin.zip
-2026-12-11T22:04:07.6438604Z Extracted Gradle 9.9.4 to /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.4
-2026-12-11T22:04:07.6440228Z Provisioned Gradle executable /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.4/bin/gradle
-2026-12-11T22:04:07.6441155Z ##[endgroup***
-2026-12-11T22:04:07.6751928Z ##[group***Run bash ci/native-android.sh "build"
-2026-12-11T22:04:07.6752353Z [36;1mbash ci/native-android.sh "build"[0m
-2026-12-11T22:04:07.6781851Z shell: /usr/bin/bash -e ***0***
-2026-12-11T22:04:07.6782166Z env:
-2026-12-11T22:04:07.6782509Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
-2026-12-11T22:04:07.6782964Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
-2026-12-11T22:04:07.6783379Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
-2026-12-11T22:04:07.6783706Z   GRADLE_USER_HOME: /home/runner/.gradle
-2026-12-11T22:04:07.6784026Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
-2026-12-11T22:04:07.6784347Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
-2026-12-11T22:04:07.6784899Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
-2026-12-11T22:04:07.6785331Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
-2026-12-11T22:04:07.6785668Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
-2026-12-11T22:04:07.6789649Z   GOOGLE_SERVICES_JSON: ***
-2026-12-11T22:04:07.6789934Z ##[endgroup***
-2026-12-11T22:04:07.8830777Z en 3497 줄
-2026-12-11T22:04:07.8941558Z ru 3497 줄
-2026-12-11T22:04:07.8997567Z ja 3497 줄
-2026-12-11T22:04:07.9500672Z google-services.json 넣음
-2026-12-11T22:04:08.7026440Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-2026-12-11T22:04:09.9026175Z Daemon will be stopped at the end of the build 
-2026-12-11T22:04:17.3028300Z > Task :app:preBuild UP-TO-DATE
-2026-12-11T22:04:17.3045739Z > Task :app:preDebugBuild UP-TO-DATE
-2026-12-11T22:04:17.3065822Z > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-2026-12-11T22:04:17.4030378Z > Task :app:generateDebugBuildConfig
-2026-12-11T22:04:17.4056154Z > Task :app:generateDebugResources
-2026-12-11T22:04:17.4057069Z > Task :app:processDebugGoogleServices
-2026-12-11T22:04:17.6039668Z > Task :app:packageDebugResources
-2026-12-11T22:04:18.0016404Z > Task :app:processDebugNavigationResources
-2026-12-11T22:04:19.3046908Z > Task :app:generateDebugAssets UP-TO-DATE
-2026-12-11T22:04:19.3073431Z > Task :app:javaPreCompileDebug
-2026-12-11T22:04:19.3103182Z > Task :app:parseDebugLocalResources
-2026-12-11T22:04:19.4041010Z > Task :app:mergeDebugAssets
-2026-12-11T22:04:19.5046165Z > Task :app:compressDebugAssets
-2026-12-11T22:04:19.5050153Z > Task :app:generateDebugRFile
-2026-12-11T22:04:21.5018856Z > Task :app:generateDebugGlobalSynthetics
-2026-12-11T22:04:22.0026119Z > Task :app:desugarDebugFileDependencies
-2026-12-11T22:04:22.0057423Z > Task :app:checkDebugDuplicateClasses
-2026-12-11T22:04:22.1037638Z > Task :app:checkDebugAarMetadata
-2026-12-11T22:04:22.2056043Z > Task :app:mergeLibDexDebug
-2026-12-11T22:04:22.2056772Z > Task :app:mapDebugSourceSetPaths
-2026-12-11T22:04:22.3035743Z > Task :app:compileDebugNavigationResources
-2026-12-11T22:04:24.7055248Z > Task :app:createDebugCompatibleScreenManifests
-2026-12-11T22:04:24.7085651Z > Task :app:extractDeepLinksDebug
-2026-12-11T22:04:25.5056293Z > Task :app:processDebugMainManifest
-2026-12-11T22:04:25.8029755Z > Task :app:processDebugManifest
-2026-12-11T22:04:26.1046192Z > Task :app:processDebugManifestForPackage
-2026-12-11T22:04:26.2028125Z > Task :app:mergeDebugJniLibFolders
-2026-12-11T22:04:26.3026147Z > Task :app:mergeDebugResources
-2026-12-11T22:04:26.4050473Z > Task :app:mergeDebugNativeLibs
-2026-12-11T22:04:26.7055271Z 
-2026-12-11T22:04:26.7056403Z > Task :app:stripDebugDebugSymbols
-2026-12-11T22:04:26.7146353Z Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
-2026-12-11T22:04:27.3025067Z 
-2026-12-11T22:04:27.3056098Z > Task :app:processDebugResources
-2026-12-11T22:04:28.4075978Z > Task :app:validateSigningDebug
-2026-12-11T22:04:28.4105935Z > Task :app:writeDebugAppMetadata
-2026-12-11T22:04:28.5020756Z > Task :app:writeDebugSigningConfigVersions
-2026-12-11T22:04:28.5026992Z > Task :app:preDebugUnitTestBuild UP-TO-DATE
-2026-12-11T22:04:28.5027723Z > Task :app:javaPreCompileDebugUnitTest
-2026-12-11T22:04:34.2085902Z > Task :app:kspDebugKotlin
-2026-12-11T22:04:35.0086031Z > Task :app:mergeExtDexDebug
-2026-12-11T22:04:42.3018801Z 
-2026-12-11T22:04:42.3052956Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Shell.kt:72:55 Unresolved reference 'Stow'.
-2026-12-11T22:04:42.3053608Z > Task :app:compileDebugKotlin FAILED
-2026-12-11T22:04:42.4017892Z 
-2026-12-11T22:04:42.4019054Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797026651790.json
-2026-12-11T22:04:42.4028647Z FAILURE: Build failed with an exception.
-2026-12-11T22:04:42.4029249Z 34 actionable tasks: 34 executed
-2026-12-11T22:04:42.4030778Z 
-2026-12-11T22:04:42.4031243Z * What went wrong:
-2026-12-11T22:04:42.4032248Z Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
-2026-12-11T22:04:42.4033450Z > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-2026-12-11T22:04:42.4034428Z    > Compilation error. See log for more details
-2026-12-11T22:04:42.4035082Z 
-2026-12-11T22:04:42.4035407Z * Try:
-2026-12-11T22:04:42.4036114Z > Run with --stacktrace option to get the stack trace.
-2026-12-11T22:04:42.4036892Z > Run with --info or --debug option to get more log output.
-2026-12-11T22:04:42.4037731Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
-2026-12-11T22:04:42.4038549Z > Get more help at https://help.gradle.org.
-2026-12-11T22:04:42.4039005Z 
-2026-12-11T22:04:42.4039334Z BUILD FAILED in 34s
-2026-12-11T22:04:42.8090894Z ##[error***Process completed with exit code 1.
-2026-12-11T22:04:42.8239135Z Post job cleanup.
-2026-12-11T22:04:43.0002918Z In post-action step
-2026-12-11T22:04:43.0011776Z ##[group***Stopping Gradle daemons
-2026-12-11T22:04:43.0013105Z Stopping Gradle daemons for /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.4
-2026-12-11T22:04:43.0022557Z [command***/home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.4/bin/gradle --stop
-2026-12-11T22:04:43.4816651Z No Gradle daemons are running.
-2026-12-11T22:04:43.5038222Z ##[endgroup***
-2026-12-11T22:04:43.5038788Z Not performing cache-cleanup due to build failure
-2026-12-11T22:04:43.5039731Z ##[group***Caching Gradle state
-2026-12-11T22:04:46.4112669Z [command***/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --files-from manifest.txt --use-compress-program zstdmt
-2026-12-11T22:04:47.1318672Z Sent 7804614 of 7804614 (100.0%), 17.1 MBs/sec
-2026-12-11T22:04:47.3111515Z Saved cache entry with key gradle-home-v1|Linux-X64|android[ba100222c7db15beeebe19a1254c3140***-cc18c920943f3ef0ee9d20318d5c22b6cda1df07 from /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 910ms
-2026-12-11T22:04:47.3113109Z ##[endgroup***
-2026-12-11T22:04:47.3116368Z Generating Job Summary
-2026-12-11T22:04:47.3125190Z Completed post-action step
-2026-12-11T22:04:47.3339028Z Post job cleanup.
-2026-12-11T22:04:47.4306229Z (node:2577) [DEP0040*** DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
-2026-12-11T22:04:47.4307176Z (Use `node --trace-deprecation ...` to show where the warning was created)
-2026-12-11T22:04:47.4511215Z Post job cleanup.
-2026-12-11T22:04:47.5181524Z [command***/usr/bin/git version
-2026-12-11T22:04:47.5215982Z git version 2.56.1
-2026-12-11T22:04:47.5244286Z Temporarily overriding HOME='/home/runner/work/_temp/3cd7e4c1-c411-4e55-abe3-2d8c50b1445d' before making global git config changes
-2026-12-11T22:04:47.5245309Z Adding repository directory to the temporary git global config as a safe directory
-2026-12-11T22:04:47.5249139Z [command***/usr/bin/git config --global --add safe.directory /home/runner/work/baetnil-app/baetnil-app
-2026-12-11T22:04:47.5291269Z [command***/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-2026-12-11T22:04:47.5327145Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-2026-12-11T22:04:47.5629549Z [command***/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-2026-12-11T22:04:47.5661393Z http.https://github.com/.extraheader
-2026-12-11T22:04:47.5673092Z [command***/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
-2026-12-11T22:04:47.5713949Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-2026-12-11T22:04:47.6027602Z [command***/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-2026-12-11T22:04:47.6059614Z [command***/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-2026-12-11T22:04:47.6429606Z Cleaning up orphan processes
-2026-12-11T22:04:47.6707356Z ##[warning***Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+2026-12-11T22:02:25.5809195Z   dependency-graph-report-dir: dependency-graph-reports
+2026-12-11T22:02:25.5809794Z   dependency-graph-continue-on-failure: true
+2026-12-11T22:02:25.5810306Z   build-scan-publish: false
+2026-12-11T22:02:25.5810753Z   validate-wrappers: true
+2026-12-11T22:02:25.5811281Z   allow-snapshot-wrappers: false
+2026-12-11T22:02:25.5811783Z   gradle-home-cache-strict-match: false
+2026-12-11T22:02:25.5812280Z   workflow-job-context: null
+2026-12-11T22:02:25.5817126Z   github-token: ***
+2026-12-11T22:02:25.5817958Z env:
+2026-12-11T22:02:25.5818881Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-11T22:02:25.5820131Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-11T22:02:25.5821176Z ##[endgroup***
+2026-12-11T22:02:27.6785255Z Merged default JDK locations into /home/runner/.m2/toolchains.xml
+2026-12-11T22:02:27.6787945Z Preparing cache for cleanup.
+2026-12-11T22:02:27.6792528Z ##[group***Restore Gradle state from cache
+2026-12-11T22:02:27.9581143Z Cache hit for restore-key: gradle-home-v1|Linux-X64|android[ba100222c7db15beeebe19a1254c3140***-c2191e5b66775af4140c471a8068db1ff157e953
+2026-12-11T22:02:29.0108923Z Received 7808616 of 7808616 (100.0%), 9.1 MBs/sec
+2026-12-11T22:02:29.0111295Z Cache Size: ~7 MB (7808616 B)
+2026-12-11T22:02:29.0160064Z [command***/usr/bin/tar -xf /home/runner/work/_temp/94cd8f3c-9342-4e0b-8b37-48e9a5ce1b4a/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
+2026-12-11T22:02:29.2031033Z Cache restored successfully
+2026-12-11T22:02:29.2040098Z Restored cache entry with key gradle-home-v1|Linux-X64|android[ba100222c7db15beeebe19a1254c3140***-75895751e35939ddcfa01fdbeaa0aa65ac62a364 to /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 1517ms
+2026-12-11T22:02:29.3809258Z Cache hit for: gradle-dependencies-v1-79599d993fa83cc62e1939a1bec6839e
+2026-12-11T22:02:29.3821731Z Cache hit for: gradle-kotlin-dsl-v1-521511f3ea473f7de1ddc2d6ae77b99c
+2026-12-11T22:02:29.3828642Z Cache hit for: gradle-instrumented-jars-v1-65c760fdbeb8ecfac4454d841826413b
+2026-12-11T22:02:29.3919301Z Cache hit for: gradle-transforms-v1-11769244e9b37d680c3559ffe5402455
+2026-12-11T22:02:29.4029695Z Cache hit for: gradle-groovy-dsl-v1-5ca8f1eda088c2de2aac0d909c05af8f
+2026-12-11T22:02:29.8434708Z Received 77086 of 77086 (100.0%), 0.3 MBs/sec
+2026-12-11T22:02:29.8435721Z Cache Size: ~0 MB (77086 B)
+2026-12-11T22:02:29.8456012Z [command***/usr/bin/tar -xf /home/runner/work/_temp/2ddbceb8-bc8a-413d-81d8-6a631d722080/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
+2026-12-11T22:02:29.8616325Z Cache restored successfully
+2026-12-11T22:02:29.8619075Z Restored cache entry with key gradle-kotlin-dsl-v1-521511f3ea473f7de1ddc2d6ae77b99c to /home/runner/.gradle/caches/*/kotlin-dsl/accessors/*/,/home/runner/.gradle/caches/*/kotlin-dsl/scripts/*/ in 656ms
+2026-12-11T22:02:29.9234807Z Received 64252 of 64252 (100.0%), 0.2 MBs/sec
+2026-12-11T22:02:29.9236240Z Cache Size: ~0 MB (64252 B)
+2026-12-11T22:02:29.9254648Z [command***/usr/bin/tar -xf /home/runner/work/_temp/3fea7bb0-facc-4263-a307-b8996a5e4b43/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
+2026-12-11T22:02:29.9367909Z Cache restored successfully
+2026-12-11T22:02:29.9369267Z Restored cache entry with key gradle-instrumented-jars-v1-65c760fdbeb8ecfac4454d841826413b to /home/runner/.gradle/caches/jars-*/*/ in 732ms
+2026-12-11T22:02:29.9469626Z Received 112113 of 112113 (100.0%), 0.3 MBs/sec
+2026-12-11T22:02:29.9470502Z Cache Size: ~0 MB (112113 B)
+2026-12-11T22:02:29.9491232Z [command***/usr/bin/tar -xf /home/runner/work/_temp/155dad47-cd73-49c2-a3b4-40e1c36f9330/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
+2026-12-11T22:02:29.9758452Z Cache restored successfully
+2026-12-11T22:02:29.9765098Z Restored cache entry with key gradle-groovy-dsl-v1-5ca8f1eda088c2de2aac0d909c05af8f to /home/runner/.gradle/caches/*/groovy-dsl/*/ in 771ms
+2026-12-11T22:02:30.5859359Z Received 50331648 of 371800208 (13.5%), 48.0 MBs/sec
+2026-12-11T22:02:30.6143608Z Received 58720256 of 240215912 (24.4%), 55.9 MBs/sec
+2026-12-11T22:02:31.5908640Z Received 201326592 of 371800208 (54.1%), 95.8 MBs/sec
+2026-12-11T22:02:31.6280462Z Received 240215912 of 240215912 (100.0%), 113.7 MBs/sec
+2026-12-11T22:02:31.6282889Z Cache Size: ~229 MB (240215912 B)
+2026-12-11T22:02:31.6728459Z [command***/usr/bin/tar -xf /home/runner/work/_temp/52de0aec-19f4-4148-897a-830b1e0b5c47/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
+2026-12-11T22:02:32.5896527Z Received 367605904 of 371800208 (98.9%), 116.7 MBs/sec
+2026-12-11T22:02:32.6616353Z Received 371800208 of 371800208 (100.0%), 115.2 MBs/sec
+2026-12-11T22:02:32.6623476Z Cache Size: ~355 MB (371800208 B)
+2026-12-11T22:02:32.6668394Z [command***/usr/bin/tar -xf /home/runner/work/_temp/582fb349-0d0d-45c8-9e59-e5df270e70f3/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
+2026-12-11T22:02:33.5074760Z Cache restored successfully
+2026-12-11T22:02:33.5295121Z Restored cache entry with key gradle-dependencies-v1-79599d993fa83cc62e1939a1bec6839e to /home/runner/.gradle/caches/modules-*/files-*/*/*/*/* in 4325ms
+2026-12-11T22:02:34.0937659Z Cache restored successfully
+2026-12-11T22:02:34.1039638Z Restored cache entry with key gradle-transforms-v1-11769244e9b37d680c3559ffe5402455 to /home/runner/.gradle/caches/transforms-4/*/,/home/runner/.gradle/caches/*/transforms/*/ in 4898ms
+2026-12-11T22:02:34.1117465Z ##[endgroup***
+2026-12-11T22:02:34.1263038Z ##[group***All Gradle Wrapper jars are valid
+2026-12-11T22:02:34.1264665Z ✓ Found known Gradle Wrapper JAR files:
+2026-12-11T22:02:34.1265622Z   2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046 android/gradle/wrapper/gradle-wrapper.jar
+2026-12-11T22:02:34.1267214Z ##[endgroup***
+2026-12-11T22:02:34.3183333Z ##[group***Provision Gradle 9.9.4
+2026-12-11T22:02:38.9938664Z Cache hit for: gradle-9.9.4
+2026-12-11T22:02:40.2108229Z Received 62914560 of 135012426 (46.6%), 59.9 MBs/sec
+2026-12-11T22:02:40.6691360Z Received 135012426 of 135012426 (100.0%), 87.8 MBs/sec
+2026-12-11T22:02:40.6693683Z Cache Size: ~129 MB (135012426 B)
+2026-12-11T22:02:40.6719127Z [command***/usr/bin/tar -xf /home/runner/work/_temp/2146f752-a8cb-4f56-95c1-c536a902cdb6/cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --use-compress-program unzstd
+2026-12-11T22:02:40.8892885Z Cache restored successfully
+2026-12-11T22:02:40.8952101Z Restored Gradle distribution gradle-9.9.4 from cache to /home/runner/work/_temp/.gradle-actions/gradle-installations/downloads/gradle-9.9.4-bin.zip
+2026-12-11T22:02:40.8970294Z [command***/usr/bin/unzip -o -q /home/runner/work/_temp/.gradle-actions/gradle-installations/downloads/gradle-9.9.4-bin.zip
+2026-12-11T22:02:41.9126440Z Extracted Gradle 9.9.4 to /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.4
+2026-12-11T22:02:41.9129425Z Provisioned Gradle executable /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.4/bin/gradle
+2026-12-11T22:02:41.9132119Z ##[endgroup***
+2026-12-11T22:02:41.9544606Z ##[group***Run bash ci/native-android.sh "build"
+2026-12-11T22:02:41.9545308Z [36;1mbash ci/native-android.sh "build"[0m
+2026-12-11T22:02:41.9581748Z shell: /usr/bin/bash -e ***0***
+2026-12-11T22:02:41.9582275Z env:
+2026-12-11T22:02:41.9582856Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-11T22:02:41.9583665Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-11T22:02:41.9584382Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-11T22:02:41.9584945Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-11T22:02:41.9585476Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-11T22:02:41.9586036Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-11T22:02:41.9586962Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-11T22:02:41.9587758Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-11T22:02:41.9588350Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-11T22:02:41.9596150Z   GOOGLE_SERVICES_JSON: ***
+2026-12-11T22:02:41.9596634Z ##[endgroup***
+2026-12-11T22:02:44.7022468Z en 3497 줄
+2026-12-11T22:02:44.8017071Z ru 3497 줄
+2026-12-11T22:02:44.8331217Z ja 3497 줄
+2026-12-11T22:02:45.2363260Z google-services.json 넣음
+2026-12-11T22:02:46.1194390Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-11T22:02:47.8186487Z Daemon will be stopped at the end of the build 
+2026-12-11T22:02:57.7201458Z > Task :app:preBuild UP-TO-DATE
+2026-12-11T22:02:57.7203255Z > Task :app:preDebugBuild UP-TO-DATE
+2026-12-11T22:02:57.8210207Z > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+2026-12-11T22:02:57.8214394Z > Task :app:generateDebugBuildConfig
+2026-12-11T22:02:57.8215693Z > Task :app:generateDebugResources
+2026-12-11T22:02:57.9185428Z > Task :app:processDebugGoogleServices
+2026-12-11T22:02:58.0188214Z > Task :app:packageDebugResources
+2026-12-11T22:02:58.8185311Z > Task :app:processDebugNavigationResources
+2026-12-11T22:03:02.0203928Z > Task :app:generateDebugAssets UP-TO-DATE
+2026-12-11T22:03:02.0227741Z > Task :app:parseDebugLocalResources
+2026-12-11T22:03:02.0258326Z > Task :app:javaPreCompileDebug
+2026-12-11T22:03:02.2238651Z > Task :app:mergeDebugAssets
+2026-12-11T22:03:02.3197963Z > Task :app:compressDebugAssets
+2026-12-11T22:03:02.3207777Z > Task :app:generateDebugRFile
+2026-12-11T22:03:05.1186178Z > Task :app:generateDebugGlobalSynthetics
+2026-12-11T22:03:06.0224326Z > Task :app:desugarDebugFileDependencies
+2026-12-11T22:03:06.1186925Z > Task :app:checkDebugDuplicateClasses
+2026-12-11T22:03:06.2191472Z > Task :app:checkDebugAarMetadata
+2026-12-11T22:03:06.5196226Z > Task :app:mapDebugSourceSetPaths
+2026-12-11T22:03:06.5228155Z > Task :app:mergeLibDexDebug
+2026-12-11T22:03:06.6188210Z > Task :app:compileDebugNavigationResources
+2026-12-11T22:03:10.8208397Z > Task :app:createDebugCompatibleScreenManifests
+2026-12-11T22:03:10.8237794Z > Task :app:extractDeepLinksDebug
+2026-12-11T22:03:11.6197277Z > Task :app:processDebugMainManifest
+2026-12-11T22:03:11.9268209Z > Task :app:processDebugManifest
+2026-12-11T22:03:12.9189189Z > Task :app:processDebugManifestForPackage
+2026-12-11T22:03:12.9207934Z > Task :app:mergeDebugJniLibFolders
+2026-12-11T22:03:13.1249104Z > Task :app:mergeDebugResources
+2026-12-11T22:03:13.4198073Z > Task :app:mergeDebugNativeLibs
+2026-12-11T22:03:14.1218474Z 
+2026-12-11T22:03:14.1241997Z > Task :app:stripDebugDebugSymbols
+2026-12-11T22:03:14.1298842Z Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+2026-12-11T22:03:15.1207482Z 
+2026-12-11T22:03:15.1228195Z > Task :app:processDebugResources
+2026-12-11T22:03:16.7187112Z > Task :app:validateSigningDebug
+2026-12-11T22:03:16.7207656Z > Task :app:writeDebugAppMetadata
+2026-12-11T22:03:16.8198917Z > Task :app:writeDebugSigningConfigVersions
+2026-12-11T22:03:16.8216417Z > Task :app:preDebugUnitTestBuild UP-TO-DATE
+2026-12-11T22:03:16.8247590Z > Task :app:javaPreCompileDebugUnitTest
+2026-12-11T22:03:22.2185965Z > Task :app:kspDebugKotlin
+2026-12-11T22:03:24.9210092Z > Task :app:mergeExtDexDebug
+2026-12-11T22:03:33.5207606Z 
+2026-12-11T22:03:33.5217142Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/BaetnilApp.kt:16:29 Unresolved reference 'Store'.
+2026-12-11T22:03:33.5219916Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/MainActivity.kt:8:28 Unresolved reference 'Store'.
+2026-12-11T22:03:33.5222779Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/MainActivity.kt:11:26 Unresolved reference 'Shell'.
+2026-12-11T22:03:33.5225542Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/MainActivity.kt:25:112 Unresolved reference 'Store'.
+2026-12-11T22:03:33.5228640Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/MainActivity.kt:26:22 Unresolved reference 'Shell'.
+2026-12-11T22:03:33.5231401Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Sync.kt:38:56 Unresolved reference 'n'.
+2026-12-11T22:03:33.5234542Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Sync.kt:39:28 Unresolved reference 'n'.
+2026-12-11T22:03:33.5237488Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Sync.kt:61:23 Unresolved reference 's'.
+2026-12-11T22:03:33.5239300Z > Task :app:compileDebugKotlin FAILED
+2026-12-11T22:03:33.5241244Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Sync.kt:61:68 Unresolved reference 's'.
+2026-12-11T22:03:33.5244325Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Sync.kt:61:77 Cannot infer type for type parameter 'T'. Specify it explicitly.
+2026-12-11T22:03:33.5247754Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Sync.kt:61:77 Cannot infer type for type parameter 'R'. Specify it explicitly.
+2026-12-11T22:03:33.5250978Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Sync.kt:61:81 Cannot infer type for type parameter 'T'. Specify it explicitly.
+2026-12-11T22:03:33.6189766Z 
+2026-12-11T22:03:33.6191523Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797026570245.json
+2026-12-11T22:03:33.6219585Z FAILURE: Build failed with an exception.
+2026-12-11T22:03:33.6220596Z 34 actionable tasks: 34 executed
+2026-12-11T22:03:33.6227538Z 
+2026-12-11T22:03:33.6228103Z * What went wrong:
+2026-12-11T22:03:33.6229648Z Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+2026-12-11T22:03:33.6231965Z > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+2026-12-11T22:03:33.6233891Z    > Compilation error. See log for more details
+2026-12-11T22:03:33.6234809Z 
+2026-12-11T22:03:33.6235319Z * Try:
+2026-12-11T22:03:33.6236476Z > Run with --stacktrace option to get the stack trace.
+2026-12-11T22:03:33.6238159Z > Run with --info or --debug option to get more log output.
+2026-12-11T22:03:33.6239803Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-12-11T22:03:33.6241355Z > Get more help at https://help.gradle.org.
+2026-12-11T22:03:33.6242231Z 
+2026-12-11T22:03:33.6242778Z BUILD FAILED in 48s
+2026-12-11T22:03:34.1028775Z ##[error***Process completed with exit code 1.
+2026-12-11T22:03:34.1208948Z Post job cleanup.
+2026-12-11T22:03:34.3899390Z In post-action step
+2026-12-11T22:03:34.3914551Z ##[group***Stopping Gradle daemons
+2026-12-11T22:03:34.3916252Z Stopping Gradle daemons for /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.4
+2026-12-11T22:03:34.3933945Z [command***/home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.4/bin/gradle --stop
+2026-12-11T22:03:35.1162193Z No Gradle daemons are running.
+2026-12-11T22:03:35.1276175Z ##[endgroup***
+2026-12-11T22:03:35.1279557Z Not performing cache-cleanup due to build failure
+2026-12-11T22:03:35.1281335Z ##[group***Caching Gradle state
+2026-12-11T22:03:37.5785434Z [command***/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --files-from manifest.txt --use-compress-program zstdmt
+2026-12-11T22:03:38.7144901Z Sent 7810519 of 7810519 (100.0%), 10.7 MBs/sec
+2026-12-11T22:03:38.9136239Z Saved cache entry with key gradle-home-v1|Linux-X64|android[ba100222c7db15beeebe19a1254c3140***-75895751e35939ddcfa01fdbeaa0aa65ac62a364 from /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 1351ms
+2026-12-11T22:03:38.9138854Z ##[endgroup***
+2026-12-11T22:03:38.9144534Z Generating Job Summary
+2026-12-11T22:03:38.9156647Z Completed post-action step
+2026-12-11T22:03:38.9409737Z Post job cleanup.
+2026-12-11T22:03:39.0889869Z (node:2873) [DEP0040*** DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-11T22:03:39.0891183Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-11T22:03:39.1127731Z Post job cleanup.
+2026-12-11T22:03:39.2177894Z [command***/usr/bin/git version
+2026-12-11T22:03:39.2226539Z git version 2.56.1
+2026-12-11T22:03:39.2267774Z Temporarily overriding HOME='/home/runner/work/_temp/8b167dbd-3185-4785-89b5-61e90c9bd0cc' before making global git config changes
+2026-12-11T22:03:39.2269652Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T22:03:39.2275575Z [command***/usr/bin/git config --global --add safe.directory /home/runner/work/baetnil-app/baetnil-app
+2026-12-11T22:03:39.2347733Z [command***/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T22:03:39.2395342Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T22:03:39.2741057Z [command***/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T22:03:39.2781850Z http.https://github.com/.extraheader
+2026-12-11T22:03:39.2802316Z [command***/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-11T22:03:39.2849126Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T22:03:39.3199259Z [command***/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T22:03:39.3232232Z [command***/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T22:03:39.3692695Z Cleaning up orphan processes
+2026-12-11T22:03:39.4076981Z ##[warning***Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
