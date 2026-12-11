@@ -21,7 +21,8 @@ struct BoatRow: Codable, FetchableRecord, PersistableRecord {
     var dirty: Bool
 }
 
-final class LocalDb {
+// ★ Swift 6 — 여러 곳에서 같이 쓰는 객체는 Sendable 이라고 밝혀야 한다(DatabaseQueue 는 GRDB 7 에서 Sendable).
+final class LocalDb: Sendable {
     static let shared = try! LocalDb()
     let q: DatabaseQueue
     init() throws {
