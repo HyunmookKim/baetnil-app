@@ -1,15 +1,9 @@
-워크플로: 새 앱 빌드 (native-build) #8
+워크플로: 새 앱 빌드 (native-build) #9
 결과: success
-커밋: 4d29f06 새 아이폰 앱 — Swift 6 빌드 오류 고침 (async map · 닫힌 블록에 넘기는 값)
-시작: 2026-12-11T21:29:03Z · 끝: 2026-12-11T21:34:16Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48879636245
+커밋: a266b60 새 앱 — 화면 말 사전(옛 앱 I18N 을 빌드 때 그대로 뽑음, 자동 번역 없음) · 두 앱 t() 옛 앱과 같은 규칙
+시작: 2026-12-11T21:38:00Z · 끝: 2026-12-11T21:46:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48881160698
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -20,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
