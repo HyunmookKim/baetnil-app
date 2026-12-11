@@ -42,7 +42,14 @@ jobs:
       - name: 아이폰 빌드 (시뮬레이터, 서명 없음)
         working-directory: native/ios
         run: |
-          set -o pipefail
+          set +e
           xcodebuild -project Baetnil.xcodeproj -scheme Baetnil -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -n 80
+            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1
+          rc=$?
+          tail -n 60 build.log
+          if [ $rc -ne 0 ]; then
+            echo "==== 오류 줄 ===="
+            grep -E "error:|\*\* BUILD FAILED" build.log | head -n 60
+            exit $rc
+          fi
