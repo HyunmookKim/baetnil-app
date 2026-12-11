@@ -35,3 +35,21 @@ targets:
         product: FirebaseFirestore
       - package: GRDB
         product: GRDB
+  BaetnilTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [BaetnilTests]
+    dependencies:
+      - target: Baetnil
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "6.0"
+schemes:
+  Baetnil:
+    build:
+      targets:
+        Baetnil: all
+        BaetnilTests: [test]
+    test:
+      targets: [BaetnilTests]

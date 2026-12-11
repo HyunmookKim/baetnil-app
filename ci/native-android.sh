@@ -9,7 +9,8 @@ if [ -n "$GOOGLE_SERVICES_JSON" ]; then
   echo "google-services.json 넣음"
 fi
 case "${1:-build}" in
-  build) gradle --no-daemon :app:assembleDebug; ls -la app/build/outputs/apk/debug/ ;;
+  build) gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest; ls -la app/build/outputs/apk/debug/
+         grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml || true ;;
   *) echo "모르는 일: $1"; exit 1 ;;
 esac
 rm -f app/google-services.json

@@ -13,10 +13,13 @@ xcodegen generate
 case "${1:-build}" in
   build)
     set +e
+    # 검사까지 돌린다 — 깔려 있는 아이폰 시뮬레이터 하나를 고른다(이름은 맥 기계마다 다르다)
+    SIM=$(xcrun simctl list devices available | grep -E "^\s+iPhone" | head -n 1 | grep -oE "[0-9A-F-]{36}")
+    echo "시뮬레이터: $SIM"
     xcodebuild -project Baetnil.xcodeproj -scheme Baetnil -configuration Debug \
-      -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-      CODE_SIGNING_ALLOWED=NO build > build.log 2>&1
+      -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO test > build.log 2>&1
     rc=$?
+    grep -E "Test Suite .* (passed|failed)|Executed [0-9]+ test" build.log | tail -n 5
     tail -n 60 build.log
     if [ $rc -ne 0 ]; then echo "==== 오류 줄 ===="; grep -E "error:|\*\* BUILD FAILED" build.log | head -n 60; fi
     rm -f Baetnil/GoogleService-Info.plist

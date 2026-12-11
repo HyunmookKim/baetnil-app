@@ -11,6 +11,7 @@ struct Rec: Codable, FetchableRecord, PersistableRecord {
     var json: String
     var updatedAt: Int64
     var dirty: Bool
+    var deleted: Bool
 }
 
 struct BoatRow: Codable, FetchableRecord, PersistableRecord {
@@ -37,6 +38,7 @@ final class LocalDb: Sendable {
                 t.column("json", .text).notNull()
                 t.column("updatedAt", .integer).notNull()
                 t.column("dirty", .boolean).notNull().defaults(to: false)
+                t.column("deleted", .boolean).notNull().defaults(to: false)
                 t.primaryKey(["boatId", "coll", "id"])
             }
             try db.create(index: "rec_boat_coll", on: "rec", columns: ["boatId", "coll"])
@@ -45,6 +47,13 @@ final class LocalDb: Sendable {
                 t.column("json", .text).notNull()
                 t.column("updatedAt", .integer).notNull()
                 t.column("dirty", .boolean).notNull().defaults(to: false)
+            }
+            try db.create(table: "syncstate") { t in
+                t.column("boatId", .text).notNull()
+                t.column("coll", .text).notNull()
+                t.column("u", .text).notNull()
+                t.column("n", .integer).notNull()
+                t.primaryKey(["boatId", "coll"])
             }
         }
         try m.migrate(q)

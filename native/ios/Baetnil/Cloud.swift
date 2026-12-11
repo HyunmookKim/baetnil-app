@@ -1,0 +1,80 @@
+import Foundation
+import FirebaseFirestore
+
+// ★ 서버(파이어스토어)와 주고받기 — 옛 앱(index.html cloud api, 5.44)·안드로이드(Cloud.kt)와 같은 방식·같은 자료 모양.
+//   받기: 칸마다 지난번 자국(_u) 뒤에 바뀐 것만 + 서버 개수. 처음이면 통째로. 권한 없는 칸은 그 칸만 건너뛴다.
+//   올리기: 내용 그대로 + _u(올린 시각). 칸마다 따로, 200개씩.
+final class Cloud: @unchecked Sendable {
+    static let colls = ["items","trash","maint","repair","voyage","fuel","runs","contacts",
+                        "vdocs","checkt","mrtrash","lockers","shapes","posts","dgimgs","reviews","scheds"]
+
+    struct Pulled { var mode: String; var rows: [(String, [String: Any])]?; var n: Int64; var u: String }
+
+    private let db: Firestore
+    init(db: Firestore = Firestore.firestore()) { self.db = db }
+
+    private func rowOf(_ m: [String: Any]) -> ([String: Any], String) {
+        var o = m
+        let u = (o.removeValue(forKey: "_u") as? String) ?? ""
+        if let z = o["trkz"] as? String, let pts = Track.decode(z) { o["trk"] = Track.toJson(pts); o.removeValue(forKey: "trkz") }
+        return (o, u)
+    }
+
+    func myBoats(uid: String) async throws -> [[String: Any]] {
+        let snap = try await db.collection("boats").whereField(FieldPath(["members", uid]), isGreaterThan: "").getDocuments()
+        return snap.documents.map { d in var o = d.data(); o["id"] = d.documentID; return o }
+    }
+
+    private func full(_ boatId: String, _ coll: String) async throws -> Pulled {
+        let snap = try await db.collection("boats").document(boatId).collection(coll).getDocuments()
+        var u = ""
+        let rows = snap.documents.map { d -> (String, [String: Any]) in let (o, du) = rowOf(d.data()); if du > u { u = du }; return (d.documentID, o) }
+        return Pulled(mode: "full", rows: rows, n: Int64(snap.count), u: u)
+    }
+
+    private func diff(_ boatId: String, _ coll: String, _ base: SyncState) async throws -> Pulled {
+        let c = db.collection("boats").document(boatId).collection(coll)
+        guard let cnt = try? await c.count.getAggregation(source: .server) else { return try await full(boatId, coll) }
+        let snap = try await c.whereField("_u", isGreaterThan: base.u).getDocuments()
+        var u = base.u
+        let rows = snap.documents.map { d -> (String, [String: Any]) in let (o, du) = rowOf(d.data()); if du > u { u = du }; return (d.documentID, o) }
+        return Pulled(mode: "diff", rows: rows, n: cnt.count.int64Value, u: u)
+    }
+
+    func pull(_ boatId: String, base: [String: SyncState]) async throws -> [String: Pulled] {
+        var out: [String: Pulled] = [:]
+        for coll in Cloud.colls {
+            do { out[coll] = try await (base[coll].map { try await diff(boatId, coll, $0) } ?? full(boatId, coll)) }
+            catch let e as NSError where e.domain == FirestoreErrorDomain && e.code == FirestoreErrorCode.permissionDenied.rawValue {
+                out[coll] = Pulled(mode: "skip", rows: nil, n: 0, u: "")
+            }
+        }
+        return out
+    }
+
+    func pullColl(_ boatId: String, _ coll: String) async throws -> Pulled { try await full(boatId, coll) }
+
+    func push(_ boatId: String, sets: [String: [String: [String: Any]]], dels: [String: [String]]) async -> (Set<String>, [String: String]) {
+        let stamp = Track.iso(Int64((Date().timeIntervalSince1970 * 1000).rounded(.down)))
+        var ok = Set<String>(); var failed: [String: String] = [:]
+        for coll in Set(sets.keys).union(dels.keys) {
+            var ops: [(String, String, [String: Any]?)] = []
+            sets[coll]?.forEach { ops.append(("set", $0.key, $0.value)) }
+            dels[coll]?.forEach { ops.append(("del", $0, nil)) }
+            do {
+                var off = 0
+                while off < ops.count {
+                    let b = db.batch()
+                    for (op, id, body) in ops[off..<min(off + 200, ops.count)] {
+                        let r = db.collection("boats").document(boatId).collection(coll).document(id)
+                        if op == "set" { var m = body ?? [:]; m["_u"] = stamp; b.setData(m, forDocument: r) } else { b.deleteDocument(r) }
+                    }
+                    try await b.commit()
+                    off += 200
+                }
+                ok.insert(coll)
+            } catch { failed[coll] = error.localizedDescription }
+        }
+        return (ok, failed)
+    }
+}
