@@ -1,4 +1,4 @@
-// 뱱일 — 진짜 안드로이드 앱 (Kotlin · Jetpack Compose · Room · Firebase)
+// 뱃일 — 진짜 안드로이드 앱 (Kotlin · Jetpack Compose · Room · Firebase)
 // 사장님: 「근본부터 다시 똑바로 만들라고」 (2026-12-11)
 plugins {
     id("com.android.application")
