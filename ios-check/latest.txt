@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #364
+워크플로: iOS build check (ios-check) #366
 결과: success
-커밋: a266b60 새 앱 — 화면 말 사전(옛 앱 I18N 을 빌드 때 그대로 뽑음, 자동 번역 없음) · 두 앱 t() 옛 앱과 같은 규칙
-시작: 2026-12-11T21:38:00Z · 끝: 2026-12-11T21:41:19Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48881160561
+커밋: c2191e5 ci/native-ios.sh: 끝 줄 esac 바로잡음
+시작: 2026-12-11T21:53:48Z · 끝: 2026-12-11T21:56:16Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48883754159
 
 ── 작업: build → success
   1. Set up job → success
