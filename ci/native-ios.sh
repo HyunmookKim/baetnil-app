@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# ★ 2026-12-11 — 새 아이폰 앱(native/ios) 빌드 (맥). 자동 작업 파일(native-build.yml)은 이것을 부르기만 한다.
+#   받는 값: $1 = 할 일(build) · GOOGLE_SERVICE_PLIST(있으면 파이어베이스가 붙은 빌드)
+set -e
+cd "$(dirname "$0")/../native/ios"
+command -v xcodegen >/dev/null || brew install xcodegen
+if [ -n "$GOOGLE_SERVICE_PLIST" ]; then
+  printf '%s' "$GOOGLE_SERVICE_PLIST" > /tmp/gs.raw
+  if head -c5 /tmp/gs.raw | grep -q '<'; then cp /tmp/gs.raw Baetnil/GoogleService-Info.plist; else base64 --decode -i /tmp/gs.raw -o Baetnil/GoogleService-Info.plist; fi
+  echo "GoogleService-Info.plist 넣음"
+fi
+xcodegen generate
+case "${1:-build}" in
+  build)
+    set +e
+    xcodebuild -project Baetnil.xcodeproj -scheme Baetnil -configuration Debug \
+      -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+      CODE_SIGNING_ALLOWED=NO build > build.log 2>&1
+    rc=$?
+    tail -n 60 build.log
+    if [ $rc -ne 0 ]; then echo "==== 오류 줄 ===="; grep -E "error:|\*\* BUILD FAILED" build.log | head -n 60; fi
+    rm -f Baetnil/GoogleService-Info.plist
+    exit $rc ;;
+  *) echo "모르는 일: $1"; exit 1 ;;
+esac
