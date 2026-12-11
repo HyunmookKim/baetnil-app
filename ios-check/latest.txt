@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #363
+워크플로: iOS build check (ios-check) #364
 결과: success
-커밋: 4d29f06 새 아이폰 앱 — Swift 6 빌드 오류 고침 (async map · 닫힌 블록에 넘기는 값)
-시작: 2026-12-11T21:29:03Z · 끝: 2026-12-11T21:32:20Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48879636254
+커밋: a266b60 새 앱 — 화면 말 사전(옛 앱 I18N 을 빌드 때 그대로 뽑음, 자동 번역 없음) · 두 앱 t() 옛 앱과 같은 규칙
+시작: 2026-12-11T21:38:00Z · 끝: 2026-12-11T21:41:19Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48881160561
 
 ── 작업: build → success
   1. Set up job → success
