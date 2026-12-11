@@ -1,0 +1,51 @@
+# ★ 2026-12-11 — 큰 파일(www/index.html 5.3MB)은 커넥터로 통째로 못 올린다(한 번에 보낼 글 길이 한도).
+#   그래서 바뀐 부분만 patches/<이름>.patch 로 올리면, 이 작업이 그것을 저장소에 붙이고 커밋한다.
+#   사장님: 「근데 왜 큰파일은 못올리냐」 → 이 작업을 넣는 것 허락 「그래」 (2026-12-11)
+#   ★ 붙기 전에 git apply --check 로 먼저 맞춰 본다. 안 맞으면 아무것도 안 바꾸고 실패로 끝난다.
+#   ★ 붙인 뒤에는 patches/<이름>.sha256 에 적어 둔 값과 맞는지 확인한다 — 한 글자라도 다르면 커밋하지 않는다.
+name: 패치 붙이기
+
+on:
+  push:
+    branches: [main]
+    paths: ['patches/*.patch']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-patch
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 아직 안 붙인 패치를 붙인다
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p patches/done
+          shopt -s nullglob
+          n=0; names=""
+          for p in patches/*.patch; do
+            name=$(basename "$p" .patch)
+            echo "── $name"
+            git apply --check --whitespace=nowarn "$p"
+            git apply --whitespace=nowarn "$p"
+            if [ -f "patches/$name.sha256" ]; then
+              sha256sum -c "patches/$name.sha256"
+              git mv "patches/$name.sha256" "patches/done/$name.sha256"
+            fi
+            git mv "$p" "patches/done/$name.patch"
+            n=$((n+1)); names="$names $name"
+          done
+          if [ "$n" = "0" ]; then echo "붙일 패치 없음"; exit 0; fi
+          git add -A
+          git commit -m "패치 붙임:$names"
+          git push
