@@ -21,7 +21,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: kr.baetnil.app   # 옛 앱과 같은 번호 — 스토어에서 같은 앱 업데이트
-        PRODUCT_NAME: 뱃일
+        PRODUCT_NAME: Baetnil       # 실행 파일 이름(영문) — 화면에 보이는 이름은 아래 CFBundleDisplayName 「뱃일」
         MARKETING_VERSION: "6.0"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
