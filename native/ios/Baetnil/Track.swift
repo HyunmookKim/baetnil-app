@@ -131,7 +131,7 @@ enum Track {
         if let o = v as? [String: Any] { return o.reduce(0) { $0 + fsStr($1.key) + fsSize($1.value) } }
         return 8
     }
-    private static func fsDocSize(_ path: [String], _ body: [String: Any]) -> Int { 16 + path.reduce(0) { $0 + fsStr($1) } + fsSize(body) + 32 }
+    static func fsDocSize(_ path: [String], _ body: [String: Any]) -> Int { 16 + path.reduce(0) { $0 + fsStr($1) } + fsSize(body) + 32 }
 
     /// ★★★ 5.40 — 클라우드로 올릴 항해 한 건 (기기 기록은 그대로 둔다) — 옛 앱 voyCloudBody 그대로.
     ///   ① 그대로 1MiB 안이면 그대로  ② 넘으면 항적을 짧은 글자(trkz)로  ③ 그래도 넘으면 클라우드 사본만 직선 간소화

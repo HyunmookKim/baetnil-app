@@ -1,0 +1,242 @@
+package kr.baetnil.app.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.*
+import kr.baetnil.app.I18n
+import kr.baetnil.app.data.*
+import kr.baetnil.app.t
+
+// ★ 배 공개 화면 — 옛 앱 pubLvRow · lvGuide · pubGateBox · pubGateOn · posLvRow · howPubRow · openPublish ·
+//   setPubUI · setListedUI · setBizUI · specLvSet · setTrkHide · trkHideRows 그대로.
+//   ★ 공개 스위치가 둘이다 (기록 하나하나의 것과 배 전체의 것). 배 쪽이 꺼져 있으면 왜 안 나가는지 그 자리에서 말하고,
+//     켜는 단추를 같이 둔다 (옛 4.68).
+
+private val ui = MainScope()
+
+// 옛 앱 setPubUI — 권한을 보고, 배를 저장하면 공개 사본도 같이 다시 만든다 (Store.saveBoat → Pub.refresh)
+private fun setPubUI(b: JsonObject, key: String, on: JsonElement, noPerm: String = "권한이 없습니다"): Boolean {
+    if (!Perm.can(b, "publish", "write")) { Say.tell(t(noPerm)); return false }
+    val nb = Pub.setPub(b, key, on) ?: return false
+    Store.saveBoat(nb)
+    return true
+}
+
+@Composable
+private fun hwarnColor() = OldColor.of(0xE9A79E, lookOf(Store.theme.collectAsState().value))
+@Composable
+private fun greyColor() = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value))
+
+// 옛 앱 pubGateBox — 배 공개설정에서 그 항목이 꺼져 있으면 왜 안 나가는지 말하고 켜는 단추를 둔다
+@Composable
+fun PubGateBox(key: String, edit: Boolean) {
+    val b by Store.boat.collectAsState(initial = null)
+    val bb = b ?: return
+    if (Pub.pubOn(bb, key)) return
+    val nm = t(Pub.KEYS.firstOrNull { it.k == key }?.name ?: key)
+    Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+        Text(I18n.tsub("배 공개설정에서 「{name}」이(가) 꺼져 있어 아직 공개되지 않습니다.", mapOf("name" to nm)),
+            fontSize = 13.sp, lineHeight = 21.sp, color = hwarnColor())
+        if (edit) OutlinedButton({
+            // 옛 앱 pubGateOn
+            if (setPubUI(bb, key, JsonPrimitive(true)))
+                Say.tell(I18n.tsub("{name} 공개를 켰습니다. 잠시 뒤 남의 배에 실립니다.", mapOf("name" to nm)), kind = "good")
+        }, Modifier.padding(top = 8.dp)) { Text(I18n.tsub("{name} 공개 켜기", mapOf("name" to nm))) }
+    }
+}
+
+// 옛 앱 lvGuide — 단계마다 한 줄, 지금 단계만 진하게
+@Composable
+fun LvGuide(levels: List<Pub.Lv>, cur: String, note: String) {
+    Column(Modifier.fillMaxWidth()) {
+        levels.forEach { x ->
+            Row(Modifier.alpha(if (x.k == cur) 1f else .6f)) {
+                Text(buildString { append(t(x.name)); append(" ") }, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 20.sp)
+                Text(t(x.sub), fontSize = 13.sp, lineHeight = 20.sp)
+            }
+        }
+        if (note.isNotEmpty()) Text(t(note), Modifier.alpha(.6f), fontSize = 13.sp, lineHeight = 20.sp)
+    }
+}
+
+// 고르는 줄 — 기록 창의 다른 「고르기」 칸과 같은 모양 (이름 위 · 단추 · 펼침)
+@Composable
+private fun PickRow(label: String, opts: List<Pair<String, String>>, cur: String, edit: Boolean, onPick: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Column {
+        Text(t(label), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (!edit) { Text(t(opts.firstOrNull { it.first == cur }?.second ?: ""), fontWeight = FontWeight.Bold); return@Column }
+        Box {
+            OutlinedButton({ open = true }, Modifier.fillMaxWidth()) { Text(t(opts.firstOrNull { it.first == cur }?.second ?: "")) }
+            DropdownMenu(open, { open = false }) {
+                opts.forEach { (v, l) -> DropdownMenuItem({ Text(t(l)) }, { open = false; onPick(v) }) }
+            }
+        }
+    }
+}
+
+// 옛 앱 pubLvRow — 항해일지 · 정비수첩 · 리뷰가 같은 문을 쓴다
+@Composable
+fun PubLvRow(ty: String, o: JsonObject, gateKey: String, note: String, edit: Boolean, set: (JsonObject) -> Unit) {
+    val k = Pub.mrLv(ty, o)
+    val one = Pub.pubLvOne(k)
+    PickRow("공개", Pub.PUB_LEVELS.map { it.k to it.name }, k, edit) { v ->
+        // 옛 앱 pubLvSet — 공개로 돌릴 때만 거른다. 비공개로 되돌리는 것은 언제나 된다.
+        if (v != "none" && !Pub.badOk(Pub.pubTexts(o))) return@PickRow
+        set(Pub.withLv(o, v))
+    }
+    if (k != "none") PubGateBox(gateKey, edit)
+    if (edit) LvGuide(Pub.PUB_LEVELS, k, note)
+    else Text(t(one.sub) + if (note.isNotEmpty()) " " + t(note) else "", fontSize = 13.sp, color = greyColor())
+}
+
+// 옛 앱 howPubRow — 정비수첩은 단계를 적어야 공개 줄이 나온다
+const val HOW_PUB_NOTE = "절차·사진·난이도·걸린 시간·비용·메모가 함께 공개됩니다. 전화번호처럼 다른 사람에게 보이면 안 되는 내용은 메모에 쓰지 마세요."
+@Composable
+fun HowPubRow(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
+    if (Gear.howSteps(o).isEmpty()) return
+    PubLvRow("mlog", o, "maint", HOW_PUB_NOTE, edit, set)
+}
+
+// 옛 앱 posLvRow — 배의 항해일지 공개가 꺼져 있으면 안 나온다
+@Composable
+fun PosLvRow(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
+    val b by Store.boat.collectAsState(initial = null)
+    if (!Pub.pubOn(b, "voyage")) return
+    val cur = Pub.posLv(o)
+    val one = Pub.posLvOne(o)
+    PickRow("위치 공개", Pub.POS_LEVELS.map { it.k to it.name }, cur, edit) { v -> set(JsonObject(o + ("posLv" to JsonPrimitive(v)))) }
+    Text(t(one.sub) + if (cur != "exact") "\n" + t("항적과 중간 기록의 위치도 함께 비공개됩니다. 하나라도 공개되면 나머지 위치를 알 수 있기 때문입니다.") else "",
+        fontSize = 13.sp, lineHeight = 20.sp, color = greyColor())
+}
+
+// ── 배 정보의 공개 두 줄 (옛 앱 openBoat('info') — 배 둘러보기 · 영업용)
+@Composable
+fun BoatPubRows(b: JsonObject, onPublish: () -> Unit) {
+    val canPub = Perm.can(b, "publish", "write")
+    val biz = Pub.pubOn(b, "biz")
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(t("배 둘러보기"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t(if (Pub.isPublic(b)) "켜짐" else "꺼짐"), Modifier.weight(1f))
+        if (canPub) OutlinedButton(onPublish) { Text(t("배 공개 설정")) }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(t("영업용"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t(if (biz) "영업용 배입니다" else "개인 배입니다"), Modifier.weight(1f))
+        if (canPub) OutlinedButton({ setBiz(b, !biz) }) { Text(t(if (biz) "개인용으로 전환" else "영업용으로 전환")) }
+    }
+    Text(Rich.safe(t(if (biz) "커뮤니티 <b>배 둘러보기 › 영업</b> 에 게시되어 있습니다. 손님이 검색해 볼 수 있습니다."
+        else "낚싯배·유어선·체험처럼 손님을 받는 배라면 켜 주세요. <b>배 둘러보기 › 영업</b> 에 게시됩니다.") + "\n" +
+        t("나중에 사정이 바뀌면 여기서 언제든 되돌릴 수 있습니다.")), fontSize = 13.sp, lineHeight = 20.sp, color = greyColor())
+}
+
+// 옛 앱 setBizUI — 켤 때는 한 번 묻고, 배 둘러보기를 꺼 두었으면 같이 켠다
+private fun setBiz(b: JsonObject, on: Boolean) {
+    if (!Perm.can(b, "publish", "write")) { Say.tell(t("공개 설정을 바꿀 권한이 없습니다")); return }
+    ui.launch {
+        if (on && !Say.ask(t("영업 배로 켜면 배 이름과 선종이 공개됩니다.\n\n")
+                + t("커뮤니티 › 배 둘러보기 › 영업에 표시되어 손님이 찾아볼 수 있습니다.\n")
+                + t("(물품 위치·좌표·회비·개인 메모는 켜도 공개되지 않습니다)\n\n계속할까요?"), ok = t("켜기"))) return@launch
+        var nb = b
+        if (on && ((b["pub"] as? JsonObject)?.get("listed") as? JsonPrimitive)?.booleanOrNull == false) nb = Pub.setListed(nb, true)
+        Pub.setPub(nb, "biz", JsonPrimitive(on))?.let { Store.saveBoat(it) }
+    }
+}
+
+// ── 배 공개 설정 (옛 앱 openPublish)
+@Composable
+fun PublishScreen(boatId: String, onClose: () -> Unit) {
+    val boats by Store.boats.collectAsState(initial = emptyList())
+    val locked by Store.locked.collectAsState()
+    val b = boats.firstOrNull { it.s("id") == boatId }
+    val edit = !locked
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
+            Text(t("배 공개 설정"), style = MaterialTheme.typography.titleLarge)
+        }
+        if (b == null) return@Column
+        val grey = greyColor()
+        fun need(): Boolean { if (!Perm.can(b, "publish", "write")) { Say.tell(t("공개 설정을 바꿀 권한이 없습니다")); return false }; return true }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val shown = Pub.isPublic(b)
+            // 맨 위 — 배 둘러보기에 표시 (옛 4.x listed)
+            OnOffRow(t("배 둘러보기에 표시"), t(if (shown) "지금 커뮤니티 › 배 둘러보기에 이 배가 보입니다."
+                else "지금 배 둘러보기에 이 배가 보이지 않습니다. 아래 항목 설정은 그대로 남아 있어, 다시 켜면 그대로 공개됩니다."), shown, edit) { on ->
+                if (need()) Store.saveBoat(Pub.setListed(b, on))
+            }
+            val listedOff = ((b["pub"] as? JsonObject)?.get("listed") as? JsonPrimitive)?.booleanOrNull == false
+            val head = if (shown) "<b>" + t("지금 공개 중입니다.") + "</b> " + t("배 이름과 선종은 항상 함께 보입니다.")
+                else "<b>" + t("지금은 비공개입니다.") + "</b> " + (if (listedOff) "" else t("하나라도 켜면 배 둘러보기에 표시됩니다."))
+            Text(Rich.safe(head + "<br>" + t("물품 위치, 좌표, 회비, 개인 메모는 <b>켜도 공개되지 않습니다.</b>")), fontSize = 14.sp, lineHeight = 22.sp, color = grey)
+            HorizontalDivider()
+            Pub.KEYS.forEach { k ->
+                if (k.k == "spec") {
+                    Column {
+                        Text(t(k.name), fontWeight = FontWeight.Bold)
+                        Text(t(Pub.specLvOne(b).sub), fontSize = 13.sp, color = grey)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Pub.SPEC_LEVELS.forEach { x ->
+                                val on = Pub.specLv(b) == x.k
+                                val go = { if (edit && need()) Store.saveBoat(Pub.setPub(b, "spec", when (x.k) { "none" -> JsonPrimitive(false); "full" -> JsonPrimitive("full"); else -> JsonPrimitive(true) })!!) }
+                                if (on) Button(go) { Text(t(x.name), fontSize = 13.sp) } else OutlinedButton(go) { Text(t(x.name), fontSize = 13.sp) }
+                            }
+                        }
+                    }
+                } else OnOffRow(t(k.name), t(k.sub), Pub.pubOn(b, k.k), edit) { on ->
+                    // 옛 앱 — 이 화면의 영업용 줄은 묻지 않고 바로 (묻는 것은 배 정보의 「영업용으로 전환」)
+                    if (need()) Store.saveBoat(Pub.setPub(b, k.k, JsonPrimitive(on))!!)
+                }
+            }
+            // 옛 앱 trkHideRows — 항해일지를 켰을 때만
+            if (Pub.pubOn(b, "voyage")) {
+                HorizontalDivider()
+                Text(t("항적 숨기기"), fontWeight = FontWeight.Bold)
+                val cur = Pub.trkHideNm(b)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(t("가림 반경"))
+                    Pub.TRK_HIDE.forEach { v ->
+                        val label = if (v > 0) I18n.tsub("{n}해리", mapOf("n" to (if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()))) else t("없음")
+                        val go = { if (edit && need()) Store.saveBoat(JsonObject(b + ("trkHide" to (if (v % 1.0 == 0.0) JsonPrimitive(v.toLong()) else JsonPrimitive(v))))) }
+                        if (cur == v) Button(go, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(label, fontSize = 13.sp) }
+                        else OutlinedButton(go, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(label, fontSize = 13.sp) }
+                    }
+                }
+                Text(t("항적을 켠 항해는 출발·도착 지점에서 이 반경 안의 항적을 잘라내고 표시합니다. 배의 계류 위치를 가리기 위한 것입니다."),
+                    fontSize = 13.sp, lineHeight = 20.sp, color = grey)
+            }
+            Spacer(Modifier.height(40.dp))
+        }
+    }
+}
+
+// 옛 앱 permrow — 이름 · 밑에 설명 · 오른쪽 [끄기][켜기] (잠겨 있으면 「켜짐」/「꺼짐」 글자만)
+@Composable
+private fun OnOffRow(name: String, sub: String, on: Boolean, edit: Boolean, set: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(name, fontWeight = FontWeight.Bold)
+            Text(sub, fontSize = 13.sp, lineHeight = 19.sp, color = greyColor())
+        }
+        if (!edit) Text(t(if (on) "켜짐" else "꺼짐"), Modifier.padding(horizontal = 6.dp))
+        else Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (!on) Button({ }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("끄기"), fontSize = 13.sp) }
+            else OutlinedButton({ set(false) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("끄기"), fontSize = 13.sp) }
+            if (on) Button({ }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("켜기"), fontSize = 13.sp) }
+            else OutlinedButton({ set(true) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("켜기"), fontSize = 13.sp) }
+        }
+    }
+}

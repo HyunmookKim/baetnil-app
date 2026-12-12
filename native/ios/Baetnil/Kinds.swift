@@ -38,7 +38,8 @@ enum Kinds {
     }
     // 옛 앱 mlogBody — 정비 내용 밑에 정기점검 · 수리 · 장비 줄과 「정비 절차」 머리, 부품·공구 밑에 단계들
     static func mlogAfter(_ f: F, _ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
-        if f.key == "title" { return AnyView(MlogLinks(o: o, edit: edit, set: set)) }
+        // 옛 앱 — 정비 내용 밑에 공개 줄(howPubRow, 단계를 적었을 때만), 그 밑에 정기점검 · 수리 · 장비 줄
+        if f.key == "title" { return AnyView(VStack(alignment: .leading, spacing: 8) { PubUi.howRow(o, edit, set); MlogLinks(o: o, edit: edit, set: set) }) }
         if f.key == "used" { return AnyView(HowBlock(o: o, edit: edit, set: set)) }
         return AnyView(EmptyView())
     }
@@ -362,8 +363,7 @@ enum Kinds {
     static let review = Kind(kind: "review", coll: "reviews", title: "제품 리뷰",
         name: { o in nz([o.s("maker"), o.s("model")].compactMap { $0 }.joined(separator: " ").trimmingCharacters(in: .whitespaces)) ?? (o.s("kind").map { t($0) } ?? t("(제품 없음)")) },
         sub: { o in String(repeating: "★", count: Int(o.n("stars") ?? 0)) + (o.s("date").map { "  " + $0 } ?? "") },
-        fields: [F(key: "pubLv", label: "공개", type: .select, opts: PUB),
-                 F(key: "sys", label: "계통", type: .select, opts: SYS),
+        fields: [F(key: "sys", label: "계통", type: .select, opts: SYS),
                  F(key: "kind", label: "종류", ph: "계통을 먼저 선택하면 목록이 표시됩니다"),
                  F(key: "maker", label: "제조사"),
                  F(key: "model", label: "모델", ph: "Jabsco 22405, Racor 500FG …", hint: "모델은 입력하지 않아도 됩니다. 종류와 계통으로 검색할 수 있습니다."),
@@ -382,18 +382,26 @@ enum Kinds {
                        "pubPrice": false, "date": today()]) },
         order: { $0.sorted { ($0.s("date") ?? "") > ($1.s("date") ?? "") } },
         emptyTitle: "리뷰", emptyLines: ["사용해 본 제품", "장비를 열고 「+ 제품 리뷰」를 누르면 제조사·모델이 자동으로 입력됩니다."],
-        addLabel: "+ 제품 리뷰", onSet: pubSet)
+        addLabel: "+ 제품 리뷰", onSet: pubSet,
+        // 옛 앱 rvBody — 맨 위에 공개 줄 (pubLvRow 'review')
+        top: reviewTop)
 
+    static func reviewTop(_ o: J, _ set: @escaping (J) -> Void) -> AnyView {
+        AnyView(PubLvTop(ty: "review", o: o, gateKey: "review", note: "입력하신 메모도 함께 공개됩니다. 구입 가격은 따로 켜야 공개됩니다.", set: set))
+    }
+    static func voyAfter(_ f: F, _ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
+        if f.key == "title" { return PubUi.lvRow("voyage", o, "voyage", "", edit, set) }
+        if f.key == "kind" { return PubUi.posRow(o, edit, set) }
+        return AnyView(EmptyView())
+    }
     // 옛 앱 voyName — 제목이 없으면 「출발 → 도착」
     nonisolated static func voyName(_ o: J) -> String { nz(o.s("title")) ?? [nz(o.s("from")), nz(o.s("to"))].compactMap { $0 }.joined(separator: " → ") }
     static let voyage = Kind(kind: "voyage", coll: "voyage", title: "항해일지",
         name: voyName,
         sub: { o in [o.s("date"), nz(o.s("nm")).map { $0 + " NM" }, nz(o.s("hours")).map { $0 + "h" }].compactMap { $0 }.joined(separator: " · ") },
         fields: [F(key: "title", label: "제목", ph: "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다"),
-                 F(key: "pubLv", label: "공개", type: .select, opts: PUB),
                  F(key: "date", label: "날짜", type: .date),
                  F(key: "kind", label: "종류", ph: "선택하거나 직접 입력하세요"),
-                 F(key: "posLv", label: "위치 공개", type: .select, opts: [("exact","정확한 위치"),("area","해역만"),("none","위치 비공개")]),
                  F(key: "crew", label: "동승자"),
                  F(key: "from", label: "출발", ph: "지명"),
                  F(key: "timeOut", label: "출발", type: .time),
@@ -408,7 +416,9 @@ enum Kinds {
                        "wxOut": NSNull(), "wxIn": NSNull(), "posOut": NSNull(), "posIn": NSNull()]) },
         order: { $0.sorted { (($0.s("date") ?? "") + ($0.s("timeOut") ?? "")) > (($1.s("date") ?? "") + ($1.s("timeOut") ?? "")) } },
         emptyLines: ["기록된 항해가 없습니다. 오른쪽 아래 [+]를 눌러 시작해 보세요."],
-        addLabel: "+", onSet: pubSet)
+        addLabel: "+", onSet: pubSet,
+        // 옛 앱 voyBody — 제목 밑에 공개 줄(pubLvRow 'voyage'), 종류 밑에 위치 공개 줄(posLvRow)
+        after: voyAfter)
 
     static let contact = Kind(kind: "contact", coll: "contacts", title: "연락처",
         name: { $0.s("name") ?? "" }, sub: { o in [nz(o.s("phone")), nz(o.s("email"))].compactMap { $0 }.joined(separator: " · ") },

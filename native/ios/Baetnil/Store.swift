@@ -79,7 +79,7 @@ final class Store: ObservableObject {
         let json = JSONText.str(o.o.merging(["_m": now]) { _, x in x }), id = o.id
         Task.detached { [db] in
             try? await db.q.write { d in try Rec(boatId: b, coll: coll, id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d) }
-            await MainActor.run { Store.shared.kick() }
+            await MainActor.run { Store.shared.kick(); Pub.refresh() }
         }
     }
 
@@ -94,7 +94,7 @@ final class Store: ObservableObject {
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         let json = JSONText.str(o.o.merging(["_m": now]) { _, x in x }), id = o.id
         try? db.q.write { d in try Rec(boatId: boat, coll: coll, id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d) }
-        if push { kick() }
+        if push { kick(); Pub.refresh() }
     }
 
     // 물품 지우기 — 옛 앱 deleteItem: 상자면 속까지, 휴지통(trash)에 _delAt 을 붙여 옮긴다
@@ -113,7 +113,7 @@ final class Store: ObservableObject {
                     }
                 }
             }
-            await MainActor.run { Store.shared.kick() }
+            await MainActor.run { Store.shared.kick(); Pub.refresh() }
         }
     }
 
@@ -129,7 +129,7 @@ final class Store: ObservableObject {
                     r.deleted = true; r.updatedAt = now; try r.save(d)
                 }
             }
-            await MainActor.run { Store.shared.kick() }
+            await MainActor.run { Store.shared.kick(); Pub.refresh() }
         }
     }
 
@@ -169,7 +169,7 @@ final class Store: ObservableObject {
                     }
                 }
             }
-            await MainActor.run { Store.shared.kick() }
+            await MainActor.run { Store.shared.kick(); Pub.refresh() }
         }
     }
     func mrRestore(_ e: J) {
@@ -182,7 +182,7 @@ final class Store: ObservableObject {
                     r.deleted = true; r.updatedAt = now; try r.save(d)
                 }
             }
-            await MainActor.run { Store.shared.kick() }
+            await MainActor.run { Store.shared.kick(); Pub.refresh() }
         }
     }
     func purge(_ coll: String, _ xs: [J]) {
@@ -229,7 +229,17 @@ final class Store: ObservableObject {
         if id.isEmpty { return }
         let json = JSONText.str(o.o), now = Int64(Date().timeIntervalSince1970 * 1000)
         try? db.q.write { d in try BoatRow(id: id, json: json, updatedAt: now, dirty: true).save(d) }
-        kick()
+        kick(); Pub.refresh()
+    }
+
+    // ── 배 공개(Pub)가 쓰는 읽기 — 지운 것은 빼고
+    func boatDoc(_ id: String) -> J? {
+        guard let r = try? db.q.read({ d in try BoatRow.filter(Column("id") == id).fetchOne(d) }) else { return nil }
+        return J(o: JSONText.obj(r.json))
+    }
+    func allRecs(_ boat: String, _ coll: String) -> [J] {
+        let rows = (try? db.q.read { d in try Rec.filter(Column("boatId") == boat && Column("coll") == coll && Column("deleted") == false).fetchAll(d) }) ?? []
+        return rows.map { J(o: JSONText.obj($0.json)) }
     }
 
     // ── 서버 맞추기 (뒤에서, 한 번씩 차례로)

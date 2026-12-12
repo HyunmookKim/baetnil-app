@@ -188,8 +188,11 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
     val locked by Store.locked.collectAsState()
     val b = boats.firstOrNull { it.s("id") == boatId }
     var pick by remember { mutableStateOf(false) }
+    var pub by remember { mutableStateOf(false) }
     if (b == null) { Column(Modifier.fillMaxSize().statusBarsPadding()) { IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, t("뒤로")) } }; return }
     if (pick) { PortPick(b) { pick = false }; return }
+    // 옛 앱 openPublish — 뒤로 가면 배 정보로 (data-up="openBoat('info')")
+    if (pub) { PublishScreen(boatId) { pub = false }; return }
     fun field(k: String, v: JsonElement) = Store.saveBoat(JsonObject(b + (k to v)))
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -209,6 +212,8 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
                 BoatText(b, "model", "모델", "예: First 45f5", false, Modifier.weight(1f)) { field("model", JsonPrimitive(it)) }
                 YearPick(year, true, Modifier.width(110.dp)) { y -> field("year", y?.let { JsonPrimitive(it) } ?: JsonNull) }
             }
+            // 옛 앱 openBoat('info') — 배 둘러보기 · 영업용 줄
+            BoatPubRows(b) { pub = true }
             Spacer(Modifier.height(40.dp))
         }
     }

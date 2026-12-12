@@ -128,6 +128,11 @@ object News {
     private const val REGION_FAR = 1.3
     fun boatRegion(boat: JsonObject?): String {
         val la = boat?.n("lat") ?: return ""; val lo = boat.n("lon") ?: return ""
+        return regionOfPoint(la, lo)
+    }
+    // 옛 앱 regionOfPoint — 점 하나가 어느 해역인지 (배 공개의 「해역만」이 쓴다)
+    fun regionOfPoint(la: Double, lo: Double): String {
+        if (!la.isFinite() || !lo.isFinite()) return ""
         var best = ""; var bd = Double.POSITIVE_INFINITY
         REGION_POINTS.forEach { p -> val d = (p.lat - la) * (p.lat - la) + (p.lon - lo) * (p.lon - lo); if (d < bd) { bd = d; best = p.r } }
         return if (bd <= REGION_FAR * REGION_FAR) best else ""

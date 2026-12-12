@@ -194,6 +194,7 @@ struct BoatInfo: View {
     let boatId: String
     @ObservedObject private var st = Store.shared
     @State private var pick = false
+    @State private var pub = false
     var body: some View {
         let locked = st.locked
         Group {
@@ -216,6 +217,8 @@ struct BoatInfo: View {
                                 YearPick(year: year, enabled: true) { y in field(b, "year", y.map { $0 as Any } ?? NSNull()) }.frame(width: 110)
                             }
                         }
+                        // 옛 앱 openBoat('info') — 배 둘러보기 · 영업용 두 줄
+                        BoatPubRows(b: b) { pub = true }
                         Spacer(minLength: 40)
                     }.padding(16)
                 }
@@ -225,6 +228,7 @@ struct BoatInfo: View {
             }
         }
         .navigationTitle(I18n.t("배 정보"))
+        .navigationDestination(isPresented: $pub) { PublishScreen(boatId: boatId) }
     }
     private func field(_ b: J, _ k: String, _ v: Any) { Store.shared.saveBoat(b.with([k: v])) }
 }

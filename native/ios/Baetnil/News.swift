@@ -153,6 +153,11 @@ final class News: ObservableObject {
     private static let REGION_FAR = 1.3
     static func boatRegion(_ boat: J?) -> String {
         guard let la = boat?.n("lat"), let lo = boat?.n("lon") else { return "" }
+        return regionOfPoint(la, lo)
+    }
+    // 옛 앱 regionOfPoint — 점 하나가 어느 해역인지 (배 공개의 「해역만」이 쓴다)
+    static func regionOfPoint(_ la: Double, _ lo: Double) -> String {
+        if !la.isFinite || !lo.isFinite { return "" }
         var best = ""
         var bd = Double.infinity
         for p in REGION_POINTS { let d = (p.1 - la) * (p.1 - la) + (p.2 - lo) * (p.2 - lo); if d < bd { bd = d; best = p.0 } }

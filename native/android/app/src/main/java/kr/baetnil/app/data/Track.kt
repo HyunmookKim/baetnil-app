@@ -124,7 +124,7 @@ object Track {
         is JsonArray -> v.sumOf { fsSize(it) }
         is JsonObject -> v.entries.sumOf { (k, x) -> fsStr(k) + fsSize(x) }
     }
-    private fun fsDocSize(path: List<String>, body: JsonObject) = 16 + path.sumOf { fsStr(it) } + fsSize(body) + 32
+    fun fsDocSize(path: List<String>, body: JsonObject) = 16 + path.sumOf { fsStr(it) } + fsSize(body) + 32
 
     /**
      * ★★★ 5.40 — 클라우드로 올릴 항해 한 건 (기기 기록은 그대로 둔다) — 옛 앱 voyCloudBody 그대로.

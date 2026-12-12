@@ -76,7 +76,7 @@ object Store {
         val id = o.s("id") ?: return@launch
         val body = JsonObject(o + ("_m" to JsonPrimitive(System.currentTimeMillis())))
         db.recs().put(Rec(b, coll, id, Json.str(body), System.currentTimeMillis(), dirty = true))
-        kick()
+        kick(); Pub.refresh()
     }
 
     // ── 항적(Trk)이 쓰는 문 — 기록 중인 배는 지금 고른 배와 다를 수 있어 배를 밝혀서 읽고 쓴다.
@@ -87,7 +87,7 @@ object Store {
         val id = o.s("id") ?: return
         val body = JsonObject(o + ("_m" to JsonPrimitive(System.currentTimeMillis())))
         db.recs().put(Rec(boat, coll, id, Json.str(body), System.currentTimeMillis(), dirty = true))
-        if (push) kick()
+        if (push) { kick(); Pub.refresh() }
     }
 
     // 물품 지우기 — 옛 앱 deleteItem: 상자면 속까지, 휴지통(trash)에 _delAt 을 붙여 옮긴다
@@ -101,7 +101,7 @@ object Store {
             db.recs().put(Rec(b, "trash", id, Json.str(JsonObject(it2 + ("_delAt" to JsonPrimitive(now)))), now, dirty = true))
             db.recs().all(b, "items").firstOrNull { it.id == id }?.let { r -> db.recs().put(r.copy(deleted = true, updatedAt = now)) }
         }
-        kick()
+        kick(); Pub.refresh()
     }
 
     // 다른 기록 지우기 — 옛 앱 mrTrash: {id: '<kind>_<id>', kind, data, delAt}
@@ -115,7 +115,7 @@ object Store {
         }
         db.recs().put(Rec(b, "mrtrash", "${kind}_$id", Json.str(t), now, dirty = true))
         db.recs().all(b, coll).firstOrNull { it.id == id }?.let { r -> db.recs().put(r.copy(deleted = true, updatedAt = now)) }
-        kick()
+        kick(); Pub.refresh()
     }
 
     // ── 휴지통 (옛 앱 restoreItem · mrRestore · purgeItem · mrPurge · purgeAll)
@@ -140,7 +140,7 @@ object Store {
             db.recs().put(Rec(b, "items", o.s("id")!!, Json.str(o), now, dirty = true))
             db.recs().all(b, "trash").firstOrNull { it.id == o.s("id") }?.let { r -> db.recs().put(r.copy(deleted = true, updatedAt = now)) }
         }
-        kick()
+        kick(); Pub.refresh()
     }
     fun mrRestore(e: JsonObject) = scope.launch {
         val b = cur.value ?: return@launch
@@ -150,7 +150,7 @@ object Store {
         val now = System.currentTimeMillis()
         db.recs().put(Rec(b, coll, d.s("id")!!, Json.str(d), now, dirty = true))
         db.recs().all(b, "mrtrash").firstOrNull { it.id == e.s("id") }?.let { r -> db.recs().put(r.copy(deleted = true, updatedAt = now)) }
-        kick()
+        kick(); Pub.refresh()
     }
     fun purge(coll: String, xs: List<JsonObject>) = scope.launch {
         val b = cur.value ?: return@launch
@@ -211,8 +211,14 @@ object Store {
     fun saveBoat(o: JsonObject) = scope.launch {
         val id = o.s("id") ?: return@launch
         db.recs().putBoat(Boat(id, Json.str(o), System.currentTimeMillis(), dirty = true))
-        kick()
+        kick(); Pub.refresh()
     }
+
+    // ── 배 공개(Pub)가 쓰는 읽기 — 지운 것은 빼고
+    suspend fun boatDoc(id: String): JsonObject? =
+        db.recs().boats().firstOrNull { it.id == id }?.let { Json.parse(it.json).jsonObject }
+    suspend fun allRecs(boat: String, coll: String): List<JsonObject> =
+        db.recs().all(boat, coll).filter { !it.deleted }.map { Json.parse(it.json).jsonObject }
 
     // ── 서버 맞추기 (뒤에서). 여러 번 불려도 한 번씩 차례로.
     private var job: Job? = null

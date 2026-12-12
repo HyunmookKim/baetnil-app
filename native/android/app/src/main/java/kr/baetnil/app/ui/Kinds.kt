@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.runtime.collectAsState
 import kotlinx.serialization.json.*
 import kr.baetnil.app.data.*
 import kr.baetnil.app.t
@@ -47,7 +48,8 @@ object Kinds {
             F("used", "부품·공구", ph = "임펠러 A-3 · 육각렌치 6mm"),
             F("note", "메모", FT.Multi)) },
         // 옛 앱 mlogBody — 정비 내용 밑에 정기점검 · 수리 · 장비 줄과 「정비 절차」 머리, 부품·공구 밑에 단계들
-        after = { f, o, edit, set -> when (f.key) { "title" -> MlogLinks(o, edit, set); "used" -> HowBlock(o, edit, set) } },
+        // ★ 옛 앱 howPubRow — 정비 내용 바로 밑, 단계를 적었을 때만 공개 줄
+        after = { f, o, edit, set -> when (f.key) { "title" -> { HowPubRow(o, edit, set); MlogLinks(o, edit, set) }; "used" -> HowBlock(o, edit, set) } },
         // 옛 앱 mrField — 돈을 처음 적을 때 그 사람 나라의 화폐 단위를 함께 담는다
         onSet = { o, k, v -> if (k == "cost" && o["cur"].let { it !is JsonPrimitive || !it.isString } && (v as? JsonPrimitive)?.content?.isNotBlank() == true)
             JsonObject(o + mapOf(k to v, "cur" to JsonPrimitive(Gear.curNow()))) else JsonObject(o + (k to v)) },
@@ -276,8 +278,10 @@ object Kinds {
     val review = Kind("review", "reviews", "제품 리뷰",
         name = { o -> listOfNotNull(o.s("maker"), o.s("model")).joinToString(" ").ifBlank { o.s("kind")?.let { t(it) } ?: t("(제품 없음)") } },
         sub = { o -> "★".repeat(o.n("stars")?.toInt() ?: 0) + (o.s("date")?.let { "  $it" } ?: "") },
+        // ★ 옛 앱 rvBody — 맨 위가 공개 줄 (pubLvRow — 항해일지·정비수첩과 같은 문)
+        top = { o, set -> PubLvRow("review", o, "review", "입력하신 메모도 함께 공개됩니다. 구입 가격은 따로 켜야 공개됩니다.",
+            !Store.locked.collectAsState().value, set) },
         fields = listOf(
-            F("pubLv", "공개", FT.Select, PUB),
             F("sys", "계통", FT.Select, SYS),
             F("kind", "종류", ph = "계통을 먼저 선택하면 목록이 표시됩니다"),
             F("maker", "제조사"),
@@ -306,10 +310,8 @@ object Kinds {
         sub = { o -> listOfNotNull(o.s("date"), o.s("nm")?.ifBlank { null }?.let { "$it NM" }, o.s("hours")?.ifBlank { null }?.let { "${it}h" }).joinToString(" · ") },
         fields = listOf(
             F("title", "제목", ph = "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다"),
-            F("pubLv", "공개", FT.Select, PUB),
             F("date", "날짜", FT.Date),
             F("kind", "종류", ph = "선택하거나 직접 입력하세요"),
-            F("posLv", "위치 공개", FT.Select, listOf("exact" to "정확한 위치", "area" to "해역만", "none" to "위치 비공개")),
             F("crew", "동승자"),
             F("from", "출발", ph = "지명"),
             F("timeOut", "출발", FT.Time),
@@ -324,6 +326,8 @@ object Kinds {
             "wxOut" to null, "wxIn" to null, "posOut" to null, "posIn" to null) },
         order = { l -> l.sortedByDescending { (it.s("date") ?: "") + (it.s("timeOut") ?: "") } },
         emptyLines = listOf("기록된 항해가 없습니다. 오른쪽 아래 [+]를 눌러 시작해 보세요."),
+        // ★ 옛 앱 — 제목 밑 공개 줄 (pubLvRow), 종류 밑 위치 공개 줄 (posLvRow — 배의 항해일지 공개가 켜져 있을 때만)
+        after = { f, o, edit, set -> when (f.key) { "title" -> PubLvRow("voyage", o, "voyage", "", edit, set); "kind" -> PosLvRow(o, edit, set) } },
         addLabel = "+", onSet = pubSet)
 
     val contact = Kind("contact", "contacts", "연락처",

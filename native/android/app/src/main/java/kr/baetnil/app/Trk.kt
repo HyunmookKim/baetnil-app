@@ -490,6 +490,8 @@ object Trk {
         }
         // ★ 확인자료에는 「켠 시각 ~ 끈 시각 ~ 점 몇 개」 한 줄만 남긴다 (옛 lgTrack)
         runCatching { Loc.lgTrack(cur.from, Track.iso(System.currentTimeMillis()), cur.pts.size) }
+        // ★ 기록하는 동안 미뤄 둔 공개 사본을 여기서 한 번 (옛 앱 trkStop → pubRefresh)
+        kr.baetnil.app.data.Pub.refresh()
         return pts
     }
 

@@ -439,6 +439,8 @@ enum Trk {
         }
         // ★ 확인자료에는 「켠 시각 ~ 끈 시각 ~ 점 몇 개」 한 줄만 남긴다 (옛 lgTrack)
         Loc.lgTrack(cur.from, Track.iso(nowMs()), cur.pts.count)
+        // ★ 기록하는 동안 미뤄 둔 공개 사본을 여기서 한 번 (옛 앱 trkStop → pubRefresh)
+        Pub.refresh()
         return pts
     }
 
