@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #381
+워크플로: iOS build check (ios-check) #382
 결과: success
-커밋: fdc80d2 새 앱: README 에 옮긴 것 적음 (빌드 다시 돌림)
-시작: 2026-12-12T08:15:08Z · 끝: 2026-12-12T08:21:12Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48951220639
+커밋: 1fc53ec 패치: 날씨·물때 연결(오늘 카드·위치 권한·새 배 날씨 한계값)
+시작: 2026-12-12T08:21:45Z · 끝: 2026-12-12T08:24:21Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48951814060
 
 ── 작업: build → success
   1. Set up job → success
