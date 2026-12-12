@@ -17,6 +17,32 @@ enum Seeds {
             "members": "none", "ranks": "none", "backup": "none", "publish": "none", "dues": "none", "roster": "view"]),
         R(pos: 4, name: "손님", all: "none", over: ["stow": "view", "board": "view"]),
     ]
+    // ── 옛 앱 기본 목록 (ci/seeds-extract.js 가 빌드 때 옛 앱에서 그대로 뽑은 i18n/seeds.json)
+    //    옛 앱이 t('…') 로 감싼 글자는 앞에 \u{1} 이 붙어 있다 → 깔 때 지금 말로 바꾼다(옛 앱도 깔 때 바꿨다).
+    private static let raw: [String: Any] = {
+        guard let u = Bundle.main.url(forResource: "seeds", withExtension: "json", subdirectory: "i18n"),
+              let d = try? Data(contentsOf: u), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return [:] }
+        return o
+    }()
+    private static func tr(_ v: Any) -> Any {
+        if let s = v as? String, s.hasPrefix("\u{1}") { return I18n.t(String(s.dropFirst())) }
+        if let a = v as? [Any] { return a.map(tr) }
+        if let o = v as? [String: Any] { return o.mapValues(tr) }
+        return v
+    }
+    private static func list(_ v: Any?) -> [[String: Any]] { ((v as? [Any]) ?? []).compactMap { tr($0) as? [String: Any] } }
+    // 옛 앱 maintDefaults — 공통 + 선종별
+    static func maint(_ type: String) -> [[String: Any]] {
+        let by = raw["MAINT_BY_TYPE"] as? [String: Any] ?? [:]
+        var tb = type == "fishery" ? "fishing" : type
+        if by[tb] == nil { tb = "other" }
+        return list(raw["MAINT_COMMON"]) + list(by[tb])
+    }
+    // 옛 앱 checkDefaults — 그 나라 것만(cc 없는 줄은 모두)
+    static func checks(_ cc: String) -> [[String: Any]] { list(raw["CHECK_DEFAULTS"]).filter { ($0["cc"] as? String).map { $0 == cc } ?? true } }
+    // 옛 앱 contactDefaults — 공통 + 나라별
+    static func contacts(_ cc: String) -> [[String: Any]] { list(raw["CONTACT_COMMON"]) + list((raw["CONTACT_BY_CC"] as? [String: Any])?[cc]) }
+
     // 옛 앱 seedRanks — 등급은 지도(id → 등급)
     static func ranks() -> [String: Any] {
         var out: [String: Any] = [:]

@@ -61,6 +61,10 @@ struct ShellView: View {
             }.padding(24)
         } else if m == .boat && s == "stow" {
             StowView()
+        } else if m == .boat {
+            BoatSubView(sub: s ?? "stow")
+        } else if m == .home && s == "cal" {
+            RecScreen(k: Kinds.sched)
         } else {
             Text(I18n.t(m.subs.first { $0.0 == s }?.1 ?? m.rawValue)).font(.title2.bold()).padding(20)
         }
@@ -114,6 +118,52 @@ struct BoatSetupView: View {
             }
             .navigationTitle(I18n.t("배 등록"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onDone) } }
+        }
+    }
+}
+
+// ★ 내 배 갈래 안의 작은 갈래 — 옛 앱 그대로: 정비(정비수첩·수리·연료) · 장비(장비 목록·정기점검·리뷰) · 문서(문서·연락처)
+struct Chips: View {
+    let list: [(String, String)]; let sel: String; let onSel: (String) -> Void
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(list, id: \.0) { k, l in
+                    Button(I18n.t(l)) { onSel(k) }.buttonStyle(.bordered).tint(k == sel ? Color.accentColor : Color.gray)
+                }
+            }.padding(.horizontal, 12).padding(.vertical, 4)
+        }
+    }
+}
+
+struct BoatSubView: View {
+    let sub: String
+    @State private var inner: [String: String] = [:]
+    @State private var fuelWhich = "fuel"
+    private static let INNER: [String: [(String, String)]] = [
+        "maint": [("mlog","정비수첩"),("repair","수리"),("fuel","연료")],
+        "gear": [("gear","장비 목록"),("maint","정기점검"),("review","리뷰")],
+        "docs": [("docs","문서"),("contact","연락처")],
+    ]
+    var body: some View {
+        let opts = BoatSubView.INNER[sub]
+        let cur = inner[sub] ?? opts?.first?.0 ?? sub
+        VStack(spacing: 0) {
+            if let opts { Chips(list: opts, sel: cur) { inner[sub] = $0 } }
+            switch cur {
+            case "mlog": RecScreen(k: Kinds.mlog)
+            case "repair": RecScreen(k: Kinds.repair)
+            case "fuel":
+                Chips(list: [("fuel","주유"),("run","엔진 가동")], sel: fuelWhich) { fuelWhich = $0 }
+                if fuelWhich == "fuel" { RecScreen(k: Kinds.fuel) } else { RecScreen(k: Kinds.run) }
+            case "gear": RecScreen(k: Kinds.gear)
+            case "maint": RecScreen(k: Kinds.maint)
+            case "review": RecScreen(k: Kinds.review)
+            case "voyage": RecScreen(k: Kinds.voyage)
+            case "docs": RecScreen(k: Kinds.vdoc)
+            case "contact": RecScreen(k: Kinds.contact)
+            default: EmptyView()
+            }
         }
     }
 }
