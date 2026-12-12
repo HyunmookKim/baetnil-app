@@ -98,7 +98,7 @@ object Kinds {
         order = { l -> l.sortedByDescending { (it.s("date") ?: "") + (it.s("time") ?: "") } },
         addLabel = "+ 엔진 가동",
         onSet = { o, k, v -> runHours(JsonObject(o + (k to v))) },
-        acts = { o -> if (o.b("on")) listOf("지금 꺼습니다" to { x -> runHours(JsonObject(x + mapOf("endDate" to JsonPrimitive(today()), "endTime" to JsonPrimitive(nowHM()))) ) }) else emptyList() })
+        acts = { o -> if (o.b("on")) listOf("지금 껐습니다" to { x -> runHours(JsonObject(x + mapOf("endDate" to JsonPrimitive(today()), "endTime" to JsonPrimitive(nowHM()))) ) }) else emptyList() })
 
     // 옛 앱 gearName — 이름이 비면 종류 → 모델 → 제조사
     fun gearName(o: JsonObject) = listOf("name", "kind", "model", "maker").firstNotNullOfOrNull { k -> o.s(k)?.trim()?.ifBlank { null } } ?: ""

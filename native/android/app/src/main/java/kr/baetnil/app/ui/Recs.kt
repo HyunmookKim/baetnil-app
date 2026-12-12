@@ -39,7 +39,7 @@ data class Kind(
     val emptyTitle: String = "", val emptyLines: List<String> = emptyList(), val addLabel: String = "",
     // 칸을 고칠 때 같이 바뀌어야 하는 것 (옛 앱 mrStatus: 완료면 doneDate 를 오늘로)
     val onSet: (JsonObject, String, JsonElement) -> JsonObject = { o, k, v -> JsonObject(o + (k to v)) },
-    // 창 아래 단추 (옛 앱 완료 처리·지금 꺼습니다 같은 것)
+    // 창 아래 단추 (옛 앱 완료 처리·지금 껐습니다 같은 것)
     val acts: (JsonObject) -> List<Pair<String, (JsonObject) -> JsonObject>> = { emptyList() },
 )
 
