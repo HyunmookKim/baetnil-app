@@ -489,7 +489,7 @@ private fun RideHead(po: JsonObject) {
 
 // openForm 의 pick 칸 — 누르면 그 자리에서 고른다
 @Composable
-private fun PickField(label: String, opts: List<Opt>, cur: String, onPick: (String) -> Unit) {
+fun PickField(label: String, opts: List<Opt>, cur: String, onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val sem = LocalSem.current
     Column(Modifier.fillMaxWidth()) {

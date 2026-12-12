@@ -13,7 +13,8 @@ struct OChip: View {
         let (bg, fg, bd): (Int, Int, Int) = kind == "notice" ? (0x7A5A2A, 0xFFE0B0, 0x7A5A2A)
             : kind == "good" ? (0x17453A, 0x7AEFAA, 0x2A6A58)
             : kind == "engon" ? (0x14304A, 0x7AEFAA, 0x24486C)
-            : kind == "engoff" ? (0x2A1A1A, 0xFF9A8A, 0x2A1A1A) : (0x14304A, 0x9ED0F5, 0x24486C)
+            : kind == "engoff" ? (0x2A1A1A, 0xFF9A8A, 0x2A1A1A)
+            : kind == "late" ? (0x7A3A30, 0xFF9A8A, 0x7A3A30) : (0x14304A, 0x9ED0F5, 0x24486C)
         Text(s).font(.system(size: 11, weight: .heavy)).foregroundStyle(OldColor.of(fg, look)).lineLimit(1)
             .padding(.horizontal, 9).padding(.vertical, 3)
             .background(OldColor.of(bg, look), in: Capsule())
@@ -25,7 +26,7 @@ struct ONone: View {
     let s: String
     var body: some View { Text(s).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity).padding(.vertical, 24) }
 }
-private struct SearchBox: View {
+struct SearchBox: View {
     let ph: String; @Binding var q: String
     var body: some View {
         TextField(ph, text: $q).font(.system(size: 16)).textFieldStyle(.roundedBorder).autocorrectionDisabled()

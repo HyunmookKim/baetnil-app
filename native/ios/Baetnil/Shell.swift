@@ -115,6 +115,8 @@ struct ShellView: View {
             OthersView(kind: s ?? "voyage")
         } else if m == .community && s == "talk" {
             TalkView()
+        } else if m == .community && s == "market" {
+            MarketView()
         } else if m == .community && s == "explore" {
             ExploreView()
         } else {

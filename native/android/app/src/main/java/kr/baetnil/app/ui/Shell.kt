@@ -120,6 +120,7 @@ fun Shell(onSignOut: () -> Unit) {
                 main == Main.Others -> OthersScreen(sub ?: "voyage")
                 main == Main.Community && sub == "explore" -> ExploreScreen()
                 main == Main.Community && sub == "talk" -> TalkScreen()
+                main == Main.Community && sub == "market" -> MarketScreen()
                 main == Main.Home && sub == "today" -> Today { m, s, i -> main = m; subSel[m] = s; if (i != null) innerSel[s] = i }
                 else -> Column(Modifier.padding(20.dp)) { Text(t(main.subs.firstOrNull { it.first == sub }?.second ?: main.label), style = MaterialTheme.typography.titleLarge) }
             }

@@ -14,9 +14,9 @@ import UIKit
 private let REP_LABEL = ["open": "고장", "progress": "진행중", "done": "완료"]    // 옛 앱 RP_LABEL
 private let UNIT_LABEL = ["d": "일", "w": "주", "m": "개월"]                    // 옛 앱 UNIT_LABEL
 
-private func likeN(_ po: J) -> Int { Int(Pub.num(po.o["likeN"]) ?? 0) }
-private func cmtCount(_ po: J) -> Int { po.arr("comments").count + Int(Pub.num(po.o["cmtN"]) ?? 0) }
-private func day10(_ po: J?) -> String { String((po?.s("ts") ?? "").prefix(10)) }
+@MainActor private func likeN(_ po: J) -> Int { Int(Pub.num(po.o["likeN"]) ?? 0) }
+@MainActor private func cmtCount(_ po: J) -> Int { po.arr("comments").count + Int(Pub.num(po.o["cmtN"]) ?? 0) }
+@MainActor private func day10(_ po: J?) -> String { String((po?.s("ts") ?? "").prefix(10)) }
 
 private struct OpenPo: Identifiable { let id = UUID(); let po: J }
 private struct EditPo: Identifiable { let id = UUID(); let po: J? }
@@ -478,7 +478,7 @@ private struct RideHeadV: View {
 }
 
 // openForm 의 pick 칸 — 누르면 그 자리에서 고른다
-private struct PickField: View {
+struct PickField: View {
     let label: String
     let opts: [GOpt]
     let cur: String

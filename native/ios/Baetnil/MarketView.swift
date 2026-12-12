@@ -1,0 +1,630 @@
+import Foundation
+import SwiftUI
+import PhotosUI
+
+/*
+ * ★ 커뮤니티 › 중고 장터 — 옛 앱 renderMarket · marketRowsHtml · marketFilter · marketFind · marketForList · setMarketCat ·
+ *   marketNotice · marketSafety · openItem · writeItem · itemForm · itemSet · itemPhoto · itemSave · setItemState · delItem · reportItem
+ *   그대로 (index.html 39686~40110). 안드로이드 MarketUi.kt 와 같다.
+ *   ★ 로그인 없이도 읽는다(4.20). 보기 전용(잠금)이면 쓰는 단추는 안 보인다 (옛 앱 .edt).
+ */
+
+@MainActor private func mLikeN(_ m: J) -> Int { Int(Pub.num(m.o["likeN"]) ?? 0) }
+@MainActor private func mDay10(_ m: J?) -> String { String((m?.s("ts") ?? "").prefix(10)) }
+// 목록에 보일 작은 사진. 없으면 원본을 쓴다 (옛 앱 thumbOf — 옛 글은 썸네일이 없다)
+@MainActor private func thumbOf(_ o: J, _ i: Int = 0) -> String {
+    let th = Photos.strs(o.o["thumbs"]), ph = Photos.strs(o.o["photos"])
+    if i < th.count && !th[i].isEmpty { return th[i] }
+    return i < ph.count ? ph[i] : ""
+}
+private struct MOpen: Identifiable { let id = UUID(); let m: J }
+private struct MEdit: Identifiable { let id = UUID(); let m: J? }
+private struct MPv: Identifiable { let id: Int }
+
+// ★ 법으로 정해진 고지. 목록에도, 물건 하나하나에도 보인다 (옛 앱 marketNotice)
+private struct MarketNotice: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Divider().padding(.bottom, 8)
+            Text(I18n.t("뱃일은 거래의 당사자가 아닙니다.")).font(.system(size: 13, weight: .bold)).foregroundStyle(Sem.cur.muted)
+            Text(I18n.t("뱃일은 장터 공간만 제공하는 중개자이며, 물건과 거래에 관한 책임은 판매자와 구매자에게 있습니다. 물건 정보와 거래 조건은 반드시 직접 확인해 주세요."))
+                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+        }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 10)
+    }
+}
+// ★ 선입금이 사기의 거의 전부다. 물건 화면에 늘 붙인다 (옛 앱 marketSafety)
+private struct MarketSafety: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(I18n.t("거래 전에 꼭 확인하세요")).fontWeight(.bold).foregroundStyle(Sem.cur.amber)
+            Text(Rich.safe(I18n.t("· 물건을 보기 전에 <b>선입금하지 마세요</b>. 계약금도 마찬가지입니다."))).font(.system(size: 14))
+            Text(Rich.safe(I18n.t("· 배·엔진은 직접 가서 <b>시운전</b>까지 보고 판단하세요."))).font(.system(size: 14))
+            Text(I18n.t("· 배는 등록·저당·압류가 남아 있을 수 있습니다. 서류를 확인하세요.")).font(.system(size: 14))
+            Text(I18n.t("· 시세보다 크게 싸면 한 번 더 의심하세요.")).font(.system(size: 14))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).padding(12)
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Sem.cur.amber, lineWidth: 1))
+        .padding(.vertical, 10)
+    }
+}
+
+// ── 목록 (옛 앱 renderMarket · marketRowsHtml)
+struct MarketView: View {
+    @ObservedObject private var feat = Feat.shared
+    @ObservedObject private var news = News.shared
+    @ObservedObject private var lists = Lists.shared
+    @ObservedObject private var hide = Hide.shared
+    @ObservedObject private var st = Store.shared
+    @ObservedObject private var tr = Tr.shared
+    @State private var cat = ""
+    @State private var q = ""
+    @State private var found: [J]?
+    @State private var finding = false
+    @State private var err = ""
+    @State private var open: MOpen?
+    @State private var write: MEdit?
+    var body: some View {
+        Group {
+            if !Feat.on("market") {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(Feat.closedTitle("market")).fontWeight(.bold)
+                    Text(Feat.closedBody()).foregroundStyle(Sem.cur.muted)
+                }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                ScrollView { LazyVStack(alignment: .leading, spacing: 0) { listRows } }
+            }
+        }
+        .task {
+            await feat.load()
+            if Feat.on("market") { Market.firstNotice() }      // 처음 들어올 때 한 번은 눈으로 읽게 한다
+            await news.loadAdmin()
+            await Bans.loadMine()
+        }
+        .task(id: "\(lists.ver)|\(feat.off.count)") { await load() }
+        // ── 장터 찾기 (정박지와 같은 길. 장터는 관 자료가 없어 서버가 전부다 — 옛 앱 marketFilter · marketFind)
+        .task(id: q) { await findNow() }
+        .fullScreenCover(item: $open) { o in
+            MarketOpenView(m0: o.m, onClose: { open = nil }, onEdit: { m in
+                open = nil
+                write = MEdit(m: m)
+            })
+        }
+        .fullScreenCover(item: $write) { w in
+            MarketWriteView(m: w.m, onClose: { write = nil }) { saved in
+                write = nil
+                open = MOpen(m: saved)
+            }
+        }
+    }
+    private func load() async {
+        if !Feat.on("market") || Lists.fresh("market") { return }
+        err = ""
+        do {
+            let r = try await Market.list(false)
+            Lists.set("market", r.rows, r.done)
+        } catch {
+            err = I18n.tsub("불러오지 못했습니다: {why}", ["why": error.localizedDescription])
+        }
+    }
+    private func findNow() async {
+        found = nil
+        let qq = q.trimmingCharacters(in: .whitespaces)
+        if qq.isEmpty {
+            finding = false
+            return
+        }
+        try? await Task.sleep(nanoseconds: 350_000_000)
+        if Task.isCancelled { return }
+        finding = true
+        let r = (try? await Market.find(Kw.query(qq), 60)) ?? []
+        if Task.isCancelled { return }
+        found = r.filter { Kw.hit($0, qq) }
+        finding = false
+    }
+    // 받아 둔 것 + 서버에서 찾은 것 (옛 앱 marketForList)
+    private func rowsNow() -> [J] {
+        let list = Hide.filterMuted(Lists.rows("market"))
+        let f = found ?? []
+        let have = Set(list.map { $0.id })
+        let all = f.isEmpty ? list : list + f.filter { !have.contains($0.id) }
+        let canMod = news.admin != nil && news.isAdmin("postDel")
+        return all.filter { !Market.isHidden($0) || canMod }
+            .filter { cat.isEmpty || $0.s("cat") == cat }
+            .filter { Market.match($0, q) }
+            // 판 물건은 뒤로 보낸다. 아직 살 수 있는 것이 먼저다
+            .sorted { a, b in
+                let da = a.s("state") == "done" ? 1 : 0, db = b.s("state") == "done" ? 1 : 0
+                if da != db { return da < db }
+                return (a.s("ts") ?? "") > (b.s("ts") ?? "")
+            }
+    }
+    @ViewBuilder private var listRows: some View {
+        let got = Lists.fresh("market") || !Lists.rows("market").isEmpty
+        let rows = rowsNow()
+        Chips(list: [("", "전체")] + Market.CATS.map { ($0.v, $0.name) }, sel: cat) { cat = $0 }
+        TextField(I18n.t("물건 이름 · 내용으로 찾기"), text: $q).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+            .autocorrectionDisabled().padding(.horizontal, 14).padding(.vertical, 8)
+        if !st.locked {
+            HStack {
+                Spacer()
+                Button(I18n.t("+ 내 물건 팔기")) { Task { await newItem() } }.buttonStyle(.borderedProminent)
+            }.padding(.horizontal, 12).padding(.vertical, 4)
+        }
+        // ★ 4.79 — 목록도 옮긴다. 물건 이름이 남의 말이면 고를 수가 없다
+        Color.clear.frame(height: 0).task(id: rows.prefix(15).map { $0.id }.joined(separator: ",")) {
+            Tr.shared.listAuto("market", rows) { m in (m.s("title") ?? "") + " " + (m.s("text") ?? "") }
+        }
+        if !q.trimmingCharacters(in: .whitespaces).isEmpty && finding { ONone(s: I18n.t("서버에서도 검색하는 중…")) }
+        if !err.isEmpty && !got { ONone(s: err) }
+        else if !got { ONone(s: I18n.t("불러오는 중…")) }
+        else if rows.isEmpty {
+            if !q.isEmpty { if !finding { ONone(s: I18n.t("검색된 물건이 없습니다. 물건 이름과 올린 사람으로 검색합니다.")) } }
+            else { ONone(s: I18n.t("아직 올라온 물건이 없습니다.")) }
+        } else {
+            ForEach(rows) { m in
+                Button { open = MOpen(m: m) } label: { MarketRowV(m: m) }.buttonStyle(.plain)
+                Divider()
+            }
+        }
+        if got { ListFootV(k: "market") { Task { await Market.more() } } }
+        MarketNotice()
+    }
+    private func newItem() async {
+        if !(await needEdit("장터에 물건을 올리거나 수정합니다.")) { return }
+        if Me.uid().isEmpty {
+            Say.tell(I18n.t("로그인해야 올릴 수 있습니다"))
+            return
+        }
+        if Bans.me != nil {
+            Say.tell(Bans.notice())
+            return
+        }
+        write = MEdit(m: nil)
+    }
+}
+
+// 물건 한 줄 (옛 앱 marketRowsHtml 의 .fleet)
+private struct MarketRowV: View {
+    let m: J
+    @ObservedObject private var tr = Tr.shared
+    var body: some View {
+        // ★ 56픽셀 자리에 원본을 내려받지 않는다
+        let tsrc = thumbOf(m, 0)
+        let stt = m.s("state") ?? ""
+        let t0 = tr.row("market", m.id, "title", m.s("title"))
+        HStack(spacing: 10) {
+            if !tsrc.isEmpty { PhotoImg(src: tsrc, want: 160).frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 8)) }
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    if Market.isHidden(m) { OChip(s: I18n.t("숨김"), kind: "notice") }
+                    if !stt.isEmpty && stt != "sale" { OChip(s: Market.stateName(stt), kind: stt == "done" ? "late" : "notice") }
+                    Text(t0.isEmpty ? I18n.t("제목 없음") : t0).fontWeight(.bold).lineLimit(2)
+                }
+                (Text(Market.priceText(m).isEmpty ? I18n.t("가격 미정") : Market.priceText(m)).fontWeight(.bold).foregroundColor(Sem.cur.text)
+                 + Text(" · " + Market.catName(m.s("cat")) + ((m.s("region") ?? "").isEmpty ? "" : " · " + I18n.t(m.s("region")!)) + " · " + mDay10(m)))
+                    .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 10).contentShape(Rectangle())
+    }
+}
+
+// 이름표 + 값 한 줄 (옛 앱 .mrrow · .mrlbl)
+private struct MRow<V: View>: View {
+    let label: String
+    @ViewBuilder let value: () -> V
+    var body: some View {
+        HStack {
+            Text(label).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+            value()
+            Spacer(minLength: 0)
+        }.padding(.vertical, 8)
+    }
+}
+
+// ── 물건 하나 (옛 앱 openItem)
+private struct MarketOpenView: View {
+    let m0: J
+    let onClose: () -> Void
+    let onEdit: (J) -> Void
+    @ObservedObject private var st = Store.shared
+    @ObservedObject private var news = News.shared
+    @ObservedObject private var like = Like.shared
+    @ObservedObject private var tr = Tr.shared
+    @ObservedObject private var lists = Lists.shared
+    @State private var m: J?
+    @State private var report = false
+    @State private var pv: MPv?
+    var body: some View {
+        let x = m ?? m0
+        let mine = Market.canEdit(x)
+        let tv = tr.view("market", x.id)
+        let photos = Photos.strs(x.o["photos"])
+        let stt = x.s("state") ?? ""
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        if !stt.isEmpty && stt != "sale" { OChip(s: Market.stateName(stt), kind: stt == "done" ? "late" : "notice") }
+                        OChip(s: Market.catName(x.s("cat")))
+                        if let r = x.s("region"), !r.isEmpty { OChip(s: I18n.t(r)) }
+                        Text((x.s("byName") ?? "") + " · " + mDay10(x)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        Spacer(minLength: 0)
+                        if mine && !st.locked { Button(I18n.t("수정")) { onEdit(x) }.buttonStyle(.bordered) }
+                    }.padding(.vertical, 6)
+                    TrBar(coll: "market", id: x.id, src: (x.s("title") ?? "") + " " + (x.s("note") ?? ""))
+                    if Market.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).foregroundStyle(Sem.cur.amber).font(.system(size: 14)) }
+                    MRow(label: I18n.t("가격")) {
+                        Text(Market.priceText(x).isEmpty ? I18n.t("가격 미정") : Market.priceText(x)).font(.system(size: 18, weight: .bold))
+                    }
+                    if let v = x.s("year"), !v.isEmpty { MRow(label: I18n.t("연식")) { Text(v).fontWeight(.bold) } }
+                    if let v = x.s("hours"), !v.isEmpty {
+                        MRow(label: I18n.t("사용 시간")) { Text(v + ((I18n.lang() == "ru" || I18n.lang() == "en") ? " " : "") + I18n.t("시간")).fontWeight(.bold) }
+                    }
+                    if let v = x.s("place"), !v.isEmpty { MRow(label: I18n.t("위치")) { Text(v).fontWeight(.bold) } }
+                    if let v = x.s("contact"), !v.isEmpty { MRow(label: I18n.t("연락")) { Text(v).fontWeight(.bold) } }
+                    ForEach(Array(photos.enumerated()), id: \.offset) { it in
+                        PhotoImg(src: it.element, want: 1600, crop: false).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 8))
+                            .padding(.vertical, 6).onTapGesture { pv = MPv(id: it.offset) }
+                    }
+                    if let note = x.s("note"), !note.isEmpty {
+                        Text(I18n.t("설명")).fontWeight(.bold).padding(.top, 12).padding(.bottom, 4)
+                        Text(tr.pick(tv, "note", note)).font(.system(size: 15))
+                    }
+                    if mine && !st.locked {
+                        HStack(spacing: 6) {
+                            Text(I18n.t("상태")).foregroundStyle(Sem.cur.muted).frame(width: 72, alignment: .leading)
+                            let cur = stt.isEmpty ? "sale" : stt
+                            ForEach(Market.STATES, id: \.v) { s2 in
+                                Button(I18n.t(s2.name)) { Task { await setState(s2.v) } }
+                                    .buttonStyle(.bordered).tint(cur == s2.v ? Color.accentColor : Color.gray)
+                            }
+                        }.padding(.vertical, 10)
+                    }
+                    MarketSafety()
+                    Button { Task { await likeUI() } } label: {
+                        Text(Like.text("market", x.id, Double(mLikeN(x)))).foregroundStyle(Like.on("market", x.id) ? Sem.cur.green : Sem.cur.text)
+                    }.buttonStyle(.bordered).padding(.vertical, 12)
+                    MarketNotice()
+                    Spacer().frame(height: 30)
+                }.padding(.horizontal, 14)
+            }
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) { Button(action: onClose) { Image(systemName: "chevron.left") } }
+                ToolbarItem(placement: .principal) { Text(tr.pick(tv, "title", x.s("title"))).fontWeight(.bold).lineLimit(1) }
+                // ★ 4.122 — 신고·지우기는 [⋯] 안으로 (보기 전용이면 지우기는 뺀다 — 옛 앱 actSet edit)
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    if Market.canDel(x) && !st.locked {
+                        Menu {
+                            Button(I18n.t("신고")) { reportUI() }
+                            Button(I18n.t("삭제"), role: .destructive) { Task { await delItem() } }
+                        } label: { Image(systemName: "ellipsis") }
+                    } else {
+                        Button(I18n.t("신고")) { reportUI() }
+                    }
+                }
+            }
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .modifier(LookRoot(theme: st.theme, size: st.size))
+        .onChange(of: lists.ver) { _ in if let y = Lists.rows("market").first(where: { $0.id == m0.id }) { m = y } }
+        .fullScreenCover(item: $pv) { p in PhotoViewer(list: photos, start: p.id) { pv = nil } }
+        .sheet(isPresented: $report) {
+            MarketReportForm(onClose: { report = false }) { why in
+                report = false
+                Task { await sendReport(why) }
+            }.modifier(LookRoot(theme: st.theme, size: st.size))
+        }
+    }
+    private var cur: J { m ?? m0 }
+    private func delItem() async {
+        if !(await needEdit("장터 글을 삭제합니다.")) { return }
+        if !Market.canDel(cur) {
+            Say.tell(I18n.t("작성자와 운영자만 삭제할 수 있습니다"))
+            return
+        }
+        let q = I18n.tsub("'{name}' 을 지울까요?", ["name": cur.s("title") ?? ""]) + "\n\n" + I18n.t("되돌릴 수 없습니다.")
+        if !(await Say.ask(q, ok: I18n.t("삭제"), warn: true)) { return }
+        do {
+            try await Market.del(cur.id)
+            Photos.drop(Photos.urlsOf(cur))
+            onClose()
+        } catch {
+            Say.tell(I18n.t("삭제하지 못했습니다.\n\n") + error.localizedDescription, kind: "bad")
+        }
+    }
+    private func reportUI() {
+        let me = Me.uid()
+        if me.isEmpty {
+            Say.tell(I18n.t("신고하려면 로그인이 필요합니다"))
+            return
+        }
+        if (cur.o["reports"] as? [String: Any])?[me] != nil {
+            Say.tell(I18n.t("이미 신고하신 글입니다"))
+            return
+        }
+        report = true
+    }
+    private func sendReport(_ why: String) async {
+        var next = (cur.o["reports"] as? [String: Any]) ?? [:]
+        next[Me.uid()] = why
+        let n = next.count
+        let patch: [String: Any] = ["reports": next, "reportN": n, "hidden": n >= Market.HIDE_AT]
+        do {
+            try await Market.edit(cur.id, patch)
+            m = cur.with(patch)
+            Say.tell(I18n.t("신고했습니다"), kind: "good")
+        } catch {
+            Say.tell(I18n.t("신고하지 못했습니다.\n\n") + error.localizedDescription, kind: "bad")
+        }
+    }
+    // 팔렸는지 표시 — 올린 사람만 (옛 앱 setItemState)
+    private func setState(_ s: String) async {
+        if !Market.canEdit(cur) {
+            Say.tell(I18n.t("작성자만 변경할 수 있습니다"))
+            return
+        }
+        do {
+            try await Market.edit(cur.id, ["state": s])
+            m = cur.with(["state": s])
+        } catch {
+            Say.tell(I18n.t("변경하지 못했습니다.\n\n") + error.localizedDescription, kind: "bad")
+        }
+    }
+    // 화면을 먼저 바꾼다 (옛 앱 toggleLike)
+    private func likeUI() async {
+        if Me.needLogin("로그인해야 누를 수 있습니다") { return }
+        let id = cur.id
+        let was = Like.on("market", id)
+        let before = mLikeN(cur)
+        m = cur.with(["likeN": max(0, before + (was ? -1 : 1))])
+        Like.mark("market", id, !was)
+        do { try await Like.set("market", id, !was) }
+        catch {
+            m = cur.with(["likeN": before])
+            Like.mark("market", id, was)
+            Say.tell(I18n.t("반영하지 못했습니다.\n\n") + error.localizedDescription, kind: "bad")
+        }
+    }
+}
+
+// ── 물건 신고 (옛 앱 reportItem — 사유 하나만 고른다)
+private struct MarketReportForm: View {
+    let onClose: () -> Void
+    let onOk: (String) -> Void
+    @State private var why = Report.REASONS.first?.v ?? "spam"
+    var body: some View {
+        NavigationStack {
+            Form {
+                Text(I18n.t("무엇이 잘못됐나요?")).foregroundStyle(Sem.cur.muted)
+                Section(I18n.t("사유")) {
+                    ForEach(Report.REASONS, id: \.v) { r in
+                        Button { why = r.v } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(I18n.t(r.name)).fontWeight(.bold)
+                                    Text(I18n.t(r.sub)).font(.caption).foregroundStyle(Sem.cur.muted)
+                                }
+                                Spacer()
+                                if why == r.v { Image(systemName: "checkmark") }
+                            }.contentShape(Rectangle())
+                        }.buttonStyle(.plain)
+                    }
+                }
+            }
+            .navigationTitle(I18n.t("물건 신고"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
+                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("신고")) { onOk(why) } }
+            }
+        }
+    }
+}
+
+// ── 올리기 · 고치기 (옛 앱 writeItem · itemForm · itemSet · itemPhoto · itemSave)
+private struct MarketWriteView: View {
+    let m: J?
+    let onClose: () -> Void
+    let onSaved: (J) -> Void
+    @ObservedObject private var st = Store.shared
+    @State private var title: String
+    @State private var cat: String
+    @State private var price: String
+    @State private var free: Bool
+    @State private var offer: Bool
+    @State private var year: String
+    @State private var hours: String
+    @State private var place: String
+    @State private var contact: String
+    @State private var note: String
+    @State private var photos: [String]
+    @State private var errTitle = ""
+    @State private var errPrice = ""
+    @State private var busy = false
+    @State private var photoMenu = false
+    @State private var cam = false
+    @State private var album = false
+    @State private var items: [PhotosPickerItem] = []
+    init(m: J?, onClose: @escaping () -> Void, onSaved: @escaping (J) -> Void) {
+        self.m = m
+        self.onClose = onClose
+        self.onSaved = onSaved
+        _title = State(initialValue: m?.s("title") ?? "")
+        _cat = State(initialValue: (m?.s("cat") ?? "").isEmpty ? "etc" : m!.s("cat")!)
+        let p = Pub.num(m?.o["price"]) ?? 0
+        _price = State(initialValue: p > 0 ? Oth.jsNum(p) : "")
+        _free = State(initialValue: Pub.truthy(m?.o["free"]))
+        _offer = State(initialValue: Pub.truthy(m?.o["offer"]))
+        _year = State(initialValue: m?.s("year") ?? "")
+        _hours = State(initialValue: m?.s("hours") ?? "")
+        _place = State(initialValue: m?.s("place") ?? "")
+        _contact = State(initialValue: m?.s("contact") ?? "")
+        _note = State(initialValue: m?.s("note") ?? "")
+        _photos = State(initialValue: Photos.strs(m?.o["photos"]))
+    }
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(I18n.t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."))
+                        .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).padding(.top, 8)
+                    field("제목", "예: 야마하 9.9마력 선외기", $title, err: errTitle)
+                    Text(I18n.t("품목")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Chips(list: Market.CATS.map { ($0.v, $0.name) }, sel: cat) { cat = $0 }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(I18n.t("가격")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        HStack {
+                            TextField(I18n.t("숫자만"), text: (free || offer) ? .constant("") : $price).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                                .keyboardType(.decimalPad).disabled(free || offer)
+                            Text(Gear.curNow())
+                        }
+                        if !errPrice.isEmpty { Text(errPrice).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
+                    }
+                    // 무료 나눔과 가격 제안은 같이 켤 수 없다
+                    HStack(spacing: 6) {
+                        Button(I18n.t("무료 나눔")) {
+                            free.toggle()
+                            if free { offer = false }
+                            errPrice = ""
+                        }.buttonStyle(.bordered).tint(free ? Color.accentColor : Color.gray)
+                        Button(I18n.t("가격 제안 받기")) {
+                            offer.toggle()
+                            if offer { free = false }
+                            errPrice = ""
+                        }.buttonStyle(.bordered).tint(offer ? Color.accentColor : Color.gray)
+                    }
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(I18n.t("연식")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                            HStack {
+                                TextField(I18n.t("예: 2015"), text: $year).font(.system(size: 16)).textFieldStyle(.roundedBorder).keyboardType(.numberPad)
+                                Text(I18n.t("년"))
+                            }
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(I18n.t("사용 시간")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                            HStack {
+                                TextField(I18n.t("예: 450"), text: $hours).font(.system(size: 16)).textFieldStyle(.roundedBorder).keyboardType(.decimalPad)
+                                Text("h")
+                            }
+                        }
+                    }
+                    Text(I18n.t("배와 엔진은 연식과 사용 시간이 가격을 좌우합니다. 아는 만큼 입력해 주세요.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    field("위치", "예: 여수 원형마리나", $place)
+                    field("연락", "예: 010-0000-0000 / 게시판 쪽지", $contact)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(I18n.t("설명")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        TextField(I18n.t("상태·수리 이력·구성품 등을 입력해 주세요"), text: $note, axis: .vertical).lineLimit(5...12)
+                            .font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                    }
+                    Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(.bordered)
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                    MarketSafety()
+                    Spacer().frame(height: 30)
+                }.padding(.horizontal, 16)
+            }
+            .onChange(of: title) { _ in errTitle = "" }
+            .onChange(of: price) { _ in errPrice = "" }
+            .navigationTitle(I18n.t(m != nil ? "물건 수정" : "판매 글 올리기"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
+                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("올리기")) { save() }.disabled(busy) }
+            }
+        }
+        .modifier(LookRoot(theme: st.theme, size: st.size))
+        .confirmationDialog(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count]), isPresented: $photoMenu) {
+            Button(I18n.t("촬영")) { cam = true }
+            Button(I18n.t("앨범")) { album = true }
+        }
+        .fullScreenCover(isPresented: $cam) {
+            CameraPick { d in
+                cam = false
+                if let d { take([d]) }
+            }.ignoresSafeArea()
+        }
+        .photosPicker(isPresented: $album, selection: $items, matching: .images)
+        .onChange(of: items) { l in
+            guard !l.isEmpty else { return }
+            items = []
+            Task {
+                var out: [Data] = []
+                var bad = false
+                for it in l {
+                    if let d = try? await it.loadTransferable(type: Data.self) { out.append(d) } else { bad = true }
+                }
+                if bad { Say.tell(I18n.t("사진을 불러오지 못했습니다"), kind: "bad") }
+                if !out.isEmpty { take(out) }
+            }
+        }
+    }
+    private func field(_ label: String, _ ph: String, _ v: Binding<String>, err: String = "") -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(I18n.t(label)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            TextField(I18n.t(ph), text: v).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+            if !err.isEmpty { Text(err).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
+        }
+    }
+    // 사진은 다섯 장까지 (옛 앱 itemPhoto)
+    private func take(_ files: [Data]) {
+        resizeEach(files) { url in photos = Array((photos + [url]).prefix(5)) }
+    }
+    private func save() {
+        if busy { return }
+        let tt = title.trimmingCharacters(in: .whitespaces)
+        if tt.isEmpty {
+            errTitle = I18n.t("제목을 넣어 주세요")
+            return
+        }
+        if !free && !offer && !((Double(price) ?? 0) > 0) {
+            errPrice = I18n.t("가격을 입력해 주세요.\n\n무료로 나눔하시거나 가격을 정하지 않으셨다면\n[무료 나눔] 또는 [가격 제안 받기]를 눌러 주세요.")
+            return
+        }
+        // ★ 이 화면은 openForm 을 안 쓴다 — 여기서 거른다
+        if !Pub.badOk([tt, note, place]) { return }
+        busy = true
+        let old = m
+        let nm = old?.s("byName") ?? Me.name()
+        let region = News.boatRegion(st.boat)
+        // ★ 4.102 — 올릴 때 그 사람 나라의 화폐 단위를 함께 담는다. 안 담으면 볼 때 알 길이 없다
+        let cur: String? = old != nil ? (old!.o["cur"] as? String) : Gear.curNow()
+        Task {
+            // 사진은 창고로 보내고 주소만 문서에 남긴다
+            let sto = await Photos.store(Array(photos.prefix(5)))
+            if !sto.ok {
+                Say.tell(Photos.shortMsg(sto.dropped, "한 글"))
+                busy = false
+                return
+            }
+            var nb: [String: Any] = [
+                "id": old?.id ?? Market.newId(),
+                "title": tt, "cat": cat.isEmpty ? "etc" : cat,
+                "state": (old?.s("state") ?? "").isEmpty ? "sale" : old!.s("state")!,
+                "price": (free || offer) ? 0 : (Double(price) ?? 0),
+                "free": free, "offer": offer,
+                "year": year.trimmingCharacters(in: .whitespaces), "hours": hours.trimmingCharacters(in: .whitespaces),
+                "place": place.trimmingCharacters(in: .whitespaces), "contact": contact.trimmingCharacters(in: .whitespaces),
+                "note": note.trimmingCharacters(in: .whitespacesAndNewlines),
+                "photos": sto.photos, "thumbs": sto.thumbs,
+                "likeN": old.map { mLikeN($0) } ?? 0,
+                "region": region,
+                "by": old?.s("by") ?? Me.uid(), "byName": nm,
+                "ts": old?.s("ts") ?? ISO8601DateFormatter.ms.string(from: Date()),
+                "reports": (old?.o["reports"] as? [String: Any]) ?? [String: Any](),
+                "reportN": Int(Pub.num(old?.o["reportN"]) ?? 0),
+                "hidden": old.map { Market.isHidden($0) } ?? false,
+                // ★ 찾기용 조각. 이것이 없으면 서버에서 영영 안 찾힌다
+                "kw": Kw.of(tt, nm, region)]
+            if let cur { nb["cur"] = cur }
+            do {
+                try await Market.put(nb)
+                onSaved(J(o: nb))
+            } catch {
+                Say.tell(I18n.t("올리지 못했습니다.\n\n") + error.localizedDescription, kind: "bad")
+            }
+            busy = false
+        }
+    }
+}
