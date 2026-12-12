@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #14
+결과: success
+커밋: 47731e2 새 앱: 적재표 목록(안드로이드) · 아이폰 Store·Seeds·앱 틀·적재표·Sync(_m·휴지통 규칙)
+시작: 2026-12-12T07:26:30Z · 끝: 2026-12-12T07:33:14Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48946937004
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
