@@ -1,8 +1,8 @@
-워크플로: 패치 붙이기 (apply-patch) #5
+워크플로: 패치 붙이기 (apply-patch) #6
 결과: success
-커밋: 076b8de 패치: 아이폰 Kinds — 도우미 함수 nonisolated (Swift 6 빌드 오류 고침)
-시작: 2026-12-12T08:14:19Z · 끝: 2026-12-12T08:14:31Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48951148906
+커밋: 1fc53ec 패치: 날씨·물때 연결(오늘 카드·위치 권한·새 배 날씨 한계값)
+시작: 2026-12-12T08:21:45Z · 끝: 2026-12-12T08:21:57Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48951814063
 
 ── 작업: apply → success
   1. Set up job → success
