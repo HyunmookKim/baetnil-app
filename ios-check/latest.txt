@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #380
+워크플로: iOS build check (ios-check) #381
 결과: success
-커밋: 076b8de 패치: 아이폰 Kinds — 도우미 함수 nonisolated (Swift 6 빌드 오류 고침)
-시작: 2026-12-12T08:14:19Z · 끝: 2026-12-12T08:19:03Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48951148879
+커밋: fdc80d2 새 앱: README 에 옮긴 것 적음 (빌드 다시 돌림)
+시작: 2026-12-12T08:15:08Z · 끝: 2026-12-12T08:21:12Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48951220639
 
 ── 작업: build → success
   1. Set up job → success
