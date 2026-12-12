@@ -1,0 +1,26 @@
+diff --git a/native/ios/Baetnil/Kinds.swift b/native/ios/Baetnil/Kinds.swift
+index e2a4919..f363a56 100644
+--- a/native/ios/Baetnil/Kinds.swift
++++ b/native/ios/Baetnil/Kinds.swift
+@@ -9,4 +9,4 @@ enum Kinds {
+     static let pubSet: (J, String, Any) -> J = { o, k, v in k == "pubLv" ? o.with(["pubLv": v, "pub": (v as? String) != "none"]) : o.with([k: v]) }
+-    private static func t(_ s: String) -> String { I18n.t(s) }
+-    private static func nz(_ s: String?) -> String? { (s ?? "").isEmpty ? nil : s }
++    nonisolated private static func t(_ s: String) -> String { I18n.t(s) }
++    nonisolated private static func nz(_ s: String?) -> String? { (s ?? "").isEmpty ? nil : s }
+ 
+@@ -60,3 +60,3 @@ enum Kinds {
+     // 옛 앱 runStop — 끈 시각을 찍고 가동 시간을 셈해 넣는다
+-    static func runHours(_ o: J) -> J {
++    nonisolated static func runHours(_ o: J) -> J {
+         guard let d0 = o.s("date"), let t0 = o.s("time"), let t1 = nz(o.s("endTime")) else { return o }
+@@ -83,3 +83,3 @@ enum Kinds {
+     // 옛 앱 gearName — 이름이 비면 종류 → 모델 → 제조사
+-    static func gearName(_ o: J) -> String { ["name","kind","model","maker"].compactMap { nz(o.s($0)?.trimmingCharacters(in: .whitespaces)) }.first ?? "" }
++    nonisolated static func gearName(_ o: J) -> String { ["name","kind","model","maker"].compactMap { nz(o.s($0)?.trimmingCharacters(in: .whitespaces)) }.first ?? "" }
+     static let gear = Kind(kind: "gear", coll: "maint", title: "장비", match: { $0.s("typ") == "gear" },
+@@ -156,3 +156,3 @@ enum Kinds {
+     // 옛 앱 voyName — 제목이 없으면 「출발 → 도착」
+-    static func voyName(_ o: J) -> String { nz(o.s("title")) ?? [nz(o.s("from")), nz(o.s("to"))].compactMap { $0 }.joined(separator: " → ") }
++    nonisolated static func voyName(_ o: J) -> String { nz(o.s("title")) ?? [nz(o.s("from")), nz(o.s("to"))].compactMap { $0 }.joined(separator: " → ") }
+     static let voyage = Kind(kind: "voyage", coll: "voyage", title: "항해일지",
