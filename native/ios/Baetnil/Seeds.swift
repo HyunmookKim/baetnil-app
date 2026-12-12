@@ -46,6 +46,8 @@ enum Seeds {
     // 옛 앱 SPOT_SEED (정박지 152곳 — i 아이디 · n 이름 · la 위도 · lo 경도 …) · HAT_BUILTIN (약최고고조위 기준지역 — name · lat · lon)
     static func spotSeed() -> [[String: Any]] { list(raw["SPOT_SEED"]) }
     static func hatBuiltin() -> [[String: Any]] { list(raw["HAT_BUILTIN"]) }
+    // 옛 앱 표 그대로 (정박지 — SPOT_NM · SPOT_NOTE · JP_PREF · BORDER · KANA_어두 · KANA_어중). 말을 바꾸지 않고 날것으로 준다
+    static func table(_ k: String) -> [String: Any] { (raw[k] as? [String: Any]) ?? [:] }
 
     // 옛 앱 seedRanks — 등급은 지도(id → 등급)
     static func ranks() -> [String: Any] {

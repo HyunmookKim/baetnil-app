@@ -311,6 +311,78 @@ final class Tr: ObservableObject {
         q.removeAll()
         bump()
     }
+
+    // ══ 문서가 없고 글자만 있는 것 (옛 앱 TR_WORD · trChunks · trSend · trWord · trWordsAuto · window.__tr.text)
+    //   앱에 든 정박지 · 나라 꾸러미 · 뉴스 · 이름표처럼 파이어스토어에 문서가 없는 글자는 함수 trText 가 해시로 한 번만 옮기고 담아 둔다.
+    //   ★ 서버가 정한 한도다(TXT_N · TXT_TOTAL). 넘기면 통째로 거절당한다.
+    private let TR_SEND_N = 60          // 한 번에 몇 도막까지
+    private let TR_SEND_CHARS = 6000    // 한 번에 몇 글자까지
+    private let TR_WORD_MAX = 120       // 한 화면에서 모을 도막 수 (나눠서 여러 번 보낸다)
+    private var wordGot: [String: [String: String]] = [:]     // '말' → { 원문: 옮긴 글 }
+    private var wordBusy = false
+    // 한도에 맞게 나눈다 (옛 앱 trChunks)
+    private func chunks(_ words: [String]) -> [[String]] {
+        var out: [[String]] = []
+        var cur: [String] = []
+        var n = 0
+        for k in words {
+            if cur.count >= TR_SEND_N || n + k.count > TR_SEND_CHARS {
+                if !cur.isEmpty { out.append(cur) }
+                cur = []
+                n = 0
+            }
+            cur.append(k)
+            n += k.count
+        }
+        if !cur.isEmpty { out.append(cur) }
+        return out
+    }
+    nonisolated private static func fetchText(_ part: [String], _ lang: String) async throws -> [String?] {
+        let r = try await Functions.functions(region: "asia-northeast3").httpsCallable("trText").call(["texts": part, "lang": lang])
+        let arr = ((r.data as? [String: Any])?["out"] as? [Any]) ?? []
+        return arr.map { $0 as? String }
+    }
+    // 한 묶음을 보내 담아 둔다. 옮긴 것이 하나라도 있으면 true. ★ 실패한 것은 못 박지 않는다 — 다음에 다시 온다 (옛 앱 trSend)
+    private func send(_ part: [String], _ lang: String) async -> Bool {
+        guard let arr = try? await Tr.fetchText(part, lang) else { return false }   // 오늘치를 다 썼거나 서버가 거절했다
+        var n = 0
+        for (i, k) in part.enumerated() {
+            guard i < arr.count, let v = arr[i] else { continue }
+            wordGot[lang, default: [:]][k] = v
+            if v != k { n += 1 }
+        }
+        return n > 0
+    }
+    // 글자 하나를 낸다 — 옮긴 것이 있으면 그것을, 없으면 원문을 (옛 앱 trWord)
+    func word(_ v: String?) -> String {
+        let k = v ?? ""
+        if let g = wordGot[lang()]?[k], !g.isEmpty { return g }
+        return k
+    }
+    // 글자 여럿을 한 번에 옮긴다. 사람이 누르지 않는다 — 그리면 알아서 간다 (옛 앱 trWordsAuto)
+    //   ★ 하나라도 옮겼을 때만 다시 그린다(ver). 아무것도 못 옮겼는데 다시 그리면 같은 화면을 또 그리면서 또 부른다.
+    func wordsAuto(_ words: [String]) {
+        if wordBusy || !signedIn { return }
+        let lang = lang()
+        var got = wordGot[lang] ?? [:]
+        var want: [String] = []
+        for v in words {
+            if want.count >= TR_WORD_MAX { break }
+            let k = v.trimmingCharacters(in: .whitespacesAndNewlines)
+            if k.isEmpty || got[k] != nil { continue }          // 이미 봤다 (옮겼거나 옮길 필요가 없었다)
+            if sameLang(k, lang) { got[k] = k; continue }       // 내 말이면 그대로 둔다
+            if !want.contains(k) { want.append(k) }
+        }
+        wordGot[lang] = got
+        if want.isEmpty { return }
+        wordBusy = true
+        Task { @MainActor in
+            var ok = false
+            for part in self.chunks(want) { if await self.send(part, lang) { ok = true } }
+            self.wordBusy = false
+            if ok { self.bump() }
+        }
+    }
 }
 
 /// 글 위에 붙는 번역 한 줄 (옛 앱 trBar · .trbar) — src 는 글, cmt 는 댓글을 다 이어 붙인 것 (어느 말로 쓰였나 가릴 때만 쓴다)

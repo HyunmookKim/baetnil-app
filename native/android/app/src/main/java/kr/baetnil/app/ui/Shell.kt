@@ -121,6 +121,7 @@ fun Shell(onSignOut: () -> Unit) {
                 main == Main.Community && sub == "explore" -> ExploreScreen()
                 main == Main.Community && sub == "talk" -> TalkScreen()
                 main == Main.Community && sub == "market" -> MarketScreen()
+                main == Main.Community && sub == "spots" -> SpotScreen()
                 main == Main.Home && sub == "today" -> Today { m, s, i -> main = m; subSel[m] = s; if (i != null) innerSel[s] = i }
                 else -> Column(Modifier.padding(20.dp)) { Text(t(main.subs.firstOrNull { it.first == sub }?.second ?: main.label), style = MaterialTheme.typography.titleLarge) }
             }
@@ -210,7 +211,8 @@ fun BoatSetup(onDone: () -> Unit) {
                 Button({
                     if (name.isBlank()) { err = true; return@Button }
                     val p = st.pick
-                    Store.createBoat(name.trim(), type, port.trim(), p?.lat, p?.lon, maker.trim(), model.trim(), year); onDone()
+                    Store.createBoat(name.trim(), type, port.trim(), p?.lat, p?.lon, maker.trim(), model.trim(), year)
+                    onDone()
                 }, Modifier.heightIn(min = 52.dp)) { Text(t("저장"), fontSize = 16.sp) }
             }
             Spacer(Modifier.height(40.dp))

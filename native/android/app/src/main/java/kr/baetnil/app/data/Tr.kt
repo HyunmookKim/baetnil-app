@@ -15,7 +15,8 @@ import kr.baetnil.app.t
 
 /*
  * ★ 남의 말로 쓴 글 옮겨 보기 (옛 앱 TR_ON · TR_GOT · TR_BUSY · TR_SKIP · trKey · trSameLang · trMine · trDrop · trView
- *   · trCmt · trPick · trIn · trBlocks · trBar · trGo · trOff · trAuto · trPump · trListAuto · trRow · trLangChanged · window.__tr.get)
+ *   · trCmt · trPick · trIn · trBlocks · trBar · trGo · trOff · trAuto · trPump · trListAuto · trRow · trLangChanged · window.__tr.get
+ *   · TR_WORD · trChunks · trSend · trWord · trWordsAuto · window.__tr.text)
  *   화면 글자(I18N)와는 다른 일이다. 사람이 쓴 글(게시판 · 배 소개 · 기록)을 보는 사람 말로 옮긴다.
  *   ★ 내 말이 아닌 글은 알아서 옮겨서 보여 준다(4.70). 단추는 「원문 보기」 하나 — 누른 글은 다시 안 옮긴다.
  *   ★ 옮긴 것은 서버(함수 tr)가 글 밑 …/tr/{말} 에 담아 둔다. 담긴 것을 먼저 읽으므로 같은 글은 한 번만 값이 든다.
@@ -130,7 +131,8 @@ object Tr {
         }
         val use = if (rows.isEmpty()) l.rows else rows
         return buildJsonObject {
-            put("t", "table"); put("head", if (l.head) 1 else 0)
+            put("t", "table")
+            put("head", if (l.head) 1 else 0)
             put("rows", JsonArray(use.map { r -> JsonArray(r.map { JsonPrimitive(it) }) }))
         }
     }
@@ -163,7 +165,8 @@ object Tr {
         return "go"
     }
     fun go(coll: String, id: String) {
-        val k = key(coll, id); val lg = lang()
+        val k = key(coll, id)
+        val lg = lang()
         if (got["$k:$lg"] != null) {
             on[k] = true
             bump()
@@ -191,7 +194,8 @@ object Tr {
     }
     fun auto(coll: String, id: String, src: String?, cmt: String? = null) {
         if (Auth.user() == null) return
-        val k = key(coll, id); val lg = lang()
+        val k = key(coll, id)
+        val lg = lang()
         if (skip[k] == true || on[k] == true || busy[k] == true) return
         if (got["$k:$lg"] != null) {
             on[k] = true
@@ -268,5 +272,80 @@ object Tr {
         on.keys.toList().forEach { k -> if (got[k + ":" + lang()] == null) on[k] = false }
         q.clear()
         bump()
+    }
+
+    // ══ 문서가 없고 글자만 있는 것 (옛 앱 TR_WORD · trChunks · trSend · trWord · trWordsAuto · window.__tr.text)
+    //   앱에 든 정박지 · 나라 꾸러미 · 뉴스 · 이름표처럼 파이어스토어에 문서가 없는 글자는 함수 trText 가 해시로 한 번만 옮기고 담아 둔다.
+    //   ★ 서버가 정한 한도다(TXT_N · TXT_TOTAL). 넘기면 통째로 거절당한다.
+    private const val TR_SEND_N = 60          // 한 번에 몇 도막까지
+    private const val TR_SEND_CHARS = 6000    // 한 번에 몇 글자까지
+    private const val TR_WORD_MAX = 120       // 한 화면에서 모을 도막 수 (나눠서 여러 번 보낸다)
+    private val wordGot = HashMap<String, HashMap<String, String>>()     // '말' → { 원문: 옮긴 글 }
+    private var wordBusy = false
+    // 한도에 맞게 나눈다 (옛 앱 trChunks)
+    private fun chunks(words: List<String>): List<List<String>> {
+        val out = ArrayList<List<String>>()
+        var cur = ArrayList<String>()
+        var n = 0
+        words.forEach { k ->
+            if (cur.size >= TR_SEND_N || n + k.length > TR_SEND_CHARS) {
+                if (cur.isNotEmpty()) out.add(cur)
+                cur = ArrayList()
+                n = 0
+            }
+            cur.add(k)
+            n += k.length
+        }
+        if (cur.isNotEmpty()) out.add(cur)
+        return out
+    }
+    // 한 묶음을 보내 담아 둔다. 옮긴 것이 하나라도 있으면 true. ★ 실패한 것은 못 박지 않는다 — 다음에 다시 온다 (옛 앱 trSend)
+    private suspend fun send(part: List<String>, lang: String, got: HashMap<String, String>): Boolean = try {
+        val r = FirebaseFunctions.getInstance("asia-northeast3").getHttpsCallable("trText")
+            .call(mapOf("texts" to part, "lang" to lang)).await()
+        val arr = ((Json.fromFs(r.getData()) as? JsonObject)?.get("out") as? JsonArray) ?: JsonArray(emptyList())
+        var n = 0
+        part.forEachIndexed { i, k ->
+            val v = (arr.getOrNull(i) as? JsonPrimitive)?.contentOrNull ?: return@forEachIndexed
+            got[k] = v
+            if (v != k) n++
+        }
+        n > 0
+    } catch (_: Exception) {
+        false       // 오늘치를 다 썼거나 서버가 거절했다. 조용히 넘어가되 못 박지는 않는다
+    }
+    // 글자 하나를 낸다 — 옮긴 것이 있으면 그것을, 없으면 원문을 (옛 앱 trWord)
+    fun word(v: String?): String {
+        val k = v ?: ""
+        return wordGot[lang()]?.get(k)?.takeIf { it.isNotEmpty() } ?: k
+    }
+    // 글자 여럿을 한 번에 옮긴다. 사람이 누르지 않는다 — 그리면 알아서 간다 (옛 앱 trWordsAuto)
+    //   ★ 하나라도 옮겼을 때만 다시 그린다(ver). 아무것도 못 옮겼는데 다시 그리면 같은 화면을 또 그리면서 또 부른다.
+    fun wordsAuto(words: List<String>) {
+        if (wordBusy || Auth.user() == null) return
+        val lang = lang()
+        val got = wordGot.getOrPut(lang) { HashMap() }
+        val want = ArrayList<String>()
+        words.forEach { v ->
+            if (want.size >= TR_WORD_MAX) return@forEach
+            val k = v.trim()
+            if (k.isEmpty() || got.containsKey(k)) return@forEach          // 이미 봤다 (옮겼거나 옮길 필요가 없었다)
+            if (sameLang(k, lang)) {                                        // 내 말이면 그대로 둔다
+                got[k] = k
+                return@forEach
+            }
+            if (k !in want) want.add(k)
+        }
+        if (want.isEmpty()) return
+        wordBusy = true
+        scope.launch {
+            var ok = false
+            try {
+                for (part in chunks(want)) if (send(part, lang, got)) ok = true
+            } finally {
+                wordBusy = false
+            }
+            if (ok) bump()
+        }
     }
 }
