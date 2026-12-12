@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #389
+워크플로: iOS build check (ios-check) #390
 결과: success
-커밋: 574d7e1 패치: 설정 · 화면(노을/흰색/검정 · 글자 크기) · 휴지통 (안드로이드), 아이폰 위치 권한 데이터 경합 고침
-시작: 2026-12-12T08:43:07Z · 끝: 2026-12-12T08:48:09Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48953746183
+커밋: 63c30c0 새 앱 빌드 다시 돌림 (settings1 패치 붙인 뒤)
+시작: 2026-12-12T08:44:17Z · 끝: 2026-12-12T08:49:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48953849198
 
 ── 작업: build → success
   1. Set up job → success
