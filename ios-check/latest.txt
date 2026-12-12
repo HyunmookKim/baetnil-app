@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #376
+워크플로: iOS build check (ios-check) #375
 결과: success
-커밋: 99b95e8 패치: 「지금 껐습니다」 글자 바로잡음
-시작: 2026-12-12T08:01:08Z · 끝: 2026-12-12T08:05:11Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48949989013
+커밋: badef3f Merge pull request #1 from HyunmookKim/nwork
+시작: 2026-12-12T08:00:46Z · 끝: 2026-12-12T08:06:20Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48949953313
 
 ── 작업: build → success
   1. Set up job → success
