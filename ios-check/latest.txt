@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #415
+워크플로: iOS build check (ios-check) #416
 결과: success
-커밋: b65e66b 8b: 아이폰 NoneText 이름 겹침 고침 (뉴스 화면에 같은 이름이 있음) → ONone
-시작: 2026-12-12T21:12:45Z · 끝: 2026-12-12T21:16:12Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49026917094
+커밋: 4ac60e6 새 앱: 남의 말로 쓴 글 옮겨 보기(옛 앱 tr) — 배 소개 · 기록 · 남의 배 목록, 게시판 자료층 · 글 편집기 준비
+시작: 2026-12-12T21:33:36Z · 끝: 2026-12-12T21:38:13Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49029027620
 
 ── 작업: build → success
   1. Set up job → success
