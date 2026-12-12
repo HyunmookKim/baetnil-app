@@ -28,10 +28,28 @@ fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
     val maint by Store.recs("maint").collectAsState(initial = emptyList())
     val repair by Store.recs("repair").collectAsState(initial = emptyList())
     val tick by Store.ckTick.collectAsState()
+    val wxNow by Wx.wx.collectAsState()
+    val wxErr by Wx.err.collectAsState()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val place = remember(boat) { wxPlace(ctx, boat) }
+    LaunchedEffect(place) { place?.let { Wx.load(it.lat, it.lon) } }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
-        item {
+        item(key = "wx") {
             HomeCard(t("출항 가능 여부"), t("날씨 · 물때"), { go(Main.Home, "wx", null) }) {
-                Text(t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val n = if (place != null) Wx.now() else null
+                when {
+                    place == null -> Text(t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    n == null -> Text(t(if (wxErr) "날씨 정보를 불러오지 못했습니다" else "날씨 정보를 불러오는 중입니다…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else -> {
+                        // 옛 앱 — 한계를 넘은 것이 있으면 「출항하지 마세요」, 주의만 있으면 「조심하세요」, 없으면 「출항해도 좋습니다」
+                        val warns = Wx.warnings(boat?.get("spec") as? JsonObject, n)
+                        val bad = warns.any { it.high }
+                        Text(t(if (bad) "출항하지 마세요" else if (warns.isNotEmpty()) "조심하세요" else "출항해도 좋습니다"), fontWeight = FontWeight.Bold,
+                            color = if (bad) RED else if (warns.isNotEmpty()) AMBER else Color(0xFF46B87C))
+                        Text(t("바람") + " " + (n.wind?.let { Math.round(it).toString() + "kt" } ?: "—") + " · " + t("돌풍") + " " + (n.gust?.let { Math.round(it).toString() + "kt" } ?: "—") +
+                            " · " + t("파고") + " " + (n.wave?.let { "%.1f".format(it) + "m" } ?: "—"))
+                    }
+                }
             }
         }
         if (boat == null) return@LazyColumn

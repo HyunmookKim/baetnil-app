@@ -68,6 +68,8 @@ struct ShellView: View {
             RecScreen(k: Kinds.sched)
         } else if m == .home && s == "check" {
             CheckView()
+        } else if m == .home && s == "wx" {
+            WxView(onLogin: onSignOut)
         } else if m == .home && s == "today" {
             TodayView { mt, sb, i in main = mt; sub[mt] = sb; if let i { inner[sb] = i } }
         } else {

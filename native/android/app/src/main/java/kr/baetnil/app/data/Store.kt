@@ -111,6 +111,8 @@ object Store {
             put("fuelSet", buildJsonObject { put("how", "gauge") })
             put("pub", buildJsonObject { listOf("spec","intro","board","voyage","maint","gear","review").forEach { put(it, true) } })
             put("ranks", ranks)
+            // 옛 앱 applyWxLimits — 선종으로 날씨 한계값을 채워 둔다
+            put("spec", buildJsonObject { Wx.suggest(type, null).forEach { (k, v) -> put(k, v) } })
         }
         db.recs().putBoat(Boat(id, Json.str(nb), System.currentTimeMillis(), dirty = true))
         // 옛 앱 createBoat — 새 배는 선종 정기점검 · 연락처 · 출항 전 점검표를 깔고 시작한다 (손 안 댄 기본 항목이라 _m 없음)

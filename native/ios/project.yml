@@ -33,6 +33,8 @@ targets:
         # 구글 로그인에서 앱으로 돌아오는 주소 — GoogleService-Info.plist 의 REVERSED_CLIENT_ID (빌드 때 ci/native-ios.sh 가 넣는다)
         CFBundleURLTypes:
           - CFBundleURLSchemes: ["$(REVERSED_CLIENT_ID)"]
+        # 옛 앱과 같은 위치 안내 글 (날씨 「현재 위치」)
+        NSLocationWhenInUseUsageDescription: 항해 중 현재 위치의 바람·파고·물때와 해상 특보를 보여 드리기 위해 사용합니다.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: kr.baetnil.app   # 옛 앱과 같은 번호 — 스토어에서 같은 앱 업데이트

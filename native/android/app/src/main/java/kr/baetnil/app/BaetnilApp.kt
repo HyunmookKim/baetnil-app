@@ -14,5 +14,6 @@ class BaetnilApp : Application() {
             runCatching { FirebaseApp.initializeApp(this) }
         }
         kr.baetnil.app.data.Store.init(this)   // 폰 DB 를 열고, 뒤에서 서버와 맞춘다
+        kr.baetnil.app.data.Wx.init(this)      // 담아 둔 날씨·물때를 먼저 읽는다
     }
 }

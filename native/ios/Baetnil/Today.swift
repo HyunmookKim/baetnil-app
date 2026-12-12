@@ -8,6 +8,7 @@ struct TodayView: View {
     var go: (MainTab, String, String?) -> Void
     @ObservedObject private var st = Store.shared
     @ObservedObject private var ck = CheckState.shared
+    @ObservedObject private var wx = Wx.shared
     @StateObject private var items = RecList()
     @StateObject private var checkt = RecList()
     @StateObject private var vdocs = RecList()
@@ -18,8 +19,22 @@ struct TodayView: View {
         ScrollView {
             VStack(spacing: 12) {
                 card(I18n.t("출항 가능 여부"), I18n.t("날씨 · 물때"), { go(.home, "wx", nil) }) {
-                    Text(I18n.t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + I18n.t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다.")).foregroundStyle(.secondary)
+                    let place = wxPlace(st.boat)
+                    if place == nil {
+                        Text(I18n.t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + I18n.t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다.")).foregroundStyle(.secondary)
+                    } else if let n = wx.now() {
+                        // 옛 앱 — 한계를 넘으면 「출항하지 마세요」, 주의만 있으면 「조심하세요」, 없으면 「출항해도 좋습니다」
+                        let warns = Wx.warnings(st.boat?.o["spec"] as? [String: Any], n)
+                        let bad = warns.contains { $0.high }
+                        Text(I18n.t(bad ? "출항하지 마세요" : warns.isEmpty ? "출항해도 좋습니다" : "조심하세요")).bold()
+                            .foregroundStyle(bad ? RED : warns.isEmpty ? Color(hex: 0x46B87C) : AMBER)
+                        Text(I18n.t("바람") + " " + (n.wind.map { "\(Int($0.rounded()))kt" } ?? "—") + " · " + I18n.t("돌풍") + " " + (n.gust.map { "\(Int($0.rounded()))kt" } ?? "—")
+                             + " · " + I18n.t("파고") + " " + (n.wave.map { String(format: "%.1fm", $0) } ?? "—"))
+                    } else {
+                        Text(I18n.t(wx.err ? "날씨 정보를 불러오지 못했습니다" : "날씨 정보를 불러오는 중입니다…")).foregroundStyle(.secondary)
+                    }
                 }
+                .task(id: wxPlace(st.boat)) { if let p = wxPlace(st.boat) { await wx.load(p.lat, p.lon) } }
                 if st.boat != nil {
                     let lists = Logic.ckLists(checkt.rows)
                     if let cur = lists.first {

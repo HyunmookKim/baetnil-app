@@ -125,6 +125,8 @@ final class Store: ObservableObject {
         var nb: [String: Any] = ["id": id, "name": name, "type": type, "port": port, "maker": "", "model": "", "year": NSNull(),
             "lat": NSNull(), "lon": NSNull(), "code": Store.boatCode(name), "createdAt": ISO8601DateFormatter.ms.string(from: Date()),
             "fuelSet": ["how": "gauge"], "ranks": ranks,
+            // 옛 앱 applyWxLimits — 선종으로 날씨 한계값을 채워 둔다
+            "spec": Wx.suggest(type, nil),
             "pub": ["spec": true, "intro": true, "board": true, "voyage": true, "maint": true, "gear": true, "review": true]]
         if FirebaseApp.app() != nil, let me = FirebaseAuth.Auth.auth().currentUser {
             nb["members"] = [me.uid: owner]; nb["memberNames"] = [me.uid: me.displayName ?? me.email ?? "이름 미등록"]
