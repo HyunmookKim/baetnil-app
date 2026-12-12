@@ -1,15 +1,9 @@
-워크플로: 새 앱 빌드 (native-build) #51
+워크플로: 새 앱 빌드 (native-build) #52
 결과: success
-커밋: b65e66b 8b: 아이폰 NoneText 이름 겹침 고침 (뉴스 화면에 같은 이름이 있음) → ONone
-시작: 2026-12-12T21:12:45Z · 끝: 2026-12-12T21:22:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49026917068
+커밋: 4ac60e6 새 앱: 남의 말로 쓴 글 옮겨 보기(옛 앱 tr) — 배 소개 · 기록 · 남의 배 목록, 게시판 자료층 · 글 편집기 준비
+시작: 2026-12-12T21:33:36Z · 끝: 2026-12-12T21:41:11Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49029027712
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -20,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
