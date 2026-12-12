@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #383
+워크플로: iOS build check (ios-check) #384
 결과: success
-커밋: 337f391 새 앱: 날씨 · 물때 화면(Open-Meteo 예보·해상, 관측소 물때 +09:00, 시각별 표, 출항 가능 여부, 현재 …
-시작: 2026-12-12T08:22:50Z · 끝: 2026-12-12T08:26:28Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48951912046
+커밋: 8739569 새 앱: 날씨 · 물때 화면 — 안드로이드 화면·아이폰 자료와 화면
+시작: 2026-12-12T08:23:55Z · 끝: 2026-12-12T08:28:54Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48952006963
 
 ── 작업: build → success
   1. Set up job → success
