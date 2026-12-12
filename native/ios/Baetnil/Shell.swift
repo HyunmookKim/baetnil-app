@@ -27,6 +27,7 @@ struct ShellView: View {
     var onSignOut: () -> Void
     @StateObject private var st = Store.shared
     @ObservedObject private var nw = News.shared
+    @ObservedObject private var feat = Feat.shared
     @State private var main: MainTab = .home
     @State private var sub: [MainTab: String] = [:]
     @State private var inner: [String: String] = [:]
@@ -41,11 +42,13 @@ struct ShellView: View {
                     if !m.subs.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 18) {
-                                ForEach(m.subs, id: \.0) { k, label in
+                                ForEach(subsOf(m), id: \.0) { k, label in
                                     let on = (sub[m] ?? m.subs[0].0) == k
+                                    // ★ 옛 앱 comSubList — 운영자가 닫은 곳은 탭에서 뺀다. 운영자에게는 「(닫힘)」 을 붙여 보여 준다
+                                    let closed = m == .community && Feat.FEATURES.contains { $0.k == k } && feat.off.contains(k)
                                     Button { sub[m] = k } label: {
                                         HStack(spacing: 4) {
-                                            Text(I18n.t(label))
+                                            Text(closed ? I18n.tsub("{name} (닫힘)", ["name": I18n.t(label)]) : I18n.t(label))
                                             // 옛 앱 .dot — 새 소식 · 특보가 있으면 「뉴스」 옆에 붉은 점
                                             if k == "news" && (nw.fresh || nw.wxOn) { Circle().fill(Color(hex: 0xE0574C)).frame(width: 7, height: 7) }
                                         }
@@ -70,6 +73,11 @@ struct ShellView: View {
         // 날씨 지점 — 옛 앱 syncPortSpot(켤 때 · 배를 바꿀 때 · 홈포트를 고칠 때) · wxPrefPull(누구인지 정해진 그때)
         .task(id: "\(st.boat?.id ?? "")|\(st.boat?.n("lat") ?? -999)|\(st.boat?.n("lon") ?? -999)|\(st.boat?.s("port") ?? "")|\(st.boat?.s("name") ?? "")") { Spots.shared.syncPortSpot(st.boat) }
         .task(id: Login.user?.uid ?? "") { Spots.shared.pullOnce() }
+        // 기능 잠금 · 운영자 여부 — 누구인지 정해진 그때 받는다 (옛 앱 loadFeat · loadAdmin)
+        .task(id: "feat|" + (Login.user?.uid ?? "")) {
+            await feat.load()
+            await nw.loadAdmin()
+        }
         .sheet(isPresented: $setup) {
             BoatSetupView { setup = false }
                 .environment(\.toLogin, { setup = false; onSignOut() })
@@ -105,10 +113,21 @@ struct ShellView: View {
             TodayView { mt, sb, i in main = mt; sub[mt] = sb; if let i { inner[sb] = i } }
         } else if m == .others {
             OthersView(kind: s ?? "voyage")
+        } else if m == .community && s == "talk" {
+            TalkView()
         } else if m == .community && s == "explore" {
             ExploreView()
         } else {
             Text(I18n.t(m.subs.first { $0.0 == s }?.1 ?? m.rawValue)).font(.title2.bold()).padding(20)
+        }
+    }
+
+    private func subsOf(_ m: MainTab) -> [(String, String)] {
+        if m != .community { return m.subs }
+        let adm = nw.admin != nil && nw.isAdmin(nil)
+        return m.subs.filter { k, _ in
+            let closed = Feat.FEATURES.contains { $0.k == k } && feat.off.contains(k)
+            return !closed || adm
         }
     }
 

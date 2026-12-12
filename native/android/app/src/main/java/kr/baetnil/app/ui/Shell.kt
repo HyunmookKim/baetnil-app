@@ -46,6 +46,11 @@ fun Shell(onSignOut: () -> Unit) {
     // 날씨 지점 — 옛 앱 syncPortSpot(켤 때 · 배를 바꿀 때 · 홈포트를 고칠 때) · wxPrefPull(누구인지 정해진 그때)
     LaunchedEffect(boat?.s("id"), boat?.get("lat"), boat?.get("lon"), boat?.s("port"), boat?.s("name")) { kr.baetnil.app.data.Spots.syncPortSpot(boat) }
     LaunchedEffect(kr.baetnil.app.Auth.user()?.uid) { kr.baetnil.app.data.Spots.pullOnce() }
+    // 운영자가 닫은 기능 · 운영자 권한 (옛 앱 loadFeatures · loadAdmin — 켤 때)
+    LaunchedEffect(kr.baetnil.app.Auth.user()?.uid) {
+        kr.baetnil.app.data.Feat.load()
+        kr.baetnil.app.data.News.loadAdmin()
+    }
     // 정기점검의 엔진 시간 셈이 읽는 항해일지 · 엔진 가동 (배를 바꾸면 따라 바뀐다)
     LaunchedEffect(Unit) {
         kotlinx.coroutines.flow.combine(Store.recs("voyage"), Store.recs("runs")) { v, r -> kr.baetnil.app.data.Logic.VR(v, r) }
@@ -70,10 +75,16 @@ fun Shell(onSignOut: () -> Unit) {
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
                         val fresh by kr.baetnil.app.data.News.fresh.collectAsState()
                         val wxOn by kr.baetnil.app.data.News.wxOn.collectAsState()
+                        val featOff by kr.baetnil.app.data.Feat.off.collectAsState()
+                        val adm by kr.baetnil.app.data.News.admin.collectAsState()
                         main.subs.forEach { (k, label) ->
+                            // ★ 옛 앱 comSubList — 운영자가 닫은 곳은 탭에서 뺀다. 운영자에게는 「(닫힘)」 을 붙여 보여 준다
+                            val feat = main == Main.Community && kr.baetnil.app.data.Feat.FEATURES.any { it.k == k }
+                            val closed = feat && k in featOff
+                            if (closed && (adm == null || !kr.baetnil.app.data.News.isAdmin(null))) return@forEach
                             val on = k == sel
                             TextButton({ subSel[main] = k }) {
-                                Text(t(label), fontSize = 17.sp, color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(if (closed) kr.baetnil.app.I18n.tsub("{name} (닫힘)", mapOf("name" to t(label))) else t(label), fontSize = 17.sp, color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                                 // 옛 앱 .dot — 새 소식 · 특보가 있으면 붉은 점 (#e0574c, 7px)
                                 if (k == "news" && (fresh || wxOn)) Box(Modifier.padding(start = 4.dp).size(7.dp)
                                     .background(androidx.compose.ui.graphics.Color(0xFFE0574C), androidx.compose.foundation.shape.CircleShape))
@@ -108,6 +119,7 @@ fun Shell(onSignOut: () -> Unit) {
                 main == Main.Home && sub == "news" -> NewsScreen()
                 main == Main.Others -> OthersScreen(sub ?: "voyage")
                 main == Main.Community && sub == "explore" -> ExploreScreen()
+                main == Main.Community && sub == "talk" -> TalkScreen()
                 main == Main.Home && sub == "today" -> Today { m, s, i -> main = m; subSel[m] = s; if (i != null) innerSel[s] = i }
                 else -> Column(Modifier.padding(20.dp)) { Text(t(main.subs.firstOrNull { it.first == sub }?.second ?: main.label), style = MaterialTheme.typography.titleLarge) }
             }

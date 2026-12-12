@@ -56,7 +56,7 @@ fun NoneText(s: String) {
     Text(s, color = LocalSem.current.muted, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp))
 }
 @Composable
-private fun SearchBox(ph: String, q: String, onQ: (String) -> Unit) {
+fun SearchBox(ph: String, q: String, onQ: (String) -> Unit) {
     OutlinedTextField(q, onQ, placeholder = { Text(ph) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
         textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
 }
