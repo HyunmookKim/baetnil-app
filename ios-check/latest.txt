@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #368
+워크플로: iOS build check (ios-check) #369
 결과: success
-커밋: cc18c92 새 앱(안드로이드): Store·Seeds·앱 틀·적재표 목록
-시작: 2026-12-11T22:03:47Z · 끝: 2026-12-11T22:18:01Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48885323522
+커밋: 47731e2 새 앱: 적재표 목록(안드로이드) · 아이폰 Store·Seeds·앱 틀·적재표·Sync(_m·휴지통 규칙)
+시작: 2026-12-12T07:26:30Z · 끝: 2026-12-12T07:31:31Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48946937036
 
 ── 작업: build → success
   1. Set up job → success
