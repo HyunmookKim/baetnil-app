@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #392
+워크플로: iOS build check (ios-check) #393
 결과: success
-커밋: 9406d02 패치 고침: 아이폰 설정 패치 — 날씨 화면 부분 앞뒤 줄을 잘못 옮겨 적어 안 붙었던 것
-시작: 2026-12-12T13:48:05Z · 끝: 2026-12-12T13:52:55Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48981703715
+커밋: 232d09d 새 앱 빌드 다시 돌림 (ios-settings 패치 붙인 뒤)
+시작: 2026-12-12T13:49:04Z · 끝: 2026-12-12T13:55:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48981795133
 
 ── 작업: build → success
   1. Set up job → success
