@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #412
+워크플로: iOS build check (ios-check) #413
 결과: success
-커밋: f6816b9 안드로이드 정비 장비 화면: 정기점검 버튼 괄호 하나 더 닫힌 것 고침 (빌드 #47)
-시작: 2026-12-12T20:37:14Z · 끝: 2026-12-12T20:41:32Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49023335122
+커밋: e395b8e 8a: 배 공개 사본(boatPublic) 옮기기 — 옛 앱 buildPublic·pushPublic·pubFit·pubRe…
+시작: 2026-12-12T20:50:11Z · 끝: 2026-12-12T20:54:17Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49024636094
 
 ── 작업: build → success
   1. Set up job → success
