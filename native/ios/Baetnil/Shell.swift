@@ -117,6 +117,8 @@ struct ShellView: View {
             TalkView()
         } else if m == .community && s == "market" {
             MarketView()
+        } else if m == .community && s == "spots" {
+            SpotsView()
         } else if m == .community && s == "explore" {
             ExploreView()
         } else {

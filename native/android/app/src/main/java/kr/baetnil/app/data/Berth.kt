@@ -398,7 +398,10 @@ object Berth {
     }
     fun jpRead(name: String?, nm: JsonObject?): String {
         nm?.s("ko")?.takeIf { it.isNotEmpty() }?.let { return it }
-        for (k in listOf("ja-Hira", "ja_kana")) { val r = kanaHan(nm?.s(k)); if (r.isNotEmpty()) return r }
+        for (k in listOf("ja-Hira", "ja_kana")) {
+            val r = kanaHan(nm?.s(k))
+            if (r.isNotEmpty()) return r
+        }
         return kanaHan(name)
     }
     private val CJK = Regex("[\\u3040-\\u30ff\\u4e00-\\u9fff]")
