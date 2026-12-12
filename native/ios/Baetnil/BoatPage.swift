@@ -207,12 +207,12 @@ struct BoatPageCover: View {
                                 if Pub.truthy(x.o["biz"]) { OChip(s: I18n.t("영업"), kind: "notice") }
                                 Text(Names.nameFor(x.s("port"))).font(.system(size: 13)).foregroundStyle(OldColor.of(0x8A97A8, st.theme))
                             }.padding(.top, 10)
-                            if mine { NoneText(s: I18n.t("이미 이 배의 구성원입니다")) }
+                            if mine { ONone(s: I18n.t("이미 이 배의 구성원입니다")) }
                             else {
                                 Button { joinUI() } label: { Text(I18n.t("이 배에 참여 신청")).fontWeight(.bold).frame(maxWidth: .infinity).frame(minHeight: 48) }
                                     .buttonStyle(.borderedProminent).padding(.vertical, 12)
                             }
-                            if secs.isEmpty { NoneText(s: I18n.t("아직 공개한 자료가 없습니다.")) }
+                            if secs.isEmpty { ONone(s: I18n.t("아직 공개한 자료가 없습니다.")) }
                             else { secBody(x, k) }
                         }.padding(.horizontal, 14).padding(.bottom, 30)
                     } header: {
@@ -272,7 +272,7 @@ struct BoatPageCover: View {
         ForEach(rows, id: \.0) { d in
             LRow(lbl: d.1, v: Oth.specVal(sp[d.0]) + (d.2.isEmpty ? "" : " " + Oth.uSym(I18n.t(d.2))))
         }
-        if rows.isEmpty && head.isEmpty { NoneText(s: I18n.t("아직 입력한 제원이 없습니다.")) }
+        if rows.isEmpty && head.isEmpty { ONone(s: I18n.t("아직 입력한 제원이 없습니다.")) }
     }
 
     // 항해일지 — 목록, 또는 연 항해 하나
@@ -450,7 +450,7 @@ struct BoatPageCover: View {
         if !howId.isEmpty, let m = rows.first(where: { $0.id == howId }) {
             howBody(m, I18n.t("이 배의 정비수첩")) { howBack() }
         } else if rows.isEmpty {
-            NoneText(s: I18n.t("아직 공개된 정비수첩이 없습니다"))
+            ONone(s: I18n.t("아직 공개된 정비수첩이 없습니다"))
         } else {
             ForEach(rows) { m in
                 let n = m.arr("how").count
@@ -539,7 +539,7 @@ struct BoatPageCover: View {
     // 보유 장비 · 구성원 — 적은 것(수량 · 등급)이 있으면 그대로 (4.123)
     @ViewBuilder private func gearBody(_ x: J) -> some View {
         let l = objs(x.arr("gear"))
-        if l.isEmpty { NoneText(s: I18n.t("아직 입력한 내용이 없습니다.")) }
+        if l.isEmpty { ONone(s: I18n.t("아직 입력한 내용이 없습니다.")) }
         ForEach(Array(l.enumerated()), id: \.offset) { _, g in
             HStack {
                 Text(g.s("name") ?? "").fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
@@ -549,7 +549,7 @@ struct BoatPageCover: View {
     }
     @ViewBuilder private func rosterBody(_ x: J) -> some View {
         let l = objs(x.arr("roster"))
-        if l.isEmpty { NoneText(s: I18n.t("아직 입력한 내용이 없습니다.")) }
+        if l.isEmpty { ONone(s: I18n.t("아직 입력한 내용이 없습니다.")) }
         ForEach(Array(l.enumerated()), id: \.offset) { _, r in
             HStack {
                 Text(r.s("name") ?? "").fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)

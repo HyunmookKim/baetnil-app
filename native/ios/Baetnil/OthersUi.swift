@@ -21,7 +21,7 @@ struct OChip: View {
             .fixedSize()
     }
 }
-struct NoneText: View {
+struct ONone: View {
     let s: String
     var body: some View { Text(s).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity).padding(.vertical, 24) }
 }
@@ -71,8 +71,8 @@ struct OthersView: View {
         .buttonStyle(.borderedProminent)
     }
     @ViewBuilder private var content: some View {
-        if let e = ex.err[ex.biz], ex.rows[ex.biz] == nil { NoneText(s: e) }
-        else if ex.rows[ex.biz] == nil { NoneText(s: I18n.t("불러오는 중…")) }
+        if let e = ex.err[ex.biz], ex.rows[ex.biz] == nil { ONone(s: e) }
+        else if ex.rows[ex.biz] == nil { ONone(s: I18n.t("불러오는 중…")) }
         else {
             let rows = Oth.rows(ex.seen(ex.biz), kind, q)
             if rows.isEmpty { empty }
@@ -88,7 +88,7 @@ struct OthersView: View {
     @ViewBuilder private var empty: some View {
         let why = ["voyage": "아직 공개된 항해일지가 없습니다", "maint": "아직 공개된 정비수첩이 없습니다",
                    "review": "아직 공개된 제품 리뷰가 없습니다", "boatrv": "아직 공개된 배 리뷰가 없습니다"]
-        NoneText(s: I18n.t(q.isEmpty ? (why[kind] ?? "") : "검색 결과가 없습니다"))
+        ONone(s: I18n.t(q.isEmpty ? (why[kind] ?? "") : "검색 결과가 없습니다"))
         if q.isEmpty {
             Text(I18n.t(kind == "maint" ? "내 정비 기록에 「정비 절차」를 입력하고 공개를 켜면 여기에 표시됩니다."
                 : (kind == "review" || kind == "boatrv") ? "위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰」를 켜면 여기에 표시됩니다."
@@ -167,12 +167,12 @@ struct ExploreView: View {
         .sheet(isPresented: $hidden) { NavigationStack { HiddenBoatsView() }.modifier(LookRoot(theme: Store.shared.theme, size: Store.shared.size)) }
     }
     @ViewBuilder private var rows: some View {
-        if let e = ex.err[ex.biz], ex.rows[ex.biz] == nil { NoneText(s: e) }
-        else if ex.rows[ex.biz] == nil { NoneText(s: I18n.t("불러오는 중…")) }
+        if let e = ex.err[ex.biz], ex.rows[ex.biz] == nil { ONone(s: e) }
+        else if ex.rows[ex.biz] == nil { ONone(s: I18n.t("불러오는 중…")) }
         else {
             let list = Oth.boatFilter(Explore.visible(Hide.filterHidden(ex.seen(ex.biz))), q)
             let hid = Hide.hiddenBoats().count
-            if list.isEmpty { NoneText(s: I18n.t(!q.isEmpty ? "찾는 배가 없습니다" : ex.biz ? "영업 배가 아직 없습니다" : "공개된 배가 아직 없습니다")) }
+            if list.isEmpty { ONone(s: I18n.t(!q.isEmpty ? "찾는 배가 없습니다" : ex.biz ? "영업 배가 아직 없습니다" : "공개된 배가 아직 없습니다")) }
             ForEach(list) { x in
                 Button { open = BoatOpen(boatId: x.id) } label: { ExpBoatRow(x: x) }.buttonStyle(.plain)
                 Divider()
