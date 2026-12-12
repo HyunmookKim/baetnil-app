@@ -1,0 +1,184 @@
+package kr.baetnil.app.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.serialization.json.*
+import kr.baetnil.app.Auth
+import kr.baetnil.app.I18n
+import kr.baetnil.app.data.*
+import kr.baetnil.app.t
+
+// ★ ☰ 차림표 — 옛 앱 서랍(로그인 · 계류장 · 설정 · 고객센터)과 설정(화면 · 언어 · 국가 · 클라우드 · 휴지통)을 한 화면에.
+//   「홈 화면에 추가」 · 「앱 업데이트」 는 웹 앱에만 있던 것이라 진짜 앱에는 없다(스토어가 업데이트한다).
+private val THEMES = listOf("sunset" to "노을", "light" to "흰색", "black" to "검정")
+private val THEME_SUB = mapOf("sunset" to "새벽 바다 배경", "light" to "흰 바탕에 진한 글씨", "black" to "검은 바탕에 밝은 글씨")
+private val SIZES = listOf("normal" to 15, "big" to 19, "bigger" to 23)
+private val LANG_NAMES = mapOf("ko" to "한국어", "en" to "English", "ru" to "Русский", "ja" to "日本語")
+private val COUNTRIES = listOf("kr" to "대한민국", "jp" to "일본", "ru" to "러시아")
+
+@Composable
+fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) {
+    var page by remember { mutableStateOf("") }
+    if (page == "trash") { Trash { page = "" }; return }
+    val theme by Store.theme.collectAsState()
+    val size by Store.size.collectAsState()
+    val boats by Store.boats.collectAsState(initial = emptyList())
+    val cur by Store.cur.collectAsState()
+    var lang by remember { mutableStateOf(I18n.lang()) }
+    var cc by remember { mutableStateOf(Store.cc()) }
+    val user = Auth.user()
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
+            Text(t("설정"), style = MaterialTheme.typography.titleLarge)
+        }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            // 계정
+            Sec(t("계정")) {
+                if (user != null) {
+                    Text(user.displayName ?: user.email ?: "")
+                    OutlinedButton({ Auth.out(); onSignOut() }) { Text(t("로그아웃")) }
+                } else Button(onSignOut) { Text(t("로그인")) }
+            }
+            // 계류장 — 내 배 목록
+            Sec(t("계류장")) {
+                boats.forEach { b ->
+                    Row(Modifier.fillMaxWidth().clickable { Store.pick(b.s("id")!!); onClose() }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(b.s("name") ?: "", Modifier.weight(1f), fontWeight = if (b.s("id") == cur) FontWeight.Bold else FontWeight.Normal)
+                        if (b.s("id") == cur) Text(t("보는 중"), fontSize = 12.sp)
+                    }
+                }
+                OutlinedButton(onNewBoat) { Text("+ " + t("배 등록")) }
+            }
+            // 화면 — 옛 앱 LOOK_THEMES · LOOK_SIZES
+            Sec(t("화면")) {
+                THEMES.forEach { (k, n) ->
+                    Row(Modifier.fillMaxWidth().clickable { Store.setLook("theme", k) }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(theme == k, { Store.setLook("theme", k) })
+                        Column { Text(t(n)); Text(t(THEME_SUB[k]!!), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SIZES.forEach { (k, px) ->
+                        val on = size == k
+                        if (on) Button({ Store.setLook("size", k) }, Modifier.weight(1f).height(56.dp)) { Text(t("가"), fontSize = (px * 1.0).sp) }
+                        else OutlinedButton({ Store.setLook("size", k) }, Modifier.weight(1f).height(56.dp)) { Text(t("가"), fontSize = (px * 1.0).sp) }
+                    }
+                }
+            }
+            // 언어 · Language
+            Sec(t("언어 · Language")) {
+                I18n.LANGS.forEach { l ->
+                    Row(Modifier.fillMaxWidth().clickable { I18n.setLang(l); lang = l }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(lang == l, { I18n.setLang(l); lang = l }); Text(LANG_NAMES[l]!!)
+                    }
+                }
+            }
+            // 국가 — 옛 앱 COUNTRIES (긴급 연락처·법 안내·통화가 이것을 따른다)
+            Sec(t("국가")) {
+                COUNTRIES.forEach { (k, n) ->
+                    Row(Modifier.fillMaxWidth().clickable { Store.setCc(k); cc = k }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(cc == k, { Store.setCc(k); cc = k }); Text(t(n))
+                    }
+                }
+            }
+            // 클라우드
+            Sec(t("클라우드")) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton({ Store.kick() }, enabled = user != null) { Text(t("클라우드에 올리기")) }
+                    OutlinedButton({ Store.kick() }, enabled = user != null) { Text(t("클라우드에서 가져오기")) }
+                }
+                if (user == null) Text(t("로그인한 상태에서만 클라우드를 사용합니다"), fontSize = 12.sp)
+            }
+            Sec(t("휴지통")) { OutlinedButton({ page = "trash" }) { Text(t("휴지통")) } }
+            Spacer(Modifier.height(40.dp))
+        }
+    }
+}
+
+@Composable
+private fun Sec(title: String, body: @Composable ColumnScope.() -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = LocalSem.current.card)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, fontWeight = FontWeight.Bold); body()
+        }
+    }
+}
+
+// ★ 휴지통 — 옛 앱 TRASH_GRPS 갈래(적재표·정비·장비·항해일지·문서·체크리스트·달력) · 되살리기 · 완전삭제(표만 남김) · 모두 비우기
+private val TRASH_GRP = mapOf("item" to "stow", "gear" to "gear", "maint" to "gear", "review" to "gear", "mlog" to "maint", "repair" to "maint",
+    "fuel" to "maint", "run" to "maint", "voyage" to "voyage", "vdoc" to "docs", "contact" to "docs", "check" to "check", "sched" to "cal")
+private val TRASH_GRPS = listOf("stow" to "적재표", "maint" to "정비", "gear" to "장비", "voyage" to "항해일지", "docs" to "문서", "check" to "체크리스트", "cal" to "달력")
+private val KIND_LABEL = mapOf("sched" to "일정", "maint" to "정기점검", "gear" to "장비", "mlog" to "정비수첩", "review" to "제품 리뷰", "repair" to "수리",
+    "voyage" to "항해일지", "fuel" to "연료", "contact" to "연락처", "vdoc" to "문서", "check" to "체크항목")
+
+@Composable
+fun Trash(onClose: () -> Unit) {
+    val trash by Store.recs("trash").collectAsState(initial = emptyList())
+    val mr by Store.recs("mrtrash").collectAsState(initial = emptyList())
+    val items by Store.recs("items").collectAsState(initial = emptyList())
+    var ask by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
+    val tShown = trash.filter { !it.b("gone") }
+    val mShown = mr.filter { !it.b("gone") }
+    data class Row2(val g: String, val tag: String, val name: String, val sub: String, val restore: () -> Unit, val purge: () -> Unit)
+    val rows = tShown.map { it ->
+        Row2("stow", "", (if (it.b("box")) "📦 " else "") + (it.s("name")?.ifBlank { null } ?: t("(이름 없음)")) + " ×" + (it.s("qty") ?: "") + (it.s("unit") ?: ""), "",
+            { Store.restoreItem(it, trash, items) }, { Store.purge("trash", listOf(it) + trash.filter { c -> c.s("parentId") == it.s("id") }) })
+    } + mShown.reversed().map { e ->
+        val d = e["data"] as? JsonObject ?: JsonObject(emptyMap())
+        val nm = listOf("name", "title", "label").firstNotNullOfOrNull { d.s(it)?.ifBlank { null } }
+            ?: if (e.s("kind") == "voyage") Kinds.voyName(d) else if (e.s("kind") == "gear") Kinds.gearName(d) else t("항목")
+        Row2(TRASH_GRP[e.s("kind")] ?: "docs", t(KIND_LABEL[e.s("kind")] ?: (e.s("kind") ?: "")), nm,
+            t("{date} 삭제").replace("{date}", (e.s("delAt") ?: "").take(10)), { Store.mrRestore(e) }, { Store.purge("mrtrash", listOf(e)) })
+    }
+    val ordered = rows.sortedBy { r -> TRASH_GRPS.indexOfFirst { it.first == r.g } }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
+            Text(t("휴지통"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            if (ordered.isNotEmpty()) TextButton({
+                ask = t("휴지통의 {n}개 항목을 모두 삭제합니다. 복구할 수 없습니다. 계속할까요?").replace("{n}", ordered.size.toString()) to {
+                    Store.purge("trash", tShown); Store.purge("mrtrash", mShown)
+                }
+            }) { Text(t("모두 비우기"), color = MaterialTheme.colorScheme.error) }
+        }
+        if (ordered.isEmpty()) { Text(t("휴지통이 비어 있습니다"), Modifier.padding(20.dp)); return@Column }
+        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+            var last = ""
+            ordered.forEach { r ->
+                if (r.g != last) { last = r.g; item { Text(t(TRASH_GRPS.first { it.first == r.g }.second), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp)) } }
+                item {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text((if (r.tag.isNotEmpty()) "[" + r.tag + "] " else "") + r.name)
+                            if (r.sub.isNotEmpty()) Text(r.sub, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TextButton(r.restore) { Text(t("되돌리기")) }
+                        TextButton({ ask = t("\"{name}\" 항목을 완전히 삭제합니다. 복구할 수 없습니다. 계속할까요?").replace("{name}", r.name) to r.purge }) {
+                            Text(t("완전삭제"), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    ask?.let { (m, fn) ->
+        AlertDialog({ ask = null }, text = { Text(m) },
+            confirmButton = { TextButton({ fn(); ask = null }) { Text(t("완전삭제"), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton({ ask = null }) { Text(t("취소")) } })
+    }
+}

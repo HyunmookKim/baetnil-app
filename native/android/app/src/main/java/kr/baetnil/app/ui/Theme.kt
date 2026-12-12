@@ -1,21 +1,90 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 
-// 세 테마 — 옛 앱의 노을·검정·흰과 같은 이름. 색은 옛 앱 index.html 의 테마 색에서 가져온다.
+// ★ 세 테마 — 옛 앱 노을 · 흰색 · 검정 (사장님 5.20 「흰 화면도 있었으면」 · 「글 크기는 사용자가 정하게」).
+//   옛 앱은 노을 색을 OKLab 규칙(btLook light·black)으로 바꿔 흰색·검정을 만든다.
+//   아래 색은 그 규칙을 옛 앱 코드 그대로 돌려서 나온 값이다(노을 → 흰색 / 검정).
 enum class Look { Sunset, Black, Light }
+fun lookOf(k: String) = when (k) { "light" -> Look.Light; "black" -> Look.Black; else -> Look.Sunset }
+
+// 뜻이 있는 색 (지남·임박·좋음) — 테마마다 옛 앱 규칙으로 바꾼 값
+data class Sem(val red: Color, val amber: Color, val green: Color, val muted: Color, val card: Color, val line: Color)
+val LocalSem = staticCompositionLocalOf { Sem(Color(0xFFF05B52), Color(0xFFE8B33C), Color(0xFF46B87C), Color(0xFF8AA0B4), Color(0xCC0E1D2B), Color(0xFF1B2E3E)) }
+
+private fun semOf(l: Look) = when (l) {
+    Look.Sunset -> Sem(Color(0xFFF05B52), Color(0xFFE8B33C), Color(0xFF46B87C), Color(0xFF8AA0B4), Color(0xCC0E1D2B), Color(0xFF1B2E3E))
+    Look.Black -> Sem(Color(0xFFF05B52), Color(0xFFE8B33C), Color(0xFF46B87C), Color(0xFF8AA0B4), Color(0xFF1D1E20), Color(0xFF101214))
+    Look.Light -> Sem(Color(0xFF830007), Color(0xFF461000), Color(0xFF004F0F), Color(0xFF233E55), Color(0xFFDDF3FF), Color(0xFFDAF0FF))
+}
 
 @Composable
-fun BaetnilTheme(look: Look, content: @Composable () -> Unit) {
+fun BaetnilTheme(look: Look, size: String = "normal", content: @Composable () -> Unit) {
     val scheme = when (look) {
-        Look.Sunset -> darkColorScheme(background = Color(0xFF0C2437), surface = Color(0xFF10304C),
-            primary = Color(0xFFE6B48F), onBackground = Color(0xFFD7E6F2), onSurface = Color(0xFFD7E6F2))
-        Look.Black -> darkColorScheme(background = Color(0xFF000000), surface = Color(0xFF121212),
-            primary = Color(0xFF7FD1AC), onBackground = Color(0xFFE6E6E6), onSurface = Color(0xFFE6E6E6))
-        Look.Light -> lightColorScheme(background = Color(0xFFFFFFFF), surface = Color(0xFFF3F6F9),
-            primary = Color(0xFF1F5E8C))
+        // 노을 — 옛 앱 :root (--bg #081521 --sf #0E1D2B --sf2 #132633 --bd #1B2E3E --tx #D6E2EC --tm #8AA0B4 --ac #9CC6E8 --acd #08131F --acs #16344C --red #E4756A)
+        Look.Sunset -> darkColorScheme(background = Color(0xFF081521), surface = Color(0xFF0E1D2B), surfaceVariant = Color(0xFF132633),
+            surfaceContainer = Color(0xFF0E1D2B), surfaceContainerHigh = Color(0xFF132633), outline = Color(0xFF1B2E3E), outlineVariant = Color(0xFF1B2E3E),
+            onBackground = Color(0xFFD6E2EC), onSurface = Color(0xFFD6E2EC), onSurfaceVariant = Color(0xFF8AA0B4),
+            primary = Color(0xFF9CC6E8), onPrimary = Color(0xFF08131F), primaryContainer = Color(0xFF16344C), onPrimaryContainer = Color(0xFFF1F7FC),
+            secondaryContainer = Color(0xFF16344C), onSecondaryContainer = Color(0xFFF1F7FC), error = Color(0xFFE4756A))
+        // 검정 — 같은 색을 옛 앱 black() 으로
+        Look.Black -> darkColorScheme(background = Color(0xFF010102), surface = Color(0xFF040505), surfaceVariant = Color(0xFF090B0C),
+            surfaceContainer = Color(0xFF1D1E20), surfaceContainerHigh = Color(0xFF1D1E20), outline = Color(0xFF101214), outlineVariant = Color(0xFF101214),
+            onBackground = Color(0xFFD6E2EC), onSurface = Color(0xFFD6E2EC), onSurfaceVariant = Color(0xFF8AA0B4),
+            primary = Color(0xFF9CC6E8), onPrimary = Color(0xFF010101), primaryContainer = Color(0xFF14171A), onPrimaryContainer = Color(0xFFF1F7FC),
+            secondaryContainer = Color(0xFF14171A), onSecondaryContainer = Color(0xFFF1F7FC), error = Color(0xFFE4756A))
+        // 흰색 — 같은 색을 옛 앱 light() 로
+        Look.Light -> lightColorScheme(background = Color(0xFFEDF1F6), surface = Color(0xFFEBEFF4), surfaceVariant = Color(0xFFDDF3FF),
+            surfaceContainer = Color(0xFFDDF3FF), surfaceContainerHigh = Color(0xFFDDF3FF), outline = Color(0xFFDAF0FF), outlineVariant = Color(0xFFDAF0FF),
+            onBackground = Color(0xFF040E17), onSurface = Color(0xFF040E17), onSurfaceVariant = Color(0xFF233E55),
+            primary = Color(0xFF002347), onPrimary = Color(0xFFEDF1F6), primaryContainer = Color(0xFFD0EFFF), onPrimaryContainer = Color(0xFF010305),
+            secondaryContainer = Color(0xFFD0EFFF), onSecondaryContainer = Color(0xFF010305), error = Color(0xFF7D0000))
     }
-    MaterialTheme(colorScheme = scheme, content = content)
+    // 글자 크기 — 옛 앱 LOOK_SIZES: 보통 15px · 크게 19px · 더 크게 23px
+    val d = LocalDensity.current
+    val fs = when (size) { "big" -> 19f / 15f; "bigger" -> 23f / 15f; else -> 1f }
+    CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale * fs), LocalSem provides semOf(look)) {
+        MaterialTheme(colorScheme = scheme) {
+            Box(Modifier.fillMaxSize()) {
+                if (look == Look.Sunset) SunsetSky() else Canvas(Modifier.fillMaxSize()) { drawRect(scheme.background) }
+                content()
+            }
+        }
+    }
+}
+
+// 노을 바탕 — 옛 앱 body 배경 SVG 그대로 (360×780, 위에 맞춰 폭으로 늘림): 하늘 띠 · 해 번짐 · 물에 비친 빛 · 아래 어둠
+@Composable
+fun SunsetSky() = Canvas(Modifier.fillMaxSize()) {
+    drawRect(Color(0xFF040C15))
+    val k = size.width / 360f
+    scale(k, k, pivot = Offset.Zero) {
+        val stops = arrayOf(0f to Color(0xFF122A44), 0.1063f to Color(0xFF2C5F86), 0.1530f to Color(0xFF7FA8C0), 0.1670f to Color(0xFFE6B48F),
+            0.1706f to Color(0xFF10304C), 0.32f to Color(0xFF0C2437), 0.56f to Color(0xFF08192A), 0.80f to Color(0xFF06121F), 1f to Color(0xFF040C15))
+        drawRect(Brush.verticalGradient(*stops, startY = 0f, endY = 780f), size = Size(360f, maxOf(780f, size.height / k)))
+        drawOval(Brush.radialGradient(0f to Color(0xF2FFD9A8), 0.45f to Color(0x73F0A463), 1f to Color(0x00F0A463),
+            center = Offset(126f, 131f), radius = 166f), topLeft = Offset(126f - 166f, 131f - 66f), size = Size(332f, 132f), alpha = 0.62f)
+        listOf(Triple(95f, 143f, 61f) to 0.15f, Triple(85f, 147f, 96f) to 0.13f, Triple(90f, 153f, 45f) to 0.11f, Triple(82f, 159f, 128f) to 0.10f,
+            Triple(65f, 164f, 69f) to 0.085f, Triple(79f, 170f, 160f) to 0.07f, Triple(39f, 177f, 94f) to 0.06f, Triple(79f, 185f, 187f) to 0.04f,
+            Triple(12f, 193f, 120f) to 0.03f).forEach { (r, a) ->
+            drawRoundRect(Color(0xFFFFE0BD), Offset(r.first, r.second), Size(r.third, 4f), CornerRadius(2.5f), alpha = a)
+        }
+    }
+    // 옛 앱 위 겹 — 26vw 부터 78vw 사이를 어둡게 (글이 묻히지 않게)
+    val w = size.width
+    drawRect(Brush.verticalGradient(0f to Color(0x00040C15), (w * 0.26f / size.height) to Color(0x00040C15), (w * 0.33f / size.height) to Color(0xA8040C15),
+        (w * 0.50f / size.height) to Color(0x99040C15), (w * 0.78f / size.height) to Color(0x00040C15), 1f to Color(0x00040C15)))
 }

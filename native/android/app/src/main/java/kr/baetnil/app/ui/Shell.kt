@@ -38,12 +38,14 @@ fun Shell(onSignOut: () -> Unit) {
     val boats by Store.boats.collectAsState(initial = emptyList())
     val boat by Store.boat.collectAsState(initial = null)
 
+    var settings by remember { mutableStateOf(false) }
     if (setup) { BoatSetup(onDone = { setup = false }); return }
+    if (settings) { Settings(onClose = { settings = false }, onSignOut = onSignOut, onNewBoat = { settings = false; setup = true }); return }
 
-    Scaffold(
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             Column(Modifier.statusBarsPadding()) {
-                Header(boat?.s("name"), boats.map { (it.s("id") ?: "") to (it.s("name") ?: "") }, onNewBoat = { setup = true }, onSignOut = onSignOut)
+                Header(boat?.s("name"), boats.map { (it.s("id") ?: "") to (it.s("name") ?: "") }, onNewBoat = { setup = true }, onMenu = { settings = true })
                 if (main.subs.isNotEmpty()) {
                     val sel = subSel[main] ?: main.subs.first().first
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
@@ -58,7 +60,8 @@ fun Shell(onSignOut: () -> Unit) {
             }
         },
         bottomBar = {
-            NavigationBar {
+            // 옛 앱 #tabbar — 노을 #081020, 검정 #0B0D0F
+            NavigationBar(containerColor = when (lookOf(Store.theme.collectAsState().value)) { Look.Sunset -> androidx.compose.ui.graphics.Color(0xFF081020); Look.Black -> androidx.compose.ui.graphics.Color(0xFF0B0D0F); else -> MaterialTheme.colorScheme.surface }) {
                 Main.entries.forEach { m ->
                     NavigationBarItem(selected = main == m, onClick = { main = m },
                         icon = { Icon(m.icon, contentDescription = t(m.label)) }, label = { Text(t(m.label)) })
@@ -83,7 +86,7 @@ fun Shell(onSignOut: () -> Unit) {
 }
 
 @Composable
-private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: () -> Unit, onSignOut: () -> Unit) {
+private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: () -> Unit, onMenu: () -> Unit) {
     var pick by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     val status by Store.status.collectAsState()
@@ -102,17 +105,7 @@ private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: 
         Text(if (status.isEmpty()) "" else t(status), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         OutlinedButton({ Store.setLocked(!locked) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t(if (locked) "보기 전용" else "편집 중")) }
-        Box {
-            IconButton({ menu = true }) { Icon(Icons.Outlined.Menu, contentDescription = t("메뉴")) }
-            DropdownMenu(menu, { menu = false }) {
-                I18n.LANGS.forEach { l ->
-                    DropdownMenuItem({ Text(mapOf("ko" to "한국어", "en" to "English", "ru" to "Русский", "ja" to "日本語")[l]!!) }, { menu = false; I18n.setLang(l) })
-                }
-                HorizontalDivider()
-                if (Auth.user() != null) DropdownMenuItem({ Text(t("로그아웃")) }, { menu = false; Auth.out(); onSignOut() })
-                else DropdownMenuItem({ Text(t("로그인")) }, { menu = false; onSignOut() })
-            }
-        }
+        IconButton(onMenu) { Icon(Icons.Outlined.Menu, contentDescription = t("메뉴")) }
     }
 }
 

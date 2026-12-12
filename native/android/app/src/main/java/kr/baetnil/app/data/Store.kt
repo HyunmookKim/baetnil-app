@@ -28,12 +28,16 @@ object Store {
     val cur = MutableStateFlow<String?>(null)
     val status = MutableStateFlow("")       // 머리줄 동기화 글자 — 비어 있으면 아무것도 안 쓴다
     val locked = MutableStateFlow(false)    // 옛 앱 「편집 중」/「보기 전용」 (unlocked 반대)
+    val theme = MutableStateFlow("sunset")  // 옛 앱 bt_theme — sunset · light · black
+    val size = MutableStateFlow("normal")   // 옛 앱 bt_fs — normal · big · bigger
 
     fun init(c: Context) {
         db = LocalDb.get(c)
         prefs = c.getSharedPreferences("baetnil", Context.MODE_PRIVATE)
         cur.value = prefs.getString("bt_curboat", null)
         locked.value = prefs.getBoolean("bt_locked", false)
+        theme.value = prefs.getString("bt_theme", "sunset")!!
+        size.value = prefs.getString("bt_fs", "normal")!!
         scope.launch {
             // 고른 배가 없으면 폰에 있는 첫 배
             if (cur.value == null) db.recs().boats().firstOrNull()?.let { pick(it.id) }
@@ -46,6 +50,11 @@ object Store {
 
     fun pick(id: String) { cur.value = id; prefs.edit().putString("bt_curboat", id).apply(); kick() }
     fun setLocked(v: Boolean) { locked.value = v; prefs.edit().putBoolean("bt_locked", v).apply() }
+    fun setLook(k: String, v: String) {
+        if (k == "theme") { theme.value = v; prefs.edit().putString("bt_theme", v).apply() }
+        if (k == "size") { size.value = v; prefs.edit().putString("bt_fs", v).apply() }
+    }
+    fun setCc(v: String) { prefs.edit().putString("bt_cc", v).apply() }
 
     // ── 배 목록
     val boats: Flow<List<JsonObject>> = flow { emitAll(db.recs().watchBoats()) }
@@ -92,6 +101,47 @@ object Store {
         }
         db.recs().put(Rec(b, "mrtrash", "${kind}_$id", Json.str(t), now, dirty = true))
         db.recs().all(b, coll).firstOrNull { it.id == id }?.let { r -> db.recs().put(r.copy(deleted = true, updatedAt = now)) }
+        kick()
+    }
+
+    // ── 휴지통 (옛 앱 restoreItem · mrRestore · purgeItem · mrPurge · purgeAll)
+    val KIND_COLL = mapOf("maint" to "maint", "gear" to "maint", "mlog" to "maint", "review" to "reviews", "sched" to "scheds",
+        "repair" to "repair", "voyage" to "voyage", "fuel" to "fuel", "run" to "runs", "contact" to "contacts", "vdoc" to "vdocs", "check" to "checkt")
+    // 완전삭제는 줄을 없애지 않고 표만 남긴다 (옛 goneStub — 꺼져 있던 기기가 되살리지 못하게)
+    fun goneStub(x: JsonObject): JsonObject = buildJsonObject {
+        put("id", x["id"] ?: JsonNull); put("gone", true); put("goneAt", java.time.Instant.now().toString())
+        x["kind"]?.let { put("kind", it) }
+        (x["data"] as? JsonObject)?.get("id")?.let { put("data", buildJsonObject { put("id", it) }) }
+    }
+    fun restoreItem(t: JsonObject, trash: List<JsonObject>, items: List<JsonObject>) = scope.launch {
+        val b = cur.value ?: return@launch
+        if (t.b("gone")) return@launch
+        val id = t.s("id")!!
+        val set = listOf(t) + (if (t.b("box")) trash.filter { it.s("parentId") == id } else emptyList())
+        val now = System.currentTimeMillis()
+        set.forEach { x ->
+            var o = JsonObject(x - "_delAt")
+            if (x === t && x.s("parentId") != null && items.none { it.s("id") == x.s("parentId") } && trash.none { it.s("id") == x.s("parentId") })
+                o = JsonObject(o + ("parentId" to JsonNull))
+            db.recs().put(Rec(b, "items", o.s("id")!!, Json.str(o), now, dirty = true))
+            db.recs().all(b, "trash").firstOrNull { it.id == o.s("id") }?.let { r -> db.recs().put(r.copy(deleted = true, updatedAt = now)) }
+        }
+        kick()
+    }
+    fun mrRestore(e: JsonObject) = scope.launch {
+        val b = cur.value ?: return@launch
+        val d = e["data"] as? JsonObject ?: return@launch
+        if (e.b("gone")) return@launch
+        val coll = KIND_COLL[e.s("kind")] ?: return@launch
+        val now = System.currentTimeMillis()
+        db.recs().put(Rec(b, coll, d.s("id")!!, Json.str(d), now, dirty = true))
+        db.recs().all(b, "mrtrash").firstOrNull { it.id == e.s("id") }?.let { r -> db.recs().put(r.copy(deleted = true, updatedAt = now)) }
+        kick()
+    }
+    fun purge(coll: String, xs: List<JsonObject>) = scope.launch {
+        val b = cur.value ?: return@launch
+        val now = System.currentTimeMillis()
+        db.recs().putAll(xs.map { Rec(b, coll, it.s("id")!!, Json.str(goneStub(it)), now, dirty = true) })
         kick()
     }
 

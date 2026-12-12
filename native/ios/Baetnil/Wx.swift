@@ -161,9 +161,10 @@ final class OneFix: NSObject, CLLocationManagerDelegate {
         if m.authorizationStatus == .notDetermined { m.requestWhenInUseAuthorization() } else { m.requestLocation() }
     }
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let st = manager.authorizationStatus
         MainActor.assumeIsolated {
-            switch manager.authorizationStatus {
-            case .authorizedWhenInUse, .authorizedAlways: manager.requestLocation()
+            switch st {
+            case .authorizedWhenInUse, .authorizedAlways: m.requestLocation()
             case .denied, .restricted: done?(nil); done = nil
             default: break
             }

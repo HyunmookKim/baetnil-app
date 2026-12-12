@@ -17,7 +17,6 @@ import kr.baetnil.app.t
 
 // ★ 오늘 — 옛 앱 renderHome 카드 차례 그대로: 출항 가능 여부 → 체크리스트 → 곧 만료되는 서류 → 재고 부족 → 곧 해야 할 정비 → 수리 필요.
 //   글자 색도 옛 앱 그대로(지남·없음 #F05B52, 임박·진행중 #E8B33C). 카드를 누르면 그 화면으로 간다.
-private val RED = Color(0xFFF05B52); private val AMBER = Color(0xFFE8B33C)
 
 @Composable
 fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
@@ -28,6 +27,8 @@ fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
     val maint by Store.recs("maint").collectAsState(initial = emptyList())
     val repair by Store.recs("repair").collectAsState(initial = emptyList())
     val tick by Store.ckTick.collectAsState()
+    val sem = LocalSem.current
+    val RED = sem.red; val AMBER = sem.amber
     val wxNow by Wx.wx.collectAsState()
     val wxErr by Wx.err.collectAsState()
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -45,7 +46,7 @@ fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
                         val warns = Wx.warnings(boat?.get("spec") as? JsonObject, n)
                         val bad = warns.any { it.high }
                         Text(t(if (bad) "출항하지 마세요" else if (warns.isNotEmpty()) "조심하세요" else "출항해도 좋습니다"), fontWeight = FontWeight.Bold,
-                            color = if (bad) RED else if (warns.isNotEmpty()) AMBER else Color(0xFF46B87C))
+                            color = if (bad) RED else if (warns.isNotEmpty()) AMBER else sem.green)
                         Text(t("바람") + " " + (n.wind?.let { Math.round(it).toString() + "kt" } ?: "—") + " · " + t("돌풍") + " " + (n.gust?.let { Math.round(it).toString() + "kt" } ?: "—") +
                             " · " + t("파고") + " " + (n.wave?.let { "%.1f".format(it) + "m" } ?: "—"))
                     }
@@ -106,7 +107,7 @@ private fun Line(tag: String, c: Color, text: String) = Row(verticalAlignment = 
 
 @Composable
 private fun HomeCard(title: String, btn: String, onClick: () -> Unit, body: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = LocalSem.current.card)) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, modifier = Modifier.weight(1f))

@@ -19,7 +19,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val prefs = getSharedPreferences("baetnil", MODE_PRIVATE)
         setContent {
-            BaetnilTheme(Look.Sunset) {
+            val theme by Store.theme.collectAsState()
+            val size by Store.size.collectAsState()
+            BaetnilTheme(kr.baetnil.app.ui.lookOf(theme), size) {
                 // 처음 켤 때만 첫 화면(로그인). 한 번 지나가면(로그인했든 「나중에 하기」든) 다시 안 띄운다 — 옛 앱 bt_welcome
                 var welcomed by remember { mutableStateOf(prefs.getBoolean("bt_welcome", false) || Auth.user() != null) }
                 if (!welcomed) Welcome { prefs.edit().putBoolean("bt_welcome", true).apply(); welcomed = true; Store.kick() }
