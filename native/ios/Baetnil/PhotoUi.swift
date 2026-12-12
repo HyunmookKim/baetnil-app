@@ -170,8 +170,10 @@ struct VoyPhotoBox: View {
 struct PhotoViewer: View {
     let list: [String]; let start: Int; var onClose: () -> Void
     @State private var idx = 0
-    @State private var s: CGFloat = 1, s0: CGFloat = 1
-    @State private var off: CGSize = .zero, off0: CGSize = .zero
+    @State private var s: CGFloat = 1
+    @State private var s0: CGFloat = 1
+    @State private var off: CGSize = .zero
+    @State private var off0: CGSize = .zero
     var body: some View {
         GeometryReader { geo in
             ZStack {
