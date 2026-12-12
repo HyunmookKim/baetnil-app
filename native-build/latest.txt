@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #54
+워크플로: 새 앱 빌드 (native-build) #55
 결과: success
-커밋: b634a4d 8c 중고 장터(옛 앱 renderMarket·openItem·itemForm 등) 두 플랫폼, 아이폰 TalkView 빌드…
-시작: 2026-12-12T22:03:15Z · 끝: 2026-12-12T22:12:47Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49031966885
+커밋: 4fef0ae 8c 정박지 안드로이드(옛 앱 renderSpots·openSpot·writeSpot·spotDepthCalc·수정 기록·다…
+시작: 2026-12-12T22:24:23Z · 끝: 2026-12-12T22:36:34Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49034087295
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
