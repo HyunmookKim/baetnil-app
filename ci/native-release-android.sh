@@ -4,6 +4,7 @@
 #   ★ 열쇠는 기계의 임시 폴더에만 풀고 끝나면 지운다. 저장소·로그에 남기지 않는다.
 set -e
 node "$(dirname "$0")/i18n-extract.js"
+node "$(dirname "$0")/seeds-extract.js"   # 새 배 기본값(옛 앱 그대로)
 cd "$(dirname "$0")/../native/android"
 : "${VERSION:?판 번호가 없습니다}"
 MAJ=${VERSION%%.*}; MIN=${VERSION#*.}

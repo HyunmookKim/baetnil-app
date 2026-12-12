@@ -3,6 +3,7 @@
 #   받는 값: $1 = 할 일(build) · GOOGLE_SERVICES_JSON(있으면 파이어베이스가 붙은 빌드)
 set -e
 node "$(dirname "$0")/i18n-extract.js"   # 화면 말 사전(옛 앱 그대로)
+node "$(dirname "$0")/seeds-extract.js"   # 새 배 기본값(옛 앱 그대로)
 cd "$(dirname "$0")/../native/android"
 if [ -n "$GOOGLE_SERVICES_JSON" ]; then
   printf '%s' "$GOOGLE_SERVICES_JSON" > /tmp/gs.raw

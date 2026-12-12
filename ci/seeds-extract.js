@@ -1,0 +1,34 @@
+// ★ 옛 앱(www/index.html)이 새 배·처음 켤 때 까는 기본값을 그대로 뽑아 새 앱에 넣는다 (빌드 때 돈다 — 손으로 옮겨 적지 않는다).
+//   뽑는 것: MAINT_COMMON · MAINT_BY_TYPE(선종별 정기점검) · GRP_MAP · CHECK_DEFAULTS(출항 전 점검표) · CONTACT_COMMON · CONTACT_BY_CC
+//   옛 앱은 이 값들을 t('…') 로 감싸 그때 말로 바꿔 깐다 → 여기서는 감싼 글자 앞에 \u0001 을 붙여 두고, 새 앱이 깔 때 I18n.t 로 바꾼다.
+//   사용: node ci/seeds-extract.js  →  native/android/app/src/main/assets/i18n/seeds.json · native/ios/Baetnil/i18n/seeds.json
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'www/index.html'), 'utf8');
+function grab(name){
+  const i = html.indexOf('const ' + name + ' =');
+  if(i < 0) throw new Error('없음: ' + name);
+  let j = html.indexOf('=', i) + 1;
+  while(/\s/.test(html[j])) j++;
+  const open = html[j], close = open === '[' ? ']' : '}';
+  let d = 0, k = j, q = null;
+  for(; k < html.length; k++){
+    const c = html[k];
+    if(q){ if(c === '\\'){ k++; continue; } if(c === q) q = null; continue; }
+    if(c === '/' && html[k+1] === '/'){ k = html.indexOf('\n', k); continue; }
+    if(c === '/' && html[k+1] === '*'){ k = html.indexOf('*/', k) + 1; continue; }
+    if(c === '"' || c === "'" || c === '`'){ q = c; continue; }
+    if(c === open) d++; else if(c === close){ d--; if(d === 0) break; }
+  }
+  return html.slice(j, k + 1);
+}
+const names = ['MAINT_COMMON', 'MAINT_BY_TYPE', 'GRP_MAP', 'CHECK_DEFAULTS', 'CONTACT_COMMON', 'CONTACT_BY_CC'];
+const ctx = { t: s => '\u0001' + s, out: {} };
+vm.createContext(ctx);
+for(const n of names) vm.runInContext('out.' + n + ' = ' + grab(n) + ';', ctx);
+const json = JSON.stringify(ctx.out);
+for(const p of ['native/android/app/src/main/assets/i18n/seeds.json', 'native/ios/Baetnil/i18n/seeds.json']){
+  fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true });
+  fs.writeFileSync(path.join(root, p), json);
+}
+console.log('seeds:', names.map(n => n + ' ' + (Array.isArray(ctx.out[n]) ? ctx.out[n].length : Object.keys(ctx.out[n]).length)).join(' · '));
