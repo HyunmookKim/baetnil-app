@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #371
+워크플로: iOS build check (ios-check) #372
 결과: success
-커밋: 844a481 새 앱(아이폰): 앱 틀·배 등록·적재표 목록 · Sync _m·휴지통 규칙
-시작: 2026-12-12T07:28:19Z · 끝: 2026-12-12T07:35:33Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48947093033
+커밋: 254f679 새 앱(아이폰): 적재표 목록 · Sync _m·휴지통 규칙
+시작: 2026-12-12T07:29:22Z · 끝: 2026-12-12T07:37:22Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48947183333
 
 ── 작업: build → success
   1. Set up job → success
