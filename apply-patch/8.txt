@@ -1,0 +1,12 @@
+워크플로: 패치 붙이기 (apply-patch) #8
+결과: success
+커밋: 574d7e1 패치: 설정 · 화면(노을/흰색/검정 · 글자 크기) · 휴지통 (안드로이드), 아이폰 위치 권한 데이터 경합 고침
+시작: 2026-12-12T08:43:07Z · 끝: 2026-12-12T08:43:20Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48953746205
+
+── 작업: apply → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아직 안 붙인 패치를 붙인다 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
