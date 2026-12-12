@@ -1,0 +1,229 @@
+워크플로: 새 앱 빌드 (native-build) #21
+결과: failure
+커밋: ac6c856 새 앱: 오늘 카드(체크리스트·곧 만료되는 서류·재고 부족·곧 해야 할 정비·수리 필요) · 체크리스트 화면 · 옛 앱 계산…
+시작: 2026-12-12T08:06:01Z · 끝: 2026-12-12T08:09:05Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48950417285
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → failure
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → failure
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+
+── 실패한 작업 150556022756 — 로그 끝 200줄
+(오류 줄만 먼저)
+2026-12-12T08:09:00.2952620Z ** TEST FAILED **
+2026-12-12T08:09:00.2961940Z /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Kinds.swift:86:15: error: converting function value of type '@MainActor @Sendable (J) -> String' to '(J) -> String' loses global actor 'MainActor'
+2026-12-12T08:09:00.2963330Z /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Kinds.swift:159:15: error: converting function value of type '@MainActor @Sendable (J) -> String' to '(J) -> String' loses global actor 'MainActor'
+(로그 끝)
+2026-12-12T08:06:05.2592090Z ##[group]Operating System
+2026-12-12T08:06:05.2592850Z macOS
+2026-12-12T08:06:05.2593470Z 26.7.3
+2026-12-12T08:06:05.2594120Z 25G342
+2026-12-12T08:06:05.2594780Z ##[endgroup]
+2026-12-12T08:06:05.2595560Z ##[group]Runner Image
+2026-12-12T08:06:05.2596350Z Image: macos-26-arm64
+2026-12-12T08:06:05.2597020Z Version: 20261207.0551.1
+2026-12-12T08:06:05.2598410Z Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261207.0551/images/macos/macos-26-arm64-Readme.md
+2026-12-12T08:06:05.2600270Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261207.0551
+2026-12-12T08:06:05.2601590Z ##[endgroup]
+2026-12-12T08:06:05.2603780Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T08:06:05.2605610Z Contents: read
+2026-12-12T08:06:05.2606360Z Metadata: read
+2026-12-12T08:06:05.2607160Z Packages: read
+2026-12-12T08:06:05.2616880Z ##[endgroup]
+2026-12-12T08:06:05.2622770Z Secret source: Actions
+2026-12-12T08:06:05.2625850Z Cache mode: write
+2026-12-12T08:06:05.2627820Z Prepare workflow directory
+2026-12-12T08:06:05.2995470Z Prepare all required actions
+2026-12-12T08:06:05.3153590Z Getting action download info
+2026-12-12T08:06:05.6343820Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-12T08:06:05.9808070Z Complete job name: ios
+2026-12-12T08:06:06.0419240Z ##[group]Run actions/checkout@v4
+2026-12-12T08:06:06.0421030Z with:
+2026-12-12T08:06:06.0421970Z   repository: HyunmookKim/baetnil-app
+2026-12-12T08:06:06.0426140Z   token: ***
+2026-12-12T08:06:06.0426720Z   ssh-strict: true
+2026-12-12T08:06:06.0427290Z   ssh-user: git
+2026-12-12T08:06:06.0428110Z   persist-credentials: true
+2026-12-12T08:06:06.0428850Z   clean: true
+2026-12-12T08:06:06.0429560Z   sparse-checkout-cone-mode: true
+2026-12-12T08:06:06.0430250Z   fetch-depth: 1
+2026-12-12T08:06:06.0430880Z   fetch-tags: false
+2026-12-12T08:06:06.0431480Z   show-progress: true
+2026-12-12T08:06:06.0432220Z   lfs: false
+2026-12-12T08:06:06.0432870Z   submodules: false
+2026-12-12T08:06:06.0433520Z   set-safe-directory: true
+2026-12-12T08:06:06.0434320Z   allow-unsafe-pr-checkout: false
+2026-12-12T08:06:06.0435460Z ##[endgroup]
+2026-12-12T08:06:06.6305340Z Syncing repository: HyunmookKim/baetnil-app
+2026-12-12T08:06:06.6307600Z ##[group]Getting Git version info
+2026-12-12T08:06:06.6308500Z Working directory is '/Users/runner/work/baetnil-app/baetnil-app'
+2026-12-12T08:06:06.6309740Z [command]/opt/homebrew/bin/git version
+2026-12-12T08:06:06.6559690Z git version 2.56.1
+2026-12-12T08:06:06.6575580Z ##[endgroup]
+2026-12-12T08:06:06.6582480Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/585efcbb-bc30-42af-a90d-3647ccad0c16/.gitconfig'
+2026-12-12T08:06:06.6589690Z Temporarily overriding HOME='/Users/runner/work/_temp/585efcbb-bc30-42af-a90d-3647ccad0c16' before making global git config changes
+2026-12-12T08:06:06.6592790Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T08:06:06.6594190Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/baetnil-app/baetnil-app
+2026-12-12T08:06:06.6713880Z Deleting the contents of '/Users/runner/work/baetnil-app/baetnil-app'
+2026-12-12T08:06:06.6716600Z ##[group]Initializing the repository
+2026-12-12T08:06:06.6721540Z [command]/opt/homebrew/bin/git init /Users/runner/work/baetnil-app/baetnil-app
+2026-12-12T08:06:06.7000200Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-12T08:06:06.7002180Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-12T08:06:06.7003400Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-12T08:06:06.7004350Z hint: call:
+2026-12-12T08:06:06.7004970Z hint:
+2026-12-12T08:06:06.7005800Z hint: 	git config --global init.defaultBranch <name>
+2026-12-12T08:06:06.7006680Z hint:
+2026-12-12T08:06:06.7007420Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-12T08:06:06.7008480Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-12T08:06:06.7009480Z hint:
+2026-12-12T08:06:06.7010260Z hint: 	git branch -m <name>
+2026-12-12T08:06:06.7011040Z hint:
+2026-12-12T08:06:06.7011970Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-12T08:06:06.7013390Z Initialized empty Git repository in /Users/runner/work/baetnil-app/baetnil-app/.git/
+2026-12-12T08:06:06.7020800Z [command]/opt/homebrew/bin/git remote add origin https://github.com/HyunmookKim/baetnil-app
+2026-12-12T08:06:06.7105630Z ##[endgroup]
+2026-12-12T08:06:06.7106850Z ##[group]Disabling automatic garbage collection
+2026-12-12T08:06:06.7108040Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-12T08:06:06.7180620Z ##[endgroup]
+2026-12-12T08:06:06.7181830Z ##[group]Setting up auth
+2026-12-12T08:06:06.7184950Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T08:06:06.7250860Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T08:06:06.8310540Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T08:06:06.8378770Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T08:06:06.9197340Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T08:06:06.9264670Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T08:06:07.0504900Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T08:06:07.0581690Z ##[endgroup]
+2026-12-12T08:06:07.0585190Z ##[group]Fetching the repository
+2026-12-12T08:06:07.0589660Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ac6c85648dbc4d7d864504008355b68a26b0da20:refs/remotes/origin/main
+2026-12-12T08:06:08.0841100Z From https://github.com/HyunmookKim/baetnil-app
+2026-12-12T08:06:08.0842590Z  * [new ref]         ac6c85648dbc4d7d864504008355b68a26b0da20 -> origin/main
+2026-12-12T08:06:08.0844970Z ##[endgroup]
+2026-12-12T08:06:08.0845740Z ##[group]Determining the checkout info
+2026-12-12T08:06:08.0846620Z ##[endgroup]
+2026-12-12T08:06:08.0848310Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-12T08:06:08.0939740Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-12T08:06:08.1012040Z ##[group]Checking out the ref
+2026-12-12T08:06:08.1019800Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-12T08:06:08.2291860Z Switched to a new branch 'main'
+2026-12-12T08:06:08.2302650Z branch 'main' set up to track 'origin/main'.
+2026-12-12T08:06:08.2314120Z ##[endgroup]
+2026-12-12T08:06:08.2437310Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-12T08:06:08.2516760Z ac6c85648dbc4d7d864504008355b68a26b0da20
+2026-12-12T08:06:08.2761330Z ##[group]Run bash ci/native-ios.sh "build"
+2026-12-12T08:06:08.2762060Z [36;1mbash ci/native-ios.sh "build"[0m
+2026-12-12T08:06:08.2808330Z shell: /bin/bash -e {0}
+2026-12-12T08:06:08.2808780Z env:
+2026-12-12T08:06:08.2813750Z   GOOGLE_SERVICE_PLIST: ***
+2026-12-12T08:06:08.2814180Z ##[endgroup]
+2026-12-12T08:06:08.5968680Z en 3497 줄
+2026-12-12T08:06:08.6073500Z ru 3497 줄
+2026-12-12T08:06:08.6128950Z ja 3497 줄
+2026-12-12T08:06:08.6988100Z seeds: MAINT_COMMON 16 · MAINT_BY_TYPE 4 · GRP_MAP 15 · CHECK_DEFAULTS 28 · CONTACT_COMMON 1 · CONTACT_BY_CC 3
+2026-12-12T08:06:12.2215180Z [32m==>[0m [1mDownloading bottle manifests[0m
+2026-12-12T08:06:12.2270500Z ✔︎ Bottle Manifest xcodegen (2.49.0)
+2026-12-12T08:06:12.2790540Z [32m==>[0m [1mFetching downloads for: [32mxcodegen[39m[0m
+2026-12-12T08:06:13.8679360Z ✔︎ Bottle xcodegen (2.49.0)
+2026-12-12T08:06:13.8706190Z [34m==>[0m [1mPouring xcodegen--2.49.0.arm64_tahoe.bottle.tar.gz[0m
+2026-12-12T08:06:14.5638140Z 🍺  /opt/homebrew/Cellar/xcodegen/2.49.0: 38 files, 10MB
+2026-12-12T08:06:14.5818650Z GoogleService-Info.plist 넣음
+2026-12-12T08:06:14.6054250Z ⚙️  Generating plists...
+2026-12-12T08:06:14.6069270Z ⚙️  Generating project...
+2026-12-12T08:06:14.6180220Z ⚙️  Writing project...
+2026-12-12T08:06:14.6270070Z Created project at /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil.xcodeproj
+2026-12-12T08:06:18.9097050Z 시뮬레이터: 3A3833F0-9ECC-41F1-AACC-C86662581AFB
+2026-12-12T08:09:00.1406310Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T08:09:00.1535910Z     
+2026-12-12T08:09:00.1680870Z 
+2026-12-12T08:09:00.1831530Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Cloud.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2699150Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T08:09:00.2772740Z     
+2026-12-12T08:09:00.2779230Z 
+2026-12-12T08:09:00.2783660Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/I18n.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2803600Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T08:09:00.2804300Z     
+2026-12-12T08:09:00.2804570Z 
+2026-12-12T08:09:00.2805970Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Kinds.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2807880Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T08:09:00.2810020Z     
+2026-12-12T08:09:00.2810350Z 
+2026-12-12T08:09:00.2818450Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/LocalDb.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2819730Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T08:09:00.2820410Z     
+2026-12-12T08:09:00.2820910Z 
+2026-12-12T08:09:00.2825600Z SwiftCompile normal arm64 Compiling\ Login.swift,\ Recs.swift,\ Seeds.swift,\ Shell.swift,\ Store.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Login.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Recs.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Seeds.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Shell.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Store.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2831670Z 
+2026-12-12T08:09:00.2833480Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Login.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2844700Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T08:09:00.2846060Z     
+2026-12-12T08:09:00.2846830Z 
+2026-12-12T08:09:00.2849700Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Recs.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2873420Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T08:09:00.2916320Z     
+2026-12-12T08:09:00.2922170Z 
+2026-12-12T08:09:00.2922720Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Seeds.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2929210Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T08:09:00.2929680Z     
+2026-12-12T08:09:00.2929890Z 
+2026-12-12T08:09:00.2930510Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Shell.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2932050Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T08:09:00.2932640Z     
+2026-12-12T08:09:00.2932820Z 
+2026-12-12T08:09:00.2933320Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Store.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2934170Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T08:09:00.2934710Z     
+2026-12-12T08:09:00.2934890Z 
+2026-12-12T08:09:00.2940340Z SwiftCompile normal arm64 Compiling\ Stow.swift,\ Sync.swift,\ Track.swift,\ Welcome.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Stow.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Sync.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Track.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Welcome.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2942420Z 
+2026-12-12T08:09:00.2942430Z 
+2026-12-12T08:09:00.2943020Z Test session results, code coverage, and logs:
+2026-12-12T08:09:00.2943900Z 	/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Logs/Test/Test-Baetnil-2026.12.12_08-07-37-+0000.xcresult
+2026-12-12T08:09:00.2944530Z 
+2026-12-12T08:09:00.2944670Z Testing failed:
+2026-12-12T08:09:00.2946380Z 	Converting function value of type '@MainActor @Sendable (J) -> String' to '(J) -> String' loses global actor 'MainActor'
+2026-12-12T08:09:00.2947490Z 	Converting function value of type '@MainActor @Sendable (J) -> String' to '(J) -> String' loses global actor 'MainActor'
+2026-12-12T08:09:00.2952220Z 	Testing cancelled because the build failed.
+2026-12-12T08:09:00.2952500Z 
+2026-12-12T08:09:00.2952620Z ** TEST FAILED **
+2026-12-12T08:09:00.2952810Z 
+2026-12-12T08:09:00.2952820Z 
+2026-12-12T08:09:00.2952970Z The following build commands failed:
+2026-12-12T08:09:00.2953490Z 	EmitSwiftModule normal arm64 (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2955130Z 	SwiftEmitModule normal arm64 Emitting\ module\ for\ Baetnil (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T08:09:00.2956170Z 	Testing project Baetnil with scheme Baetnil
+2026-12-12T08:09:00.2957100Z (3 failures)
+2026-12-12T08:09:00.2960830Z ==== 오류 줄 ====
+2026-12-12T08:09:00.2961940Z /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Kinds.swift:86:15: error: converting function value of type '@MainActor @Sendable (J) -> String' to '(J) -> String' loses global actor 'MainActor'
+2026-12-12T08:09:00.2963330Z /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Kinds.swift:159:15: error: converting function value of type '@MainActor @Sendable (J) -> String' to '(J) -> String' loses global actor 'MainActor'
+2026-12-12T08:09:00.3100080Z ##[error]Process completed with exit code 65.
+2026-12-12T08:09:00.3781910Z Post job cleanup.
+2026-12-12T08:09:01.1085430Z [command]/opt/homebrew/bin/git version
+2026-12-12T08:09:01.1408750Z git version 2.56.1
+2026-12-12T08:09:01.1432830Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/82f60392-60ea-4ffe-8a13-120506524b4c/.gitconfig'
+2026-12-12T08:09:01.1443690Z Temporarily overriding HOME='/Users/runner/work/_temp/82f60392-60ea-4ffe-8a13-120506524b4c' before making global git config changes
+2026-12-12T08:09:01.1446130Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T08:09:01.1448310Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/baetnil-app/baetnil-app
+2026-12-12T08:09:01.1576730Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T08:09:01.1657190Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T08:09:01.3144770Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T08:09:01.3188350Z http.https://github.com/.extraheader
+2026-12-12T08:09:01.3202920Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-12T08:09:01.3314030Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T08:09:01.4806430Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T08:09:01.5058680Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T08:09:01.6401570Z Cleaning up orphan processes
+2026-12-12T08:09:03.4953970Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
