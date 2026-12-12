@@ -1,0 +1,100 @@
+package kr.baetnil.app.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.serialization.json.*
+import kr.baetnil.app.data.*
+import kr.baetnil.app.t
+
+// ★ 오늘 — 옛 앱 renderHome 카드 차례 그대로: 출항 가능 여부 → 체크리스트 → 곧 만료되는 서류 → 재고 부족 → 곧 해야 할 정비 → 수리 필요.
+//   글자 색도 옛 앱 그대로(지남·없음 #F05B52, 임박·진행중 #E8B33C). 카드를 누르면 그 화면으로 간다.
+private val RED = Color(0xFFF05B52); private val AMBER = Color(0xFFE8B33C)
+
+@Composable
+fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
+    val boat by Store.boat.collectAsState(initial = null)
+    val items by Store.recs("items").collectAsState(initial = emptyList())
+    val checkt by Store.recs("checkt").collectAsState(initial = emptyList())
+    val vdocs by Store.recs("vdocs").collectAsState(initial = emptyList())
+    val maint by Store.recs("maint").collectAsState(initial = emptyList())
+    val repair by Store.recs("repair").collectAsState(initial = emptyList())
+    val tick by Store.ckTick.collectAsState()
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
+        item {
+            HomeCard(t("출항 가능 여부"), t("날씨 · 물때"), { go(Main.Home, "wx", null) }) {
+                Text(t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (boat == null) return@LazyColumn
+        val lists = Logic.ckLists(checkt)
+        lists.firstOrNull()?.let { cur ->
+            item(key = "ck$tick") {
+                val its = Logic.ckItems(checkt, cur.s("id")!!)
+                val done = Store.ckDone(cur.s("id")!!, cur.s("cycle")).let { d -> its.count { it.s("id") in d } }
+                HomeCard(cur.s("name") ?: t("체크리스트"), t("점검하기"), { go(Main.Home, "check", null) }) {
+                    Text("$done / ${its.size}", fontSize = 40.sp, fontWeight = FontWeight.Light)
+                    Text(t("{n}개 목록 중").replace("{n}", lists.size.toString()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        val dsoon = vdocs.mapNotNull { d -> Logic.vdocDue(d)?.takeIf { it.first != "ok" }?.let { d to it } }.sortedBy { it.second.second }
+        if (dsoon.isNotEmpty()) item {
+            HomeCard(t("곧 만료되는 서류"), t("문서"), { go(Main.Boat, "docs", "docs") }) {
+                dsoon.take(4).forEach { (d, due) -> Line(if (due.first == "late") t("{n}일 지남").replace("{n}", (-due.second).toString()) else t("{n}일 남음").replace("{n}", due.second.toString()),
+                    if (due.first == "late") RED else AMBER, d.s("title")?.ifBlank { null } ?: t("서류")) }
+            }
+        }
+        val low = Logic.stockLow(items)
+        if (low.isNotEmpty()) item {
+            HomeCard(t("재고 부족"), t("적재표"), { go(Main.Boat, "stow", null) }) {
+                low.take(4).forEach { o ->
+                    val u = o.it.s("unit") ?: ""
+                    Line(if (o.have == 0.0) t("없음") else num(o.have) + u, if (o.have == 0.0) RED else AMBER,
+                        (o.it.s("name") ?: "") + "  " + t("(최소 {n})").replace("{n}", num(o.need) + u))
+                }
+            }
+        }
+        val soon = maint.filter { it.s("typ").isNullOrEmpty() }.map { it to Logic.mStatus(it) }.filter { it.second.k == "late" || it.second.k == "soon" }
+        if (soon.isNotEmpty()) item {
+            HomeCard(t("곧 해야 할 정비"), t("정기점검"), { go(Main.Boat, "gear", "maint") }) {
+                soon.take(4).forEach { (x, s) -> Line(t(if (s.k == "late") "기한 지남" else "임박"), if (s.k == "late") RED else AMBER, x.s("name") ?: "") }
+            }
+        }
+        val rp = repair.filter { it.s("status") != "done" }
+        if (rp.isNotEmpty()) item {
+            HomeCard(t("수리 필요"), t("수리"), { go(Main.Boat, "maint", "repair") }) {
+                rp.take(4).forEach { x -> Line(t(if (x.s("status") == "progress") "진행중" else "고장"), if (x.s("status") == "progress") AMBER else RED,
+                    x.s("name") ?: x.s("title")?.ifBlank { null } ?: t("(이름 없음)")) }
+            }
+        }
+    }
+}
+
+private fun num(d: Double) = if (d % 1.0 == 0.0) d.toLong().toString() else d.toString()
+
+@Composable
+private fun Line(tag: String, c: Color, text: String) = Row(verticalAlignment = Alignment.CenterVertically) {
+    Text(tag, color = c, fontWeight = FontWeight.Bold); Spacer(Modifier.width(8.dp)); Text(text)
+}
+
+@Composable
+private fun HomeCard(title: String, btn: String, onClick: () -> Unit, body: @Composable ColumnScope.() -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, modifier = Modifier.weight(1f))
+                OutlinedButton(onClick) { Text(btn) }
+            }
+            body()
+        }
+    }
+}
