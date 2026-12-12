@@ -1,0 +1,23 @@
+diff --git a/native/ios/Baetnil/Today.swift b/native/ios/Baetnil/Today.swift
+index 46eeb59..45e8b71 100644
+--- a/native/ios/Baetnil/Today.swift
++++ b/native/ios/Baetnil/Today.swift
+@@ -30,4 +30,3 @@ struct TodayView: View {
+                             .foregroundStyle(bad ? RED : warns.isEmpty ? Color(hex: 0x46B87C) : AMBER)
+-                        Text(I18n.t("바람") + " " + (n.wind.map { "\(Int($0.rounded()))kt" } ?? "—") + " · " + I18n.t("돌풍") + " " + (n.gust.map { "\(Int($0.rounded()))kt" } ?? "—")
+-                             + " · " + I18n.t("파고") + " " + (n.wave.map { String(format: "%.1fm", $0) } ?? "—"))
++                        Text(wxLine(n))
+                     } else {
+@@ -94,2 +93,12 @@ struct TodayView: View {
+     }
++    // 바람 · 돌풍 · 파고 한 줄 (식을 나눠 둔다 — 한 줄로 쓰면 스위프트 컴파일러가 못 푼다)
++    private func wxLine(_ n: Wx.Now) -> String {
++        let wind: String = n.wind.map { "\(Int($0.rounded()))kt" } ?? "—"
++        let gust: String = n.gust.map { "\(Int($0.rounded()))kt" } ?? "—"
++        let wave: String = n.wave.map { String(format: "%.1fm", $0) } ?? "—"
++        let a: String = I18n.t("바람") + " " + wind
++        let b: String = I18n.t("돌풍") + " " + gust
++        let c: String = I18n.t("파고") + " " + wave
++        return [a, b, c].joined(separator: " · ")
++    }
+     private func num(_ d: Double) -> String { d == d.rounded() ? String(Int64(d)) : String(d) }
