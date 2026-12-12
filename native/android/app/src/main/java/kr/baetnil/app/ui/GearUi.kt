@@ -491,7 +491,7 @@ fun GearActs(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
     var asking by remember { mutableStateOf(false) }
     val id = o.s("id") ?: ""
     OutlinedButton({ op.open(Kinds.mlog, Gear.mlogNew(mapOf("gearId" to id, "title" to "")), new = true) }, Modifier.fillMaxWidth()) { Text(t("+ 정비수첩")) }
-    OutlinedButton({ op.open(Kinds.maint, JsonObject(Kinds.maint.fresh() + mapOf("grp" to JsonPrimitive(Gear.sysOf(o)), "gearId" to JsonPrimitive(id)))), new = true) },
+    OutlinedButton({ op.open(Kinds.maint, JsonObject(Kinds.maint.fresh() + mapOf("grp" to JsonPrimitive(Gear.sysOf(o)), "gearId" to JsonPrimitive(id))), new = true) },
         Modifier.fillMaxWidth()) { Text(t("+ 정기점검")) }
     OutlinedButton({ asking = true }, Modifier.fillMaxWidth()) { Text(t("+ 고장")) }
     OutlinedButton({ op.open(Kinds.review, JsonObject(Kinds.review.fresh() + mapOf("gearId" to JsonPrimitive(id), "maker" to JsonPrimitive(o.s("maker") ?: ""),
