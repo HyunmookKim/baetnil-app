@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #404
+워크플로: iOS build check (ios-check) #406
 결과: success
-커밋: c8530ca 새 앱 5번 뉴스·특보 (Android): 옛 앱 renderNews · wxAlertBox 그대로
-시작: 2026-12-12T17:06:34Z · 끝: 2026-12-12T17:11:24Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49001663173
+커밋: e486bc9 새 앱 5번 뉴스·특보 (iOS) + Android 빌드 #40 고침
+시작: 2026-12-12T17:16:11Z · 끝: 2026-12-12T17:20:13Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49002673151
 
 ── 작업: build → success
   1. Set up job → success
