@@ -15,6 +15,7 @@ object I18n {
     private lateinit var app: Context
 
     fun init(c: Context) { app = c.applicationContext }
+    fun app(): Context = app
 
     fun lang(): String {
         val saved = app.getSharedPreferences("baetnil", Context.MODE_PRIVATE).getString("bt_lang", null)
