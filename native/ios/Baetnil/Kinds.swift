@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 // ★ 기록 갈래마다의 칸 — 안드로이드 Kinds.kt 와 같다. 옛 앱 기록 창의 칸 이름·차례·고를 것·빈 화면 글, 새 기록의 처음 모양 그대로.
 @MainActor
@@ -119,11 +120,40 @@ enum Kinds {
         if k == "date" && !ed.isEmpty && !sv.isEmpty && ed < sv { x = x.with(["endDate": sv]) }
         return runSync(x)
     }
+    // 옛 앱 runResume — 잘못 껐을 때 다시 켜기 (식이 길면 컴파일러가 못 풀어서 따로 뺐다)
+    static func runActs(_ o: J) -> [(String, @MainActor (J) -> J)] {
+        let on = Logic.runOn(o)
+        let ended = nz(o.s("endTime")) != nil
+        let hrs = nz(o.s("hours")) != nil
+        if on || ended || hrs { return [] }
+        let resume: @MainActor (J) -> J = { x in x.with(["on": true, "endDate": "", "endTime": "", "hours": ""]) }
+        return [("아직 가동 중입니다", resume)]
+    }
+    nonisolated static func runSub(_ o: J) -> String {
+        let a: String = (o.s("time") ?? "") + "–" + (o.s("endTime") ?? "")
+        var l: [String] = [a]
+        if let h = Logic.pf(o, "hours") { l.append(Logic.durText(h)) }
+        if let p = o.s("purpose") { l.append(t(p)) }
+        return l.joined(separator: " · ")
+    }
+    // ★ 옛 앱 openMR('run') — 돌고 있으면 날짜 · 시동 · 정지 · 목적, 껐으면 날짜 · 가동시간 · 시동 · 정지 · 종료일 · 목적
+    nonisolated static func runFields(_ o: J) -> [F]? {
+        if Logic.runOn(o) { return nil }
+        var l: [F] = [F(key: "date", label: "날짜", type: .date),
+                      F(key: "hours", label: "가동시간", type: .dur),
+                      F(key: "time", label: "시동 시각", type: .time),
+                      F(key: "endTime", label: "정지 시각", type: .time, hint: "입력하면 가동 시간이 자동으로 계산됩니다")]
+        if nz(o.s("endTime")) != nil { l.append(F(key: "endDate", label: "종료일", type: .date)) }
+        l.append(F(key: "purpose", label: "목적", type: .select, opts: RUN_P))
+        l.append(F(key: "note", label: "메모", type: .multi))
+        return l
+    }
+    static func runTop(_ o: J, _ set: @escaping (J) -> Void) -> AnyView { AnyView(RunOnBox(o: o, set: set)) }
     nonisolated static let RUN_P: [(String, String)] = ["항해","충전","시운전","배 이동","기타"].map { ($0, $0) }
     nonisolated static let RUN_MAXH = 72
     static let run = Kind(kind: "run", coll: "runs", title: "엔진 가동",
         name: { o in t("{d} 엔진가동").replacingOccurrences(of: "{d}", with: o.s("date") ?? "") },
-        sub: { o in ["\(o.s("time") ?? "")–\(o.s("endTime") ?? "")", Logic.pf(o, "hours").map { Logic.durText($0) }, o.s("purpose").map { t($0) }].compactMap { $0 }.joined(separator: " · ") },
+        sub: runSub,
         fields: [F(key: "date", label: "날짜", type: .date),
                  F(key: "time", label: "시동 시각", type: .time),
                  F(key: "endTime", label: "정지 시각", type: .time, hint: "입력하면 가동 시간이 자동으로 계산됩니다"),
@@ -133,25 +163,10 @@ enum Kinds {
         order: { $0.sorted { (($0.s("date") ?? "") + ($0.s("time") ?? "")) > (($1.s("date") ?? "") + ($1.s("time") ?? "")) } },
         addLabel: "+ 엔진가동",
         onSet: { o, k, v in runSet(o, k, v) },
-        // 옛 앱 runResume — 잘못 껐을 때 다시 켜기
-        acts: { o in
-            if Logic.runOn(o) || nz(o.s("endTime")) != nil || nz(o.s("hours")) != nil { return [] }
-            let resume: @MainActor (J) -> J = { x in x.with(["on": true, "endDate": "", "endTime": "", "hours": ""]) }
-            return [("아직 가동 중입니다", resume)]
-        },
+        acts: runActs,
         // ★ 옛 앱 openMR('run') — 돌고 있으면 날짜 · 시동 · 정지 · 목적, 껐으면 날짜 · 가동시간 · 시동 · 정지 · 종료일 · 목적
-        fieldsOf: { o in
-            if Logic.runOn(o) { return nil }
-            var l = [F(key: "date", label: "날짜", type: .date),
-                     F(key: "hours", label: "가동시간", type: .dur),
-                     F(key: "time", label: "시동 시각", type: .time),
-                     F(key: "endTime", label: "정지 시각", type: .time, hint: "입력하면 가동 시간이 자동으로 계산됩니다")]
-            if nz(o.s("endTime")) != nil { l.append(F(key: "endDate", label: "종료일", type: .date)) }
-            l.append(F(key: "purpose", label: "목적", type: .select, opts: RUN_P))
-            l.append(F(key: "note", label: "메모", type: .multi))
-            return l
-        },
-        top: { o, set in AnyView(RunOnBox(o: o, set: set)) })
+        fieldsOf: runFields,
+        top: runTop)
 
     // 옛 앱 gearName — 이름이 비면 종류 → 모델 → 제조사
     nonisolated static func gearName(_ o: J) -> String { ["name","kind","model","maker"].compactMap { nz(o.s($0)?.trimmingCharacters(in: .whitespaces)) }.first ?? "" }
