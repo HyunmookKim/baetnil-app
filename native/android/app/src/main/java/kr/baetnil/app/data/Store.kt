@@ -113,8 +113,15 @@ object Store {
             put("ranks", ranks)
         }
         db.recs().putBoat(Boat(id, Json.str(nb), System.currentTimeMillis(), dirty = true))
+        // 옛 앱 createBoat — 새 배는 선종 정기점검 · 연락처 · 출항 전 점검표를 깔고 시작한다 (손 안 댄 기본 항목이라 _m 없음)
+        val now = System.currentTimeMillis(); val c = cc()
+        val rows = Seeds.maint(type).map { "maint" to it } + Seeds.contacts(c).map { "contacts" to it } + Seeds.checks(c).map { "checkt" to it }
+        db.recs().putAll(rows.map { (coll, o) -> Rec(id, coll, o.s("id")!!, Json.str(o), now, dirty = true) })
         pick(id)
     }
+
+    // 옛 앱 boatCc — 사람이 고른 나라(bt_cc) → 모르면 '' (짐작하지 않는다)
+    fun cc(): String = prefs.getString("bt_cc", null) ?: ""
 
     fun saveBoat(o: JsonObject) = scope.launch {
         val id = o.s("id") ?: return@launch
