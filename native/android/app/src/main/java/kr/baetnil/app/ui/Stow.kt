@@ -1,6 +1,9 @@
 package kr.baetnil.app.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,7 +27,7 @@ import java.util.Locale
 //   정렬은 옛 앱 SORT_MODES 다섯 가지. 찾기는 이름·비고.
 private val SORT_MODES = listOf("name" to "가나다순", "added" to "추가순", "photo" to "사진순", "box" to "상자순", "qty" to "수량순")
 
-private fun sortItems(l: List<JsonObject>, mode: String): List<JsonObject> {
+internal fun sortItems(l: List<JsonObject>, mode: String): List<JsonObject> {
     val col = Collator.getInstance(Locale.KOREAN)
     val byName = Comparator<JsonObject> { a, b -> col.compare(a.s("name") ?: "", b.s("name") ?: "") }
     val box = compareByDescending<JsonObject> { it.b("box") }
@@ -47,6 +50,8 @@ fun Stow() {
     var open by remember { mutableStateOf<String?>(null) }
     var edit by remember { mutableStateOf<JsonObject?>(null) }
     var addTo by remember { mutableStateOf<JsonObject?>(null) }
+    // 옛 앱 view — 처음은 「도면」. 단추 글은 갈 곳(도면이면 「목록」, 목록이면 「도면」)
+    var view by rememberSaveable { mutableStateOf("map") }
 
     val lockerOf = lockers.associateBy { it.s("id") }
     val alive = items.map { it.s("id") }.toSet()
@@ -60,6 +65,7 @@ fun Stow() {
 
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton({ view = if (view == "map") "list" else "map" }) { Text(t(if (view == "map") "목록" else "도면")) }
             Box {
                 OutlinedButton({ sortOpen = true }) { Text(t(SORT_MODES.first { it.first == sort }.second) + " ▾") }
                 DropdownMenu(sortOpen, { sortOpen = false }) {
@@ -78,6 +84,10 @@ fun Stow() {
                     ItemRow(it, false, open == it.s("id"), locked, path(it), { open = if (open == it.s("id")) null else it.s("id") }, { edit = it })
                 }
             }
+            return@Column
+        }
+        if (view == "map") {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { StowPlan(lockers, items, locked) }
             return@Column
         }
         if (lockers.isEmpty() && items.isEmpty()) {
@@ -142,7 +152,7 @@ fun Stow() {
 }
 
 @Composable
-private fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Boolean, path: String, onTap: () -> Unit, onEdit: () -> Unit) {
+internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Boolean, path: String, onTap: () -> Unit, onEdit: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onTap).padding(start = if (child) 24.dp else 8.dp, top = 6.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -169,7 +179,7 @@ private fun step(it: JsonObject, d: Int) {
 }
 
 @Composable
-private fun ItemEdit(e: JsonObject, all: List<JsonObject>, isNew: Boolean = false, onClose: () -> Unit) {
+internal fun ItemEdit(e: JsonObject, all: List<JsonObject>, isNew: Boolean = false, onClose: () -> Unit) {
     var name by remember { mutableStateOf(e.s("name") ?: "") }
     var qty by remember { mutableStateOf(e.s("qty") ?: "1") }
     var unit by remember { mutableStateOf(e.s("unit") ?: "") }

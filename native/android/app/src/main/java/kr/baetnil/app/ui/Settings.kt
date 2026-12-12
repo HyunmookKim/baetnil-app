@@ -34,6 +34,8 @@ private val COUNTRIES = listOf("kr" to "대한민국", "jp" to "일본", "ru" to
 fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) {
     var page by remember { mutableStateOf("") }
     if (page == "trash") { Trash { page = "" }; return }
+    // 옛 앱 계류장 [정보] → openBoatInfo — 그 배로 바꾼 뒤 배 정보를 연다
+    if (page.startsWith("info:")) { BoatInfo(page.removePrefix("info:")) { page = "" }; return }
     val theme by Store.theme.collectAsState()
     val size by Store.size.collectAsState()
     val boats by Store.boats.collectAsState(initial = emptyList())
@@ -60,6 +62,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                     Row(Modifier.fillMaxWidth().clickable { Store.pick(b.s("id")!!); onClose() }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(b.s("name") ?: "", Modifier.weight(1f), fontWeight = if (b.s("id") == cur) FontWeight.Bold else FontWeight.Normal)
                         if (b.s("id") == cur) Text(t("보는 중"), fontSize = 12.sp)
+                        TextButton({ Store.pick(b.s("id")!!); page = "info:" + b.s("id") }) { Text(t("정보")) }
                     }
                 }
                 OutlinedButton(onNewBoat) { Text("+ " + t("배 등록")) }

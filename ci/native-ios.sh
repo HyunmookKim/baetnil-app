@@ -4,6 +4,7 @@
 set -e
 node "$(dirname "$0")/i18n-extract.js"   # 화면 말 사전(옛 앱 그대로)
 node "$(dirname "$0")/seeds-extract.js"   # 새 배 기본값(옛 앱 그대로)
+node "$(dirname "$0")/dg-extract.js"      # 기본 도면 · 기본 칸 번호(옛 앱 그대로)
 cd "$(dirname "$0")/../native/ios"
 command -v xcodegen >/dev/null || brew install xcodegen
 if [ -n "$GOOGLE_SERVICE_PLIST" ]; then

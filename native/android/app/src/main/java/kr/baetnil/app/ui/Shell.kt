@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -119,30 +120,59 @@ private fun NoBoat(onNew: () -> Unit) {
 
 @Composable
 fun BoatSetup(onDone: () -> Unit) {
+    // ★ 옛 앱 openBoatSetup 그대로 — 이름 · 종류 · 홈포트 · 지도(40vh, 누르면 홈포트 자리) · 제조사 · 모델 + 연식 · 안내 둘 · 저장.
+    //   지도는 열리자마자 현재 위치를 기본값으로 잡는다(대부분 지금 있는 곳이 홈포트다). 로그인·권한은 여기서 캐묻지 않는다.
     var name by remember { mutableStateOf("") }
     var type by remember { mutableStateOf("sail") }
     var port by remember { mutableStateOf("") }
+    var maker by remember { mutableStateOf("") }
+    var model by remember { mutableStateOf("") }
+    var year by remember { mutableStateOf<Int?>(null) }
     var err by remember { mutableStateOf(false) }
-    var typeOpen by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val st = remember { SeaMapState() }
+    var hint by remember { mutableStateOf("현재 위치를 확인하는 중입니다…") }
+    val fix = rememberFix()
+    val h = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
+    LaunchedEffect(Unit) {
+        fix(true, 300000L) { ll ->
+            if (ll == null) hint = "위치를 가져오지 못했습니다. 지도를 눌러 홈포트 위치를 지정해 주세요."
+            else { st.pickAt(LL(fix5(ll.lat), fix5(ll.lon)), 14); hint = "현재 위치를 홈포트로 지정했습니다. 다른 곳이면 지도를 눌러 옮겨 주세요." }
+        }
+    }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onDone) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
             Text(t("배 등록"), style = MaterialTheme.typography.titleLarge)
         }
-        Text(t("이 앱은 배 한 척을 기준으로 기록을 관리합니다.") + "\n" + t("먼저 배를 등록해 주세요. 입력한 내용은 언제든 수정할 수 있습니다."))
-        OutlinedTextField(name, { name = it; err = false }, label = { Text(t("이름")) }, placeholder = { Text(t("예: 여수 Sunshine")) },
-            isError = err, supportingText = if (err) ({ Text(t("배 이름을 입력해 주세요.")) }) else null, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Box {
-            OutlinedButton({ typeOpen = true }, Modifier.fillMaxWidth()) { Text(t("종류") + " · " + t(Store.BOAT_TYPES[type]!!)) }
-            DropdownMenu(typeOpen, { typeOpen = false }) {
-                Store.BOAT_TYPES.forEach { (k, v) -> DropdownMenuItem({ Text(t(v)) }, { type = k; typeOpen = false }) }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(t("이 앱은 배 한 척을 기준으로 기록을 관리합니다.") + "\n" + t("먼저 배를 등록해 주세요. 입력한 내용은 언제든 수정할 수 있습니다."))
+            OutlinedTextField(name, { name = it; err = false }, label = { Text(t("이름")) }, placeholder = { Text(t("예: 여수 Sunshine")) },
+                isError = err, supportingText = if (err) ({ Text(t("배 이름을 입력해 주세요.")) }) else null, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+            TypePick(type, true) { type = it }
+            OutlinedTextField(port, { port = it }, label = { Text(t("홈포트")) }, placeholder = { Text(t("예: 여수 원형마리나")) }, singleLine = true,
+                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+            SeaMap(st, Modifier.fillMaxWidth().height((h * 0.40f).dp), pickMode = true)
+            Text(t(hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(maker, { maker = it }, label = { Text(t("제조사")) }, placeholder = { Text(t("예: Beneteau")) }, singleLine = true,
+                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(model, { model = it }, label = { Text(t("모델")) }, placeholder = { Text(t("예: First 45f5")) }, singleLine = true,
+                    modifier = Modifier.weight(1f), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                YearPick(year, true, Modifier.width(110.dp)) { year = it }
             }
+            Text(t("제조사·모델·연식은 나중에 도움을 요청할 때 상대방이 배를 파악하는 데 쓰입니다. 지금 모르시면 나중에 입력하셔도 됩니다."),
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(t("배를 둘러보기에 공개합니다 · 공개 설정에서 언제든 끌 수 있습니다"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                Button({
+                    if (name.isBlank()) { err = true; return@Button }
+                    val p = st.pick
+                    Store.createBoat(name.trim(), type, port.trim(), p?.lat, p?.lon, maker.trim(), model.trim(), year); onDone()
+                }, Modifier.heightIn(min = 52.dp)) { Text(t("저장"), fontSize = 16.sp) }
+            }
+            Spacer(Modifier.height(40.dp))
         }
-        OutlinedTextField(port, { port = it }, label = { Text(t("홈포트")) }, placeholder = { Text(t("예: 여수 원형마리나")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Button({
-            if (name.isBlank()) { err = true; return@Button }
-            Store.createBoat(name.trim(), type, port.trim(), null, null); onDone()
-        }, Modifier.fillMaxWidth()) { Text(t("등록")) }
     }
 }
 

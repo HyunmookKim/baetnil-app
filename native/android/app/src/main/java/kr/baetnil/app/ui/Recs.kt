@@ -1,6 +1,12 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -93,7 +99,11 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                     if (!locked) TextButton({ Store.put(k.coll, o); onClose() }) { Text(t("저장")) }
                 }
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    k.fields.forEach { f -> Field(f, o, !locked) { v -> set(f.key, v) } }
+                    k.fields.forEach { f ->
+                        Field(f, o, !locked) { v -> set(f.key, v) }
+                        // 옛 앱 항해일지 — 엔진 시간 바로 밑에 항적 지도 (점이 하나도 없어도 지도는 늘 있다)
+                        if (k.kind == "voyage" && f.key == "engineH") VoyageMap(o)
+                    }
                     if (!locked) k.acts(o).forEach { (label, fn) -> OutlinedButton({ o = fn(o) }, Modifier.fillMaxWidth()) { Text(t(label)) } }
                     Spacer(Modifier.height(40.dp))
                 }
@@ -169,6 +179,46 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, set: (JsonElement) -> Unit
                 supportingText = if (f.hint.isNotEmpty()) ({ Text(t(f.hint)) }) else null,
                 suffix = if (f.unit.isNotEmpty()) ({ Text(t(f.unit)) }) else null,
                 singleLine = f.type != FT.Multi, minLines = if (f.type == FT.Multi) 3 else 1)
+        }
+    }
+}
+
+// ★ 항해일지 항적 — 옛 앱 openMR('voyage') 의 「항적」 줄 · 지도(44vh) · 끊긴 데 안내 · 해도 안내 · 출처.
+//   끊긴 데는 「기록이 N곳에서 끊겼습니다」 와 몇 시부터 몇 시까지인지 적는다 (4.116 · 4.124, OsmAnd).
+@Composable
+private fun VoyageMap(o: JsonObject) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val h = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
+    val vid = o.s("id") ?: ""
+    val st = remember(vid) { SeaMapState() }
+    val pts = remember(o) { TrkView.points(o) { t(it) }.map { MPt(it.lat, it.lon, it.label, it.time, it.key) } }
+    val line = remember(o) { TrkView.line(o)?.map { MPt(it.lat, it.lon, brk = it.brk) } }
+    val has = remember(o) { TrkView.has(o) { t(it) } }
+    LaunchedEffect(vid) { st.fit() }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(t("항적"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(t(if (has) "끌어서 이동 · 두 손가락으로 확대" else "저장된 위치가 없습니다"), color = OldColor.of(0x7B8794, look))
+        }
+        SeaMap(st, Modifier.fillMaxWidth().height((h * 0.44f).dp), pts, line, track = true)
+        if (has) {
+            val gaps = remember(o) { TrkView.gaps(o) }
+            if (gaps.isNotEmpty()) Text(
+                kr.baetnil.app.I18n.tsub("기록이 {n}곳에서 끊겼습니다. 끊긴 구간은 점선으로 표시됩니다.", mapOf("n" to gaps.size)) + "\n" +
+                    gaps.joinToString("\n") { TrkView.gapText(it) { s -> t(s) } } + "\n" +
+                    t("점선은 마지막으로 수신한 위치와 다시 수신한 위치를 연결한 선입니다."),
+                color = OldColor.of(0xD9AE63, look))
+            Text(t("기록 확인용 지도입니다. 실제 항해에는 공식 해도를 사용해 주세요.") + "\n" +
+                t("지도 © OpenSeaMap (CC BY-SA) · © OpenStreetMap contributors (ODbL)"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            // 옛 앱 .trkempty — 점선 틀 · 가운데 글
+            val bd = OldColor.of(0x2A3B4C, look)
+            Box(Modifier.fillMaxWidth().background(OldColor.of(0x0E1620, look), RoundedCornerShape(10.dp))
+                .drawBehind { drawRoundRect(bd, style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+                    cornerRadius = CornerRadius(10.dp.toPx())) }
+                .padding(horizontal = 14.dp, vertical = 20.dp), contentAlignment = Alignment.Center) {
+                Text(t("위치를 기록하면 여기에 항적이 표시됩니다"), color = OldColor.of(0x9AA8B6, look), fontSize = px(12f), textAlign = TextAlign.Center)
+            }
         }
     }
 }

@@ -146,14 +146,16 @@ object Store {
     }
 
     // ── 새 배 (옛 앱 createBoat — 기본 등급·연료 설정·공개 기본값 그대로)
-    fun createBoat(name: String, type: String, port: String, lat: Double?, lon: Double?) = scope.launch {
+    // 옛 앱 createBoat — 제조사·모델·연식(1800 넘을 때만)·지도에서 고른 홈포트 위치까지 담는다
+    fun createBoat(name: String, type: String, port: String, lat: Double?, lon: Double?,
+                   maker: String = "", model: String = "", year: Int? = null) = scope.launch {
         val id = newId()
         val me = runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull()
         val ranks = Seeds.ranks()
         val owner = ranks.values.first { it.jsonObject["owner"]?.jsonPrimitive?.boolean == true }.jsonObject.s("id")!!
         val nb = buildJsonObject {
             put("id", id); put("name", name); put("type", type); put("port", port)
-            put("maker", ""); put("model", ""); put("year", JsonNull)
+            put("maker", maker); put("model", model); put("year", if (year != null && year > 1800) JsonPrimitive(year) else JsonNull)
             put("lat", lat?.let { JsonPrimitive(it) } ?: JsonNull); put("lon", lon?.let { JsonPrimitive(it) } ?: JsonNull)
             put("code", boatCode(name)); put("createdAt", java.time.Instant.now().toString())
             put("members", buildJsonObject { if (me != null) put(me.uid, owner) })

@@ -40,8 +40,39 @@ object I18n {
     }
 
     // 이름·개수를 끼워 넣는 말 — tsub("{n}개를 삭제할까요?", mapOf("n" to 3))
-    fun tsub(k: String, v: Map<String, Any?>): String =
-        v.entries.fold(t(k)) { s, (n, x) -> s.replace("{$n}", x?.toString() ?: "") }
+    //   [[하나|둘|여럿]] 갈래는 옛 앱 tsub 처럼 먼저 고른다 — 갈래마다 바로 앞의 자리표 수를 따른다 (옛 앱 5.6)
+    fun tsub(k: String, v: Map<String, Any?>): String {
+        var out = t(k)
+        if (out.contains("[[")) {
+            val l = lang()
+            val n0 = v["n"] ?: v.values.firstOrNull() ?: 0
+            out = Regex("\\[\\[([^\\]]*)]]").replace(out) { m ->
+                var use: Any? = n0; var best = -1
+                for ((key, x) in v) {
+                    val p = out.lastIndexOf("{$key}", m.range.first)
+                    if (p > best && x?.toString()?.toDoubleOrNull()?.isFinite() == true) { best = p; use = x }
+                }
+                val parts = m.groupValues[1].split("|")
+                parts[minOf(plForm(l, use), parts.size - 1)]
+            }
+        }
+        return v.entries.fold(out) { s, (n, x) -> s.replace("{$n}", x?.toString() ?: "") }
+    }
+
+    // 옛 앱 plForm — CLDR: 러시아어 3갈래, 영어 2갈래, 한국어·일본어 1갈래. 소수는 영어·러시아어 둘째 꼴.
+    fun plForm(l: String, n: Any?): Int {
+        val d = Math.abs(n?.toString()?.toDoubleOrNull() ?: 0.0)
+        if (d != Math.floor(d)) return if (l == "ru" || l == "en") 1 else 0
+        val x = Math.floor(d).toLong()
+        if (l == "ru") {
+            val d10 = x % 10; val d100 = x % 100
+            if (d10 == 1L && d100 != 11L) return 0
+            if (d10 in 2..4 && (d100 < 12 || d100 > 14)) return 1
+            return 2
+        }
+        if (l == "en") return if (x == 1L) 0 else 1
+        return 0
+    }
 }
 
 fun t(k: String) = I18n.t(k)
