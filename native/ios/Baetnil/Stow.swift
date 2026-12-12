@@ -142,6 +142,10 @@ struct ItemEditView: View {
     @State private var note = ""
     @State private var box = false
     @State private var err: String?
+    // ★ 사진 — 옛 앱 formPhotos: 고르면 줄여서(resizePhoto) 칸에 둔다. 창고에는 [저장] 때 보낸다 (옛 addItem → storePhotos)
+    @State private var photos: [String] = []
+    @State private var view: ViewAt?
+    @State private var loaded = false
     var body: some View {
         NavigationStack {
             Form {
@@ -149,6 +153,17 @@ struct ItemEditView: View {
                 HStack { TextField(I18n.t("수량"), text: $qty); TextField(I18n.t("단위"), text: $unit) }
                 TextField(I18n.t("최소 수량"), text: $min).keyboardType(.numberPad)
                 TextField(I18n.t("비고"), text: $note)
+                VStack(alignment: .leading, spacing: 8) {
+                    PickBtns { files in resizeEach(files) { u in photos.append(u) } }
+                    if photos.isEmpty { Text(I18n.t("사진 없음")).font(.caption).foregroundStyle(OldColor.of(0x2A4A6A, Store.shared.theme)) }
+                    else {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), alignment: .leading)], alignment: .leading, spacing: 10) {
+                            ForEach(Array(photos.enumerated()), id: \.offset) { i, p in
+                                Thumb(src: p, size: 42, onOpen: { view = ViewAt(id: i) }, onDel: { if photos.indices.contains(i) { photos.remove(at: i) } })
+                            }
+                        }
+                    }
+                }
                 if e.s("parentId") == nil { Toggle(I18n.t("상자"), isOn: $box) }
                 if let err { Text(err).foregroundStyle(.red) }
                 if !isNew { Button(I18n.t("삭제"), role: .destructive) { Store.shared.deleteItems([e.id], all: all); onClose() } }
@@ -158,7 +173,13 @@ struct ItemEditView: View {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
                 ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장"), action: save) }
             }
-            .onAppear { name = e.s("name") ?? ""; qty = e.s("qty") ?? "1"; unit = e.s("unit") ?? ""; min = e.s("min") ?? ""; note = e.s("note") ?? ""; box = e.b("box") }
+            .onAppear {
+                // 사진기·사진 보기 화면이 닫힐 때 다시 불려도 고치던 것을 되돌리지 않는다
+                guard !loaded else { return }; loaded = true
+                name = e.s("name") ?? ""; qty = e.s("qty") ?? "1"; unit = e.s("unit") ?? ""; min = e.s("min") ?? ""; note = e.s("note") ?? ""; box = e.b("box")
+                photos = Photos.strs(e.o["photos"])
+            }
+            .fullScreenCover(item: $view) { v in PhotoViewer(list: photos, start: v.id) { view = nil } }
         }
     }
     private func save() {
@@ -171,8 +192,15 @@ struct ItemEditView: View {
         var m: Any = NSNull()
         if !mt.isEmpty { let d = Swift.max(0, Double(mt) ?? 0); m = d == d.rounded() ? (Int64(d) as Any) : (d as Any) }
         let q = qty.trimmingCharacters(in: .whitespaces)
-        Store.shared.put("items", e.with(["name": n, "qty": q.isEmpty ? "1" : q, "unit": unit.trimmingCharacters(in: .whitespaces),
-                                          "min": m, "note": note.trimmingCharacters(in: .whitespaces), "box": !inBox && box]))
+        let rec = e.with(["name": n, "qty": q.isEmpty ? "1" : q, "unit": unit.trimmingCharacters(in: .whitespaces),
+                           "min": m, "note": note.trimmingCharacters(in: .whitespaces), "box": !inBox && box])
+        // ★ 화면은 먼저 닫는다 — 사진 올라가는 동안 손이 묶이면 다음 물품을 못 넣는다 (옛 addItem)
+        let my = photos
+        Task {
+            let st = await Task.detached { await Photos.store(my) }.value
+            if !st.ok { Say.tell(Photos.shortMsg(st.dropped, "한 물품"), big: true) }
+            Store.shared.put("items", rec.with(["photos": st.photos]))
+        }
         onClose()
     }
 }

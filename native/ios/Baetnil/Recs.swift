@@ -73,11 +73,41 @@ struct RecEditView: View {
     let k: Kind; let start: J; let isNew: Bool; let locked: Bool; var onClose: () -> Void
     @State private var o: J
     @ObservedObject private var tick = TrkTick.shared
+    @State private var live = PhotoLive()
     init(k: Kind, start: J, isNew: Bool, locked: Bool, onClose: @escaping () -> Void) {
         self.k = k; self.start = start; self.isNew = isNew; self.locked = locked; self.onClose = onClose
         _o = State(initialValue: start)
     }
     private var voy: Bool { k.kind == "voyage" }
+    // ★ 사진 — 옛 앱 mrPickPhoto · vphFilePick: 고르면 바로 줄여서 창고로 보내고 주소를 붙인다(기다리지 않는다).
+    //   창이 열려 있으면 창에, 저장하고 닫은 뒤에 올라온 것은 기록에 바로, 취소했으면 창고에서도 치운다.
+    //   ✕ 로 뺀 사진은 저장할 때 창고에서 치운다 (옛 mrDelPhoto · vphDel 의 dropPhotos). 취소하면 그대로 둔다.
+    private var hasPhotos: Bool { ["maint", "gear", "mlog", "review", "repair", "vdoc"].contains(k.kind) }
+    private func cancel() {
+        guard live.open else { return }
+        live.open = false
+        let s0 = Set(Photos.urlsOf(start)); Photos.drop(Photos.urlsOf(o).filter { !s0.contains($0) })
+    }
+    private func addPhotos(_ slot: String, _ files: [Data]) {
+        if voy && Photos.slotGet(o, slot).count + files.count > Photos.VPH_MAX {
+            Say.tell(I18n.tsub("사진은 한 곳에 최대 {n}장까지 추가할 수 있습니다.", ["n": Photos.VPH_MAX])); return
+        }
+        guard let b = Store.shared.boat?.id else { return }
+        let id = o.id, coll = k.coll, lv = live
+        resizeEach(files) { url in
+            Task {
+                let u = await Task.detached { await Photos.store([url]).photos.first }.value ?? url
+                if lv.open { o = Photos.slotSet(o, slot, Photos.slotGet(o, slot) + [u]) }
+                else if lv.saved {
+                    if let db = Store.shared.getRec(b, coll, id) { Store.shared.putRec(b, coll, Photos.slotSet(db, slot, Photos.slotGet(db, slot) + [u]), push: true) }
+                } else { Photos.drop([u]) }
+            }
+        }
+    }
+    private func delPhoto(_ slot: String, _ i: Int) {
+        var l = Photos.slotGet(o, slot); guard l.indices.contains(i) else { return }
+        l.remove(at: i); o = Photos.slotSet(o, slot, l)
+    }
     // ★ 항해일지 — 항적 칸(점 · 받은 수 · 화면 꺼짐 기록)은 기록 장치가 뒤에서 고친다. 창이 들고 있는 사본에 그것만 다시 읽어 온다
     //   (옛 앱은 창이 항해 그 자체를 보고 다시 그렸다 — renderVoyage · openMR)
     private func reread() {
@@ -93,12 +123,35 @@ struct RecEditView: View {
                     // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
                     if voy && f.key == "crew" { TrkBox(o: o) }
                     FieldView(f: f, o: o, edit: !locked) { v in o = k.onSet(o, f.key, v) }
+                    // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
+                    if voy && (f.key == "timeOut" || f.key == "timeIn") {
+                        let slot = f.key == "timeOut" ? "out" : "in"
+                        if !locked || !Photos.slotGet(o, slot).isEmpty {
+                            VoyPhotoBox(list: Photos.slotGet(o, slot), edit: !locked, onFiles: { addPhotos(slot, $0) }, onDel: { delPhoto(slot, $0) })
+                        }
+                    }
                     // 항해일지 — 엔진 시간 다음에 항적 지도 (옛 앱 openVoyage 의 trkmap 자리)
                     //   기록 중이면 아직 저장 안 된 점까지 그린다 (옛 trkRaw)
-                    if voy && f.key == "engineH" { VoyageMap(o: Trk.withLive(o)) }
+                    if voy && f.key == "engineH" {
+                        VoyageMap(o: Trk.withLive(o))
+                        // ★ 옛 앱 4.99 — 자리와 상관없는 사진은 지도 밑 「이 항해 사진」
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(I18n.t("이 항해 사진")).fontWeight(.bold).foregroundStyle(Sem.cur.muted)
+                            Text(I18n.t("출발·도착·중간 기록에 넣지 않은 사진입니다")).font(.subheadline).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme))
+                            VoyPhotoBox(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
+                        }
+                    }
+                    // 옛 앱 기록 창 — 메모 밑 「사진」 줄 (정기점검 · 장비 · 정비수첩 · 리뷰 · 수리 · 문서)
+                    if hasPhotos && f.key == "note" {
+                        MrPhotoRow(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
+                    }
+                }
+                if hasPhotos && !k.fields.contains(where: { $0.key == "note" }) {
+                    MrPhotoRow(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
                 }
                 if !locked { ForEach(Array(k.acts(o).enumerated()), id: \.offset) { _, a in Button(I18n.t(a.0)) { o = a.1(o) } } }
                 if !isNew && !locked { Button(I18n.t("삭제"), role: .destructive) {
+                    cancel()
                     // ★★★ 4.139 — 기록 중인 항해를 지우면 먼저 멈춘다. 그래야 여태 모은 점이 휴지통 사본에도 들어간다 (옛 trkStopFor)
                     if voy { let s0 = start, c = k.coll, kd = k.kind; Trk.beforeDelete(s0.id) { Store.shared.deleteRec(c, kd, s0) } }
                     else { Store.shared.deleteRec(k.coll, k.kind, start) }
@@ -107,12 +160,16 @@ struct RecEditView: View {
             .navigationTitle(I18n.t(k.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { cancel(); onClose() } }
                 if !locked { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) {
+                    live.open = false; live.saved = true
+                    let now = Set(Photos.urlsOf(o)); Photos.drop(Photos.urlsOf(start).filter { !now.contains($0) })
                     if voy { Trk.saveVoyage(o) } else { Store.shared.put(k.coll, o) }
                     onClose() } } }
             }
             .onChange(of: tick.n) { _ in reread() }
+            // 고치는 중에는 쓸어서 닫지 않는다 — [취소]·[저장]으로 닫아야 올리던 사진이 어디로 갈지 정해진다
+            .interactiveDismissDisabled(!locked)
         }
     }
 }

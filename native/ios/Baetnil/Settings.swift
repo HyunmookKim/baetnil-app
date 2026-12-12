@@ -97,6 +97,8 @@ struct SettingsView: View {
                 Section {
                     NavigationLink(I18n.t("휴지통")) { TrashView() }
                 }
+                // ★ 이 기기 — 옛 앱 「이 기기에 저장한 사진」 (장수 · 쓰는 자리). 누르면 내 배 사진을 지금 챙긴다 (keepBoatPhotos)
+                Section(I18n.t("이 기기")) { KeptPhotoRow() }
             }
             .scrollContentBackground(.hidden)
             .navigationDestination(isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) { BoatInfo(boatId: info ?? "") }
@@ -219,6 +221,23 @@ struct TrashView: View {
         }
         .onAppear {
             trash.watch(st.boat?.id, "trash"); mr.watch(st.boat?.id, "mrtrash"); items.watch(st.boat?.id, "items")
+        }
+    }
+}
+
+// 옛 앱 paintPhotoRow — 「{n}장 · {a}MB / {b}MB」
+private struct KeptPhotoRow: View {
+    @State private var stat = Photos.keptStat()
+    var body: some View {
+        Button {
+            Task { if let b = Store.shared.boat?.id { _ = await Photos.keepBoat(b) }; stat = Photos.keptStat() }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(I18n.t("이 기기에 저장한 사진")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
+                let mb = { (b: Int64) in Int((Double(b) / 1048576).rounded()) }
+                Text(I18n.tsub("{n}장", ["n": stat.0]) + " · " + I18n.tsub("{a}MB / {b}MB", ["a": mb(stat.1), "b": mb(stat.1 + Photos.freeBytes())]))
+                    .font(.footnote).foregroundStyle(Sem.cur.muted)
+            }
         }
     }
 }

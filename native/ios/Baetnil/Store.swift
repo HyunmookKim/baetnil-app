@@ -245,6 +245,8 @@ final class Store: ObservableObject {
             await MainActor.run {
                 let s = Store.shared
                 s.running = false; s.status = ok ? "" : "오프라인"
+                // 배 사진을 폰에 챙겨 두고, 옛 사진이 아직 기록 안에 있으면 조금씩 창고로 옮긴다 (옛 앱 — 기다리지 않는다)
+                if ok, let b = s.boat?.id { Photos.afterSync(b) }
                 if s.again { s.kick() }
             }
         }

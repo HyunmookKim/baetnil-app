@@ -14,6 +14,8 @@ struct BaetnilApp: App {
         }
         // ★★★ 5.34 — 아이폰이 앱을 껐다가 위치 때문에 뒤에서 다시 켠 것일 수 있다 — 기록 장치부터 다시 붙인다 (옛 AppDelegate)
         BaetnilTrackRec.shared.resumeIfNeeded()
+        // 사진 — 인터넷이 있나 지켜본다 (옛 navigator.onLine — 없으면 사진을 받으러 가지 않는다)
+        Photos.start()
         // 위치정보 동의 — 로그인하지 않았으면 로그인 화면으로 (옛 openAccount)
         Loc.toLogin = { UserDefaults.standard.set(false, forKey: "bt_welcome") }
         // 기록 중이던 항해가 있으면 이어 붙인다 (옛 trkResume)
