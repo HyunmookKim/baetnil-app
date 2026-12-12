@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #409
+워크플로: iOS build check (ios-check) #410
 결과: success
-커밋: f9c1539 새 앱 7번 엔진 시간·연료 계산 — 옛 앱 그대로 (두 플랫폼)
-시작: 2026-12-12T18:58:02Z · 끝: 2026-12-12T19:03:19Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49013183714
+커밋: 184942e 새 앱 아이폰 빌드 고침 — Kinds.swift SwiftUI 불러오기 · 엔진 가동 식 나눔
+시작: 2026-12-12T19:06:10Z · 끝: 2026-12-12T19:11:23Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49014021487
 
 ── 작업: build → success
   1. Set up job → success
