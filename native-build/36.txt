@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #36
+결과: success
+커밋: 21c3f1c 새 앱 안드로이드: 사진 — 옛 앱 사진 길 그대로 (줄이기 · 창고 올리기 · 기록 안 작은 사진 · 용량 한도 · 폰에 …
+시작: 2026-12-12T16:41:54Z · 끝: 2026-12-12T16:50:34Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48999134348
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
