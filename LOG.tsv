@@ -92,3 +92,4 @@
 2026-12-12T08:31:37Z	success	ios-check #386	b3ceb9d
 2026-12-12T08:34:39Z	failure	native-build #27	b3ceb9d
 2026-12-12T08:35:43Z	success	apply-patch #7	b4232de
+2026-12-12T08:37:47Z	failure	native-build #28	0dd65d8
