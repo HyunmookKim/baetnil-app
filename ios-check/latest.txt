@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #411
+워크플로: iOS build check (ios-check) #412
 결과: success
-커밋: 672a176 새 앱 7번 — 정비수첩 단계 · 장비 연결 (옛 앱 howBlock · gearPickRow · gearBody 그대로, …
-시작: 2026-12-12T20:28:15Z · 끝: 2026-12-12T20:31:24Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49022416170
+커밋: f6816b9 안드로이드 정비 장비 화면: 정기점검 버튼 괄호 하나 더 닫힌 것 고침 (빌드 #47)
+시작: 2026-12-12T20:37:14Z · 끝: 2026-12-12T20:41:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49023335122
 
 ── 작업: build → success
   1. Set up job → success
