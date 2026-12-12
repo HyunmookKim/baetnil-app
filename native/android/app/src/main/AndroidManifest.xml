@@ -4,6 +4,15 @@
     <!-- 옛 앱과 같은 위치 권한 (날씨 「현재 위치」 · 항적). 뒤에서 위치 받기(ACCESS_BACKGROUND_LOCATION)는 넣지 않는다 -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- ★ 옛 앱과 같은 항적 기록 권한 (BaetnilTrackService — 사람이 [기록 시작] 을 눌러야만 켜지는 location 전경 서비스).
+         구글 심사가 필요한 ACCESS_BACKGROUND_LOCATION 은 옛 앱처럼 넣지 않는다 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- 배가 멈춰 있으면 위성을 끄는 「신체 활동」 권한 (옛 앱 5.38 · Traccar 방식) -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION" />
     <application
         android:name=".BaetnilApp"
         android:label="@string/app_name"
@@ -16,5 +25,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- ★ 옛 앱 그대로 — 항적 점을 파일에 쌓아 두는 전경 서비스 · 멈춤 감지/쉬는 동안 위치 확인 문 -->
+        <service android:name=".BaetnilTrackService" android:enabled="true" android:exported="false"
+            android:stopWithTask="false" android:foregroundServiceType="location" />
+        <receiver android:name=".BaetnilMotionReceiver" android:exported="false" />
     </application>
 </manifest>

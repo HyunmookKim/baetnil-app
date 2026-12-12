@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- ★ 옛 앱 values-ja/strings.xml 의 항적 기록 알림 글 그대로 -->
+<resources>
+    <string name="capacitor_background_geolocation_notification_channel_name">航海の記録</string>
+    <string name="trk_noti_title">Baetnil — 航海記録中</string>
+    <string name="trk_noti_text">航跡を記録しています。入港を記録すると停止します。</string>
+</resources>

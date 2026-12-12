@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
 import kr.baetnil.app.data.*
 import kr.baetnil.app.t
@@ -59,6 +60,12 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
     var open by remember { mutableStateOf<JsonObject?>(null) }
     var isNew by remember { mutableStateOf(false) }
     val rows = k.order(all.filter(k.match))
+    // ★ 항해일지 [+] 는 「지금 나간다」 — 만들어 바로 저장하고, 열고, 항적을 켠다 (옛 앱 addVoyage → trkStartSay)
+    fun add() {
+        val v = k.fresh()
+        if (k.kind == "voyage") { kr.baetnil.app.Trk.addVoyage(v); isNew = false; open = v }
+        else { isNew = true; open = v }
+    }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentPadding = PaddingValues(bottom = 96.dp)) {
             header?.let { h -> item { h() } }
@@ -67,7 +74,7 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
                     Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (k.emptyTitle.isNotEmpty()) Text(t(k.emptyTitle), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                         k.emptyLines.forEach { Text(t(it), textAlign = TextAlign.Center) }
-                        if (!locked && k.addLabel.isNotEmpty()) OutlinedButton({ isNew = true; open = k.fresh() }) { Text(t(k.addLabel)) }
+                        if (!locked && k.addLabel.isNotEmpty()) OutlinedButton({ add() }) { Text(t(k.addLabel)) }
                     }
                 }
             }
@@ -79,7 +86,7 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
                 HorizontalDivider()
             }
         }
-        if (!locked && k.addLabel.isNotEmpty()) FloatingActionButton({ isNew = true; open = k.fresh() },
+        if (!locked && k.addLabel.isNotEmpty()) FloatingActionButton({ add() },
             Modifier.align(Alignment.BottomEnd).padding(18.dp)) { Text("+", fontSize = 24.sp) }
     }
     open?.let { o -> RecEdit(k, o, isNew, locked) { open = null } }
@@ -89,20 +96,38 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
 fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose: () -> Unit) {
     var o by remember(start) { mutableStateOf(start) }
     fun set(key: String, v: JsonElement) { o = k.onSet(o, key, v) }
+    val voy = k.kind == "voyage"
+    // ★ 항해일지 — 항적 칸(점 · 받은 수 · 화면 꺼짐 기록)은 기록 장치가 뒤에서 고친다. 창이 들고 있는 사본에 그것만 다시 읽어 온다
+    //   (옛 앱은 창이 항해 그 자체를 보고 다시 그렸다 — renderVoyage · openMR)
+    val tick by kr.baetnil.app.Trk.tick.collectAsState()
+    if (voy) LaunchedEffect(tick) {
+        val b = Store.cur.value ?: return@LaunchedEffect
+        val id = o.s("id") ?: return@LaunchedEffect
+        Store.getRec(b, k.coll, id)?.let { db ->
+            val m = o.toMutableMap(); listOf("trk", "trkSvc", "trkBg", "trkStat", "trkRule").forEach { key -> db[key]?.let { m[key] = it } }
+            o = JsonObject(m)
+        }
+    }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClose) { Text(t("취소")) }
                     Text(t(k.title), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                    if (!isNew && !locked) TextButton({ Store.deleteRec(k.coll, k.kind, start); onClose() }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
-                    if (!locked) TextButton({ Store.put(k.coll, o); onClose() }) { Text(t("저장")) }
+                    if (!isNew && !locked) TextButton({
+                        // ★★★ 4.139 — 기록 중인 항해를 지우면 먼저 멈춘다. 그래야 여태 모은 점이 휴지통 사본에도 들어간다 (옛 trkStopFor)
+                        if (voy) kr.baetnil.app.Trk.beforeDelete(start.s("id") ?: "") { Store.deleteRec(k.coll, k.kind, start) }
+                        else Store.deleteRec(k.coll, k.kind, start); onClose() }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
+                    if (!locked) TextButton({ if (voy) kr.baetnil.app.Trk.saveVoyage(o) else Store.put(k.coll, o); onClose() }) { Text(t("저장")) }
                 }
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     k.fields.forEach { f ->
+                        // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
+                        if (voy && f.key == "crew") TrkBox(o)
                         Field(f, o, !locked) { v -> set(f.key, v) }
                         // 옛 앱 항해일지 — 엔진 시간 바로 밑에 항적 지도 (점이 하나도 없어도 지도는 늘 있다)
-                        if (k.kind == "voyage" && f.key == "engineH") VoyageMap(o)
+                        //   기록 중이면 아직 저장 안 된 점까지 그린다 (옛 trkRaw)
+                        if (voy && f.key == "engineH") VoyageMap(remember(o, tick) { kr.baetnil.app.Trk.withLive(o) })
                     }
                     if (!locked) k.acts(o).forEach { (label, fn) -> OutlinedButton({ o = fn(o) }, Modifier.fillMaxWidth()) { Text(t(label)) } }
                     Spacer(Modifier.height(40.dp))
@@ -208,6 +233,7 @@ private fun VoyageMap(o: JsonObject) {
                     gaps.joinToString("\n") { TrkView.gapText(it) { s -> t(s) } } + "\n" +
                     t("점선은 마지막으로 수신한 위치와 다시 수신한 위치를 연결한 선입니다."),
                 color = OldColor.of(0xD9AE63, look))
+            TrkBgRow(o, look)
             Text(t("기록 확인용 지도입니다. 실제 항해에는 공식 해도를 사용해 주세요.") + "\n" +
                 t("지도 © OpenSeaMap (CC BY-SA) · © OpenStreetMap contributors (ODbL)"), color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
@@ -220,5 +246,58 @@ private fun VoyageMap(o: JsonObject) {
                 Text(t("위치를 기록하면 여기에 항적이 표시됩니다"), color = OldColor.of(0x9AA8B6, look), fontSize = px(12f), textAlign = TextAlign.Center)
             }
         }
+    }
+}
+
+
+// ★ 항적 기록 줄 — 옛 앱 trkBox. 기록 중이면 「기록 중 · 점 수」 와 [새로고침] [중지],
+//   아직 안 켜진 항해(도착을 안 적은 것, 다른 항해를 기록하는 중이 아닌 것)에는 [항적 기록 시작].
+//   켤 길이 화면에 없으면 사람은 켤 수가 없다.
+@Composable
+private fun TrkBox(o: JsonObject) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val tick by kr.baetnil.app.Trk.tick.collectAsState()
+    val scope = rememberCoroutineScope()
+    val id = o.s("id") ?: return
+    val on = remember(tick, id) { kr.baetnil.app.Trk.isOn(id) }
+    if (on) {
+        // ★ 4.117 — 점 개수 글과 색은 countText · quietFor 한 군데서만 정한다
+        val quiet = remember(tick) { kr.baetnil.app.Trk.quietFor() >= kr.baetnil.app.Trk.QUIET_S }
+        val txt = remember(tick) { kr.baetnil.app.Trk.countText() }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(t("항적"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(t("기록 중") + " · " + txt, Modifier.weight(1f), fontWeight = FontWeight.Bold,
+                    color = OldColor.of(if (quiet) 0xD9AE63 else 0x5FB894, look))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ scope.launch { kr.baetnil.app.Trk.drain(); kr.baetnil.app.Trk.bufStat(); kr.baetnil.app.Trk.tick.value = kr.baetnil.app.Trk.tick.value + 1 } }) { Text(t("새로고침")) }
+                OutlinedButton({ kr.baetnil.app.Trk.stopSay() }) { Text(t("중지"), color = OldColor.of(0xE4756A, look)) }
+            }
+            Text(t("알림이 떠 있는 동안 기록됩니다. 알림을 지우면 기록도 멈춥니다.") + "\n" + t("입항을 기록하면 자동으로 멈추고 저장됩니다."),
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
+    if (o.s("timeIn")?.trim().orEmpty().isNotEmpty()) return
+    if (kr.baetnil.app.Trk.on()) return                    // 다른 항해를 기록하는 중이다
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(t("항적"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t("아직 기록하지 않고 있습니다"), Modifier.weight(1f))
+        Button({ kr.baetnil.app.Trk.startSay(id) }) { Text(t("항적 기록 시작")) }
+    }
+}
+
+// 옛 앱 trkBgRow — 화면이 꺼진 동안 위치가 안 들어온 적이 있으면 늘 남겨 둔다 + [해결 방법 보기]
+@Composable
+private fun TrkBgRow(o: JsonObject, look: Look) {
+    val b = o["trkBg"] as? JsonObject ?: return
+    val n = b.n("n") ?: return
+    if (!(n > 0)) return
+    val min = maxOf(1, Math.round((b.n("sec") ?: 0.0) / 60).toInt())
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(kr.baetnil.app.I18n.tsub("화면이 꺼져 있는 동안 위치 정보가 수신되지 않은 경우가 {n}번 있었습니다 (총 {m}분).", mapOf("n" to n.toLong(), "m" to min)),
+            color = OldColor.of(0xD9AE63, look))
+        OutlinedButton({ kr.baetnil.app.Trk.wakeHelpSay() }) { Text(t("해결 방법 보기")) }
     }
 }

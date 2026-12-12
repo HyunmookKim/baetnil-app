@@ -81,7 +81,9 @@ class Cloud(private val db: FirebaseFirestore = FirebaseFirestore.getInstance())
                         val r = db.collection("boats").document(boatId).collection(coll).document(id)
                         if (op == "set") {
                             @Suppress("UNCHECKED_CAST")
-                            val m = (Json.toFs(body!!) as Map<String, Any?>) + ("_u" to stamp)
+                            // ★ 5.40 — 항해 문서는 1MiB 안에 맞춘다 (옛 앱 voyCloudBody). 넘으면 같이 실린 항해까지 통째로 못 올라간다.
+                            val doc = if (coll == "voyage") Track.cloudBody(body!!, listOf("boats", boatId, "voyage", id), stamp) else body!!
+                            val m = (Json.toFs(doc) as Map<String, Any?>) + ("_u" to stamp)
                             b.set(r, m)
                         } else b.delete(r)
                     }

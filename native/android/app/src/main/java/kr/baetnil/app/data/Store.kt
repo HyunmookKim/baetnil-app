@@ -48,7 +48,10 @@ object Store {
     private fun uidSafe(): String? = runCatching { FirebaseApp.getInstance(); FirebaseAuth.getInstance().currentUser?.uid }.getOrNull()
     private fun cloud(): Cloud? = if (uidSafe() != null) Cloud() else null
 
-    fun pick(id: String) { cur.value = id; prefs.edit().putString("bt_curboat", id).apply(); kick() }
+    fun pick(id: String) {
+        // ★ 항적은 지금 배의 항해에만 적힌다 — 배를 바꾸기 전에 멈춰야 점이 남는다 (옛 앱 switchBoat)
+        if (cur.value != null && cur.value != id) kr.baetnil.app.Trk.boatPicking(id)
+        cur.value = id; prefs.edit().putString("bt_curboat", id).apply(); kick() }
     fun setLocked(v: Boolean) { locked.value = v; prefs.edit().putBoolean("bt_locked", v).apply() }
     fun setLook(k: String, v: String) {
         if (k == "theme") { theme.value = v; prefs.edit().putString("bt_theme", v).apply() }
@@ -74,6 +77,17 @@ object Store {
         val body = JsonObject(o + ("_m" to JsonPrimitive(System.currentTimeMillis())))
         db.recs().put(Rec(b, coll, id, Json.str(body), System.currentTimeMillis(), dirty = true))
         kick()
+    }
+
+    // ── 항적(Trk)이 쓰는 문 — 기록 중인 배는 지금 고른 배와 다를 수 있어 배를 밝혀서 읽고 쓴다.
+    //   push=false 는 옛 앱 saveLocal (기기에만 넣어 두고 서버로는 바로 안 올린다 — 점마다 올리면 배터리를 먹는다)
+    suspend fun getRec(boat: String, coll: String, id: String): JsonObject? =
+        db.recs().all(boat, coll).firstOrNull { it.id == id && !it.deleted }?.let { Json.parse(it.json).jsonObject }
+    suspend fun putRec(boat: String, coll: String, o: JsonObject, push: Boolean) {
+        val id = o.s("id") ?: return
+        val body = JsonObject(o + ("_m" to JsonPrimitive(System.currentTimeMillis())))
+        db.recs().put(Rec(boat, coll, id, Json.str(body), System.currentTimeMillis(), dirty = true))
+        if (push) kick()
     }
 
     // 물품 지우기 — 옛 앱 deleteItem: 상자면 속까지, 휴지통(trash)에 _delAt 을 붙여 옮긴다

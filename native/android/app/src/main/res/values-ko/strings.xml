@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- ★ 옛 앱 values-ko/strings.xml 의 항적 기록 알림 글 그대로 -->
+<resources>
+    <string name="capacitor_background_geolocation_notification_channel_name">항해 기록</string>
+    <string name="trk_noti_title">뱃일 — 항해 기록 중</string>
+    <string name="trk_noti_text">항적을 기록하고 있습니다. 입항을 기록하면 중지됩니다.</string>
+</resources>

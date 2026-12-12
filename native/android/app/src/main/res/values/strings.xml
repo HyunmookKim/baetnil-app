@@ -1,1 +1,6 @@
-<resources><string name="app_name">뱃일</string></resources>
+<resources><string name="app_name">뱃일</string>
+    <!-- ★ 옛 앱 res/values*/strings.xml 그대로 — 항적 기록 서비스(BaetnilTrackService) 알림·알림 갈래 이름 -->
+    <string name="capacitor_background_geolocation_notification_channel_name">Voyage recording</string>
+    <string name="trk_noti_title">Baetnil — recording your trip</string>
+    <string name="trk_noti_text">Recording your track. It stops when you log your arrival.</string>
+</resources>

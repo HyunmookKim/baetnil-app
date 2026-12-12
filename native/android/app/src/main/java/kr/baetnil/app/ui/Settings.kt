@@ -34,6 +34,7 @@ private val COUNTRIES = listOf("kr" to "대한민국", "jp" to "일본", "ru" to
 fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) {
     var page by remember { mutableStateOf("") }
     if (page == "trash") { Trash { page = "" }; return }
+    if (page == "trkint") { TrkInt { page = "" }; return }
     // 옛 앱 계류장 [정보] → openBoatInfo — 그 배로 바꾼 뒤 배 정보를 연다
     if (page.startsWith("info:")) { BoatInfo(page.removePrefix("info:")) { page = "" }; return }
     val theme by Store.theme.collectAsState()
@@ -53,7 +54,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
             Sec(t("계정")) {
                 if (user != null) {
                     Text(user.displayName ?: user.email ?: "")
-                    OutlinedButton({ Auth.out(); onSignOut() }) { Text(t("로그아웃")) }
+                    OutlinedButton({ Auth.out(); kr.baetnil.app.Trk.boatChanged(); onSignOut() }) { Text(t("로그아웃")) }
                 } else Button(onSignOut) { Text(t("로그인")) }
             }
             // 계류장 — 내 배 목록
@@ -99,6 +100,13 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                     }
                 }
             }
+            // ★ 5.40 — 항적 기록 간격 (옛 앱 「설정 › 항적 › 기록 간격」 — OsmAnd 「여행 레코딩 › 기록 간격」)
+            Sec(t("항적")) {
+                Row(Modifier.fillMaxWidth().clickable { page = "trkint" }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t("기록 간격"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                    Text(kr.baetnil.app.Trk.intLabel(kr.baetnil.app.Trk.intSec()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             // 클라우드
             Sec(t("클라우드")) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -109,6 +117,31 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
             }
             Sec(t("휴지통")) { OutlinedButton({ page = "trash" }) { Text(t("휴지통")) } }
             Spacer(Modifier.height(40.dp))
+        }
+    }
+}
+
+// ★★★ 5.40 — 기록 간격 고르기 (옛 앱 openTrkInt). 고르는 값은 OsmAnd 그대로. 글은 이름과 값뿐이다.
+@Composable
+private fun TrkInt(onClose: () -> Unit) {
+    var cur by remember { mutableStateOf(kr.baetnil.app.Trk.intSec()) }
+    val look = lookOf(Store.theme.collectAsState().value)
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
+            Text(t("기록 간격"), style = MaterialTheme.typography.titleLarge)
+        }
+        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            items(kr.baetnil.app.Trk.INT_OPTS) { sec ->
+                val on = sec == cur
+                Row(Modifier.fillMaxWidth().clickable { kr.baetnil.app.Trk.intPick(sec); cur = sec }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(kr.baetnil.app.Trk.intLabel(sec), Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                    OutlinedButton({ kr.baetnil.app.Trk.intPick(sec); cur = sec }) {
+                        Text(t(if (on) "선택됨" else "선택"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, look))
+                    }
+                }
+                HorizontalDivider()
+            }
         }
     }
 }

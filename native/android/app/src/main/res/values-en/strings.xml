@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- ★ 옛 앱 values-en/strings.xml 의 항적 기록 알림 글 그대로 -->
+<resources>
+    <string name="capacitor_background_geolocation_notification_channel_name">Voyage recording</string>
+    <string name="trk_noti_title">Baetnil — recording your trip</string>
+    <string name="trk_noti_text">Recording your track. It stops when you log your arrival.</string>
+</resources>

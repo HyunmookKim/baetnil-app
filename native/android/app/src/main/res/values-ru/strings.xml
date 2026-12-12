@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- ★ 옛 앱 values-ru/strings.xml 의 항적 기록 알림 글 그대로 -->
+<resources>
+    <string name="capacitor_background_geolocation_notification_channel_name">Запись похода</string>
+    <string name="trk_noti_title">Baetnil — идёт запись трека</string>
+    <string name="trk_noti_text">Идёт запись трека. Остановится, когда вы отметите приход.</string>
+</resources>

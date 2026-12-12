@@ -39,7 +39,15 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
                 val cm = o.n("_m") ?: 0.0
                 if (cm <= lm) continue
             }
-            put.add(Rec(boatId, coll, id, Json.str(o), now))
+            // 옛 앱 voyKeepLocalTrk — 클라우드 사본이 줄인 항적(trkCut)이면 이 기기에 더 긴 원래 기록이 있을 때 그것을 지킨다
+            val row = if (coll == "voyage" && ((o["trkCut"] as? JsonPrimitive)?.doubleOrNull ?: 0.0) > 0) {
+                val mt = m?.let { Json.parse(it.json).jsonObject["trk"] as? JsonArray }
+                val ot = o["trk"] as? JsonArray
+                val x = (o - "trkCut").toMutableMap()
+                if (mt != null && mt.size > (ot?.size ?: 0)) x["trk"] = mt
+                JsonObject(x)
+            } else o
+            put.add(Rec(boatId, coll, id, Json.str(row), now))
         }
         dao.putAll(put)
         if (p.mode == "full") {
