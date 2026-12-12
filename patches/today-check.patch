@@ -1,0 +1,81 @@
+diff --git a/native/android/app/src/main/java/kr/baetnil/app/data/Store.kt b/native/android/app/src/main/java/kr/baetnil/app/data/Store.kt
+index 97e6eb1..1c717d2 100644
+--- a/native/android/app/src/main/java/kr/baetnil/app/data/Store.kt
++++ b/native/android/app/src/main/java/kr/baetnil/app/data/Store.kt
+@@ -121,4 +121,18 @@ object Store {
+     }
+ 
++    // 체크리스트 체크 상태 — 옛 앱처럼 이 기기에만, 배마다 따로 (bt_check2_<배>) : {목록id: {p: 주기표, ids: [...]}}
++    val ckTick = MutableStateFlow(0)
++    private fun ckKey() = "bt_check2_" + (cur.value ?: "x")
++    private fun ckState(): JsonObject = runCatching { Json.parse(prefs.getString(ckKey(), "{}")!!).jsonObject }.getOrDefault(JsonObject(emptyMap()))
++    fun ckDone(listId: String, cycle: String?): List<String> {
++        val e = ckState()[listId] as? JsonObject ?: return emptyList()
++        if (e.s("p") != Logic.ckPeriod(cycle)) return emptyList()
++        return e.arr("ids").mapNotNull { (it as? JsonPrimitive)?.content }
++    }
++    fun ckSetDone(listId: String, cycle: String?, ids: List<String>) {
++        val st = ckState() + (listId to buildJsonObject { put("p", Logic.ckPeriod(cycle)); put("ids", JsonArray(ids.map { JsonPrimitive(it) })) })
++        prefs.edit().putString(ckKey(), Json.str(JsonObject(st))).apply(); ckTick.value++
++    }
++
+     // 옛 앱 boatCc — 사람이 고른 나라(bt_cc) → 모르면 '' (짐작하지 않는다)
+     fun cc(): String = prefs.getString("bt_cc", null) ?: ""
+diff --git a/native/android/app/src/main/java/kr/baetnil/app/ui/Shell.kt b/native/android/app/src/main/java/kr/baetnil/app/ui/Shell.kt
+index 2eb2304..459e39d 100644
+--- a/native/android/app/src/main/java/kr/baetnil/app/ui/Shell.kt
++++ b/native/android/app/src/main/java/kr/baetnil/app/ui/Shell.kt
+@@ -34,4 +34,5 @@ fun Shell(onSignOut: () -> Unit) {
+     var main by rememberSaveable { mutableStateOf(Main.Home) }
+     val subSel = remember { mutableStateMapOf<Main, String>() }
++    val innerSel = remember { mutableStateMapOf<String, String>() }
+     var setup by remember { mutableStateOf(false) }
+     val boats by Store.boats.collectAsState(initial = emptyList())
+@@ -71,6 +72,8 @@ fun Shell(onSignOut: () -> Unit) {
+                 main == Main.Boat && boat == null -> NoBoat { setup = true }
+                 main == Main.Boat && sub == "stow" -> Stow()
+-                main == Main.Boat -> BoatSub(sub ?: "stow")
++                main == Main.Boat -> BoatSub(sub ?: "stow", innerSel)
+                 main == Main.Home && sub == "cal" -> RecScreen(Kinds.sched)
++                main == Main.Home && sub == "check" -> Check()
++                main == Main.Home && sub == "today" -> Today { m, s, i -> main = m; subSel[m] = s; if (i != null) innerSel[s] = i }
+                 else -> Column(Modifier.padding(20.dp)) { Text(t(main.subs.firstOrNull { it.first == sub }?.second ?: main.label), style = MaterialTheme.typography.titleLarge) }
+             }
+@@ -165,6 +168,5 @@ fun Chips(list: List<Pair<String, String>>, sel: String, onSel: (String) -> Unit
+ 
+ @Composable
+-private fun BoatSub(sub: String) {
+-    val inner = remember { mutableStateMapOf<String, String>() }
++private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
+     val opts = INNER[sub]
+     Column(Modifier.fillMaxSize()) {
+diff --git a/native/ios/Baetnil/Shell.swift b/native/ios/Baetnil/Shell.swift
+index d2f90ab..9d539ff 100644
+--- a/native/ios/Baetnil/Shell.swift
++++ b/native/ios/Baetnil/Shell.swift
+@@ -27,4 +27,5 @@ struct ShellView: View {
+     @State private var main: MainTab = .home
+     @State private var sub: [MainTab: String] = [:]
++    @State private var inner: [String: String] = [:]
+     @State private var setup = false
+ 
+@@ -63,7 +64,11 @@ struct ShellView: View {
+             StowView()
+         } else if m == .boat {
+-            BoatSubView(sub: s ?? "stow")
++            BoatSubView(sub: s ?? "stow", inner: $inner)
+         } else if m == .home && s == "cal" {
+             RecScreen(k: Kinds.sched)
++        } else if m == .home && s == "check" {
++            CheckView()
++        } else if m == .home && s == "today" {
++            TodayView { mt, sb, i in main = mt; sub[mt] = sb; if let i { inner[sb] = i } }
+         } else {
+             Text(I18n.t(m.subs.first { $0.0 == s }?.1 ?? m.rawValue)).font(.title2.bold()).padding(20)
+@@ -139,5 +144,5 @@ struct Chips: View {
+ struct BoatSubView: View {
+     let sub: String
+-    @State private var inner: [String: String] = [:]
++    @Binding var inner: [String: String]
+     @State private var fuelWhich = "fuel"
+     private static let INNER: [String: [(String, String)]] = [
