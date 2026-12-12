@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #378
+워크플로: iOS build check (ios-check) #379
 결과: success
-커밋: ac6c856 새 앱: 오늘 카드(체크리스트·곧 만료되는 서류·재고 부족·곧 해야 할 정비·수리 필요) · 체크리스트 화면 · 옛 앱 계산…
-시작: 2026-12-12T08:06:01Z · 끝: 2026-12-12T08:09:51Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48950417331
+커밋: 98baca5 새 앱(아이폰): 오늘 카드 · 체크리스트 화면 · 옛 앱 계산
+시작: 2026-12-12T08:06:58Z · 끝: 2026-12-12T08:11:54Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48950499444
 
 ── 작업: build → success
   1. Set up job → success
