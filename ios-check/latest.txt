@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #393
+워크플로: iOS build check (ios-check) #394
 결과: success
-커밋: 232d09d 새 앱 빌드 다시 돌림 (ios-settings 패치 붙인 뒤)
-시작: 2026-12-12T13:49:04Z · 끝: 2026-12-12T13:55:08Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48981795133
+커밋: ae77b4b 새 앱 작업 넘김 문서 (HANDOFF.md)
+시작: 2026-12-12T13:59:35Z · 끝: 2026-12-12T14:05:15Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48982765906
 
 ── 작업: build → success
   1. Set up job → success
