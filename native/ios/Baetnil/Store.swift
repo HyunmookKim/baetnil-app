@@ -1,0 +1,218 @@
+import Foundation
+import SwiftUI
+import GRDB
+import FirebaseCore
+import FirebaseAuth
+import FirebaseFirestore
+
+// ★ 앱 전체가 보는 한 곳 — 안드로이드 Store.kt 와 같은 일. 화면은 언제나 폰 DB 를 본다(관찰). 서버 맞추기는 뒤에서.
+
+// 기록 한 장 — 서버 문서 그대로의 사전
+struct J: Identifiable, @unchecked Sendable {
+    let o: [String: Any]
+    var id: String { Val.str(o["id"]) }
+    func s(_ k: String) -> String? { o[k].map { Val.str($0) }.flatMap { $0.isEmpty && !(o[k] is String) ? nil : $0 } }
+    func n(_ k: String) -> Double? { (o[k] as? NSNumber).map { $0.doubleValue } ?? (o[k] as? String).flatMap(Double.init) }
+    func b(_ k: String) -> Bool { (o[k] as? Bool) ?? false }
+    func arr(_ k: String) -> [Any] { o[k] as? [Any] ?? [] }
+    func with(_ m: [String: Any]) -> J { J(o: o.merging(m) { _, x in x }) }
+}
+
+enum Val {
+    // 옛 앱 String(x) 와 같게 — 정수 숫자는 소수점 없이
+    static func str(_ v: Any?) -> String {
+        guard let v else { return "" }
+        if v is NSNull { return "" }
+        if let s = v as? String { return s }
+        if let n = v as? NSNumber {
+            if CFGetTypeID(n) == CFBooleanGetTypeID() { return n.boolValue ? "true" : "false" }
+            let d = n.doubleValue
+            return d == d.rounded() && abs(d) < 1e15 ? String(Int64(d)) : String(d)
+        }
+        return "\(v)"
+    }
+}
+
+@MainActor
+final class Store: ObservableObject {
+    static let shared = Store()
+    let db = LocalDb.shared
+    // 옛 앱 BOAT_FIELDS — 배 문서에 올리는 칸
+    nonisolated static let BOAT_FIELDS = ["name","type","port","maker","model","year","lat","lon","code","phone","trkHide",
+        "cinfo","spec","members","memberNames","ranks","roster","openJoin","pub","intro","createdAt","tideStyle","fuelSet"]
+    // 옛 앱 BOAT_TYPES
+    nonisolated static let BOAT_TYPES: [(String, String)] = [("sail","세일링 요트"),("power","모터보트·요트"),("fishing","낚시·유어선"),("fishery","어선"),("other","기타")]
+
+    @Published var boats: [J] = []
+    @Published var cur: String? = UserDefaults.standard.string(forKey: "bt_curboat")
+    @Published var status = ""
+    @Published var locked = UserDefaults.standard.bool(forKey: "bt_locked")
+    private var boatObs: AnyDatabaseCancellable?
+
+    var boat: J? { boats.first { $0.id == cur } ?? boats.first }
+
+    private init() {
+        boatObs = ValueObservation.tracking { d in try BoatRow.order(Column("updatedAt").desc).fetchAll(d) }
+            .start(in: db.q, scheduling: .immediate, onError: { _ in }, onChange: { [weak self] rows in
+                MainActor.assumeIsolated {
+                    self?.boats = rows.map { J(o: JSONText.obj($0.json)) }
+                    if self?.cur == nil, let f = rows.first { self?.pick(f.id) }
+                }
+            })
+        kick()
+    }
+
+    func pick(_ id: String) { cur = id; UserDefaults.standard.set(id, forKey: "bt_curboat"); kick() }
+    func setLocked(_ v: Bool) { locked = v; UserDefaults.standard.set(v, forKey: "bt_locked") }
+
+    private var uid: String? { FirebaseApp.app() != nil ? FirebaseAuth.Auth.auth().currentUser?.uid : nil }
+
+    // 고치기·넣기 — 사람이 고친 때(_m)를 찍는다(옛 stampEdits)
+    func put(_ coll: String, _ o: J) {
+        guard let b = boat?.id else { return }
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        let json = JSONText.str(o.o.merging(["_m": now]) { _, x in x }), id = o.id
+        Task.detached { [db] in
+            try? await db.q.write { d in try Rec(boatId: b, coll: coll, id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d) }
+            await MainActor.run { Store.shared.kick() }
+        }
+    }
+
+    // 물품 지우기 — 옛 앱 deleteItem: 상자면 속까지, 휴지통(trash)에 _delAt 을 붙여 옮긴다
+    func deleteItems(_ ids: [String], all: [J]) {
+        guard let b = boat?.id else { return }
+        var dead = Set(ids)
+        for x in all where x.s("parentId").map({ ids.contains($0) }) == true { dead.insert(x.id) }
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        let moved = all.filter { dead.contains($0.id) }.map { ($0.id, JSONText.str($0.o.merging(["_delAt": now]) { _, x in x })) }
+        Task.detached { [db] in
+            try? await db.q.write { d in
+                for (id, json) in moved {
+                    try Rec(boatId: b, coll: "trash", id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d)
+                    if var r = try Rec.filter(Column("boatId") == b && Column("coll") == "items" && Column("id") == id).fetchOne(d) {
+                        r.deleted = true; r.updatedAt = now; try r.save(d)
+                    }
+                }
+            }
+            await MainActor.run { Store.shared.kick() }
+        }
+    }
+
+    // 새 배 (옛 앱 createBoat — 기본 등급·연료 설정·공개 기본값 그대로)
+    func createBoat(name: String, type: String, port: String) {
+        let id = Store.newId()
+        let ranks = Seeds.ranks()
+        let owner = ranks.values.compactMap { $0 as? [String: Any] }.first { ($0["owner"] as? Bool) == true }?["id"] as? String ?? ""
+        var nb: [String: Any] = ["id": id, "name": name, "type": type, "port": port, "maker": "", "model": "", "year": NSNull(),
+            "lat": NSNull(), "lon": NSNull(), "code": Store.boatCode(name), "createdAt": ISO8601DateFormatter.ms.string(from: Date()),
+            "fuelSet": ["how": "gauge"], "ranks": ranks,
+            "pub": ["spec": true, "intro": true, "board": true, "voyage": true, "maint": true, "gear": true, "review": true]]
+        if FirebaseApp.app() != nil, let me = FirebaseAuth.Auth.auth().currentUser {
+            nb["members"] = [me.uid: owner]; nb["memberNames"] = [me.uid: me.displayName ?? me.email ?? "이름 미등록"]
+        } else { nb["members"] = [String: Any]() }
+        let json = JSONText.str(nb), now = Int64(Date().timeIntervalSince1970 * 1000)
+        try? db.q.write { d in try BoatRow(id: id, json: json, updatedAt: now, dirty: true).save(d) }
+        pick(id)
+    }
+
+    // ── 서버 맞추기 (뒤에서, 한 번씩 차례로)
+    private var running = false
+    private var again = false      // 도는 사이에 또 불렸다(배를 바꿨거나 또 고쳤다) — 끝나면 한 번 더
+    func kick() {
+        guard let me = uid else { return }
+        if running { again = true; return }
+        running = true; again = false; status = "연결 중…"
+        let cur = self.cur
+        Task.detached { [db] in
+            let ok = await Store.refresh(db: db, me: me, cur: cur)
+            await MainActor.run {
+                let s = Store.shared
+                s.running = false; s.status = ok ? "" : "오프라인"
+                if s.again { s.kick() }
+            }
+        }
+    }
+
+    nonisolated private static func refresh(db: LocalDb, me: String, cur: String?) async -> Bool {
+        let cloud = Cloud()
+        do {
+            // ① 내 배 목록 (옛 mergeCloudBoats — 구성원은 합친다, 연료 설정은 나중에 고친 쪽)
+            let list = try await cloud.myBoats(uid: me).map { JSONText.str($0) }
+            try await db.q.write { d in
+                for cj in list {
+                    let cb = JSONText.obj(cj); let id = Val.str(cb["id"])
+                    guard let old = try BoatRow.fetchOne(d, key: id) else {
+                        try BoatRow(id: id, json: cj, updatedAt: Int64(Date().timeIntervalSince1970 * 1000), dirty: false).save(d); continue
+                    }
+                    var o = JSONText.obj(old.json)
+                    for k in BOAT_FIELDS where k != "members" && k != "memberNames" {
+                        if k == "fuelSet" {
+                            let lt = ((o[k] as? [String: Any])?["_at"] as? NSNumber)?.doubleValue ?? 0
+                            let ct = ((cb[k] as? [String: Any])?["_at"] as? NSNumber)?.doubleValue ?? 0
+                            if cb[k] is [String: Any], !(o[k] is [String: Any]) || ct >= lt { o[k] = cb[k] }
+                            continue
+                        }
+                        if let v = cb[k], !(v is NSNull), !old.dirty { o[k] = v }
+                    }
+                    o["members"] = ((cb["members"] as? [String: Any]) ?? [:]).merging((o["members"] as? [String: Any]) ?? [:]) { _, x in x }
+                    o["memberNames"] = ((cb["memberNames"] as? [String: Any]) ?? [:]).merging((o["memberNames"] as? [String: Any]) ?? [:]) { _, x in x }
+                    var nr = old; nr.json = JSONText.str(o); try nr.save(d)
+                }
+            }
+            // ② 폰에서 고친 배 올리기 (옛 __saveBoat — BOAT_FIELDS 만, merge)
+            let dirty = try await db.q.read { d in try BoatRow.filter(Column("dirty") == true).fetchAll(d) }
+            for b in dirty {
+                let o = JSONText.obj(b.json)
+                var body: [String: Any] = [:]
+                for k in BOAT_FIELDS { body[k] = o[k] ?? NSNull() }
+                do {
+                    try await Firestore.firestore().collection("boats").document(b.id).setData(body, merge: true)
+                    try await db.q.write { d in var r = b; r.dirty = false; try r.save(d) }
+                } catch {}
+            }
+            // ③ 지금 배 기록 받기 → 올리기
+            let id = try await db.q.read { d in try cur ?? BoatRow.fetchOne(d)?.id }
+            if let id { try await Sync(db: db, cloud: cloud).boat(id) }
+            return true
+        } catch { return false }
+    }
+
+    // 옛 앱 newId
+    private static var seq = 0
+    static func newId() -> String { seq += 1; return String(Int64(Date().timeIntervalSince1970 * 1000)) + "-" + String(seq, radix: 36) }
+    // 옛 앱 물품 id 는 숫자(Date.now())
+    private static var lastNum: Int64 = 0
+    static func newNumId() -> Int64 { var n = Int64(Date().timeIntervalSince1970 * 1000); if n <= lastNum { n = lastNum + 1 }; lastNum = n; return n }
+    // 옛 앱 makeBoatCode
+    static func boatCode(_ name: String) -> String {
+        let ab = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+        var t = String(name.filter { $0.isASCII && $0.isLetter }.prefix(3)).uppercased()
+        while t.count < 3 { t += "X" }
+        return t + "-" + String((0..<6).map { _ in ab.randomElement()! })
+    }
+}
+
+extension ISO8601DateFormatter {
+    // 옛 앱 toISOString 꼴 "2026-12-11T21:00:00.123Z"
+    nonisolated(unsafe) static let ms: ISO8601DateFormatter = { let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return f }()
+}
+
+// 지금 배의 한 칸을 지켜보는 것 (화면마다 하나)
+@MainActor
+final class RecList: ObservableObject {
+    @Published var rows: [J] = []
+    private var obs: AnyDatabaseCancellable?
+    private var key = ""
+    func watch(_ boatId: String?, _ coll: String) {
+        let k = (boatId ?? "") + "/" + coll
+        guard k != key else { return }
+        key = k; obs = nil
+        guard let boatId else { rows = []; return }
+        obs = ValueObservation.tracking { d in
+            try Rec.filter(Column("boatId") == boatId && Column("coll") == coll && Column("deleted") == false)
+                .order(Column("updatedAt").desc).fetchAll(d)
+        }.start(in: LocalDb.shared.q, scheduling: .immediate, onError: { _ in }, onChange: { [weak self] rs in
+            MainActor.assumeIsolated { self?.rows = rs.map { J(o: JSONText.obj($0.json)) } }
+        })
+    }
+}
