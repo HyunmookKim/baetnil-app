@@ -15,6 +15,7 @@ class BaetnilApp : Application() {
         }
         kr.baetnil.app.data.Photos.init(this)  // 사진 창고 · 폰에 챙겨 둔 사진
         kr.baetnil.app.data.Store.init(this)   // 폰 DB 를 열고, 뒤에서 서버와 맞춘다
+        kr.baetnil.app.data.News.init(this)    // 뉴스 · 특보
         kr.baetnil.app.data.Wx.init(this)      // 담아 둔 날씨·물때를 먼저 읽는다
         // ★ 옛 앱 시작 때 trkResume — 기록 중이던 항해가 있으면 이어 붙이고, 없는데 장치만 돌면 끈다
         Loc.init(this)

@@ -107,6 +107,8 @@ fun WxScreen(onLogin: () -> Unit) {
             Text(t("현재 위치는 로그인하신 분만 사용할 수 있습니다.") + "\n" + t("로그인하시거나, 지점을 직접 추가해 주세요."))
             Button(onLogin) { Text(t("로그인")) }
         } } else msg?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        // 해상 특보 — 옛 앱 wxAlertBox (머리 바로 밑)
+        WxAlertBox(place?.lat, place?.lon, boat)
         if (place == null) {
             Text(t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@Column

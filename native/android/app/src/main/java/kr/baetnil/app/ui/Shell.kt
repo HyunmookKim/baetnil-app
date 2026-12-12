@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -40,6 +41,8 @@ fun Shell(onSignOut: () -> Unit) {
     val boat by Store.boat.collectAsState(initial = null)
 
     var settings by remember { mutableStateOf(false) }
+    // 새 소식 · 특보 (옛 앱 checkNewsBadge — 켤 때 · 배를 바꿀 때)
+    LaunchedEffect(boat?.s("id"), boat?.get("lat"), boat?.get("lon")) { kr.baetnil.app.data.News.checkBadge(boat) }
     if (setup) { BoatSetup(onDone = { setup = false }); return }
     if (settings) { Settings(onClose = { settings = false }, onSignOut = onSignOut, onNewBoat = { settings = false; setup = true }); return }
 
@@ -50,10 +53,15 @@ fun Shell(onSignOut: () -> Unit) {
                 if (main.subs.isNotEmpty()) {
                     val sel = subSel[main] ?: main.subs.first().first
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
+                        val fresh by kr.baetnil.app.data.News.fresh.collectAsState()
+                        val wxOn by kr.baetnil.app.data.News.wxOn.collectAsState()
                         main.subs.forEach { (k, label) ->
                             val on = k == sel
                             TextButton({ subSel[main] = k }) {
                                 Text(t(label), fontSize = 17.sp, color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                                // 옛 앱 .dot — 새 소식 · 특보가 있으면 붉은 점 (#e0574c, 7px)
+                                if (k == "news" && (fresh || wxOn)) Box(Modifier.padding(start = 4.dp).size(7.dp)
+                                    .background(androidx.compose.ui.graphics.Color(0xFFE0574C), androidx.compose.foundation.shape.CircleShape))
                             }
                         }
                     }
@@ -63,9 +71,12 @@ fun Shell(onSignOut: () -> Unit) {
         bottomBar = {
             // 옛 앱 #tabbar — 노을 #081020, 검정 #0B0D0F
             NavigationBar(containerColor = when (lookOf(Store.theme.collectAsState().value)) { Look.Sunset -> androidx.compose.ui.graphics.Color(0xFF081020); Look.Black -> androidx.compose.ui.graphics.Color(0xFF0B0D0F); else -> MaterialTheme.colorScheme.surface }) {
+                val newsDot = kr.baetnil.app.data.News.fresh.collectAsState().value || kr.baetnil.app.data.News.wxOn.collectAsState().value
                 Main.entries.forEach { m ->
+                    val dotOn = m == Main.Home && newsDot
                     NavigationBarItem(selected = main == m, onClick = { main = m },
-                        icon = { Icon(m.icon, contentDescription = t(m.label)) }, label = { Text(t(m.label)) })
+                        icon = { BadgedBox(badge = { if (dotOn) Badge(Modifier.size(7.dp), containerColor = androidx.compose.ui.graphics.Color(0xFFE0574C)) }) {
+                            Icon(m.icon, contentDescription = t(m.label)) } }, label = { Text(t(m.label)) })
                 }
             }
         }
@@ -79,6 +90,7 @@ fun Shell(onSignOut: () -> Unit) {
                 main == Main.Home && sub == "cal" -> CalScreen()
                 main == Main.Home && sub == "check" -> Check()
                 main == Main.Home && sub == "wx" -> WxScreen(onLogin = onSignOut)
+                main == Main.Home && sub == "news" -> NewsScreen()
                 main == Main.Home && sub == "today" -> Today { m, s, i -> main = m; subSel[m] = s; if (i != null) innerSel[s] = i }
                 else -> Column(Modifier.padding(20.dp)) { Text(t(main.subs.firstOrNull { it.first == sub }?.second ?: main.label), style = MaterialTheme.typography.titleLarge) }
             }
