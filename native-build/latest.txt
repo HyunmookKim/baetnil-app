@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #43
+워크플로: 새 앱 빌드 (native-build) #44
 결과: success
-커밋: d3f7132 새 앱 빌드 #42 iOS 고침: UIApplication.open 을 async 판으로 잘못 고르던 것 — 네 곳 모두 c…
-시작: 2026-12-12T18:23:09Z · 끝: 2026-12-12T18:29:30Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49009588637
+커밋: 15d53c0 새 앱 6번 날씨 「지점 관리」 — 옛 앱 wxSpots 그대로 (두 플랫폼)
+시작: 2026-12-12T18:27:39Z · 끝: 2026-12-12T18:38:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49010055424
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
