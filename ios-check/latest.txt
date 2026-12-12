@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #413
+워크플로: iOS build check (ios-check) #414
 결과: success
-커밋: e395b8e 8a: 배 공개 사본(boatPublic) 옮기기 — 옛 앱 buildPublic·pushPublic·pubFit·pubRe…
-시작: 2026-12-12T20:50:11Z · 끝: 2026-12-12T20:54:17Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49024636094
+커밋: aba2693 8b: 남의 배 탭 · 배 둘러보기 · 배 페이지 · 신고/차단 · 숨긴 배 · 참여 신청 · 차단한 사람 (안드로이드 · …
+시작: 2026-12-12T21:09:11Z · 끝: 2026-12-12T21:12:19Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49026557394
 
 ── 작업: build → success
   1. Set up job → success
