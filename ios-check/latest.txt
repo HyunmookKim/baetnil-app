@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #417
+워크플로: iOS build check (ios-check) #418
 결과: success
-커밋: f6b5796 8c 게시판: 옛 앱 renderTalk·openTalk·writeTalk 등 안드로이드·아이폰 화면, 커뮤니티 닫힌 탭(c…
-시작: 2026-12-12T21:55:52Z · 끝: 2026-12-12T22:00:35Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49031236172
+커밋: b634a4d 8c 중고 장터(옛 앱 renderMarket·openItem·itemForm 등) 두 플랫폼, 아이폰 TalkView 빌드…
+시작: 2026-12-12T22:03:15Z · 끝: 2026-12-12T22:07:04Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49031966794
 
 ── 작업: build → success
   1. Set up job → success
