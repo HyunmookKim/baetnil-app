@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #407
+워크플로: iOS build check (ios-check) #408
 결과: failure
-커밋: d3f7132 새 앱 빌드 #42 iOS 고침: UIApplication.open 을 async 판으로 잘못 고르던 것 — 네 곳 모두 c…
-시작: 2026-12-12T18:23:09Z · 끝: 2026-12-12T18:24:55Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49009588628
+커밋: 15d53c0 새 앱 6번 날씨 「지점 관리」 — 옛 앱 wxSpots 그대로 (두 플랫폼)
+시작: 2026-12-12T18:27:39Z · 끝: 2026-12-12T18:29:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49010055384
 
 ── 작업: build → failure
   1. Set up job → success
@@ -20,207 +20,207 @@
   22. Post checkout → success
   23. Complete job → success
 
-── 실패한 작업 150745239037 — 로그 끝 200줄
+── 실패한 작업 150746768325 — 로그 끝 200줄
 (오류 줄만 먼저)
-2026-12-12T18:23:36.9815710Z [36;1mgrep -q "const APP_VER = '" www/index.html || { echo "::error::내보낸 파일에 APP_VER 줄이 없습니다"; exit 1; }[0m
+2026-12-12T18:27:55.4962040Z [36;1mgrep -q "const APP_VER = '" www/index.html || { echo "::error::내보낸 파일에 APP_VER 줄이 없습니다"; exit 1; }[0m
 (로그 끝)
-2026-12-12T18:23:39.6842850Z   npm audit fix --force
-2026-12-12T18:23:39.6843160Z 
-2026-12-12T18:23:39.6843490Z Run `npm audit` for details.
-2026-12-12T18:23:39.8392380Z 내보낸 파일 = 원본 그대로 (줄이지 않음) · 5,303,761 바이트
-2026-12-12T18:23:39.9012810Z ##[group]Run npx cap sync ios
-2026-12-12T18:23:39.9014340Z [36;1mnpx cap sync ios[0m
-2026-12-12T18:23:39.9124750Z shell: /bin/bash -e {0}
-2026-12-12T18:23:39.9125170Z env:
-2026-12-12T18:23:39.9125520Z   MD_APPLE_SDK_ROOT: /Applications/Xcode_26.6.app
-2026-12-12T18:23:39.9125940Z ##[endgroup]
-2026-12-12T18:23:40.9677200Z ✔ Copying web assets from www to ios/App/App/public in 31.92ms
-2026-12-12T18:23:40.9699670Z ✔ Creating capacitor.config.json in ios/App/App in 1.88ms
-2026-12-12T18:23:41.0133500Z ✔ copy ios in 96.40ms
-2026-12-12T18:23:41.0285250Z ✔ Updating iOS plugins in 971.75μs
-2026-12-12T18:24:48.9217110Z ✖ Updating iOS native dependencies with pod install - failed!
-2026-12-12T18:24:48.9222600Z ✖ update ios - failed!
-2026-12-12T18:24:49.0493410Z [error] Analyzing dependencies
-2026-12-12T18:24:49.0495980Z         Adding spec repo `trunk` with CDN `https://cdn.cocoapods.org/`
-2026-12-12T18:24:49.0499930Z         [!] CDN: trunk Repo update failed - 162 error(s):
-2026-12-12T18:24:49.0504690Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0507010Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0508890Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.10.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0511420Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.11.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0513290Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.12.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0515120Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.13.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0516920Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.14.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0529330Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.15.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0532240Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.16.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0559470Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.17.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0566750Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.18.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0575070Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.19.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0579050Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0586980Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.20.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0591270Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.21.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0597520Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.22.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0599490Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.23.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0601160Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.24.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0602800Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.25.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0604420Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.27.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0607170Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.28.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0609110Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.29.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0611390Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0613970Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0615590Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0619250Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0620860Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.7.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0622460Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.8.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0624040Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.9.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0626450Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0628070Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0630540Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.10.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0632230Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.11.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0635270Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.12.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0637150Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.13.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0641450Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.14.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0643420Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.15.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0705180Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0711610Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0715870Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0719520Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0725210Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0727470Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.7.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0733010Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.8.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0735810Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.8.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0739650Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.9.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0741420Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0743090Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0744700Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.10.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0747190Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.11.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0748770Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.12.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0750380Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.13.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0752050Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.14.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0753800Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.15.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0755420Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.16.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0757630Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.17.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0759380Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.18.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0761350Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.19.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0762870Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0764480Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0766190Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0767890Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0769420Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0770820Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.7.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0772220Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.8.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0773810Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.9.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0775910Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.0.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0777930Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.0.3/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0779990Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.0.4/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0782170Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.0.5/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0783650Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.0.6/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0784990Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0789040Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.1.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0792930Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0796850Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0802760Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.1.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0806780Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0810910Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.2.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0814650Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0826590Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.3.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0828360Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.3.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0831970Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0839310Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.4.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0842950Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.4.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0849600Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.4.3/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0851440Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.4.4/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0853470Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0858990Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0863470Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.6.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0867540Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0873620Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.0.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0875690Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.0.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0880050Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.0.3/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0884420Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.0.4/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0888600Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.0.5/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0892720Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0899020Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0900730Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0902260Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.3.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0903800Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0905570Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.4.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0907290Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.4.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0909050Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0911120Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0912500Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.1.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0913940Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.1.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0915920Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0917430Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.2.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0918820Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.2.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0920350Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.2.3/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0922590Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0924140Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.3.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0925970Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0927640Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.4.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0928990Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.4.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0930700Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.4.3/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0932730Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0934450Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.5.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0935900Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.5.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0937310Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.5.3/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0938570Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0940030Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.7.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0941530Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.7.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0943260Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.8.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0944580Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.9.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0945830Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.9.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0947110Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.9.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0948350Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0949610Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0950870Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.10.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0952560Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.11.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0953950Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0955460Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0959490Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0962720Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0964350Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0965690Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.7.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0967620Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.8.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0971260Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.9.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0975600Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0977510Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0980590Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.10.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0984290Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.11.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0987660Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.12.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0991090Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.13.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.0999380Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.14.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1003620Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.15.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1005630Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1007270Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1008720Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1010900Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1014320Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1016430Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.7.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1028200Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.8.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1029940Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.9.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1031420Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1033220Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1035350Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1036730Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1043270Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1044730Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1046080Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
-2026-12-12T18:24:49.1047470Z         
-2026-12-12T18:24:49.1191180Z ##[error]Process completed with exit code 1.
-2026-12-12T18:24:49.1663530Z Post job cleanup.
-2026-12-12T18:24:49.8008800Z [command]/opt/homebrew/bin/git version
-2026-12-12T18:24:49.8335560Z git version 2.56.1
-2026-12-12T18:24:49.8436730Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/15ae30ab-884b-4448-9440-68ede9a45c79/.gitconfig'
-2026-12-12T18:24:49.8664120Z Temporarily overriding HOME='/Users/runner/work/_temp/15ae30ab-884b-4448-9440-68ede9a45c79' before making global git config changes
-2026-12-12T18:24:49.8677810Z Adding repository directory to the temporary git global config as a safe directory
-2026-12-12T18:24:49.8778520Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/baetnil-app/baetnil-app
-2026-12-12T18:24:49.9481380Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
-2026-12-12T18:24:49.9506970Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-2026-12-12T18:24:50.1623840Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-2026-12-12T18:24:50.1726180Z http.https://github.com/.extraheader
-2026-12-12T18:24:50.1749030Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
-2026-12-12T18:24:50.1880240Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-2026-12-12T18:24:50.3864820Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-2026-12-12T18:24:50.4000750Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-2026-12-12T18:24:50.6274340Z Cleaning up orphan processes
-2026-12-12T18:24:52.1572590Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+2026-12-12T18:27:56.9154350Z   npm audit fix --force
+2026-12-12T18:27:56.9155040Z 
+2026-12-12T18:27:56.9155640Z Run `npm audit` for details.
+2026-12-12T18:27:56.9955580Z 내보낸 파일 = 원본 그대로 (줄이지 않음) · 5,303,761 바이트
+2026-12-12T18:27:57.0286640Z ##[group]Run npx cap sync ios
+2026-12-12T18:27:57.0287070Z [36;1mnpx cap sync ios[0m
+2026-12-12T18:27:57.0318790Z shell: /bin/bash -e {0}
+2026-12-12T18:27:57.0327130Z env:
+2026-12-12T18:27:57.0327590Z   MD_APPLE_SDK_ROOT: /Applications/Xcode_26.6.app
+2026-12-12T18:27:57.0328050Z ##[endgroup]
+2026-12-12T18:27:57.5901770Z ✔ Copying web assets from www to ios/App/App/public in 9.29ms
+2026-12-12T18:27:57.5911790Z ✔ Creating capacitor.config.json in ios/App/App in 915.25μs
+2026-12-12T18:27:57.6041280Z ✔ copy ios in 28.58ms
+2026-12-12T18:27:57.6109590Z ✔ Updating iOS plugins in 706.46μs
+2026-12-12T18:29:02.4670440Z ✖ Updating iOS native dependencies with pod install - failed!
+2026-12-12T18:29:02.4674950Z ✖ update ios - failed!
+2026-12-12T18:29:02.5579300Z [error] Analyzing dependencies
+2026-12-12T18:29:02.5582820Z         Adding spec repo `trunk` with CDN `https://cdn.cocoapods.org/`
+2026-12-12T18:29:02.5584700Z         [!] CDN: trunk Repo update failed - 162 error(s):
+2026-12-12T18:29:02.5586370Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5588490Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5590350Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.10.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5592050Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.11.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5593970Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.12.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5609510Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.13.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5611650Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.14.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5613820Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.15.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5619660Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.16.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5631150Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.17.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5634230Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.18.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5636430Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.19.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5640440Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5643170Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.20.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5649000Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.21.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5661400Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.22.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5667240Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.23.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5674160Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.24.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5676420Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.25.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5678530Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.27.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5680460Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.28.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5682810Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.29.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5688110Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5690200Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5692520Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5699880Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5702400Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.7.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5707040Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.8.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5717580Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/10.9.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5723410Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5726150Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5729250Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.10.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5734120Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.11.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5737690Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.12.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5740070Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.13.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5743180Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.14.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5745210Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.15.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5747080Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5752810Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5757890Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5761050Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5763120Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5767510Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.7.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5773500Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.8.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5776040Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.8.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5778250Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/11.9.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5782940Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5785170Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5787910Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.10.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5790750Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.11.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5794210Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.12.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5796260Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.13.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5798510Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.14.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5800730Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.15.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5802900Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.16.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5805560Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.17.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5809900Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.18.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5812570Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.19.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5816310Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5819600Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5824450Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5860400Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5862710Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5864570Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.7.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5866040Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.8.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5867740Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/12.9.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5869100Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.0.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5870630Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.0.3/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5872080Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.0.4/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5874530Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.0.5/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5876150Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.0.6/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5879820Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5882900Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/3.1.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5887860Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5890180Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5892650Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.1.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5894090Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5896730Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.2.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5900570Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5902930Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.3.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5905720Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.3.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5907430Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5911520Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.4.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5914620Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.4.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5916740Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.4.3/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5918510Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.4.4/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5920740Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5922360Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5924210Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/4.6.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5927560Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5930120Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.0.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5931690Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.0.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5938170Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.0.3/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5941670Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.0.4/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5945220Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.0.5/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5949200Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5955780Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5958760Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5961490Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.3.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5963130Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5964670Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.4.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5966260Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/5.4.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5967870Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5969610Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5971030Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.1.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5972680Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.1.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5974270Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5975760Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.2.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5978320Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.2.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5980000Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.2.3/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5982060Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5983360Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.3.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5990780Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5994530Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.4.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.5998770Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.4.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6001120Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.4.3/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6004860Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6010200Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.5.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6015080Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.5.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6018730Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.5.3/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6022320Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6026460Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.7.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6029910Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.7.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6034670Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.8.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6040940Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.9.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6044270Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.9.1/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6046820Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/6.9.2/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6050910Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6054670Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6056990Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.10.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6087240Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.11.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6091590Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6096500Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6100720Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6102670Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6104610Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6107830Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.7.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6115010Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.8.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6119600Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/7.9.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6122700Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6124580Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6126470Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.10.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6129970Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.11.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6133750Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.12.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6138400Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.13.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6141950Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.14.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6143720Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.15.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6145710Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6147420Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6151500Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6154900Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6160270Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6164590Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.7.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6169630Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.8.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6171320Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/8.9.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6174080Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.0.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6175960Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.1.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6179490Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.2.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6181920Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.3.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6183610Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.4.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6187410Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.5.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6189960Z         CDN: trunk URL couldn't be downloaded: https://cdn.jsdelivr.net/cocoa/Specs/6/3/6/FirebaseAuth/9.6.0/FirebaseAuth.podspec.json Response: Couldn't resolve host name
+2026-12-12T18:29:02.6192650Z         
+2026-12-12T18:29:02.6226590Z ##[error]Process completed with exit code 1.
+2026-12-12T18:29:02.6534620Z Post job cleanup.
+2026-12-12T18:29:03.1194380Z [command]/opt/homebrew/bin/git version
+2026-12-12T18:29:03.1308100Z git version 2.56.1
+2026-12-12T18:29:03.1340390Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/19aed6d5-8c69-4927-9eb5-c7707688d3f6/.gitconfig'
+2026-12-12T18:29:03.1351800Z Temporarily overriding HOME='/Users/runner/work/_temp/19aed6d5-8c69-4927-9eb5-c7707688d3f6' before making global git config changes
+2026-12-12T18:29:03.1353090Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T18:29:03.1354390Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/baetnil-app/baetnil-app
+2026-12-12T18:29:03.1480990Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T18:29:03.1591600Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T18:29:03.2744940Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T18:29:03.2849590Z http.https://github.com/.extraheader
+2026-12-12T18:29:03.2860700Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-12T18:29:03.2949480Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T18:29:03.4293590Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T18:29:03.4596460Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T18:29:03.5603180Z Cleaning up orphan processes
+2026-12-12T18:29:04.6056220Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
