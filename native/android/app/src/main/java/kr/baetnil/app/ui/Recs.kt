@@ -48,6 +48,17 @@ data class Kind(
     val onSet: (JsonObject, String, JsonElement) -> JsonObject = { o, k, v -> JsonObject(o + (k to v)) },
     // 창 아래 단추 (옛 앱 완료 처리·지금 껐습니다 같은 것)
     val acts: (JsonObject) -> List<Pair<String, (JsonObject) -> JsonObject>> = { emptyList() },
+    // 기록 모양에 따라 칸이 달라지는 갈래 (옛 앱 openMR 의 엔진 가동 · 잔량 확인)
+    val fieldsOf: ((JsonObject) -> List<F>?)? = null,
+    // 창 맨 위 틀 (옛 앱 runOnBox — 엔진 가동 중) · 칸 사이 줄 (옛 앱 정기점검의 다음 줄 같은 것)
+    val top: (@Composable (JsonObject, (JsonObject) -> Unit) -> Unit)? = null,
+    val after: (@Composable (F, JsonObject, Boolean, (JsonObject) -> Unit) -> Unit)? = null,
+    // 목록 줄 오른쪽 상태 글자 (옛 앱 .st late · soon · ok · none)
+    val badge: ((JsonObject) -> Pair<String, String>?)? = null,
+    // 단추를 누르기 전에 물을 말 (옛 앱 mrComplete 「"{name}"을(를) 오늘({d}) 완료 처리할까요?」)
+    val actAsk: ((JsonObject, String) -> String?)? = null,
+    // 창 맨 아래 (옛 앱 정기점검의 이력 · 이 항목의 정비수첩)
+    val foot: (@Composable (JsonObject, Boolean) -> Unit)? = null,
 )
 
 fun today(): String = java.time.LocalDate.now().toString()
@@ -57,6 +68,8 @@ fun nowHM(): String = java.time.LocalTime.now().let { "%02d:%02d".format(it.hour
 fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
     val all by Store.recs(k.coll).collectAsState(initial = emptyList())
     val locked by Store.locked.collectAsState()
+    val vr by Logic.vrFlow.collectAsState()      // 정기점검 상태가 엔진 가동 기록을 따라 바뀐다
+    val sem = LocalSem.current
     var open by remember { mutableStateOf<JsonObject?>(null) }
     var isNew by remember { mutableStateOf(false) }
     val rows = k.order(all.filter(k.match))
@@ -80,7 +93,13 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
             }
             items(rows, key = { it.s("id") ?: "" }) { o ->
                 Column(Modifier.fillMaxWidth().clickable { isNew = false; open = o }.padding(vertical = 10.dp)) {
-                    Text(k.name(o).ifBlank { t("(이름 없음)") }, fontWeight = FontWeight.SemiBold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(k.name(o).ifBlank { t("(이름 없음)") }, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                        remember(o, vr) { k.badge?.invoke(o) }?.let { (txt, kk) ->
+                            Text(txt, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                                color = when (kk) { "late" -> sem.red; "soon" -> sem.amber; "ok" -> sem.green; else -> sem.muted })
+                        }
+                    }
                     k.sub(o).takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
                 HorizontalDivider()
@@ -95,6 +114,7 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
 @Composable
 fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose: () -> Unit) {
     var o by remember(start) { mutableStateOf(start) }
+    val actScope = rememberCoroutineScope()
     fun set(key: String, v: JsonElement) { o = k.onSet(o, key, v) }
     val voy = k.kind == "voyage"
     // ★ 항해일지 — 항적 칸(점 · 받은 수 · 화면 꺼짐 기록)은 기록 장치가 뒤에서 고친다. 창이 들고 있는 사본에 그것만 다시 읽어 온다
@@ -153,7 +173,9 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         if (voy) kr.baetnil.app.Trk.saveVoyage(o) else Store.put(k.coll, o); onClose() }) { Text(t("저장")) }
                 }
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    k.fields.forEach { f ->
+                    k.top?.invoke(o) { x -> o = x }
+                    val fields = k.fieldsOf?.invoke(o) ?: k.fields
+                    fields.forEach { f ->
                         // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
                         if (voy && f.key == "crew") TrkBox(o)
                         Field(f, o, !locked) { v -> set(f.key, v) }
@@ -173,11 +195,16 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                             VoyPhotoBox(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
                         }
                         // 옛 앱 기록 창 — 메모 밑 「사진」 줄 (정기점검 · 장비 · 정비수첩 · 리뷰 · 수리 · 문서)
+                        k.after?.invoke(f, o, !locked) { x -> o = x }
                         if (hasPhotos && f.key == "note") MrPhotoRow(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
                     }
                     // 메모 칸이 없는 갈래라도 사진 줄은 있다
-                    if (hasPhotos && k.fields.none { it.key == "note" }) MrPhotoRow(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
-                    if (!locked) k.acts(o).forEach { (label, fn) -> OutlinedButton({ o = fn(o) }, Modifier.fillMaxWidth()) { Text(t(label)) } }
+                    if (hasPhotos && fields.none { it.key == "note" }) MrPhotoRow(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
+                    if (!locked) k.acts(o).forEach { (label, fn) -> OutlinedButton({
+                        val q = k.actAsk?.invoke(o, label)
+                        if (q == null) o = fn(o) else actScope.launch { if (Say.ask(q, ok = t(label))) o = fn(o) }
+                    }, Modifier.fillMaxWidth()) { Text(t(label)) } }
+                    k.foot?.invoke(o, !locked)
                     Spacer(Modifier.height(40.dp))
                 }
             }
@@ -190,8 +217,11 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, set: (JsonElement) -> Unit
     val cur = o.s(f.key) ?: ""
     val label = t(f.label)
     when (f.type) {
-        FT.Check -> Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f)); Switch(o.b(f.key), { set(JsonPrimitive(it)) }, enabled = edit)
+        FT.Check -> Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(label, Modifier.weight(1f)); Switch(o.b(f.key), { set(JsonPrimitive(it)) }, enabled = edit)
+            }
+            if (edit && f.hint.isNotEmpty()) Text(t(f.hint), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         FT.Select -> {
             var open by remember { mutableStateOf(false) }

@@ -18,7 +18,18 @@ struct Kind {
     var order: ([J]) -> [J] = { $0 }
     var emptyTitle = ""; var emptyLines: [String] = []; var addLabel = ""
     var onSet: (J, String, Any) -> J = { o, k, v in o.with([k: v]) }
-    var acts: (J) -> [(String, (J) -> J)] = { _ in [] }
+    var acts: @MainActor (J) -> [(String, @MainActor (J) -> J)] = { _ in [] }
+    // 기록 모양에 따라 칸이 달라지는 갈래 (옛 앱 openMR 의 엔진 가동 · 잔량 확인)
+    var fieldsOf: ((J) -> [F]?)? = nil
+    // 창 맨 위 틀 (옛 앱 runOnBox — 엔진 가동 중) · 칸 사이 줄 (옛 앱 정기점검의 다음 줄 같은 것)
+    var top: (@MainActor (J, @escaping (J) -> Void) -> AnyView)? = nil
+    var after: (@MainActor (F, J, Bool, @escaping (J) -> Void) -> AnyView)? = nil
+    // 목록 줄 오른쪽 상태 글자 (옛 앱 .st late · soon · ok · none)
+    var badge: ((J, Logic.VR) -> (String, String)?)? = nil
+    // 단추를 누르기 전에 물을 말 (옛 앱 mrComplete 「"{name}"을(를) 오늘({d}) 완료 처리할까요?」)
+    var actAsk: ((J, String) -> String?)? = nil
+    // 창 맨 아래 (옛 앱 정기점검의 이력 · 이 항목의 정비수첩)
+    var foot: (@MainActor (J, Bool) -> AnyView)? = nil
 }
 
 func today() -> String { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f.string(from: Date()) }
@@ -28,6 +39,7 @@ struct RecScreen: View {
     let k: Kind
     @ObservedObject private var st = Store.shared
     @StateObject private var list = RecList()
+    @ObservedObject private var hub = VRHub.shared      // 정기점검 상태가 엔진 가동 기록을 따라 바뀐다
     @State private var open: J?
     @State private var isNew = false
 
@@ -51,7 +63,14 @@ struct RecScreen: View {
                 }
                 ForEach(rows) { o in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(k.name(o).isEmpty ? I18n.t("(이름 없음)") : k.name(o)).fontWeight(.semibold)
+                        HStack {
+                            Text(k.name(o).isEmpty ? I18n.t("(이름 없음)") : k.name(o)).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
+                            if let b = k.badge?(o, hub.vr) {
+                                let sem = Sem.cur
+                                Text(b.0).font(.system(size: 13, weight: .bold))
+                                    .foregroundStyle(b.1 == "late" ? sem.red : b.1 == "soon" ? sem.amber : b.1 == "ok" ? sem.green : sem.muted)
+                            }
+                        }
                         let s = k.sub(o); if !s.isEmpty { Text(s).font(.footnote).foregroundStyle(.secondary) }
                     }
                     .contentShape(Rectangle())
@@ -119,7 +138,9 @@ struct RecEditView: View {
     var body: some View {
         NavigationStack {
             Form {
-                ForEach(k.fields, id: \.key) { f in
+                if let top = k.top { top(o) { x in o = x } }
+                let fields = k.fieldsOf?(o) ?? k.fields
+                ForEach(fields, id: \.key) { f in
                     // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
                     if voy && f.key == "crew" { TrkBox(o: o) }
                     FieldView(f: f, o: o, edit: !locked) { v in o = k.onSet(o, f.key, v) }
@@ -141,15 +162,22 @@ struct RecEditView: View {
                             VoyPhotoBox(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
                         }
                     }
+                    if let after = k.after { after(f, o, !locked) { x in o = x } }
                     // 옛 앱 기록 창 — 메모 밑 「사진」 줄 (정기점검 · 장비 · 정비수첩 · 리뷰 · 수리 · 문서)
                     if hasPhotos && f.key == "note" {
                         MrPhotoRow(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
                     }
                 }
-                if hasPhotos && !k.fields.contains(where: { $0.key == "note" }) {
+                if hasPhotos && !fields.contains(where: { $0.key == "note" }) {
                     MrPhotoRow(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
                 }
-                if !locked { ForEach(Array(k.acts(o).enumerated()), id: \.offset) { _, a in Button(I18n.t(a.0)) { o = a.1(o) } } }
+                if !locked { ForEach(Array(k.acts(o).enumerated()), id: \.offset) { _, a in Button(I18n.t(a.0)) {
+                    if let q = k.actAsk?(o, a.0) {
+                        let fn = a.1, label = I18n.t(a.0)
+                        Task { @MainActor in if await Say.ask(q, ok: label) { o = fn(o) } }
+                    } else { o = a.1(o) }
+                } } }
+                if let foot = k.foot { foot(o, !locked) }
                 if !isNew && !locked { Button(I18n.t("삭제"), role: .destructive) {
                     cancel()
                     // ★★★ 4.139 — 기록 중인 항해를 지우면 먼저 멈춘다. 그래야 여태 모은 점이 휴지통 사본에도 들어간다 (옛 trkStopFor)
@@ -276,7 +304,10 @@ private struct FieldView: View {
         let cur = o.s(f.key) ?? ""
         switch f.type {
         case .check:
-            Toggle(label, isOn: Binding(get: { o.b(f.key) }, set: { set($0) })).disabled(!edit)
+            VStack(alignment: .leading, spacing: 2) {
+                Toggle(label, isOn: Binding(get: { o.b(f.key) }, set: { set($0) })).disabled(!edit)
+                if edit && !f.hint.isEmpty { Text(I18n.t(f.hint)).font(.caption).foregroundStyle(.secondary) }
+            }
         case .select:
             Picker(label, selection: Binding(get: { cur }, set: { v in set(f.int ? (Int(v) ?? 0) as Any : v as Any) })) {
                 ForEach(f.opts, id: \.0) { v, l in Text(I18n.t(l)).tag(v) }

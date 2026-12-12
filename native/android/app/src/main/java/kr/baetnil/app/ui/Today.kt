@@ -21,6 +21,7 @@ import kr.baetnil.app.t
 @Composable
 fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
     val boat by Store.boat.collectAsState(initial = null)
+    val vr by Logic.vrFlow.collectAsState()
     val items by Store.recs("items").collectAsState(initial = emptyList())
     val checkt by Store.recs("checkt").collectAsState(initial = emptyList())
     val vdocs by Store.recs("vdocs").collectAsState(initial = emptyList())
@@ -83,7 +84,7 @@ fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
                 }
             }
         }
-        val soon = maint.filter { it.s("typ").isNullOrEmpty() }.map { it to Logic.mStatus(it) }.filter { it.second.k == "late" || it.second.k == "soon" }
+        val soon = maint.filter { it.s("typ").isNullOrEmpty() }.map { it to Logic.mStatus(it, vr) }.filter { it.second.k == "late" || it.second.k == "soon" }
         if (soon.isNotEmpty()) item {
             HomeCard(t("곧 해야 할 정비"), t("정기점검"), { go(Main.Boat, "gear", "maint") }) {
                 soon.take(4).forEach { (x, s) -> Line(t(if (s.k == "late") "기한 지남" else "임박"), if (s.k == "late") RED else AMBER, x.s("name") ?: "") }

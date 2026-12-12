@@ -204,6 +204,9 @@ object Store {
 
     // 옛 앱 boatCc — 사람이 고른 나라(bt_cc) → 모르면 '' (짐작하지 않는다)
     fun cc(): String = prefs.getString("bt_cc", null) ?: ""
+    // 옛 앱 localStorage 의 보는 기준들 (bt_ehfrom@배 · bt_ehtot@배 …) — 이 기기에만
+    fun prefGet(k: String): String? = prefs.getString(k, null)
+    fun prefSet(k: String, v: String?) { prefs.edit().apply { if (v == null) remove(k) else putString(k, v) }.apply() }
 
     fun saveBoat(o: JsonObject) = scope.launch {
         val id = o.s("id") ?: return@launch

@@ -67,38 +67,95 @@ object Kinds {
             F("date", "날짜", FT.Date),
             F("time", "시각", FT.Time, hint = "주유한 시각입니다. 다르면 수정해 주세요"),
             F("liters", "주유량", FT.Num, unit = "L"),
-            F("full", "만탱크", FT.Check),
+            F("full", "만탱크", FT.Check, hint = "가득 주유했다면 켜 주세요. 연료 잔량 추정의 기준이 됩니다"),
             F("cost", "금액", FT.Num),
             F("note", "메모", FT.Multi)),
         fresh = { obj("id" to Store.newId(), "date" to today(), "time" to nowHM(), "liters" to "", "cost" to "", "full" to false, "note" to "") },
         order = { l -> l.sortedByDescending { (it.s("date") ?: "") + (it.s("time") ?: "") } },
         emptyLines = listOf("기록이 없습니다. 주유와 엔진 가동을 기록하면 소비량과 잔량이 계산됩니다."),
-        addLabel = "+ 주유")
+        addLabel = "+ 주유",
+        // ★ 옛 앱 5.24 — 잔량 확인 창: 날짜 · 시각 · 남은 양 · 연료 게이지(탱크 용량을 알 때)
+        fieldsOf = { o -> if (o.s("kind") != "level") null else buildList {
+            add(F("date", "날짜", FT.Date))
+            add(F("time", "시각", FT.Time, hint = "확인한 시각입니다. 다르면 수정해 주세요"))
+            add(F("level", "남은 양", FT.Num, unit = "L"))
+            if (Fuel.tankNow > 0 || !o.s("gauge").isNullOrEmpty())
+                add(F("gauge", "연료 게이지", FT.Select, listOf("" to "—") + Fuel.GAUGE.map { it.first to Fuel.gaugeShow(it.first) }))
+            add(F("note", "메모", FT.Multi))
+        } },
+        // 옛 앱 fuelLevelField · fuelLevelGauge — 리터를 적으면 눈금을 지우고, 눈금을 누르면 리터를 채운다
+        onSet = { o, k, v ->
+            val tank = Fuel.tankNow
+            if (o.s("kind") == "level" && k == "level") {
+                val raw = (v as? JsonPrimitive)?.content?.trim() ?: ""
+                val n = raw.toDoubleOrNull()
+                if (raw.isEmpty()) JsonObject(o + mapOf("level" to JsonPrimitive(""), "gauge" to JsonPrimitive("")))
+                else if (n == null || n < 0) { Say.tell(t("0 이상의 값을 입력해 주세요."), kind = "bad"); o }
+                else JsonObject(o + mapOf("level" to JsonPrimitive(if (tank > 0 && n > tank) tank else n), "gauge" to JsonPrimitive("")))
+            } else if (o.s("kind") == "level" && k == "gauge") {
+                val g = (v as? JsonPrimitive)?.content ?: ""
+                val fr = Fuel.GAUGE.firstOrNull { it.first == g }?.second
+                if (fr == null || !(tank > 0)) o else JsonObject(o + mapOf("gauge" to JsonPrimitive(g), "level" to JsonPrimitive(Math.round(tank * fr))))
+            } else JsonObject(o + (k to v))
+        })
 
-    // 옛 앱 runStop — 끈 시각을 찍고 가동 시간을 셈해 넣는다
-    private fun runHours(o: JsonObject): JsonObject {
-        val d0 = o.s("date") ?: return o; val t0 = o.s("time") ?: return o
-        val d1 = o.s("endDate")?.ifBlank { null } ?: d0; val t1 = o.s("endTime")?.ifBlank { null } ?: return o
-        return runCatching {
-            val a = java.time.LocalDateTime.parse("${d0}T$t0"); val b = java.time.LocalDateTime.parse("${d1}T$t1")
-            val h = java.time.Duration.between(a, b).toMinutes() / 60.0
-            if (h < 0) o else JsonObject(o + mapOf("hours" to JsonPrimitive(Math.round(h * 100) / 100.0), "on" to JsonPrimitive(false)))
-        }.getOrDefault(o)
+    // 옛 앱 runSync — 끈 시각이 있으면 가동시간을 셈해 넣는다 (돌고 있으면 그대로)
+    fun runSync(o: JsonObject): JsonObject {
+        if (Logic.runOn(o)) return o
+        val m = Logic.runMins(o) ?: return o
+        return JsonObject(o + ("hours" to JsonPrimitive(Math.round(m / 60.0 * 100) / 100.0)))
     }
+    private fun nextDay(d: String?) = runCatching { java.time.LocalDate.parse((d ?: "").take(10)).plusDays(1).toString() }.getOrNull()
+    // 옛 앱 runTimeSet · runEndAt — 시각 칸을 고치면 다시 셈한다. 돌고 있을 때 정지 시각을 넣으면 그 시각으로 끝낸다
+    private fun runSet(o: JsonObject, k: String, v: JsonElement): JsonObject {
+        val sv = (v as? JsonPrimitive)?.content ?: ""
+        if (k == "endTime" && Logic.runOn(o)) {
+            // 칸에 한 자씩 들어온다 — 「HH:MM」 이 다 들어왔을 때만 끝낸다
+            if (!Regex("^\\d{2}:\\d{2}$").matches(sv.trim())) return JsonObject(o + (k to v))
+            val end = Logic.hm(sv)
+            val a = Logic.runAt(o.s("date"), o.s("time")); val b = Logic.runAt(o.s("date"), end)
+            val ed = if (a != null && b != null && b < a) nextDay(o.s("date")) ?: (o.s("date") ?: today()) else (o.s("date")?.ifEmpty { null } ?: today())
+            val x = runSync(JsonObject(o + mapOf("on" to JsonPrimitive(false), "endTime" to JsonPrimitive(end), "endDate" to JsonPrimitive(ed))))
+            Logic.runMins(x)?.let { Say.tell(kr.baetnil.app.I18n.tsub("엔진을 껐습니다. 가동 시간 {v}", mapOf("v" to Logic.durText(it / 60.0))), kind = "good") }
+            return x
+        }
+        if (k == "endDate") { val d = o.s("date") ?: ""; if (sv.isEmpty() || (d.isNotEmpty() && sv < d)) return o }
+        if (k != "date" && k != "time" && k != "endTime" && k != "endDate") return JsonObject(o + (k to v))
+        var x = JsonObject(o + (k to v))
+        val ed = x.s("endDate") ?: ""
+        if (k == "date" && ed.isNotEmpty() && sv.isNotEmpty() && ed < sv) x = JsonObject(x + ("endDate" to JsonPrimitive(sv)))
+        return runSync(x)
+    }
+    private val RUN_P = listOf("항해","충전","시운전","배 이동","기타").map { it to it }
+    const val RUN_MAXH = 72
     val run = Kind("run", "runs", "엔진 가동",
         name = { o -> t("{d} 엔진가동").replace("{d}", o.s("date") ?: "") },
-        sub = { o -> listOfNotNull("${o.s("time") ?: ""}–${o.s("endTime") ?: ""}", o.s("hours")?.takeIf { it.isNotBlank() }?.let { "${it}h" }, o.s("purpose")?.let { t(it) }).joinToString(" · ") },
+        sub = { o -> listOfNotNull("${o.s("time") ?: ""}–${o.s("endTime") ?: ""}", Logic.pf(o, "hours")?.let { Logic.durText(it) }, o.s("purpose")?.let { t(it) }).joinToString(" · ") },
         fields = listOf(
             F("date", "날짜", FT.Date),
             F("time", "시동 시각", FT.Time),
             F("endTime", "정지 시각", FT.Time, hint = "입력하면 가동 시간이 자동으로 계산됩니다"),
-            F("purpose", "목적", FT.Select, listOf("항해","충전","시운전","배 이동","기타").map { it to it }),
+            F("purpose", "목적", FT.Select, RUN_P),
             F("note", "메모", FT.Multi)),
         fresh = { obj("id" to Store.newId(), "date" to today(), "time" to nowHM(), "endDate" to "", "endTime" to "", "on" to true, "hours" to "", "purpose" to "충전", "note" to "") },
         order = { l -> l.sortedByDescending { (it.s("date") ?: "") + (it.s("time") ?: "") } },
-        addLabel = "+ 엔진 가동",
-        onSet = { o, k, v -> runHours(JsonObject(o + (k to v))) },
-        acts = { o -> if (o.b("on")) listOf("지금 껐습니다" to { x -> runHours(JsonObject(x + mapOf("endDate" to JsonPrimitive(today()), "endTime" to JsonPrimitive(nowHM()))) ) }) else emptyList() })
+        addLabel = "+ 엔진가동",
+        // ★ 옛 앱 openMR('run') — 돌고 있으면 날짜 · 시동 · 정지 · 목적, 껐으면 날짜 · 가동시간 · 시동 · 정지 · 종료일 · 목적
+        fieldsOf = { o -> if (Logic.runOn(o)) null else buildList {
+            add(F("date", "날짜", FT.Date))
+            add(F("hours", "가동시간", FT.Dur))
+            add(F("time", "시동 시각", FT.Time))
+            add(F("endTime", "정지 시각", FT.Time, hint = "입력하면 가동 시간이 자동으로 계산됩니다"))
+            if (!o.s("endTime").isNullOrEmpty()) add(F("endDate", "종료일", FT.Date))
+            add(F("purpose", "목적", FT.Select, RUN_P))
+            add(F("note", "메모", FT.Multi))
+        } },
+        onSet = { o, k, v -> runSet(o, k, v) },
+        top = { o, set -> RunOnBox(o, set) },
+        acts = { o -> if (!Logic.runOn(o) && o.s("endTime").isNullOrEmpty() && o.s("hours").isNullOrEmpty())
+            // 옛 앱 runResume — 잘못 껐을 때 다시 켜기
+            listOf("아직 가동 중입니다" to { x -> JsonObject(x + mapOf("on" to JsonPrimitive(true), "endDate" to JsonPrimitive(""), "endTime" to JsonPrimitive(""), "hours" to JsonPrimitive(""))) })
+            else emptyList() })
 
     // 옛 앱 gearName — 이름이 비면 종류 → 모델 → 제조사
     fun gearName(o: JsonObject) = listOf("name", "kind", "model", "maker").firstNotNullOfOrNull { k -> o.s(k)?.trim()?.ifBlank { null } } ?: ""
@@ -123,29 +180,58 @@ object Kinds {
         addLabel = "+ 장비")
 
     private val UNIT = mapOf("d" to "일", "w" to "주", "m" to "개월")
+    private fun hrsOn(o: JsonObject) = (Logic.pf(o, "hrs") ?: 0.0) > 0
+    // 옛 앱 renderMaintList 의 둘째 줄 — 주기 · 마지막 · 다음
+    private fun maintSub(o: JsonObject): String {
+        val s = Logic.mStatus(o, Logic.vrFlow.value)
+        val cyc = if (Logic.mHasMonths(o)) kr.baetnil.app.I18n.tsub("주기 {n}{u}", mapOf("n" to (Logic.pi(o, "months") ?: 0), "u" to t(UNIT[o.s("unit")?.ifEmpty { null } ?: "m"] ?: "개월")))
+            else if (hrsOn(o)) t("주기") + " " + kr.baetnil.app.I18n.tsub("엔진 {n}시간", mapOf("n" to num(Logic.pf(o, "hrs")!!)))
+            else t("주기") + " —"
+        return listOfNotNull(o.s("grp")?.ifEmpty { null }?.let { t(it) }, cyc,
+            kr.baetnil.app.I18n.tsub("마지막 {d}", mapOf("d" to (o.s("lastDate")?.ifEmpty { null } ?: "—"))),
+            s.next?.let { kr.baetnil.app.I18n.tsub("다음 {d}", mapOf("d" to it.toString())) },
+            Photos.slotGet(o, "all").size.takeIf { it > 0 }?.let { kr.baetnil.app.I18n.tsub("사진 {n}", mapOf("n" to it)) }).joinToString(" · ")
+    }
+    private fun num(d: Double) = if (d % 1.0 == 0.0) d.toLong().toString() else d.toString()
     val maint = Kind("maint", "maint", "정기점검", match = { it.s("typ").isNullOrEmpty() },
         name = { it.s("name") ?: "" },
-        sub = { o -> listOfNotNull(o.s("grp")?.let { t(it) },
-            t("주기") + " " + (o.s("months") ?: "") + t(UNIT[o.s("unit") ?: "m"] ?: "개월") + (o.s("hrs")?.takeIf { it.isNotBlank() }?.let { " / ${it}h" } ?: ""),
-            t("마지막") + " " + (o.s("lastDate")?.ifBlank { null } ?: "—")).joinToString(" · ") },
+        sub = ::maintSub,
+        badge = { o -> Logic.mStatus(o, Logic.vrFlow.value).let { it.text to it.k } },
         fields = listOf(
             F("name", "이름", ph = "점검 항목 이름"),
             F("grp", "계통"),
             F("months", "주기", FT.Num, int = true),
             F("unit", "단위", FT.Select, listOf("d" to "일", "w" to "주", "m" to "개월")),
-            F("hrs", "엔진", FT.Num, unit = "시간", hint = "엔진 시간 기준으로 하는 작업이면 「엔진」 칸에 시간을 입력하세요. 비워 두면 달력으로만 계산합니다."),
+            F("hrs", "엔진", FT.Num, unit = "시간"),
             F("lastDate", "마지막", FT.Date),
             F("soonDays", "임박", FT.Num, unit = "일 전부터", int = true),
             F("note", "메모", FT.Multi)),
+        // ★ 옛 앱 mCycleRow · mSoonRow — 안내 줄은 달력·엔진 칸 상태에 따라, 「임박」 은 달력 주기가 있을 때만
+        fieldsOf = { o -> listOf(
+            F("name", "이름", ph = "점검 항목 이름"),
+            F("grp", "계통"),
+            F("months", "주기", FT.Num, int = true),
+            F("unit", "단위", FT.Select, listOf("d" to "일", "w" to "주", "m" to "개월")),
+            F("hrs", "엔진", FT.Num, unit = "시간", hint = if (hrsOn(o) && !Logic.mHasMonths(o)) "" else if (hrsOn(o)) "달력과 엔진 시간 중 먼저 돌아오는 기한을 알려 드립니다."
+                else "엔진 시간 기준으로 하는 작업이면 「엔진」 칸에 시간을 입력하세요. 비워 두면 달력으로만 계산합니다."),
+            F("lastDate", "마지막", FT.Date)) +
+            (if (Logic.mHasMonths(o)) listOf(F("soonDays", "임박", FT.Num, unit = "일 전부터", int = true)) else emptyList()) +
+            listOf(F("note", "메모", FT.Multi)) },
+        // ★ 옛 앱 mLastRow — 마지막 날짜 밑에 「그 뒤 가동시간」 · 상태, 그리고 「다음」 줄 (계산해서 보여만 준다)
+        after = { f, o, _, _ -> if (f.key == "lastDate") MaintLast(o) },
         fresh = { obj("id" to Store.newId(), "grp" to "기타", "name" to "", "months" to 12, "unit" to "m", "lastDate" to "",
             "note" to "", "photos" to empty, "pin" to null, "history" to empty, "seed" to false) },
         order = { l -> l.sortedWith(compareBy<JsonObject> { it.s("grp") ?: "" }.thenBy { it.s("name") ?: "" }) },
         addLabel = "+ 정기점검",
         // 옛 앱 mrComplete — 지난 날짜를 이력에 남기고 오늘로
         acts = { listOf("완료 처리" to { o ->
-            val hist = buildList { o.s("lastDate")?.ifBlank { null }?.let { add(buildJsonObject { put("date", it); o.n("lastH")?.let { h -> put("h", h) } }) }; addAll(o.arr("history")) }.take(20)
-            JsonObject(o + mapOf("history" to JsonArray(hist), "lastDate" to JsonPrimitive(today()), "seed" to JsonPrimitive(false), "lastAt" to JsonPrimitive(System.currentTimeMillis())))
-        }) })
+            val hist = buildList { o.s("lastDate")?.ifBlank { null }?.let { add(buildJsonObject { put("date", it); Logic.pf(o, "lastH")?.let { h -> put("h", h) } }) }; addAll(o.arr("history")) }.take(20)
+            // ★ 그때의 엔진 시간을 찍어 둔다 (4.93·4.121) · 다음 주기는 누른 때부터 센다 (5.29 lastAt)
+            JsonObject(o + mapOf("history" to JsonArray(hist), "lastDate" to JsonPrimitive(today()), "seed" to JsonPrimitive(false),
+                "lastH" to JsonPrimitive(Logic.engineHours(Logic.vrFlow.value).total), "lastAt" to JsonPrimitive(System.currentTimeMillis())))
+        }) },
+        actAsk = { o, label -> if (label == "완료 처리") kr.baetnil.app.I18n.tsub("\"{name}\"을(를) 오늘({d}) 완료 처리할까요?", mapOf("name" to (o.s("name") ?: ""), "d" to today())) else null },
+        foot = { o, _ -> MaintFoot(o) })
 
     val review = Kind("review", "reviews", "제품 리뷰",
         name = { o -> listOfNotNull(o.s("maker"), o.s("model")).joinToString(" ").ifBlank { o.s("kind")?.let { t(it) } ?: t("(제품 없음)") } },

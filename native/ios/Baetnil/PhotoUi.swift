@@ -203,7 +203,7 @@ struct PhotoViewer: View {
                 }
                 VStack {
                     HStack {
-                        if s > 1.02 { Text(I18n.tsub("{n}배", ["n": (Double(s) * 10).rounded() / 10])).font(.subheadline.bold()).foregroundStyle(Color(red: 0.87, green: 0.91, blue: 0.95)) }
+                        if s > 1.02 { Text(I18n.tsub("{n}배", ["n": Logic.n1(Double(s))])).font(.subheadline.bold()).foregroundStyle(Color(red: 0.87, green: 0.91, blue: 0.95)) }
                         Spacer()
                         Button(action: onClose) {
                             Text("×").font(.system(size: 22)).foregroundStyle(.white).frame(width: 44, height: 44)

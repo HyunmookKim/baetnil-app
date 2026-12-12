@@ -220,7 +220,6 @@ struct Chips: View {
 struct BoatSubView: View {
     let sub: String
     @Binding var inner: [String: String]
-    @State private var fuelWhich = "fuel"
     private static let INNER: [String: [(String, String)]] = [
         "maint": [("mlog","정비수첩"),("repair","수리"),("fuel","연료")],
         "gear": [("gear","장비 목록"),("maint","정기점검"),("review","리뷰")],
@@ -234,9 +233,7 @@ struct BoatSubView: View {
             switch cur {
             case "mlog": RecScreen(k: Kinds.mlog)
             case "repair": RecScreen(k: Kinds.repair)
-            case "fuel":
-                Chips(list: [("fuel","주유"),("run","엔진 가동")], sel: fuelWhich) { fuelWhich = $0 }
-                if fuelWhich == "fuel" { RecScreen(k: Kinds.fuel) } else { RecScreen(k: Kinds.run) }
+            case "fuel": FuelView()
             case "gear": RecScreen(k: Kinds.gear)
             case "maint": RecScreen(k: Kinds.maint)
             case "review": RecScreen(k: Kinds.review)

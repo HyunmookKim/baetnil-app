@@ -46,6 +46,11 @@ fun Shell(onSignOut: () -> Unit) {
     // 날씨 지점 — 옛 앱 syncPortSpot(켤 때 · 배를 바꿀 때 · 홈포트를 고칠 때) · wxPrefPull(누구인지 정해진 그때)
     LaunchedEffect(boat?.s("id"), boat?.get("lat"), boat?.get("lon"), boat?.s("port"), boat?.s("name")) { kr.baetnil.app.data.Spots.syncPortSpot(boat) }
     LaunchedEffect(kr.baetnil.app.Auth.user()?.uid) { kr.baetnil.app.data.Spots.pullOnce() }
+    // 정기점검의 엔진 시간 셈이 읽는 항해일지 · 엔진 가동 (배를 바꾸면 따라 바뀐다)
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.flow.combine(Store.recs("voyage"), Store.recs("runs")) { v, r -> kr.baetnil.app.data.Logic.VR(v, r) }
+            .collect { kr.baetnil.app.data.Logic.vrFlow.value = it }
+    }
     if (setup) { BoatSetup(onDone = { setup = false }); return }
     if (settings) { Settings(onClose = { settings = false }, onSignOut = onSignOut, onNewBoat = { settings = false; setup = true }); return }
 
@@ -225,12 +230,3 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
     }
 }
 
-// 연료 — 옛 앱 renderFuel: 주유 기록과 엔진 가동을 한 화면에
-@Composable
-private fun FuelScreen() {
-    var which by remember { mutableStateOf("fuel") }
-    Column(Modifier.fillMaxSize()) {
-        Chips(listOf("fuel" to "주유", "run" to "엔진 가동"), which) { which = it }
-        if (which == "fuel") RecScreen(Kinds.fuel) else RecScreen(Kinds.run)
-    }
-}

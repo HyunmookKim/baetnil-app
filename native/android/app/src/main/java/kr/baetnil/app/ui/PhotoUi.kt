@@ -213,7 +213,7 @@ fun PhotoViewer(list: List<String>, start: Int, onClose: () -> Unit) {
             Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(14.dp).size(44.dp).clip(CircleShape)
                 .background(Color(0x14FFFFFF)).border(1.dp, Color(0x30FFFFFF), CircleShape).clickable { onClose() },
                 contentAlignment = Alignment.Center) { Text("×", color = Color.White, fontSize = 22.sp) }
-            if (s > 1.02f) Text(I18n.tsub("{n}배", mapOf("n" to Math.round(s * 10) / 10.0)), Modifier.align(Alignment.TopStart).statusBarsPadding()
+            if (s > 1.02f) Text(I18n.tsub("{n}배", mapOf("n" to kr.baetnil.app.data.Logic.n1(s.toDouble()))), Modifier.align(Alignment.TopStart).statusBarsPadding()
                 .padding(14.dp), color = Color(0xFFDFE9F2), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Text("${idx + 1} / ${list.size}", Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 18.dp)
                 .background(Color(0x88000000), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 3.dp),

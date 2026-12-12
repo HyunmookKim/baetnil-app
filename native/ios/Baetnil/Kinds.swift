@@ -49,36 +49,109 @@ enum Kinds {
         fields: [F(key: "date", label: "날짜", type: .date),
                  F(key: "time", label: "시각", type: .time, hint: "주유한 시각입니다. 다르면 수정해 주세요"),
                  F(key: "liters", label: "주유량", type: .num, unit: "L"),
-                 F(key: "full", label: "만탱크", type: .check),
+                 F(key: "full", label: "만탱크", type: .check, hint: "가득 주유했다면 켜 주세요. 연료 잔량 추정의 기준이 됩니다"),
                  F(key: "cost", label: "금액", type: .num),
                  F(key: "note", label: "메모", type: .multi)],
         fresh: { J(o: ["id": Store.newId(), "date": today(), "time": nowHM(), "liters": "", "cost": "", "full": false, "note": ""]) },
         order: { $0.sorted { (($0.s("date") ?? "") + ($0.s("time") ?? "")) > (($1.s("date") ?? "") + ($1.s("time") ?? "")) } },
         emptyLines: ["기록이 없습니다. 주유와 엔진 가동을 기록하면 소비량과 잔량이 계산됩니다."],
-        addLabel: "+ 주유")
+        addLabel: "+ 주유",
+        // 옛 앱 fuelLevelField · fuelLevelGauge — 리터를 적으면 눈금을 지우고, 눈금을 누르면 리터를 채운다
+        onSet: { o, k, v in
+            let tank = Fuel.tankNow
+            if o.s("kind") == "level" && k == "level" {
+                let raw = Val.str(v).trimmingCharacters(in: .whitespaces)
+                if raw.isEmpty { return o.with(["level": "", "gauge": ""]) }
+                guard let n = Double(raw), n >= 0 else { Task { @MainActor in Say.tell(t("0 이상의 값을 입력해 주세요."), kind: "bad") }; return o }
+                return o.with(["level": tank > 0 && n > tank ? tank : n, "gauge": ""])
+            }
+            if o.s("kind") == "level" && k == "gauge" {
+                let g = Val.str(v)
+                guard let fr = Fuel.GAUGE.first(where: { $0.0 == g })?.1, tank > 0 else { return o }
+                return o.with(["gauge": g, "level": Int64(Logic.jsRound(tank * fr))])
+            }
+            return o.with([k: v])
+        },
+        // ★ 옛 앱 5.24 — 잔량 확인 창: 날짜 · 시각 · 남은 양 · 연료 게이지(탱크 용량을 알 때)
+        fieldsOf: { o in
+            guard o.s("kind") == "level" else { return nil }
+            var l = [F(key: "date", label: "날짜", type: .date),
+                     F(key: "time", label: "시각", type: .time, hint: "확인한 시각입니다. 다르면 수정해 주세요"),
+                     F(key: "level", label: "남은 양", type: .num, unit: "L")]
+            if Fuel.tankNow > 0 || nz(o.s("gauge")) != nil {
+                l.append(F(key: "gauge", label: "연료 게이지", type: .select, opts: [("", "—")] + Fuel.GAUGE.map { ($0.0, Fuel.gaugeShow($0.0)) }))
+            }
+            l.append(F(key: "note", label: "메모", type: .multi))
+            return l
+        })
 
-    // 옛 앱 runStop — 끈 시각을 찍고 가동 시간을 셈해 넣는다
-    nonisolated static func runHours(_ o: J) -> J {
-        guard let d0 = o.s("date"), let t0 = o.s("time"), let t1 = nz(o.s("endTime")) else { return o }
-        let d1 = nz(o.s("endDate")) ?? d0
-        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd HH:mm"
-        guard let a = f.date(from: d0 + " " + t0), let b = f.date(from: d1 + " " + t1) else { return o }
-        let h = b.timeIntervalSince(a) / 3600
-        return h < 0 ? o : o.with(["hours": (h * 100).rounded() / 100, "on": false])
+    // 옛 앱 runSync — 끈 시각이 있으면 가동시간을 셈해 넣는다 (돌고 있으면 그대로)
+    nonisolated static func runSync(_ o: J) -> J {
+        if Logic.runOn(o) { return o }
+        guard let m = Logic.runMins(o) else { return o }
+        return o.with(["hours": (m / 60 * 100).rounded() / 100])
     }
+    nonisolated private static func nextDay(_ d: String?) -> String? {
+        guard let x = Logic.day(d ?? ""), let n = Calendar.current.date(byAdding: .day, value: 1, to: x) else { return nil }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f.string(from: n)
+    }
+    // 옛 앱 runTimeSet · runEndAt — 시각 칸을 고치면 다시 셈한다. 돌고 있을 때 정지 시각을 넣으면 그 시각으로 끝낸다
+    nonisolated static func runSet(_ o: J, _ k: String, _ v: Any) -> J {
+        let sv = Val.str(v)
+        if k == "endTime" && Logic.runOn(o) {
+            // 칸에 한 자씩 들어온다 — 「HH:MM」 이 다 들어왔을 때만 끝낸다
+            if !Logic.isHM(sv.trimmingCharacters(in: .whitespaces)) { return o.with([k: v]) }
+            let end = Logic.hm(sv)
+            let a = Logic.runAt(o.s("date"), o.s("time")), b = Logic.runAt(o.s("date"), end)
+            let d0 = nz(o.s("date")) ?? today()
+            let ed = (a != nil && b != nil && b! < a!) ? (nextDay(o.s("date")) ?? d0) : d0
+            let x = runSync(o.with(["on": false, "endTime": end, "endDate": ed]))
+            if let m = Logic.runMins(x) {
+                let msg = I18n.tsub("엔진을 껐습니다. 가동 시간 {v}", ["v": Logic.durText(m / 60)])
+                Task { @MainActor in Say.tell(msg, kind: "good") }
+            }
+            return x
+        }
+        if k == "endDate" { let d = o.s("date") ?? ""; if sv.isEmpty || (!d.isEmpty && sv < d) { return o } }
+        if !["date", "time", "endTime", "endDate"].contains(k) { return o.with([k: v]) }
+        var x = o.with([k: v])
+        let ed = x.s("endDate") ?? ""
+        if k == "date" && !ed.isEmpty && !sv.isEmpty && ed < sv { x = x.with(["endDate": sv]) }
+        return runSync(x)
+    }
+    nonisolated static let RUN_P: [(String, String)] = ["항해","충전","시운전","배 이동","기타"].map { ($0, $0) }
+    nonisolated static let RUN_MAXH = 72
     static let run = Kind(kind: "run", coll: "runs", title: "엔진 가동",
         name: { o in t("{d} 엔진가동").replacingOccurrences(of: "{d}", with: o.s("date") ?? "") },
-        sub: { o in ["\(o.s("time") ?? "")–\(o.s("endTime") ?? "")", nz(o.s("hours")).map { $0 + "h" }, o.s("purpose").map { t($0) }].compactMap { $0 }.joined(separator: " · ") },
+        sub: { o in ["\(o.s("time") ?? "")–\(o.s("endTime") ?? "")", Logic.pf(o, "hours").map { Logic.durText($0) }, o.s("purpose").map { t($0) }].compactMap { $0 }.joined(separator: " · ") },
         fields: [F(key: "date", label: "날짜", type: .date),
                  F(key: "time", label: "시동 시각", type: .time),
                  F(key: "endTime", label: "정지 시각", type: .time, hint: "입력하면 가동 시간이 자동으로 계산됩니다"),
-                 F(key: "purpose", label: "목적", type: .select, opts: ["항해","충전","시운전","배 이동","기타"].map { ($0, $0) }),
+                 F(key: "purpose", label: "목적", type: .select, opts: RUN_P),
                  F(key: "note", label: "메모", type: .multi)],
         fresh: { J(o: ["id": Store.newId(), "date": today(), "time": nowHM(), "endDate": "", "endTime": "", "on": true, "hours": "", "purpose": "충전", "note": ""]) },
         order: { $0.sorted { (($0.s("date") ?? "") + ($0.s("time") ?? "")) > (($1.s("date") ?? "") + ($1.s("time") ?? "")) } },
-        addLabel: "+ 엔진 가동",
-        onSet: { o, k, v in runHours(o.with([k: v])) },
-        acts: { o in o.b("on") ? [("지금 껐습니다", { x in runHours(x.with(["endDate": today(), "endTime": nowHM()])) })] : [] })
+        addLabel: "+ 엔진가동",
+        onSet: { o, k, v in runSet(o, k, v) },
+        // 옛 앱 runResume — 잘못 껐을 때 다시 켜기
+        acts: { o in
+            if Logic.runOn(o) || nz(o.s("endTime")) != nil || nz(o.s("hours")) != nil { return [] }
+            let resume: @MainActor (J) -> J = { x in x.with(["on": true, "endDate": "", "endTime": "", "hours": ""]) }
+            return [("아직 가동 중입니다", resume)]
+        },
+        // ★ 옛 앱 openMR('run') — 돌고 있으면 날짜 · 시동 · 정지 · 목적, 껐으면 날짜 · 가동시간 · 시동 · 정지 · 종료일 · 목적
+        fieldsOf: { o in
+            if Logic.runOn(o) { return nil }
+            var l = [F(key: "date", label: "날짜", type: .date),
+                     F(key: "hours", label: "가동시간", type: .dur),
+                     F(key: "time", label: "시동 시각", type: .time),
+                     F(key: "endTime", label: "정지 시각", type: .time, hint: "입력하면 가동 시간이 자동으로 계산됩니다")]
+            if nz(o.s("endTime")) != nil { l.append(F(key: "endDate", label: "종료일", type: .date)) }
+            l.append(F(key: "purpose", label: "목적", type: .select, opts: RUN_P))
+            l.append(F(key: "note", label: "메모", type: .multi))
+            return l
+        },
+        top: { o, set in AnyView(RunOnBox(o: o, set: set)) })
 
     // 옛 앱 gearName — 이름이 비면 종류 → 모델 → 제조사
     nonisolated static func gearName(_ o: J) -> String { ["name","kind","model","maker"].compactMap { nz(o.s($0)?.trimmingCharacters(in: .whitespaces)) }.first ?? "" }
@@ -102,17 +175,30 @@ enum Kinds {
             "장비마다 정비·수리 기록이 연결되고, 도면에 위치를 표시할 수 있습니다."],
         addLabel: "+ 장비")
 
-    static let UNIT = ["d": "일", "w": "주", "m": "개월"]
+    nonisolated static let UNIT = ["d": "일", "w": "주", "m": "개월"]
+    nonisolated private static func hrsOn(_ o: J) -> Bool { (Logic.pf(o, "hrs") ?? 0) > 0 }
+    nonisolated private static func num(_ d: Double) -> String { d == d.rounded() ? String(Int64(d)) : String(d) }
+    nonisolated private static func ymd(_ d: Date) -> String { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f.string(from: d) }
+    // 옛 앱 renderMaintList 의 둘째 줄 — 주기 · 마지막 · 다음
+    nonisolated static func maintSub(_ o: J) -> String {
+        let cyc: String
+        if Logic.mHasMonths(o) { cyc = I18n.tsub("주기 {n}{u}", ["n": Logic.pi(o, "months") ?? 0, "u": t(UNIT[nz(o.s("unit")) ?? "m"] ?? "개월")]) }
+        else if hrsOn(o) { cyc = t("주기") + " " + I18n.tsub("엔진 {n}시간", ["n": num(Logic.pf(o, "hrs")!)]) }
+        else { cyc = t("주기") + " —" }
+        let ph = Photos.slotGet(o, "all").count
+        return [nz(o.s("grp")).map { t($0) }, cyc,
+                I18n.tsub("마지막 {d}", ["d": nz(o.s("lastDate")) ?? "—"]),
+                Logic.mNext(o).map { I18n.tsub("다음 {d}", ["d": ymd($0)]) },
+                ph > 0 ? I18n.tsub("사진 {n}", ["n": ph]) : nil].compactMap { $0 }.joined(separator: " · ")
+    }
     static let maint = Kind(kind: "maint", coll: "maint", title: "정기점검", match: { ($0.s("typ") ?? "").isEmpty },
         name: { $0.s("name") ?? "" },
-        sub: { o in [o.s("grp").map { t($0) },
-                     t("주기") + " " + (o.s("months") ?? "") + t(UNIT[o.s("unit") ?? "m"] ?? "개월") + (nz(o.s("hrs")).map { " / \($0)h" } ?? ""),
-                     t("마지막") + " " + (nz(o.s("lastDate")) ?? "—")].compactMap { $0 }.joined(separator: " · ") },
+        sub: maintSub,
         fields: [F(key: "name", label: "이름", ph: "점검 항목 이름"),
                  F(key: "grp", label: "계통"),
                  F(key: "months", label: "주기", type: .num, int: true),
                  F(key: "unit", label: "단위", type: .select, opts: [("d","일"),("w","주"),("m","개월")]),
-                 F(key: "hrs", label: "엔진", type: .num, unit: "시간", hint: "엔진 시간 기준으로 하는 작업이면 「엔진」 칸에 시간을 입력하세요. 비워 두면 달력으로만 계산합니다."),
+                 F(key: "hrs", label: "엔진", type: .num, unit: "시간"),
                  F(key: "lastDate", label: "마지막", type: .date),
                  F(key: "soonDays", label: "임박", type: .num, unit: "일 전부터", int: true),
                  F(key: "note", label: "메모", type: .multi)],
@@ -123,10 +209,31 @@ enum Kinds {
         // 옛 앱 mrComplete — 지난 날짜를 이력에 남기고 오늘로
         acts: { _ in [("완료 처리", { o in
             var hist: [Any] = []
-            if let d = nz(o.s("lastDate")) { var h: [String: Any] = ["date": d]; if let x = o.n("lastH") { h["h"] = x }; hist.append(h) }
+            if let d = nz(o.s("lastDate")) { var h: [String: Any] = ["date": d]; if let x = Logic.pf(o, "lastH") { h["h"] = x }; hist.append(h) }
             hist += o.arr("history")
-            return o.with(["history": Array(hist.prefix(20)), "lastDate": today(), "seed": false, "lastAt": Int64(Date().timeIntervalSince1970 * 1000)])
-        })] })
+            // ★ 그때의 엔진 시간을 찍어 둔다 (4.93·4.121) · 다음 주기는 누른 때부터 센다 (5.29 lastAt)
+            return o.with(["history": Array(hist.prefix(20)), "lastDate": today(), "seed": false,
+                           "lastH": Logic.engineHours(VRHub.shared.vr).total, "lastAt": Int64(Date().timeIntervalSince1970 * 1000)])
+        })] },
+        // ★ 옛 앱 mCycleRow · mSoonRow — 안내 줄은 달력·엔진 칸 상태에 따라, 「임박」 은 달력 주기가 있을 때만
+        fieldsOf: { o in
+            let hint = hrsOn(o) && !Logic.mHasMonths(o) ? "" : hrsOn(o) ? "달력과 엔진 시간 중 먼저 돌아오는 기한을 알려 드립니다."
+                : "엔진 시간 기준으로 하는 작업이면 「엔진」 칸에 시간을 입력하세요. 비워 두면 달력으로만 계산합니다."
+            var l = [F(key: "name", label: "이름", ph: "점검 항목 이름"),
+                     F(key: "grp", label: "계통"),
+                     F(key: "months", label: "주기", type: .num, int: true),
+                     F(key: "unit", label: "단위", type: .select, opts: [("d","일"),("w","주"),("m","개월")]),
+                     F(key: "hrs", label: "엔진", type: .num, unit: "시간", hint: hint),
+                     F(key: "lastDate", label: "마지막", type: .date)]
+            if Logic.mHasMonths(o) { l.append(F(key: "soonDays", label: "임박", type: .num, unit: "일 전부터", int: true)) }
+            l.append(F(key: "note", label: "메모", type: .multi))
+            return l
+        },
+        // ★ 옛 앱 mLastRow — 마지막 날짜 밑에 「그 뒤 가동시간」 · 상태, 그리고 「다음」 줄 (계산해서 보여만 준다)
+        after: { f, o, _, _ in f.key == "lastDate" ? AnyView(MaintLast(o: o)) : AnyView(EmptyView()) },
+        badge: { o, vr in let s = Logic.mStatus(o, vr); return (s.text, s.k) },
+        actAsk: { o, label in label == "완료 처리" ? I18n.tsub("\"{name}\"을(를) 오늘({d}) 완료 처리할까요?", ["name": o.s("name") ?? "", "d": today()]) : nil },
+        foot: { o, _ in AnyView(MaintFoot(o: o)) })
 
     static let review = Kind(kind: "review", coll: "reviews", title: "제품 리뷰",
         name: { o in nz([o.s("maker"), o.s("model")].compactMap { $0 }.joined(separator: " ").trimmingCharacters(in: .whitespaces)) ?? (o.s("kind").map { t($0) } ?? t("(제품 없음)")) },

@@ -14,6 +14,7 @@ struct TodayView: View {
     @StateObject private var vdocs = RecList()
     @ObservedObject private var spots = Spots.shared   // 날씨 지점이 바뀌면 다시 그린다
     @StateObject private var maint = RecList()
+    @ObservedObject private var hub = VRHub.shared     // 정기점검 상태가 엔진 가동 기록을 따라 바뀐다
     @StateObject private var repair = RecList()
 
     var body: some View {
@@ -64,7 +65,7 @@ struct TodayView: View {
                             }
                         }
                     }
-                    let soon = maint.rows.filter { ($0.s("typ") ?? "").isEmpty }.map { ($0, Logic.mStatus($0)) }.filter { $0.1.k == "late" || $0.1.k == "soon" }
+                    let soon = maint.rows.filter { ($0.s("typ") ?? "").isEmpty }.map { ($0, Logic.mStatus($0, hub.vr)) }.filter { $0.1.k == "late" || $0.1.k == "soon" }
                     if !soon.isEmpty {
                         card(I18n.t("곧 해야 할 정비"), I18n.t("정기점검"), { go(.boat, "gear", "maint") }) {
                             ForEach(Array(soon.prefix(4).enumerated()), id: \.offset) { _, p in
