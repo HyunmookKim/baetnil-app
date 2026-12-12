@@ -70,6 +70,8 @@ fun Shell(onSignOut: () -> Unit) {
             when {
                 main == Main.Boat && boat == null -> NoBoat { setup = true }
                 main == Main.Boat && sub == "stow" -> Stow()
+                main == Main.Boat -> BoatSub(sub ?: "stow")
+                main == Main.Home && sub == "cal" -> RecScreen(Kinds.sched)
                 else -> Column(Modifier.padding(20.dp)) { Text(t(main.subs.firstOrNull { it.first == sub }?.second ?: main.label), style = MaterialTheme.typography.titleLarge) }
             }
         }
@@ -144,5 +146,50 @@ fun BoatSetup(onDone: () -> Unit) {
             if (name.isBlank()) { err = true; return@Button }
             Store.createBoat(name.trim(), type, port.trim(), null, null); onDone()
         }, Modifier.fillMaxWidth()) { Text(t("등록")) }
+    }
+}
+
+// ★ 내 배 갈래 안의 작은 갈래 — 옛 앱 그대로: 정비(정비수첩·수리·연료) · 장비(장비 목록·정기점검·리뷰) · 문서(문서·이력·연락처)
+private val INNER = mapOf(
+    "maint" to listOf("mlog" to "정비수첩", "repair" to "수리", "fuel" to "연료"),
+    "gear" to listOf("gear" to "장비 목록", "maint" to "정기점검", "review" to "리뷰"),
+    "docs" to listOf("docs" to "문서", "contact" to "연락처"),
+)
+
+@Composable
+fun Chips(list: List<Pair<String, String>>, sel: String, onSel: (String) -> Unit) {
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        list.forEach { (k, l) -> FilterChip(k == sel, { onSel(k) }, { Text(t(l)) }) }
+    }
+}
+
+@Composable
+private fun BoatSub(sub: String) {
+    val inner = remember { mutableStateMapOf<String, String>() }
+    val opts = INNER[sub]
+    Column(Modifier.fillMaxSize()) {
+        val cur = inner[sub] ?: opts?.first()?.first ?: sub
+        if (opts != null) Chips(opts, cur) { inner[sub] = it }
+        when (cur) {
+            "mlog" -> RecScreen(Kinds.mlog)
+            "repair" -> RecScreen(Kinds.repair)
+            "fuel" -> FuelScreen()
+            "gear" -> RecScreen(Kinds.gear)
+            "maint" -> RecScreen(Kinds.maint)
+            "review" -> RecScreen(Kinds.review)
+            "voyage" -> RecScreen(Kinds.voyage)
+            "docs" -> RecScreen(Kinds.vdoc)
+            "contact" -> RecScreen(Kinds.contact)
+        }
+    }
+}
+
+// 연료 — 옛 앱 renderFuel: 주유 기록과 엔진 가동을 한 화면에
+@Composable
+private fun FuelScreen() {
+    var which by remember { mutableStateOf("fuel") }
+    Column(Modifier.fillMaxSize()) {
+        Chips(listOf("fuel" to "주유", "run" to "엔진 가동"), which) { which = it }
+        if (which == "fuel") RecScreen(Kinds.fuel) else RecScreen(Kinds.run)
     }
 }
