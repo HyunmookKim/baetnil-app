@@ -51,6 +51,13 @@ fun Shell(onSignOut: () -> Unit) {
         kotlinx.coroutines.flow.combine(Store.recs("voyage"), Store.recs("runs")) { v, r -> kr.baetnil.app.data.Logic.VR(v, r) }
             .collect { kr.baetnil.app.data.Logic.vrFlow.value = it }
     }
+    // 장비 · 정기점검 · 수리 · 리뷰 · 부품 · 보관함 (장비 연결 · 정비수첩이 함께 읽는다)
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.flow.combine(
+            Store.recs("maint"), Store.recs("repair"), Store.recs("reviews"), Store.recs("items"), Store.recs("lockers")
+        ) { m, r, v, i, l -> kr.baetnil.app.data.Gear.Db(m, r, v, i, l) }
+            .collect { kr.baetnil.app.data.Gear.db.value = it }
+    }
     if (setup) { BoatSetup(onDone = { setup = false }); return }
     if (settings) { Settings(onClose = { settings = false }, onSignOut = onSignOut, onNewBoat = { settings = false; setup = true }); return }
 

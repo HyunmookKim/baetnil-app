@@ -26,7 +26,9 @@ object Kinds {
     }
 
     val mlog = Kind("mlog", "maint", "정비수첩", match = { it.s("typ") == "log" },
-        name = { it.s("title") ?: "" }, sub = { it.s("date") ?: "" },
+        // 옛 앱 renderMLog — 제목이 없으면 정기점검 · 수리 · 장비 이름 · 둘째 줄은 날짜 · {n}단계 · 걸린 시간 · 비용 · 사진
+        name = { Gear.mlogTitle(Gear.db.value, it) }, sub = { Gear.mlogSub(Gear.db.value, it) },
+        badge = { o -> Gear.hardText(o.n("hard")?.toInt() ?: 0).ifEmpty { null }?.let { it to "none" } },
         fields = listOf(
             F("date", "날짜", FT.Date),
             F("title", "정비 내용", ph = "해수펌프 임펠러 교체"),
@@ -35,6 +37,20 @@ object Kinds {
             F("cost", "비용"),
             F("used", "부품·공구", ph = "임펠러 A-3 · 육각렌치 6mm"),
             F("note", "메모", FT.Multi)),
+        // ★ 옛 앱 howBlock — 비용 옆에 그 사람 나라의 화폐 단위 (적은 기록은 적을 때의 단위)
+        fieldsOf = { o -> listOf(
+            F("date", "날짜", FT.Date),
+            F("title", "정비 내용", ph = "해수펌프 임펠러 교체"),
+            F("hard", "난이도", FT.Select, listOf("0" to "선택 안 함") + (1..5).map { it.toString() to Gear.hardText(it) }, int = true),
+            F("work", "소요 시간", FT.Dur),
+            F("cost", "비용", unit = if (o["cur"] is JsonPrimitive && (o["cur"] as JsonPrimitive).isString) Gear.curOf(o) else Gear.curNow()),
+            F("used", "부품·공구", ph = "임펠러 A-3 · 육각렌치 6mm"),
+            F("note", "메모", FT.Multi)) },
+        // 옛 앱 mlogBody — 정비 내용 밑에 정기점검 · 수리 · 장비 줄과 「정비 절차」 머리, 부품·공구 밑에 단계들
+        after = { f, o, edit, set -> when (f.key) { "title" -> MlogLinks(o, edit, set); "used" -> HowBlock(o, edit, set) } },
+        // 옛 앱 mrField — 돈을 처음 적을 때 그 사람 나라의 화폐 단위를 함께 담는다
+        onSet = { o, k, v -> if (k == "cost" && o["cur"].let { it !is JsonPrimitive || !it.isString } && (v as? JsonPrimitive)?.content?.isNotBlank() == true)
+            JsonObject(o + mapOf(k to v, "cur" to JsonPrimitive(Gear.curNow()))) else JsonObject(o + (k to v)) },
         fresh = { obj("id" to Store.newId(), "typ" to "log", "date" to today(), "title" to "", "gearId" to "", "maintId" to "", "repairId" to "",
             "how" to empty, "hard" to 0, "work" to "", "cost" to "", "used" to "", "note" to "", "photos" to empty, "pub" to false) },
         order = { l -> l.sortedByDescending { it.s("date") ?: "" } },
@@ -57,6 +73,12 @@ object Kinds {
         order = { l -> l.sortedWith(compareBy<JsonObject> { if (it.s("status") == "done") 1 else 0 }.thenByDescending { it.s("created") ?: "" }) },
         emptyTitle = "수리목록", emptyLines = listOf("고장 → 진행 중 → 완료", "사진과 도면 위치를 함께 남겨 두면 나중에 같은 문제가 생겼을 때 참고가 됩니다."),
         addLabel = "+ 고장",
+        // 옛 앱 openMR('repair') — 완료 날짜는 완료일 때만
+        fieldsOf = { o -> listOf(F("title", "내용", ph = "고장·수리 내용"), F("status", "상태", FT.Select, STATUS), F("created", "발견", FT.Date)) +
+            (if (o.s("status") == "done") listOf(F("doneDate", "완료", FT.Date)) else emptyList()) +
+            listOf(F("grp", "계통"), F("note", "메모", FT.Multi)) },
+        // 옛 앱 — 계통 밑에 장비 줄 · 「이 수리의 정비수첩」 · 「+ 정비수첩에 수리 방법 기록」
+        after = { f, o, edit, set -> if (f.key == "grp") { GearPickRow(o, edit, set); MlogList(o, edit, repair = true) } },
         // 옛 앱 mrStatus — 완료로 바꾸면 완료일을 오늘로, 아니면 비운다
         onSet = { o, k, v -> if (k == "status") JsonObject(o + mapOf("status" to v, "doneDate" to JsonPrimitive(if ((v as JsonPrimitive).content == "done") today() else ""))) else JsonObject(o + (k to v)) })
 
@@ -158,9 +180,11 @@ object Kinds {
             else emptyList() })
 
     // 옛 앱 gearName — 이름이 비면 종류 → 모델 → 제조사
-    fun gearName(o: JsonObject) = listOf("name", "kind", "model", "maker").firstNotNullOfOrNull { k -> o.s(k)?.trim()?.ifBlank { null } } ?: ""
-    val gear = Kind("gear", "maint", "장비", match = { it.s("typ") == "gear" },
-        name = ::gearName, sub = { o -> listOfNotNull(o.s("sys")?.ifBlank { null }?.let { t(it) }, listOfNotNull(o.s("maker"), o.s("model")).joinToString(" ").ifBlank { null }).joinToString(" · ") },
+    fun gearName(o: JsonObject) = Gear.name(o)
+    // ★ 옛 앱 gearRows · renderGear — 교체된 장비는 목록에 안 나온다(교체 이력에서 연다). 줄에는 gearSub · 딸린 수 · 상태
+    val gear = Kind("gear", "maint", "장비", match = { it.s("typ") == "gear" && !Gear.isRetired(it) },
+        name = ::gearName, sub = { o -> Gear.listSub(Gear.db.value, o) },
+        badge = { o -> Gear.state(Gear.db.value, o.s("id") ?: "", Logic.vrFlow.value).takeIf { it.label.isNotEmpty() }?.let { it.label to it.k } },
         fields = listOf(
             F("name", "이름", ph = "입력하지 않으면 종류나 모델명이 대신 표시됩니다"),
             F("sys", "계통", FT.Select, SYS),
@@ -173,7 +197,19 @@ object Kinds {
             F("note", "메모", FT.Multi)),
         fresh = { obj("id" to Store.newId(), "typ" to "gear", "name" to "", "sys" to "", "kind" to "", "maker" to "", "model" to "",
             "sn" to "", "since" to "", "note" to "", "photos" to empty, "pin" to null, "manual" to "") },
-        order = { l -> l.sortedBy { gearName(it) } },
+        order = { l -> val ko = java.text.Collator.getInstance(java.util.Locale.KOREAN)
+            l.sortedWith { a, b -> (Gear.SYS.indexOf(Gear.sysOf(a)).let { if (it < 0) 99 else it } - Gear.SYS.indexOf(Gear.sysOf(b)).let { if (it < 0) 99 else it })
+                .takeIf { it != 0 } ?: ko.compare(Gear.label(a), Gear.label(b)) } },
+        // 옛 앱 gearSetSys — 계통을 바꾸면 안 맞는 종류(우리 목록에 있던 것)는 비운다
+        onSet = { o, k, v -> if (k == "sys") Gear.setSys(o, (v as? JsonPrimitive)?.content ?: "") else JsonObject(o + (k to v)) },
+        // 옛 앱 gearBody — 이름 밑 「상태」, 종류·제조사는 고르거나 직접 입력, 설명서 밑에 이어진 기록들
+        after = { f, o, edit, set -> when (f.key) {
+            "name" -> GearStateRow(o, edit)
+            "kind" -> if (edit) SuggestMenu(Gear.KINDS[Gear.sysOf(o)] ?: emptyList(), true) { set(JsonObject(o + ("kind" to JsonPrimitive(it)))) }
+            "maker" -> if (edit) SuggestMenu(Gear.MAKERS, false) { set(JsonObject(o + ("maker" to JsonPrimitive(it)))) }
+            "manual" -> GearLinks(o, edit)
+        } },
+        foot = { o, edit, set -> GearActs(o, edit, set) },
         emptyTitle = "장비", emptyLines = listOf("배에 설치된 장비(엔진, 윈치, 플로터, 빌지펌프 등)를 기록하는 곳입니다.",
             "제조사와 모델, 일련번호를 한 번 입력해 두면 부품을 살 때나 수리를 맡길 때 다시 찾지 않아도 됩니다.",
             "장비마다 정비·수리 기록이 연결되고, 도면에 위치를 표시할 수 있습니다."),
@@ -218,7 +254,10 @@ object Kinds {
             (if (Logic.mHasMonths(o)) listOf(F("soonDays", "임박", FT.Num, unit = "일 전부터", int = true)) else emptyList()) +
             listOf(F("note", "메모", FT.Multi)) },
         // ★ 옛 앱 mLastRow — 마지막 날짜 밑에 「그 뒤 가동시간」 · 상태, 그리고 「다음」 줄 (계산해서 보여만 준다)
-        after = { f, o, _, _ -> if (f.key == "lastDate") MaintLast(o) },
+        // 옛 앱 — 임박 줄 밑에 장비 줄 (gearPickRow)
+        after = { f, o, edit, set ->
+            if (f.key == "lastDate") MaintLast(o)
+            if (f.key == (if (Logic.mHasMonths(o)) "soonDays" else "lastDate")) GearPickRow(o, edit, set) },
         fresh = { obj("id" to Store.newId(), "grp" to "기타", "name" to "", "months" to 12, "unit" to "m", "lastDate" to "",
             "note" to "", "photos" to empty, "pin" to null, "history" to empty, "seed" to false) },
         order = { l -> l.sortedWith(compareBy<JsonObject> { it.s("grp") ?: "" }.thenBy { it.s("name") ?: "" }) },
@@ -231,7 +270,8 @@ object Kinds {
                 "lastH" to JsonPrimitive(Logic.engineHours(Logic.vrFlow.value).total), "lastAt" to JsonPrimitive(System.currentTimeMillis())))
         }) },
         actAsk = { o, label -> if (label == "완료 처리") kr.baetnil.app.I18n.tsub("\"{name}\"을(를) 오늘({d}) 완료 처리할까요?", mapOf("name" to (o.s("name") ?: ""), "d" to today())) else null },
-        foot = { o, _ -> MaintFoot(o) })
+        // 옛 앱 — 이력 밑에 「이 항목의 정비수첩」 · 「+ 정비수첩에 작업 방법 기록」
+        foot = { o, edit, _ -> MaintFoot(o); MlogList(o, edit, repair = false) })
 
     val review = Kind("review", "reviews", "제품 리뷰",
         name = { o -> listOfNotNull(o.s("maker"), o.s("model")).joinToString(" ").ifBlank { o.s("kind")?.let { t(it) } ?: t("(제품 없음)") } },

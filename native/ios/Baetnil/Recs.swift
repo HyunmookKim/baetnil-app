@@ -29,7 +29,7 @@ struct Kind {
     // 단추를 누르기 전에 물을 말 (옛 앱 mrComplete 「"{name}"을(를) 오늘({d}) 완료 처리할까요?」)
     var actAsk: ((J, String) -> String?)? = nil
     // 창 맨 아래 (옛 앱 정기점검의 이력 · 이 항목의 정비수첩)
-    var foot: (@MainActor (J, Bool) -> AnyView)? = nil
+    var foot: (@MainActor (J, Bool, @escaping (J) -> Void) -> AnyView)? = nil
 }
 
 func today() -> String { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f.string(from: Date()) }
@@ -40,6 +40,7 @@ struct RecScreen: View {
     @ObservedObject private var st = Store.shared
     @StateObject private var list = RecList()
     @ObservedObject private var hub = VRHub.shared      // 정기점검 상태가 엔진 가동 기록을 따라 바뀐다
+    @ObservedObject private var gh = GearHub.shared     // 장비·정비수첩 줄이 서로를 찾는다 (옛 앱 gearState · mlogTitle)
     @State private var open: J?
     @State private var isNew = false
 
@@ -177,7 +178,7 @@ struct RecEditView: View {
                         Task { @MainActor in if await Say.ask(q, ok: label) { o = fn(o) } }
                     } else { o = a.1(o) }
                 } } }
-                if let foot = k.foot { foot(o, !locked) }
+                if let foot = k.foot { foot(o, !locked) { x in o = x } }
                 if !isNew && !locked { Button(I18n.t("삭제"), role: .destructive) {
                     cancel()
                     // ★★★ 4.139 — 기록 중인 항해를 지우면 먼저 멈춘다. 그래야 여태 모은 점이 휴지통 사본에도 들어간다 (옛 trkStopFor)
@@ -196,6 +197,8 @@ struct RecEditView: View {
                     onClose() } } }
             }
             .onChange(of: tick.n) { _ in reread() }
+            // 정비 절차 단계 사진이 다 올라갔을 때 창이 아직 열려 있나 본다 (GearUi HowBlock)
+            .environment(\.photoLive, live)
             // 고치는 중에는 쓸어서 닫지 않는다 — [취소]·[저장]으로 닫아야 올리던 사진이 어디로 갈지 정해진다
             .interactiveDismissDisabled(!locked)
         }

@@ -1,0 +1,766 @@
+import SwiftUI
+
+// ★ 장비 연결 · 정비수첩 단계 — 옛 앱 gearPickRow · gearPick · gearMakeFor · mlogBody · howBlock · gearBody ·
+//   gearStatePick · gearRepairAsk · gearTieBlock · gearFindBlock · gearHistBlock · mrActs(장비) · gearReplace 를 그대로.
+//   옛 앱 openMR(kind, id) 처럼 다른 기록을 그 자리에서 연다 — 지금 창은 밑에 그대로 둔다. 안드로이드 GearUi.kt 와 같다.
+
+// 이 화면들이 띄우는 것 하나 — 다른 기록 창(rec) · 고르기(pick) · 글 받기(type · repair)
+struct GPop: Identifiable {
+    let id = UUID()
+    var kind = "rec"
+    var k: Kind? = nil
+    var o: J? = nil
+    var isNew = false
+}
+
+// 기록 창 안에서 연 다른 기록 창 (옛 앱 openMR)
+struct GRec: View {
+    let p: GPop
+    let close: () -> Void
+    @ObservedObject private var st = Store.shared
+    var body: some View {
+        if let k = p.k, let o = p.o {
+            RecEditView(k: k, start: o, isNew: p.isNew, locked: st.locked, onClose: close)
+        }
+    }
+}
+
+// 기록 창의 사진 상태 — 정비 절차 단계 사진이 다 올라갔을 때 창이 아직 열려 있나 본다 (RecEditView 가 넣어 준다)
+private struct PhotoLiveKey: EnvironmentKey { static let defaultValue: PhotoLive? = nil }
+extension EnvironmentValues {
+    var photoLive: PhotoLive? {
+        get { self[PhotoLiveKey.self] }
+        set { self[PhotoLiveKey.self] = newValue }
+    }
+}
+
+// 옛 앱 .mrrow — 라벨 80 · 값 · 작은 단추
+private struct LinkRow: View {
+    let label: String; let value: String; let btn: String; let onBtn: () -> Void
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(I18n.t(label)).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+            Text(value).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+            Button(I18n.t(btn)) { onBtn() }.buttonStyle(.borderless)
+        }
+    }
+}
+
+// 옛 앱 .ghead — 머리 · 개수 (누르면 펼치는 것은 ▾ ▸)
+private struct GHead: View {
+    let title: String; let n: Int; var arrow: String? = nil; var onTap: (() -> Void)? = nil
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(I18n.t(title)).fontWeight(.bold)
+            Text(String(n)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            if let a = arrow { Spacer(); Text(a).foregroundStyle(Sem.cur.muted) }
+        }
+        .padding(.top, 10).padding(.bottom, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .onTapGesture { onTap?() }
+    }
+}
+
+// 옛 앱 .mrbtn.gbtn — 제목 단추, 오른쪽에 상태 글자
+private struct GBtn: View {
+    let title: String; let st: String; let k: String; let onTap: () -> Void
+    var body: some View {
+        let sem = Sem.cur
+        Button { onTap() } label: {
+            HStack {
+                Text(title).frame(maxWidth: .infinity, alignment: .leading)
+                if !st.isEmpty {
+                    Text(st).font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(k == "late" ? sem.red : k == "soon" ? sem.amber : k == "ok" ? sem.green : sem.muted)
+                }
+            }.contentShape(Rectangle())
+        }.buttonStyle(.bordered)
+    }
+}
+
+// 옛 앱 openForm 의 pick — 누르면 고른다
+struct GOpt: Identifiable {
+    let v: String; let name: String; var sub = ""; var tr = true
+    var id: String { v }
+}
+
+struct PickSheet: View {
+    let title: String; let opts: [GOpt]; let cur: String; let onPick: (String?) -> Void
+    var body: some View {
+        NavigationStack {
+            List(opts) { op in
+                Button { onPick(op.v) } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: op.v == cur ? "largecircle.fill.circle" : "circle")
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(op.tr ? I18n.t(op.name) : op.name).font(.system(size: 17))
+                            if !op.sub.isEmpty { Text(I18n.t(op.sub)).font(.subheadline).foregroundStyle(Sem.cur.muted) }
+                        }
+                        Spacer()
+                    }.contentShape(Rectangle())
+                }.buttonStyle(.plain)
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onPick(nil) } } }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+// 옛 앱 askText · openForm 의 글 칸 하나
+struct AskSheet: View {
+    let title: String; let initial: String
+    var sub = ""; var label = ""; var ph = ""; var ok = "확인"
+    var check: (String) -> String? = { _ in nil }
+    let onDone: (String?) -> Void
+    @State private var v = ""
+    @State private var err = ""
+    @FocusState private var focus: Bool
+    var body: some View {
+        NavigationStack {
+            Form {
+                if !sub.isEmpty { Text(sub).foregroundStyle(Sem.cur.muted) }
+                VStack(alignment: .leading, spacing: 4) {
+                    if !label.isEmpty { Text(I18n.t(label)).font(.footnote).foregroundStyle(Sem.cur.muted) }
+                    TextField(I18n.t(ph), text: $v).font(.system(size: 17)).focused($focus)
+                    if !err.isEmpty { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
+                }
+            }
+            .onChange(of: v) { _ in err = "" }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil) } }
+                ToolbarItem(placement: .confirmationAction) { Button(I18n.t(ok)) { if let e = check(v) { err = e } else { onDone(v) } } }
+            }
+        }
+        .onAppear { v = initial; focus = true }
+        .presentationDetents([.medium])
+    }
+}
+
+// ── 정기점검 · 수리의 「장비」 줄 (옛 앱 gearPickRow · gearPick · gearMakeFor)
+//   등록 안 한 장비는 이름만 쳐 둘 수 있다 (gearName). 장비 목록 끝에 「직접 입력」 · 「장비 추가」.
+struct GearPickRow: View {
+    let o: J; let edit: Bool; let set: (J) -> Void
+    @ObservedObject private var gh = GearHub.shared
+    @State private var pop: GPop?
+    var body: some View {
+        let d = gh.db
+        let now = Gear.gearOf(d, o.s("gearId"))
+        let typed = now == nil ? (o.s("gearName") ?? "").trimmingCharacters(in: .whitespacesAndNewlines) : ""
+        let v = now != nil ? I18n.t(Gear.sysOf(now)) + " · " + Gear.label(now) : (typed.isEmpty ? I18n.t("선택 안 함") : typed)
+        let shown = now != nil ? Gear.label(now) : (typed.isEmpty ? "—" : typed)
+        HStack(spacing: 6) {
+            Text(I18n.t("장비")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+            if edit {
+                Button { pop = GPop(kind: "pick") } label: { Text(v).frame(maxWidth: .infinity, alignment: .leading) }.buttonStyle(.bordered)
+            } else {
+                Text(shown).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if let g = now { Button(I18n.t("장비 보기")) { pop = GPop(k: Kinds.gear, o: g) }.buttonStyle(.borderless) }
+        }
+        .sheet(item: $pop) { p in pane(p, d, typed) }
+    }
+    @ViewBuilder private func pane(_ p: GPop, _ d: Gear.Db, _ typed: String) -> some View {
+        if p.kind == "pick" {
+            PickSheet(title: nzs(o.s("name")) ?? nzs(o.s("title")) ?? I18n.t("장비"), opts: opts(d),
+                      cur: typed.isEmpty ? (o.s("gearId") ?? "") : "__type") { x in picked(x) }
+        } else if p.kind == "type" {
+            AskSheet(title: I18n.t("장비"), initial: o.s("gearName") ?? "") { s in
+                pop = nil
+                if let s { set(o.with(["gearId": "", "gearName": s.trimmingCharacters(in: .whitespacesAndNewlines)])) }
+            }
+        } else {
+            GRec(p: p) { pop = nil }
+        }
+    }
+    private func nzs(_ s: String?) -> String? { (s ?? "").isEmpty ? nil : s }
+    // 이 기록의 계통에 맞는 장비가 먼저, 나머지는 계통 차례 · 가나다
+    private func opts(_ d: Gear.Db) -> [GOpt] {
+        let pri = Gear.sysFor(o.s("grp") ?? "")
+        func rank(_ g: J) -> Int { Gear.SYS.firstIndex(of: Gear.sysOf(g)) ?? 99 }
+        func less(_ a: J, _ b: J) -> Bool {
+            let ra = rank(a), rb = rank(b)
+            if ra != rb { return ra < rb }
+            return Gear.ko(Gear.label(a), Gear.label(b)) == .orderedAscending
+        }
+        let rows = Gear.gearRows(d)
+        let first = rows.filter { pri.contains(Gear.sysOf($0)) }.sorted(by: less)
+        let rest = rows.filter { !pri.contains(Gear.sysOf($0)) }.sorted(by: less)
+        var out: [GOpt] = [GOpt(v: "", name: "선택 안 함")]
+        for g in first + rest { out.append(GOpt(v: g.s("id") ?? "", name: Gear.label(g), sub: Gear.sysOf(g), tr: false)) }
+        out.append(GOpt(v: "__type", name: "직접 입력"))
+        out.append(GOpt(v: "__add", name: "장비 추가"))
+        return out
+    }
+    private func picked(_ x: String?) {
+        guard let x else { pop = nil; return }
+        if x == "__type" { pop = GPop(kind: "type"); return }
+        pop = nil
+        if x == "__add" { let (g, r) = Gear.makeFor(o); Store.shared.put("maint", g); set(r); return }
+        set(x.isEmpty ? o.with(["gearId": x]) : o.with(["gearId": x, "gearName": ""]))
+    }
+}
+
+// ── 정비수첩 창의 이어진 것 (옛 앱 mlogBody — 정기점검 · 수리 · 장비 줄) 과 「정비 절차」 머리
+struct MlogLinks: View {
+    let o: J; let edit: Bool; let set: (J) -> Void
+    @ObservedObject private var gh = GearHub.shared
+    @State private var pop: GPop?
+    var body: some View {
+        let d = gh.db
+        let m = Gear.maintOf(d, o.s("maintId"))
+        let rp = Gear.repairOf(d, o.s("repairId"))
+        let gears = Gear.gearRows(d).sorted { Gear.ko(Gear.label($0), Gear.label($1)) == .orderedAscending }
+        let g = Gear.gearOf(d, o.s("gearId"))
+        VStack(alignment: .leading, spacing: 8) {
+            if let m { LinkRow(label: "정기점검", value: m.s("name") ?? "", btn: "항목 보기") { pop = GPop(k: Kinds.maint, o: m) } }
+            if let rp { LinkRow(label: "수리", value: rp.s("title") ?? "", btn: "수리 보기") { pop = GPop(k: Kinds.repair, o: rp) } }
+            if !gears.isEmpty { gearRow(gears, g) }
+            Text(I18n.t("정비 절차")).fontWeight(.bold).padding(.top, 16)
+            Text(I18n.t("한 단계 = 사진 한 장 + 설명 한 줄. 다음에 같은 작업을 할 때나 같은 배를 타는 다른 사람이 참고할 수 있습니다."))
+                .font(.subheadline).foregroundStyle(Sem.cur.muted)
+        }
+        .sheet(item: $pop) { p in GRec(p: p) { pop = nil } }
+    }
+    private func gearRow(_ gears: [J], _ g: J?) -> some View {
+        HStack(spacing: 6) {
+            Text(I18n.t("장비")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+            if edit {
+                Menu {
+                    Button(I18n.t("선택 안 함")) { set(o.with(["gearId": ""])) }
+                    ForEach(gears) { x in
+                        Button(I18n.t(Gear.sysOf(x)) + " · " + Gear.label(x)) { set(o.with(["gearId": x.s("id") ?? ""])) }
+                    }
+                } label: {
+                    Text(g.map { I18n.t(Gear.sysOf($0)) + " · " + Gear.label($0) } ?? I18n.t("선택 안 함")).frame(maxWidth: .infinity, alignment: .leading)
+                }.buttonStyle(.bordered)
+            } else {
+                Text(g.map { Gear.label($0) } ?? "—").fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if let g { Button(I18n.t("장비 보기")) { pop = GPop(k: Kinds.gear, o: g) }.buttonStyle(.borderless) }
+        }
+    }
+}
+
+// ── 정비 절차 단계들 (옛 앱 howBlock 의 단계 · howAdd · howDel · howMove · howText · howPhoto · howPhotoDel)
+//   한 단계 = 사진 한 장 + 설명 한 줄. 고치는 단추는 보기 전용일 때 감춘다 (옛 4.69 edt).
+//   사진은 고르면 바로 줄여서 창고로 보낸다. 다 올라갔을 때 창이 열려 있으면 창에, 저장하고 닫았으면 기록에 바로, 취소했으면 창고에서도 치운다.
+@MainActor final class HowBox { var o = J(o: [:]) }
+
+struct HowBlock: View {
+    let o: J; let edit: Bool; let set: (J) -> Void
+    @Environment(\.photoLive) private var live
+    @State private var box = HowBox()
+    var body: some View {
+        let _ = keep()
+        let steps = Gear.howSteps(o)
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(Array(steps.enumerated()), id: \.offset) { i, x in
+                HowStep(i: i, x: x, edit: edit,
+                        onText: { v in step(i) { $0.with(["v": v]) } },
+                        onPhoto: { files in photo(i, files) },
+                        onPhotoDel: { step(i) { $0.with(["p": ""]) } },
+                        onMove: { dd in move(i, dd) },
+                        onDel: { del(i) })
+            }
+            if edit {
+                Button {
+                    if steps.count >= Gear.HOW_MAX { Say.tell(I18n.tsub("단계는 {n}개까지입니다.", ["n": Gear.HOW_MAX])) }
+                    else { save(Gear.howSteps(box.o) + [J(o: ["v": "", "p": ""])]) }
+                } label: {
+                    Text(I18n.tsub("+ 단계 추가 ({n}/{m})", ["n": steps.count, "m": Gear.HOW_MAX])).frame(maxWidth: .infinity)
+                }.buttonStyle(.bordered)
+            }
+        }
+    }
+    private func keep() { box.o = o }
+    private func save(_ a: [J]) { set(box.o.with(["how": a.map { $0.o }])) }
+    private func step(_ i: Int, _ f: (J) -> J) {
+        var a = Gear.howSteps(box.o)
+        guard a.indices.contains(i) else { return }
+        a[i] = f(a[i]); save(a)
+    }
+    private func move(_ i: Int, _ dd: Int) {
+        var a = Gear.howSteps(box.o)
+        let j = i + dd
+        guard a.indices.contains(i), a.indices.contains(j) else { return }
+        a.swapAt(i, j); save(a)
+    }
+    private func del(_ i: Int) {
+        var a = Gear.howSteps(box.o)
+        guard a.indices.contains(i) else { return }
+        a.remove(at: i); save(a)
+    }
+    private func photo(_ i: Int, _ files: [Data]) {
+        let lv = live, bx = box, put = set
+        let recId = box.o.id
+        let boatId = Store.shared.boat?.id
+        resizeEach(Array(files.prefix(1))) { url in
+            Task {
+                let u = await Task.detached { await Photos.store([url]).photos.first }.value ?? url
+                if lv == nil || lv?.open == true {
+                    var a = Gear.howSteps(bx.o)
+                    if a.indices.contains(i) { a[i] = a[i].with(["p": u]); put(bx.o.with(["how": a.map { $0.o }])) }
+                } else if lv?.saved == true, let b = boatId, let db = Store.shared.getRec(b, "maint", recId) {
+                    var a = Gear.howSteps(db)
+                    if a.indices.contains(i) { a[i] = a[i].with(["p": u]); Store.shared.putRec(b, "maint", db.with(["how": a.map { $0.o }]), push: true) }
+                    else { Photos.drop([u]) }
+                } else {
+                    Photos.drop([u])
+                }
+            }
+        }
+    }
+}
+
+private struct HowStep: View {
+    let i: Int; let x: J; let edit: Bool
+    let onText: (String) -> Void; let onPhoto: ([Data]) -> Void; let onPhotoDel: () -> Void
+    let onMove: (Int) -> Void; let onDel: () -> Void
+    @ObservedObject private var store = Store.shared
+    @State private var view: ViewAt?
+    var body: some View {
+        let look = store.theme
+        let p = x.s("p") ?? ""
+        HStack(alignment: .top, spacing: 10) {
+            Text(String(i + 1)).font(.system(size: 14, weight: .bold))
+                .frame(width: 28, height: 28).background(Circle().fill(OldColor.of(0x1B2E3E, look)))
+            VStack(alignment: .leading, spacing: 6) {
+                if !p.isEmpty {
+                    PhotoImg(src: p, want: 1600, crop: false).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 10))
+                        .contentShape(Rectangle()).onTapGesture { view = ViewAt(id: 0) }
+                    if edit {
+                        Button { onPhotoDel() } label: { Text(I18n.t("사진 삭제")).foregroundStyle(OldColor.of(0xE4756A, look)) }.buttonStyle(.bordered)
+                    }
+                } else if edit {
+                    PickBtns(onFiles: onPhoto)
+                }
+                TextField(I18n.t("이 단계의 작업 내용"), text: Binding(get: { x.s("v") ?? "" }, set: { onText($0) }), axis: .vertical)
+                    .font(.system(size: 17)).lineLimit(2...8).disabled(!edit)
+                if edit {
+                    HStack(spacing: 6) {
+                        Button("↑") { onMove(-1) }.buttonStyle(.bordered)
+                        Button("↓") { onMove(1) }.buttonStyle(.bordered)
+                        Button { onDel() } label: { Text(I18n.t("삭제")).foregroundStyle(OldColor.of(0xE4756A, look)) }.buttonStyle(.bordered)
+                    }
+                }
+            }
+        }
+        .fullScreenCover(item: $view) { _ in PhotoViewer(list: [p], start: 0) { view = nil } }
+    }
+}
+
+// ── 정기점검 · 수리 창 아래 「이 항목의 정비수첩」 · 「이 수리의 정비수첩」 과 「+ 정비수첩에 … 기록」
+//   (옛 앱 openMR('maint' · 'repair') · addMlogForItem · addMlogForRepair — 제목·장비를 물려받는다)
+struct MlogList: View {
+    let o: J; let edit: Bool; let repair: Bool
+    @ObservedObject private var gh = GearHub.shared
+    @State private var pop: GPop?
+    var body: some View {
+        let d = gh.db
+        let id = o.s("id") ?? ""
+        let rows = repair ? Gear.mlogForRepair(d, id) : Gear.mlogForItem(d, id).sorted { ($0.s("date") ?? "") > ($1.s("date") ?? "") }
+        VStack(alignment: .leading, spacing: 6) {
+            if !rows.isEmpty {
+                GHead(title: repair ? "이 수리의 정비수첩" : "이 항목의 정비수첩", n: rows.count)
+                ForEach(rows) { x in row(d, x) }
+            }
+            if edit {
+                Button { add(id) } label: {
+                    Text(I18n.t(repair ? "+ 정비수첩에 수리 방법 기록" : "+ 정비수첩에 작업 방법 기록")).frame(maxWidth: .infinity)
+                }.buttonStyle(.bordered)
+            }
+        }
+        .sheet(item: $pop) { p in GRec(p: p) { pop = nil } }
+    }
+    private func row(_ d: Gear.Db, _ x: J) -> some View {
+        let n = Gear.howSteps(x).count
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
+                Text(Gear.mlogTitle(d, x)).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
+                if n > 0 { Text(I18n.tsub("{n}단계", ["n": n])).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+            }
+            Text(x.s("date") ?? "").font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Divider()
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .onTapGesture { pop = GPop(k: Kinds.mlog, o: x) }
+    }
+    private func add(_ id: String) {
+        let seed: [String: String] = repair
+            ? ["repairId": id, "gearId": o.s("gearId") ?? "", "title": o.s("title") ?? ""]
+            : ["maintId": id, "gearId": o.s("gearId") ?? "", "title": o.s("name") ?? ""]
+        pop = GPop(k: Kinds.mlog, o: Gear.mlogNew(seed), isNew: true)
+    }
+}
+
+// ── 장비의 「상태」 줄 (옛 앱 gearBody 상태줄 · gearStatePick · gearRepairAsk)
+//   상태는 연결된 고장 기록에서 나온다. 「고장」 을 고르면 내용을 받아 수리목록에 추가하고, 「이상 없음」 이면 그 고장들을 완료 처리한다.
+struct GearStateRow: View {
+    let o: J; let edit: Bool
+    @ObservedObject private var gh = GearHub.shared
+    @State private var pop: GPop?
+    var body: some View {
+        let d = gh.db
+        let sem = Sem.cur
+        let open = Gear.gearRepair(d, o.s("id") ?? "").filter { $0.s("status") != "done" }
+        let txt = open.isEmpty ? I18n.t("이상 없음") : I18n.tsub("고장 {n}", ["n": open.count])
+        let col = open.isEmpty ? sem.green : sem.red
+        HStack(spacing: 6) {
+            Text(I18n.t("상태")).foregroundStyle(sem.muted).frame(width: 80, alignment: .leading)
+            if edit {
+                Button { pop = GPop(kind: "pick") } label: {
+                    Text(txt).fontWeight(.bold).foregroundStyle(col).frame(maxWidth: .infinity, alignment: .leading)
+                }.buttonStyle(.bordered)
+            } else {
+                Text(txt).fontWeight(.bold).foregroundStyle(col).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .sheet(item: $pop) { p in pane(p, open) }
+    }
+    @ViewBuilder private func pane(_ p: GPop, _ open: [J]) -> some View {
+        if p.kind == "pick" {
+            PickSheet(title: Gear.label(o), opts: [GOpt(v: "ok", name: "이상 없음"), GOpt(v: "bad", name: "고장", sub: "수리목록에 추가됩니다")],
+                      cur: open.isEmpty ? "ok" : "bad") { v in picked(v, open) }
+        } else if p.kind == "repair" {
+            RepairAsk(g: o) { pop = nil }
+        } else {
+            GRec(p: p) { pop = nil }
+        }
+    }
+    private func picked(_ v: String?, _ open: [J]) {
+        if v == "bad" {
+            pop = open.isEmpty ? GPop(kind: "repair") : GPop(k: Kinds.repair, o: open[0])
+            return
+        }
+        pop = nil
+        guard v == "ok", !open.isEmpty else { return }
+        let list = open
+        Task { @MainActor in
+            if !(await Say.ask(I18n.tsub("이 장비의 고장 {n}건을 완료 처리할까요?", ["n": list.count]), ok: I18n.t("완료 처리"))) { return }
+            for r in list { Store.shared.put("repair", r.with(["status": "done", "doneDate": today()])) }
+        }
+    }
+}
+
+// 옛 앱 gearRepairAsk — 내용을 먼저 받는다 (빈 제목으로는 안 만든다)
+struct RepairAsk: View {
+    let g: J; let close: () -> Void
+    var body: some View {
+        AskSheet(title: I18n.t("+ 고장"), initial: "", sub: I18n.tsub("{gear} · 수리목록에 추가됩니다", ["gear": Gear.label(g)]),
+                 label: "내용", ph: "고장·수리 내용", ok: "추가",
+                 check: { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? I18n.t("내용을 입력해 주세요") : nil }) { v in
+            close()
+            guard let s = v?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty else { return }
+            let sys = Gear.sysOf(g)
+            Store.shared.put("repair", J(o: ["id": Store.newId(), "grp": sys == "기타" ? "" : sys, "title": s, "status": "open", "gearId": g.s("id") ?? "",
+                                             "note": "", "photos": [Any](), "pin": NSNull(), "created": today(), "doneDate": ""]))
+            Say.tell(I18n.t("수리목록에 추가했습니다"), kind: "good")
+        }
+    }
+}
+
+// ── 장비 창의 「종류」 · 「제조사」 고르기 (옛 앱 datalist — 고르거나 직접 입력)
+struct SuggestMenu: View {
+    let list: [String]; let tr: Bool; let onPick: (String) -> Void
+    var body: some View {
+        if !list.isEmpty {
+            Menu {
+                ForEach(list, id: \.self) { v in Button(tr ? I18n.t(v) : v) { onPick(v) } }
+            } label: {
+                Text(I18n.t("선택") + " ▾")
+            }.buttonStyle(.borderless)
+        }
+    }
+}
+
+// ── 장비 창의 이어진 기록들 (옛 앱 gearBody 의 hung · gearTieBlock · gearHistBlock · 이 장비의 부품)
+struct GearLinks: View {
+    let o: J; let edit: Bool
+    @ObservedObject private var gh = GearHub.shared
+    @ObservedObject private var hub = VRHub.shared
+    @ObservedObject private var store = Store.shared
+    @State private var pop: GPop?
+    var body: some View {
+        let d = gh.db
+        let id = o.s("id") ?? ""
+        let mts = Gear.gearMaint(d, id), rps = Gear.gearRepair(d, id), pts = Gear.gearParts(d, id)
+        let logs = Gear.mlogForGear(d, id), rvs = Gear.rvForGear(d, id)
+        VStack(alignment: .leading, spacing: 6) {
+            if !mts.isEmpty { maintList(mts) }
+            if !rps.isEmpty { repairList(rps) }
+            if !logs.isEmpty {
+                GHead(title: "이 장비의 정비수첩", n: logs.count)
+                ForEach(logs) { x in GBtn(title: Gear.mlogTitle(d, x), st: x.s("date") ?? "", k: "none") { pop = GPop(k: Kinds.mlog, o: x) } }
+            }
+            if !rvs.isEmpty {
+                GHead(title: "이 장비의 리뷰", n: rvs.count)
+                ForEach(rvs) { r in
+                    GBtn(title: Gear.rvTitle(r), st: (r.n("stars") ?? 0) != 0 ? Gear.rvStarText(r.n("stars")) : "", k: "none") { pop = GPop(k: Kinds.review, o: r) }
+                }
+            }
+            if edit { GearTie(g: o) }
+            GearHist(g: o) { k, x in pop = GPop(k: k, o: x) }
+            if !pts.isEmpty { partList(d, pts) }
+            if mts.isEmpty && rps.isEmpty && pts.isEmpty && rvs.isEmpty && logs.isEmpty {
+                Text(I18n.t("아직 연결된 기록이 없습니다. 아래에서 찾아 연결하실 수 있습니다.")).font(.subheadline).foregroundStyle(Sem.cur.muted)
+            }
+        }
+        .sheet(item: $pop) { p in GRec(p: p) { pop = nil } }
+    }
+    private func maintList(_ mts: [J]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            GHead(title: "이 장비의 정기점검", n: mts.count)
+            ForEach(mts) { m in
+                let s = Logic.mStatus(m, hub.vr)
+                GBtn(title: (m.s("name") ?? "").isEmpty ? I18n.t("(이름 없음)") : (m.s("name") ?? ""), st: s.text, k: s.k) { pop = GPop(k: Kinds.maint, o: m) }
+            }
+        }
+    }
+    private func repairList(_ rps: [J]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            GHead(title: "이 장비의 수리", n: rps.count)
+            ForEach(rps) { r in
+                let st = r.s("status") ?? ""
+                let lbl = st == "open" ? I18n.t("고장") : st == "progress" ? I18n.t("진행중") : st == "done" ? I18n.t("완료") : ""
+                let k = st == "open" ? "late" : st == "progress" ? "soon" : st == "done" ? "ok" : "none"
+                GBtn(title: (r.s("title") ?? "").isEmpty ? I18n.t("(제목 없음)") : (r.s("title") ?? ""), st: lbl, k: k) { pop = GPop(k: Kinds.repair, o: r) }
+            }
+        }
+    }
+    private func partList(_ d: Gear.Db, _ pts: [J]) -> some View {
+        let look = store.theme
+        return VStack(alignment: .leading, spacing: 6) {
+            GHead(title: "이 장비의 부품", n: pts.count)
+            ForEach(pts) { x in
+                let l = Gear.lockerName(d, x)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 8) {
+                        Text(x.s("name") ?? "").fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
+                        if Self.low(x) { Text(I18n.t("재고 부족")).font(.system(size: 13)).foregroundStyle(OldColor.of(0xE8B33C, look)) }
+                    }
+                    Text((x.s("qty") ?? "") + (x.s("unit") ?? "") + (l.isEmpty ? "" : " · " + l)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                }.padding(.vertical, 4)
+            }
+        }
+    }
+    // 옛 앱 stockLow — 최소 수량보다 적으면
+    private static func low(_ x: J) -> Bool {
+        let mn = x.n("min") ?? 0
+        let qs = (x.s("qty") ?? "").trimmingCharacters(in: .whitespaces)
+        guard mn > 0, qs.range(of: "^\\d+(\\.\\d+)?$", options: .regularExpression) != nil, let q = Double(qs) else { return false }
+        return q < mn
+    }
+}
+
+// 옛 앱 gearTieBlock · gearFindBlock · gearTieGo · gearTieUndo — 고른 것만 매단다. 매단 뒤에도 되돌릴 수 있다.
+private struct GearTie: View {
+    let g: J
+    @ObservedObject private var gh = GearHub.shared
+    @State private var picked: [String: Bool] = [:]
+    @State private var last: [Gear.Tie] = []
+    @State private var findOpen = false
+    @State private var q = ""
+    var body: some View {
+        let d = gh.db
+        let cs = Gear.guess(d, g)
+        let find = Gear.findRows(d, Set(cs.map { $0.key }))
+        VStack(alignment: .leading, spacing: 6) {
+            if !last.isEmpty { undoRow(d) }
+            if !cs.isEmpty { guessBlock(cs) }
+            if !find.isEmpty { findBlock(find) }
+            if !cs.isEmpty || !find.isEmpty {
+                Button { tie(d, cs + find) } label: { Text(I18n.t("선택 항목 연결")).frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent)
+            }
+        }
+        .onChange(of: q) { _ in unpickHidden(find) }
+    }
+    private func undoRow(_ d: Gear.Db) -> some View {
+        HStack {
+            Text(I18n.tsub("방금 {n}건을 연결했습니다.", ["n": last.count])).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+            Button(I18n.t("되돌리기")) {
+                let gid = g.s("id") ?? ""
+                for c in last {
+                    if let r = Gear.recOf(d, c.kind, c.id), Gear.gid(r) == gid { Store.shared.put(Gear.collOf(c.kind), r.with(["gearId": ""])) }
+                }
+                last = []
+            }.buttonStyle(.borderless)
+        }
+    }
+    private func tieRow(_ c: Gear.Tie) -> some View {
+        let on = picked[c.key] ?? false
+        return HStack(spacing: 6) {
+            Image(systemName: on ? "checkmark.square.fill" : "square")
+            Text(I18n.t(Gear.TIE_LBL[c.kind] ?? "")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(c.title.isEmpty ? I18n.t("(제목 없음)") : c.title).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
+            Text(c.side).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .onTapGesture { picked[c.key] = !on }
+    }
+    private func guessBlock(_ cs: [Gear.Tie]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            GHead(title: "이 장비와 관련된 기록", n: cs.count)
+            Text(I18n.t("선택한 것만 연결합니다. 연결한 뒤에도 되돌릴 수 있습니다.")).font(.subheadline).foregroundStyle(Sem.cur.muted)
+            // ★ 「모두 선택」 은 후보 칸만 건드린다 (찾기 칸은 하나씩 고르는 자리)
+            HStack(spacing: 6) {
+                Button(I18n.t("모두 선택")) { for c in cs { picked[c.key] = true } }.buttonStyle(.bordered)
+                Button(I18n.t("선택 해제")) { for c in cs { picked[c.key] = false } }.buttonStyle(.bordered)
+            }
+            ForEach(cs, id: \.key) { c in tieRow(c) }
+        }
+    }
+    // 부품은 삼백 개가 넘어 처음엔 접어 둔다 — 글자를 치면 나온다
+    private func shown(_ find: [Gear.Tie]) -> [Gear.Tie] {
+        let qn = Gear.norm(q)
+        return find.filter { qn.isEmpty ? $0.kind != "part" : Gear.norm($0.title).contains(qn) }
+    }
+    // ★ 안 보이게 된 줄은 고른 것도 푼다 — 보이는 것만 매달린다
+    private func unpickHidden(_ find: [Gear.Tie]) {
+        let vis = Set(shown(find).map { $0.key })
+        for c in find where !vis.contains(c.key) { picked[c.key] = nil }
+    }
+    private func findBlock(_ find: [Gear.Tie]) -> some View {
+        let list = shown(find)
+        return VStack(alignment: .leading, spacing: 6) {
+            GHead(title: "다른 기록에서 찾아 연결", n: find.count, arrow: findOpen ? "▾" : "▸") { findOpen.toggle() }
+            if findOpen {
+                HStack(spacing: 8) {
+                    TextField(I18n.t("제목으로 검색 (부품은 검색어를 입력해야 표시됩니다)"), text: $q).font(.system(size: 17)).textFieldStyle(.roundedBorder)
+                    Text(String(list.count)).foregroundStyle(Sem.cur.muted)
+                }
+                ForEach(list, id: \.key) { c in tieRow(c) }
+            }
+        }
+    }
+    private func tie(_ d: Gear.Db, _ all: [Gear.Tie]) {
+        let keys = Set(picked.filter { $0.value }.map { $0.key })
+        if keys.isEmpty { Say.tell(I18n.t("연결할 항목을 선택해 주세요.")); return }
+        let gid = g.s("id") ?? ""
+        var done: [Gear.Tie] = []
+        for c in all where keys.contains(c.key) {
+            if let r = Gear.recOf(d, c.kind, c.id), Gear.gid(r).isEmpty {
+                Store.shared.put(Gear.collOf(c.kind), r.with(["gearId": gid])); done.append(c)
+            }
+        }
+        last = done; picked = [:]
+        Say.tell(I18n.tsub("{n}건을 이 장비에 연결했습니다.", ["n": done.count]), kind: "good")
+    }
+}
+
+// 옛 앱 gearHistBlock — 설치 기간 · 교체 이력 · 정기점검 이력(접어 둔다)
+private struct GearHist: View {
+    let g: J; let open: (Kind, J) -> Void
+    @ObservedObject private var gh = GearHub.shared
+    @State private var unfold = false
+    var body: some View {
+        let d = gh.db
+        let past = Gear.past(d, g)
+        let sp = Gear.span(d, g)
+        let lines = Self.lines(d, g)
+        VStack(alignment: .leading, spacing: 6) {
+            if Gear.isRetired(g) {
+                Text(I18n.tsub("{a} ~ {b}에 설치돼 있던 장비입니다.", ["a": sp.0.isEmpty ? "?" : sp.0, "b": sp.1.isEmpty ? "?" : sp.1]) + "\n" +
+                     I18n.t("현재 설치된 장비는 「교체 이력」 위쪽에 있습니다."))
+                    .font(.subheadline).foregroundStyle(Sem.cur.muted)
+            }
+            if !past.isEmpty {
+                GHead(title: "교체 이력", n: past.count)
+                ForEach(past) { x in
+                    let s2 = Gear.span(d, x)
+                    GBtn(title: Gear.label(x), st: (s2.0.isEmpty ? "?" : s2.0) + " ~ " + (s2.1.isEmpty ? "?" : s2.1), k: "none") { open(Kinds.gear, x) }
+                }
+            }
+            if !lines.isEmpty {
+                GHead(title: "정기점검 이력", n: lines.count, arrow: unfold ? "▾" : "▸") { unfold.toggle() }
+                if unfold {
+                    ForEach(Array(lines.enumerated()), id: \.offset) { _, ln in
+                        HStack(spacing: 8) {
+                            Text(ln.0).foregroundStyle(Sem.cur.muted).frame(width: 100, alignment: .leading)
+                            Text(ln.1).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    private static func lines(_ d: Gear.Db, _ g: J) -> [(String, String)] {
+        var out: [(String, String)] = []
+        for m in Gear.gearMaint(d, g.s("id") ?? "") { for h in Gear.hist(d, g, m) { out.append((h, m.s("name") ?? "")) } }
+        // 교체된 장비는 점검이 새것으로 옮겨 갔다 — 새것 쪽에서 이 장비 몫을 가져온다
+        if Gear.isRetired(g), !(g.s("newId") ?? "").isEmpty {
+            var cur = Gear.gearOf(d, g.s("newId")); var n = 0
+            while let c = cur, n < 30 {
+                n += 1
+                for m in Gear.gearMaint(d, c.s("id") ?? "") { for h in Gear.hist(d, g, m) { out.append((h, m.s("name") ?? "")) } }
+                cur = Gear.gearOf(d, c.s("newId"))
+            }
+        }
+        return out.sorted { $0.0 > $1.0 }
+    }
+}
+
+// ── 장비 창의 할 일 (옛 앱 mrActs: + 정비수첩 · + 정기점검 · + 고장 · + 제품 리뷰 · 교체)
+struct GearActs: View {
+    let o: J; let edit: Bool; let set: (J) -> Void
+    @ObservedObject private var gh = GearHub.shared
+    @State private var pop: GPop?
+    var body: some View {
+        if edit {
+            let id = o.s("id") ?? ""
+            VStack(spacing: 8) {
+                wide("+ 정비수첩") { pop = GPop(k: Kinds.mlog, o: Gear.mlogNew(["gearId": id, "title": ""]), isNew: true) }
+                wide("+ 정기점검") { pop = GPop(k: Kinds.maint, o: Kinds.maint.fresh().with(["grp": Gear.sysOf(o), "gearId": id]), isNew: true) }
+                wide("+ 고장") { pop = GPop(kind: "repair") }
+                wide("+ 제품 리뷰") {
+                    let r = Kinds.review.fresh().with(["gearId": id, "maker": o.s("maker") ?? "", "model": o.s("model") ?? "",
+                                                        "kind": o.s("kind") ?? "", "sys": o.s("sys") ?? ""])
+                    pop = GPop(k: Kinds.review, o: r, isNew: true)
+                }
+                if !Gear.isRetired(o) { wide("교체") { replace() } }
+            }
+            .sheet(item: $pop) { p in pane(p) }
+        }
+    }
+    @ViewBuilder private func pane(_ p: GPop) -> some View {
+        if p.kind == "repair" { RepairAsk(g: o) { pop = nil } }
+        else { GRec(p: p) { pop = nil } }
+    }
+    private func wide(_ label: String, _ act: @escaping () -> Void) -> some View {
+        Button { act() } label: { Text(I18n.t(label)).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+    }
+    // 옛 앱 gearReplace — 지난 장비는 지우지 않고 「교체 이력」 에 남긴다. 점검 · 부품 · 계통 · 종류 · 도면 핀은 새것으로 옮긴다
+    private func replace() {
+        let d = gh.db
+        let o0 = o, put = set
+        let id = o0.s("id") ?? ""
+        let mts = Gear.gearMaint(d, id), pts = Gear.gearParts(d, id), rps = Gear.gearRepair(d, id)
+        let msg = I18n.tsub("\"{name}\" 을(를) 새것으로 교체합니다.", ["name": Gear.label(o0)]) + "\n\n" +
+            I18n.t("기존 장비는 삭제되지 않고 「교체 이력」에 남습니다.") + "\n\n" +
+            I18n.tsub("새 장비로 옮겨지는 항목: 정기점검 {a}건 · 부품 {b}개 · 계통 · 종류 · 도면 핀", ["a": mts.count, "b": pts.count]) + "\n" +
+            I18n.tsub("기존 장비에 남는 항목: 수리 {n}건 · 제조사 · 모델 · 일련번호 · 사진", ["n": rps.count])
+        Task { @MainActor in
+            if !(await Say.ask(msg, ok: I18n.t("교체"))) { return }
+            let day = today()
+            var pin: Any = NSNull()
+            if let p = o0.o["pin"] as? [String: Any] {
+                var np: [String: Any] = [:]
+                for k in ["map", "x", "y"] { if let v = p[k] { np[k] = v } }
+                pin = np
+            }
+            let g = Gear.gearNew().with(["sys": o0.s("sys") ?? "", "kind": o0.s("kind") ?? "", "pin": pin, "since": day, "oldId": id])
+            let nid = g.s("id") ?? ""
+            let old = o0.with(["retired": day, "newId": nid])
+            Store.shared.put("maint", g); Store.shared.put("maint", old); put(old)
+            for m in mts { Store.shared.put("maint", m.with(["gearId": nid])) }
+            for x in pts { Store.shared.put("items", x.with(["gearId": nid])) }
+            pop = GPop(k: Kinds.gear, o: g)
+        }
+    }
+}

@@ -11,8 +11,39 @@ enum Kinds {
     nonisolated private static func t(_ s: String) -> String { I18n.t(s) }
     nonisolated private static func nz(_ s: String?) -> String? { (s ?? "").isEmpty ? nil : s }
 
+    // 옛 앱 renderMLog — 제목이 없으면 정기점검 · 수리 · 장비 이름 · 둘째 줄은 날짜 · {n}단계 · 걸린 시간 · 비용 · 사진
+    nonisolated static func mlogName(_ o: J) -> String { Gear.mlogTitle(Gear.snap, o) }
+    nonisolated static func mlogSub(_ o: J) -> String { Gear.mlogSub(Gear.snap, o) }
+    nonisolated static func mlogBadge(_ o: J, _ vr: Logic.VR) -> (String, String)? {
+        let h = Gear.hardText(Int(o.n("hard") ?? 0))
+        return h.isEmpty ? nil : (h, "none")
+    }
+    // ★ 옛 앱 howBlock — 비용 옆에 그 사람 나라의 화폐 단위 (적은 기록은 적을 때의 단위)
+    nonisolated static func mlogFields(_ o: J) -> [F]? {
+        let cur = Gear.hasCur(o) ? Gear.curOf(o) : Gear.curNow()
+        let hard: [(String, String)] = [("0", "선택 안 함")] + (1...5).map { (String($0), Gear.hardText($0)) }
+        return [F(key: "date", label: "날짜", type: .date),
+                F(key: "title", label: "정비 내용", ph: "해수펌프 임펠러 교체"),
+                F(key: "hard", label: "난이도", type: .select, opts: hard, int: true),
+                F(key: "work", label: "소요 시간", type: .dur),
+                F(key: "cost", label: "비용", unit: cur),
+                F(key: "used", label: "부품·공구", ph: "임펠러 A-3 · 육각렌치 6mm"),
+                F(key: "note", label: "메모", type: .multi)]
+    }
+    // 옛 앱 mrField — 돈을 처음 적을 때 그 사람 나라의 화폐 단위를 함께 담는다
+    nonisolated static func mlogSet(_ o: J, _ k: String, _ v: Any) -> J {
+        let blank = Val.str(v).trimmingCharacters(in: .whitespaces).isEmpty
+        if k == "cost" && !Gear.hasCur(o) && !blank { return o.with([k: v, "cur": Gear.curNow()]) }
+        return o.with([k: v])
+    }
+    // 옛 앱 mlogBody — 정비 내용 밑에 정기점검 · 수리 · 장비 줄과 「정비 절차」 머리, 부품·공구 밑에 단계들
+    static func mlogAfter(_ f: F, _ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
+        if f.key == "title" { return AnyView(MlogLinks(o: o, edit: edit, set: set)) }
+        if f.key == "used" { return AnyView(HowBlock(o: o, edit: edit, set: set)) }
+        return AnyView(EmptyView())
+    }
     static let mlog = Kind(kind: "mlog", coll: "maint", title: "정비수첩", match: { $0.s("typ") == "log" },
-        name: { $0.s("title") ?? "" }, sub: { $0.s("date") ?? "" },
+        name: mlogName, sub: mlogSub,
         fields: [F(key: "date", label: "날짜", type: .date),
                  F(key: "title", label: "정비 내용", ph: "해수펌프 임펠러 교체"),
                  F(key: "hard", label: "난이도", type: .select, opts: [("0","선택 안 함"),("1","★☆☆☆☆"),("2","★★☆☆☆"),("3","★★★☆☆"),("4","★★★★☆"),("5","★★★★★")], int: true),
@@ -25,9 +56,31 @@ enum Kinds {
         order: { $0.sorted { ($0.s("date") ?? "") > ($1.s("date") ?? "") } },
         emptyTitle: "정비수첩", emptyLines: ["작업 한 번에 한 건입니다. 오늘 무엇을 어떻게 했는지 사진과 함께 기록합니다.",
             "다음에 같은 일을 할 때 그대로 보고 따라 하면 됩니다.", "정기점검·수리 화면의 「+ 정비수첩」을 누르면 그 항목과 연결된 채로 시작합니다."],
-        addLabel: "+ 정비수첩")
+        addLabel: "+ 정비수첩",
+        onSet: mlogSet,
+        fieldsOf: mlogFields,
+        after: mlogAfter,
+        badge: mlogBadge)
 
     static let STATUS: [(String, String)] = [("open","고장"),("progress","진행중"),("done","완료")]
+    // 옛 앱 openMR('repair') — 완료 날짜는 완료일 때만
+    nonisolated static func repairFields(_ o: J) -> [F]? {
+        var l = [F(key: "title", label: "내용", ph: "고장·수리 내용"),
+                 F(key: "status", label: "상태", type: .select, opts: [("open","고장"),("progress","진행중"),("done","완료")]),
+                 F(key: "created", label: "발견", type: .date)]
+        if o.s("status") == "done" { l.append(F(key: "doneDate", label: "완료", type: .date)) }
+        l.append(F(key: "grp", label: "계통"))
+        l.append(F(key: "note", label: "메모", type: .multi))
+        return l
+    }
+    // 옛 앱 — 계통 밑에 장비 줄 · 「이 수리의 정비수첩」 · 「+ 정비수첩에 수리 방법 기록」
+    static func repairAfter(_ f: F, _ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
+        guard f.key == "grp" else { return AnyView(EmptyView()) }
+        return AnyView(VStack(alignment: .leading, spacing: 10) {
+            GearPickRow(o: o, edit: edit, set: set)
+            MlogList(o: o, edit: edit, repair: true)
+        })
+    }
     static let repair = Kind(kind: "repair", coll: "repair", title: "수리목록",
         name: { $0.s("title") ?? "" },
         sub: { o in t(STATUS.first { $0.0 == o.s("status") }?.1 ?? "고장") + (o.s("created").map { " · " + $0 } ?? "") },
@@ -42,7 +95,9 @@ enum Kinds {
         emptyTitle: "수리목록", emptyLines: ["고장 → 진행 중 → 완료", "사진과 도면 위치를 함께 남겨 두면 나중에 같은 문제가 생겼을 때 참고가 됩니다."],
         addLabel: "+ 고장",
         // 옛 앱 mrStatus — 완료로 바꾸면 완료일을 오늘로, 아니면 비운다
-        onSet: { o, k, v in k == "status" ? o.with(["status": v, "doneDate": (v as? String) == "done" ? today() : ""]) : o.with([k: v]) })
+        onSet: { o, k, v in k == "status" ? o.with(["status": v, "doneDate": (v as? String) == "done" ? today() : ""]) : o.with([k: v]) },
+        fieldsOf: repairFields,
+        after: repairAfter)
 
     static let fuel = Kind(kind: "fuel", coll: "fuel", title: "연료 기록",
         name: { o in (o.s("kind") == "level" ? t("{d} 잔량 확인") : t("{d} 주유")).replacingOccurrences(of: "{d}", with: o.s("date") ?? "") },
@@ -169,10 +224,43 @@ enum Kinds {
         top: runTop)
 
     // 옛 앱 gearName — 이름이 비면 종류 → 모델 → 제조사
-    nonisolated static func gearName(_ o: J) -> String { ["name","kind","model","maker"].compactMap { nz(o.s($0)?.trimmingCharacters(in: .whitespaces)) }.first ?? "" }
-    static let gear = Kind(kind: "gear", coll: "maint", title: "장비", match: { $0.s("typ") == "gear" },
+    nonisolated static func gearName(_ o: J) -> String { Gear.name(o) }
+    // ★ 옛 앱 gearRows · renderGear — 교체된 장비는 목록에 안 나온다(교체 이력에서 연다). 줄에는 gearSub · 딸린 수 · 상태
+    nonisolated static func gearMatch(_ o: J) -> Bool { o.s("typ") == "gear" && !Gear.isRetired(o) }
+    nonisolated static func gearSub(_ o: J) -> String { Gear.listSub(Gear.snap, o) }
+    nonisolated static func gearBadge(_ o: J, _ vr: Logic.VR) -> (String, String)? {
+        let s = Gear.state(Gear.snap, o.s("id") ?? "", vr)
+        return s.label.isEmpty ? nil : (s.label, s.k)
+    }
+    // 계통 차례 → 가나다
+    nonisolated static func gearOrder(_ l: [J]) -> [J] {
+        func rank(_ g: J) -> Int { Gear.SYS.firstIndex(of: Gear.sysOf(g)) ?? 99 }
+        return l.sorted { a, b in
+            let ra = rank(a), rb = rank(b)
+            if ra != rb { return ra < rb }
+            return Gear.ko(Gear.label(a), Gear.label(b)) == .orderedAscending
+        }
+    }
+    // 옛 앱 gearSetSys — 계통을 바꾸면 안 맞는 종류(우리 목록에 있던 것)는 비운다
+    nonisolated static func gearSet(_ o: J, _ k: String, _ v: Any) -> J { k == "sys" ? Gear.setSys(o, Val.str(v)) : o.with([k: v]) }
+    // 옛 앱 gearBody — 이름 밑 「상태」, 종류·제조사는 고르거나 직접 입력, 설명서 밑에 이어진 기록들
+    static func gearAfter(_ f: F, _ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
+        switch f.key {
+        case "name": return AnyView(GearStateRow(o: o, edit: edit))
+        case "kind":
+            if !edit { return AnyView(EmptyView()) }
+            return AnyView(SuggestMenu(list: Gear.KINDS[Gear.sysOf(o)] ?? [], tr: true) { v in set(o.with(["kind": v])) })
+        case "maker":
+            if !edit { return AnyView(EmptyView()) }
+            return AnyView(SuggestMenu(list: Gear.MAKERS, tr: false) { v in set(o.with(["maker": v])) })
+        case "manual": return AnyView(GearLinks(o: o, edit: edit))
+        default: return AnyView(EmptyView())
+        }
+    }
+    static func gearFoot(_ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView { AnyView(GearActs(o: o, edit: edit, set: set)) }
+    static let gear = Kind(kind: "gear", coll: "maint", title: "장비", match: gearMatch,
         name: gearName,
-        sub: { o in [nz(o.s("sys")).map { t($0) }, nz([o.s("maker"), o.s("model")].compactMap { $0 }.joined(separator: " "))].compactMap { $0 }.joined(separator: " · ") },
+        sub: gearSub,
         fields: [F(key: "name", label: "이름", ph: "입력하지 않으면 종류나 모델명이 대신 표시됩니다"),
                  F(key: "sys", label: "계통", type: .select, opts: SYS),
                  F(key: "kind", label: "종류", ph: "계통을 먼저 선택하면 목록이 표시됩니다"),
@@ -184,11 +272,15 @@ enum Kinds {
                  F(key: "note", label: "메모", type: .multi)],
         fresh: { J(o: ["id": Store.newId(), "typ": "gear", "name": "", "sys": "", "kind": "", "maker": "", "model": "", "sn": "", "since": "",
                        "note": "", "photos": [Any](), "pin": NSNull(), "manual": ""]) },
-        order: { $0.sorted { gearName($0) < gearName($1) } },
+        order: gearOrder,
         emptyTitle: "장비", emptyLines: ["배에 설치된 장비(엔진, 윈치, 플로터, 빌지펌프 등)를 기록하는 곳입니다.",
             "제조사와 모델, 일련번호를 한 번 입력해 두면 부품을 살 때나 수리를 맡길 때 다시 찾지 않아도 됩니다.",
             "장비마다 정비·수리 기록이 연결되고, 도면에 위치를 표시할 수 있습니다."],
-        addLabel: "+ 장비")
+        addLabel: "+ 장비",
+        onSet: gearSet,
+        after: gearAfter,
+        badge: gearBadge,
+        foot: gearFoot)
 
     nonisolated static let UNIT = ["d": "일", "w": "주", "m": "개월"]
     nonisolated private static func hrsOn(_ o: J) -> Bool { (Logic.pf(o, "hrs") ?? 0) > 0 }
@@ -205,6 +297,21 @@ enum Kinds {
                 I18n.tsub("마지막 {d}", ["d": nz(o.s("lastDate")) ?? "—"]),
                 Logic.mNext(o).map { I18n.tsub("다음 {d}", ["d": ymd($0)]) },
                 ph > 0 ? I18n.tsub("사진 {n}", ["n": ph]) : nil].compactMap { $0 }.joined(separator: " · ")
+    }
+    static func maintAfter(_ f: F, _ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
+        let pickAt = Logic.mHasMonths(o) ? "soonDays" : "lastDate"
+        let last = f.key == "lastDate", pick = f.key == pickAt
+        if !last && !pick { return AnyView(EmptyView()) }
+        return AnyView(VStack(alignment: .leading, spacing: 10) {
+            if last { MaintLast(o: o) }
+            if pick { GearPickRow(o: o, edit: edit, set: set) }
+        })
+    }
+    static func maintFoot(_ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
+        AnyView(VStack(alignment: .leading, spacing: 10) {
+            MaintFoot(o: o)
+            MlogList(o: o, edit: edit, repair: false)
+        })
     }
     static let maint = Kind(kind: "maint", coll: "maint", title: "정기점검", match: { ($0.s("typ") ?? "").isEmpty },
         name: { $0.s("name") ?? "" },
@@ -245,10 +352,12 @@ enum Kinds {
             return l
         },
         // ★ 옛 앱 mLastRow — 마지막 날짜 밑에 「그 뒤 가동시간」 · 상태, 그리고 「다음」 줄 (계산해서 보여만 준다)
-        after: { f, o, _, _ in f.key == "lastDate" ? AnyView(MaintLast(o: o)) : AnyView(EmptyView()) },
+        // 옛 앱 — 임박 줄 밑에 장비 줄 (gearPickRow)
+        after: maintAfter,
         badge: { o, vr in let s = Logic.mStatus(o, vr); return (s.text, s.k) },
         actAsk: { o, label in label == "완료 처리" ? I18n.tsub("\"{name}\"을(를) 오늘({d}) 완료 처리할까요?", ["name": o.s("name") ?? "", "d": today()]) : nil },
-        foot: { o, _ in AnyView(MaintFoot(o: o)) })
+        // 옛 앱 — 이력 밑에 「이 항목의 정비수첩」 · 「+ 정비수첩에 작업 방법 기록」
+        foot: maintFoot)
 
     static let review = Kind(kind: "review", coll: "reviews", title: "제품 리뷰",
         name: { o in nz([o.s("maker"), o.s("model")].compactMap { $0 }.joined(separator: " ").trimmingCharacters(in: .whitespaces)) ?? (o.s("kind").map { t($0) } ?? t("(제품 없음)")) },

@@ -58,7 +58,7 @@ data class Kind(
     // 단추를 누르기 전에 물을 말 (옛 앱 mrComplete 「"{name}"을(를) 오늘({d}) 완료 처리할까요?」)
     val actAsk: ((JsonObject, String) -> String?)? = null,
     // 창 맨 아래 (옛 앱 정기점검의 이력 · 이 항목의 정비수첩)
-    val foot: (@Composable (JsonObject, Boolean) -> Unit)? = null,
+    val foot: (@Composable (JsonObject, Boolean, (JsonObject) -> Unit) -> Unit)? = null,
 )
 
 fun today(): String = java.time.LocalDate.now().toString()
@@ -69,6 +69,7 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
     val all by Store.recs(k.coll).collectAsState(initial = emptyList())
     val locked by Store.locked.collectAsState()
     val vr by Logic.vrFlow.collectAsState()      // 정기점검 상태가 엔진 가동 기록을 따라 바뀐다
+    val gdb by Gear.db.collectAsState()          // 장비·정비수첩 줄이 서로를 찾는다 (옛 앱 gearState · mlogTitle)
     val sem = LocalSem.current
     var open by remember { mutableStateOf<JsonObject?>(null) }
     var isNew by remember { mutableStateOf(false) }
@@ -95,7 +96,7 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
                 Column(Modifier.fillMaxWidth().clickable { isNew = false; open = o }.padding(vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(k.name(o).ifBlank { t("(이름 없음)") }, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                        remember(o, vr) { k.badge?.invoke(o) }?.let { (txt, kk) ->
+                        remember(o, vr, gdb) { k.badge?.invoke(o) }?.let { (txt, kk) ->
                             Text(txt, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                                 color = when (kk) { "late" -> sem.red; "soon" -> sem.amber; "ok" -> sem.green; else -> sem.muted })
                         }
@@ -204,7 +205,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         val q = k.actAsk?.invoke(o, label)
                         if (q == null) o = fn(o) else actScope.launch { if (Say.ask(q, ok = t(label))) o = fn(o) }
                     }, Modifier.fillMaxWidth()) { Text(t(label)) } }
-                    k.foot?.invoke(o, !locked)
+                    k.foot?.invoke(o, !locked) { x -> o = x }
                     Spacer(Modifier.height(40.dp))
                 }
             }
