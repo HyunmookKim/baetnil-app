@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #418
+워크플로: iOS build check (ios-check) #419
 결과: success
-커밋: b634a4d 8c 중고 장터(옛 앱 renderMarket·openItem·itemForm 등) 두 플랫폼, 아이폰 TalkView 빌드…
-시작: 2026-12-12T22:03:15Z · 끝: 2026-12-12T22:07:04Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49031966794
+커밋: 4fef0ae 8c 정박지 안드로이드(옛 앱 renderSpots·openSpot·writeSpot·spotDepthCalc·수정 기록·다…
+시작: 2026-12-12T22:24:23Z · 끝: 2026-12-12T22:29:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49034087280
 
 ── 작업: build → success
   1. Set up job → success
