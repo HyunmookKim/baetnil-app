@@ -275,7 +275,7 @@ fun SeaMap(
     val tick by Tiles.tick.collectAsState()
     val meas = rememberTextMeasurer()
     var err by remember { mutableStateOf<String?>(null) }
-    val fix = rememberFix()
+    val fix = rememberFix("지도에서 현재 위치 보기")
     st.fitPts = { (if (!line.isNullOrEmpty()) pts + line else pts).map { LL(it.lat, it.lon) } }
 
     Box(modifier.clip(RoundedCornerShape(10.dp)).background(OldColor.of(0x0E1620, look))

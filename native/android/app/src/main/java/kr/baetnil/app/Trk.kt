@@ -366,9 +366,9 @@ object Trk {
         } catch (_: Exception) { false }
     }
 
-    // ══ 위치 권한 (옛 locMay — 로그인 · 기기 위치 권한)
+    // ══ 위치 (옛 locMay — 로그인 · 위치정보 이용 동의) + 기기 위치 권한 (옛 앱은 기록 장치를 켜면서 물었다)
     private suspend fun locMay(): Boolean {
-        if (Auth.user() == null) return false
+        if (!Loc.may(false)) return false
         if (ContextCompat.checkSelfPermission(app, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) return true
         val g = Say.perms(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
         return g.values.any { it }
@@ -479,6 +479,8 @@ object Trk {
                 Store.putRec(cur.boat, "voyage", JsonObject(it + mapOf("trk" to Track.toJson(pts), "trkStat" to st, "trkRule" to JsonPrimitive("osmand"))), push = true)
             }
         }
+        // ★ 확인자료에는 「켠 시각 ~ 끈 시각 ~ 점 몇 개」 한 줄만 남긴다 (옛 lgTrack)
+        runCatching { Loc.lgTrack(cur.from, Track.iso(System.currentTimeMillis()), cur.pts.size) }
         return pts
     }
 

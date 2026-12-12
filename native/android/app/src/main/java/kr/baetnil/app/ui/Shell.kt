@@ -131,7 +131,7 @@ fun BoatSetup(onDone: () -> Unit) {
     var err by remember { mutableStateOf(false) }
     val st = remember { SeaMapState() }
     var hint by remember { mutableStateOf("현재 위치를 확인하는 중입니다…") }
-    val fix = rememberFix()
+    val fix = rememberFix("배 등록 — 홈포트 위치")
     val h = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
     LaunchedEffect(Unit) {
         fix(true, 300000L) { ll ->

@@ -37,9 +37,10 @@ class MainActivity : ComponentActivity() {
             BaetnilTheme(kr.baetnil.app.ui.lookOf(theme), size) { Box(Modifier.fillMaxSize()) {
                 // 처음 켤 때만 첫 화면(로그인). 한 번 지나가면(로그인했든 「나중에 하기」든) 다시 안 띄운다 — 옛 앱 bt_welcome
                 var welcomed by remember { mutableStateOf(prefs.getBoolean("bt_welcome", false) || Auth.user() != null) }
-                if (!welcomed) Welcome { prefs.edit().putBoolean("bt_welcome", true).apply(); welcomed = true; Store.kick() }
+                if (!welcomed) Welcome { prefs.edit().putBoolean("bt_welcome", true).apply(); welcomed = true; Store.kick(); Loc.pushAgree0() }
                 // 지도 「현재 위치」 의 「로그인」 도 같은 첫 화면으로 간다 (옛 앱 locMay → openAccount)
-                else CompositionLocalProvider(kr.baetnil.app.ui.LocalToLogin provides { welcomed = false }) { Shell(onSignOut = { welcomed = false }) }
+                Loc.toLogin = { welcomed = false }
+                if (welcomed) CompositionLocalProvider(kr.baetnil.app.ui.LocalToLogin provides { welcomed = false }) { Shell(onSignOut = { welcomed = false }) }
                 // 옛 앱 #tellOv · #snack — 맨 위에 한 번 (항적 기록 안내 · 권한 안내가 여기 뜬다)
                 SayHost()
             } }

@@ -94,7 +94,8 @@ object Track {
         val a = pts.filter { it.la.isFinite() && it.lo.isFinite() }
         if (a.size < 3) return a.toList()
         val k = Math.cos(a[0].la * Math.PI / 180)
-        fun X(p: Pt) = p.lo * k * 111320; fun Y(p: Pt) = p.la * 110540
+        fun X(p: Pt) = p.lo * k * 111320
+        fun Y(p: Pt) = p.la * 110540
         fun far(p: Pt, u: Pt, v: Pt): Double {
             val x = X(p); val y = Y(p); val x1 = X(u); val y1 = Y(u); val x2 = X(v); val y2 = Y(v)
             val dx = x2 - x1; val dy = y2 - y1; val L = dx * dx + dy * dy

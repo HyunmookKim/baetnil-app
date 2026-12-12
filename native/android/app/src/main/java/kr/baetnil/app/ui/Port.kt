@@ -37,6 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
 import kr.baetnil.app.Auth
 import kr.baetnil.app.data.*
+import kotlinx.coroutines.launch
 import kr.baetnil.app.data.Json
 import kr.baetnil.app.t
 
@@ -86,8 +87,9 @@ fun oneFix(c: Context, maxAgeMs: Long, timeoutMs: Long, cb: (LL?) -> Unit) {
  * 반환하는 함수: (quiet, maxAge, 받으면) — quiet 이면 로그인·권한을 캐묻지 않고 조용히 못 받는다.
  */
 @Composable
-fun rememberFix(): (Boolean, Long, (LL?) -> Unit) -> Unit {
+fun rememberFix(why: String = ""): (Boolean, Long, (LL?) -> Unit) -> Unit {
     val c = LocalContext.current
+    val scope = rememberCoroutineScope()
     val toLogin = LocalToLogin.current
     var askLogin by remember { mutableStateOf(false) }
     var wait by remember { mutableStateOf<Pair<Long, (LL?) -> Unit>?>(null) }
@@ -100,8 +102,19 @@ fun rememberFix(): (Boolean, Long, (LL?) -> Unit) -> Unit {
         dismissButton = { TextButton({ askLogin = false }) { Text(t("취소")) } },
         text = { Text(t("현재 위치는 로그인하신 분만 사용할 수 있습니다.\n\n로그인하시겠습니까?\n(로그인하지 않아도 지도에서 위치를 직접 지정할 수 있습니다.)")) })
     return remember(c) {
-        { quiet: Boolean, maxAge: Long, cb: (LL?) -> Unit ->
+        { quiet: Boolean, maxAge: Long, cb0: (LL?) -> Unit ->
+            // ★ 실제로 받았을 때만 확인자료에 남긴다. 권한을 거절했으면 수집한 것이 없다 (옛 geoGet)
+            val cb: (LL?) -> Unit = { ll -> if (ll != null && why.isNotEmpty()) runCatching { kr.baetnil.app.Loc.lgAdd("수집", why) }; cb0(ll) }
             if (Auth.user() == null) { if (!quiet) askLogin = true; cb(null) }
+            // ★ 로그인과 동의가 먼저다. 기기 권한이 있어도 동의가 없으면 안 읽는다 (옛 locAsk)
+            else if (!kr.baetnil.app.Loc.ok()) {
+                if (quiet) cb(null)
+                else scope.launch {
+                    if (!kr.baetnil.app.Loc.ask(false)) cb(null)
+                    else if (ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) oneFix(c, maxAge, 15000L, cb)
+                    else { wait = maxAge to cb; perm.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)) }
+                }
+            }
             else if (ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
                 oneFix(c, maxAge, if (quiet) 10000L else 15000L, cb)
             else if (quiet) cb(null)
@@ -233,7 +246,7 @@ fun PortPick(b: JsonObject, onClose: () -> Unit) {
     val cur = b.n("lat")?.let { la -> b.n("lon")?.let { lo -> LL(la, lo) } }
     var picked by remember { mutableStateOf(cur) }
     var err by remember { mutableStateOf<String?>(null) }
-    val fix = rememberFix()
+    val fix = rememberFix("홈포트 위치 지정")
     val h = LocalConfiguration.current.screenHeightDp
     fun gps(quiet: Boolean) = fix(quiet, 0L) { ll ->
         if (ll == null) { if (!quiet) err = t("위치를 가져오지 못했습니다.\n설정에서 위치 권한을 허용해 주세요.") }
