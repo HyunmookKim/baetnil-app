@@ -216,7 +216,7 @@ enum Cal {
         q.queryItems = [URLQueryItem(name: "action", value: "TEMPLATE"), URLQueryItem(name: "text", value: rowName(r)),
                         URLQueryItem(name: "dates", value: d1 + "/" + d2), URLQueryItem(name: "details", value: "뱃일" + (boatName.isEmpty ? "" : " · " + boatName)),
                         URLQueryItem(name: "ctz", value: TimeZone.current.identifier)]
-        if let u = q.url, UIApplication.shared.canOpenURL(u) { UIApplication.shared.open(u); return }
+        if let u = q.url, UIApplication.shared.canOpenURL(u) { UIApplication.shared.open(u, options: [:], completionHandler: nil); return }
         // ③ 그 날짜짜리 달력 파일
         let why = saveFile("baetnil-" + r.date + ".ics", ics([r], boatName))
         if !why.isEmpty { Say.tell(I18n.t("파일로 저장하지 못했습니다.") + "\n\n" + why, kind: "bad") }

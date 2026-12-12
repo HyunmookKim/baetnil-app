@@ -9,7 +9,7 @@ import UIKit
 
 @MainActor func openLink(_ url: String?) {
     guard let s = url, s.hasPrefix("http://") || s.hasPrefix("https://"), let u = URL(string: s) else { return }
-    UIApplication.shared.open(u)
+    UIApplication.shared.open(u, options: [:], completionHandler: nil)
 }
 
 private struct NChip: View {
@@ -360,7 +360,7 @@ private struct SeriesApply: View {
                 q.scheme = "mailto"
                 q.path = "help@baetnil.com"
                 q.queryItems = [URLQueryItem(name: "subject", value: "[뱃일] " + I18n.t("연재자 신청")), URLQueryItem(name: "body", value: body)]
-                if let u = q.url, UIApplication.shared.canOpenURL(u) { UIApplication.shared.open(u) }
+                if let u = q.url, UIApplication.shared.canOpenURL(u) { UIApplication.shared.open(u, options: [:], completionHandler: nil) }
                 else { Say.tell(I18n.t("메일 앱을 열지 못했습니다.") + "\n\n" + I18n.tsub("{addr}으로 보내 주세요.", ["addr": "help@baetnil.com"]), kind: "bad") }
             }
         }

@@ -38,7 +38,7 @@ enum TrkDev {
     @MainActor static func status() -> Status { BaetnilTrackRec.shared.status() }
     /// 앱 설정 화면 (옛 앱 BackgroundGeolocation.openSettings)
     @MainActor static func openSettings() {
-        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u, options: [:], completionHandler: nil) }
     }
 }
 
