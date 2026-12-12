@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #416
+워크플로: iOS build check (ios-check) #417
 결과: success
-커밋: 4ac60e6 새 앱: 남의 말로 쓴 글 옮겨 보기(옛 앱 tr) — 배 소개 · 기록 · 남의 배 목록, 게시판 자료층 · 글 편집기 준비
-시작: 2026-12-12T21:33:36Z · 끝: 2026-12-12T21:38:13Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49029027620
+커밋: f6b5796 8c 게시판: 옛 앱 renderTalk·openTalk·writeTalk 등 안드로이드·아이폰 화면, 커뮤니티 닫힌 탭(c…
+시작: 2026-12-12T21:55:52Z · 끝: 2026-12-12T22:00:35Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49031236172
 
 ── 작업: build → success
   1. Set up job → success
