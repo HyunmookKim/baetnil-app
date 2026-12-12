@@ -124,7 +124,17 @@ enum Photos {
     static func del(_ url: String) async { guard FirebaseApp.app() != nil else { return }; _ = try? await timeout { try await Storage.storage().reference(forURL: url).delete(); return true } }
 
     // 옛 앱 toStored · storePhotos
-    struct Stored: Sendable { let photos: [String]; let thumbs: [String]; let ok: Bool; let dropped: Int }
+    struct Stored: Sendable {
+        let photos: [String]; let thumbs: [String]; let ok: Bool; let dropped: Int; var map: [String: String] = [:]
+        // 옛 앱 storePhotos().fix — 글 안에 섞인 사진 자리를 새 주소로 바꾼다
+        func fix(_ blocks: [J]) -> [J] {
+            blocks.map { x in
+                guard x.s("t") == "photo" else { return x }
+                let v = x.s("v") ?? ""
+                return x.with(["v": map[v] ?? v])
+            }
+        }
+    }
     static func store(_ list: [String]) async -> Stored {
         let src = list.filter { !$0.isEmpty }
         var uniq: [String] = []; for p in src where !uniq.contains(p) { uniq.append(p) }
@@ -141,7 +151,7 @@ enum Photos {
         }
         let photos = src.map { map[$0] ?? $0 }
         let bud = budget(photos)
-        return Stored(photos: bud.kept, thumbs: Array(src.map { tmap[$0] ?? "" }.prefix(bud.kept.count)), ok: bud.ok, dropped: bud.dropped)
+        return Stored(photos: bud.kept, thumbs: Array(src.map { tmap[$0] ?? "" }.prefix(bud.kept.count)), ok: bud.ok, dropped: bud.dropped, map: map)
     }
     // 옛 앱 storeShortMsg
     static func shortMsg(_ n: Int, _ where_: String) -> String {

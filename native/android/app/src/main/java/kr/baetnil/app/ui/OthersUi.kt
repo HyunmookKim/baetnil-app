@@ -107,12 +107,23 @@ fun OthersScreen(kind: String) {
                         "review", "boatrv" -> "위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰」를 켜면 여기에 표시됩니다."
                         else -> "배 공개 설정에서 「항해일지」를 켜면 여기에 표시됩니다."
                     }), color = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value)), fontSize = 13.sp)
-                } else LazyColumn(Modifier.fillMaxSize()) {
+                } else {
+                    // ★ 4.70 — 목록 제목부터 옮긴다. 배마다 한 번만 부른다 (서버가 배 하나를 통째로 옮겨 담아 둔다)
+                    LaunchedEffect(rows) {
+                        val seen = HashSet<String>()
+                        rows.take(30).forEach { o ->
+                            val bid = o.b.s("id") ?: return@forEach
+                            if (!seen.add(bid)) return@forEach
+                            Tr.auto("boatPublic", bid, Tr.pubBoatText(o.b))
+                        }
+                    }
+                    LazyColumn(Modifier.fillMaxSize()) {
                     items(rows.take(200)) { o ->
                         Box(Modifier.fillMaxWidth().clickable {
                             open = BoatOpen(o.b.s("id") ?: "", if (kind == "boatrv") "review" else kind, o.r.s("id") ?: "")
                         }) { ExpRow(kind, o) }
                         HorizontalDivider()
+                    }
                     }
                 }
             }
@@ -127,10 +138,13 @@ fun OthersScreen(kind: String) {
 private fun ExpRow(kind: String, o: Oth.Row) {
     val r = o.r
     val muted = LocalSem.current.muted
+    Tr.ver.collectAsState().value
+    val bid = o.b.s("id") ?: ""
+    val rid = r.s("id") ?: ""
     val title = when (kind) {
-        "voyage" -> Oth.pubVoyName(r).ifEmpty { r.s("date") ?: "" }
-        "maint" -> r.s("title") ?: ""
-        else -> (r.s("title") ?: "").ifEmpty { r.s("kind") ?: "" }
+        "voyage" -> Tr.inArr("voyage", rid, "title", Oth.pubVoyName(r).ifEmpty { r.s("date") ?: "" }, bid)
+        "maint" -> Tr.inArr(if (o.old) "maint" else "mlog", rid, "title", r.s("title") ?: "", bid)
+        else -> Tr.inArr("review", rid, "title", (r.s("title") ?: "").ifEmpty { r.s("kind") ?: "" }, bid)
     }
     val subs: List<String> = when (kind) {
         "voyage" -> {
@@ -150,7 +164,7 @@ private fun ExpRow(kind: String, o: Oth.Row) {
             if (boolOf(r["again"]) == true) tags.add(t("재구매 의사 있음"))
             if (boolOf(r["again"]) == false) tags.add(t("재구매 의사 없음"))
             val p = r["price"]; if (p != null && p !is JsonNull) tags.add(Oth.money(p) + t((r.s("cur") ?: "").ifEmpty { "원" }))
-            listOf((r.s("text") ?: "").take(70), tags.joinToString(" · ")).filter { it.isNotEmpty() }
+            listOf(Tr.inArr("review", rid, "text", r.s("text") ?: "", bid).take(70), tags.joinToString(" · ")).filter { it.isNotEmpty() }
         }
     }
     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -190,6 +204,8 @@ fun ExploreScreen() {
             else -> {
                 val list = remember(got, q, hv) { Oth.boatFilter(Explore.visible(Hide.filterHidden(Explore.seen(biz))), q) }
                 val hid = remember(hv) { Hide.hiddenBoats().size }
+                // ★ 4.81 — 배도 문서 길로 미리 옮겨 둔다. 이름 · 매어 둔 곳은 기계로 옮기지 않는다(nameFor)
+                LaunchedEffect(list) { Tr.listAuto("boatPublic", list) { x -> (x.s("name") ?: "") + " " + (x.s("port") ?: "") } }
                 LazyColumn(Modifier.fillMaxSize()) {
                     if (list.isEmpty()) item { NoneText(t(if (q.isNotEmpty()) "찾는 배가 없습니다" else if (biz) "영업 배가 아직 없습니다" else "공개된 배가 아직 없습니다")) }
                     items(list) { x ->

@@ -10,7 +10,10 @@ enum I18n {
         for raw in Locale.preferredLanguages { let v = String(raw.prefix(2)).lowercased(); if langs.contains(v) { return v } }
         return "ko"
     }
-    static func setLang(_ v: String) { if langs.contains(v) { UserDefaults.standard.set(v, forKey: "bt_lang") } }
+    static func setLang(_ v: String) {
+        if langs.contains(v) { UserDefaults.standard.set(v, forKey: "bt_lang") }
+        Task { @MainActor in Tr.shared.langChanged() }      // 옛 앱 trLangChanged
+    }
 
     private static func dict(_ l: String) -> [String: String] {
         if let d = dicts[l] { return d }

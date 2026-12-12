@@ -81,6 +81,12 @@ struct BoatPageCover: View {
     @State private var pv: PV?
     @State private var focus = ""
     @StateObject private var map = SeaMapState()
+    // 남의 말로 쓴 글 옮겨 보기 — 옮긴 것이 바뀌면 다시 그린다
+    @ObservedObject private var tr = Tr.shared
+    // 배 문서 안의 기록 글 (옛 앱 trIn) — 옮겨 보는 중이면 옮긴 글, 아니면 적은 그대로
+    private func trIn(_ arr: String, _ id: String, _ field: String, _ orig: String?) -> String {
+        tr.inArr(arr, id, field, orig, x?.id ?? o.boatId)
+    }
 
     var body: some View {
         NavigationStack {
@@ -207,6 +213,8 @@ struct BoatPageCover: View {
                                 if Pub.truthy(x.o["biz"]) { OChip(s: I18n.t("영업"), kind: "notice") }
                                 Text(Names.nameFor(x.s("port"))).font(.system(size: 13)).foregroundStyle(OldColor.of(0x8A97A8, st.theme))
                             }.padding(.top, 10)
+                            // ★ 4.70 — 내 말이 아닌 배 소개는 알아서 옮긴다. 단추는 「원문 보기」
+                            if k == "intro" && !x.arr("intro").isEmpty { TrBar(coll: "boatPublic", id: x.id, src: tr.pubBoatText(x)) }
                             if mine { ONone(s: I18n.t("이미 이 배의 구성원입니다")) }
                             else {
                                 Button { joinUI() } label: { Text(I18n.t("이 배에 참여 신청")).fontWeight(.bold).frame(maxWidth: .infinity).frame(minHeight: 48) }
@@ -248,7 +256,10 @@ struct BoatPageCover: View {
     // ── 탭마다 (옛 앱 boatPageBody)
     @ViewBuilder private func secBody(_ x: J, _ k: String) -> some View {
         switch k {
-        case "intro": Blocks(blocks: objs(x.arr("intro")))
+        case "intro":
+            // 옮겨 보는 중이면 글자만 갈아 끼운다 — 사진 · 영상은 제자리에 남는다
+            if let tv = tr.view("boatPublic", x.id) { Blocks(blocks: tr.blocks(objs(x.arr("intro")), tv.s("intro"))) }
+            else { Blocks(blocks: objs(x.arr("intro"))) }
         case "spec": specBody(x)
         case "voyage": voyBody(x)
         case "mlog": mlogBody(x)
@@ -287,7 +298,7 @@ struct BoatPageCover: View {
                 Button { voyOpen(v.id) } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {
-                            Text(nm.isEmpty ? (v.s("date") ?? "") : nm).font(.system(size: 15.5, weight: .semibold))
+                            Text(trIn("voyage", v.id, "title", nm.isEmpty ? (v.s("date") ?? "") : nm)).font(.system(size: 15.5, weight: .semibold))
                             if !v.arr("photos").isEmpty { OChip(s: I18n.tsub("사진 {n}", ["n": v.arr("photos").count])) }
                         }
                         if !nm.isEmpty { Text(v.s("date") ?? "").font(.system(size: 12)).foregroundStyle(Sem.cur.muted) }
@@ -372,7 +383,7 @@ struct BoatPageCover: View {
         VStack(alignment: .leading, spacing: 0) {
             // ★ 4.128 — 「뒤로」 가 아니라 「이 배 안에서 한 걸음 위로」 다. 가는 곳을 이름으로 적는다
             Button(I18n.t("이 배의 항해일지")) { voyBack() }.buttonStyle(.bordered).padding(.vertical, 8)
-            Text(nm.isEmpty ? (v.s("date") ?? "") : nm).font(.system(size: 17, weight: .bold)).padding(.top, 6)
+            Text(trIn("voyage", v.id, "title", nm.isEmpty ? (v.s("date") ?? "") : nm)).font(.system(size: 17, weight: .bold)).padding(.top, 6)
             Text(v.s("date") ?? "").font(.system(size: 13)).foregroundStyle(OldColor.of(0x8A97A8, st.theme)).padding(.vertical, 6)
             if line.count >= 2 {
                 SeaMap(st: map, pts: pts, line: line, track: true).frame(height: 260).clipShape(RoundedRectangle(cornerRadius: 10))
@@ -401,7 +412,7 @@ struct BoatPageCover: View {
             if !fish.isEmpty { LRow(lbl: "조과", v: fish.map { Val.str($0.o["name"]) + " " + Val.str($0.o["n"]) }.joined(separator: " · ")) }
             if let n = nz(v.s("note")) {
                 LRow(lbl: "메모", v: " ")
-                Para(s: n)
+                Para(s: trIn("voyage", v.id, "note", n))
             }
             if !v.arr("photos").isEmpty {
                 SecL(s: "이 항해 사진")
@@ -417,7 +428,7 @@ struct BoatPageCover: View {
         let pics = steps.compactMap { nz($0.s("p")) }
         VStack(alignment: .leading, spacing: 0) {
             Button(backName, action: back).buttonStyle(.bordered).padding(.vertical, 8)
-            Text(m.s("title") ?? "").font(.system(size: 17, weight: .bold)).padding(.vertical, 8)
+            Text(trIn("mlog", m.id, "title", m.s("title") ?? "")).font(.system(size: 17, weight: .bold)).padding(.vertical, 8)
             LRow(lbl: "완료일", v: m.s("date") ?? "")
             LRow(lbl: "장비", v: gname)
             LRow(lbl: "부품 종류", v: nz(m.s("kind")).flatMap { $0 != gname ? I18n.t($0) : nil } ?? "")
@@ -437,12 +448,15 @@ struct BoatPageCover: View {
                                 .contentShape(Rectangle())
                                 .onTapGesture { pv = PV(list: pics, start: max(0, steps.prefix(i + 1).filter { nz($0.s("p")) != nil }.count - 1)) }
                         }
-                        if let tx = nz(s2.s("v")) { Text(tx).font(.system(size: 14.5)).lineSpacing(4).fixedSize(horizontal: false, vertical: true) }
+                        if let tx = nz(s2.s("v")) { Text(trIn("mlog", m.id, "h\(i)", tx)).font(.system(size: 14.5)).lineSpacing(4).fixedSize(horizontal: false, vertical: true) }
                     }
                 }.padding(.vertical, 10)
                 Divider()
             }
-            if let n = nz(m.s("note")) { SecL(s: "메모"); Para(s: n) }
+            if let n = nz(m.s("note")) {
+                SecL(s: "메모")
+                Para(s: trIn("mlog", m.id, "note", n))
+            }
         }
     }
     @ViewBuilder private func mlogBody(_ x: J) -> some View {
@@ -459,7 +473,7 @@ struct BoatPageCover: View {
                 Button { howOpen(m.id) } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {
-                            Text(m.s("title") ?? "").font(.system(size: 15.5, weight: .semibold))
+                            Text(trIn("mlog", m.id, "title", m.s("title") ?? "")).font(.system(size: 15.5, weight: .semibold))
                             if n > 0 { OChip(s: I18n.tsub("{n}단계", ["n": n])) }
                             if Pub.truthy(m.o["hard"]) { Text(Gear.hardText(Int(Pub.num(m.o["hard"]) ?? 0))).font(.system(size: 13)) }
                         }
@@ -514,7 +528,7 @@ struct BoatPageCover: View {
         let again = Pub.isBool(r.o["again"])
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
-                Text(title).font(.system(size: 15.5, weight: .semibold))
+                Text(trIn("review", r.id, "title", title)).font(.system(size: 15.5, weight: .semibold))
                 if (Pub.num(r.o["stars"]) ?? 0) > 0 { Text(Oth.rvStarText(r.o["stars"])).font(.system(size: 13)) }
                 if isB { OChip(s: I18n.t("배")) }
             }.padding(.bottom, 4)
@@ -526,9 +540,18 @@ struct BoatPageCover: View {
             LRow(lbl: isB ? "승선 기간" : "사용 기간", v: nz(r.s("used")).map { Oth.rvUsedName($0) } ?? "")
             LRow(lbl: "재구매 의사", v: again == true ? I18n.t("재구매 의사 있음") : again == false ? I18n.t("재구매 의사 없음") : "")
             LRow(lbl: "구입 가격", v: (r.o["price"] == nil || r.o["price"] is NSNull) ? "" : Oth.money(r.o["price"]) + I18n.t(nz(r.s("cur")) ?? "원"))
-            if let t = nz(r.s("text")) { LRow(lbl: isB ? "승선 후기" : "사용 후기", v: " "); Para(s: t) }
-            if let t = nz(r.s("bad")) { LRow(lbl: "아쉬운 점", v: " "); Para(s: t, color: OldColor.of(0xC9A227, st.theme)) }
-            if let t = nz(r.s("note")) { LRow(lbl: "메모", v: " "); Para(s: t) }
+            if let t = nz(r.s("text")) {
+                LRow(lbl: isB ? "승선 후기" : "사용 후기", v: " ")
+                Para(s: trIn("review", r.id, "text", t))
+            }
+            if let t = nz(r.s("bad")) {
+                LRow(lbl: "아쉬운 점", v: " ")
+                Para(s: trIn("review", r.id, "bad", t), color: OldColor.of(0xC9A227, st.theme))
+            }
+            if let t = nz(r.s("note")) {
+                LRow(lbl: "메모", v: " ")
+                Para(s: trIn("review", r.id, "note", t))
+            }
             PicRow(list: strs(r.o["photos"])) { i in pv = PV(list: strs(r.o["photos"]), start: i) }
         }
         .padding(.vertical, 10).padding(.horizontal, 6)

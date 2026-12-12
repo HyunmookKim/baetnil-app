@@ -24,7 +24,10 @@ object I18n {
         return if (dev in LANGS) dev else "ko"
     }
 
-    fun setLang(v: String) { if (v in LANGS) app.getSharedPreferences("baetnil", Context.MODE_PRIVATE).edit().putString("bt_lang", v).apply() }
+    fun setLang(v: String) {
+        if (v in LANGS) app.getSharedPreferences("baetnil", Context.MODE_PRIVATE).edit().putString("bt_lang", v).apply()
+        runCatching { kr.baetnil.app.data.Tr.langChanged() }      // 옛 앱 trLangChanged
+    }
 
     private fun dict(l: String): Map<String, String> = dicts.getOrPut(l) {
         runCatching {

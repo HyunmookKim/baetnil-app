@@ -205,6 +205,7 @@ fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
                         delay(300)
                         list.animateScrollToItem(i + 2)
                     }
+                    CompositionLocalProvider(LocalBoatId provides cur.id()) {
                     LazyColumn(Modifier.fillMaxSize(), state = list) {
                         item("meta") {
                             Column(Modifier.padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -213,6 +214,8 @@ fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
                                     if (Pub.truthy(cur["biz"])) OChip(t("영업"), "notice")
                                     Text(Names.nameFor(cur.s("port")), fontSize = 13.sp, color = OldColor.of(0x8A97A8, look))
                                 }
+                                // ★ 4.70 — 내 말이 아닌 배 소개는 알아서 옮긴다. 단추는 「원문 보기」
+                                if (k == "intro" && cur.arr("intro").isNotEmpty()) TrBar("boatPublic", cur.id(), Tr.pubBoatText(cur))
                                 if (mine) NoneText(t("이미 이 배의 구성원입니다"))
                                 else Button({ joinUI() }, Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 48.dp)) {
                                     Text(t("이 배에 참여 신청"), fontWeight = FontWeight.Bold)
@@ -245,6 +248,7 @@ fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
                             }
                         }
                     }
+                    }
                 }
             }
         }
@@ -254,12 +258,26 @@ fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
     pv?.let { p -> PhotoViewer(p.list, p.start) { pv = null } }
 }
 
+// 지금 연 배 (옛 앱 boatPageData.id) — 기록 안의 글을 옮겨 볼 때 어느 배 것인지 안다
+private val LocalBoatId = staticCompositionLocalOf { "" }
+// 배 문서 안의 기록 글 (옛 앱 trIn) — 옮겨 보는 중이면 옮긴 글, 아니면 적은 그대로
+@Composable
+private fun trIn(arr: String, id: String, field: String, orig: String?): String {
+    Tr.ver.collectAsState().value
+    return Tr.inArr(arr, id, field, orig, LocalBoatId.current)
+}
+
 // ── 탭마다 (옛 앱 boatPageBody)
 @Composable
 private fun SecBody(x: JsonObject, k: String, voyId: String, howId: String, map: SeaMapState, pv: (Pv) -> Unit,
                     voyOpen: (String) -> Unit, voyBack: () -> Unit, howOpen: (String) -> Unit, howBack: () -> Unit) {
     when (k) {
-        "intro" -> Blocks(objsOf(x["intro"]))
+        "intro" -> {
+            // 옮겨 보는 중이면 글자만 갈아 끼운다 — 사진 · 영상은 제자리에 남는다
+            Tr.ver.collectAsState().value
+            val tv = Tr.view("boatPublic", x.id())
+            Blocks(if (tv != null) Tr.blocks(objsOf(x["intro"]), tv.s("intro")) else objsOf(x["intro"]))
+        }
         "spec" -> SpecBody(x)
         "voyage" -> VoyBody(x, voyId, map, pv, voyOpen, voyBack)
         "mlog" -> MlogBody(x, howId, pv, howOpen, howBack)
@@ -291,9 +309,10 @@ private fun VoyBody(x: JsonObject, voyId: String, map: SeaMapState, pv: (Pv) -> 
     if (voyId.isNotEmpty()) { all.firstOrNull { it.id() == voyId }?.let { VoyDetail(it, map, pv, voyBack) }; return }
     all.sortedByDescending { it.s("date") ?: "" }.forEach { v ->
         val nm = Oth.pubVoyName(v)
+        val nmT = trIn("voyage", v.id(), "title", nm.ifEmpty { v.s("date") ?: "" })
         Column(Modifier.fillMaxWidth().clickable { voyOpen(v.id()) }.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(nm.ifEmpty { v.s("date") ?: "" }, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
+                Text(nmT, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
                 if (v.arr("photos").isNotEmpty()) OChip(I18n.tsub("사진 {n}", mapOf("n" to v.arr("photos").size)))
             }
             if (nm.isNotEmpty()) Text(v.s("date") ?: "", fontSize = 12.sp, color = LocalSem.current.muted)
@@ -383,7 +402,7 @@ private fun VoyDetail(v: JsonObject, map: SeaMapState, pv: (Pv) -> Unit, voyBack
     Column(Modifier.fillMaxWidth()) {
         // ★ 4.128 — 「뒤로」 가 아니라 「이 배 안에서 한 걸음 위로」 다. 가는 곳을 이름으로 적는다
         OutlinedButton(voyBack, Modifier.padding(vertical = 8.dp)) { Text(t("이 배의 항해일지")) }
-        Text(nm.ifEmpty { v.s("date") ?: "" }, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+        Text(trIn("voyage", v.id(), "title", nm.ifEmpty { v.s("date") ?: "" }), fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
         Text(v.s("date") ?: "", fontSize = 13.sp, color = OldColor.of(0x8A97A8, look), modifier = Modifier.padding(vertical = 6.dp))
         if (line.size >= 2) {
             SeaMap(map, Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(10.dp)), pts = pts, line = line, track = true)
@@ -411,7 +430,10 @@ private fun VoyDetail(v: JsonObject, map: SeaMapState, pv: (Pv) -> Unit, voyBack
         LRow("거리", if (Pub.truthy(v["nm"])) strOf(v["nm"]) + " NM" else "")
         LRow("항해 시간", hoursTxt)
         if (fish.isNotEmpty()) LRow("조과", fish.joinToString(" · ") { strOf(it["name"]) + " " + strOf(it["n"]) })
-        nz(v.s("note"))?.let { LRow("메모", " "); Para(it) }
+        nz(v.s("note"))?.let {
+            LRow("메모", " ")
+            Para(trIn("voyage", v.id(), "note", it))
+        }
         if (v.arr("photos").isNotEmpty()) {
             SecL("이 항해 사진")
             val l = Photos.strs(v["photos"])
@@ -428,7 +450,7 @@ private fun HowBody(m: JsonObject, backName: String, pv: (Pv) -> Unit, back: () 
     val pics = steps.mapNotNull { nz(it.s("p")) }
     Column(Modifier.fillMaxWidth()) {
         OutlinedButton(back, Modifier.padding(vertical = 8.dp)) { Text(backName) }
-        Text(m.s("title") ?: "", fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+        Text(trIn("mlog", m.id(), "title", m.s("title") ?: ""), fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
         LRow("완료일", m.s("date") ?: "")
         LRow("장비", gname)
         LRow("부품 종류", nz(m.s("kind"))?.let { if (it != gname) t(it) else null } ?: "")
@@ -448,12 +470,15 @@ private fun HowBody(m: JsonObject, backName: String, pv: (Pv) -> Unit, back: () 
                         val at = (steps.take(i + 1).count { nz(it.s("p")) != null } - 1).coerceAtLeast(0)
                         PhotoImg(p, Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(8.dp)).clickable { pv(Pv(pics, at)) }, 1200)
                     }
-                    nz(s2.s("v"))?.let { Text(it, fontSize = 14.5.sp, lineHeight = 21.sp) }
+                    nz(s2.s("v"))?.let { Text(trIn("mlog", m.id(), "h$i", it), fontSize = 14.5.sp, lineHeight = 21.sp) }
                 }
             }
             HorizontalDivider()
         }
-        nz(m.s("note"))?.let { SecL("메모"); Para(it) }
+        nz(m.s("note"))?.let {
+            SecL("메모")
+            Para(trIn("mlog", m.id(), "note", it))
+        }
     }
 }
 @Composable
@@ -468,7 +493,7 @@ private fun MlogBody(x: JsonObject, howId: String, pv: (Pv) -> Unit, howOpen: (S
             if (Pub.truthy(m["work"])) I18n.tsub("소요 시간 {v}", mapOf("v" to Oth.durOf(m["work"]))) else null))
         Column(Modifier.fillMaxWidth().clickable { howOpen(m.id()) }.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(m.s("title") ?: "", fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
+                Text(trIn("mlog", m.id(), "title", m.s("title") ?: ""), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
                 if (n > 0) OChip(I18n.tsub("{n}단계", mapOf("n" to n)))
                 if (Pub.truthy(m["hard"])) Text(Gear.hardText((numOf(m["hard"]) ?: 0.0).toInt()), fontSize = 13.sp)
             }
@@ -517,7 +542,7 @@ private fun ReviewRow(r: JsonObject, on: Boolean, pv: (List<String>, Int) -> Uni
         Column(Modifier.fillMaxWidth().background(if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent, RoundedCornerShape(10.dp))
             .padding(vertical = 10.dp, horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(Modifier.padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
+                Text(trIn("review", r.id(), "title", title), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
                 if ((numOf(r["stars"]) ?: 0.0) > 0) Text(Oth.rvStarText(r["stars"]), fontSize = 13.sp)
                 if (isB) OChip(t("배"))
             }
@@ -530,9 +555,18 @@ private fun ReviewRow(r: JsonObject, on: Boolean, pv: (List<String>, Int) -> Uni
             LRow("재구매 의사", if (again == true) t("재구매 의사 있음") else if (again == false) t("재구매 의사 없음") else "")
             val p = r["price"]
             LRow("구입 가격", if (p == null || p is JsonNull) "" else Oth.money(p) + t(nz(r.s("cur")) ?: "원"))
-            nz(r.s("text"))?.let { LRow(if (isB) "승선 후기" else "사용 후기", " "); Para(it) }
-            nz(r.s("bad"))?.let { LRow("아쉬운 점", " "); Para(it, OldColor.of(0xC9A227, look)) }
-            nz(r.s("note"))?.let { LRow("메모", " "); Para(it) }
+            nz(r.s("text"))?.let {
+                LRow(if (isB) "승선 후기" else "사용 후기", " ")
+                Para(trIn("review", r.id(), "text", it))
+            }
+            nz(r.s("bad"))?.let {
+                LRow("아쉬운 점", " ")
+                Para(trIn("review", r.id(), "bad", it), OldColor.of(0xC9A227, look))
+            }
+            nz(r.s("note"))?.let {
+                LRow("메모", " ")
+                Para(trIn("review", r.id(), "note", it))
+            }
             val l = Photos.strs(r["photos"])
             PicRow(l) { i -> pv(l, i) }
         }

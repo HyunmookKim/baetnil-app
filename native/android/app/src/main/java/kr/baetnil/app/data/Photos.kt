@@ -147,7 +147,12 @@ object Photos {
     suspend fun del(url: String) { runCatching { withTimeoutOrNull(NET_PHOTO * 1000L) { FirebaseStorage.getInstance().getReferenceFromUrl(url).delete().await() } } }
 
     // 옛 앱 toStored — 이미 주소인 것은 그대로, 못 올리면 문서 안에 작게
-    class Stored(val photos: List<String>, val thumbs: List<String>, val ok: Boolean, val dropped: Int)
+    class Stored(val photos: List<String>, val thumbs: List<String>, val ok: Boolean, val dropped: Int, val map: Map<String, String> = emptyMap()) {
+        // 옛 앱 storePhotos().fix — 글 안에 섞인 사진 자리를 새 주소로 바꾼다 (사진 목록과 글 속 자리가 어긋나면 사진이 사라진다)
+        fun fix(blocks: List<JsonObject>): List<JsonObject> = blocks.map { x ->
+            if (x.s("t") == "photo") { val v = x.s("v") ?: ""; JsonObject(x + ("v" to JsonPrimitive(map[v] ?: v))) } else x
+        }
+    }
     private suspend fun toStored(list: List<String>): Pair<List<String>, List<String>> {
         val photos = ArrayList<String>(); val thumbs = ArrayList<String>()
         for (p in list) {
@@ -173,7 +178,7 @@ object Photos {
         uniq.forEachIndexed { i, p -> map[p] = ph.getOrElse(i) { p }; tmap[p] = th.getOrElse(i) { "" } }
         val photos = src.map { map[it] ?: it }
         val bud = budget(photos)
-        Stored(bud.kept, src.map { tmap[it] ?: "" }.take(bud.kept.size), bud.ok, bud.dropped)
+        Stored(bud.kept, src.map { tmap[it] ?: "" }.take(bud.kept.size), bud.ok, bud.dropped, map)
     }
     // 옛 앱 storeShortMsg — 못 넣은 사진이 있을 때 하는 말
     fun shortMsg(n: Int, where: String): String =

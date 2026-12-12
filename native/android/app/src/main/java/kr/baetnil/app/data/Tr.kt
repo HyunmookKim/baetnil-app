@@ -1,0 +1,272 @@
+package kr.baetnil.app.data
+
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.functions.FirebaseFunctions
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import kotlinx.serialization.json.*
+import kr.baetnil.app.Auth
+import kr.baetnil.app.I18n
+import kr.baetnil.app.t
+
+/*
+ * ★ 남의 말로 쓴 글 옮겨 보기 (옛 앱 TR_ON · TR_GOT · TR_BUSY · TR_SKIP · trKey · trSameLang · trMine · trDrop · trView
+ *   · trCmt · trPick · trIn · trBlocks · trBar · trGo · trOff · trAuto · trPump · trListAuto · trRow · trLangChanged · window.__tr.get)
+ *   화면 글자(I18N)와는 다른 일이다. 사람이 쓴 글(게시판 · 배 소개 · 기록)을 보는 사람 말로 옮긴다.
+ *   ★ 내 말이 아닌 글은 알아서 옮겨서 보여 준다(4.70). 단추는 「원문 보기」 하나 — 누른 글은 다시 안 옮긴다.
+ *   ★ 옮긴 것은 서버(함수 tr)가 글 밑 …/tr/{말} 에 담아 둔다. 담긴 것을 먼저 읽으므로 같은 글은 한 번만 값이 든다.
+ *   ★ 원문을 지우지 않는다 — 기계가 옮긴 것이라 틀릴 수 있다.
+ */
+object Tr {
+    private val on = HashMap<String, Boolean>()
+    private val got = HashMap<String, JsonObject>()
+    private val busy = HashMap<String, Boolean>()
+    private val skip = HashMap<String, Boolean>()
+    private const val PAR = 3
+    private const val LIST_MAX = 15
+    private class Job(val coll: String, val id: String, val key: String)
+    private val q = ArrayList<Job>()
+    private var run = 0
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    /** 옮긴 것이 바뀌면 화면이 다시 그린다 (옛 앱 trRepaint) */
+    val ver = MutableStateFlow(0)
+    private fun bump() { ver.value = ver.value + 1 }
+
+    fun key(coll: String, id: String) = "$coll:$id"
+    private fun lang() = I18n.lang()
+
+    // 이 글이 지금 쓰는 말과 같은 말인가 — 글자를 세어서 가린다
+    fun sameLang(text: String?, lang: String): Boolean {
+        val x = (text ?: "").take(400)
+        val han = x.count { it in '가'..'힣' }
+        val cyr = x.count { it in 'А'..'я' || it == 'Ё' || it == 'ё' }
+        val lat = x.count { it in 'A'..'Z' || it in 'a'..'z' }
+        val kana = x.count { it in '぀'..'ヿ' }
+        val cjk = x.count { it in '一'..'鿿' }
+        val top = maxOf(han, cyr, lat, kana + cjk)
+        if (top < 2) return true
+        return when (lang) {
+            "ko" -> han == top
+            "ru" -> cyr == top
+            "en" -> lat == top
+            "ja" -> han == 0 && (kana > 0 || (cjk > 0 && cjk == top))
+            else -> true
+        }
+    }
+    // 「이 글은 내 말로 쓰였나」 — 판단하는 곳을 하나로 둔다
+    fun mine(src: String?, cmt: String?): Boolean {
+        val c = (cmt ?: "").trim()
+        return sameLang(src, lang()) && (c.isEmpty() || sameLang(c, lang()))
+    }
+    // 댓글이 달리거나 지워지면 옮겨 둔 것을 버린다
+    fun drop(coll: String, id: String) {
+        val k = key(coll, id)
+        got.keys.filter { it.startsWith("$k:") }.forEach { got.remove(it) }
+        bump()
+    }
+    // 지금 이 글을 옮겨서 보고 있나 (아니면 null — 원문 그대로다)
+    fun view(coll: String, id: String): JsonObject? {
+        if (on[key(coll, id)] != true) return null
+        return got[key(coll, id) + ":" + lang()]
+    }
+    private fun str(e: JsonElement?): String? = (e as? JsonPrimitive)?.contentOrNull
+    fun cmt(tv: JsonObject?, id: String, orig: String?): String {
+        val v = str((tv?.get("c") as? JsonObject)?.get(id))
+        return if (v.isNullOrEmpty()) (orig ?: "") else v
+    }
+    fun pick(tv: JsonObject?, field: String, orig: String?): String {
+        val v = str(tv?.get(field))
+        return if (v.isNullOrEmpty()) (orig ?: "") else v
+    }
+    fun row(coll: String, id: String, field: String, orig: String?) = pick(view(coll, id), field, orig)
+    // 배 문서 「안의」 기록 (서버가 배 하나를 통째로 옮겨 out.L = { mlog:{ id:{title,h0,…} } } 로 준다)
+    fun inArr(arr: String, id: String, field: String, orig: String?, boatId: String): String {
+        val tv = view("boatPublic", boatId)
+        val v = str((((tv?.get("L") as? JsonObject)?.get(arr) as? JsonObject)?.get(id) as? JsonObject)?.get(field))
+        return if (v.isNullOrEmpty()) (orig ?: "") else v
+    }
+    // 옮겨 온 글자를 덩이에 도로 끼운다 — 사진은 건드리지 않는다
+    fun blocks(blocks: List<JsonObject>, text: String?): List<JsonObject> {
+        val src = text ?: ""
+        if (src.isBlank()) return blocks
+        val parts = src.split(Regex("\\n{2,}"))
+        val need = blocks.count { it.s("t") != "photo" && it.s("t") != "video" }
+        if (parts.size != need) {
+            val flat = arrayListOf(buildJsonObject { put("t", "text"); put("v", src) })
+            blocks.forEach { if (it.s("t") == "photo" || it.s("t") == "video") flat.add(it) }
+            return flat
+        }
+        var i = 0
+        val out = ArrayList<JsonObject>()
+        blocks.forEach { b ->
+            if (b.s("t") == "photo" || b.s("t") == "video") { out.add(b); return@forEach }
+            val v = parts.getOrNull(i) ?: ""
+            i += 1
+            when (b.s("t")) {
+                "list" -> {
+                    val items = v.split("\n").map { it.replace(Regex("^·\\s*"), "") }.filter { it.isNotBlank() }
+                    out.add(buildJsonObject { put("t", "list"); b["ord"]?.let { put("ord", it) }; put("items", JsonArray((if (items.isEmpty()) listOf(v) else items).map { JsonPrimitive(it) })) })
+                }
+                "table" -> out.add(tblFromText(v, b))
+                else -> out.add(buildJsonObject { put("t", if (b.s("t") == "head") "head" else "text"); put("v", v) })
+            }
+        }
+        while (i < parts.size) { if (parts[i].isNotBlank()) out.add(buildJsonObject { put("t", "text"); put("v", parts[i]) }); i += 1 }
+        return out
+    }
+    // 글자 → 표 (옛 앱 tblFromText). 칸 수는 원래 표를 따른다
+    private fun tblFromText(v: String, like: JsonObject): JsonObject {
+        val l = kr.baetnil.app.ui.Rich.tblNorm(like)
+        val w = l.rows.firstOrNull()?.size?.takeIf { it > 0 } ?: 2
+        val esc = { z: String -> z.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") }
+        val rows = v.split("\n").filter { it.trim().isNotEmpty() }.map { ln ->
+            val c = ln.split("|").map { esc(it.trim()) }.take(12).toMutableList()
+            while (c.size < w) c.add("")
+            c
+        }
+        val use = if (rows.isEmpty()) l.rows else rows
+        return buildJsonObject {
+            put("t", "table"); put("head", if (l.head) 1 else 0)
+            put("rows", JsonArray(use.map { r -> JsonArray(r.map { JsonPrimitive(it) }) }))
+        }
+    }
+
+    // 함수를 부르기 전에 먼저 글 밑을 들여다본다 (옛 앱 window.__tr.get)
+    suspend fun get(coll: String, id: String, lang: String): JsonObject? {
+        runCatching {
+            val d = FirebaseFirestore.getInstance().collection(coll).document(id).collection("tr").document(lang).get().await()
+            if (d.exists()) return Json.fromFs(d.data) as? JsonObject
+        }
+        val r = FirebaseFunctions.getInstance("asia-northeast3").getHttpsCallable("tr")
+            .call(mapOf("coll" to coll, "id" to id, "lang" to lang)).await()
+        return Json.fromFs(r.getData()) as? JsonObject
+    }
+
+    // 글 위에 붙는 한 줄이 무엇을 보일지 (옛 앱 trBar) — "on" 원문 보기 · "busy" 번역하는 중 · "go" 번역 보기 · "" 아무것도
+    fun bar(coll: String, id: String, src: String?, cmt: String? = null): String {
+        val k = key(coll, id)
+        if (on[k] == true) return "on"
+        if (busy[k] == true) return "busy"
+        val kept = skip[k] == true && got[k + ":" + lang()] != null
+        if (!kept && Auth.user() == null) return ""
+        val c = (cmt ?: "").trim()
+        if (mine(src, c)) return ""
+        // 그리는 도중에 상태를 바꾸지 않는다 — 그린 뒤에 줄을 세운다
+        if (skip[k] != true) {
+            scope.launch { auto(coll, id, src, c) }
+            return ""
+        }
+        return "go"
+    }
+    fun go(coll: String, id: String) {
+        val k = key(coll, id); val lg = lang()
+        if (got["$k:$lg"] != null) {
+            on[k] = true
+            bump()
+            return
+        }
+        if (busy[k] == true) return
+        busy[k] = true
+        bump()
+        scope.launch {
+            try {
+                val g = get(coll, id, lg) ?: throw Exception(t("번역할 내용이 없습니다"))
+                got["$k:$lg"] = g
+                on[k] = true
+            } catch (e: Exception) {
+                kr.baetnil.app.ui.Say.tell(t("번역하지 못했습니다") + "\n\n" + t(e.message ?: e.toString()), kind = "bad")
+            }
+            busy[k] = false
+            bump()
+        }
+    }
+    fun off(coll: String, id: String) {
+        on[key(coll, id)] = false
+        skip[key(coll, id)] = true      // 원어로 보겠다고 했으면 다시 자동으로 옮기지 않는다
+        bump()
+    }
+    fun auto(coll: String, id: String, src: String?, cmt: String? = null) {
+        if (Auth.user() == null) return
+        val k = key(coll, id); val lg = lang()
+        if (skip[k] == true || on[k] == true || busy[k] == true) return
+        if (got["$k:$lg"] != null) {
+            on[k] = true
+            bump()
+            return
+        }
+        if (mine(src, cmt)) return
+        if (q.any { it.key == k }) return
+        q.add(Job(coll, id, k))
+        pump()
+    }
+    private fun pump() {
+        while (run < PAR && q.isNotEmpty()) {
+            val job = q.removeAt(0)
+            run += 1
+            scope.launch {
+                val lg = lang()
+                busy[job.key] = true
+                try {
+                    val g = get(job.coll, job.id, lg)
+                    if (g != null) { got[job.key + ":" + lg] = g; on[job.key] = true }
+                } catch (_: Exception) { }      // 조용히 넘어간다 — 못 옮겼다고 화면을 막지 않는다
+                busy[job.key] = false
+                run -= 1
+                bump()
+                pump()
+            }
+        }
+    }
+    // 목록도 옮긴다 (4.79) — 눈에 들어오는 앞쪽 몇 줄만
+    fun listAuto(coll: String, rows: List<JsonObject>, srcOf: (JsonObject) -> String) { scope.launch { listAutoNow(coll, rows, srcOf) } }
+    private fun listAutoNow(coll: String, rows: List<JsonObject>, srcOf: (JsonObject) -> String) {
+        rows.take(LIST_MAX).forEach { r ->
+            val id = r.s("id") ?: return@forEach
+            val k = key(coll, id)
+            if (skip[k] == true) return@forEach
+            if (got[k + ":" + lang()] != null) {
+                if (on[k] != true) {
+                    on[k] = true
+                    bump()
+                }
+                return@forEach
+            }
+            val src = runCatching { srcOf(r) }.getOrDefault("")
+            if (src.isBlank()) return@forEach
+            auto(coll, id, src)
+        }
+    }
+    // 배 소개를 글자로 (옛 앱 introText) — 사진 · 영상은 뺀다
+    fun introText(intro: List<JsonObject>): String = intro.filter { it.s("t") != "photo" && it.s("t") != "video" }.joinToString(" ") { p ->
+        when (p.s("t")) {
+            "table" -> Txt.tblText(p).replace("\n", " ")
+            "list" -> p.arr("items").joinToString(" ") { Txt.richText((it as? JsonPrimitive)?.contentOrNull) }
+            else -> {
+                val v = p["v"]
+                val hv = p["h"] as? JsonPrimitive
+                val h = hv != null && (hv.booleanOrNull == true || (hv.doubleOrNull ?: 0.0) != 0.0 || (hv.isString && hv.content.isNotEmpty() && hv.content != "0" && hv.content != "false"))
+                val raw = if (v == null || v is JsonNull) "" else ((v as? JsonPrimitive)?.contentOrNull ?: v.toString())
+                if (h) Txt.richText(raw) else raw
+            }
+        }
+    }
+    // 배 하나를 어느 말로 썼는지 가릴 글 (옛 앱 pubBoatText) — 소개 + 기록 제목 앞 다섯 개씩
+    fun pubBoatText(x: JsonObject?): String {
+        if (x == null) return ""
+        val bits = arrayListOf(introText(x.arr("intro").mapNotNull { it as? JsonObject }))
+        listOf("mlog", "voyage", "review").forEach { k ->
+            x.arr(k).take(5).forEach { r -> (r as? JsonObject)?.s("title")?.takeIf { it.isNotEmpty() }?.let { bits.add(it) } }
+        }
+        return bits.filter { it.isNotEmpty() }.joinToString(" ").take(400)
+    }
+    // 말을 바꾸면 옮겨 둔 것을 다시 고른다
+    fun langChanged() {
+        on.keys.toList().forEach { k -> if (got[k + ":" + lang()] == null) on[k] = false }
+        q.clear()
+        bump()
+    }
+}

@@ -82,6 +82,13 @@ struct OthersView: View {
                         .buttonStyle(.plain)
                     Divider()
                 }
+                // ★ 4.70 — 목록 제목부터 옮긴다. 배마다 한 번만 부른다 (서버가 배 하나를 통째로 옮겨 담아 둔다)
+                Color.clear.frame(height: 0).task(id: rows.prefix(30).map { $0.b.id + ":" + $0.r.id }.joined(separator: ",")) {
+                    var seen = Set<String>()
+                    for o in rows.prefix(30) where !o.b.id.isEmpty && seen.insert(o.b.id).inserted {
+                        Tr.shared.auto("boatPublic", o.b.id, Tr.shared.pubBoatText(o.b))
+                    }
+                }
             }
         }
     }
@@ -101,6 +108,7 @@ struct OthersView: View {
 // 기록 한 줄 — 어느 배 것인지 늘 붙인다 (옛 앱 expRowsHtml)
 private struct ExpRow: View {
     let kind: String; let o: Oth.Row
+    @ObservedObject private var tr = Tr.shared
     var body: some View {
         let r = o.r
         VStack(alignment: .leading, spacing: 3) {
@@ -118,9 +126,9 @@ private struct ExpRow: View {
     }
     private var title: String {
         let r = o.r
-        if kind == "voyage" { let n = Oth.pubVoyName(r); return n.isEmpty ? (r.s("date") ?? "") : n }
-        if kind == "maint" { return r.s("title") ?? "" }
-        return (r.s("title") ?? "").isEmpty ? (r.s("kind") ?? "") : r.s("title")!
+        if kind == "voyage" { let n = Oth.pubVoyName(r); return tr.inArr("voyage", r.id, "title", n.isEmpty ? (r.s("date") ?? "") : n, o.b.id) }
+        if kind == "maint" { return tr.inArr(o.old ? "maint" : "mlog", r.id, "title", r.s("title") ?? "", o.b.id) }
+        return tr.inArr("review", r.id, "title", (r.s("title") ?? "").isEmpty ? (r.s("kind") ?? "") : r.s("title")!, o.b.id)
     }
     private var subs: [String] {
         let r = o.r
@@ -140,7 +148,7 @@ private struct ExpRow: View {
         if Pub.isBool(r.o["again"]) == true { tags.append(I18n.t("재구매 의사 있음")) }
         if Pub.isBool(r.o["again"]) == false { tags.append(I18n.t("재구매 의사 없음")) }
         if let p = r.o["price"], !(p is NSNull) { tags.append(Oth.money(p) + I18n.t((r.s("cur") ?? "").isEmpty ? "원" : r.s("cur")!)) }
-        return [String((r.s("text") ?? "").prefix(70)), tags.joined(separator: " · ")].filter { !$0.isEmpty }
+        return [String(tr.inArr("review", r.id, "text", r.s("text") ?? "", o.b.id).prefix(70)), tags.joined(separator: " · ")].filter { !$0.isEmpty }
     }
 }
 
@@ -173,6 +181,10 @@ struct ExploreView: View {
             let list = Oth.boatFilter(Explore.visible(Hide.filterHidden(ex.seen(ex.biz))), q)
             let hid = Hide.hiddenBoats().count
             if list.isEmpty { ONone(s: I18n.t(!q.isEmpty ? "찾는 배가 없습니다" : ex.biz ? "영업 배가 아직 없습니다" : "공개된 배가 아직 없습니다")) }
+            // ★ 4.81 — 배도 문서 길로 미리 옮겨 둔다. 이름 · 매어 둔 곳은 기계로 옮기지 않는다(nameFor)
+            Color.clear.frame(height: 0).task(id: list.prefix(15).map { $0.id }.joined(separator: ",")) {
+                Tr.shared.listAuto("boatPublic", list) { x in (x.s("name") ?? "") + " " + (x.s("port") ?? "") }
+            }
             ForEach(list) { x in
                 Button { open = BoatOpen(boatId: x.id) } label: { ExpBoatRow(x: x) }.buttonStyle(.plain)
                 Divider()
