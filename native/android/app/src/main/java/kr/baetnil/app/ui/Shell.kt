@@ -33,6 +33,7 @@ enum class Main(val label: String, val icon: ImageVector, val subs: List<Pair<St
 fun Shell(onSignOut: () -> Unit) {
     var main by rememberSaveable { mutableStateOf(Main.Home) }
     val subSel = remember { mutableStateMapOf<Main, String>() }
+    val innerSel = remember { mutableStateMapOf<String, String>() }
     var setup by remember { mutableStateOf(false) }
     val boats by Store.boats.collectAsState(initial = emptyList())
     val boat by Store.boat.collectAsState(initial = null)
@@ -70,8 +71,10 @@ fun Shell(onSignOut: () -> Unit) {
             when {
                 main == Main.Boat && boat == null -> NoBoat { setup = true }
                 main == Main.Boat && sub == "stow" -> Stow()
-                main == Main.Boat -> BoatSub(sub ?: "stow")
+                main == Main.Boat -> BoatSub(sub ?: "stow", innerSel)
                 main == Main.Home && sub == "cal" -> RecScreen(Kinds.sched)
+                main == Main.Home && sub == "check" -> Check()
+                main == Main.Home && sub == "today" -> Today { m, s, i -> main = m; subSel[m] = s; if (i != null) innerSel[s] = i }
                 else -> Column(Modifier.padding(20.dp)) { Text(t(main.subs.firstOrNull { it.first == sub }?.second ?: main.label), style = MaterialTheme.typography.titleLarge) }
             }
         }
@@ -164,8 +167,7 @@ fun Chips(list: List<Pair<String, String>>, sel: String, onSel: (String) -> Unit
 }
 
 @Composable
-private fun BoatSub(sub: String) {
-    val inner = remember { mutableStateMapOf<String, String>() }
+private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
     val opts = INNER[sub]
     Column(Modifier.fillMaxSize()) {
         val cur = inner[sub] ?: opts?.first()?.first ?: sub

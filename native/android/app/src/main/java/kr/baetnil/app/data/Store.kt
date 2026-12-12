@@ -120,6 +120,20 @@ object Store {
         pick(id)
     }
 
+    // 체크리스트 체크 상태 — 옛 앱처럼 이 기기에만, 배마다 따로 (bt_check2_<배>) : {목록id: {p: 주기표, ids: [...]}}
+    val ckTick = MutableStateFlow(0)
+    private fun ckKey() = "bt_check2_" + (cur.value ?: "x")
+    private fun ckState(): JsonObject = runCatching { Json.parse(prefs.getString(ckKey(), "{}")!!).jsonObject }.getOrDefault(JsonObject(emptyMap()))
+    fun ckDone(listId: String, cycle: String?): List<String> {
+        val e = ckState()[listId] as? JsonObject ?: return emptyList()
+        if (e.s("p") != Logic.ckPeriod(cycle)) return emptyList()
+        return e.arr("ids").mapNotNull { (it as? JsonPrimitive)?.content }
+    }
+    fun ckSetDone(listId: String, cycle: String?, ids: List<String>) {
+        val st = ckState() + (listId to buildJsonObject { put("p", Logic.ckPeriod(cycle)); put("ids", JsonArray(ids.map { JsonPrimitive(it) })) })
+        prefs.edit().putString(ckKey(), Json.str(JsonObject(st))).apply(); ckTick.value++
+    }
+
     // 옛 앱 boatCc — 사람이 고른 나라(bt_cc) → 모르면 '' (짐작하지 않는다)
     fun cc(): String = prefs.getString("bt_cc", null) ?: ""
 

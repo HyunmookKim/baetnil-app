@@ -26,6 +26,7 @@ struct ShellView: View {
     @StateObject private var st = Store.shared
     @State private var main: MainTab = .home
     @State private var sub: [MainTab: String] = [:]
+    @State private var inner: [String: String] = [:]
     @State private var setup = false
 
     var body: some View {
@@ -62,9 +63,13 @@ struct ShellView: View {
         } else if m == .boat && s == "stow" {
             StowView()
         } else if m == .boat {
-            BoatSubView(sub: s ?? "stow")
+            BoatSubView(sub: s ?? "stow", inner: $inner)
         } else if m == .home && s == "cal" {
             RecScreen(k: Kinds.sched)
+        } else if m == .home && s == "check" {
+            CheckView()
+        } else if m == .home && s == "today" {
+            TodayView { mt, sb, i in main = mt; sub[mt] = sb; if let i { inner[sb] = i } }
         } else {
             Text(I18n.t(m.subs.first { $0.0 == s }?.1 ?? m.rawValue)).font(.title2.bold()).padding(20)
         }
@@ -138,7 +143,7 @@ struct Chips: View {
 
 struct BoatSubView: View {
     let sub: String
-    @State private var inner: [String: String] = [:]
+    @Binding var inner: [String: String]
     @State private var fuelWhich = "fuel"
     private static let INNER: [String: [(String, String)]] = [
         "maint": [("mlog","정비수첩"),("repair","수리"),("fuel","연료")],
