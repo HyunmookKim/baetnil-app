@@ -84,3 +84,4 @@
 2026-12-12T08:22:44Z	success	native-build #23	fdc80d2
 2026-12-12T08:24:21Z	success	ios-check #382	1fc53ec
 2026-12-12T08:26:28Z	success	ios-check #383	337f391
+2026-12-12T08:27:01Z	failure	native-build #24	337f391
