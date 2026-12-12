@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #32
+결과: success
+커밋: 37d8500 새 앱 지도 (아이폰): 홈포트 고르기 · 항해일지 항적 · 적재 배치도 / 안드로이드 Json · Auth 불러오기 고침
+시작: 2026-12-12T14:57:19Z · 끝: 2026-12-12T15:08:17Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48988438420
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
