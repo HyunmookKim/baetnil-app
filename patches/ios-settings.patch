@@ -1,0 +1,485 @@
+diff --git a/native/ios/Baetnil/BaetnilApp.swift b/native/ios/Baetnil/BaetnilApp.swift
+--- a/native/ios/Baetnil/BaetnilApp.swift
++++ b/native/ios/Baetnil/BaetnilApp.swift
+@@ -14,12 +14,14 @@ struct BaetnilApp: App {
+         }
+     }
+     @AppStorage("bt_welcome") private var welcomed = false
++    @StateObject private var look = Store.shared
+     var body: some Scene {
+         WindowGroup {
+             // 처음 켤 때만 첫 화면(로그인). 한 번 지나가면 다시 안 띄운다 — 옛 앱 bt_welcome
+             Group {
+                 if welcomed || Login.user != nil { ShellView { welcomed = false } } else { WelcomeView { welcomed = true; Store.shared.kick() } }
+             }
++            .modifier(LookRoot(theme: look.theme, size: look.size))   // 노을 · 흰색 · 검정, 글자 크기
+             .onOpenURL { GIDSignIn.sharedInstance.handle($0) }   // 구글 로그인에서 돌아오는 주소
+         }
+     }
+diff --git a/native/ios/Baetnil/Look.swift b/native/ios/Baetnil/Look.swift
+new file mode 100644
+--- /dev/null
++++ b/native/ios/Baetnil/Look.swift
+@@ -0,0 +1,77 @@
++import SwiftUI
++
++// ★ 세 테마 — 옛 앱 노을 · 흰색 · 검정, 글자 크기 보통 · 크게 · 더 크게 (안드로이드 Theme.kt 와 같은 값).
++//   색은 옛 앱 btLook(OKLab 규칙)을 옛 앱 코드 그대로 돌려서 나온 값이다.
++//   테마를 바꾸면 앱 뿌리에 .id(테마) 를 걸어 화면 전체를 새로 그린다 — 그래서 아래 Sem.cur 는 그때의 테마를 읽으면 된다.
++struct Sem {
++    let bg: Color, card: Color, line: Color, text: Color, muted: Color, accent: Color, red: Color, amber: Color, green: Color, tab: Color
++    let dark: Bool
++
++    static let sunset = Sem(bg: Color(hex: 0x081521), card: Color(hex: 0x0E1D2B).opacity(0.8), line: Color(hex: 0x1B2E3E), text: Color(hex: 0xD6E2EC),
++        muted: Color(hex: 0x8AA0B4), accent: Color(hex: 0x9CC6E8), red: Color(hex: 0xF05B52), amber: Color(hex: 0xE8B33C), green: Color(hex: 0x46B87C),
++        tab: Color(hex: 0x081020), dark: true)
++    static let black = Sem(bg: Color(hex: 0x010102), card: Color(hex: 0x1D1E20), line: Color(hex: 0x101214), text: Color(hex: 0xD6E2EC),
++        muted: Color(hex: 0x8AA0B4), accent: Color(hex: 0x9CC6E8), red: Color(hex: 0xF05B52), amber: Color(hex: 0xE8B33C), green: Color(hex: 0x46B87C),
++        tab: Color(hex: 0x0B0D0F), dark: true)
++    static let light = Sem(bg: Color(hex: 0xEDF1F6), card: Color(hex: 0xDDF3FF), line: Color(hex: 0xDAF0FF), text: Color(hex: 0x040E17),
++        muted: Color(hex: 0x233E55), accent: Color(hex: 0x002347), red: Color(hex: 0x830007), amber: Color(hex: 0x461000), green: Color(hex: 0x004F0F),
++        tab: Color(hex: 0xEBEFF4), dark: false)
++
++    static func of(_ k: String) -> Sem { k == "light" ? light : k == "black" ? black : sunset }
++    static var cur: Sem { of(UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset") }
++}
++
++// 글자 크기 — 옛 앱 LOOK_SIZES 15 · 19 · 23px. 아이폰 글자 단계에서 가장 가까운 것(본문 17 → 21 · 28).
++func typeSize(_ k: String) -> DynamicTypeSize { k == "big" ? .xxLarge : k == "bigger" ? .accessibility1 : .large }
++
++// 앱 뿌리에 거는 것 — 바탕 · 글자 색 · 강조색 · 밝음/어둠 · 글자 크기
++struct LookRoot: ViewModifier {
++    let theme: String, size: String
++    func body(content: Content) -> some View {
++        let s = Sem.of(theme)
++        content
++            .tint(s.accent)
++            .foregroundStyle(s.text)
++            .preferredColorScheme(s.dark ? .dark : .light)
++            .dynamicTypeSize(typeSize(size))
++            .background { if theme == "sunset" { SunsetSky() } else { s.bg.ignoresSafeArea() } }
++            .id(theme + "/" + size)
++    }
++}
++
++// 노을 바탕 — 옛 앱 body 배경 SVG 그대로 (360×780, 폭에 맞춰 늘림): 하늘 띠 · 해 번짐 · 물에 비친 빛 · 아래 어둠
++struct SunsetSky: View {
++    var body: some View {
++        Canvas { g, sz in
++            g.fill(Path(CGRect(origin: .zero, size: sz)), with: .color(Color(hex: 0x040C15)))
++            let k = sz.width / 360
++            var c = g
++            c.scaleBy(x: k, y: k)
++            let stops: [Gradient.Stop] = [.init(color: Color(hex: 0x122A44), location: 0), .init(color: Color(hex: 0x2C5F86), location: 0.1063),
++                .init(color: Color(hex: 0x7FA8C0), location: 0.1530), .init(color: Color(hex: 0xE6B48F), location: 0.1670), .init(color: Color(hex: 0x10304C), location: 0.1706),
++                .init(color: Color(hex: 0x0C2437), location: 0.32), .init(color: Color(hex: 0x08192A), location: 0.56), .init(color: Color(hex: 0x06121F), location: 0.80),
++                .init(color: Color(hex: 0x040C15), location: 1)]
++            c.fill(Path(CGRect(x: 0, y: 0, width: 360, height: max(780, sz.height / k))),
++                   with: .linearGradient(Gradient(stops: stops), startPoint: .zero, endPoint: CGPoint(x: 0, y: 780)))
++            var glow = c
++            glow.opacity = 0.62
++            glow.fill(Path(ellipseIn: CGRect(x: 126 - 166, y: 131 - 66, width: 332, height: 132)),
++                      with: .radialGradient(Gradient(stops: [.init(color: Color(red: 1, green: 0.851, blue: 0.659, opacity: 0.95), location: 0),
++                                                             .init(color: Color(red: 0.941, green: 0.643, blue: 0.388, opacity: 0.45), location: 0.45),
++                                                             .init(color: Color(red: 0.941, green: 0.643, blue: 0.388, opacity: 0), location: 1)]),
++                                            center: CGPoint(x: 126, y: 131), startRadius: 0, endRadius: 166))
++            let refl: [(CGFloat, CGFloat, CGFloat, Double)] = [(95, 143, 61, 0.15), (85, 147, 96, 0.13), (90, 153, 45, 0.11), (82, 159, 128, 0.10),
++                (65, 164, 69, 0.085), (79, 170, 160, 0.07), (39, 177, 94, 0.06), (79, 185, 187, 0.04), (12, 193, 120, 0.03)]
++            for (x, y, w, a) in refl {
++                c.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: 4), cornerRadius: 2.5), with: .color(Color(hex: 0xFFE0BD).opacity(a)))
++            }
++            // 옛 앱 위 겹 — 26vw 부터 78vw 사이를 어둡게 (글이 묻히지 않게)
++            let h = max(sz.height, 1), w = sz.width, dk = Color(hex: 0x040C15)
++            let ov: [Gradient.Stop] = [.init(color: dk.opacity(0), location: 0), .init(color: dk.opacity(0), location: min(1, w * 0.26 / h)),
++                .init(color: dk.opacity(0.66), location: min(1, w * 0.33 / h)), .init(color: dk.opacity(0.6), location: min(1, w * 0.50 / h)),
++                .init(color: dk.opacity(0), location: min(1, w * 0.78 / h)), .init(color: dk.opacity(0), location: 1)]
++            g.fill(Path(CGRect(origin: .zero, size: sz)), with: .linearGradient(Gradient(stops: ov), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
++        }
++        .ignoresSafeArea()
++    }
++}
+diff --git a/native/ios/Baetnil/Settings.swift b/native/ios/Baetnil/Settings.swift
+new file mode 100644
+--- /dev/null
++++ b/native/ios/Baetnil/Settings.swift
+@@ -0,0 +1,184 @@
++import SwiftUI
++
++// ★ ☰ 차림표 — 옛 앱 서랍(로그인 · 계류장 · 설정 · 고객센터)과 설정(화면 · 언어 · 국가 · 클라우드 · 휴지통)을 한 화면에. 안드로이드 Settings.kt 와 같다.
++//   「홈 화면에 추가」 · 「앱 업데이트」 는 웹 앱에만 있던 것이라 진짜 앱에는 없다(스토어가 업데이트한다).
++private let THEMES = [("sunset", "노을", "새벽 바다 배경"), ("light", "흰색", "흰 바탕에 진한 글씨"), ("black", "검정", "검은 바탕에 밝은 글씨")]
++private let SIZES: [(String, CGFloat)] = [("normal", 15), ("big", 19), ("bigger", 23)]
++private let LANG_NAMES = ["ko": "한국어", "en": "English", "ru": "Русский", "ja": "日本語"]
++private let COUNTRIES = [("kr", "대한민국"), ("jp", "일본"), ("ru", "러시아")]
++
++struct SettingsView: View {
++    var onClose: () -> Void
++    var onSignOut: () -> Void
++    var onNewBoat: () -> Void
++    @ObservedObject private var st = Store.shared
++    @State private var lang = I18n.lang()
++
++    var body: some View {
++        NavigationStack {
++            List {
++                Section(I18n.t("계정")) {
++                    if let u = Login.user {
++                        Text(u.displayName ?? u.email ?? "")
++                        Button(I18n.t("로그아웃")) { Login.out(); onClose(); onSignOut() }
++                    } else {
++                        Button(I18n.t("로그인")) { onClose(); onSignOut() }
++                    }
++                }
++                Section(I18n.t("계류장")) {
++                    ForEach(st.boats) { b in
++                        Button { st.pick(b.id); onClose() } label: {
++                            HStack {
++                                Text(b.s("name") ?? "").fontWeight(b.id == st.boat?.id ? .bold : .regular).foregroundStyle(Sem.cur.text)
++                                Spacer()
++                                if b.id == st.boat?.id { Text(I18n.t("보는 중")).font(.caption).foregroundStyle(Sem.cur.muted) }
++                            }
++                        }
++                    }
++                    Button("+ " + I18n.t("배 등록")) { onNewBoat() }
++                }
++                // 화면 — 옛 앱 LOOK_THEMES · LOOK_SIZES
++                Section(I18n.t("화면")) {
++                    ForEach(THEMES, id: \.0) { k, n, sub in
++                        Button { st.setLook("theme", k) } label: {
++                            HStack {
++                                Image(systemName: st.theme == k ? "largecircle.fill.circle" : "circle")
++                                VStack(alignment: .leading) {
++                                    Text(I18n.t(n)).foregroundStyle(Sem.cur.text)
++                                    Text(I18n.t(sub)).font(.caption).foregroundStyle(Sem.cur.muted)
++                                }
++                            }
++                        }
++                    }
++                    HStack(spacing: 8) {
++                        ForEach(SIZES, id: \.0) { k, px in
++                            Button { st.setLook("size", k) } label: {
++                                Text(I18n.t("가")).font(.system(size: px)).frame(maxWidth: .infinity, minHeight: 44)
++                            }
++                            .buttonStyle(.bordered).tint(st.size == k ? Sem.cur.accent : .gray)
++                        }
++                    }
++                }
++                Section(I18n.t("언어 · Language")) {
++                    ForEach(I18n.langs, id: \.self) { l in
++                        Button { I18n.setLang(l); lang = l; st.objectWillChange.send() } label: {
++                            HStack { Image(systemName: lang == l ? "largecircle.fill.circle" : "circle"); Text(LANG_NAMES[l]!).foregroundStyle(Sem.cur.text) }
++                        }
++                    }
++                }
++                // 국가 — 옛 앱 COUNTRIES (긴급 연락처·법 안내·통화가 이것을 따른다)
++                Section(I18n.t("국가")) {
++                    ForEach(COUNTRIES, id: \.0) { k, n in
++                        Button { st.setCc(k) } label: {
++                            HStack { Image(systemName: st.cc == k ? "largecircle.fill.circle" : "circle"); Text(I18n.t(n)).foregroundStyle(Sem.cur.text) }
++                        }
++                    }
++                }
++                Section(I18n.t("클라우드")) {
++                    Button(I18n.t("클라우드에 올리기")) { st.kick() }.disabled(Login.user == nil)
++                    Button(I18n.t("클라우드에서 가져오기")) { st.kick() }.disabled(Login.user == nil)
++                    if Login.user == nil { Text(I18n.t("로그인한 상태에서만 클라우드를 사용합니다")).font(.caption) }
++                }
++                Section {
++                    NavigationLink(I18n.t("휴지통")) { TrashView() }
++                }
++            }
++            .scrollContentBackground(.hidden)
++            .navigationTitle(I18n.t("설정"))
++            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기"), action: onClose) } }
++        }
++    }
++}
++
++// ★ 휴지통 — 옛 앱 TRASH_GRPS 갈래(적재표·정비·장비·항해일지·문서·체크리스트·달력) · 되살리기 · 완전삭제(표만 남김) · 모두 비우기
++private let TRASH_GRP = ["item": "stow", "gear": "gear", "maint": "gear", "review": "gear", "mlog": "maint", "repair": "maint",
++    "fuel": "maint", "run": "maint", "voyage": "voyage", "vdoc": "docs", "contact": "docs", "check": "check", "sched": "cal"]
++private let TRASH_GRPS = [("stow", "적재표"), ("maint", "정비"), ("gear", "장비"), ("voyage", "항해일지"), ("docs", "문서"), ("check", "체크리스트"), ("cal", "달력")]
++private let KIND_LABEL = ["sched": "일정", "maint": "정기점검", "gear": "장비", "mlog": "정비수첩", "review": "제품 리뷰", "repair": "수리",
++    "voyage": "항해일지", "fuel": "연료", "contact": "연락처", "vdoc": "문서", "check": "체크항목"]
++
++private struct TrashRow: Identifiable {
++    let id: String, g: String, tag: String, name: String, sub: String
++    let restore: () -> Void, purge: () -> Void
++}
++
++struct TrashView: View {
++    @ObservedObject private var st = Store.shared
++    @StateObject private var trash = RecList()
++    @StateObject private var mr = RecList()
++    @StateObject private var items = RecList()
++    @State private var ask: (String, () -> Void)?
++    @State private var asking = false
++
++    private var tShown: [J] { trash.rows.filter { !$0.b("gone") } }
++    private var mShown: [J] { mr.rows.filter { !$0.b("gone") } }
++
++    private var rows: [TrashRow] {
++        let tr = trash.rows, it = items.rows
++        let a: [TrashRow] = tShown.map { x in
++            let nm = (x.b("box") ? "📦 " : "") + ((x.s("name") ?? "").isEmpty ? I18n.t("(이름 없음)") : x.s("name")!) + " ×" + (x.s("qty") ?? "") + (x.s("unit") ?? "")
++            return TrashRow(id: "t" + x.id, g: "stow", tag: "", name: nm, sub: "",
++                            restore: { Store.shared.restoreItem(x, trash: tr, items: it) },
++                            purge: { Store.shared.purge("trash", [x] + tr.filter { $0.s("parentId") == x.id }) })
++        }
++        let b: [TrashRow] = mShown.reversed().map { e in
++            let d = J(o: e.o["data"] as? [String: Any] ?? [:])
++            let k = e.s("kind") ?? ""
++            let nm = ["name", "title", "label"].compactMap { d.s($0) }.first { !$0.isEmpty }
++                ?? (k == "voyage" ? Kinds.voyName(d) : k == "gear" ? Kinds.gearName(d) : I18n.t("항목"))
++            return TrashRow(id: "m" + e.id, g: TRASH_GRP[k] ?? "docs", tag: I18n.t(KIND_LABEL[k] ?? k), name: nm,
++                            sub: I18n.t("{date} 삭제").replacingOccurrences(of: "{date}", with: String((e.s("delAt") ?? "").prefix(10))),
++                            restore: { Store.shared.mrRestore(e) }, purge: { Store.shared.purge("mrtrash", [e]) })
++        }
++        return (a + b).sorted { x, y in
++            (TRASH_GRPS.firstIndex { $0.0 == x.g } ?? 99) < (TRASH_GRPS.firstIndex { $0.0 == y.g } ?? 99)
++        }
++    }
++
++    var body: some View {
++        let all = rows
++        List {
++            if all.isEmpty { Text(I18n.t("휴지통이 비어 있습니다")) }
++            ForEach(TRASH_GRPS, id: \.0) { g, label in
++                let rs = all.filter { $0.g == g }
++                if !rs.isEmpty {
++                    Section(I18n.t(label)) {
++                        ForEach(rs) { r in
++                            HStack {
++                                VStack(alignment: .leading) {
++                                    Text((r.tag.isEmpty ? "" : "[" + r.tag + "] ") + r.name)
++                                    if !r.sub.isEmpty { Text(r.sub).font(.caption).foregroundStyle(Sem.cur.muted) }
++                                }
++                                Spacer()
++                                Button(I18n.t("되돌리기"), action: r.restore).buttonStyle(.borderless)
++                                Button(I18n.t("완전삭제")) {
++                                    ask = (I18n.t("\"{name}\" 항목을 완전히 삭제합니다. 복구할 수 없습니다. 계속할까요?").replacingOccurrences(of: "{name}", with: r.name), r.purge)
++                                    asking = true
++                                }.buttonStyle(.borderless).foregroundStyle(Sem.cur.red)
++                            }
++                        }
++                    }
++                }
++            }
++        }
++        .scrollContentBackground(.hidden)
++        .navigationTitle(I18n.t("휴지통"))
++        .toolbar {
++            if !all.isEmpty {
++                Button(I18n.t("모두 비우기")) {
++                    let t = tShown, m = mShown
++                    ask = (I18n.t("휴지통의 {n}개 항목을 모두 삭제합니다. 복구할 수 없습니다. 계속할까요?").replacingOccurrences(of: "{n}", with: String(all.count)),
++                           { Store.shared.purge("trash", t); Store.shared.purge("mrtrash", m) })
++                    asking = true
++                }.foregroundStyle(Sem.cur.red)
++            }
++        }
++        .alert(ask?.0 ?? "", isPresented: $asking) {
++            Button(I18n.t("완전삭제"), role: .destructive) { ask?.1(); ask = nil }
++            Button(I18n.t("취소"), role: .cancel) { ask = nil }
++        }
++        .onAppear {
++            trash.watch(st.boat?.id, "trash"); mr.watch(st.boat?.id, "mrtrash"); items.watch(st.boat?.id, "items")
++        }
++    }
++}
+diff --git a/native/ios/Baetnil/Shell.swift b/native/ios/Baetnil/Shell.swift
+--- a/native/ios/Baetnil/Shell.swift
++++ b/native/ios/Baetnil/Shell.swift
+@@ -28,6 +28,7 @@ struct ShellView: View {
+     @State private var sub: [MainTab: String] = [:]
+     @State private var inner: [String: String] = [:]
+     @State private var setup = false
++    @State private var settings = false
+ 
+     var body: some View {
+         TabView(selection: $main) {
+@@ -46,11 +47,18 @@ struct ShellView: View {
+                     }
+                     content(m).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                 }
++                // 옛 앱 #tabbar — 노을 #081020, 검정 #0B0D0F
++                .toolbarBackground(Sem.cur.tab, for: .tabBar)
++                .toolbarBackground(.visible, for: .tabBar)
+                 .tabItem { Label(I18n.t(m.rawValue), systemImage: m.icon) }
+                 .tag(m)
+             }
+         }
+         .sheet(isPresented: $setup) { BoatSetupView { setup = false } }
++        .fullScreenCover(isPresented: $settings) {
++            SettingsView(onClose: { settings = false }, onSignOut: onSignOut, onNewBoat: { settings = false; setup = true })
++                .modifier(LookRoot(theme: st.theme, size: st.size))
++        }
+     }
+ 
+     @ViewBuilder private func content(_ m: MainTab) -> some View {
+@@ -91,14 +99,7 @@ struct ShellView: View {
+             Text(st.status.isEmpty ? "" : I18n.t(st.status)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+             Spacer()
+             Button(I18n.t(st.locked ? "보기 전용" : "편집 중")) { st.setLocked(!st.locked) }.buttonStyle(.bordered)
+-            Menu {
+-                ForEach(I18n.langs, id: \.self) { l in
+-                    Button(["ko": "한국어", "en": "English", "ru": "Русский", "ja": "日本語"][l]!) { I18n.setLang(l) }
+-                }
+-                Divider()
+-                if Login.user != nil { Button(I18n.t("로그아웃")) { Login.out(); onSignOut() } }
+-                else { Button(I18n.t("로그인")) { onSignOut() } }
+-            } label: { Image(systemName: "line.3.horizontal").padding(8) }
++            Button { settings = true } label: { Image(systemName: "line.3.horizontal").padding(8) }.accessibilityLabel(I18n.t("메뉴"))
+         }.padding(.horizontal, 12).padding(.vertical, 6)
+     }
+ }
+diff --git a/native/ios/Baetnil/Store.swift b/native/ios/Baetnil/Store.swift
+--- a/native/ios/Baetnil/Store.swift
++++ b/native/ios/Baetnil/Store.swift
+@@ -47,6 +47,8 @@ final class Store: ObservableObject {
+     @Published var cur: String? = UserDefaults.standard.string(forKey: "bt_curboat")
+     @Published var status = ""
+     @Published var locked = UserDefaults.standard.bool(forKey: "bt_locked")
++    @Published var theme = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"   // 옛 앱 bt_theme — sunset · light · black
++    @Published var size = UserDefaults.standard.string(forKey: "bt_fs") ?? "normal"      // 옛 앱 bt_fs — normal · big · bigger
+     private var boatObs: AnyDatabaseCancellable?
+ 
+     var boat: J? { boats.first { $0.id == cur } ?? boats.first }
+@@ -116,6 +118,67 @@ final class Store: ObservableObject {
+ 
+     // 옛 앱 boatCc — 사람이 고른 나라(bt_cc) → 모르면 '' (짐작하지 않는다)
+     var cc: String { UserDefaults.standard.string(forKey: "bt_cc") ?? "" }
++    func setCc(_ v: String) { UserDefaults.standard.set(v, forKey: "bt_cc"); objectWillChange.send() }
++    func setLook(_ k: String, _ v: String) {
++        if k == "theme" { theme = v; UserDefaults.standard.set(v, forKey: "bt_theme") }
++        if k == "size" { size = v; UserDefaults.standard.set(v, forKey: "bt_fs") }
++    }
++
++    // ── 휴지통 (옛 앱 restoreItem · mrRestore · purgeItem · mrPurge · purgeAll)
++    nonisolated static let KIND_COLL = ["maint": "maint", "gear": "maint", "mlog": "maint", "review": "reviews", "sched": "scheds",
++        "repair": "repair", "voyage": "voyage", "fuel": "fuel", "run": "runs", "contact": "contacts", "vdoc": "vdocs", "check": "checkt"]
++    // 완전삭제는 줄을 없애지 않고 표만 남긴다 (옛 goneStub — 꺼져 있던 기기가 되살리지 못하게)
++    nonisolated static func goneStub(_ x: J) -> [String: Any] {
++        var o: [String: Any] = ["id": x.o["id"] ?? NSNull(), "gone": true, "goneAt": ISO8601DateFormatter.ms.string(from: Date())]
++        if let k = x.o["kind"] { o["kind"] = k }
++        if let d = x.o["data"] as? [String: Any], let i = d["id"] { o["data"] = ["id": i] }
++        return o
++    }
++    func restoreItem(_ t: J, trash: [J], items: [J]) {
++        guard let b = boat?.id, !t.b("gone") else { return }
++        let set = [t] + (t.b("box") ? trash.filter { $0.s("parentId") == t.id } : [])
++        let now = Int64(Date().timeIntervalSince1970 * 1000)
++        let rows: [(String, String)] = set.map { x in
++            var o = x.o; o.removeValue(forKey: "_delAt")
++            if x.id == t.id, let p = x.s("parentId"), !items.contains(where: { $0.id == p }), !trash.contains(where: { $0.id == p }) { o["parentId"] = NSNull() }
++            return (x.id, JSONText.str(o))
++        }
++        Task.detached { [db] in
++            try? await db.q.write { d in
++                for (id, json) in rows {
++                    try Rec(boatId: b, coll: "items", id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d)
++                    if var r = try Rec.filter(Column("boatId") == b && Column("coll") == "trash" && Column("id") == id).fetchOne(d) {
++                        r.deleted = true; r.updatedAt = now; try r.save(d)
++                    }
++                }
++            }
++            await MainActor.run { Store.shared.kick() }
++        }
++    }
++    func mrRestore(_ e: J) {
++        guard let b = boat?.id, !e.b("gone"), let d0 = e.o["data"] as? [String: Any], let coll = Store.KIND_COLL[e.s("kind") ?? ""] else { return }
++        let now = Int64(Date().timeIntervalSince1970 * 1000), id = Val.str(d0["id"]), json = JSONText.str(d0), eid = e.id
++        Task.detached { [db] in
++            try? await db.q.write { d in
++                try Rec(boatId: b, coll: coll, id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d)
++                if var r = try Rec.filter(Column("boatId") == b && Column("coll") == "mrtrash" && Column("id") == eid).fetchOne(d) {
++                    r.deleted = true; r.updatedAt = now; try r.save(d)
++                }
++            }
++            await MainActor.run { Store.shared.kick() }
++        }
++    }
++    func purge(_ coll: String, _ xs: [J]) {
++        guard let b = boat?.id else { return }
++        let now = Int64(Date().timeIntervalSince1970 * 1000)
++        let rows = xs.map { ($0.id, JSONText.str(Store.goneStub($0))) }
++        Task.detached { [db] in
++            try? await db.q.write { d in
++                for (id, json) in rows { try Rec(boatId: b, coll: coll, id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d) }
++            }
++            await MainActor.run { Store.shared.kick() }
++        }
++    }
+ 
+     // 새 배 (옛 앱 createBoat — 기본 등급·연료 설정·공개 기본값 그대로)
+     func createBoat(name: String, type: String, port: String) {
+diff --git a/native/ios/Baetnil/Today.swift b/native/ios/Baetnil/Today.swift
+--- a/native/ios/Baetnil/Today.swift
++++ b/native/ios/Baetnil/Today.swift
+@@ -1,8 +1,8 @@
+ import SwiftUI
+ 
+ // ★ 오늘 — 옛 앱 renderHome 카드 차례 그대로 (안드로이드 Today.kt 와 같다).
+-private let RED = Color(red: 0xF0/255, green: 0x5B/255, blue: 0x52/255)
+-private let AMBER = Color(red: 0xE8/255, green: 0xB3/255, blue: 0x3C/255)
++private var RED: Color { Sem.cur.red }       // 테마마다 옛 앱 규칙으로 바꾼 색
++private var AMBER: Color { Sem.cur.amber }
+ 
+ struct TodayView: View {
+     var go: (MainTab, String, String?) -> Void
+@@ -27,7 +27,7 @@ struct TodayView: View {
+                         let warns = Wx.warnings(st.boat?.o["spec"] as? [String: Any], n)
+                         let bad = warns.contains { $0.high }
+                         Text(I18n.t(bad ? "출항하지 마세요" : warns.isEmpty ? "출항해도 좋습니다" : "조심하세요")).bold()
+-                            .foregroundStyle(bad ? RED : warns.isEmpty ? Color(hex: 0x46B87C) : AMBER)
++                            .foregroundStyle(bad ? RED : warns.isEmpty ? Sem.cur.green : AMBER)
+                         Text(wxLine(n))
+                     } else {
+                         Text(I18n.t(wx.err ? "날씨 정보를 불러오지 못했습니다" : "날씨 정보를 불러오는 중입니다…")).foregroundStyle(.secondary)
+@@ -111,7 +111,7 @@ struct TodayView: View {
+             body()
+         }
+         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+-        .background(RoundedRectangle(cornerRadius: 16).fill(Color(.secondarySystemBackground)))
++        .background(RoundedRectangle(cornerRadius: 16).fill(Sem.cur.card))
+         .onTapGesture(perform: action)
+     }
+ }
+diff --git a/native/ios/Baetnil/WxView.swift b/native/ios/Baetnil/WxView.swift
+--- a/native/ios/Baetnil/WxView.swift
++++ b/native/ios/Baetnil/WxView.swift
+@@ -28,7 +28,7 @@ struct WxView: View {
+                     VStack(alignment: .leading, spacing: 8) {
+                         Text(I18n.t("현재 위치는 로그인하신 분만 사용할 수 있습니다.") + "\n" + I18n.t("로그인하시거나, 지점을 직접 추가해 주세요."))
+                         Button(I18n.t("로그인"), action: onLogin).buttonStyle(.borderedProminent)
+-                    }.padding().background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
++                    }.padding().background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
+                 } else if let m = msg { Text(m).foregroundStyle(.red) }
+                 content
+@@ -64,15 +64,15 @@ struct WxView: View {
+                           n.temp.map { "\(Int($0.rounded()))°" }].compactMap { $0 }.joined(separator: " · ")).font(.footnote)
+                 }.frame(maxWidth: .infinity, alignment: .leading)
+                 Button("▶") { sel = min(hours.count - 1, i + 1) }.buttonStyle(.bordered)
+-            }.padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
++            }.padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
+             if st.boat != nil, let spec = st.boat?.o["spec"] as? [String: Any] {
+                 let warns = Wx.warnings(spec, n)
+                 let bad = warns.contains { $0.high }
+                 VStack(alignment: .leading) {
+                     Text(I18n.t(bad ? "출항하지 마세요" : warns.isEmpty ? "출항해도 좋습니다" : "조심하세요")).bold()
+-                        .foregroundStyle(Color(hex: bad ? 0xF05B52 : warns.isEmpty ? 0x46B87C : 0xE8B33C))
++                        .foregroundStyle(bad ? Sem.cur.red : warns.isEmpty ? Sem.cur.green : Sem.cur.amber)
+                     ForEach(Array(warns.enumerated()), id: \.offset) { _, x in Text(I18n.t(x.text)).font(.footnote) }
+-                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
++                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
+             }
+             HStack(alignment: .top, spacing: 0) {
+                 VStack(spacing: 0) { ForEach(["시각","바람","풍속 kt","돌풍","파고 m","기온","비 mm","조위 cm"], id: \.self) { cell(I18n.t($0), bold: true) } }.frame(width: 58)
+@@ -109,7 +109,7 @@ struct WxView: View {
+                         Text(f.string(from: Date(timeIntervalSince1970: p.t / 1000)) + "  " + I18n.t(p.hi ? "만조" : "간조") + "  \(Int((p.v * 100).rounded()))cm")
+                     }
+                     if let s = w.tide?["source"] as? String { Text(s).font(.caption2).foregroundStyle(.secondary) }
+-                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
++                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
+             }
+             Text("Open-Meteo").font(.caption2).foregroundStyle(.secondary)
