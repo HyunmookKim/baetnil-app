@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #15
+워크플로: 새 앱 빌드 (native-build) #17
 결과: success
-커밋: 106a055 새 앱(아이폰): Store·Seeds·앱 틀·배 등록·적재표 목록 · Sync _m·휴지통 규칙
-시작: 2026-12-12T07:27:34Z · 끝: 2026-12-12T07:34:36Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48947027277
+커밋: 254f679 새 앱(아이폰): 적재표 목록 · Sync _m·휴지통 규칙
+시작: 2026-12-12T07:29:22Z · 끝: 2026-12-12T07:39:52Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48947183339
 
 ── 작업: android → success
   1. Set up job → success
