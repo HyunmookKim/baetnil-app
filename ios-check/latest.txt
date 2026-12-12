@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #390
+워크플로: iOS build check (ios-check) #391
 결과: success
-커밋: 63c30c0 새 앱 빌드 다시 돌림 (settings1 패치 붙인 뒤)
-시작: 2026-12-12T08:44:17Z · 끝: 2026-12-12T08:49:08Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48953849198
+커밋: 7b5a692 패치: 아이폰 설정 · 화면(노을/흰색/검정 · 글자 크기) · 휴지통 — 안드로이드와 같게
+시작: 2026-12-12T13:45:35Z · 끝: 2026-12-12T13:50:41Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48981473131
 
 ── 작업: build → success
   1. Set up job → success
