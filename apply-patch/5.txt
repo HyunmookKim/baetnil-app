@@ -1,0 +1,12 @@
+워크플로: 패치 붙이기 (apply-patch) #5
+결과: success
+커밋: 076b8de 패치: 아이폰 Kinds — 도우미 함수 nonisolated (Swift 6 빌드 오류 고침)
+시작: 2026-12-12T08:14:19Z · 끝: 2026-12-12T08:14:31Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48951148906
+
+── 작업: apply → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아직 안 붙인 패치를 붙인다 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
