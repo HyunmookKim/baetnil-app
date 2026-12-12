@@ -26,6 +26,7 @@ import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
 import kr.baetnil.app.Auth
+import kr.baetnil.app.BuildConfig
 import kr.baetnil.app.I18n
 import kr.baetnil.app.I18n.tsub
 import kr.baetnil.app.data.*
@@ -261,7 +262,7 @@ private fun SeriesApply(look: Look, onClose: () -> Unit, onSent: () -> Unit) {
                                 Say.tell(t("보내 주셔서 감사합니다.\n\n확인 후 수정하겠습니다."), kind = "good")
                             } else if (Say.ask(t("보내지 못했습니다.\n\n") + t("\n\n메일로 보내시겠습니까?"), t("보내기"))) {
                                 // 옛 앱 supportMail — 제목에 [뱃일] 을 붙인다
-                                val body = text + "\n\n─────────────\n" + "앱 " + kr.baetnil.app.BuildConfig.VERSION_NAME + "\n" + (Auth.user()?.email?.let { "계정 $it" } ?: "로그인 안 함")
+                                val body = text + "\n\n─────────────\n" + "앱 " + BuildConfig.VERSION_NAME + "\n" + (Auth.user()?.email?.let { "계정 $it" } ?: "로그인 안 함")
                                 val u = Uri.parse("mailto:help@baetnil.com?subject=" + Uri.encode("[뱃일] " + t("연재자 신청")) + "&body=" + Uri.encode(body))
                                 runCatching { ctx.startActivity(Intent(Intent.ACTION_SENDTO, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                     .onFailure { Say.tell(t("메일 앱을 열지 못했습니다.") + "\n\n" + tsub("{addr}으로 보내 주세요.", mapOf("addr" to "help@baetnil.com")), kind = "bad") }

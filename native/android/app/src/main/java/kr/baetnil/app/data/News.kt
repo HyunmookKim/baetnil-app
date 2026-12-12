@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
+import kr.baetnil.app.BuildConfig
 import kr.baetnil.app.I18n
 import kr.baetnil.app.t
 import kr.baetnil.app.I18n.tsub
@@ -482,7 +483,7 @@ object News {
         val body = text.trim(); if (body.isEmpty()) return false
         val id = "sp" + java.lang.Long.toString(System.currentTimeMillis(), 36) + (1..4).map { "0123456789abcdefghijklmnopqrstuvwxyz".random() }.joinToString("")
         val dm = app.resources.displayMetrics
-        val info = listOf("앱 " + kr.baetnil.app.BuildConfig.VERSION_NAME, "화면 " + Math.round(dm.widthPixels / dm.density) + "×" + Math.round(dm.heightPixels / dm.density),
+        val info = listOf("앱 " + BuildConfig.VERSION_NAME, "화면 " + Math.round(dm.widthPixels / dm.density) + "×" + Math.round(dm.heightPixels / dm.density),
             "보던 곳 $where", "온라인", "Android " + android.os.Build.VERSION.RELEASE + " · " + android.os.Build.MODEL).joinToString(" · ")
         val doc = mapOf("id" to id, "kind" to kind, "text" to body, "info" to info, "by" to u.uid, "byName" to (u.displayName ?: ""),
             "email" to (u.email ?: ""), "ts" to isoNow(), "done" to false)

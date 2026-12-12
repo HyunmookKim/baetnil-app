@@ -30,6 +30,8 @@ struct WxView: View {
                         Button(I18n.t("로그인"), action: onLogin).buttonStyle(.borderedProminent)
                     }.padding().background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
                 } else if let m = msg { Text(m).foregroundStyle(.red) }
+                // 해상 특보 — 옛 앱 wxAlertBox (머리 바로 밑)
+                WxAlertBox(la: place?.lat, lo: place?.lon, boat: st.boat).padding(.horizontal, -12)
                 content
             }.padding(12)
         }

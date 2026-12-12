@@ -24,6 +24,7 @@ enum MainTab: String, CaseIterable, Identifiable {
 struct ShellView: View {
     var onSignOut: () -> Void
     @StateObject private var st = Store.shared
+    @ObservedObject private var nw = News.shared
     @State private var main: MainTab = .home
     @State private var sub: [MainTab: String] = [:]
     @State private var inner: [String: String] = [:]
@@ -40,7 +41,13 @@ struct ShellView: View {
                             HStack(spacing: 18) {
                                 ForEach(m.subs, id: \.0) { k, label in
                                     let on = (sub[m] ?? m.subs[0].0) == k
-                                    Button(I18n.t(label)) { sub[m] = k }.font(.system(size: 17)).foregroundStyle(on ? .primary : .secondary)
+                                    Button { sub[m] = k } label: {
+                                        HStack(spacing: 4) {
+                                            Text(I18n.t(label))
+                                            // 옛 앱 .dot — 새 소식 · 특보가 있으면 「뉴스」 옆에 붉은 점
+                                            if k == "news" && (nw.fresh || nw.wxOn) { Circle().fill(Color(hex: 0xE0574C)).frame(width: 7, height: 7) }
+                                        }
+                                    }.font(.system(size: 17)).foregroundStyle(on ? .primary : .secondary)
                                 }
                             }.padding(.horizontal, 16).padding(.vertical, 6)
                         }
@@ -51,10 +58,13 @@ struct ShellView: View {
                 .toolbarBackground(Sem.cur.tab, for: .tabBar)
                 .toolbarBackground(.visible, for: .tabBar)
                 .tabItem { Label(I18n.t(m.rawValue), systemImage: m.icon) }
+                .badge(m == .home && (nw.fresh || nw.wxOn) ? Text(" ") : nil)
                 .tag(m)
             }
         }
         .environment(\.toLogin, onSignOut)
+        // 앱을 켤 때 · 배를 바꿀 때 새 소식 · 특보를 본다 (옛 앱 checkNewsBadge)
+        .task(id: "\(st.boat?.id ?? "")|\(st.boat?.n("lat") ?? -999)|\(st.boat?.n("lon") ?? -999)") { await nw.checkBadge(st.boat) }
         .sheet(isPresented: $setup) {
             BoatSetupView { setup = false }
                 .environment(\.toLogin, { setup = false; onSignOut() })
@@ -82,6 +92,8 @@ struct ShellView: View {
             CalView()
         } else if m == .home && s == "check" {
             CheckView()
+        } else if m == .home && s == "news" {
+            NewsView()
         } else if m == .home && s == "wx" {
             WxView(onLogin: onSignOut)
         } else if m == .home && s == "today" {
