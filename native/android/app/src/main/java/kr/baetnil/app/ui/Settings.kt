@@ -36,6 +36,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
     var page by remember { mutableStateOf("") }
     if (page == "trash") { Trash { page = "" }; return }
     if (page == "trkint") { TrkInt { page = "" }; return }
+    if (page == "muted") { MutedPeople { page = "" }; return }
     // 옛 앱 계류장 [정보] → openBoatInfo — 그 배로 바꾼 뒤 배 정보를 연다
     if (page.startsWith("info:")) { BoatInfo(page.removePrefix("info:")) { page = "" }; return }
     val theme by Store.theme.collectAsState()
@@ -129,6 +130,13 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                     val mb = { b: Long -> Math.round(b / (1024.0 * 1024.0)) }
                     Text(I18n.tsub("{n}장", mapOf("n" to stat.first)) + " · " + I18n.tsub("{a}MB / {b}MB", mapOf("a" to mb(stat.second), "b" to mb(stat.second + free))),
                         fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            // ★ 커뮤니티 — 옛 앱 「차단한 사람」 (openMuted). 되돌릴 길이 없으면 막는 기능을 아무도 안 쓴다
+            Sec(t("커뮤니티")) {
+                Column(Modifier.fillMaxWidth().clickable { page = "muted" }.padding(vertical = 6.dp)) {
+                    Text(t("차단한 사람"), fontWeight = FontWeight.SemiBold)
+                    Text(t("차단을 해제하면 그 사람의 글이 다시 보입니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.height(40.dp))

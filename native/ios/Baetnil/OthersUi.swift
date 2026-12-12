@@ -1,0 +1,331 @@
+import Foundation
+import SwiftUI
+
+// ★ 남의 배 탭 · 커뮤니티 › 배 둘러보기 · 배 페이지 · 신고 · 숨긴 배 · 차단한 사람 화면.
+//   옛 앱 openExplore · exploreRowsHtml · expRowsHtml · paintBoatPage · boatPageBody · reportBoat · openHidden · openMuted · askJoin 그대로.
+//   안드로이드 OthersUi.kt 와 같다.
+
+/// 옛 앱 .chip · .chip.notice · .chip.good — 남의 배 화면 곳곳에 쓴다
+struct OChip: View {
+    let s: String; var kind = ""
+    var body: some View {
+        let look = Store.shared.theme
+        let (bg, fg, bd): (Int, Int, Int) = kind == "notice" ? (0x7A5A2A, 0xFFE0B0, 0x7A5A2A)
+            : kind == "good" ? (0x17453A, 0x7AEFAA, 0x2A6A58)
+            : kind == "engon" ? (0x14304A, 0x7AEFAA, 0x24486C)
+            : kind == "engoff" ? (0x2A1A1A, 0xFF9A8A, 0x2A1A1A) : (0x14304A, 0x9ED0F5, 0x24486C)
+        Text(s).font(.system(size: 11, weight: .heavy)).foregroundStyle(OldColor.of(fg, look)).lineLimit(1)
+            .padding(.horizontal, 9).padding(.vertical, 3)
+            .background(OldColor.of(bg, look), in: Capsule())
+            .overlay(Capsule().stroke(OldColor.of(bd, look), lineWidth: 1))
+            .fixedSize()
+    }
+}
+struct NoneText: View {
+    let s: String
+    var body: some View { Text(s).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity).padding(.vertical, 24) }
+}
+private struct SearchBox: View {
+    let ph: String; @Binding var q: String
+    var body: some View {
+        TextField(ph, text: $q).font(.system(size: 16)).textFieldStyle(.roundedBorder).autocorrectionDisabled()
+    }
+}
+
+/// 배 페이지를 어디서 어느 자리로 여나 (옛 앱 expJump)
+struct BoatOpen: Identifiable { let id = UUID(); let boatId: String; var sec = ""; var rid = "" }
+
+// ── 남의 배 탭 (옛 앱 expKind = expSub)
+struct OthersView: View {
+    let kind: String
+    @ObservedObject private var ex = Explore.shared
+    @ObservedObject private var hide = Hide.shared
+    @ObservedObject private var st = Store.shared
+    @State private var q = ""
+    @State private var open: BoatOpen?
+    @State private var write: CalOpen?
+    private static let PH = ["voyage": "항구 · 배 이름으로 찾기", "maint": "정비 항목 · 계통으로 찾기", "review": "제품 · 제조사 · 종류로 찾기", "boatrv": "제품 · 제조사 · 종류로 찾기"]
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 10) {
+                SearchBox(ph: I18n.t(OthersView.PH[kind] ?? ""), q: $q)
+                if kind == "review" || kind == "boatrv" { writeBtn }
+                content
+            }.padding(14)
+        }
+        .task(id: ex.biz) { await ex.load(ex.biz) }
+        .onChange(of: kind) { _ in q = "" }
+        .fullScreenCover(item: $open) { o in BoatPageCover(o: o) { open = nil } }
+        .sheet(item: $write) { o in RecEditView(k: o.k, start: o.o, isNew: true, locked: st.locked) { write = nil } }
+    }
+    // ★ 4.66 — 리뷰는 「쓰는 것」이다. 인터넷과 상관없이 늘 먼저 그린다.
+    private var writeBtn: some View {
+        Button {
+            guard !st.locked, st.boat != nil else { return }    // 옛 앱 addReview — 잠금 시 조용히 무시
+            var o = Kinds.review.fresh()
+            if kind == "boatrv", let b = st.boat {
+                o = o.with(["typ": "boat", "maker": b.s("maker") ?? "", "model": b.s("model") ?? "", "year": b.o["year"] ?? "", "kind": "", "sys": ""])
+            }
+            write = CalOpen(k: Kinds.review, o: o, isNew: true)
+        } label: { Text(I18n.t(kind == "boatrv" ? "+ 내 배 리뷰" : "+ 제품 리뷰")).frame(maxWidth: .infinity).frame(minHeight: 44) }
+        .buttonStyle(.borderedProminent)
+    }
+    @ViewBuilder private var content: some View {
+        if let e = ex.err[ex.biz], ex.rows[ex.biz] == nil { NoneText(s: e) }
+        else if ex.rows[ex.biz] == nil { NoneText(s: I18n.t("불러오는 중…")) }
+        else {
+            let rows = Oth.rows(ex.seen(ex.biz), kind, q)
+            if rows.isEmpty { empty }
+            else {
+                ForEach(Array(rows.prefix(200).enumerated()), id: \.offset) { _, o in
+                    Button { open = BoatOpen(boatId: o.b.id, sec: kind == "boatrv" ? "review" : kind, rid: o.r.id) } label: { ExpRow(kind: kind, o: o) }
+                        .buttonStyle(.plain)
+                    Divider()
+                }
+            }
+        }
+    }
+    @ViewBuilder private var empty: some View {
+        let why = ["voyage": "아직 공개된 항해일지가 없습니다", "maint": "아직 공개된 정비수첩이 없습니다",
+                   "review": "아직 공개된 제품 리뷰가 없습니다", "boatrv": "아직 공개된 배 리뷰가 없습니다"]
+        NoneText(s: I18n.t(q.isEmpty ? (why[kind] ?? "") : "검색 결과가 없습니다"))
+        if q.isEmpty {
+            Text(I18n.t(kind == "maint" ? "내 정비 기록에 「정비 절차」를 입력하고 공개를 켜면 여기에 표시됩니다."
+                : (kind == "review" || kind == "boatrv") ? "위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰」를 켜면 여기에 표시됩니다."
+                : "배 공개 설정에서 「항해일지」를 켜면 여기에 표시됩니다."))
+                .foregroundStyle(OldColor.of(0x7B8794, st.theme)).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+// 기록 한 줄 — 어느 배 것인지 늘 붙인다 (옛 앱 expRowsHtml)
+private struct ExpRow: View {
+    let kind: String; let o: Oth.Row
+    var body: some View {
+        let r = o.r
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Text(title).fontWeight(.bold).lineLimit(2)
+                if kind == "voyage", !r.arr("photos").isEmpty { OChip(s: I18n.tsub("사진 {n}", ["n": r.arr("photos").count])) }
+                if kind == "maint" { OChip(s: I18n.tsub("{n}단계", ["n": r.arr("how").count])) }
+                if kind == "maint", let h = Pub.num(r.o["hard"]), h > 0 { Text(Gear.hardText(Int(h))).font(.system(size: 13)) }
+                if (kind == "review" || kind == "boatrv"), (Pub.num(r.o["stars"]) ?? 0) > 0 { Text(Oth.rvStarText(r.o["stars"])).font(.system(size: 13)) }
+            }
+            ForEach(subs, id: \.self) { s in Text(s).font(.system(size: 13.5)).foregroundStyle(Sem.cur.muted).lineLimit(2) }
+            Text([o.b.s("name"), o.b.s("port")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                .font(.system(size: 13.5)).foregroundStyle(Sem.cur.muted)
+        }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+    }
+    private var title: String {
+        let r = o.r
+        if kind == "voyage" { let n = Oth.pubVoyName(r); return n.isEmpty ? (r.s("date") ?? "") : n }
+        if kind == "maint" { return r.s("title") ?? "" }
+        return (r.s("title") ?? "").isEmpty ? (r.s("kind") ?? "") : r.s("title")!
+    }
+    private var subs: [String] {
+        let r = o.r
+        if kind == "voyage" {
+            let d = Oth.voyNmNum(r)
+            return [[r.s("date"), d > 0 ? Oth.jsNum((d * 10).rounded() / 10) + " NM" : nil, (r.s("kind") ?? "").isEmpty ? nil : I18n.t(r.s("kind")!)]
+                .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")]
+        }
+        if kind == "maint" {
+            let g = (r.s("gear") ?? "").isEmpty ? [r.s("maker"), r.s("model")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ") : r.s("gear")!
+            let w: String? = Pub.truthy(r.o["work"]) ? I18n.tsub("소요 시간 {v}", ["v": Oth.durOf(r.o["work"])]) : nil
+            return [[g, (r.s("kind") ?? "").isEmpty ? nil : I18n.t(r.s("kind")!), r.s("date"), w].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")]
+        }
+        var tags: [String] = []
+        if Pub.truthy(r.o["year"]) { tags.append(I18n.tsub("{n}년식", ["n": Val.str(r.o["year"])])) }
+        if let u = r.s("used"), !u.isEmpty { tags.append(Oth.rvUsedName(u)) }
+        if Pub.isBool(r.o["again"]) == true { tags.append(I18n.t("재구매 의사 있음")) }
+        if Pub.isBool(r.o["again"]) == false { tags.append(I18n.t("재구매 의사 없음")) }
+        if let p = r.o["price"], !(p is NSNull) { tags.append(Oth.money(p) + I18n.t((r.s("cur") ?? "").isEmpty ? "원" : r.s("cur")!)) }
+        return [String((r.s("text") ?? "").prefix(70)), tags.joined(separator: " · ")].filter { !$0.isEmpty }
+    }
+}
+
+// ── 커뮤니티 › 배 둘러보기 (옛 앱 openExplore · exploreRowsHtml)
+struct ExploreView: View {
+    @ObservedObject private var ex = Explore.shared
+    @ObservedObject private var hide = Hide.shared
+    @State private var q = ""
+    @State private var open: BoatOpen?
+    @State private var hidden = false
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Button(I18n.t("전체")) { ex.biz = false }.buttonStyle(.bordered).tint(ex.biz ? Color.gray : Color.accentColor)
+                    Button(I18n.t("영업")) { ex.biz = true }.buttonStyle(.bordered).tint(ex.biz ? Color.accentColor : Color.gray)
+                }
+                SearchBox(ph: I18n.t("배 이름 · 항구 · 제조사 · 모델로 찾기"), q: $q)
+                rows
+            }.padding(14)
+        }
+        .task(id: ex.biz) { await ex.load(ex.biz) }
+        .fullScreenCover(item: $open) { o in BoatPageCover(o: o) { open = nil } }
+        .sheet(isPresented: $hidden) { NavigationStack { HiddenBoatsView() }.modifier(LookRoot(theme: Store.shared.theme, size: Store.shared.size)) }
+    }
+    @ViewBuilder private var rows: some View {
+        if let e = ex.err[ex.biz], ex.rows[ex.biz] == nil { NoneText(s: e) }
+        else if ex.rows[ex.biz] == nil { NoneText(s: I18n.t("불러오는 중…")) }
+        else {
+            let list = Oth.boatFilter(Explore.visible(Hide.filterHidden(ex.seen(ex.biz))), q)
+            let hid = Hide.hiddenBoats().count
+            if list.isEmpty { NoneText(s: I18n.t(!q.isEmpty ? "찾는 배가 없습니다" : ex.biz ? "영업 배가 아직 없습니다" : "공개된 배가 아직 없습니다")) }
+            ForEach(list) { x in
+                Button { open = BoatOpen(boatId: x.id) } label: { ExpBoatRow(x: x) }.buttonStyle(.plain)
+                Divider()
+            }
+            if hid > 0 {
+                Button(I18n.tsub("숨긴 배 {n}척 보기", ["n": hid])) { hidden = true }.buttonStyle(.bordered).frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+private struct ExpBoatRow: View {
+    let x: J
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Text((x.s("name") ?? "").isEmpty ? I18n.t("이름 없음") : x.s("name")!).fontWeight(.bold)
+                OChip(s: I18n.t(x.s("typeName") ?? ""))
+                if Pub.truthy(x.o["biz"]) { OChip(s: I18n.t("영업"), kind: "notice") }
+            }
+            Text([x.s("port"), x.s("maker"), x.s("model")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                .font(.system(size: 13.5)).foregroundStyle(Sem.cur.muted)
+        }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+    }
+}
+
+// ── 숨긴 배 (옛 앱 openHidden)
+struct HiddenBoatsView: View {
+    @ObservedObject private var hide = Hide.shared
+    @State private var names: [String: J] = [:]
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        let ids = Hide.hiddenBoats()
+        List {
+            if ids.isEmpty { Text(I18n.t("숨긴 배가 없습니다")).foregroundStyle(Sem.cur.muted) }
+            ForEach(ids, id: \.self) { id in
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(names[id]?.s("name") ?? I18n.t(names[id] == nil ? "불러오는 중…" : "(삭제된 배)")).fontWeight(.bold)
+                        Text(I18n.t(names[id]?.s("typeName") ?? "")).font(.caption).foregroundStyle(Sem.cur.muted)
+                    }
+                    Spacer()
+                    Button(I18n.t("다시 보기")) { Hide.unhideBoat(id) }.buttonStyle(.bordered)
+                }
+            }
+        }
+        .navigationTitle(I18n.t("숨긴 배"))
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기")) { dismiss() } } }
+        .task {
+            for id in ids where names[id] == nil {
+                let x = try? await Pub.one(id)
+                names[id] = J(o: x ?? ["id": id, "name": I18n.t("(삭제된 배)")])
+            }
+        }
+    }
+}
+
+// ── 차단한 사람 (옛 앱 openMuted) — 되돌릴 길이 없으면 막는 기능을 아무도 안 쓴다
+struct MutedView: View {
+    @ObservedObject private var hide = Hide.shared
+    var body: some View {
+        let ids = Hide.hiddenPeople()
+        List {
+            if ids.isEmpty { Text(I18n.t("차단한 사람이 없습니다")).foregroundStyle(Sem.cur.muted) }
+            ForEach(ids, id: \.self) { id in
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(Hide.mutedName(id).isEmpty ? I18n.t("(이름 없음)") : Hide.mutedName(id)).fontWeight(.bold)
+                        Text(String(id.suffix(6))).font(.caption).foregroundStyle(Sem.cur.muted)
+                    }
+                    Spacer()
+                    Button(I18n.t("다시 보기")) { Hide.unmutePerson(id) }.buttonStyle(.bordered)
+                }
+            }
+        }
+        .navigationTitle(I18n.t("차단한 사람"))
+    }
+}
+
+// ── 신고하기 (옛 앱 reportBoat · openForm 'pick')
+struct ReportForm: View {
+    let kind: String; let target: String; var extra: [String: Any] = [:]; var good = "신고했습니다.\n확인 후 조치하겠습니다."
+    let onClose: () -> Void
+    @State private var reason = "spam"
+    @State private var note = ""
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(I18n.t("사유")) {
+                    ForEach(Report.REASONS, id: \.v) { r in
+                        Button { reason = r.v } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(I18n.t(r.name)).fontWeight(.bold)
+                                    Text(I18n.t(r.sub)).font(.caption).foregroundStyle(Sem.cur.muted)
+                                }
+                                Spacer()
+                                if reason == r.v { Image(systemName: "checkmark") }
+                            }.contentShape(Rectangle())
+                        }.buttonStyle(.plain)
+                    }
+                }
+                Section(I18n.t("설명 (선택)")) {
+                    TextField(I18n.t("상황 설명"), text: $note, axis: .vertical).lineLimit(3...8).font(.system(size: 16))
+                }
+            }
+            .navigationTitle(I18n.t("신고하기"))
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
+                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("보내기")) { send() } }
+            }
+        }
+    }
+    private func send() {
+        guard var b = Report.body(kind, target, reason, note) else { Say.tell(I18n.t("신고를 접수하지 못했습니다"), kind: "bad"); return }
+        for (k, v) in extra { b[k] = v }
+        let msg = good
+        onClose()
+        Task { @MainActor in
+            do { try await Report.send(b); Say.tell(I18n.t(msg), kind: "good") }
+            catch { Say.tell(I18n.t("보내지 못했습니다: ") + error.localizedDescription, kind: "bad") }
+        }
+    }
+}
+
+// ── 참여 신청 (옛 앱 askJoin) — 선주에게 한마디를 남긴다
+struct JoinForm: View {
+    let boatId: String; let boatName: String; let onClose: () -> Void
+    @State private var msg = ""
+    @State private var err = false
+    var body: some View {
+        NavigationStack {
+            Form {
+                Text((boatName.isEmpty ? "" : boatName + " — ") + I18n.t("선주가 승인하면 배 목록에 나타납니다.")).foregroundStyle(Sem.cur.muted)
+                Section(I18n.t("선장님께 한마디")) {
+                    TextField(I18n.t("누구인지, 어떻게 알게 되었는지 입력해 주세요"), text: $msg, axis: .vertical).lineLimit(4...10).font(.system(size: 16))
+                    if err { Text(I18n.t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.")).foregroundStyle(Sem.cur.red) }
+                }
+            }
+            .navigationTitle(I18n.t("참여 신청@@보내기"))
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
+                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("신청")) { send() } }
+            }
+        }
+    }
+    private func send() {
+        let m = msg.trimmingCharacters(in: .whitespacesAndNewlines)
+        if m.isEmpty { err = true; return }
+        let id = boatId
+        onClose()
+        Task { @MainActor in
+            do { try await Invite.request(id, m); Say.tell(I18n.t("신청했습니다.") + "\n\n" + I18n.t("선주가 승인하면 배 목록에 나타납니다."), kind: "good") }
+            catch { Say.tell(I18n.t("신청하지 못했습니다") + ": " + error.localizedDescription, kind: "bad") }
+        }
+    }
+}

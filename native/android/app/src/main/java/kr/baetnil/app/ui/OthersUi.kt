@@ -1,0 +1,352 @@
+package kr.baetnil.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.*
+import kr.baetnil.app.Auth
+import kr.baetnil.app.I18n
+import kr.baetnil.app.data.*
+import kr.baetnil.app.t
+
+// ★ 남의 배 탭 · 커뮤니티 › 배 둘러보기 · 숨긴 배 · 차단한 사람 · 신고 · 참여 신청 화면.
+//   옛 앱 openExplore · exploreRowsHtml · expRowsHtml · reportBoat · openHidden · openMuted · askJoin 그대로.
+//   배 페이지는 BoatPage.kt. 아이폰 OthersUi.swift 와 같다.
+
+/** 옛 앱 .chip · .chip.notice · .chip.good — 남의 배 화면 곳곳에 쓴다 */
+@Composable
+fun OChip(s: String, kind: String = "") {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val (bg, fg, bd) = when (kind) {
+        "notice" -> Triple(0x7A5A2A, 0xFFE0B0, 0x7A5A2A)
+        "good" -> Triple(0x17453A, 0x7AEFAA, 0x2A6A58)
+        "engon" -> Triple(0x14304A, 0x7AEFAA, 0x24486C)
+        "engoff" -> Triple(0x2A1A1A, 0xFF9A8A, 0x2A1A1A)
+        else -> Triple(0x14304A, 0x9ED0F5, 0x24486C)
+    }
+    Text(s, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(fg, look), maxLines = 1,
+        modifier = Modifier.background(OldColor.of(bg, look), RoundedCornerShape(999.dp)).border(1.dp, OldColor.of(bd, look), RoundedCornerShape(999.dp))
+            .padding(horizontal = 9.dp, vertical = 3.dp))
+}
+@Composable
+fun NoneText(s: String) {
+    Text(s, color = LocalSem.current.muted, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp))
+}
+@Composable
+private fun SearchBox(ph: String, q: String, onQ: (String) -> Unit) {
+    OutlinedTextField(q, onQ, placeholder = { Text(ph) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+        textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+}
+
+/** 배 페이지를 어디서 어느 자리로 여나 (옛 앱 expJump) */
+data class BoatOpen(val boatId: String, val sec: String = "", val rid: String = "")
+
+// ── 남의 배 탭 (옛 앱 expKind = expSub)
+private val PH = mapOf("voyage" to "항구 · 배 이름으로 찾기", "maint" to "정비 항목 · 계통으로 찾기", "review" to "제품 · 제조사 · 종류로 찾기", "boatrv" to "제품 · 제조사 · 종류로 찾기")
+@Composable
+fun OthersScreen(kind: String) {
+    val biz by Explore.biz.collectAsState()
+    val rowsAll by Explore.rows.collectAsState()
+    val errs by Explore.err.collectAsState()
+    val hv by Hide.ver.collectAsState()
+    val locked by Store.locked.collectAsState()
+    val boat by Store.boat.collectAsState(initial = null)
+    var q by remember(kind) { mutableStateOf("") }
+    var open by remember { mutableStateOf<BoatOpen?>(null) }
+    var write by remember { mutableStateOf<JsonObject?>(null) }
+    LaunchedEffect(biz) { Explore.load(biz) }
+    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
+        Spacer(Modifier.height(8.dp))
+        SearchBox(t(PH[kind] ?: ""), q) { q = it }
+        // ★ 4.66 — 리뷰는 「쓰는 것」이다. 인터넷과 상관없이 늘 먼저 그린다.
+        if (kind == "review" || kind == "boatrv") {
+            Button({
+                val b = boat
+                if (locked || b == null) return@Button        // 옛 앱 addReview — 잠금 시 조용히 무시
+                var o = Kinds.review.fresh()
+                if (kind == "boatrv") o = JsonObject(o + mapOf("typ" to JsonPrimitive("boat"), "maker" to JsonPrimitive(b.s("maker") ?: ""),
+                    "model" to JsonPrimitive(b.s("model") ?: ""), "year" to (b["year"] ?: JsonPrimitive("")), "kind" to JsonPrimitive(""), "sys" to JsonPrimitive("")))
+                write = o
+            }, Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 44.dp)) { Text(t(if (kind == "boatrv") "+ 내 배 리뷰" else "+ 제품 리뷰")) }
+        }
+        val e = errs[biz]; val got = rowsAll[biz]
+        when {
+            e != null && got == null -> NoneText(e)
+            got == null -> NoneText(t("불러오는 중…"))
+            else -> {
+                val rows = remember(got, kind, q, hv) { Oth.rows(Explore.seen(biz), kind, q) }
+                if (rows.isEmpty()) {
+                    val why = mapOf("voyage" to "아직 공개된 항해일지가 없습니다", "maint" to "아직 공개된 정비수첩이 없습니다",
+                        "review" to "아직 공개된 제품 리뷰가 없습니다", "boatrv" to "아직 공개된 배 리뷰가 없습니다")
+                    NoneText(t(if (q.isEmpty()) why[kind] ?: "" else "검색 결과가 없습니다"))
+                    if (q.isEmpty()) Text(t(when (kind) {
+                        "maint" -> "내 정비 기록에 「정비 절차」를 입력하고 공개를 켜면 여기에 표시됩니다."
+                        "review", "boatrv" -> "위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰」를 켜면 여기에 표시됩니다."
+                        else -> "배 공개 설정에서 「항해일지」를 켜면 여기에 표시됩니다."
+                    }), color = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value)), fontSize = 13.sp)
+                } else LazyColumn(Modifier.fillMaxSize()) {
+                    items(rows.take(200)) { o ->
+                        Box(Modifier.fillMaxWidth().clickable {
+                            open = BoatOpen(o.b.s("id") ?: "", if (kind == "boatrv") "review" else kind, o.r.s("id") ?: "")
+                        }) { ExpRow(kind, o) }
+                        HorizontalDivider()
+                    }
+                }
+            }
+        }
+    }
+    open?.let { BoatPage(it) { open = null } }
+    write?.let { RecEdit(Kinds.review, it, true, locked) { write = null } }
+}
+
+// 기록 한 줄 — 어느 배 것인지 늘 붙인다 (옛 앱 expRowsHtml)
+@Composable
+private fun ExpRow(kind: String, o: Oth.Row) {
+    val r = o.r
+    val muted = LocalSem.current.muted
+    val title = when (kind) {
+        "voyage" -> Oth.pubVoyName(r).ifEmpty { r.s("date") ?: "" }
+        "maint" -> r.s("title") ?: ""
+        else -> (r.s("title") ?: "").ifEmpty { r.s("kind") ?: "" }
+    }
+    val subs: List<String> = when (kind) {
+        "voyage" -> {
+            val d = Oth.voyNmNum(r)
+            listOf(listOf(r.s("date"), if (d > 0) Oth.jsNum(Math.round(d * 10) / 10.0) + " NM" else null, r.s("kind")?.takeIf { it.isNotEmpty() }?.let { t(it) })
+                .filter { !it.isNullOrEmpty() }.joinToString(" · "))
+        }
+        "maint" -> {
+            val g = (r.s("gear") ?: "").ifEmpty { listOfNotNull(r.s("maker"), r.s("model")).filter { it.isNotEmpty() }.joinToString(" ") }
+            val w = if (Pub.truthy(r["work"])) I18n.tsub("소요 시간 {v}", mapOf("v" to Oth.durOf(r["work"]))) else null
+            listOf(listOf(g, r.s("kind")?.takeIf { it.isNotEmpty() }?.let { t(it) }, r.s("date"), w).filter { !it.isNullOrEmpty() }.joinToString(" · "))
+        }
+        else -> {
+            val tags = mutableListOf<String>()
+            if (Pub.truthy(r["year"])) tags.add(I18n.tsub("{n}년식", mapOf("n" to strOf(r["year"]))))
+            r.s("used")?.takeIf { it.isNotEmpty() }?.let { tags.add(Oth.rvUsedName(it)) }
+            if (boolOf(r["again"]) == true) tags.add(t("재구매 의사 있음"))
+            if (boolOf(r["again"]) == false) tags.add(t("재구매 의사 없음"))
+            val p = r["price"]; if (p != null && p !is JsonNull) tags.add(Oth.money(p) + t((r.s("cur") ?: "").ifEmpty { "원" }))
+            listOf((r.s("text") ?: "").take(70), tags.joinToString(" · ")).filter { it.isNotEmpty() }
+        }
+    }
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            if (kind == "voyage" && r.arr("photos").isNotEmpty()) OChip(I18n.tsub("사진 {n}", mapOf("n" to r.arr("photos").size)))
+            if (kind == "maint") OChip(I18n.tsub("{n}단계", mapOf("n" to r.arr("how").size)))
+            if (kind == "maint") numOf(r["hard"])?.takeIf { it > 0 }?.let { Text(Gear.hardText(it.toInt()), fontSize = 13.sp) }
+            if ((kind == "review" || kind == "boatrv") && (numOf(r["stars"]) ?: 0.0) > 0) Text(Oth.rvStarText(r["stars"]), fontSize = 13.sp)
+        }
+        subs.forEach { Text(it, fontSize = 13.5.sp, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        Text(listOf(o.b.s("name"), o.b.s("port")).filter { !it.isNullOrEmpty() }.joinToString(" · "), fontSize = 13.5.sp, color = muted)
+    }
+}
+
+// ── 커뮤니티 › 배 둘러보기 (옛 앱 openExplore · exploreRowsHtml)
+@Composable
+fun ExploreScreen() {
+    val biz by Explore.biz.collectAsState()
+    val rowsAll by Explore.rows.collectAsState()
+    val errs by Explore.err.collectAsState()
+    val hv by Hide.ver.collectAsState()
+    var q by remember { mutableStateOf("") }
+    var open by remember { mutableStateOf<BoatOpen?>(null) }
+    var hidden by remember { mutableStateOf(false) }
+    LaunchedEffect(biz) { Explore.load(biz) }
+    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
+        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(!biz, { Explore.biz.value = false }, { Text(t("전체")) })
+            FilterChip(biz, { Explore.biz.value = true }, { Text(t("영업")) })
+        }
+        SearchBox(t("배 이름 · 항구 · 제조사 · 모델로 찾기"), q) { q = it }
+        val e = errs[biz]; val got = rowsAll[biz]
+        when {
+            e != null && got == null -> NoneText(e)
+            got == null -> NoneText(t("불러오는 중…"))
+            else -> {
+                val list = remember(got, q, hv) { Oth.boatFilter(Explore.visible(Hide.filterHidden(Explore.seen(biz))), q) }
+                val hid = remember(hv) { Hide.hiddenBoats().size }
+                LazyColumn(Modifier.fillMaxSize()) {
+                    if (list.isEmpty()) item { NoneText(t(if (q.isNotEmpty()) "찾는 배가 없습니다" else if (biz) "영업 배가 아직 없습니다" else "공개된 배가 아직 없습니다")) }
+                    items(list) { x ->
+                        Box(Modifier.fillMaxWidth().clickable { open = BoatOpen(x.s("id") ?: "") }) { ExpBoatRow(x) }
+                        HorizontalDivider()
+                    }
+                    if (hid > 0) item {
+                        Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
+                            OutlinedButton({ hidden = true }) { Text(I18n.tsub("숨긴 배 {n}척 보기", mapOf("n" to hid))) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    open?.let { BoatPage(it) { open = null } }
+    if (hidden) HiddenBoats { hidden = false }
+}
+@Composable
+private fun ExpBoatRow(x: JsonObject) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text((x.s("name") ?: "").ifEmpty { t("이름 없음") }, fontWeight = FontWeight.Bold)
+            OChip(t(x.s("typeName") ?: ""))
+            if (Pub.truthy(x["biz"])) OChip(t("영업"), "notice")
+        }
+        Text(listOf(x.s("port"), x.s("maker"), x.s("model")).filter { !it.isNullOrEmpty() }.joinToString(" · "),
+            fontSize = 13.5.sp, color = LocalSem.current.muted)
+    }
+}
+
+// 화면 하나를 통째로 덮는 창 — 머리줄(뒤로 · 제목 · 오른쪽 단추)
+@Composable
+fun FullPane(title: String, onBack: () -> Unit, right: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+    Dialog(onBack, DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onBack) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
+                    Text(title, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    right()
+                }
+                content()
+            }
+        }
+    }
+}
+
+// ── 숨긴 배 (옛 앱 openHidden)
+@Composable
+fun HiddenBoats(onClose: () -> Unit) {
+    val hv by Hide.ver.collectAsState()
+    val ids = remember(hv) { Hide.hiddenBoats() }
+    val names = remember { mutableStateMapOf<String, JsonObject>() }
+    LaunchedEffect(ids) {
+        for (id in ids) if (names[id] == null) {
+            val x = runCatching { Pub.one(id) }.getOrNull()
+            names[id] = x ?: buildJsonObject { put("id", id); put("name", t("(삭제된 배)")) }
+        }
+    }
+    FullPane(t("숨긴 배"), onClose) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            if (ids.isEmpty()) NoneText(t("숨긴 배가 없습니다"))
+            ids.forEach { id ->
+                val x = names[id]
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(x?.s("name") ?: t("불러오는 중…"), fontWeight = FontWeight.Bold)
+                        Text(t(x?.s("typeName") ?: ""), fontSize = 12.sp, color = LocalSem.current.muted)
+                    }
+                    OutlinedButton({ Hide.unhideBoat(id) }) { Text(t("다시 보기")) }
+                }
+                HorizontalDivider()
+            }
+        }
+    }
+}
+
+// ── 차단한 사람 (옛 앱 openMuted) — 되돌릴 길이 없으면 막는 기능을 아무도 안 쓴다
+@Composable
+fun MutedPeople(onClose: () -> Unit) {
+    val hv by Hide.ver.collectAsState()
+    val ids = remember(hv) { Hide.hiddenPeople() }
+    FullPane(t("차단한 사람"), onClose) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            if (ids.isEmpty()) NoneText(t("차단한 사람이 없습니다"))
+            ids.forEach { id ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(Hide.mutedName(id).ifEmpty { t("(이름 없음)") }, fontWeight = FontWeight.Bold)
+                        Text(id.takeLast(6), fontSize = 12.sp, color = LocalSem.current.muted)
+                    }
+                    OutlinedButton({ Hide.unmutePerson(id) }) { Text(t("다시 보기")) }
+                }
+                HorizontalDivider()
+            }
+        }
+    }
+}
+
+// ── 신고하기 (옛 앱 reportBoat · openForm 'pick')
+@Composable
+fun ReportForm(kind: String, target: String, extra: JsonObject = JsonObject(emptyMap()), good: String = "신고했습니다.\n확인 후 조치하겠습니다.", onClose: () -> Unit) {
+    var reason by remember { mutableStateOf("spam") }
+    var note by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    FullPane(t("신고하기"), onClose, right = {
+        TextButton({
+            val b0 = Report.body(kind, target, reason, note)
+            if (b0 == null) { Say.tell(t("신고를 접수하지 못했습니다"), kind = "bad"); return@TextButton }
+            val b = JsonObject(b0 + extra)
+            onClose()
+            scope.launch {
+                try { Report.send(b); Say.tell(t(good), kind = "good") }
+                catch (e: Exception) { Say.tell(t("보내지 못했습니다: ") + (e.message ?: e.toString()), kind = "bad") }
+            }
+        }) { Text(t("보내기")) }
+    }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(t("사유"), fontSize = 13.sp, color = LocalSem.current.muted)
+            Report.REASONS.forEach { r ->
+                Row(Modifier.fillMaxWidth().clickable { reason = r.v }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(t(r.name), fontWeight = FontWeight.Bold)
+                        Text(t(r.sub), fontSize = 12.sp, color = LocalSem.current.muted)
+                    }
+                    if (reason == r.v) Icon(Icons.Outlined.Check, contentDescription = null)
+                }
+            }
+            OutlinedTextField(note, { note = it }, label = { Text(t("설명 (선택)")) }, placeholder = { Text(t("상황 설명")) }, minLines = 3,
+                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+        }
+    }
+}
+
+// ── 참여 신청 (옛 앱 askJoin) — 선주에게 한마디를 남긴다
+@Composable
+fun JoinForm(boatId: String, boatName: String, onClose: () -> Unit) {
+    var msg by remember { mutableStateOf("") }
+    var err by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    FullPane(t("참여 신청@@보내기"), onClose, right = {
+        TextButton({
+            val m = msg.trim()
+            if (m.isEmpty()) { err = true; return@TextButton }
+            onClose()
+            scope.launch {
+                try { Invite.request(boatId, m); Say.tell(t("신청했습니다.") + "\n\n" + t("선주가 승인하면 배 목록에 나타납니다."), kind = "good") }
+                catch (e: Exception) { Say.tell(t("신청하지 못했습니다") + ": " + (e.message ?: e.toString()), kind = "bad") }
+            }
+        }) { Text(t("신청")) }
+    }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text((if (boatName.isEmpty()) "" else "$boatName — ") + t("선주가 승인하면 배 목록에 나타납니다."), color = LocalSem.current.muted)
+            OutlinedTextField(msg, { msg = it; err = false }, label = { Text(t("선장님께 한마디")) }, placeholder = { Text(t("누구인지, 어떻게 알게 되었는지 입력해 주세요")) },
+                minLines = 4, isError = err, supportingText = { if (err) Text(t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.")) },
+                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+        }
+    }
+}

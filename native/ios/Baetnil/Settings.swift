@@ -99,6 +99,15 @@ struct SettingsView: View {
                 }
                 // ★ 이 기기 — 옛 앱 「이 기기에 저장한 사진」 (장수 · 쓰는 자리). 누르면 내 배 사진을 지금 챙긴다 (keepBoatPhotos)
                 Section(I18n.t("이 기기")) { KeptPhotoRow() }
+                // 옛 앱 「커뮤니티 › 차단한 사람」 (openMuted) — 되돌릴 길이 없으면 막는 기능을 아무도 안 쓴다
+                Section(I18n.t("커뮤니티")) {
+                    NavigationLink { MutedView() } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(I18n.t("차단한 사람"))
+                            Text(I18n.t("차단을 해제하면 그 사람의 글이 다시 보입니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
+                        }
+                    }
+                }
             }
             .scrollContentBackground(.hidden)
             .navigationDestination(isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) { BoatInfo(boatId: info ?? "") }

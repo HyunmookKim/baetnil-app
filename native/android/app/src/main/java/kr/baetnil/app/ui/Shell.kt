@@ -27,8 +27,8 @@ import kr.baetnil.app.t
 enum class Main(val label: String, val icon: ImageVector, val subs: List<Pair<String, String>>) {
     Home("오늘", Icons.Outlined.Home, listOf("today" to "오늘", "cal" to "달력", "wx" to "날씨 · 물때", "news" to "뉴스", "check" to "체크리스트")),
     Boat("내 배", Icons.Outlined.Sailing, listOf("stow" to "적재표", "maint" to "정비", "gear" to "장비", "voyage" to "항해일지", "docs" to "문서")),
-    Others("남의 배", Icons.Outlined.DirectionsBoat, emptyList()),
-    Community("커뮤니티", Icons.Outlined.Groups, emptyList()),
+    Others("남의 배", Icons.Outlined.DirectionsBoat, listOf("voyage" to "항해일지", "maint" to "정비수첩", "review" to "제품리뷰", "boatrv" to "배 리뷰")),
+    Community("커뮤니티", Icons.Outlined.Groups, listOf("talk" to "게시판", "spots" to "정박지@@탭", "market" to "중고 장터", "explore" to "배 둘러보기@@탭")),
 }
 
 @Composable
@@ -106,6 +106,8 @@ fun Shell(onSignOut: () -> Unit) {
                 main == Main.Home && sub == "check" -> Check()
                 main == Main.Home && sub == "wx" -> WxScreen(onLogin = onSignOut)
                 main == Main.Home && sub == "news" -> NewsScreen()
+                main == Main.Others -> OthersScreen(sub ?: "voyage")
+                main == Main.Community && sub == "explore" -> ExploreScreen()
                 main == Main.Home && sub == "today" -> Today { m, s, i -> main = m; subSel[m] = s; if (i != null) innerSel[s] = i }
                 else -> Column(Modifier.padding(20.dp)) { Text(t(main.subs.firstOrNull { it.first == sub }?.second ?: main.label), style = MaterialTheme.typography.titleLarge) }
             }

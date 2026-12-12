@@ -16,7 +16,9 @@ enum MainTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return [("today","오늘"),("cal","달력"),("wx","날씨 · 물때"),("news","뉴스"),("check","체크리스트")]
         case .boat: return [("stow","적재표"),("maint","정비"),("gear","장비"),("voyage","항해일지"),("docs","문서")]
-        default: return []
+        // 옛 앱 OTHERSUB_TITLES · COMSUB_TITLES (게시판 · 정박지 · 중고 장터는 8c 에서 채운다)
+        case .others: return [("voyage","항해일지"),("maint","정비수첩"),("review","제품리뷰"),("boatrv","배 리뷰")]
+        case .community: return [("talk","게시판"),("spots","정박지@@탭"),("market","중고 장터"),("explore","배 둘러보기@@탭")]
         }
     }
 }
@@ -101,6 +103,10 @@ struct ShellView: View {
             WxView(onLogin: onSignOut)
         } else if m == .home && s == "today" {
             TodayView { mt, sb, i in main = mt; sub[mt] = sb; if let i { inner[sb] = i } }
+        } else if m == .others {
+            OthersView(kind: s ?? "voyage")
+        } else if m == .community && s == "explore" {
+            ExploreView()
         } else {
             Text(I18n.t(m.subs.first { $0.0 == s }?.1 ?? m.rawValue)).font(.title2.bold()).padding(20)
         }
