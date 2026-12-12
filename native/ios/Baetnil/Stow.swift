@@ -3,7 +3,7 @@ import SwiftUI
 // ★ 적재표 「목록」 — 옛 앱 renderList 와 같다(안드로이드 Stow.kt 와 같다).
 private let SORT_MODES = [("name","가나다순"),("added","추가순"),("photo","사진순"),("box","상자순"),("qty","수량순")]
 
-private func sortItems(_ l: [J], _ mode: String) -> [J] {
+func sortItems(_ l: [J], _ mode: String) -> [J] {
     let byName: (J, J) -> Bool = { ($0.s("name") ?? "").compare($1.s("name") ?? "", locale: Locale(identifier: "ko")) == .orderedAscending }
     switch mode {
     case "added": return l.sorted { ($0.n("id") ?? 0) > ($1.n("id") ?? 0) }
@@ -11,6 +11,13 @@ private func sortItems(_ l: [J], _ mode: String) -> [J] {
     case "qty": return l.sorted { a, b in let x = Double(a.s("qty") ?? "") ?? -1, y = Double(b.s("qty") ?? "") ?? -1; return x != y ? x > y : byName(a, b) }
     default: return l.sorted { a, b in a.b("box") != b.b("box") ? a.b("box") : byName(a, b) }
     }
+}
+
+// 옛 앱 qtyStep — 숫자가 아닌 수량은 그대로, 0 아래로 안 감, 글자로 저장 (목록 · 도면 칸 창이 같이 쓴다)
+@MainActor func qtyStep(_ it: J, _ d: Double) {
+    guard let n = Double(it.s("qty") ?? "") else { return }
+    let v = max(0, n + d)
+    Store.shared.put("items", it.with(["qty": v == v.rounded() ? String(Int64(v)) : String(v)]))
 }
 
 struct StowView: View {
@@ -22,15 +29,23 @@ struct StowView: View {
     @State private var open: String?
     @State private var edit: J?
     @State private var isNew = false
+    @State private var view = "map"      // 옛 앱 적재표 기본 = 도면 (#viewToggle)
 
     var body: some View {
         let its = items.rows, lks = lockers.rows
         let lockerOf = Dictionary(lks.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let alive = Set(its.map(\.id))
         VStack(alignment: .leading, spacing: 8) {
-            Menu { ForEach(SORT_MODES, id: \.0) { k, v in Button(I18n.t(v)) { sort = k } } }
-                label: { Text(I18n.t(SORT_MODES.first { $0.0 == sort }!.1) + " ▾") }.buttonStyle(.bordered)
+            HStack {
+                // 옛 앱 #viewToggle — 도면일 때 「목록」, 목록일 때 「도면」
+                Button(I18n.t(view == "map" ? "목록" : "도면")) { view = view == "map" ? "list" : "map" }.buttonStyle(.bordered)
+                Menu { ForEach(SORT_MODES, id: \.0) { k, v in Button(I18n.t(v)) { sort = k } } }
+                    label: { Text(I18n.t(SORT_MODES.first { $0.0 == sort }!.1) + " ▾") }.buttonStyle(.bordered)
+            }
             TextField(I18n.t("물품 검색 (이름 또는 비고로 위치 찾기)"), text: $q).textFieldStyle(.roundedBorder)
+            if q.isEmpty && view == "map" {
+                ScrollView { StowPlan(lockers: lks, items: its, locked: st.locked) }
+            } else {
             List {
                 if !q.isEmpty {
                     let hit = its.filter { ($0.s("name") ?? "").localizedCaseInsensitiveContains(q) || ($0.s("note") ?? "").localizedCaseInsensitiveContains(q) }
@@ -73,6 +88,7 @@ struct StowView: View {
                     Text(I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", ["a": its.count, "b": lks.count])).font(.caption)
                 }
             }.listStyle(.plain)
+            }
         }
         .padding(.horizontal, 12)
         .onAppear { items.watch(st.boat?.id, "items"); lockers.watch(st.boat?.id, "lockers") }
@@ -114,12 +130,7 @@ struct StowView: View {
         .onTapGesture { open = open == it.id ? nil : it.id }
     }
 
-    // 옛 앱 qtyStep — 숫자가 아닌 수량은 그대로, 0 아래로 안 감, 글자로 저장
-    private func step(_ it: J, _ d: Double) {
-        guard let n = Double(it.s("qty") ?? "") else { return }
-        let v = max(0, n + d)
-        st.put("items", it.with(["qty": v == v.rounded() ? String(Int64(v)) : String(v)]))
-    }
+    private func step(_ it: J, _ d: Double) { qtyStep(it, d) }
 }
 
 struct ItemEditView: View {

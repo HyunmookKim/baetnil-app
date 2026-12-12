@@ -72,7 +72,11 @@ struct RecEditView: View {
     var body: some View {
         NavigationStack {
             Form {
-                ForEach(k.fields, id: \.key) { f in FieldView(f: f, o: o, edit: !locked) { v in o = k.onSet(o, f.key, v) } }
+                ForEach(k.fields, id: \.key) { f in
+                    FieldView(f: f, o: o, edit: !locked) { v in o = k.onSet(o, f.key, v) }
+                    // 항해일지 — 엔진 시간 다음에 항적 지도 (옛 앱 openVoyage 의 trkmap 자리)
+                    if k.kind == "voyage" && f.key == "engineH" { VoyageMap(o: o) }
+                }
                 if !locked { ForEach(Array(k.acts(o).enumerated()), id: \.offset) { _, a in Button(I18n.t(a.0)) { o = a.1(o) } } }
                 if !isNew && !locked { Button(I18n.t("삭제"), role: .destructive) { Store.shared.deleteRec(k.coll, k.kind, start); onClose() } }
             }
@@ -83,6 +87,44 @@ struct RecEditView: View {
                 if !locked { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) { Store.shared.put(k.coll, o); onClose() } } }
             }
         }
+    }
+}
+
+// ★ 항해 한 건의 항적 지도 — 옛 앱 openVoyage 의 지도 · 끊긴 곳 안내 · 출처 · 빈 틀(.trkempty) 그대로 (안드로이드 Recs.kt VoyageMap 과 같다)
+private struct VoyageMap: View {
+    let o: J
+    @ObservedObject private var store = Store.shared
+    @StateObject private var st = SeaMapState()
+    var body: some View {
+        let look = store.theme
+        let pts = TrkView.points(o), line = TrkView.line(o), has = TrkView.has(o)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(I18n.t("항적")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+                Text(I18n.t(has ? "끌어서 이동 · 두 손가락으로 확대" : "저장된 위치가 없습니다")).foregroundStyle(OldColor.of(0x7B8794, look))
+            }
+            SeaMap(st: st, pts: pts, line: line, track: true).frame(height: UIScreen.main.bounds.height * 0.44)
+            if has {
+                let gaps = TrkView.gaps(o)
+                if !gaps.isEmpty {
+                    Text(I18n.tsub("기록이 {n}곳에서 끊겼습니다. 끊긴 구간은 점선으로 표시됩니다.", ["n": gaps.count]) + "\n" +
+                         gaps.map { TrkView.gapText($0) }.joined(separator: "\n") + "\n" +
+                         I18n.t("점선은 마지막으로 수신한 위치와 다시 수신한 위치를 연결한 선입니다."))
+                        .foregroundStyle(OldColor.of(0xD9AE63, look))
+                }
+                Text(I18n.t("기록 확인용 지도입니다. 실제 항해에는 공식 해도를 사용해 주세요.") + "\n" +
+                     I18n.t("지도 © OpenSeaMap (CC BY-SA) · © OpenStreetMap contributors (ODbL)")).foregroundStyle(Sem.cur.muted)
+            } else {
+                // 옛 앱 .trkempty — 점선 틀 · 가운데 글
+                Text(I18n.t("위치를 기록하면 여기에 항적이 표시됩니다")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x9AA8B6, look))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 14).padding(.vertical, 20)
+                    .background(OldColor.of(0x0E1620, look), in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(OldColor.of(0x2A3B4C, look), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+            }
+        }
+        .onAppear { st.fit() }
     }
 }
 

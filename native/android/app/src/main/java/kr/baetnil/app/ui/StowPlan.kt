@@ -59,6 +59,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 import kr.baetnil.app.BuildConfig
 import kr.baetnil.app.data.*
+import kr.baetnil.app.Auth
+import kr.baetnil.app.data.Json
 import kr.baetnil.app.t
 import java.io.File
 import java.net.HttpURLConnection

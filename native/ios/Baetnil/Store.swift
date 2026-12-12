@@ -181,12 +181,12 @@ final class Store: ObservableObject {
     }
 
     // 새 배 (옛 앱 createBoat — 기본 등급·연료 설정·공개 기본값 그대로)
-    func createBoat(name: String, type: String, port: String) {
+    func createBoat(name: String, type: String, port: String, lat: Double? = nil, lon: Double? = nil, maker: String = "", model: String = "", year: Int? = nil) {
         let id = Store.newId()
         let ranks = Seeds.ranks()
         let owner = ranks.values.compactMap { $0 as? [String: Any] }.first { ($0["owner"] as? Bool) == true }?["id"] as? String ?? ""
-        var nb: [String: Any] = ["id": id, "name": name, "type": type, "port": port, "maker": "", "model": "", "year": NSNull(),
-            "lat": NSNull(), "lon": NSNull(), "code": Store.boatCode(name), "createdAt": ISO8601DateFormatter.ms.string(from: Date()),
+        var nb: [String: Any] = ["id": id, "name": name, "type": type, "port": port, "maker": maker, "model": model, "year": year.map { $0 as Any } ?? NSNull(),
+            "lat": lat.map { $0 as Any } ?? NSNull(), "lon": lon.map { $0 as Any } ?? NSNull(), "code": Store.boatCode(name), "createdAt": ISO8601DateFormatter.ms.string(from: Date()),
             "fuelSet": ["how": "gauge"], "ranks": ranks,
             // 옛 앱 applyWxLimits — 선종으로 날씨 한계값을 채워 둔다
             "spec": Wx.suggest(type, nil),
@@ -204,6 +204,15 @@ final class Store: ObservableObject {
             for (c, rid, rj) in rows { try Rec(boatId: id, coll: c, id: rid, json: rj, updatedAt: now, dirty: true, deleted: false).save(d) }
         }
         pick(id)
+    }
+
+    // 배 정보 고치기 — 옛 앱 saveBoat (배 문서 통째로 다시 쓴다)
+    func saveBoat(_ o: J) {
+        let id = o.id
+        if id.isEmpty { return }
+        let json = JSONText.str(o.o), now = Int64(Date().timeIntervalSince1970 * 1000)
+        try? db.q.write { d in try BoatRow(id: id, json: json, updatedAt: now, dirty: true).save(d) }
+        kick()
     }
 
     // ── 서버 맞추기 (뒤에서, 한 번씩 차례로)

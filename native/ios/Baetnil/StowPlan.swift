@@ -1,0 +1,834 @@
+import SwiftUI
+import UIKit
+import ImageIO
+import CoreImage
+import CryptoKit
+import FirebaseFirestore
+
+// ★ 적재 배치도 — 옛 앱 적재표 「도면」 보기 (#mapWrap · #map · #fp · #shLayer · .box · .mark · .mapzoom · #hint · #fpNone · #dgPick)
+//   안드로이드 StowPlan.kt 와 같다.
+//   · 도면 그림은 옛 앱 dgimgs 'plan' 기록 그대로 읽는다: url · img · ref 'seed' · 'seed:<선종>' · 'lib:<번호>' · small(작은 사본)
+//   · 도면이 없고 칸이 전부 퍼스트45 기본 칸이면 퍼스트45 도면 (옛 앱 seedDgIfNeeded)
+//   · 그림 밝기를 재서 흰색 화면에서는 밝은 선 그림을, 노을·검정에서는 짙은 선 그림을 뒤집는다 (옛 앱 5.31 dgToneOf)
+//   · 칸 색: 선 모양 = 칸 종류(실선 바닥 · 점선 벽면·선반), 테두리 색 = 층, 채움 = 물건 유무, 흰 테두리 = 고른 칸
+//   · 확대 1~6배, 두 손가락 · [+][−][⤢]. 확대 전에는 끌면 화면이 넘어간다. 조금만 움직이면 누른 것이다.
+
+// ── 앱에 든 기본 도면 (빌드 때 ci/dg-extract.js 가 옛 앱에서 그대로 뽑은 것)
+enum Dg {
+    static let KEYS = ["first45", "sail", "power", "fishing"]
+    nonisolated(unsafe) private static var cache: [String: Any]? = nil
+    private static let lock = NSLock()
+    static func data() -> [String: Any] {
+        lock.lock(); defer { lock.unlock() }
+        if let c = cache { return c }
+        var d: [String: Any] = [:]
+        if let u = Bundle.main.url(forResource: "dg", withExtension: "json", subdirectory: "i18n"),
+           let raw = try? Data(contentsOf: u), let o = (try? JSONSerialization.jsonObject(with: raw)) as? [String: Any] { d = o }
+        cache = d
+        return d
+    }
+    static func seedIds() -> Set<String> { Set((data()["seedLockers"] as? [Any] ?? []).map { Val.str($0) }) }
+    static func entry(_ k: String) -> [String: Any]? { data()[k] as? [String: Any] }
+}
+
+// 옛 앱 typeBase — 어선(fishery)은 낚시·유어선 그림을 쓴다
+func typeBase(_ t: String?) -> String { t == "fishery" ? "fishing" : (t ?? "") }
+
+// ── 그림 한 장 (사진·PNG 같은 비트맵 또는 기본 도면 SVG)
+struct SvgEl { let path: CGPath; let stroke: Int; let width: CGFloat; let dash: [CGFloat]?; let roundJoin: Bool; let roundCap: Bool }
+struct SvgDoc { let vw: CGFloat; let vh: CGFloat; let els: [SvgEl] }
+
+enum Pic: @unchecked Sendable {
+    // photo = 옛 앱 #map img[src^=data:image/png|jpeg|https] — 그림자 · 불투명도 .94 · inv = 뒤집은 그림(선 그림만)
+    case bmp(img: CGImage, inv: CGImage?, photo: Bool, tone: String)
+    case vec(SvgDoc)
+    var w: CGFloat { switch self { case .bmp(let i, _, _, _): return CGFloat(i.width); case .vec(let d): return d.vw } }
+    var h: CGFloat { switch self { case .bmp(let i, _, _, _): return CGFloat(i.height); case .vec(let d): return d.vh } }
+    var photo: Bool { if case .bmp(_, _, let p, _) = self { return p }; return false }
+}
+
+private final class PicBox { let p: Pic; init(_ p: Pic) { self.p = p } }
+
+enum PicLoad {
+    nonisolated(unsafe) private static let mem: NSCache<NSString, PicBox> = { let c = NSCache<NSString, PicBox>(); c.countLimit = 6; return c }()
+
+    private static func groups(_ pat: String, _ s: String) -> [[String]] {
+        guard let re = try? NSRegularExpression(pattern: pat) else { return [] }
+        let ns = s as NSString
+        return re.matches(in: s, range: NSRange(location: 0, length: ns.length)).map { m in
+            (0..<m.numberOfRanges).map { i in m.range(at: i).location == NSNotFound ? "" : ns.substring(with: m.range(at: i)) }
+        }
+    }
+    private static func nums(_ s: String) -> [CGFloat] {
+        s.trimmingCharacters(in: .whitespaces).split(whereSeparator: { $0 == " " || $0 == "," }).compactMap { Double($0).map { CGFloat($0) } }
+    }
+
+    // 옛 앱 SVG 는 <path d=…> · <circle> 뿐이다 (fill="none" · stroke · stroke-width · stroke-linejoin · stroke-linecap · stroke-dasharray)
+    static func svg(_ src: String) -> SvgDoc? {
+        let vb = groups("viewBox=\"([^\"]+)\"", src).first.map { nums($0[1]) }
+        let vw = (vb?.count ?? 0) > 2 ? vb![2] : 400, vh = (vb?.count ?? 0) > 3 ? vb![3] : 1000
+        var els: [SvgEl] = []
+        for m in groups("<(path|circle)\\b([^>]*)/?>", src) {
+            var a: [String: String] = [:]
+            for g in groups("([\\w-]+)=\"([^\"]*)\"", m[2]) { a[g[1]] = g[2] }
+            guard let st = a["stroke"], let stroke = col(st) else { continue }
+            let p: CGPath
+            if m[1] == "circle" {
+                guard let cx = Double(a["cx"] ?? ""), let cy = Double(a["cy"] ?? ""), let r = Double(a["r"] ?? "") else { continue }
+                p = CGPath(ellipseIn: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r), transform: nil)
+            } else {
+                guard let d = a["d"] else { continue }
+                p = pathD(d)
+            }
+            var dash: [CGFloat]? = nil
+            if let ds = a["stroke-dasharray"] {
+                let v = nums(ds)
+                if !v.isEmpty { dash = v.count % 2 == 1 ? v + v : v }
+            }
+            els.append(SvgEl(path: p, stroke: stroke, width: CGFloat(Double(a["stroke-width"] ?? "") ?? 1), dash: dash,
+                             roundJoin: a["stroke-linejoin"] == "round", roundCap: a["stroke-linecap"] == "round"))
+        }
+        return SvgDoc(vw: vw, vh: vh, els: els)
+    }
+
+    private static func col(_ s: String) -> Int? {
+        let t = s.trimmingCharacters(in: .whitespaces)
+        if !t.hasPrefix("#") { return nil }
+        let h = String(t.dropFirst())
+        let full = h.count == 3 ? h.map { "\($0)\($0)" }.joined() : h
+        guard let v = Int(full, radix: 16) else { return nil }
+        return v | 0xFF000000
+    }
+
+    // SVG 경로 — M L H V C S Q T Z (큰 글자 = 절대, 작은 글자 = 상대)
+    private static func pathD(_ d: String) -> CGPath {
+        let p = CGMutablePath()
+        let tok = groups("[MmLlHhVvCcSsQqTtZz]|-?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?", d).map { $0[0] }
+        var i = 0, cmd: Character = "M"
+        var x: CGFloat = 0, y: CGFloat = 0, sx: CGFloat = 0, sy: CGFloat = 0, cx2: CGFloat = 0, cy2: CGFloat = 0
+        func num() -> CGFloat { let v = i < tok.count ? CGFloat(Double(tok[i]) ?? 0) : 0; i += 1; return v }
+        while i < tok.count {
+            let tk = tok[i]
+            if tk.count == 1, let ch = tk.first, ch.isLetter {
+                cmd = ch; i += 1
+                if cmd == "Z" || cmd == "z" { p.closeSubpath(); x = sx; y = sy; continue }
+            }
+            let rel = cmd.isLowercase
+            let ox = rel ? x : 0, oy = rel ? y : 0
+            switch Character(cmd.uppercased()) {
+            case "M": x = ox + num(); y = oy + num(); p.move(to: CGPoint(x: x, y: y)); sx = x; sy = y; cmd = rel ? "l" : "L"; cx2 = x; cy2 = y
+            case "L": x = ox + num(); y = oy + num(); p.addLine(to: CGPoint(x: x, y: y)); cx2 = x; cy2 = y
+            case "H": x = ox + num(); p.addLine(to: CGPoint(x: x, y: y)); cx2 = x; cy2 = y
+            case "V": y = oy + num(); p.addLine(to: CGPoint(x: x, y: y)); cx2 = x; cy2 = y
+            case "C":
+                let a1 = ox + num(), b1 = oy + num(), a2 = ox + num(), b2 = oy + num(); x = ox + num(); y = oy + num()
+                p.addCurve(to: CGPoint(x: x, y: y), control1: CGPoint(x: a1, y: b1), control2: CGPoint(x: a2, y: b2)); cx2 = a2; cy2 = b2
+            case "S":
+                let a1 = 2 * x - cx2, b1 = 2 * y - cy2, a2 = ox + num(), b2 = oy + num(); x = ox + num(); y = oy + num()
+                p.addCurve(to: CGPoint(x: x, y: y), control1: CGPoint(x: a1, y: b1), control2: CGPoint(x: a2, y: b2)); cx2 = a2; cy2 = b2
+            case "Q":
+                let a1 = ox + num(), b1 = oy + num(); x = ox + num(); y = oy + num()
+                p.addQuadCurve(to: CGPoint(x: x, y: y), control: CGPoint(x: a1, y: b1)); cx2 = a1; cy2 = b1
+            case "T":
+                let a1 = 2 * x - cx2, b1 = 2 * y - cy2; x = ox + num(); y = oy + num()
+                p.addQuadCurve(to: CGPoint(x: x, y: y), control: CGPoint(x: a1, y: b1)); cx2 = a1; cy2 = b1
+            default: i += 1
+            }
+        }
+        return p
+    }
+
+    // 옛 앱 dgToneOf — 120 폭으로 줄여 재서, 투명한 곳이 15% 넘으면 선 그림(밝으면 line · 짙으면 dark), 아니면 solid
+    private static func tone(_ b: CGImage) -> String {
+        let W = 120, H = max(1, Int((120.0 * Double(b.height) / Double(max(1, b.width))).rounded()))
+        var px = [UInt8](repeating: 0, count: W * H * 4)
+        let ok: Bool = px.withUnsafeMutableBytes { buf in
+            guard let ctx = CGContext(data: buf.baseAddress, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W * 4,
+                                      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.interpolationQuality = .high
+            ctx.draw(b, in: CGRect(x: 0, y: 0, width: W, height: H))
+            return true
+        }
+        if !ok { return "solid" }
+        var clear = 0, ink = 0.0, lum = 0.0
+        for k in 0..<(W * H) {
+            let a = Double(px[k * 4 + 3])
+            if a < 24 { clear += 1; continue }
+            ink += a
+            lum += (0.2126 * Double(px[k * 4]) + 0.7152 * Double(px[k * 4 + 1]) + 0.0722 * Double(px[k * 4 + 2])) * 255
+        }
+        return Double(clear) > Double(W * H) * 0.15 && ink > 0 ? (lum / ink >= 128 ? "line" : "dark") : "solid"
+    }
+
+    // 옛 앱 CSS — invert(1) hue-rotate(180deg) 를 합친 것: 결과 = 255 − H·색
+    private static func invert(_ img: CGImage) -> CGImage? {
+        let ci = CIImage(cgImage: img)
+        guard let f = CIFilter(name: "CIColorMatrix") else { return nil }
+        f.setValue(ci, forKey: kCIInputImageKey)
+        f.setValue(CIVector(x: 0.574, y: -1.43, z: -0.144, w: 0), forKey: "inputRVector")
+        f.setValue(CIVector(x: -0.426, y: -0.43, z: -0.144, w: 0), forKey: "inputGVector")
+        f.setValue(CIVector(x: -0.426, y: -1.43, z: 0.856, w: 0), forKey: "inputBVector")
+        f.setValue(CIVector(x: 0, y: 0, z: 0, w: 1), forKey: "inputAVector")
+        f.setValue(CIVector(x: 1, y: 1, z: 1, w: 0), forKey: "inputBiasVector")
+        guard let out = f.outputImage else { return nil }
+        let cx = CIContext(options: [.workingColorSpace: NSNull(), .outputColorSpace: NSNull()])
+        return cx.createCGImage(out, from: ci.extent)
+    }
+
+    private static func bitmap(_ bytes: Data, _ photo: Bool) -> Pic? {
+        guard let src = CGImageSourceCreateWithData(bytes as CFData, nil) else { return nil }
+        let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any]
+        let w = (props?[kCGImagePropertyPixelWidth] as? Int) ?? 0, h = (props?[kCGImagePropertyPixelHeight] as? Int) ?? 0
+        var smp = 1
+        while max(w, h) / smp > 2400 { smp *= 2 }
+        let img: CGImage?
+        if smp > 1 {
+            let opts: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: max(w, h) / smp]
+            img = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary)
+        } else { img = CGImageSourceCreateImageAtIndex(src, 0, nil) }
+        guard let b = img else { return nil }
+        let t = tone(b)
+        return .bmp(img: b, inv: t == "solid" ? nil : invert(b), photo: photo, tone: t)
+    }
+
+    private static func sha(_ s: String) -> String { Insecure.SHA1.hash(data: Data(s.utf8)).map { String(format: "%02x", $0) }.joined() }
+
+    // 남의 주소 그림은 기기에 한 장 남겨 둔다 — 배 위에는 인터넷이 없다 (옛 앱 dgCache)
+    private static func fetch(_ url: String) async -> Data? {
+        let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("dg")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let f = dir.appendingPathComponent(sha(url))
+        if let d = try? Data(contentsOf: f), !d.isEmpty { return d }
+        guard let u = URL(string: url) else { return nil }
+        var req = URLRequest(url: u, timeoutInterval: 30)
+        req.setValue(Tiles.ua, forHTTPHeaderField: "User-Agent")
+        guard let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        try? data.write(to: f)
+        return data
+    }
+
+    // 주소 하나(https · data:) → 그림
+    static func load(_ src: String) async -> Pic? {
+        if let p = mem.object(forKey: src as NSString) { return p.p }
+        var p: Pic? = nil
+        if src.hasPrefix("data:image/svg") {
+            let head = src.components(separatedBy: ",").first ?? "", body = String(src.drop(while: { $0 != "," }).dropFirst())
+            let text = head.contains(";base64") ? Data(base64Encoded: body, options: .ignoreUnknownCharacters).flatMap { String(data: $0, encoding: .utf8) }
+                                                : body.removingPercentEncoding
+            p = text.flatMap { svg($0) }.map { .vec($0) }
+        } else if src.hasPrefix("data:") {
+            let body = String(src.drop(while: { $0 != "," }).dropFirst())
+            if let d = Data(base64Encoded: body, options: .ignoreUnknownCharacters) {
+                p = bitmap(d, src.hasPrefix("data:image/png") || src.hasPrefix("data:image/jpeg"))
+            }
+        } else if src.hasPrefix("http") {
+            if let d = await fetch(src) { p = bitmap(d, src.hasPrefix("https")) }
+        }
+        if let p { mem.setObject(PicBox(p), forKey: src as NSString) }
+        return p
+    }
+
+    // 기본 도면 하나
+    static func seed(_ key: String) async -> Pic? {
+        guard let e = Dg.entry(key) else { return nil }
+        if let plan = e["plan"] as? String, !plan.isEmpty { return await load(plan) }
+        guard let s = e["planSvg"] as? String else { return nil }
+        if let p = mem.object(forKey: ("seed:" + key) as NSString) { return p.p }
+        guard let d = svg(s) else { return nil }
+        let p = Pic.vec(d)
+        mem.setObject(PicBox(p), forKey: ("seed:" + key) as NSString)
+        return p
+    }
+
+    // 공개 도면 그림 — dglibimg/<번호>.img. 한 번 받으면 기기에 남긴다 (옛 앱 dgCacheGet/Set)
+    static func libSrc(_ id: String) async -> String? {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("dglib")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let f = dir.appendingPathComponent(sha(id))
+        if let s = try? String(contentsOf: f, encoding: .utf8), !s.isEmpty { return s }
+        let signed = await MainActor.run { Login.user != nil }
+        if !signed { return nil }
+        guard let d = try? await Firestore.firestore().collection("dglibimg").document(id).getDocument(),
+              let img = d.data()?["img"] as? String, !img.isEmpty else { return nil }
+        try? img.write(to: f, atomically: true, encoding: .utf8)
+        return img
+    }
+
+    // 옛 앱 dgFromArr + dgShowSrc + dgFallback — 이 배 평면도 기록 → 그림
+    static func plan(_ rec: J) async -> Pic? {
+        let small = rec.s("small"), ref = rec.s("ref") ?? ""
+        var main: Pic? = nil
+        if let u = rec.s("url"), !u.isEmpty { main = await load(u) }
+        else if let i = rec.s("img"), !i.isEmpty { main = await load(i) }
+        else if ref == "seed" { main = await seed("first45") }
+        else if ref.hasPrefix("seed:") { main = await seed(String(ref.dropFirst(5))) }
+        else if ref.hasPrefix("lib:") { if let s = await libSrc(String(ref.dropFirst(4)).trimmingCharacters(in: .whitespaces)) { main = await load(s) } }
+        if let main { return main }
+        if let s = small, !s.isEmpty { return await load(s) }
+        return nil
+    }
+}
+
+private func flips(_ tone: String, _ look: String) -> Bool { (tone == "line" && look == "light") || (tone == "dark" && look != "light") }
+
+private func invertHue(_ c: Int) -> Int {
+    let r = Double((c >> 16) & 255), g = Double((c >> 8) & 255), b = Double(c & 255)
+    func ch(_ a: Double, _ bb: Double, _ cc: Double) -> Int { Int(min(255, max(0, 255 - (a * r + bb * g + cc * b)))) }
+    return (c & 0xFF000000) | (ch(-0.574, 1.43, 0.144) << 16) | (ch(0.426, 0.43, 0.144) << 8) | ch(0.426, 1.43, -0.856)
+}
+private func argb(_ c: Int) -> Color {
+    Color(.sRGB, red: Double((c >> 16) & 255) / 255, green: Double((c >> 8) & 255) / 255, blue: Double(c & 255) / 255, opacity: Double((c >> 24) & 255) / 255)
+}
+
+// 그림을 상자에 맞춰 그린다 (contain). 적재표 도면은 폭에 꽉 맞춘다 — 상자 비율이 그림 비율과 같다.
+struct PicView: View {
+    let pic: Pic
+    var alpha: Double = 1
+    @ObservedObject private var store = Store.shared
+    var body: some View {
+        let look = store.theme
+        Canvas { g, size in
+            let k = min(size.width / pic.w, size.height / pic.h)
+            let dw = pic.w * k, dh = pic.h * k
+            let ox = (size.width - dw) / 2, oy = (size.height - dh) / 2
+            var c = g
+            c.opacity = alpha
+            switch pic {
+            case .bmp(let img, let inv, _, let tone):
+                let use = flips(tone, look) ? (inv ?? img) : img
+                c.draw(Image(decorative: use, scale: 1), in: CGRect(x: ox, y: oy, width: dw, height: dh))
+            case .vec(let doc):
+                c.translateBy(x: ox, y: oy); c.scaleBy(x: k, y: k)
+                let flip = look == "light"          // 기본 도면은 투명 바탕 + 밝은 선 = line
+                for e in doc.els {
+                    c.stroke(Path(e.path), with: .color(argb(flip ? invertHue(e.stroke) : e.stroke)),
+                             style: StrokeStyle(lineWidth: e.width, lineCap: e.roundCap ? .round : .butt, lineJoin: e.roundJoin ? .round : .miter, dash: e.dash ?? []))
+                }
+            }
+        }
+    }
+}
+
+// 옛 앱 SHAPE_STYLES — 벽 · 칸막이 · 점선 · 주의 · 표시
+private struct ShSt { let color: Int; let w: CGFloat; let dash: [CGFloat]? }
+private let SH_STYLES: [String: ShSt] = [
+    "wall": ShSt(color: 0xDFE8F2, w: 2.4, dash: nil), "part": ShSt(color: 0x9FB3C8, w: 1.6, dash: nil),
+    "dash": ShSt(color: 0x8FA3B8, w: 1.4, dash: [5, 4]), "warn": ShSt(color: 0xE0A94A, w: 2.0, dash: nil), "note": ShSt(color: 0x4AD9FF, w: 1.8, dash: nil)]
+
+// ── 도면 손가락 — 두 손가락 확대 · 확대했을 때만 끌기 · 누름 (확대 전에는 끌면 화면이 넘어간다)
+private struct PlanTouch: UIViewRepresentable {
+    let canPan: () -> Bool
+    let onPinch: (CGFloat, CGPoint) -> Void
+    let onPan: (CGSize) -> Void
+    let onTap: (CGPoint) -> Void
+    func makeCoordinator() -> Co { Co(self) }
+    func makeUIView(context: Context) -> UIView {
+        let v = UIView(); v.backgroundColor = .clear
+        let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Co.pan(_:)))
+        pan.maximumNumberOfTouches = 1; pan.delegate = context.coordinator
+        let pin = UIPinchGestureRecognizer(target: context.coordinator, action: #selector(Co.pinch(_:)))
+        pin.delegate = context.coordinator
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Co.tap(_:)))
+        v.addGestureRecognizer(pan); v.addGestureRecognizer(pin); v.addGestureRecognizer(tap)
+        return v
+    }
+    func updateUIView(_ v: UIView, context: Context) { context.coordinator.me = self }
+    @MainActor final class Co: NSObject, UIGestureRecognizerDelegate {
+        var me: PlanTouch
+        init(_ me: PlanTouch) { self.me = me }
+        @objc func pan(_ g: UIPanGestureRecognizer) {
+            let t = g.translation(in: g.view); g.setTranslation(.zero, in: g.view)
+            me.onPan(CGSize(width: t.x, height: t.y))
+        }
+        @objc func pinch(_ g: UIPinchGestureRecognizer) {
+            if g.state == .changed { me.onPinch(g.scale, g.location(in: g.view)); g.scale = 1 }
+        }
+        @objc func tap(_ g: UITapGestureRecognizer) { me.onTap(g.location(in: g.view)) }
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            if g is UIPanGestureRecognizer { return me.canPan() }
+            return true
+        }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool { g.view === o.view }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy o: UIGestureRecognizer) -> Bool {
+            !(g is UITapGestureRecognizer) && o.view is UIScrollView
+        }
+    }
+}
+
+/**
+ * 적재표 도면. 칸을 누르면 그 칸의 물품 창이 열린다.
+ */
+struct StowPlan: View {
+    let lockers: [J]
+    let items: [J]
+    let locked: Bool
+    @ObservedObject private var store = Store.shared
+    @StateObject private var shapes = RecList()
+    @StateObject private var dg = RecList()
+    @State private var pic: Pic? = nil
+    @State private var ready = false
+    @State private var openId: String? = nil
+    @State private var pick: String? = nil     // "builtin" · "lib"
+    @State private var tell: String? = nil
+    // 확대 상태 — 옛 앱 mapZ {s,x,y}, 원점은 도면 왼쪽 위
+    @State private var s: CGFloat = 1
+    @State private var tx: CGFloat = 0
+    @State private var ty: CGFloat = 0
+    @State private var availW: CGFloat = 0
+
+    // 이 배 평면도 그림을 고른다 — 기록이 없고 칸이 전부 기본 칸이면 퍼스트45 (옛 앱 seedDgIfNeeded)
+    private var planKey: String {
+        let rec = dg.rows.first { $0.id == "plan" }
+        let hasSide = dg.rows.contains { $0.id == "side" }
+        let ids = Dg.seedIds()
+        let seeded = rec == nil && !hasSide && !lockers.isEmpty && lockers.allSatisfy { ids.contains($0.id) }
+        return (rec.map { JSONText.str($0.o) } ?? "") + "|" + (seeded ? "seed" : "")
+    }
+
+    private func clamp(_ W: CGFloat, _ H: CGFloat) {
+        let pw = W * s, ph = H * s
+        tx = pw <= W ? (W - pw) / 2 : min(0, max(W - pw, tx))
+        ty = ph <= H ? (H - ph) / 2 : min(0, max(H - ph, ty))
+    }
+    private func zoomAt(_ mul: CGFloat, _ cx: CGFloat, _ cy: CGFloat, _ W: CGFloat, _ H: CGFloat) {
+        let ns = min(6, max(1, s * mul)); if ns == s { return }
+        let k = ns / s; tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; s = ns; clamp(W, H)
+    }
+    // 칸 그리기 기능 → 도면 고르기는 편집 중일 때만 (옛 앱 lkCanEdit)
+    private func canEdit() -> Bool {
+        if locked { tell = I18n.t("지금은 보기 전용(편집 잠금)입니다.\n\n오른쪽 위 [보기 전용]을 눌러\n[편집 중]으로 바꾸시면 됩니다."); return false }
+        return true
+    }
+
+    var body: some View {
+        let look = store.theme
+        let plan = shapes.rows.filter { $0.s("map") != "side" }
+        let drawn = !lockers.isEmpty || !plan.isEmpty
+        var counts: [String: Int] = [:]
+        for it in items { if let l = it.s("lockerId") { counts[l, default: 0] += 1 } }
+        let key = planKey
+        return VStack(spacing: 0) {
+            Color.clear.frame(height: 0).background(GeometryReader { g in
+                Color.clear.onAppear { availW = g.size.width }.onChange(of: g.size.width) { availW = $0 }
+            })
+            if ready && pic == nil && !drawn {
+                // 옛 앱 #fpNone — 이 배의 평면도가 아직 없습니다 + 고르는 길
+                VStack(spacing: 0) {
+                    Text(I18n.t("이 배의 평면도가 아직 없습니다.")).foregroundStyle(OldColor.of(0x8A97A8, look)).multilineTextAlignment(.center)
+                    VStack(spacing: 8) {
+                        if !locked {
+                            Button { if canEdit() { pick = "builtin" } } label: { Text(I18n.t("기본 도면에서 선택")).frame(maxWidth: .infinity, minHeight: 46) }
+                                .buttonStyle(.borderedProminent)
+                        }
+                        Button { if canEdit() { pick = "lib" } } label: { Text(I18n.t("공개 도면에서 선택")).frame(maxWidth: .infinity, minHeight: 46) }
+                            .buttonStyle(.bordered)
+                    }.frame(maxWidth: 280).padding(.top, 14)
+                }
+                .frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.vertical, 60)
+            } else {
+                let cw = max(0, availW - 32)
+                let mw = min(420, cw)
+                let mh: CGFloat = pic.map { mw * ($0.h / max(1, $0.w)) } ?? 205
+                let ox = (cw - mw) / 2
+                ZStack(alignment: .topLeading) {
+                    // 도면 (#map) — 확대는 왼쪽 위를 원점으로
+                    ZStack(alignment: .topLeading) {
+                        // 도면 그림 (#fp)
+                        if let p = pic {
+                            PicView(pic: p, alpha: p.photo ? 0.94 : 1)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .shadow(color: p.photo ? .black.opacity(0.6) : .clear, radius: p.photo ? 7.5 : 0, y: p.photo ? 4 : 0)
+                        }
+                        // 그려 둔 도형 (#shLayer) — 0~100 좌표, 선 굵기는 화면 px
+                        Canvas { g, size in
+                            let kx = size.width / 100, ky = size.height / 100
+                            for sh in plan {
+                                let st = SH_STYLES[sh.s("s") ?? ""] ?? SH_STYLES["wall"]!
+                                let x = CGFloat(sh.n("x") ?? 0), y = CGFloat(sh.n("y") ?? 0), w = CGFloat(sh.n("w") ?? 0), h = CGFloat(sh.n("h") ?? 0)
+                                let style = StrokeStyle(lineWidth: st.w, dash: st.dash ?? [])
+                                let col = OldColor.of(st.color, look), fill = OldColor.of(0xFFFFFF, 0.045, look)
+                                let r = CGRect(x: min(x, x + w) * kx, y: min(y, y + h) * ky, width: abs(w) * kx, height: abs(h) * ky)
+                                switch sh.s("t") {
+                                case "line":
+                                    var p = Path(); p.move(to: CGPoint(x: x * kx, y: y * ky)); p.addLine(to: CGPoint(x: (x + w) * kx, y: (y + h) * ky))
+                                    g.stroke(p, with: .color(col), style: style)
+                                case "rect":
+                                    g.fill(Path(r), with: .color(fill)); g.stroke(Path(r), with: .color(col), style: style)
+                                case "tri":
+                                    var p = Path(); p.move(to: CGPoint(x: r.midX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+                                    p.addLine(to: CGPoint(x: r.minX, y: r.maxY)); p.closeSubpath()
+                                    g.fill(p, with: .color(fill)); g.stroke(p, with: .color(col), style: style)
+                                default: break
+                                }
+                            }
+                        }
+                        // 수납칸 (.box)
+                        ForEach(lockers) { l in
+                            LockerBox(l: l, n: counts[l.id] ?? 0, sel: openId == l.id, look: look, mw: mw, mh: mh)
+                        }
+                        // 방위 표시 (.mark) — 도면이 없으면 숨긴다 (#map.nodg .mark)
+                        if pic != nil { Marks(look: look, mw: mw, mh: mh) }
+                    }
+                    .frame(width: mw, height: mh, alignment: .topLeading)
+                    .scaleEffect(s, anchor: .topLeading)
+                    .offset(x: ox + tx, y: ty)
+                    .allowsHitTesting(false)
+                    PlanTouch(canPan: { s > 1 },
+                              onPinch: { k, m in zoomAt(k, m.x - ox, m.y, mw, mh) },
+                              onPan: { d in tx += d.width; ty += d.height; clamp(mw, mh) },
+                              onTap: { q in
+                                  // 누른 자리 → 도면 % 자리 → 위에 있는 칸부터
+                                  if mw > 0 && mh > 0 {
+                                      let px = Double((q.x - ox - tx) / s / mw * 100), py = Double((q.y - ty) / s / mh * 100)
+                                      if let l = lockers.last(where: { l in
+                                          let x = l.n("x") ?? 0, y = l.n("y") ?? 0
+                                          return px >= x && px <= x + (l.n("w") ?? 0) && py >= y && py <= y + (l.n("h") ?? 0)
+                                      }) { openId = l.id }
+                                  }
+                              })
+                        .frame(width: cw, height: mh)
+                    // [+][−][⤢] — 옛 앱 .mapzoom 오른쪽 위 (42×42)
+                    VStack(spacing: 5) {
+                        ZoomBtn(label: "+", desc: I18n.t("확대"), look: look) { zoomAt(1.5, mw / 2, mh / 2, mw, mh) }
+                        ZoomBtn(label: "−", desc: I18n.t("축소"), look: look) { zoomAt(1 / 1.5, mw / 2, mh / 2, mw, mh) }
+                        if s > 1 { ZoomBtn(label: "⤢", desc: I18n.t("원래대로"), look: look) { s = 1; tx = 0; ty = 0 } }
+                    }
+                    .offset(x: 6)
+                    .frame(width: cw, alignment: .topTrailing)
+                }
+                .frame(width: cw, height: mh, alignment: .topLeading)
+                .modifier(ClipIf(on: s > 1))
+                .padding(.leading, 16).padding(.trailing, 16).padding(.top, 10).padding(.bottom, 16)
+                // 옛 앱 #hint
+                let base = OldColor.of(0x9DB3C6, look)
+                VStack(spacing: 0) {
+                    (Text(I18n.t("칸 누르기") + " · ").foregroundColor(base)
+                     + Text(I18n.t("청록색 칸 = 물품 있음")).foregroundColor(OldColor.of(0xA8ECD1, look)) + Text(" · ").foregroundColor(base)
+                     + Text(I18n.t("점선=벽면·선반")).foregroundColor(OldColor.of(0xC6DEEE, look)) + Text(" · ").foregroundColor(base)
+                     + Text(I18n.t("연보라=2층(갑판)")).foregroundColor(OldColor.of(0xDAD6F5, look)))
+                        .font(.system(size: 11)).lineSpacing(11 * 0.7).multilineTextAlignment(.center)
+                    // 평면도 없이 칸만 그려 둔 배 — 도면 고르는 길을 한 줄로 남긴다 (옛 앱 fpNoneSync)
+                    if ready && pic == nil {
+                        HStack {
+                            Text(I18n.t("평면도 없이 그리는 중입니다.")).font(.system(size: 11)).foregroundStyle(base)
+                            if !locked { Button(I18n.t("도면 선택")) { if canEdit() { pick = "builtin" } }.buttonStyle(.borderless) }
+                        }.padding(.top, 4)
+                    }
+                }
+                .frame(maxWidth: .infinity).padding(.horizontal, 12).padding(.vertical, 8)
+            }
+        }
+        .onAppear { shapes.watch(store.boat?.id, "shapes"); dg.watch(store.boat?.id, "dgimgs") }
+        .onChange(of: store.cur) { _ in shapes.watch(store.boat?.id, "shapes"); dg.watch(store.boat?.id, "dgimgs") }
+        .task(id: key) {
+            ready = false
+            let rec = dg.rows.first { $0.id == "plan" }
+            let got: Pic?
+            if let rec { got = await PicLoad.plan(rec) }
+            else if key.hasSuffix("|seed") { got = await PicLoad.seed("first45") }
+            else { got = nil }
+            if Task.isCancelled { return }
+            pic = got; ready = true
+            s = 1; tx = 0; ty = 0
+        }
+        .sheet(isPresented: Binding(get: { openId != nil && lockers.contains { $0.id == openId } }, set: { if !$0 { openId = nil } })) {
+            if let l = lockers.first(where: { $0.id == openId }) {
+                LockerPanel(l: l, items: items, lockers: lockers, locked: locked) { openId = nil }
+                    .modifier(LookRoot(theme: store.theme, size: store.size))
+            }
+        }
+        .fullScreenCover(isPresented: Binding(get: { pick != nil }, set: { if !$0 { pick = nil } })) {
+            DgPick(kind: pick ?? "builtin") { pick = nil }.modifier(LookRoot(theme: store.theme, size: store.size))
+        }
+        .alert("", isPresented: Binding(get: { tell != nil }, set: { if !$0 { tell = nil } })) {
+            Button(I18n.t("확인")) { tell = nil }
+        } message: { Text(tell ?? "") }
+    }
+}
+
+// 확대했을 때만 테두리 밖을 자른다 (옛 앱 #mapWrap overflow)
+private struct ClipIf: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View { if on { content.clipped() } else { content } }
+}
+
+private func lkColors(_ deck2: Bool, _ wall: Bool, _ has: Bool, _ sel: Bool, _ look: String) -> (Color, Color, Color) {
+    // 테두리 — .b-n/.b-w 하늘빛 .55 · .b-2 라벤더 .66 · .has → .b-n.has .62 · .b-2.has .72 · (.b-w.has 는 옛 앱 그대로 글자색을 물려받는다)
+    let border: Color = has && deck2 ? OldColor.of(0xB2AAE2, 0.72, look) : has && !wall ? OldColor.of(0x96C4E8, 0.62, look)
+        : has ? OldColor.of(0xD6E2EC, look) : deck2 ? OldColor.of(0xB2AAE2, 0.66, look) : OldColor.of(0x96C4E8, 0.55, look)
+    let bg: Color = sel && has ? OldColor.of(0xA0F0D2, 0.30, look) : sel ? OldColor.of(0xFFFFFF, 0.16, look) : has ? OldColor.of(0x5AC4A4, 0.26, look) : .clear
+    let label: Color = sel ? OldColor.of(0xFFFFFF, look) : has ? OldColor.of(0xB6EDD6, look) : deck2 ? OldColor.of(0xB9B4E4, look) : OldColor.of(0x9FC2DC, look)
+    return (border, bg, label)
+}
+
+private struct LockerBox: View {
+    let l: J, n: Int, sel: Bool, look: String, mw: CGFloat, mh: CGFloat
+    var body: some View {
+        let x = CGFloat(l.n("x") ?? 0), y = CGFloat(l.n("y") ?? 0), w = CGFloat(l.n("w") ?? 0), h = CGFloat(l.n("h") ?? 0)
+        let shape = l.s("shape") == "circ" || l.s("shape") == "tri" ? l.s("shape")! : "rect"
+        let wall = l.b("wall"), deck2 = l.b("deck2"), has = n > 0
+        let cs = lkColors(deck2, wall, has, sel, look)
+        let border = cs.0, bg = cs.1, label = cs.2
+        let inset = OldColor.of(0x78E0BC, 0.55, look), white = OldColor.of(0xFFFFFF, look)
+        let bw = mw * w / 100, bh = mh * h / 100
+        ZStack {
+            Canvas { g, size in
+                func outline(_ inflate: CGFloat) -> Path {
+                    let r = CGRect(x: -inflate, y: -inflate, width: size.width + 2 * inflate, height: size.height + 2 * inflate)
+                    return shape == "circ" ? Path(ellipseIn: r) : Path(roundedRect: r, cornerRadius: max(0, 3 + inflate))
+                }
+                var c = g
+                // 세모 칸은 옛 앱 clip-path 그대로 — 네모 칸을 세모로 잘라 낸다
+                if shape == "tri" {
+                    var t = Path(); t.move(to: CGPoint(x: size.width / 2, y: 0)); t.addLine(to: CGPoint(x: size.width, y: size.height))
+                    t.addLine(to: CGPoint(x: 0, y: size.height)); t.closeSubpath()
+                    c.clip(to: t)
+                }
+                let b: CGFloat = 1.6
+                c.fill(outline(0), with: .color(bg))
+                // 테두리 1.6px (벽면·선반은 점선)
+                c.stroke(outline(-b / 2), with: .color(border), style: StrokeStyle(lineWidth: b, dash: wall ? [b * 3, b * 3] : []))
+                if has { c.stroke(outline(-b - 0.5), with: .color(inset), lineWidth: 1) }
+                if sel { c.stroke(outline(2), with: .color(white), lineWidth: 2) }   // 흰 테두리 2px · 1px 띄워서
+            }
+            Text((l.s("label") ?? "") + (n > 0 ? " (\(n))" : ""))
+                .font(.system(size: 6.4)).foregroundStyle(label).lineLimit(1).fixedSize()
+                .shadow(color: .black, radius: 1.5, x: 0, y: 1)
+                .padding(.top, shape == "tri" ? bh * 0.4 : 1).padding(.horizontal, 1).padding(.bottom, 1)
+                .frame(width: bw, height: bh)
+        }
+        .frame(width: bw, height: bh)
+        .clipped()
+        .offset(x: mw * x / 100, y: mh * y / 100)
+    }
+}
+
+// 옛 앱 .mark — ▲ 선수 · 선미 ▼ · 좌현 · 우현 · ── 2층 (갑판) ──
+private struct Marks: View {
+    let look: String, mw: CGFloat, mh: CGFloat
+    var body: some View {
+        let c = OldColor.of(0x4A8AB5, look)
+        ZStack(alignment: .topLeading) {
+            Text(I18n.t("▲ 선수")).font(.system(size: 9)).foregroundStyle(c).fixedSize()
+                .frame(width: mw, alignment: .center).offset(y: -2)
+            Text(I18n.t("선미 ▼")).font(.system(size: 9)).foregroundStyle(c).fixedSize()
+                .frame(width: mw, height: mh, alignment: .bottom).offset(y: 15)
+            Text(I18n.t("좌현")).font(.system(size: 9)).foregroundStyle(c).fixedSize()
+                .rotationEffect(.degrees(-90)).offset(x: -5, y: mh * 0.48)
+            Text(I18n.t("우현")).font(.system(size: 9)).foregroundStyle(c).fixedSize()
+                .rotationEffect(.degrees(90)).frame(width: mw, alignment: .trailing).offset(x: 5, y: mh * 0.48)
+            Text(I18n.t("── 2층 (갑판) ──")).font(.system(size: 8)).kerning(2).foregroundStyle(OldColor.of(0x6A4A9A, look)).fixedSize()
+                .frame(width: mw, alignment: .center).offset(y: mh * 0.82)
+        }
+        .frame(width: mw, height: mh, alignment: .topLeading)
+    }
+}
+
+private struct ZoomBtn: View {
+    let label: String, desc: String, look: String, act: () -> Void
+    var body: some View {
+        Button(action: act) {
+            Text(label).font(.system(size: 17, weight: .bold)).foregroundStyle(OldColor.of(0xD6E2EC, look))
+                .frame(width: 42, height: 42)
+                .background(OldColor.of(0x081521, 0.82, look), in: RoundedRectangle(cornerRadius: 9))
+                .overlay(RoundedRectangle(cornerRadius: 9).stroke(OldColor.of(0x1B2E3E, look), lineWidth: 1))
+        }.buttonStyle(.plain).accessibilityLabel(desc)
+    }
+}
+
+// ── 칸 물품 창 — 옛 앱 openLocker · renderPanelItems · openBox
+private struct LockerPanel: View {
+    let l: J, items: [J], lockers: [J], locked: Bool
+    let onClose: () -> Void
+    @ObservedObject private var store = Store.shared
+    @State private var inBox: String? = nil
+    @State private var open: String? = nil
+    @State private var edit: J? = nil
+    @State private var isNew = false
+
+    private func path(_ it: J, _ zl: String) -> String {
+        var p = zl
+        if let pid = it.s("parentId"), let b = items.first(where: { $0.id == pid }) { p += " › 📦 " + (b.s("name") ?? "") }
+        return p
+    }
+    var body: some View {
+        let look = store.theme
+        let box = inBox.flatMap { b in items.first { $0.id == b } }
+        let list = sortItems(box != nil ? items.filter { $0.s("parentId") == inBox } : items.filter { $0.s("lockerId") == l.id && $0.s("parentId") == nil }, "name")
+        let zl = I18n.t(l.s("zone") ?? "") + " · " + I18n.t(l.s("label") ?? "")
+        let stray = items.filter { x in guard let k = x.s("lockerId") else { return true }; return !lockers.contains { $0.id == k } }.count
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                if box != nil { Button("‹") { inBox = nil; open = nil }.font(.title2) }
+                VStack(alignment: .leading) {
+                    Text(box != nil ? zl : I18n.t(l.s("zone") ?? "") + " · " + I18n.t(l.b("deck2") ? "2층" : "1층"))
+                        .font(.system(size: 12)).foregroundStyle(OldColor.of(0x9DB3C6, look))
+                    Text(box != nil ? "📦 " + (box!.s("name") ?? "") : I18n.t(l.s("label") ?? "")).fontWeight(.bold)
+                }
+                Spacer()
+                Button("×", action: onClose).font(.title2)
+            }.padding(.bottom, 8)
+            Divider()
+            List {
+                if list.isEmpty {
+                    Text(I18n.t("등록된 물품 없음")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x2A4A6A, look))
+                        .frame(maxWidth: .infinity).padding(.top, 14).listRowBackground(Color.clear)
+                }
+                ForEach(list) { it in
+                    PanelRow(it: it, open: open == it.id, locked: locked, path: path(it, zl),
+                             tap: { if it.b("box") && box == nil { inBox = it.id; open = nil } else { open = open == it.id ? nil : it.id } },
+                             onEdit: { isNew = false; edit = it })
+                        .listRowBackground(Color.clear)
+                }
+            }.listStyle(.plain)
+            if !locked {
+                Button { add(box) } label: { Text("+ " + I18n.t("추가")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.borderedProminent)
+            }
+            Text(I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", ["a": items.count, "b": lockers.count])
+                 + (stray > 0 ? " · " + I18n.tsub("미배치 {n}개", ["n": stray]) : ""))
+                .font(.system(size: 11)).foregroundStyle(Sem.cur.muted).padding(.top, 6)
+        }
+        .padding(16)
+        .presentationDetents([.fraction(0.86)])
+        .sheet(item: $edit) { e in ItemEditView(e: e, all: items, isNew: isNew) { edit = nil }.modifier(LookRoot(theme: store.theme, size: store.size)) }
+        .onChange(of: items.map(\.id)) { ids in if let b = inBox, !ids.contains(b) { inBox = nil } }
+    }
+    private func add(_ box: J?) {
+        isNew = true
+        edit = J(o: ["id": Store.newNumId(), "lockerId": l.o["id"] ?? NSNull(), "locker": l.o["label"] ?? NSNull(), "zone": l.o["zone"] ?? NSNull(),
+                     "name": "", "qty": "1", "unit": "", "note": "", "min": NSNull(), "gearId": "", "photos": [Any](), "box": false,
+                     "parentId": box?.o["id"] ?? NSNull()])
+    }
+}
+
+// 물품 한 줄 — 적재표 목록 줄과 같다 (이름 · 비고 · − 수량 + · 눌러서 위치 · 수정)
+private struct PanelRow: View {
+    let it: J, open: Bool, locked: Bool, path: String
+    let tap: () -> Void, onEdit: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                VStack(alignment: .leading) {
+                    Text((it.b("box") ? "📦 " : "") + ((it.s("name") ?? "").isEmpty ? I18n.t("(이름 없음)") : it.s("name")!)).lineLimit(2)
+                    if let n = it.s("note"), !n.isEmpty { Text(n).font(.caption).foregroundStyle(.secondary) }
+                }
+                Spacer()
+                if !locked { Button("−") { qtyStep(it, -1) }.buttonStyle(.borderless) }
+                Text((it.s("qty") ?? "") + (it.s("unit") ?? ""))
+                if !locked { Button("+") { qtyStep(it, 1) }.buttonStyle(.borderless) }
+            }
+            if open {
+                Text(path).font(.caption)
+                if !locked { Button(I18n.t("수정"), action: onEdit).buttonStyle(.borderless) }
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture(perform: tap)
+    }
+}
+
+// ── 도면 고르기 — 옛 앱 #dgPick (기본 도면 · 공개 도면)
+private struct DgCard: Identifiable { let key: String; let name: String; let sub: String; let mine: Bool; let libId: String?; var id: String { key } }
+private struct Docs: @unchecked Sendable { let v: [[String: Any]] }
+
+private struct DgPick: View {
+    let kind: String
+    let onClose: () -> Void
+    @ObservedObject private var store = Store.shared
+    @State private var cards: [DgCard]? = nil
+    @State private var err: String? = nil
+    @State private var pics: [String: Pic] = [:]
+    private var lib: Bool { kind == "lib" }
+
+    private static func libList() async throws -> Docs {
+        let q = try await Firestore.firestore().collection("dglib").whereField("kind", isEqualTo: "plan").whereField("pub", isEqualTo: true).getDocuments()
+        return Docs(v: q.documents.map { $0.data() })
+    }
+
+    var body: some View {
+        let look = store.theme
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(I18n.t(lib ? "공개 평면도 선택" : "기본 평면도 선택")).font(.system(size: 15, weight: .bold)).foregroundStyle(OldColor.of(0xC8DFF0, look))
+                Spacer()
+                Button(action: onClose) { Text("×").font(.system(size: 20)) }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 13)
+            .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x1E3A5A, look)).frame(height: 1) }
+            Text(I18n.t(lib ? "다른 사용자가 공개한 도면입니다 · 칸은 포함되지 않습니다" : "선택한 뒤 \"칸 그리기\"로 내 배에 맞게 칸을 그리시면 됩니다"))
+                .font(.system(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, look)).padding(.horizontal, 16).padding(.top, 8)
+            if let e = err { Text(e).foregroundStyle(OldColor.of(0xE4756A, look)).padding(16) }
+            if let list = cards, list.isEmpty {
+                Text(I18n.t("보여드릴 도면이 없습니다")).font(.system(size: 13.5)).foregroundStyle(OldColor.of(0x8A97A8, look))
+                    .frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.vertical, 40)
+            }
+            if let list = cards {
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 12)], spacing: 12) {
+                        ForEach(list) { d in
+                            Button { choose(d) } label: {
+                                VStack(alignment: .leading, spacing: 0) {
+                                    ZStack {
+                                        OldColor.of(0x060C12, look)
+                                        if let p = pics[d.key] { PicView(pic: p).padding(6) }
+                                        else { Text(I18n.t("불러오는 중…")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x5D7488, look)) }
+                                    }.frame(height: 250)
+                                    Text(I18n.t(d.name)).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(OldColor.of(0xDFE8F2, look))
+                                        .multilineTextAlignment(.leading).padding(.horizontal, 11).padding(.vertical, 9)
+                                    if !d.sub.isEmpty {
+                                        Text(I18n.t(d.sub)).font(.system(size: 11.5)).foregroundStyle(OldColor.of(d.mine ? 0x7AEFAA : 0x8A97A8, look))
+                                            .padding(.horizontal, 11).padding(.bottom, 10)
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(OldColor.of(0x0A1828, look))
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(OldColor.of(0x22496F, look), lineWidth: 1))
+                            }.buttonStyle(.plain)
+                        }
+                    }.padding(12)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .background(OldColor.of(0x050A10, look).ignoresSafeArea())
+        .task { await loadCards() }
+    }
+
+    private func loadCards() async {
+        let my = typeBase(store.boat?.s("type"))
+        if !lib {
+            let list = Dg.KEYS.compactMap { k -> DgCard? in
+                guard let e = Dg.entry(k) else { return nil }
+                let ty = Val.str(e["type"])
+                return DgCard(key: k, name: Val.str(e["name"]), sub: ty == my ? I18n.t("내 배 선종") : I18n.t(Store.BOAT_TYPES.first { $0.0 == ty }?.1 ?? ""),
+                              mine: ty == my, libId: nil)
+            }
+            let sorted = list.filter { $0.mine } + list.filter { !$0.mine }
+            cards = sorted
+            for d in sorted { if let p = await PicLoad.seed(d.key) { pics[d.key] = p } }
+        } else {
+            if Login.user == nil { err = I18n.t("공개 도면을 보려면 로그인이 필요합니다.\n계정 화면에서 로그인해 주세요."); return }
+            let docs: [[String: Any]]
+            do { docs = try await DgPick.libList().v.sorted { Val.str($0["ts"]) > Val.str($1["ts"]) } }
+            catch { err = I18n.t("공개 도면 목록을 불러오지 못했습니다: ") + error.localizedDescription; return }
+            let list = docs.map { d -> DgCard in
+                let id = Val.str(d["id"])
+                let nm = Val.str(d["name"] ?? d["title"]).trimmingCharacters(in: .whitespaces)
+                let sub = [Val.str(d["maker"]), Val.str(d["model"])].filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.joined(separator: " ")
+                return DgCard(key: id, name: nm.isEmpty ? I18n.t("이름 없음") : Val.str(d["name"] ?? d["title"]), sub: sub, mine: false, libId: id)
+            }
+            cards = list
+            // 그림은 무거우니 화면을 먼저 띄우고 하나씩 받아온다
+            for d in list { if let src = await PicLoad.libSrc(d.key), let p = await PicLoad.load(src) { pics[d.key] = p } }
+        }
+    }
+
+    private func choose(_ d: DgCard) {
+        if d.libId != nil && pics[d.key] == nil { err = I18n.t("이 도면의 이미지가 없습니다"); return }
+        let ref = d.libId != nil ? "lib:" + d.libId! : d.key == "first45" ? "seed" : "seed:" + d.key
+        // 옛 앱 dgArr 모양 그대로 — { id:'plan', ref }
+        Store.shared.put("dgimgs", J(o: ["id": "plan", "ref": ref]))
+        onClose()
+    }
+}

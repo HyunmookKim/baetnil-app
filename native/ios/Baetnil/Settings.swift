@@ -13,6 +13,7 @@ struct SettingsView: View {
     var onNewBoat: () -> Void
     @ObservedObject private var st = Store.shared
     @State private var lang = I18n.lang()
+    @State private var info: String? = nil
 
     var body: some View {
         NavigationStack {
@@ -27,12 +28,16 @@ struct SettingsView: View {
                 }
                 Section(I18n.t("계류장")) {
                     ForEach(st.boats) { b in
-                        Button { st.pick(b.id); onClose() } label: {
-                            HStack {
-                                Text(b.s("name") ?? "").fontWeight(b.id == st.boat?.id ? .bold : .regular).foregroundStyle(Sem.cur.text)
-                                Spacer()
-                                if b.id == st.boat?.id { Text(I18n.t("보는 중")).font(.caption).foregroundStyle(Sem.cur.muted) }
-                            }
+                        HStack {
+                            Button { st.pick(b.id); onClose() } label: {
+                                HStack {
+                                    Text(b.s("name") ?? "").fontWeight(b.id == st.boat?.id ? .bold : .regular).foregroundStyle(Sem.cur.text)
+                                    Spacer()
+                                    if b.id == st.boat?.id { Text(I18n.t("보는 중")).font(.caption).foregroundStyle(Sem.cur.muted) }
+                                }.contentShape(Rectangle())
+                            }.buttonStyle(.borderless)
+                            // 배 정보 — 이름 · 종류 · 홈포트 · 지도 위치 · 제조사 · 모델 · 연식
+                            Button(I18n.t("정보")) { info = b.id }.buttonStyle(.borderless)
                         }
                     }
                     Button("+ " + I18n.t("배 등록")) { onNewBoat() }
@@ -84,6 +89,7 @@ struct SettingsView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .navigationDestination(isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) { BoatInfo(boatId: info ?? "") }
             .navigationTitle(I18n.t("설정"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기"), action: onClose) } }
         }

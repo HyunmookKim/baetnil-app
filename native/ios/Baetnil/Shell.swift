@@ -54,9 +54,15 @@ struct ShellView: View {
                 .tag(m)
             }
         }
-        .sheet(isPresented: $setup) { BoatSetupView { setup = false } }
+        .environment(\.toLogin, onSignOut)
+        .sheet(isPresented: $setup) {
+            BoatSetupView { setup = false }
+                .environment(\.toLogin, { setup = false; onSignOut() })
+                .modifier(LookRoot(theme: st.theme, size: st.size))
+        }
         .fullScreenCover(isPresented: $settings) {
             SettingsView(onClose: { settings = false }, onSignOut: onSignOut, onNewBoat: { settings = false; setup = true })
+                .environment(\.toLogin, { settings = false; onSignOut() })
                 .modifier(LookRoot(theme: st.theme, size: st.size))
         }
     }
@@ -105,27 +111,79 @@ struct ShellView: View {
 }
 
 struct BoatSetupView: View {
+    // ★ 옛 앱 openBoatSetup 그대로 — 이름 · 종류 · 홈포트 · 지도(40vh, 누르면 홈포트 자리) · 제조사 · 모델 + 연식 · 안내 둘 · 저장.
+    //   지도는 열리자마자 현재 위치를 기본값으로 잡는다(대부분 지금 있는 곳이 홈포트다). 로그인·권한은 여기서 캐묻지 않는다.
     var onDone: () -> Void
     @State private var name = ""
     @State private var type = "sail"
     @State private var port = ""
+    @State private var maker = ""
+    @State private var model = ""
+    @State private var year: Int? = nil
     @State private var err = false
+    @State private var hint = "현재 위치를 확인하는 중입니다…"
+    @State private var started = false
+    @StateObject private var map = SeaMapState()
+    @StateObject private var gate = FixGate()
     var body: some View {
         NavigationStack {
-            Form {
-                Text(I18n.t("이 앱은 배 한 척을 기준으로 기록을 관리합니다.") + "\n" + I18n.t("먼저 배를 등록해 주세요. 입력한 내용은 언제든 수정할 수 있습니다."))
-                TextField(I18n.t("예: 여수 Sunshine"), text: $name)
-                if err { Text(I18n.t("배 이름을 입력해 주세요.")).foregroundStyle(.red) }
-                Picker(I18n.t("종류"), selection: $type) { ForEach(Store.BOAT_TYPES, id: \.0) { k, v in Text(I18n.t(v)).tag(k) } }
-                TextField(I18n.t("예: 여수 원형마리나"), text: $port)
-                Button(I18n.t("등록")) {
-                    let n = name.trimmingCharacters(in: .whitespaces)
-                    if n.isEmpty { err = true; return }
-                    Store.shared.createBoat(name: n, type: type, port: port.trimmingCharacters(in: .whitespaces)); onDone()
+            GeometryReader { geo in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(I18n.t("이 앱은 배 한 척을 기준으로 기록을 관리합니다.") + "\n" + I18n.t("먼저 배를 등록해 주세요. 입력한 내용은 언제든 수정할 수 있습니다."))
+                        SetupField(label: "이름", ph: "예: 여수 Sunshine", text: $name)
+                        if err { Text(I18n.t("배 이름을 입력해 주세요.")).foregroundStyle(Sem.cur.red) }
+                        TypePick(type: type, enabled: true) { type = $0 }
+                        SetupField(label: "홈포트", ph: "예: 여수 원형마리나", text: $port)
+                        SeaMap(st: map, pickMode: true).frame(height: geo.size.height * 0.40)
+                        Text(I18n.t(hint)).foregroundStyle(Sem.cur.muted)
+                        SetupField(label: "제조사", ph: "예: Beneteau", text: $maker)
+                        HStack(alignment: .bottom, spacing: 8) {
+                            SetupField(label: "모델", ph: "예: First 45f5", text: $model)
+                            YearPick(year: year, enabled: true) { year = $0 }.frame(width: 110)
+                        }
+                        Text(I18n.t("제조사·모델·연식은 나중에 도움을 요청할 때 상대방이 배를 파악하는 데 쓰입니다. 지금 모르시면 나중에 입력하셔도 됩니다."))
+                            .foregroundStyle(Sem.cur.muted)
+                        Text(I18n.t("배를 둘러보기에 공개합니다 · 공개 설정에서 언제든 끌 수 있습니다")).foregroundStyle(Sem.cur.muted)
+                        HStack {
+                            Spacer()
+                            Button {
+                                let n = name.trimmingCharacters(in: .whitespaces)
+                                if n.isEmpty { err = true; return }
+                                let p = map.pick
+                                Store.shared.createBoat(name: n, type: type, port: port.trimmingCharacters(in: .whitespaces), lat: p?.lat, lon: p?.lon,
+                                                        maker: maker.trimmingCharacters(in: .whitespaces), model: model.trimmingCharacters(in: .whitespaces), year: year)
+                                onDone()
+                            } label: { Text(I18n.t("저장")).font(.system(size: 16)).frame(minHeight: 52).padding(.horizontal, 12) }
+                            .buttonStyle(.borderedProminent)
+                        }
+                        Spacer(minLength: 40)
+                    }.padding(.horizontal, 20)
                 }
             }
             .navigationTitle(I18n.t("배 등록"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onDone) } }
+            .onChange(of: name) { _ in err = false }
+            .onAppear {
+                if started { return }
+                started = true
+                gate.fix(true, 300000) { ll in
+                    if let ll { map.pickAt(LL(lat: fix5(ll.lat), lon: fix5(ll.lon)), 14); hint = "현재 위치를 홈포트로 지정했습니다. 다른 곳이면 지도를 눌러 옮겨 주세요." }
+                    else { hint = "위치를 가져오지 못했습니다. 지도를 눌러 홈포트 위치를 지정해 주세요." }
+                }
+            }
+        }
+    }
+}
+
+// 배 등록 글 칸 — 이름표 + 16px 글
+private struct SetupField: View {
+    let label: String, ph: String
+    @Binding var text: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(I18n.t(label)).font(.caption).foregroundStyle(Sem.cur.muted)
+            TextField(I18n.t(ph), text: $text).font(.system(size: 16)).textFieldStyle(.roundedBorder)
         }
     }
 }

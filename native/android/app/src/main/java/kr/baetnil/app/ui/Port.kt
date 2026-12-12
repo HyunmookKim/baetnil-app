@@ -37,6 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
 import kr.baetnil.app.Auth
 import kr.baetnil.app.data.*
+import kr.baetnil.app.data.Json
 import kr.baetnil.app.t
 
 // ★ 홈포트 — 옛 앱 openBoatSetup 의 지도 · setupUseGPS · 배 정보(info)의 위치 줄 · openPortPick · portUseGPS · syncPortSpot.
