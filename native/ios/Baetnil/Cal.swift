@@ -129,7 +129,7 @@ enum Cal {
 
     // ── 달력 파일 (.ics) — 규격을 한 줄이라도 어기면 구글·아이폰이 말없이 안 읽는다
     static func icsEsc(_ s: String) -> String {
-        s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: ";", with: "\;").replacingOccurrences(of: ",", with: "\\,")
+        s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: ";", with: "\\;").replacingOccurrences(of: ",", with: "\\,")
             .replacingOccurrences(of: "\r\n", with: "\\n").replacingOccurrences(of: "\r", with: "\\n").replacingOccurrences(of: "\n", with: "\\n")
     }
     // 한 줄은 75 바이트를 넘으면 안 된다. 글자 가운데를 자르지 않는다(한글은 한 자 3바이트).
