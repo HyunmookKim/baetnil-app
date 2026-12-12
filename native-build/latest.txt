@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #29
+워크플로: 새 앱 빌드 (native-build) #30
 결과: success
-커밋: 63c30c0 새 앱 빌드 다시 돌림 (settings1 패치 붙인 뒤)
-시작: 2026-12-12T08:44:17Z · 끝: 2026-12-12T08:47:05Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48953849191
+커밋: 232d09d 새 앱 빌드 다시 돌림 (ios-settings 패치 붙인 뒤)
+시작: 2026-12-12T13:49:04Z · 끝: 2026-12-12T13:57:39Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48981795017
 
 ── 작업: android → success
   1. Set up job → success
