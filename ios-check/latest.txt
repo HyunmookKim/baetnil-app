@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #382
+워크플로: iOS build check (ios-check) #383
 결과: success
-커밋: 1fc53ec 패치: 날씨·물때 연결(오늘 카드·위치 권한·새 배 날씨 한계값)
-시작: 2026-12-12T08:21:45Z · 끝: 2026-12-12T08:24:21Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48951814060
+커밋: 337f391 새 앱: 날씨 · 물때 화면(Open-Meteo 예보·해상, 관측소 물때 +09:00, 시각별 표, 출항 가능 여부, 현재 …
+시작: 2026-12-12T08:22:50Z · 끝: 2026-12-12T08:26:28Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48951912046
 
 ── 작업: build → success
   1. Set up job → success
