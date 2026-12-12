@@ -1,8 +1,8 @@
-워크플로: 패치 붙이기 (apply-patch) #3
+워크플로: 패치 붙이기 (apply-patch) #4
 결과: success
-커밋: 99b95e8 패치: 「지금 껐습니다」 글자 바로잡음
-시작: 2026-12-12T08:01:08Z · 끝: 2026-12-12T08:01:19Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48949988987
+커밋: 223488f 패치: 체크리스트 상태·오늘·체크리스트 화면 연결(안드로이드·아이폰)
+시작: 2026-12-12T08:04:32Z · 끝: 2026-12-12T08:04:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48950286484
 
 ── 작업: apply → success
   1. Set up job → success
