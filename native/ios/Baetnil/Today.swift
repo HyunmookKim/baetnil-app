@@ -28,8 +28,7 @@ struct TodayView: View {
                         let bad = warns.contains { $0.high }
                         Text(I18n.t(bad ? "출항하지 마세요" : warns.isEmpty ? "출항해도 좋습니다" : "조심하세요")).bold()
                             .foregroundStyle(bad ? RED : warns.isEmpty ? Color(hex: 0x46B87C) : AMBER)
-                        Text(I18n.t("바람") + " " + (n.wind.map { "\(Int($0.rounded()))kt" } ?? "—") + " · " + I18n.t("돌풍") + " " + (n.gust.map { "\(Int($0.rounded()))kt" } ?? "—")
-                             + " · " + I18n.t("파고") + " " + (n.wave.map { String(format: "%.1fm", $0) } ?? "—"))
+                        Text(wxLine(n))
                     } else {
                         Text(I18n.t(wx.err ? "날씨 정보를 불러오지 못했습니다" : "날씨 정보를 불러오는 중입니다…")).foregroundStyle(.secondary)
                     }
@@ -91,6 +90,16 @@ struct TodayView: View {
     private func watch() {
         let b = st.boat?.id
         items.watch(b, "items"); checkt.watch(b, "checkt"); vdocs.watch(b, "vdocs"); maint.watch(b, "maint"); repair.watch(b, "repair")
+    }
+    // 바람 · 돌풍 · 파고 한 줄 (식을 나눠 둔다 — 한 줄로 쓰면 스위프트 컴파일러가 못 푼다)
+    private func wxLine(_ n: Wx.Now) -> String {
+        let wind: String = n.wind.map { "\(Int($0.rounded()))kt" } ?? "—"
+        let gust: String = n.gust.map { "\(Int($0.rounded()))kt" } ?? "—"
+        let wave: String = n.wave.map { String(format: "%.1fm", $0) } ?? "—"
+        let a: String = I18n.t("바람") + " " + wind
+        let b: String = I18n.t("돌풍") + " " + gust
+        let c: String = I18n.t("파고") + " " + wave
+        return [a, b, c].joined(separator: " · ")
     }
     private func num(_ d: Double) -> String { d == d.rounded() ? String(Int64(d)) : String(d) }
     private func line(_ tag: String, _ c: Color, _ text: String) -> some View {
