@@ -29,5 +29,15 @@
         <service android:name=".BaetnilTrackService" android:enabled="true" android:exported="false"
             android:stopWithTask="false" android:foregroundServiceType="location" />
         <receiver android:name=".BaetnilMotionReceiver" android:exported="false" />
+        <!-- 사진기로 찍은 사진을 받을 자리 (옛 앱과 같은 이름 · 같은 경로) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
 import kr.baetnil.app.data.*
 import kr.baetnil.app.t
@@ -178,6 +179,7 @@ private fun step(it: JsonObject, d: Int) {
     Store.put("items", JsonObject(it + ("qty" to JsonPrimitive(s))))
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ItemEdit(e: JsonObject, all: List<JsonObject>, isNew: Boolean = false, onClose: () -> Unit) {
     var name by remember { mutableStateOf(e.s("name") ?: "") }
@@ -189,10 +191,15 @@ internal fun ItemEdit(e: JsonObject, all: List<JsonObject>, isNew: Boolean = fal
     val inBox = e.s("parentId") != null
     val hasKids = all.any { it.s("parentId") == e.s("id") }
     var err by remember { mutableStateOf<String?>(null) }
+    // ★ 사진 — 옛 앱 formPhotos: 고르면 줄여서(resizePhoto) 칸에 둔다. 창고에는 [저장] 때 보낸다 (옛 addItem → storePhotos)
+    var photos by remember { mutableStateOf(Photos.strs(e["photos"])) }
+    var view by remember { mutableStateOf<Int?>(null) }
+    val pk = rememberPicker(true) { files -> resizeEach(files) { u -> photos = photos + u } }
+    view?.let { PhotoViewer(photos, it) { view = null } }
     AlertDialog(onDismissRequest = onClose,
         title = { Text(t(if (isNew) "물품 추가" else "수정")) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text(t("물품명")) }, singleLine = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(qty, { qty = it }, label = { Text(t("수량")) }, singleLine = true, modifier = Modifier.weight(1f))
@@ -200,6 +207,13 @@ internal fun ItemEdit(e: JsonObject, all: List<JsonObject>, isNew: Boolean = fal
                 }
                 OutlinedTextField(min, { min = it }, label = { Text(t("최소 수량")) }, singleLine = true)
                 OutlinedTextField(note, { note = it }, label = { Text(t("비고")) })
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PickBtns(pk)
+                }
+                if (photos.isEmpty()) Text(t("사진 없음"), fontSize = 12.sp, color = OldColor.of(0x2A4A6A, lookOf(Store.theme.collectAsState().value)))
+                else FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    photos.forEachIndexed { i, p -> Thumb(p, 42, { view = i }, { photos = photos.filterIndexed { j, _ -> j != i } }) }
+                }
                 if (!inBox) Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(box, { box = it }); Text(t("상자")) }
                 err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
@@ -209,8 +223,15 @@ internal fun ItemEdit(e: JsonObject, all: List<JsonObject>, isNew: Boolean = fal
                 if (name.isBlank()) return@TextButton
                 if (!isNew && e.b("box") && !box && hasKids) { err = t("안에 물품이 들어 있는 상자는 일반 물품으로 바꿀 수 없습니다. 내부 물품을 먼저 옮겨 주세요."); return@TextButton }
                 val m = min.trim().let { if (it.isEmpty()) JsonNull else JsonPrimitive(maxOf(0.0, it.toDoubleOrNull() ?: 0.0).let { d -> if (d % 1.0 == 0.0) d.toLong() else d }) }
-                Store.put("items", JsonObject(e + mapOf("name" to JsonPrimitive(name.trim()), "qty" to JsonPrimitive(qty.trim().ifEmpty { "1" }),
-                    "unit" to JsonPrimitive(unit.trim()), "min" to m, "note" to JsonPrimitive(note.trim()), "box" to JsonPrimitive(!inBox && box))))
+                val body = JsonObject(e + mapOf("name" to JsonPrimitive(name.trim()), "qty" to JsonPrimitive(qty.trim().ifEmpty { "1" }),
+                    "unit" to JsonPrimitive(unit.trim()), "min" to m, "note" to JsonPrimitive(note.trim()), "box" to JsonPrimitive(!inBox && box)))
+                // ★ 화면은 먼저 닫는다 — 사진 올라가는 동안 손이 묶이면 다음 물품을 못 넣는다 (옛 addItem)
+                val my = photos
+                Photos.scope.launch {
+                    val st = Photos.store(my)
+                    if (!st.ok) Say.tell(Photos.shortMsg(st.dropped, "한 물품"), big = true)
+                    Store.put("items", JsonObject(body + ("photos" to JsonArray(st.photos.map { JsonPrimitive(it) }))))
+                }
                 onClose()
             }) { Text(t("저장")) }
         },

@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -116,6 +117,20 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                 if (user == null) Text(t("로그인한 상태에서만 클라우드를 사용합니다"), fontSize = 12.sp)
             }
             Sec(t("휴지통")) { OutlinedButton({ page = "trash" }) { Text(t("휴지통")) } }
+            // ★ 이 기기 — 옛 앱 「이 기기에 저장한 사진」 (장수 · 쓰는 자리). 누르면 내 배 사진을 지금 챙긴다 (keepBoatPhotos)
+            Sec(t("이 기기")) {
+                var stat by remember { mutableStateOf(kr.baetnil.app.data.Photos.keptStat()) }
+                val scope = rememberCoroutineScope()
+                Column(Modifier.fillMaxWidth().clickable {
+                    scope.launch { Store.cur.value?.let { kr.baetnil.app.data.Photos.keepBoat(it) }; stat = kr.baetnil.app.data.Photos.keptStat() }
+                }.padding(vertical = 6.dp)) {
+                    Text(t("이 기기에 저장한 사진"), fontWeight = FontWeight.SemiBold)
+                    val free = remember { runCatching { android.os.StatFs(kr.baetnil.app.data.Photos.app.filesDir.path).availableBytes }.getOrDefault(0L) }
+                    val mb = { b: Long -> Math.round(b / (1024.0 * 1024.0)) }
+                    Text(I18n.tsub("{n}장", mapOf("n" to stat.first)) + " · " + I18n.tsub("{a}MB / {b}MB", mapOf("a" to mb(stat.second), "b" to mb(stat.second + free))),
+                        fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             Spacer(Modifier.height(40.dp))
         }
     }

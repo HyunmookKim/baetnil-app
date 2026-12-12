@@ -108,27 +108,75 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
             o = JsonObject(m)
         }
     }
-    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
+    // ★ 사진 — 옛 앱 mrPickPhoto · vphFilePick: 고르면 바로 줄여서 창고로 보내고 주소를 붙인다(기다리지 않는다).
+    //   옛 앱 창은 고치는 그대로 저장됐다. 여기는 [저장]/[취소] 가 있으니 —
+    //   창이 열려 있으면 창에, 저장하고 닫은 뒤에 올라온 것은 기록에 바로, 취소했으면 창고에서도 치운다.
+    //   ✕ 로 뺀 사진은 저장할 때 창고에서 치운다 (옛 mrDelPhoto · vphDel 의 dropPhotos). 취소하면 그대로 둔다.
+    val hasPhotos = k.kind in setOf("maint", "gear", "mlog", "review", "repair", "vdoc")
+    val live = remember { booleanArrayOf(true, false) }      // [0] 창이 열려 있다 · [1] 저장하고 닫았다
+    val startUrls = remember(start) { Photos.urlsOf(start) }
+    fun cancel() { live[0] = false; Photos.drop(Photos.urlsOf(o) - startUrls.toSet()); onClose() }
+    fun addPhotos(slot: String, files: List<ByteArray>) {
+        if (voy && Photos.slotGet(o, slot).size + files.size > Photos.VPH_MAX) {
+            Say.tell(kr.baetnil.app.I18n.tsub("사진은 한 곳에 최대 {n}장까지 추가할 수 있습니다.", mapOf("n" to Photos.VPH_MAX))); return
+        }
+        val b = Store.cur.value ?: return; val id = o.s("id") ?: return
+        resizeEach(files) { url ->
+            Photos.scope.launch {
+                val u = Photos.store(listOf(url)).photos.firstOrNull() ?: url
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    when {
+                        live[0] -> { o = Photos.slotSet(o, slot, Photos.slotGet(o, slot) + u) }
+                        live[1] -> Photos.scope.launch {
+                            Store.getRec(b, k.coll, id)?.let { db -> Store.putRec(b, k.coll, Photos.slotSet(db, slot, Photos.slotGet(db, slot) + u), push = true) } }
+                        else -> Photos.drop(listOf(u))
+                    }
+                    Unit
+                }
+            }
+        }
+    }
+    fun delPhoto(slot: String, i: Int) { val l = Photos.slotGet(o, slot); if (i in l.indices) o = Photos.slotSet(o, slot, l.filterIndexed { j, _ -> j != i }) }
+    Dialog({ cancel() }, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClose) { Text(t("취소")) }
+                    TextButton({ cancel() }) { Text(t("취소")) }
                     Text(t(k.title), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                     if (!isNew && !locked) TextButton({
+                        live[0] = false; Photos.drop(Photos.urlsOf(o) - startUrls.toSet())
                         // ★★★ 4.139 — 기록 중인 항해를 지우면 먼저 멈춘다. 그래야 여태 모은 점이 휴지통 사본에도 들어간다 (옛 trkStopFor)
                         if (voy) kr.baetnil.app.Trk.beforeDelete(start.s("id") ?: "") { Store.deleteRec(k.coll, k.kind, start) }
                         else Store.deleteRec(k.coll, k.kind, start); onClose() }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
-                    if (!locked) TextButton({ if (voy) kr.baetnil.app.Trk.saveVoyage(o) else Store.put(k.coll, o); onClose() }) { Text(t("저장")) }
+                    if (!locked) TextButton({
+                        live[0] = false; live[1] = true; Photos.drop(startUrls - Photos.urlsOf(o).toSet())
+                        if (voy) kr.baetnil.app.Trk.saveVoyage(o) else Store.put(k.coll, o); onClose() }) { Text(t("저장")) }
                 }
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     k.fields.forEach { f ->
                         // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
                         if (voy && f.key == "crew") TrkBox(o)
                         Field(f, o, !locked) { v -> set(f.key, v) }
+                        // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
+                        if (voy && (f.key == "timeOut" || f.key == "timeIn")) {
+                            val slot = if (f.key == "timeOut") "out" else "in"
+                            VoyPhotoBox(Photos.slotGet(o, slot), !locked, { addPhotos(slot, it) }, { delPhoto(slot, it) })
+                        }
                         // 옛 앱 항해일지 — 엔진 시간 바로 밑에 항적 지도 (점이 하나도 없어도 지도는 늘 있다)
                         //   기록 중이면 아직 저장 안 된 점까지 그린다 (옛 trkRaw)
-                        if (voy && f.key == "engineH") VoyageMap(remember(o, tick) { kr.baetnil.app.Trk.withLive(o) })
+                        if (voy && f.key == "engineH") {
+                            VoyageMap(remember(o, tick) { kr.baetnil.app.Trk.withLive(o) })
+                            // ★ 옛 앱 4.99 — 자리와 상관없는 사진은 지도 밑 「이 항해 사진」
+                            val look = lookOf(Store.theme.collectAsState().value)
+                            Text(t("이 항해 사진"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(t("출발·도착·중간 기록에 넣지 않은 사진입니다"), fontSize = 14.sp, color = OldColor.of(0x7B8794, look))
+                            VoyPhotoBox(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
+                        }
+                        // 옛 앱 기록 창 — 메모 밑 「사진」 줄 (정기점검 · 장비 · 정비수첩 · 리뷰 · 수리 · 문서)
+                        if (hasPhotos && f.key == "note") MrPhotoRow(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
                     }
+                    // 메모 칸이 없는 갈래라도 사진 줄은 있다
+                    if (hasPhotos && k.fields.none { it.key == "note" }) MrPhotoRow(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
                     if (!locked) k.acts(o).forEach { (label, fn) -> OutlinedButton({ o = fn(o) }, Modifier.fillMaxWidth()) { Text(t(label)) } }
                     Spacer(Modifier.height(40.dp))
                 }

@@ -258,6 +258,8 @@ object Store {
         if (cur.value == null) db.recs().boats().firstOrNull()?.let { cur.value = it.id; prefs.edit().putString("bt_curboat", it.id).apply() }
         // ③ 지금 배 기록 받기 → 올리기
         cur.value?.let { Sync(db.recs(), c).boat(it) }
+        // 배 사진을 폰에 챙겨 두고, 옛 사진이 아직 기록 안에 있으면 조금씩 창고로 옮긴다 (옛 앱 — 기다리지 않는다)
+        cur.value?.let { Photos.afterSync(it) }
         status.value = ""
     }
 
