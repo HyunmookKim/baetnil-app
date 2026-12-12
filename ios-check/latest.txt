@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #414
+워크플로: iOS build check (ios-check) #415
 결과: success
-커밋: aba2693 8b: 남의 배 탭 · 배 둘러보기 · 배 페이지 · 신고/차단 · 숨긴 배 · 참여 신청 · 차단한 사람 (안드로이드 · …
-시작: 2026-12-12T21:09:11Z · 끝: 2026-12-12T21:12:19Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49026557394
+커밋: b65e66b 8b: 아이폰 NoneText 이름 겹침 고침 (뉴스 화면에 같은 이름이 있음) → ONone
+시작: 2026-12-12T21:12:45Z · 끝: 2026-12-12T21:16:12Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49026917094
 
 ── 작업: build → success
   1. Set up job → success
