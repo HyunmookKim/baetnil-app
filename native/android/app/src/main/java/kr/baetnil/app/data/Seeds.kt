@@ -3,7 +3,7 @@ package kr.baetnil.app.data
 import kotlinx.serialization.json.*
 import kr.baetnil.app.t
 
-// ★ 옛 앱이 새 배에 깔는 기본값 — 옛 앱과 한 글자도 다르면 안 된다(서버 규칙이 이 모양을 본다).
+// ★ 옛 앱이 새 배에 까는 기본값 — 옛 앱과 한 글자도 다르면 안 된다(서버 규칙이 이 모양을 본다).
 object Seeds {
     // 옛 앱 PERMS 차례 그대로
     val PERMS = listOf("stow","diagram","maint","voyage","fuel","contact","check","sched","task","board",
