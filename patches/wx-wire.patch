@@ -1,0 +1,141 @@
+diff --git a/native/android/app/src/main/AndroidManifest.xml b/native/android/app/src/main/AndroidManifest.xml
+index 8c5355c..3ae43ac 100644
+--- a/native/android/app/src/main/AndroidManifest.xml
++++ b/native/android/app/src/main/AndroidManifest.xml
+@@ -2,4 +2,7 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+     <uses-permission android:name="android.permission.INTERNET" />
++    <!-- 옛 앱과 같은 위치 권한 (날씨 「현재 위치」 · 항적). 뒤에서 위치 받기(ACCESS_BACKGROUND_LOCATION)는 넣지 않는다 -->
++    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
++    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+     <application
+         android:name=".BaetnilApp"
+diff --git a/native/android/app/src/main/java/kr/baetnil/app/BaetnilApp.kt b/native/android/app/src/main/java/kr/baetnil/app/BaetnilApp.kt
+index b660931..2164158 100644
+--- a/native/android/app/src/main/java/kr/baetnil/app/BaetnilApp.kt
++++ b/native/android/app/src/main/java/kr/baetnil/app/BaetnilApp.kt
+@@ -15,4 +15,5 @@ class BaetnilApp : Application() {
+         }
+         kr.baetnil.app.data.Store.init(this)   // 폰 DB 를 열고, 뒤에서 서버와 맞춘다
++        kr.baetnil.app.data.Wx.init(this)      // 담아 둔 날씨·물때를 먼저 읽는다
+     }
+ }
+diff --git a/native/android/app/src/main/java/kr/baetnil/app/data/Store.kt b/native/android/app/src/main/java/kr/baetnil/app/data/Store.kt
+index 1c717d2..715764e 100644
+--- a/native/android/app/src/main/java/kr/baetnil/app/data/Store.kt
++++ b/native/android/app/src/main/java/kr/baetnil/app/data/Store.kt
+@@ -112,4 +112,6 @@ object Store {
+             put("pub", buildJsonObject { listOf("spec","intro","board","voyage","maint","gear","review").forEach { put(it, true) } })
+             put("ranks", ranks)
++            // 옛 앱 applyWxLimits — 선종으로 날씨 한계값을 채워 둔다
++            put("spec", buildJsonObject { Wx.suggest(type, null).forEach { (k, v) -> put(k, v) } })
+         }
+         db.recs().putBoat(Boat(id, Json.str(nb), System.currentTimeMillis(), dirty = true))
+diff --git a/native/android/app/src/main/java/kr/baetnil/app/ui/Shell.kt b/native/android/app/src/main/java/kr/baetnil/app/ui/Shell.kt
+index 459e39d..50885f2 100644
+--- a/native/android/app/src/main/java/kr/baetnil/app/ui/Shell.kt
++++ b/native/android/app/src/main/java/kr/baetnil/app/ui/Shell.kt
+@@ -75,4 +75,5 @@ fun Shell(onSignOut: () -> Unit) {
+                 main == Main.Home && sub == "cal" -> RecScreen(Kinds.sched)
+                 main == Main.Home && sub == "check" -> Check()
++                main == Main.Home && sub == "wx" -> WxScreen(onLogin = onSignOut)
+                 main == Main.Home && sub == "today" -> Today { m, s, i -> main = m; subSel[m] = s; if (i != null) innerSel[s] = i }
+                 else -> Column(Modifier.padding(20.dp)) { Text(t(main.subs.firstOrNull { it.first == sub }?.second ?: main.label), style = MaterialTheme.typography.titleLarge) }
+diff --git a/native/android/app/src/main/java/kr/baetnil/app/ui/Today.kt b/native/android/app/src/main/java/kr/baetnil/app/ui/Today.kt
+index 2177b2a..c16c8bf 100644
+--- a/native/android/app/src/main/java/kr/baetnil/app/ui/Today.kt
++++ b/native/android/app/src/main/java/kr/baetnil/app/ui/Today.kt
+@@ -29,8 +29,26 @@ fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
+     val repair by Store.recs("repair").collectAsState(initial = emptyList())
+     val tick by Store.ckTick.collectAsState()
++    val wxNow by Wx.wx.collectAsState()
++    val wxErr by Wx.err.collectAsState()
++    val ctx = androidx.compose.ui.platform.LocalContext.current
++    val place = remember(boat) { wxPlace(ctx, boat) }
++    LaunchedEffect(place) { place?.let { Wx.load(it.lat, it.lon) } }
+     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
+-        item {
++        item(key = "wx") {
+             HomeCard(t("출항 가능 여부"), t("날씨 · 물때"), { go(Main.Home, "wx", null) }) {
+-                Text(t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant)
++                val n = if (place != null) Wx.now() else null
++                when {
++                    place == null -> Text(t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant)
++                    n == null -> Text(t(if (wxErr) "날씨 정보를 불러오지 못했습니다" else "날씨 정보를 불러오는 중입니다…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
++                    else -> {
++                        // 옛 앱 — 한계를 넘은 것이 있으면 「출항하지 마세요」, 주의만 있으면 「조심하세요」, 없으면 「출항해도 좋습니다」
++                        val warns = Wx.warnings(boat?.get("spec") as? JsonObject, n)
++                        val bad = warns.any { it.high }
++                        Text(t(if (bad) "출항하지 마세요" else if (warns.isNotEmpty()) "조심하세요" else "출항해도 좋습니다"), fontWeight = FontWeight.Bold,
++                            color = if (bad) RED else if (warns.isNotEmpty()) AMBER else Color(0xFF46B87C))
++                        Text(t("바람") + " " + (n.wind?.let { Math.round(it).toString() + "kt" } ?: "—") + " · " + t("돌풍") + " " + (n.gust?.let { Math.round(it).toString() + "kt" } ?: "—") +
++                            " · " + t("파고") + " " + (n.wave?.let { "%.1f".format(it) + "m" } ?: "—"))
++                    }
++                }
+             }
+         }
+diff --git a/native/ios/Baetnil/Shell.swift b/native/ios/Baetnil/Shell.swift
+index 9d539ff..39a9e99 100644
+--- a/native/ios/Baetnil/Shell.swift
++++ b/native/ios/Baetnil/Shell.swift
+@@ -69,4 +69,6 @@ struct ShellView: View {
+         } else if m == .home && s == "check" {
+             CheckView()
++        } else if m == .home && s == "wx" {
++            WxView(onLogin: onSignOut)
+         } else if m == .home && s == "today" {
+             TodayView { mt, sb, i in main = mt; sub[mt] = sb; if let i { inner[sb] = i } }
+diff --git a/native/ios/Baetnil/Store.swift b/native/ios/Baetnil/Store.swift
+index 4563fda..36107b7 100644
+--- a/native/ios/Baetnil/Store.swift
++++ b/native/ios/Baetnil/Store.swift
+@@ -126,4 +126,6 @@ final class Store: ObservableObject {
+             "lat": NSNull(), "lon": NSNull(), "code": Store.boatCode(name), "createdAt": ISO8601DateFormatter.ms.string(from: Date()),
+             "fuelSet": ["how": "gauge"], "ranks": ranks,
++            // 옛 앱 applyWxLimits — 선종으로 날씨 한계값을 채워 둔다
++            "spec": Wx.suggest(type, nil),
+             "pub": ["spec": true, "intro": true, "board": true, "voyage": true, "maint": true, "gear": true, "review": true]]
+         if FirebaseApp.app() != nil, let me = FirebaseAuth.Auth.auth().currentUser {
+diff --git a/native/ios/Baetnil/Today.swift b/native/ios/Baetnil/Today.swift
+index 265c1cb..46eeb59 100644
+--- a/native/ios/Baetnil/Today.swift
++++ b/native/ios/Baetnil/Today.swift
+@@ -9,4 +9,5 @@ struct TodayView: View {
+     @ObservedObject private var st = Store.shared
+     @ObservedObject private var ck = CheckState.shared
++    @ObservedObject private var wx = Wx.shared
+     @StateObject private var items = RecList()
+     @StateObject private var checkt = RecList()
+@@ -19,6 +20,20 @@ struct TodayView: View {
+             VStack(spacing: 12) {
+                 card(I18n.t("출항 가능 여부"), I18n.t("날씨 · 물때"), { go(.home, "wx", nil) }) {
+-                    Text(I18n.t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + I18n.t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다.")).foregroundStyle(.secondary)
++                    let place = wxPlace(st.boat)
++                    if place == nil {
++                        Text(I18n.t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + I18n.t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다.")).foregroundStyle(.secondary)
++                    } else if let n = wx.now() {
++                        // 옛 앱 — 한계를 넘으면 「출항하지 마세요」, 주의만 있으면 「조심하세요」, 없으면 「출항해도 좋습니다」
++                        let warns = Wx.warnings(st.boat?.o["spec"] as? [String: Any], n)
++                        let bad = warns.contains { $0.high }
++                        Text(I18n.t(bad ? "출항하지 마세요" : warns.isEmpty ? "출항해도 좋습니다" : "조심하세요")).bold()
++                            .foregroundStyle(bad ? RED : warns.isEmpty ? Color(hex: 0x46B87C) : AMBER)
++                        Text(I18n.t("바람") + " " + (n.wind.map { "\(Int($0.rounded()))kt" } ?? "—") + " · " + I18n.t("돌풍") + " " + (n.gust.map { "\(Int($0.rounded()))kt" } ?? "—")
++                             + " · " + I18n.t("파고") + " " + (n.wave.map { String(format: "%.1fm", $0) } ?? "—"))
++                    } else {
++                        Text(I18n.t(wx.err ? "날씨 정보를 불러오지 못했습니다" : "날씨 정보를 불러오는 중입니다…")).foregroundStyle(.secondary)
++                    }
+                 }
++                .task(id: wxPlace(st.boat)) { if let p = wxPlace(st.boat) { await wx.load(p.lat, p.lon) } }
+                 if st.boat != nil {
+                     let lists = Logic.ckLists(checkt.rows)
+diff --git a/native/ios/project.yml b/native/ios/project.yml
+index 52e7515..aadac31 100644
+--- a/native/ios/project.yml
++++ b/native/ios/project.yml
+@@ -34,4 +34,6 @@ targets:
+         CFBundleURLTypes:
+           - CFBundleURLSchemes: ["$(REVERSED_CLIENT_ID)"]
++        # 옛 앱과 같은 위치 안내 글 (날씨 「현재 위치」)
++        NSLocationWhenInUseUsageDescription: 항해 중 현재 위치의 바람·파고·물때와 해상 특보를 보여 드리기 위해 사용합니다.
+     settings:
+       base:
