@@ -1,0 +1,228 @@
+워크플로: 새 앱 빌드 (native-build) #50
+결과: failure
+커밋: aba2693 8b: 남의 배 탭 · 배 둘러보기 · 배 페이지 · 신고/차단 · 숨긴 배 · 참여 신청 · 차단한 사람 (안드로이드 · …
+시작: 2026-12-12T21:09:11Z · 끝: 2026-12-12T21:11:29Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49026557381
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → failure
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → failure
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+
+── 실패한 작업 150800340526 — 로그 끝 200줄
+(오류 줄만 먼저)
+2026-12-12T21:10:54.7817650Z ** TEST FAILED **
+2026-12-12T21:10:54.8290680Z /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/NewsView.swift:74:16: error: invalid redeclaration of 'NoneText'
+(로그 끝)
+2026-12-12T21:09:13.5296530Z ##[group]Operating System
+2026-12-12T21:09:13.5297100Z macOS
+2026-12-12T21:09:13.5297610Z 26.7.3
+2026-12-12T21:09:13.5298120Z 25G342
+2026-12-12T21:09:13.5298650Z ##[endgroup]
+2026-12-12T21:09:13.5299190Z ##[group]Runner Image
+2026-12-12T21:09:13.5299750Z Image: macos-26-arm64
+2026-12-12T21:09:13.5300330Z Version: 20261207.0551.1
+2026-12-12T21:09:13.5301430Z Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261207.0551/images/macos/macos-26-arm64-Readme.md
+2026-12-12T21:09:13.5302900Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261207.0551
+2026-12-12T21:09:13.5312780Z ##[endgroup]
+2026-12-12T21:09:13.5314100Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T21:09:13.5315440Z Contents: read
+2026-12-12T21:09:13.5316120Z Metadata: read
+2026-12-12T21:09:13.5316660Z Packages: read
+2026-12-12T21:09:13.5317230Z ##[endgroup]
+2026-12-12T21:09:13.5318810Z Secret source: Actions
+2026-12-12T21:09:13.5319830Z Cache mode: write
+2026-12-12T21:09:13.5320580Z Prepare workflow directory
+2026-12-12T21:09:13.5554050Z Prepare all required actions
+2026-12-12T21:09:13.5604710Z Getting action download info
+2026-12-12T21:09:13.7732330Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-12T21:09:14.0752150Z Complete job name: ios
+2026-12-12T21:09:14.1214930Z ##[group]Run actions/checkout@v4
+2026-12-12T21:09:14.1215590Z with:
+2026-12-12T21:09:14.1216180Z   repository: HyunmookKim/baetnil-app
+2026-12-12T21:09:14.1218900Z   token: ***
+2026-12-12T21:09:14.1219380Z   ssh-strict: true
+2026-12-12T21:09:14.1219870Z   ssh-user: git
+2026-12-12T21:09:14.1220400Z   persist-credentials: true
+2026-12-12T21:09:14.1220930Z   clean: true
+2026-12-12T21:09:14.1221440Z   sparse-checkout-cone-mode: true
+2026-12-12T21:09:14.1221980Z   fetch-depth: 1
+2026-12-12T21:09:14.1222480Z   fetch-tags: false
+2026-12-12T21:09:14.1222980Z   show-progress: true
+2026-12-12T21:09:14.1223570Z   lfs: false
+2026-12-12T21:09:14.1224050Z   submodules: false
+2026-12-12T21:09:14.1224630Z   set-safe-directory: true
+2026-12-12T21:09:14.1225220Z   allow-unsafe-pr-checkout: false
+2026-12-12T21:09:14.1225920Z ##[endgroup]
+2026-12-12T21:09:14.2531500Z Syncing repository: HyunmookKim/baetnil-app
+2026-12-12T21:09:14.2533170Z ##[group]Getting Git version info
+2026-12-12T21:09:14.2534020Z Working directory is '/Users/runner/work/baetnil-app/baetnil-app'
+2026-12-12T21:09:14.2535520Z [command]/opt/homebrew/bin/git version
+2026-12-12T21:09:14.2729150Z git version 2.56.1
+2026-12-12T21:09:14.2741620Z ##[endgroup]
+2026-12-12T21:09:14.2757440Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/b4fe6a76-470b-4046-a413-c840e5a40802/.gitconfig'
+2026-12-12T21:09:14.2758860Z Temporarily overriding HOME='/Users/runner/work/_temp/b4fe6a76-470b-4046-a413-c840e5a40802' before making global git config changes
+2026-12-12T21:09:14.2760120Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T21:09:14.2761220Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/baetnil-app/baetnil-app
+2026-12-12T21:09:14.2845170Z Deleting the contents of '/Users/runner/work/baetnil-app/baetnil-app'
+2026-12-12T21:09:14.2848000Z ##[group]Initializing the repository
+2026-12-12T21:09:14.2851030Z [command]/opt/homebrew/bin/git init /Users/runner/work/baetnil-app/baetnil-app
+2026-12-12T21:09:14.3040600Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-12T21:09:14.3042150Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-12T21:09:14.3043240Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-12T21:09:14.3043980Z hint: call:
+2026-12-12T21:09:14.3044510Z hint:
+2026-12-12T21:09:14.3045110Z hint: 	git config --global init.defaultBranch <name>
+2026-12-12T21:09:14.3045750Z hint:
+2026-12-12T21:09:14.3046390Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-12T21:09:14.3047250Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-12T21:09:14.3047970Z hint:
+2026-12-12T21:09:14.3048490Z hint: 	git branch -m <name>
+2026-12-12T21:09:14.3049070Z hint:
+2026-12-12T21:09:14.3049830Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-12T21:09:14.3050900Z Initialized empty Git repository in /Users/runner/work/baetnil-app/baetnil-app/.git/
+2026-12-12T21:09:14.3053720Z [command]/opt/homebrew/bin/git remote add origin https://github.com/HyunmookKim/baetnil-app
+2026-12-12T21:09:14.3119240Z ##[endgroup]
+2026-12-12T21:09:14.3120150Z ##[group]Disabling automatic garbage collection
+2026-12-12T21:09:14.3121860Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-12T21:09:14.3179200Z ##[endgroup]
+2026-12-12T21:09:14.3180340Z ##[group]Setting up auth
+2026-12-12T21:09:14.3183820Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T21:09:14.3241160Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T21:09:14.4009190Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T21:09:14.4064020Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T21:09:14.4736860Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T21:09:14.4787670Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T21:09:14.5600970Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T21:09:14.5603400Z ##[endgroup]
+2026-12-12T21:09:14.5604310Z ##[group]Fetching the repository
+2026-12-12T21:09:14.5605490Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +aba2693799a9407ac6a983f899c3f8ebf53b5f1c:refs/remotes/origin/main
+2026-12-12T21:09:15.9179900Z From https://github.com/HyunmookKim/baetnil-app
+2026-12-12T21:09:15.9181560Z  * [new ref]         aba2693799a9407ac6a983f899c3f8ebf53b5f1c -> origin/main
+2026-12-12T21:09:15.9184010Z ##[endgroup]
+2026-12-12T21:09:15.9195070Z ##[group]Determining the checkout info
+2026-12-12T21:09:15.9196130Z ##[endgroup]
+2026-12-12T21:09:15.9196770Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-12T21:09:15.9253480Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-12T21:09:15.9300880Z ##[group]Checking out the ref
+2026-12-12T21:09:15.9302830Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-12T21:09:16.0370410Z Switched to a new branch 'main'
+2026-12-12T21:09:16.0372660Z branch 'main' set up to track 'origin/main'.
+2026-12-12T21:09:16.0453960Z ##[endgroup]
+2026-12-12T21:09:16.0456910Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-12T21:09:16.0511100Z aba2693799a9407ac6a983f899c3f8ebf53b5f1c
+2026-12-12T21:09:16.0686540Z ##[group]Run bash ci/native-ios.sh "build"
+2026-12-12T21:09:16.0687430Z [36;1mbash ci/native-ios.sh "build"[0m
+2026-12-12T21:09:16.0724120Z shell: /bin/bash -e {0}
+2026-12-12T21:09:16.0724690Z env:
+2026-12-12T21:09:16.0729670Z   GOOGLE_SERVICE_PLIST: ***
+2026-12-12T21:09:16.0730230Z ##[endgroup]
+2026-12-12T21:09:16.2923010Z en 3497 줄
+2026-12-12T21:09:16.3002320Z ru 3497 줄
+2026-12-12T21:09:16.3047720Z ja 3497 줄
+2026-12-12T21:09:16.3832780Z seeds: MAINT_COMMON 16 · MAINT_BY_TYPE 4 · GRP_MAP 15 · CHECK_DEFAULTS 28 · CONTACT_COMMON 1 · CONTACT_BY_CC 3 · SPOT_SEED 152 · HAT_BUILTIN 7
+2026-12-12T21:09:16.4381870Z dg: first45 png 104950 · sail svg 1113 · power svg 959 · fishing svg 878
+2026-12-12T21:09:18.4114130Z [32m==>[0m [1mDownloading bottle manifests[0m
+2026-12-12T21:09:18.4161820Z ✔︎ Bottle Manifest xcodegen (2.49.0)
+2026-12-12T21:09:18.4430770Z [32m==>[0m [1mFetching downloads for: [32mxcodegen[39m[0m
+2026-12-12T21:09:19.7430380Z ✔︎ Bottle xcodegen (2.49.0)
+2026-12-12T21:09:19.7450810Z [34m==>[0m [1mPouring xcodegen--2.49.0.arm64_tahoe.bottle.tar.gz[0m
+2026-12-12T21:09:20.1888460Z 🍺  /opt/homebrew/Cellar/xcodegen/2.49.0: 38 files, 10MB
+2026-12-12T21:09:20.1996040Z GoogleService-Info.plist 넣음
+2026-12-12T21:09:20.2161910Z ⚙️  Generating plists...
+2026-12-12T21:09:20.2170060Z ⚙️  Generating project...
+2026-12-12T21:09:20.2271440Z ⚙️  Writing project...
+2026-12-12T21:09:20.2328830Z Created project at /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil.xcodeproj
+2026-12-12T21:09:23.0745920Z 시뮬레이터: 3A3833F0-9ECC-41F1-AACC-C86662581AFB
+2026-12-12T21:10:54.7743000Z     
+2026-12-12T21:10:54.7743500Z 
+2026-12-12T21:10:54.7744610Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Blocks.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7745550Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T21:10:54.7746100Z     
+2026-12-12T21:10:54.7746340Z 
+2026-12-12T21:10:54.7746900Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/BoatPage.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7747740Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T21:10:54.7748300Z     
+2026-12-12T21:10:54.7748510Z 
+2026-12-12T21:10:54.7749080Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Cal.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7750090Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T21:10:54.7750720Z     
+2026-12-12T21:10:54.7750940Z 
+2026-12-12T21:10:54.7751540Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Check.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7752390Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T21:10:54.7752860Z     
+2026-12-12T21:10:54.7753100Z 
+2026-12-12T21:10:54.7754160Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Cloud.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7755290Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T21:10:54.7755870Z     
+2026-12-12T21:10:54.7756110Z 
+2026-12-12T21:10:54.7756730Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Fuel.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7757570Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T21:10:54.7758010Z     
+2026-12-12T21:10:54.7758210Z 
+2026-12-12T21:10:54.7758900Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/FuelView.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7759700Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T21:10:54.7760200Z     
+2026-12-12T21:10:54.7801900Z 
+2026-12-12T21:10:54.7803560Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Gear.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7804470Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T21:10:54.7806750Z     
+2026-12-12T21:10:54.7806870Z 
+2026-12-12T21:10:54.7807270Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/GearUi.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7807990Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T21:10:54.7808340Z     
+2026-12-12T21:10:54.7808460Z 
+2026-12-12T21:10:54.7808850Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/I18n.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7809520Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-12T21:10:54.7809860Z     
+2026-12-12T21:10:54.7809970Z 
+2026-12-12T21:10:54.7812630Z SwiftCompile normal arm64 Compiling\ Recs.swift,\ Say.swift,\ SeaMap.swift,\ Seeds.swift,\ Settings.swift,\ Shell.swift,\ Spots.swift,\ Store.swift,\ Stow.swift,\ StowPlan.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Recs.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Say.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/SeaMap.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Seeds.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Settings.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Shell.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Spots.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Store.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Stow.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/StowPlan.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7815460Z 
+2026-12-12T21:10:54.7815470Z 
+2026-12-12T21:10:54.7815600Z Test session results, code coverage, and logs:
+2026-12-12T21:10:54.7816230Z 	/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Logs/Test/Test-Baetnil-2026.12.12_21-10-15-+0000.xcresult
+2026-12-12T21:10:54.7816720Z 
+2026-12-12T21:10:54.7816810Z Testing failed:
+2026-12-12T21:10:54.7817070Z 	Invalid redeclaration of 'NoneText'
+2026-12-12T21:10:54.7817370Z 	Testing cancelled because the build failed.
+2026-12-12T21:10:54.7817560Z 
+2026-12-12T21:10:54.7817650Z ** TEST FAILED **
+2026-12-12T21:10:54.7817790Z 
+2026-12-12T21:10:54.7817790Z 
+2026-12-12T21:10:54.7817910Z The following build commands failed:
+2026-12-12T21:10:54.7818360Z 	SwiftEmitModule normal arm64 Emitting\ module\ for\ Baetnil (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7818910Z 	EmitSwiftModule normal arm64 (in target 'Baetnil' from project 'Baetnil')
+2026-12-12T21:10:54.7819310Z 	Testing project Baetnil with scheme Baetnil
+2026-12-12T21:10:54.7819580Z (3 failures)
+2026-12-12T21:10:54.7820070Z ==== 오류 줄 ====
+2026-12-12T21:10:54.8290680Z /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/NewsView.swift:74:16: error: invalid redeclaration of 'NoneText'
+2026-12-12T21:10:54.8557500Z ##[error]Process completed with exit code 65.
+2026-12-12T21:10:54.8686660Z Post job cleanup.
+2026-12-12T21:10:55.1425930Z [command]/opt/homebrew/bin/git version
+2026-12-12T21:10:55.1593630Z git version 2.56.1
+2026-12-12T21:10:55.1610700Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/8faacda1-f1d7-43d9-a727-dc43abc3417a/.gitconfig'
+2026-12-12T21:10:55.1617350Z Temporarily overriding HOME='/Users/runner/work/_temp/8faacda1-f1d7-43d9-a727-dc43abc3417a' before making global git config changes
+2026-12-12T21:10:55.1618180Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T21:10:55.1620870Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/baetnil-app/baetnil-app
+2026-12-12T21:10:55.1717740Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T21:10:55.1761780Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T21:10:55.2790930Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T21:10:55.2843230Z http.https://github.com/.extraheader
+2026-12-12T21:10:55.2850290Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-12T21:10:55.2902070Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T21:10:55.3491500Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T21:10:55.3537090Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T21:10:55.4513170Z Cleaning up orphan processes
+2026-12-12T21:10:56.4962400Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
