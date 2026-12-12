@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #386
+워크플로: iOS build check (ios-check) #387
 결과: success
-커밋: b3ceb9d 새 앱(아이폰): 날씨 · 물때 화면
-시작: 2026-12-12T08:25:21Z · 끝: 2026-12-12T08:31:37Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48952136719
+커밋: b4232de 패치: 아이폰 오늘 카드 — 긴 식 나눔(컴파일러 시간 초과 고침)
+시작: 2026-12-12T08:35:31Z · 끝: 2026-12-12T08:38:02Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48953061922
 
 ── 작업: build → success
   1. Set up job → success
