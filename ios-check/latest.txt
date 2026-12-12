@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #401
+워크플로: iOS build check (ios-check) #402
 결과: success
-커밋: 06cd773 새 앱 아이폰: 사진 (옛 앱 방식 그대로 — 줄이기·Firebase Storage·기기에 챙기기·옛 인라인 사진 옮기기·보…
-시작: 2026-12-12T16:47:28Z · 끝: 2026-12-12T16:51:22Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48999699240
+커밋: 63ac50c 새 앱 아이폰: 사진 보기 화면 상태 칸을 하나씩 (빌드 #37 실패 고침)
+시작: 2026-12-12T16:53:18Z · 끝: 2026-12-12T16:58:09Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49000302722
 
 ── 작업: build → success
   1. Set up job → success
