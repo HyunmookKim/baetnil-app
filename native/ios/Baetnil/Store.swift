@@ -98,6 +98,25 @@ final class Store: ObservableObject {
         }
     }
 
+    // 다른 기록 지우기 — 옛 앱 mrTrash: {id: '<kind>_<id>', kind, data, delAt}
+    func deleteRec(_ coll: String, _ kind: String, _ o: J) {
+        guard let b = boat?.id else { return }
+        let id = o.id, now = Int64(Date().timeIntervalSince1970 * 1000)
+        let tj = JSONText.str(["id": "\(kind)_\(id)", "kind": kind, "data": o.o, "delAt": ISO8601DateFormatter.ms.string(from: Date())])
+        Task.detached { [db] in
+            try? await db.q.write { d in
+                try Rec(boatId: b, coll: "mrtrash", id: "\(kind)_\(id)", json: tj, updatedAt: now, dirty: true, deleted: false).save(d)
+                if var r = try Rec.filter(Column("boatId") == b && Column("coll") == coll && Column("id") == id).fetchOne(d) {
+                    r.deleted = true; r.updatedAt = now; try r.save(d)
+                }
+            }
+            await MainActor.run { Store.shared.kick() }
+        }
+    }
+
+    // 옛 앱 boatCc — 사람이 고른 나라(bt_cc) → 모르면 '' (짐작하지 않는다)
+    var cc: String { UserDefaults.standard.string(forKey: "bt_cc") ?? "" }
+
     // 새 배 (옛 앱 createBoat — 기본 등급·연료 설정·공개 기본값 그대로)
     func createBoat(name: String, type: String, port: String) {
         let id = Store.newId()
@@ -111,7 +130,14 @@ final class Store: ObservableObject {
             nb["members"] = [me.uid: owner]; nb["memberNames"] = [me.uid: me.displayName ?? me.email ?? "이름 미등록"]
         } else { nb["members"] = [String: Any]() }
         let json = JSONText.str(nb), now = Int64(Date().timeIntervalSince1970 * 1000)
-        try? db.q.write { d in try BoatRow(id: id, json: json, updatedAt: now, dirty: true).save(d) }
+        // 옛 앱 createBoat — 새 배는 선종 정기점검 · 연락처 · 출항 전 점검표를 깔고 시작한다 (손 안 댄 기본 항목이라 _m 없음)
+        let rows: [(String, String, String)] = Seeds.maint(type).map { ("maint", Val.str($0["id"]), JSONText.str($0)) }
+            + Seeds.contacts(cc).map { ("contacts", Val.str($0["id"]), JSONText.str($0)) }
+            + Seeds.checks(cc).map { ("checkt", Val.str($0["id"]), JSONText.str($0)) }
+        try? db.q.write { d in
+            try BoatRow(id: id, json: json, updatedAt: now, dirty: true).save(d)
+            for (c, rid, rj) in rows { try Rec(boatId: id, coll: c, id: rid, json: rj, updatedAt: now, dirty: true, deleted: false).save(d) }
+        }
         pick(id)
     }
 

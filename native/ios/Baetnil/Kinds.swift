@@ -1,0 +1,206 @@
+import Foundation
+
+// ★ 기록 갈래마다의 칸 — 안드로이드 Kinds.kt 와 같다. 옛 앱 기록 창의 칸 이름·차례·고를 것·빈 화면 글, 새 기록의 처음 모양 그대로.
+@MainActor
+enum Kinds {
+    static let SYS: [(String, String)] = [("", "선택 안 함")] + ["선체·의장","추진","조타","연료","전기","항해장비","돛·삭구","갑판장비","계류·묘박","배관·위생","주거설비","안전장비"].map { ($0, $0) }
+    static let PUB: [(String, String)] = [("com", "공개"), ("boat", "일부 공개"), ("none", "비공개")]
+    // 옛 앱 pubLvSet — pubLv 를 바꾸면 pub 도 같이
+    static let pubSet: (J, String, Any) -> J = { o, k, v in k == "pubLv" ? o.with(["pubLv": v, "pub": (v as? String) != "none"]) : o.with([k: v]) }
+    private static func t(_ s: String) -> String { I18n.t(s) }
+    private static func nz(_ s: String?) -> String? { (s ?? "").isEmpty ? nil : s }
+
+    static let mlog = Kind(kind: "mlog", coll: "maint", title: "정비수첩", match: { $0.s("typ") == "log" },
+        name: { $0.s("title") ?? "" }, sub: { $0.s("date") ?? "" },
+        fields: [F(key: "date", label: "날짜", type: .date),
+                 F(key: "title", label: "정비 내용", ph: "해수펌프 임펠러 교체"),
+                 F(key: "hard", label: "난이도", type: .select, opts: [("0","선택 안 함"),("1","★☆☆☆☆"),("2","★★☆☆☆"),("3","★★★☆☆"),("4","★★★★☆"),("5","★★★★★")], int: true),
+                 F(key: "work", label: "소요 시간", type: .dur),
+                 F(key: "cost", label: "비용"),
+                 F(key: "used", label: "부품·공구", ph: "임펠러 A-3 · 육각렌치 6mm"),
+                 F(key: "note", label: "메모", type: .multi)],
+        fresh: { J(o: ["id": Store.newId(), "typ": "log", "date": today(), "title": "", "gearId": "", "maintId": "", "repairId": "",
+                       "how": [Any](), "hard": 0, "work": "", "cost": "", "used": "", "note": "", "photos": [Any](), "pub": false]) },
+        order: { $0.sorted { ($0.s("date") ?? "") > ($1.s("date") ?? "") } },
+        emptyTitle: "정비수첩", emptyLines: ["작업 한 번에 한 건입니다. 오늘 무엇을 어떻게 했는지 사진과 함께 기록합니다.",
+            "다음에 같은 일을 할 때 그대로 보고 따라 하면 됩니다.", "정기점검·수리 화면의 「+ 정비수첩」을 누르면 그 항목과 연결된 채로 시작합니다."],
+        addLabel: "+ 정비수첩")
+
+    static let STATUS: [(String, String)] = [("open","고장"),("progress","진행중"),("done","완료")]
+    static let repair = Kind(kind: "repair", coll: "repair", title: "수리목록",
+        name: { $0.s("title") ?? "" },
+        sub: { o in t(STATUS.first { $0.0 == o.s("status") }?.1 ?? "고장") + (o.s("created").map { " · " + $0 } ?? "") },
+        fields: [F(key: "title", label: "내용", ph: "고장·수리 내용"),
+                 F(key: "status", label: "상태", type: .select, opts: STATUS),
+                 F(key: "created", label: "발견", type: .date),
+                 F(key: "doneDate", label: "완료", type: .date),
+                 F(key: "grp", label: "계통"),
+                 F(key: "note", label: "메모", type: .multi)],
+        fresh: { J(o: ["id": Store.newId(), "grp": "", "title": "", "status": "open", "note": "", "photos": [Any](), "pin": NSNull(), "created": today(), "doneDate": ""]) },
+        order: { $0.sorted { a, b in let x = a.s("status") == "done", y = b.s("status") == "done"; return x != y ? !x : (a.s("created") ?? "") > (b.s("created") ?? "") } },
+        emptyTitle: "수리목록", emptyLines: ["고장 → 진행 중 → 완료", "사진과 도면 위치를 함께 남겨 두면 나중에 같은 문제가 생겼을 때 참고가 됩니다."],
+        addLabel: "+ 고장",
+        // 옛 앱 mrStatus — 완료로 바꾸면 완료일을 오늘로, 아니면 비운다
+        onSet: { o, k, v in k == "status" ? o.with(["status": v, "doneDate": (v as? String) == "done" ? today() : ""]) : o.with([k: v]) })
+
+    static let fuel = Kind(kind: "fuel", coll: "fuel", title: "연료 기록",
+        name: { o in (o.s("kind") == "level" ? t("{d} 잔량 확인") : t("{d} 주유")).replacingOccurrences(of: "{d}", with: o.s("date") ?? "") },
+        sub: { o in [o.s("time"), nz(o.s("liters")).map { $0 + " L" }, nz(o.s("cost")), o.b("full") ? t("만탱크") : nil].compactMap { $0 }.joined(separator: " · ") },
+        fields: [F(key: "date", label: "날짜", type: .date),
+                 F(key: "time", label: "시각", type: .time, hint: "주유한 시각입니다. 다르면 수정해 주세요"),
+                 F(key: "liters", label: "주유량", type: .num, unit: "L"),
+                 F(key: "full", label: "만탱크", type: .check),
+                 F(key: "cost", label: "금액", type: .num),
+                 F(key: "note", label: "메모", type: .multi)],
+        fresh: { J(o: ["id": Store.newId(), "date": today(), "time": nowHM(), "liters": "", "cost": "", "full": false, "note": ""]) },
+        order: { $0.sorted { (($0.s("date") ?? "") + ($0.s("time") ?? "")) > (($1.s("date") ?? "") + ($1.s("time") ?? "")) } },
+        emptyLines: ["기록이 없습니다. 주유와 엔진 가동을 기록하면 소비량과 잔량이 계산됩니다."],
+        addLabel: "+ 주유")
+
+    // 옛 앱 runStop — 끈 시각을 찍고 가동 시간을 셈해 넣는다
+    static func runHours(_ o: J) -> J {
+        guard let d0 = o.s("date"), let t0 = o.s("time"), let t1 = nz(o.s("endTime")) else { return o }
+        let d1 = nz(o.s("endDate")) ?? d0
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd HH:mm"
+        guard let a = f.date(from: d0 + " " + t0), let b = f.date(from: d1 + " " + t1) else { return o }
+        let h = b.timeIntervalSince(a) / 3600
+        return h < 0 ? o : o.with(["hours": (h * 100).rounded() / 100, "on": false])
+    }
+    static let run = Kind(kind: "run", coll: "runs", title: "엔진 가동",
+        name: { o in t("{d} 엔진가동").replacingOccurrences(of: "{d}", with: o.s("date") ?? "") },
+        sub: { o in ["\(o.s("time") ?? "")–\(o.s("endTime") ?? "")", nz(o.s("hours")).map { $0 + "h" }, o.s("purpose").map { t($0) }].compactMap { $0 }.joined(separator: " · ") },
+        fields: [F(key: "date", label: "날짜", type: .date),
+                 F(key: "time", label: "시동 시각", type: .time),
+                 F(key: "endTime", label: "정지 시각", type: .time, hint: "입력하면 가동 시간이 자동으로 계산됩니다"),
+                 F(key: "purpose", label: "목적", type: .select, opts: ["항해","충전","시운전","배 이동","기타"].map { ($0, $0) }),
+                 F(key: "note", label: "메모", type: .multi)],
+        fresh: { J(o: ["id": Store.newId(), "date": today(), "time": nowHM(), "endDate": "", "endTime": "", "on": true, "hours": "", "purpose": "충전", "note": ""]) },
+        order: { $0.sorted { (($0.s("date") ?? "") + ($0.s("time") ?? "")) > (($1.s("date") ?? "") + ($1.s("time") ?? "")) } },
+        addLabel: "+ 엔진 가동",
+        onSet: { o, k, v in runHours(o.with([k: v])) },
+        acts: { o in o.b("on") ? [("지금 껐습니다", { x in runHours(x.with(["endDate": today(), "endTime": nowHM()])) })] : [] })
+
+    // 옛 앱 gearName — 이름이 비면 종류 → 모델 → 제조사
+    static func gearName(_ o: J) -> String { ["name","kind","model","maker"].compactMap { nz(o.s($0)?.trimmingCharacters(in: .whitespaces)) }.first ?? "" }
+    static let gear = Kind(kind: "gear", coll: "maint", title: "장비", match: { $0.s("typ") == "gear" },
+        name: gearName,
+        sub: { o in [nz(o.s("sys")).map { t($0) }, nz([o.s("maker"), o.s("model")].compactMap { $0 }.joined(separator: " "))].compactMap { $0 }.joined(separator: " · ") },
+        fields: [F(key: "name", label: "이름", ph: "입력하지 않으면 종류나 모델명이 대신 표시됩니다"),
+                 F(key: "sys", label: "계통", type: .select, opts: SYS),
+                 F(key: "kind", label: "종류", ph: "계통을 먼저 선택하면 목록이 표시됩니다"),
+                 F(key: "maker", label: "제조사", ph: "선택하거나 직접 입력하세요"),
+                 F(key: "model", label: "모델", ph: "4JH4E, ST60, 40ST …"),
+                 F(key: "sn", label: "일련번호", ph: "부품 주문 시 필요합니다"),
+                 F(key: "since", label: "설치일", type: .date),
+                 F(key: "manual", label: "설명서", ph: "설명서 PDF 링크 (있으면)"),
+                 F(key: "note", label: "메모", type: .multi)],
+        fresh: { J(o: ["id": Store.newId(), "typ": "gear", "name": "", "sys": "", "kind": "", "maker": "", "model": "", "sn": "", "since": "",
+                       "note": "", "photos": [Any](), "pin": NSNull(), "manual": ""]) },
+        order: { $0.sorted { gearName($0) < gearName($1) } },
+        emptyTitle: "장비", emptyLines: ["배에 설치된 장비(엔진, 윈치, 플로터, 빌지펌프 등)를 기록하는 곳입니다.",
+            "제조사와 모델, 일련번호를 한 번 입력해 두면 부품을 살 때나 수리를 맡길 때 다시 찾지 않아도 됩니다.",
+            "장비마다 정비·수리 기록이 연결되고, 도면에 위치를 표시할 수 있습니다."],
+        addLabel: "+ 장비")
+
+    static let UNIT = ["d": "일", "w": "주", "m": "개월"]
+    static let maint = Kind(kind: "maint", coll: "maint", title: "정기점검", match: { ($0.s("typ") ?? "").isEmpty },
+        name: { $0.s("name") ?? "" },
+        sub: { o in [o.s("grp").map { t($0) },
+                     t("주기") + " " + (o.s("months") ?? "") + t(UNIT[o.s("unit") ?? "m"] ?? "개월") + (nz(o.s("hrs")).map { " / \($0)h" } ?? ""),
+                     t("마지막") + " " + (nz(o.s("lastDate")) ?? "—")].compactMap { $0 }.joined(separator: " · ") },
+        fields: [F(key: "name", label: "이름", ph: "점검 항목 이름"),
+                 F(key: "grp", label: "계통"),
+                 F(key: "months", label: "주기", type: .num, int: true),
+                 F(key: "unit", label: "단위", type: .select, opts: [("d","일"),("w","주"),("m","개월")]),
+                 F(key: "hrs", label: "엔진", type: .num, unit: "시간", hint: "엔진 시간 기준으로 하는 작업이면 「엔진」 칸에 시간을 입력하세요. 비워 두면 달력으로만 계산합니다."),
+                 F(key: "lastDate", label: "마지막", type: .date),
+                 F(key: "soonDays", label: "임박", type: .num, unit: "일 전부터", int: true),
+                 F(key: "note", label: "메모", type: .multi)],
+        fresh: { J(o: ["id": Store.newId(), "grp": "기타", "name": "", "months": 12, "unit": "m", "lastDate": "", "note": "", "photos": [Any](),
+                       "pin": NSNull(), "history": [Any](), "seed": false]) },
+        order: { $0.sorted { (($0.s("grp") ?? ""), ($0.s("name") ?? "")) < (($1.s("grp") ?? ""), ($1.s("name") ?? "")) } },
+        addLabel: "+ 정기점검",
+        // 옛 앱 mrComplete — 지난 날짜를 이력에 남기고 오늘로
+        acts: { _ in [("완료 처리", { o in
+            var hist: [Any] = []
+            if let d = nz(o.s("lastDate")) { var h: [String: Any] = ["date": d]; if let x = o.n("lastH") { h["h"] = x }; hist.append(h) }
+            hist += o.arr("history")
+            return o.with(["history": Array(hist.prefix(20)), "lastDate": today(), "seed": false, "lastAt": Int64(Date().timeIntervalSince1970 * 1000)])
+        })] })
+
+    static let review = Kind(kind: "review", coll: "reviews", title: "제품 리뷰",
+        name: { o in nz([o.s("maker"), o.s("model")].compactMap { $0 }.joined(separator: " ").trimmingCharacters(in: .whitespaces)) ?? (o.s("kind").map { t($0) } ?? t("(제품 없음)")) },
+        sub: { o in String(repeating: "★", count: Int(o.n("stars") ?? 0)) + (o.s("date").map { "  " + $0 } ?? "") },
+        fields: [F(key: "pubLv", label: "공개", type: .select, opts: PUB),
+                 F(key: "sys", label: "계통", type: .select, opts: SYS),
+                 F(key: "kind", label: "종류", ph: "계통을 먼저 선택하면 목록이 표시됩니다"),
+                 F(key: "maker", label: "제조사"),
+                 F(key: "model", label: "모델", ph: "Jabsco 22405, Racor 500FG …", hint: "모델은 입력하지 않아도 됩니다. 종류와 계통으로 검색할 수 있습니다."),
+                 F(key: "stars", label: "별점", type: .stars),
+                 F(key: "again", label: "재구매 의사", type: .yesNo, opts: [("true","재구매 의사 있음"),("false","재구매 의사 없음")]),
+                 F(key: "used", label: "사용 기간", type: .select, opts: [("","선택 안 함"),("new","설치한 지 얼마 안 됨"),("y1","1년 미만"),("y3","1~3년"),("y3up","3년 이상")]),
+                 F(key: "text", label: "사용 후기", type: .multi, ph: "설치는 쉬웠는지, 소리는 어떤지, 얼마나 가는지"),
+                 F(key: "bad", label: "아쉬운 점", type: .multi, ph: "여기가 비어 있으면 광고 글처럼 보입니다"),
+                 F(key: "price", label: "구입 가격", type: .num),
+                 F(key: "cur", label: "단위", type: .select, opts: ["원","엔","₽","달러","유로"].map { ($0, $0) }),
+                 F(key: "pubPrice", label: "가격 공개", type: .check),
+                 F(key: "bought", label: "구입일", type: .date),
+                 F(key: "note", label: "메모", type: .multi)],
+        fresh: { J(o: ["id": Store.newId(), "typ": "", "sys": "", "kind": "", "maker": "", "model": "", "stars": 0, "again": NSNull(), "used": "",
+                       "price": "", "cur": "원", "bought": "", "text": "", "bad": "", "note": "", "photos": [Any](), "gearId": "", "itemId": "",
+                       "pubPrice": false, "date": today()]) },
+        order: { $0.sorted { ($0.s("date") ?? "") > ($1.s("date") ?? "") } },
+        emptyTitle: "리뷰", emptyLines: ["사용해 본 제품", "장비를 열고 「+ 제품 리뷰」를 누르면 제조사·모델이 자동으로 입력됩니다."],
+        addLabel: "+ 제품 리뷰", onSet: pubSet)
+
+    // 옛 앱 voyName — 제목이 없으면 「출발 → 도착」
+    static func voyName(_ o: J) -> String { nz(o.s("title")) ?? [nz(o.s("from")), nz(o.s("to"))].compactMap { $0 }.joined(separator: " → ") }
+    static let voyage = Kind(kind: "voyage", coll: "voyage", title: "항해일지",
+        name: voyName,
+        sub: { o in [o.s("date"), nz(o.s("nm")).map { $0 + " NM" }, nz(o.s("hours")).map { $0 + "h" }].compactMap { $0 }.joined(separator: " · ") },
+        fields: [F(key: "title", label: "제목", ph: "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다"),
+                 F(key: "pubLv", label: "공개", type: .select, opts: PUB),
+                 F(key: "date", label: "날짜", type: .date),
+                 F(key: "kind", label: "종류", ph: "선택하거나 직접 입력하세요"),
+                 F(key: "posLv", label: "위치 공개", type: .select, opts: [("exact","정확한 위치"),("area","해역만"),("none","위치 비공개")]),
+                 F(key: "crew", label: "동승자"),
+                 F(key: "from", label: "출발", ph: "지명"),
+                 F(key: "timeOut", label: "출발", type: .time),
+                 F(key: "to", label: "도착", ph: "지명"),
+                 F(key: "timeIn", label: "도착", type: .time),
+                 F(key: "nm", label: "거리", type: .num, unit: "NM"),
+                 F(key: "hours", label: "항해 시간", type: .dur),
+                 F(key: "engineH", label: "엔진 시간", type: .dur),
+                 F(key: "note", label: "메모", type: .multi)],
+        fresh: { J(o: ["id": Store.newId(), "date": today(), "title": "", "pub": true, "from": "", "to": "", "nm": "", "hours": "", "engineH": "",
+                       "crew": "", "timeOut": nowHM(), "timeIn": "", "logs": [Any](), "weather": "", "note": "", "photos": [Any](),
+                       "wxOut": NSNull(), "wxIn": NSNull(), "posOut": NSNull(), "posIn": NSNull()]) },
+        order: { $0.sorted { (($0.s("date") ?? "") + ($0.s("timeOut") ?? "")) > (($1.s("date") ?? "") + ($1.s("timeOut") ?? "")) } },
+        emptyLines: ["기록된 항해가 없습니다. 오른쪽 아래 [+]를 눌러 시작해 보세요."],
+        addLabel: "+", onSet: pubSet)
+
+    static let contact = Kind(kind: "contact", coll: "contacts", title: "연락처",
+        name: { $0.s("name") ?? "" }, sub: { o in [nz(o.s("phone")), nz(o.s("email"))].compactMap { $0 }.joined(separator: " · ") },
+        fields: [F(key: "name", label: "이름"), F(key: "phone", label: "전화"), F(key: "email", label: "메일"), F(key: "site", label: "사이트"), F(key: "note", label: "메모", type: .multi)],
+        fresh: { J(o: ["id": Store.newId(), "name": "", "phone": "", "email": "", "site": "", "note": ""]) },
+        addLabel: "+ 연락처")
+
+    static let vdoc = Kind(kind: "vdoc", coll: "vdocs", title: "문서",
+        name: { $0.s("title") ?? "" },
+        sub: { o in [nz(o.s("dkind")).map { t($0) }, nz(o.s("expiry")).map { t("만료일") + " " + $0 }].compactMap { $0 }.joined(separator: " · ") },
+        fields: [F(key: "title", label: "제목"),
+                 F(key: "dkind", label: "종류", type: .select, opts: [("", "선택 안 함")] + ["선박검사증서","보험증권","조종면허","무선국 허가증","등록필증","안전장비 유효기간","기타"].map { ($0, $0) }),
+                 F(key: "expiry", label: "만료일", type: .date), F(key: "note", label: "메모", type: .multi)],
+        fresh: { J(o: ["id": Store.newId(), "title": "", "note": "", "photos": [Any]()]) },
+        emptyLines: ["보험증서 · 선박검사증 · 면허 사진을 보관할 수 있습니다. 인터넷이 없어도 볼 수 있습니다."],
+        addLabel: "+ 문서")
+
+    static let sched = Kind(kind: "sched", coll: "scheds", title: "일정",
+        name: { $0.s("title") ?? "" }, sub: { o in [o.s("date"), nz(o.s("time"))].compactMap { $0 }.joined(separator: " ") },
+        fields: [F(key: "title", label: "제목"), F(key: "date", label: "날짜", type: .date), F(key: "time", label: "시각", type: .time),
+                 F(key: "rep", label: "반복", type: .select, opts: [("","반복 안 함"),("d","매일"),("w","매주"),("m","매월"),("y","매년")]),
+                 F(key: "note", label: "메모", type: .multi)],
+        fresh: { J(o: ["id": Store.newId(), "title": "", "date": today(), "time": "", "rep": "", "note": ""]) },
+        order: { $0.sorted { (($0.s("date") ?? "") + ($0.s("time") ?? "")) < (($1.s("date") ?? "") + ($1.s("time") ?? "")) } },
+        addLabel: "+ 일정")
+}
