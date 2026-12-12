@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #384
+워크플로: iOS build check (ios-check) #385
 결과: success
-커밋: 8739569 새 앱: 날씨 · 물때 화면 — 안드로이드 화면·아이폰 자료와 화면
-시작: 2026-12-12T08:23:55Z · 끝: 2026-12-12T08:28:54Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48952006963
+커밋: 33022e8 새 앱(아이폰): 날씨 · 물때 자료와 화면
+시작: 2026-12-12T08:24:47Z · 끝: 2026-12-12T08:30:57Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48952083859
 
 ── 작업: build → success
   1. Set up job → success
