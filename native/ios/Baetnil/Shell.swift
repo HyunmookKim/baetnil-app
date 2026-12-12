@@ -65,6 +65,9 @@ struct ShellView: View {
         .environment(\.toLogin, onSignOut)
         // 앱을 켤 때 · 배를 바꿀 때 새 소식 · 특보를 본다 (옛 앱 checkNewsBadge)
         .task(id: "\(st.boat?.id ?? "")|\(st.boat?.n("lat") ?? -999)|\(st.boat?.n("lon") ?? -999)") { await nw.checkBadge(st.boat) }
+        // 날씨 지점 — 옛 앱 syncPortSpot(켤 때 · 배를 바꿀 때 · 홈포트를 고칠 때) · wxPrefPull(누구인지 정해진 그때)
+        .task(id: "\(st.boat?.id ?? "")|\(st.boat?.n("lat") ?? -999)|\(st.boat?.n("lon") ?? -999)|\(st.boat?.s("port") ?? "")|\(st.boat?.s("name") ?? "")") { Spots.shared.syncPortSpot(st.boat) }
+        .task(id: Login.user?.uid ?? "") { Spots.shared.pullOnce() }
         .sheet(isPresented: $setup) {
             BoatSetupView { setup = false }
                 .environment(\.toLogin, { setup = false; onSignOut() })

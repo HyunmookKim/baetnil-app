@@ -3,47 +3,107 @@ import SwiftUI
 // ★ 날씨 · 물때 — 안드로이드 WxScreen.kt 와 같다 (옛 앱 renderWeather).
 private let WD = ["월","화","수","목","금","토","일"]
 
+// 옛 앱 wxGeoTried — 지점이 없으면 한 번만 곧바로 현재 위치로 시작한다(묻지 않는다)
+@MainActor private var wxGeoTried = false
+
 struct WxView: View {
     var onLogin: () -> Void
     @ObservedObject private var st = Store.shared
     @ObservedObject private var w = Wx.shared
-    @State private var place: WxPlace?
-    @State private var msg: String?
+    @ObservedObject private var sp = Spots.shared
+    @StateObject private var gate = FixGate("현재 위치 날씨·물때")
     @State private var sel = 0
+    // "" 날씨 · "list" 날씨 지점(지점 관리) · "pick" 지점 추가·수정 — 옛 앱 wxSpotList · wxSpotPick
+    @State private var page = ""
+    @State private var editing: J? = nil
+    @State private var busy = false
+    @State private var tried = false
+
+    private var place: WxPlace? { _ = sp.ver; return wxPlace(st.boat) }
+
+    // 옛 앱 wxUseGPS — 받으면 「현재 위치」 를 보는 곳으로 둔다(목록에는 넣지 않는다). 못 받으면 화면이 까닭을 말한다.
+    private func useGps() {
+        busy = true
+        gate.fix(false, 300000) { ll in
+            busy = false
+            if let ll { Spots.shared.useGps(ll.lat, ll.lon, I18n.t("현재 위치")) }
+        }
+    }
 
     var body: some View {
+        Group {
+            if page == "list" {
+                SpotList(locked: st.locked, curId: place?.id, spots: sp.list().map { J(o: $0) }, onBack: { page = "" },
+                         onAdd: { editing = nil; page = "pick" }, onEdit: { editing = $0; page = "pick" })
+            } else if page == "pick" {
+                SpotPick(cur: editing, onCancel: { page = "list" }, onSaved: { page = "" })
+            } else {
+                main
+            }
+        }
+        .loginAsk(gate)
+        .task(id: place) {
+            if let p = place { await w.load(p.lat, p.lon); await w.loadTide() }
+            else if !wxGeoTried { wxGeoTried = true; tried = true; useGps() }
+        }
+    }
+
+    private var main: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Button(I18n.t("현재 위치")) {
-                        if Login.user == nil { msg = "login"; return }
-                        OneFix.shared.get { c in
-                            if let c { let p = WxPlace(id: "gps", name: I18n.t("현재 위치"), lat: c.latitude, lon: c.longitude); setWxPlace(p); place = p }
-                            else { msg = I18n.t("위치를 가져오지 못했습니다.") }
+                if let p = place {
+                    // 머리 — 옛 앱 .wxspots: 「현재 위치」 · 지점마다 하나(이름은 nameFor) · 「지점 관리」(편집 중일 때만)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            Button(I18n.t("현재 위치")) { useGps() }.buttonStyle(.bordered).tint(p.id == "gps" ? Color.accentColor : Color.gray).font(.system(size: 16))
+                            ForEach(sp.list().map { J(o: $0) }) { s2 in
+                                Button(Names.nameFor(s2.s("name"))) { Spots.shared.pick(s2.id) }.buttonStyle(.bordered)
+                                    .tint(p.id == s2.id ? Color.accentColor : Color.gray).font(.system(size: 16))
+                            }
+                            if !st.locked { Button(I18n.t("지점 관리")) { page = "list" }.buttonStyle(.bordered).tint(.gray).font(.system(size: 16)) }
                         }
-                    }.buttonStyle(.bordered)
-                    if let p = place { Text(p.name).fontWeight(.semibold) }
+                    }
+                    // 해상 특보 — 옛 앱 wxAlertBox (머리 바로 밑)
+                    WxAlertBox(la: p.lat, lo: p.lon, boat: st.boat).padding(.horizontal, -12)
+                    content
+                } else if busy || !(tried || wxGeoTried) {
+                    Text(I18n.t("현재 위치를 확인하는 중입니다…")).foregroundStyle(Sem.cur.muted)
+                } else {
+                    emptyBox
                 }
-                if msg == "login" {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(I18n.t("현재 위치는 로그인하신 분만 사용할 수 있습니다.") + "\n" + I18n.t("로그인하시거나, 지점을 직접 추가해 주세요."))
-                        Button(I18n.t("로그인"), action: onLogin).buttonStyle(.borderedProminent)
-                    }.padding().background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
-                } else if let m = msg { Text(m).foregroundStyle(.red) }
-                // 해상 특보 — 옛 앱 wxAlertBox (머리 바로 밑)
-                WxAlertBox(la: place?.lat, lo: place?.lon, boat: st.boat).padding(.horizontal, -12)
-                content
             }.padding(12)
         }
-        .onAppear { place = wxPlace(st.boat) }
-        .onChange(of: st.cur) { _ in place = wxPlace(st.boat) }
-        .task(id: place) { if let p = place { await w.load(p.lat, p.lon); await w.loadTide() } }
+    }
+
+    // ★ 옛 앱 — 못 받은 까닭이 셋이다(로그인 · 앱 안 동의 · 기기 권한). 까닭이 다르면 하는 말도 단추도 달라야 한다.
+    private var emptyBox: some View {
+        let noIn = Login.user == nil
+        let noYes = !noIn && !Loc.ok()
+        let msg = noIn ? I18n.t("현재 위치는 로그인하신 분만 사용할 수 있습니다.") + "\n" + I18n.t("로그인하시거나, 지점을 직접 추가해 주세요.")
+            : noYes ? I18n.t("위치정보 이용에 아직 동의하지 않으셨습니다.") + "\n" + I18n.t("앱에서 동의하시거나, 지점을 직접 추가해 주세요.")
+            : I18n.t("현재 위치를 가져오지 못했습니다.") + "\n" + I18n.t("설정에서 위치 권한을 허용하시거나, 지점을 직접 추가해 주세요.")
+        return VStack(spacing: 8) {
+            Text(I18n.t("날씨 · 물때")).font(.system(size: 17, weight: .bold))
+            Text(msg).multilineTextAlignment(.center)
+            HStack(spacing: 8) {
+                if noIn {
+                    Button { onLogin() } label: { Text(I18n.t("로그인")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.borderedProminent)
+                } else if noYes {
+                    Button { useGps() } label: { Text(I18n.t("동의하기")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.borderedProminent)
+                } else {
+                    Button { useGps() } label: { Text(I18n.t("현재 위치 다시 시도")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.bordered)
+                }
+                Button {
+                    Task { @MainActor in if await needEdit("날씨 지점을 추가합니다.") { editing = nil; page = "pick" } }
+                } label: { Text(I18n.t("지점 직접 추가")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.bordered)
+            }.padding(.top, 6)
+        }.padding(16).frame(maxWidth: .infinity).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
     }
 
     @ViewBuilder private var content: some View {
         let hours = w.hours()
         if place == nil {
-            Text(I18n.t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + I18n.t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다.")).foregroundStyle(.secondary)
+            EmptyView()
         } else if hours.isEmpty {
             Text(I18n.t(w.err ? "날씨 정보를 불러오지 못했습니다" : "날씨 정보를 불러오는 중입니다…"))
         } else {

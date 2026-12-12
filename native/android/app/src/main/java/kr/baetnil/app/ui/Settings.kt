@@ -55,7 +55,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
             Sec(t("계정")) {
                 if (user != null) {
                     Text(user.displayName ?: user.email ?: "")
-                    OutlinedButton({ Auth.out(); kr.baetnil.app.Trk.boatChanged(); onSignOut() }) { Text(t("로그아웃")) }
+                    OutlinedButton({ Auth.out(); kr.baetnil.app.data.Spots.wipeDevice(); kr.baetnil.app.Trk.boatChanged(); onSignOut() }) { Text(t("로그아웃")) }
                 } else Button(onSignOut) { Text(t("로그인")) }
             }
             // 계류장 — 내 배 목록

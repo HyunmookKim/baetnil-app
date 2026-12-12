@@ -43,6 +43,10 @@ enum Seeds {
     // 옛 앱 contactDefaults — 공통 + 나라별
     static func contacts(_ cc: String) -> [[String: Any]] { list(raw["CONTACT_COMMON"]) + list((raw["CONTACT_BY_CC"] as? [String: Any])?[cc]) }
 
+    // 옛 앱 SPOT_SEED (정박지 152곳 — i 아이디 · n 이름 · la 위도 · lo 경도 …) · HAT_BUILTIN (약최고고조위 기준지역 — name · lat · lon)
+    static func spotSeed() -> [[String: Any]] { list(raw["SPOT_SEED"]) }
+    static func hatBuiltin() -> [[String: Any]] { list(raw["HAT_BUILTIN"]) }
+
     // 옛 앱 seedRanks — 등급은 지도(id → 등급)
     static func ranks() -> [String: Any] {
         var out: [String: Any] = [:]

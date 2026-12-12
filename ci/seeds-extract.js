@@ -1,5 +1,5 @@
 // ★ 옛 앱(www/index.html)이 새 배·처음 켤 때 까는 기본값을 그대로 뽑아 새 앱에 넣는다 (빌드 때 돈다 — 손으로 옮겨 적지 않는다).
-//   뽑는 것: MAINT_COMMON · MAINT_BY_TYPE(선종별 정기점검) · GRP_MAP · CHECK_DEFAULTS(출항 전 점검표) · CONTACT_COMMON · CONTACT_BY_CC
+//   뽑는 것: MAINT_COMMON · MAINT_BY_TYPE(선종별 정기점검) · GRP_MAP · CHECK_DEFAULTS(출항 전 점검표) · CONTACT_COMMON · CONTACT_BY_CC · SPOT_SEED · HAT_BUILTIN
 //   옛 앱은 이 값들을 t('…') 로 감싸 그때 말로 바꿔 깐다 → 여기서는 감싼 글자 앞에 \u0001 을 붙여 두고, 새 앱이 깔 때 I18n.t 로 바꾼다.
 //   사용: node ci/seeds-extract.js  →  native/android/app/src/main/assets/i18n/seeds.json · native/ios/Baetnil/i18n/seeds.json
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -22,7 +22,8 @@ function grab(name){
   }
   return html.slice(j, k + 1);
 }
-const names = ['MAINT_COMMON', 'MAINT_BY_TYPE', 'GRP_MAP', 'CHECK_DEFAULTS', 'CONTACT_COMMON', 'CONTACT_BY_CC'];
+const names = ['MAINT_COMMON', 'MAINT_BY_TYPE', 'GRP_MAP', 'CHECK_DEFAULTS', 'CONTACT_COMMON', 'CONTACT_BY_CC',
+  'SPOT_SEED', 'HAT_BUILTIN'];   // 정박지 152곳(홈포트 이름 → 좌표) · 약최고고조위 기준지역 (날씨 지점)
 const ctx = { t: s => '\u0001' + s, out: {} };
 vm.createContext(ctx);
 for(const n of names) vm.runInContext('out.' + n + ' = ' + grab(n) + ';', ctx);

@@ -21,7 +21,7 @@ struct SettingsView: View {
                 Section(I18n.t("계정")) {
                     if let u = Login.user {
                         Text(u.displayName ?? u.email ?? "")
-                        Button(I18n.t("로그아웃")) { Login.out(); Trk.boatChanged(); onClose(); onSignOut() }
+                        Button(I18n.t("로그아웃")) { Login.out(); Spots.shared.wipeDevice(); Trk.boatChanged(); onClose(); onSignOut() }
                     } else {
                         Button(I18n.t("로그인")) { onClose(); onSignOut() }
                     }

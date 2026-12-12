@@ -32,7 +32,8 @@ fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
     val wxNow by Wx.wx.collectAsState()
     val wxErr by Wx.err.collectAsState()
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val place = remember(boat) { wxPlace(ctx, boat) }
+    val spotVer by kr.baetnil.app.data.Spots.ver.collectAsState()
+    val place = remember(boat, spotVer) { wxPlace(ctx, boat) }
     LaunchedEffect(place) { place?.let { Wx.load(it.lat, it.lon) } }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
         item(key = "wx") {

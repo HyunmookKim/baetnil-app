@@ -1,12 +1,6 @@
 package kr.baetnil.app.ui
 
-import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
-import android.content.pm.PackageManager
-import android.location.LocationManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,7 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
 import kr.baetnil.app.Auth
@@ -58,61 +51,78 @@ fun tideAt(ts: Long, p: List<Wx.TP>): Double? {
     return null
 }
 
-// 날씨를 볼 자리 — 사람이 고른 것(bt_wxcur) → 배 홈포트(lat·lon) → 없음
+// 날씨를 볼 자리 — 옛 앱 wxCur: 보던 곳(bt_wxcur, 계정 칸) → 지점 목록 첫 것 → 없음.
+//   배를 열 때 그 배 홈포트로 날씨 지점을 맞추는 일(syncPortSpot)은 Shell 이 한다(옛 앱 — 켤 때 · 배를 바꿀 때 · 배를 고칠 때).
 data class WxPlace(val id: String, val name: String, val lat: Double, val lon: Double)
 fun wxPlace(c: Context, boat: JsonObject?): WxPlace? {
-    val p = c.getSharedPreferences("baetnil", Context.MODE_PRIVATE).getString("bt_wxcur", null)
-    p?.let { runCatching { val o = kr.baetnil.app.data.Json.parse(it).jsonObject; return WxPlace(o.s("id") ?: "", o.s("name") ?: "", o.n("lat")!!, o.n("lon")!!) } }
-    val la = boat?.n("lat"); val lo = boat?.n("lon")
-    if (la != null && lo != null) return WxPlace("port@" + boat.s("id"), boat.s("port")?.ifBlank { null } ?: t("홈포트"), la, lo)
-    return null
+    val o = Spots.cur() ?: return null
+    return WxPlace(o.s("id") ?: "", o.s("name") ?: "", o.n("lat") ?: return null, o.n("lon") ?: return null)
 }
-fun setWxPlace(c: Context, p: WxPlace) = c.getSharedPreferences("baetnil", Context.MODE_PRIVATE).edit()
-    .putString("bt_wxcur", kr.baetnil.app.data.Json.str(buildJsonObject { put("id", p.id); put("name", p.name); put("lat", p.lat); put("lon", p.lon) })).apply()
 
-@SuppressLint("MissingPermission")
-fun lastFix(c: Context): Pair<Double, Double>? {
-    val lm = c.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-    return listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER)
-        .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }?.let { it.latitude to it.longitude }
-}
+// 옛 앱 wxGeoTried — 지점이 없으면 한 번만 곧바로 현재 위치로 시작한다(묻지 않는다)
+private var wxGeoTried = false
 
 @Composable
 fun WxScreen(onLogin: () -> Unit) {
     val c = LocalContext.current
     val scope = rememberCoroutineScope()
     val boat by Store.boat.collectAsState(initial = null)
+    val ver by Spots.ver.collectAsState()
+    val locked by Store.locked.collectAsState()
     val wx by Wx.wx.collectAsState()
     val tide by Wx.tide.collectAsState()
     val err by Wx.err.collectAsState()
-    var place by remember(boat) { mutableStateOf(wxPlace(c, boat)) }
-    var msg by remember { mutableStateOf<String?>(null) }
-    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { g ->
-        if (g.values.any { it }) lastFix(c)?.let { (la, lo) -> place = WxPlace("gps", t("현재 위치"), la, lo).also { setWxPlace(c, it) } }
-            ?: run { msg = t("위치를 가져오지 못했습니다.") }
-    }
+    val place = remember(boat, ver) { wxPlace(c, boat) }
+    val spots = remember(ver) { Spots.list() }
+    // "" 날씨 · "list" 날씨 지점(지점 관리) · "pick" 지점 추가·수정 — 옛 앱 wxSpotList · wxSpotPick
+    var page by remember { mutableStateOf("") }
+    var editing by remember { mutableStateOf<JsonObject?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val fix = rememberFix("현재 위치 날씨·물때")
+    // 옛 앱 wxUseGPS — 받으면 「현재 위치」 를 보는 곳으로 둔다(목록에는 넣지 않는다). 못 받으면 화면이 까닭을 말한다.
+    fun useGps() { busy = true; fix(false, 300000L) { ll -> busy = false; if (ll != null) Spots.useGps(ll.lat, ll.lon, t("현재 위치")) } }
     LaunchedEffect(place) { place?.let { p -> scope.launch { Wx.load(p.lat, p.lon) }; scope.launch { Wx.loadTide() } } }
+    LaunchedEffect(place == null) { if (place == null && !wxGeoTried) { wxGeoTried = true; useGps() } }
+
+    if (page == "list") { SpotList(locked, place?.id, spots, onBack = { page = "" }, onAdd = { editing = null; page = "pick" },
+        onEdit = { editing = it; page = "pick" }); return }
+    if (page == "pick") { SpotPick(editing, onCancel = { page = "list" }, onSaved = { page = "" }); return }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton({
-                if (Auth.user() == null) { msg = "login"; return@OutlinedButton }
-                if (ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
-                    lastFix(c)?.let { (la, lo) -> place = WxPlace("gps", t("현재 위치"), la, lo).also { setWxPlace(c, it) } } ?: run { msg = t("위치를 가져오지 못했습니다.") }
-                else perm.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
-            }) { Text(t("현재 위치")) }
-            place?.let { Text(it.name, Modifier.align(Alignment.CenterVertically), fontWeight = FontWeight.SemiBold) }
-        }
-        if (msg == "login") Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("현재 위치는 로그인하신 분만 사용할 수 있습니다.") + "\n" + t("로그인하시거나, 지점을 직접 추가해 주세요."))
-            Button(onLogin) { Text(t("로그인")) }
-        } } else msg?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        // 해상 특보 — 옛 앱 wxAlertBox (머리 바로 밑)
-        WxAlertBox(place?.lat, place?.lon, boat)
         if (place == null) {
-            Text(t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (busy || !wxGeoTried) { Text(t("현재 위치를 확인하는 중입니다…"), color = MaterialTheme.colorScheme.onSurfaceVariant); return@Column }
+            // ★ 옛 앱 — 못 받은 까닭이 셋이다(로그인 · 앱 안 동의 · 기기 권한). 까닭이 다르면 하는 말도 단추도 달라야 한다.
+            val noIn = Auth.user() == null
+            val noYes = !noIn && !kr.baetnil.app.Loc.ok()
+            Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(t("날씨 · 물때"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text(when {
+                    noIn -> t("현재 위치는 로그인하신 분만 사용할 수 있습니다.") + "\n" + t("로그인하시거나, 지점을 직접 추가해 주세요.")
+                    noYes -> t("위치정보 이용에 아직 동의하지 않으셨습니다.") + "\n" + t("앱에서 동의하시거나, 지점을 직접 추가해 주세요.")
+                    else -> t("현재 위치를 가져오지 못했습니다.") + "\n" + t("설정에서 위치 권한을 허용하시거나, 지점을 직접 추가해 주세요.")
+                }, textAlign = TextAlign.Center)
+                Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    when {
+                        noIn -> Button(onLogin, Modifier.heightIn(min = 48.dp)) { Text(t("로그인"), fontSize = 16.sp) }
+                        noYes -> Button({ useGps() }, Modifier.heightIn(min = 48.dp)) { Text(t("동의하기"), fontSize = 16.sp) }
+                        else -> OutlinedButton({ useGps() }, Modifier.heightIn(min = 48.dp)) { Text(t("현재 위치 다시 시도"), fontSize = 16.sp) }
+                    }
+                    OutlinedButton({ scope.launch { if (needEdit("날씨 지점을 추가합니다.")) { editing = null; page = "pick" } } },
+                        Modifier.heightIn(min = 48.dp)) { Text(t("지점 직접 추가"), fontSize = 16.sp) }
+                }
+            } }
             return@Column
         }
+        // 머리 — 옛 앱 .wxspots: 「현재 위치」 · 지점마다 하나(이름은 nameFor) · 「지점 관리」(편집 중일 때만)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(place.id == "gps", { useGps() }, { Text(t("현재 위치"), fontSize = 16.sp) })
+            spots.forEach { s2 -> val id = s2.s("id") ?: ""
+                FilterChip(place.id == id, { Spots.pick(id) }, { Text(Names.nameFor(s2.s("name")), fontSize = 16.sp) }) }
+            if (!locked) FilterChip(false, { page = "list" }, { Text(t("지점 관리"), fontSize = 16.sp) })
+        }
+        // 해상 특보 — 옛 앱 wxAlertBox (머리 바로 밑)
+        WxAlertBox(place.lat, place.lon, boat)
         val hours = remember(wx) { Wx.hours() }
         if (hours.isEmpty()) { Text(t(if (err) "날씨 정보를 불러오지 못했습니다" else "날씨 정보를 불러오는 중입니다…")); return@Column }
         val spot = remember(tide, place) { place?.let { Wx.nearestSpot(it.lat, it.lon) } }

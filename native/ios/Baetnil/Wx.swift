@@ -138,17 +138,13 @@ final class Wx: ObservableObject {
     }
 }
 
-// 날씨를 볼 자리 — 사람이 고른 것(bt_wxcur) → 배 홈포트 → 없음
+// 날씨를 볼 자리 — 옛 앱 wxCur: 보던 곳(bt_wxcur, 계정 칸) → 지점 목록 첫 것 → 없음 (Spots.swift).
+//   배를 열 때 그 배 홈포트로 날씨 지점을 맞추는 일(syncPortSpot)은 Shell 이 한다(옛 앱 — 켤 때 · 배를 바꿀 때 · 배를 고칠 때).
 struct WxPlace: Equatable { let id: String; let name: String; let lat: Double; let lon: Double }
 @MainActor func wxPlace(_ boat: J?) -> WxPlace? {
-    if let s = UserDefaults.standard.string(forKey: "bt_wxcur") {
-        let o = JSONText.obj(s)
-        if let la = (o["lat"] as? NSNumber)?.doubleValue, let lo = (o["lon"] as? NSNumber)?.doubleValue { return WxPlace(id: Val.str(o["id"]), name: Val.str(o["name"]), lat: la, lon: lo) }
-    }
-    if let b = boat, let la = b.n("lat"), let lo = b.n("lon") { return WxPlace(id: "port@" + b.id, name: (b.s("port") ?? "").isEmpty ? I18n.t("홈포트") : b.s("port")!, lat: la, lon: lo) }
-    return nil
+    guard let o = Spots.shared.cur(), let la = (o["lat"] as? NSNumber)?.doubleValue, let lo = (o["lon"] as? NSNumber)?.doubleValue else { return nil }
+    return WxPlace(id: Val.str(o["id"]), name: Val.str(o["name"]), lat: la, lon: lo)
 }
-func setWxPlace(_ p: WxPlace) { UserDefaults.standard.set(JSONText.str(["id": p.id, "name": p.name, "lat": p.lat, "lon": p.lon]), forKey: "bt_wxcur") }
 
 // 「현재 위치」 한 번 받기
 @MainActor

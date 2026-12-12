@@ -43,6 +43,9 @@ fun Shell(onSignOut: () -> Unit) {
     var settings by remember { mutableStateOf(false) }
     // 새 소식 · 특보 (옛 앱 checkNewsBadge — 켤 때 · 배를 바꿀 때)
     LaunchedEffect(boat?.s("id"), boat?.get("lat"), boat?.get("lon")) { kr.baetnil.app.data.News.checkBadge(boat) }
+    // 날씨 지점 — 옛 앱 syncPortSpot(켤 때 · 배를 바꿀 때 · 홈포트를 고칠 때) · wxPrefPull(누구인지 정해진 그때)
+    LaunchedEffect(boat?.s("id"), boat?.get("lat"), boat?.get("lon"), boat?.s("port"), boat?.s("name")) { kr.baetnil.app.data.Spots.syncPortSpot(boat) }
+    LaunchedEffect(kr.baetnil.app.Auth.user()?.uid) { kr.baetnil.app.data.Spots.pullOnce() }
     if (setup) { BoatSetup(onDone = { setup = false }); return }
     if (settings) { Settings(onClose = { settings = false }, onSignOut = onSignOut, onNewBoat = { settings = false; setup = true }); return }
 

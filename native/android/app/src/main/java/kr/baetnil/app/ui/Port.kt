@@ -123,17 +123,8 @@ fun rememberFix(why: String = ""): (Boolean, Long, (LL?) -> Unit) -> Unit {
     }
 }
 
-// 옛 앱 syncPortSpot — 날씨 지점을 사람이 따로 안 골랐거나 이 배 홈포트였으면 새 위치로 맞춘다.
-//   (따로 안 골랐으면 wxPlace 가 배의 위치를 그대로 쓰므로 고칠 것이 없다)
-fun syncPortSpot(c: Context, b: JsonObject) {
-    val la = b.n("lat") ?: return; val lo = b.n("lon") ?: return
-    val id = "port@" + (b.s("id") ?: return)
-    val p = c.getSharedPreferences("baetnil", Context.MODE_PRIVATE).getString("bt_wxcur", null) ?: return
-    val cur = runCatching { Json.parse(p).jsonObject }.getOrNull() ?: return
-    if (cur.s("id") != id) return
-    val name = b.s("port")?.ifBlank { null } ?: b.s("name")?.ifBlank { null }?.let { "$it 홈포트" } ?: "홈포트"
-    setWxPlace(c, WxPlace(id, name, la, lo))
-}
+// 옛 앱 syncPortSpot — 배의 홈포트로 날씨 지점(port@배id)을 만들거나 고친다 (data/Spots.kt)
+fun syncPortSpot(c: Context, b: JsonObject) = kr.baetnil.app.data.Spots.syncPortSpot(b)
 
 // 연식 — 숫자를 치지 않고 눌러서 고른다 (1900~2100, 옛 앱 입력칸 범위)
 @Composable

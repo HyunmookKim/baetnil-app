@@ -112,17 +112,8 @@ private struct LoginAsk: ViewModifier {
 }
 extension View { func loginAsk(_ g: FixGate) -> some View { modifier(LoginAsk(gate: g)) } }
 
-// 옛 앱 syncPortSpot — 날씨 지점을 사람이 따로 안 골랐거나 이 배 홈포트였으면 새 위치로 맞춘다.
-//   (따로 안 골랐으면 wxPlace 가 배의 위치를 그대로 쓰므로 고칠 것이 없다)
-@MainActor func syncPortSpot(_ b: J) {
-    guard let la = b.n("lat"), let lo = b.n("lon"), !b.id.isEmpty else { return }
-    let id = "port@" + b.id
-    guard let p = UserDefaults.standard.string(forKey: "bt_wxcur") else { return }
-    if Val.str(JSONText.obj(p)["id"]) != id { return }
-    let port = (b.s("port") ?? "").trimmingCharacters(in: .whitespaces), nm = (b.s("name") ?? "").trimmingCharacters(in: .whitespaces)
-    let name = !port.isEmpty ? b.s("port")! : !nm.isEmpty ? b.s("name")! + " 홈포트" : "홈포트"
-    setWxPlace(WxPlace(id: id, name: name, lat: la, lon: lo))
-}
+// 옛 앱 syncPortSpot — 배의 홈포트로 날씨 지점(port@배id)을 만들거나 고친다 (Spots.swift)
+@MainActor func syncPortSpot(_ b: J) { Spots.shared.syncPortSpot(b) }
 
 // 연식 — 숫자를 치지 않고 눌러서 고른다 (1900~2100, 옛 앱 입력칸 범위)
 struct YearPick: View {

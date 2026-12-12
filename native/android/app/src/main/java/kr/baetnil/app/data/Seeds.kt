@@ -47,6 +47,10 @@ object Seeds {
     fun contacts(cc: String): List<JsonObject> =
         list("CONTACT_COMMON") + (((data()["CONTACT_BY_CC"] as? JsonObject)?.get(cc) as? JsonArray)?.map { tr(it).jsonObject } ?: emptyList())
 
+    // 옛 앱 SPOT_SEED (정박지 152곳 — i 아이디 · n 이름 · la 위도 · lo 경도 …) · HAT_BUILTIN (약최고고조위 기준지역 — name · lat · lon)
+    fun spotSeed(): List<JsonObject> = list("SPOT_SEED")
+    fun hatBuiltin(): List<JsonObject> = list("HAT_BUILTIN")
+
     // 옛 앱 seedRanks — 등급은 지도(id → 등급)로 둔다(서버 규칙이 내 등급을 찾을 수 있게)
     fun ranks(): JsonObject = buildJsonObject {
         SEED.forEach { r ->

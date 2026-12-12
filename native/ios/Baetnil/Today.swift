@@ -12,6 +12,7 @@ struct TodayView: View {
     @StateObject private var items = RecList()
     @StateObject private var checkt = RecList()
     @StateObject private var vdocs = RecList()
+    @ObservedObject private var spots = Spots.shared   // 날씨 지점이 바뀌면 다시 그린다
     @StateObject private var maint = RecList()
     @StateObject private var repair = RecList()
 
