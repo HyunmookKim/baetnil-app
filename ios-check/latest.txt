@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #377
+워크플로: iOS build check (ios-check) #378
 결과: success
-커밋: 223488f 패치: 체크리스트 상태·오늘·체크리스트 화면 연결(안드로이드·아이폰)
-시작: 2026-12-12T08:04:32Z · 끝: 2026-12-12T08:07:09Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48950286540
+커밋: ac6c856 새 앱: 오늘 카드(체크리스트·곧 만료되는 서류·재고 부족·곧 해야 할 정비·수리 필요) · 체크리스트 화면 · 옛 앱 계산…
+시작: 2026-12-12T08:06:01Z · 끝: 2026-12-12T08:09:51Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48950417331
 
 ── 작업: build → success
   1. Set up job → success
