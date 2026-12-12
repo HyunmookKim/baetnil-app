@@ -35,16 +35,22 @@ final class Sync: @unchecked Sendable {
     }
 
     private func merge(_ boatId: String, _ coll: String, _ p: Cloud.Pulled) async throws {
-        let rows = (p.rows ?? []).map { ($0.0, JSONText.str($0.1)) }
+        let rows = (p.rows ?? []).map { ($0.0, JSONText.str($0.1), ($0.1["_m"] as? NSNumber)?.doubleValue ?? 0) }
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         let isFull = p.mode == "full", u = p.u, n = p.n      // 닫힌 블록 안으로는 보낼 수 있는 값만 넘긴다 (Swift 6)
         try await db.q.write { d in
             let mine = try Rec.filter(Column("boatId") == boatId && Column("coll") == coll).fetchAll(d)
             let byId = Dictionary(uniqueKeysWithValues: mine.map { ($0.id, $0) })
             var seen = Set<String>()
-            for (id, json) in rows {
+            let dead = try Sync.deadIds(d, boatId, coll)
+            for (id, json, cm) in rows {
                 seen.insert(id)
-                if let m = byId[id], m.dirty || m.deleted { continue }
+                if dead.contains(id) { continue }                  // 휴지통에 있는 것은 되살리지 않는다 (옛 deadIds)
+                if let m = byId[id], m.dirty || m.deleted {
+                    // 폰에서 고친 것 — 나중에 고친 쪽(_m)이 이긴다 (옛 keepMine 4.87)
+                    let lm = (JSONText.obj(m.json)["_m"] as? NSNumber)?.doubleValue ?? 0
+                    if cm <= lm { continue }
+                }
                 try Rec(boatId: boatId, coll: coll, id: id, json: json, updatedAt: now, dirty: false, deleted: false).save(d)
             }
             if isFull {
@@ -54,6 +60,22 @@ final class Sync: @unchecked Sendable {
         }
     }
 
+    // 옛 앱 deadIds — 휴지통(trash·mrtrash)에 든 번호
+    static func deadIds(_ d: Database, _ boatId: String, _ coll: String) throws -> Set<String> {
+        let kinds: [String: [String]] = ["maint": ["maint","gear","mlog"], "repair": ["repair"], "reviews": ["review"],
+            "scheds": ["sched"], "voyage": ["voyage"], "fuel": ["fuel"], "runs": ["run"], "contacts": ["contact"],
+            "vdocs": ["vdoc"], "checkt": ["check"]]
+        var s = Set<String>()
+        if let ks = kinds[coll] {
+            for r in try Rec.filter(Column("boatId") == boatId && Column("coll") == "mrtrash").fetchAll(d) {
+                let e = JSONText.obj(r.json)
+                if let k = e["kind"] as? String, ks.contains(k), let data = e["data"] as? [String: Any], let id = data["id"] { s.insert(Val.str(id)) }
+            }
+        }
+        if coll == "items" { for r in try Rec.filter(Column("boatId") == boatId && Column("coll") == "trash").fetchAll(d) { s.insert(r.id) } }
+        return s
+    }
+
     func push(_ boatId: String) async {
         guard let pend = try? await db.q.read({ d in
             try Rec.filter(Column("boatId") == boatId && (Column("dirty") == true || Column("deleted") == true)).fetchAll(d)
@@ -61,9 +83,12 @@ final class Sync: @unchecked Sendable {
         var sets: [String: [String: [String: Any]]] = [:]; var dels: [String: [String]] = [:]
         for r in pend { if r.deleted { dels[r.coll, default: []].append(r.id) } else { sets[r.coll, default: [:]][r.id] = JSONText.obj(r.json) } }
         let (ok, _) = await cloud.push(boatId, sets: sets, dels: dels)
+        // 올리는 사이에 또 고쳤으면(updatedAt 이 바뀜) 그대로 둔다 — 다음에 또 올린다
         try? await db.q.write { d in
-            for var r in pend where ok.contains(r.coll) {
-                if r.deleted { try r.delete(d) } else { r.dirty = false; try r.save(d) }
+            for r in pend where ok.contains(r.coll) {
+                guard var n = try Rec.filter(Column("boatId") == boatId && Column("coll") == r.coll && Column("id") == r.id).fetchOne(d),
+                      n.updatedAt == r.updatedAt else { continue }
+                if r.deleted { try n.delete(d) } else { n.dirty = false; try n.save(d) }
             }
         }
     }
