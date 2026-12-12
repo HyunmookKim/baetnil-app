@@ -76,7 +76,7 @@ fun Shell(onSignOut: () -> Unit) {
                 main == Main.Boat && boat == null -> NoBoat { setup = true }
                 main == Main.Boat && sub == "stow" -> Stow()
                 main == Main.Boat -> BoatSub(sub ?: "stow", innerSel)
-                main == Main.Home && sub == "cal" -> RecScreen(Kinds.sched)
+                main == Main.Home && sub == "cal" -> CalScreen()
                 main == Main.Home && sub == "check" -> Check()
                 main == Main.Home && sub == "wx" -> WxScreen(onLogin = onSignOut)
                 main == Main.Home && sub == "today" -> Today { m, s, i -> main = m; subSel[m] = s; if (i != null) innerSel[s] = i }

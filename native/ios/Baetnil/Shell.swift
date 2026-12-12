@@ -79,7 +79,7 @@ struct ShellView: View {
         } else if m == .boat {
             BoatSubView(sub: s ?? "stow", inner: $inner)
         } else if m == .home && s == "cal" {
-            RecScreen(k: Kinds.sched)
+            CalView()
         } else if m == .home && s == "check" {
             CheckView()
         } else if m == .home && s == "wx" {

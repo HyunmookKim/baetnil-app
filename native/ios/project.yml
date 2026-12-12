@@ -41,6 +41,10 @@ targets:
         # 옛 앱과 같은 사진 안내 글 (옛 ios/App/App/Info.plist 그대로)
         NSCameraUsageDescription: 물품·정비 기록·정박지에 사진을 찍어 붙이기 위해 카메라를 사용합니다.
         NSPhotoLibraryUsageDescription: 물품·정비 기록·도면·정박지에 사진을 붙이기 위해 사진을 고릅니다.
+        # 달력 — 출항 예정을 폰 달력에 넣어 드리는 기능 (옛 ios/App/App/Info.plist 그대로)
+        NSCalendarsUsageDescription: 출항 예정을 폰 달력에 넣어 드리기 위해 달력을 사용합니다.
+        NSCalendarsFullAccessUsageDescription: 출항 예정을 폰 달력에 넣고 읽기 위해 달력을 사용합니다.
+        NSCalendarsWriteOnlyAccessUsageDescription: 출항 예정을 폰 달력에 넣어 드리기 위해 달력을 사용합니다.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: kr.baetnil.app   # 옛 앱과 같은 번호 — 스토어에서 같은 앱 업데이트

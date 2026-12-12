@@ -33,6 +33,12 @@ enum Logic {
         let days = daysFromToday(nd)
         return (days < 0 ? "late" : days <= soonDays(it) ? "soon" : "ok", days)
     }
+    // 옛 앱 mStatus 의 next — 다음 할 날 (달력이 이 날에 올린다)
+    static func mNext(_ it: J) -> Date? {
+        let months = Int(it.n("months") ?? 0)
+        guard let last = it.s("lastDate"), !last.isEmpty, months > 0 else { return nil }
+        return addPeriod(last, months, it.s("unit") ?? "m")
+    }
     // 옛 앱 vdocDue
     static func vdocDue(_ d: J) -> (k: String, days: Int)? {
         guard let s = d.s("expiry"), let b = day(s) else { return nil }
