@@ -344,9 +344,11 @@ object Trk {
 
     // ══ 붙이기 (옛 trkAttach — 기록 장치를 켜고, 먼저 한 번 비워 온다)
     private var attachWhy = ""
+    private var attachQuiet = false   // 이미 물어본 것(위치 권한 없음) — 더 말하지 않는다
     private suspend fun attach(): Boolean {
         val cur = now ?: return false
         return try {
+            if (!osPerm()) { attachQuiet = true; noAuth(); return false }
             // ★★★ 5.38 — 배가 멈춰 있으면 위성을 끄는 데 쓰는 「신체 활동」 권한 (거절해도 기록은 된다)
             runCatching {
                 if (Build.VERSION.SDK_INT >= 29 && ContextCompat.checkSelfPermission(app, Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED)
@@ -367,11 +369,17 @@ object Trk {
     }
 
     // ══ 위치 (옛 locMay — 로그인 · 위치정보 이용 동의) + 기기 위치 권한 (옛 앱은 기록 장치를 켜면서 물었다)
-    private suspend fun locMay(): Boolean {
-        if (!Loc.may(false)) return false
+    private suspend fun locMay(): Boolean = Loc.may(false)
+    // 기기 위치 권한 — 옛 앱은 안내(trkGuide) 뒤, 기록을 붙일 때(addWatcher requestPermissions:true) 물었다
+    private suspend fun osPerm(): Boolean {
         if (ContextCompat.checkSelfPermission(app, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) return true
-        val g = Say.perms(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+        val g = runCatching { Say.perms(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)) }.getOrNull() ?: return false
         return g.values.any { it }
+    }
+    // 위치를 아예 안 주셨을 때 (옛 trkErr NOT_AUTHORIZED) — 묻고 설정을 연다. 기록은 켜지 않는다.
+    private suspend fun noAuth() {
+        if (Say.ask(t("위치 정보를 가져오지 못해 항적을 기록할 수 없습니다.\n\n휴대폰의 위치 기능이 켜져 있는지, 뱃일에 위치를 허용하셨는지 확인해 주세요.\n\n설정을 여시겠습니까?"), ok = t("설정 열기")))
+            TrkDev.openSettings(app)
     }
     // 알림 허락 (옛 trkAskNoti) — 안드로이드 13+ 에서 없으면 「항해 기록 중」 알림을 못 띄운다
     private suspend fun askNoti(): String {
@@ -412,10 +420,11 @@ object Trk {
         m["vid"] = JsonPrimitive(vid); m["boat"] = JsonPrimitive(boat); m["from"] = JsonPrimitive(Track.iso(System.currentTimeMillis())); m["id"] = JsonNull
         now = Now(m, ArrayList(before))
         keep()
-        attachWhy = ""
+        attachWhy = ""; attachQuiet = false
         val ok = attach()
         if (!ok) {
             now = null; keep(); live()
+            if (attachQuiet) return ""
             return attachWhy.ifEmpty { "위치를 받지 못했습니다. 휴대폰의 위치 서비스가 켜져 있는지 확인해 주세요." }
         }
         // ★ 5.38 — 우리 기록 장치가 돌면 웨이크락은 장치가 스스로 잡는다(쉬는 동안은 놓는다)

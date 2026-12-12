@@ -31,6 +31,13 @@ struct RecScreen: View {
     @State private var open: J?
     @State private var isNew = false
 
+    // ★ 항해일지 [+] 는 「지금 나간다」 — 만들어 바로 저장하고, 열고, 항적을 켠다 (옛 앱 addVoyage → trkStartSay)
+    private func add() {
+        let v = k.fresh()
+        if k.kind == "voyage" { Trk.addVoyage(v); isNew = false; open = v }
+        else { isNew = true; open = v }
+    }
+
     var body: some View {
         let rows = k.order(list.rows.filter(k.match))
         ZStack(alignment: .bottomTrailing) {
@@ -39,7 +46,7 @@ struct RecScreen: View {
                     VStack(spacing: 8) {
                         if !k.emptyTitle.isEmpty { Text(I18n.t(k.emptyTitle)).font(.headline) }
                         ForEach(k.emptyLines, id: \.self) { Text(I18n.t($0)).multilineTextAlignment(.center) }
-                        if !st.locked && !k.addLabel.isEmpty { Button(I18n.t(k.addLabel)) { isNew = true; open = k.fresh() }.buttonStyle(.bordered) }
+                        if !st.locked && !k.addLabel.isEmpty { Button(I18n.t(k.addLabel)) { add() }.buttonStyle(.bordered) }
                     }.frame(maxWidth: .infinity).padding(.vertical, 12)
                 }
                 ForEach(rows) { o in
@@ -52,7 +59,7 @@ struct RecScreen: View {
                 }
             }.listStyle(.plain)
             if !st.locked && !k.addLabel.isEmpty {
-                Button { isNew = true; open = k.fresh() } label: { Image(systemName: "plus").font(.title2).padding(18) }
+                Button { add() } label: { Image(systemName: "plus").font(.title2).padding(18) }
                     .background(Circle().fill(Color.accentColor.opacity(0.25))).padding(18)
             }
         }
@@ -65,26 +72,100 @@ struct RecScreen: View {
 struct RecEditView: View {
     let k: Kind; let start: J; let isNew: Bool; let locked: Bool; var onClose: () -> Void
     @State private var o: J
+    @ObservedObject private var tick = TrkTick.shared
     init(k: Kind, start: J, isNew: Bool, locked: Bool, onClose: @escaping () -> Void) {
         self.k = k; self.start = start; self.isNew = isNew; self.locked = locked; self.onClose = onClose
         _o = State(initialValue: start)
+    }
+    private var voy: Bool { k.kind == "voyage" }
+    // ★ 항해일지 — 항적 칸(점 · 받은 수 · 화면 꺼짐 기록)은 기록 장치가 뒤에서 고친다. 창이 들고 있는 사본에 그것만 다시 읽어 온다
+    //   (옛 앱은 창이 항해 그 자체를 보고 다시 그렸다 — renderVoyage · openMR)
+    private func reread() {
+        guard voy, let b = Store.shared.boat?.id, !o.id.isEmpty, let db = Store.shared.getRec(b, k.coll, o.id) else { return }
+        var m = o.o
+        for key in ["trk", "trkSvc", "trkBg", "trkStat", "trkRule"] { if let v = db.o[key] { m[key] = v } }
+        o = J(o: m)
     }
     var body: some View {
         NavigationStack {
             Form {
                 ForEach(k.fields, id: \.key) { f in
+                    // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
+                    if voy && f.key == "crew" { TrkBox(o: o) }
                     FieldView(f: f, o: o, edit: !locked) { v in o = k.onSet(o, f.key, v) }
                     // 항해일지 — 엔진 시간 다음에 항적 지도 (옛 앱 openVoyage 의 trkmap 자리)
-                    if k.kind == "voyage" && f.key == "engineH" { VoyageMap(o: o) }
+                    //   기록 중이면 아직 저장 안 된 점까지 그린다 (옛 trkRaw)
+                    if voy && f.key == "engineH" { VoyageMap(o: Trk.withLive(o)) }
                 }
                 if !locked { ForEach(Array(k.acts(o).enumerated()), id: \.offset) { _, a in Button(I18n.t(a.0)) { o = a.1(o) } } }
-                if !isNew && !locked { Button(I18n.t("삭제"), role: .destructive) { Store.shared.deleteRec(k.coll, k.kind, start); onClose() } }
+                if !isNew && !locked { Button(I18n.t("삭제"), role: .destructive) {
+                    // ★★★ 4.139 — 기록 중인 항해를 지우면 먼저 멈춘다. 그래야 여태 모은 점이 휴지통 사본에도 들어간다 (옛 trkStopFor)
+                    if voy { let s0 = start, c = k.coll, kd = k.kind; Trk.beforeDelete(s0.id) { Store.shared.deleteRec(c, kd, s0) } }
+                    else { Store.shared.deleteRec(k.coll, k.kind, start) }
+                    onClose() } }
             }
             .navigationTitle(I18n.t(k.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                if !locked { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) { Store.shared.put(k.coll, o); onClose() } } }
+                if !locked { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) {
+                    if voy { Trk.saveVoyage(o) } else { Store.shared.put(k.coll, o) }
+                    onClose() } } }
+            }
+            .onChange(of: tick.n) { _ in reread() }
+        }
+    }
+}
+
+// ★ 항적 기록 줄 — 옛 앱 trkBox. 기록 중이면 「기록 중 · 점 수」 와 [새로고침] [중지],
+//   아직 안 켜진 항해(예정 항해가 아니고, 도착을 안 적은 것, 다른 항해를 기록하는 중이 아닌 것)에는 [항적 기록 시작].
+//   켤 길이 화면에 없으면 사람은 켤 수가 없다.
+private struct TrkBox: View {
+    let o: J
+    @ObservedObject private var store = Store.shared
+    @ObservedObject private var tick = TrkTick.shared
+    var body: some View {
+        let look = store.theme
+        let id = o.id
+        let _ = tick.n
+        if Trk.isOn(id) {
+            // ★ 4.117 — 점 개수 글과 색은 countText · quietFor 한 군데서만 정한다
+            let quiet = Trk.quietFor() >= Trk.QUIET_S
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(I18n.t("항적")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+                    Text(I18n.t("기록 중") + " · " + Trk.countText()).fontWeight(.bold)
+                        .foregroundStyle(OldColor.of(quiet ? 0xD9AE63 : 0x5FB894, look)).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                HStack(spacing: 8) {
+                    Button(I18n.t("새로고침")) { Trk.drain(); Trk.bufStat(); Trk.live() }.buttonStyle(.bordered)
+                    Button { Trk.stopSay() } label: { Text(I18n.t("중지")).foregroundStyle(OldColor.of(0xE4756A, look)) }.buttonStyle(.bordered)
+                }
+                Text(I18n.t("알림이 떠 있는 동안 기록됩니다. 알림을 지우면 기록도 멈춥니다.") + "\n" + I18n.t("입항을 기록하면 자동으로 멈추고 저장됩니다."))
+                    .foregroundStyle(Sem.cur.muted)
+            }
+        } else if !o.b("plan") && (o.s("timeIn") ?? "").trimmingCharacters(in: .whitespaces).isEmpty && !Trk.on() {
+            HStack(spacing: 6) {
+                Text(I18n.t("항적")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+                Text(I18n.t("아직 기록하지 않고 있습니다")).frame(maxWidth: .infinity, alignment: .leading)
+                Button(I18n.t("항적 기록 시작")) { Trk.startSay(id) }.buttonStyle(.borderedProminent)
+            }
+        }
+    }
+}
+
+// 옛 앱 trkBgRow — 화면이 꺼진 동안 위치가 안 들어온 적이 있으면 늘 남겨 둔다 + [해결 방법 보기]
+private struct TrkBgRow: View {
+    let o: J; let look: String
+    var body: some View {
+        let b = o.o["trkBg"] as? [String: Any]
+        let n = (b?["n"] as? NSNumber)?.doubleValue ?? 0
+        if n > 0 {
+            let min = max(1, Int((((b?["sec"] as? NSNumber)?.doubleValue ?? 0) / 60).rounded()))
+            VStack(alignment: .leading, spacing: 8) {
+                Text(I18n.tsub("화면이 꺼져 있는 동안 위치 정보가 수신되지 않은 경우가 {n}번 있었습니다 (총 {m}분).", ["n": Int64(n), "m": min]))
+                    .foregroundStyle(OldColor.of(0xD9AE63, look))
+                Button(I18n.t("해결 방법 보기")) { Trk.wakeHelpSay() }.buttonStyle(.bordered)
             }
         }
     }
@@ -112,6 +193,7 @@ private struct VoyageMap: View {
                          I18n.t("점선은 마지막으로 수신한 위치와 다시 수신한 위치를 연결한 선입니다."))
                         .foregroundStyle(OldColor.of(0xD9AE63, look))
                 }
+                TrkBgRow(o: o, look: look)
                 Text(I18n.t("기록 확인용 지도입니다. 실제 항해에는 공식 해도를 사용해 주세요.") + "\n" +
                      I18n.t("지도 © OpenSeaMap (CC BY-SA) · © OpenStreetMap contributors (ODbL)")).foregroundStyle(Sem.cur.muted)
             } else {

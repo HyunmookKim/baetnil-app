@@ -124,7 +124,7 @@ struct BoatSetupView: View {
     @State private var hint = "현재 위치를 확인하는 중입니다…"
     @State private var started = false
     @StateObject private var map = SeaMapState()
-    @StateObject private var gate = FixGate()
+    @StateObject private var gate = FixGate("배 등록 — 홈포트 위치")
     var body: some View {
         NavigationStack {
             GeometryReader { geo in

@@ -35,6 +35,9 @@ targets:
           - CFBundleURLSchemes: ["$(REVERSED_CLIENT_ID)"]
         # 옛 앱과 같은 위치 안내 글 (날씨 「현재 위치」)
         NSLocationWhenInUseUsageDescription: 항해 중 현재 위치의 바람·파고·물때와 해상 특보를 보여 드리기 위해 사용합니다.
+        # 옛 앱과 같은 항적 안내 글 · 화면이 꺼져도 위치를 받는 자리 (옛 ios/App/App/Info.plist 그대로)
+        NSLocationAlwaysAndWhenInUseUsageDescription: 출항부터 입항까지 항적을 자동으로 기록하기 위해, 화면이 꺼져 있는 동안에도 위치를 사용합니다. 입항을 기록하면 멈춥니다.
+        UIBackgroundModes: [location]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: kr.baetnil.app   # 옛 앱과 같은 번호 — 스토어에서 같은 앱 업데이트

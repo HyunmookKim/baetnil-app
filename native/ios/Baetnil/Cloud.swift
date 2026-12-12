@@ -70,7 +70,11 @@ final class Cloud: @unchecked Sendable {
                     let b = db.batch()
                     for (op, id, body) in ops[off..<min(off + 200, ops.count)] {
                         let r = db.collection("boats").document(boatId).collection(coll).document(id)
-                        if op == "set" { var m = body ?? [:]; m["_u"] = stamp; b.setData(m, forDocument: r) } else { b.deleteDocument(r) }
+                        if op == "set" {
+                            // ★ 5.40 — 항해 문서는 1MiB 안에 맞춘다 (옛 앱 voyCloudBody). 넘으면 같이 실린 항해까지 통째로 못 올라간다.
+                            var m = coll == "voyage" ? Track.cloudBody(body ?? [:], ["boats", boatId, "voyage", id], stamp) : (body ?? [:])
+                            m["_u"] = stamp; b.setData(m, forDocument: r)
+                        } else { b.deleteDocument(r) }
                     }
                     try await b.commit()
                     off += 200

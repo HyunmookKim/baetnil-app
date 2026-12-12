@@ -64,7 +64,10 @@ final class Store: ObservableObject {
         kick()
     }
 
-    func pick(_ id: String) { cur = id; UserDefaults.standard.set(id, forKey: "bt_curboat"); kick() }
+    func pick(_ id: String) {
+        // ★ 항적은 지금 배의 항해에만 적힌다 — 배를 바꾸기 전에 멈춰야 점이 남는다 (옛 앱 switchBoat)
+        if let c = cur, c != id { Trk.boatPicking(id) }
+        cur = id; UserDefaults.standard.set(id, forKey: "bt_curboat"); kick() }
     func setLocked(_ v: Bool) { locked = v; UserDefaults.standard.set(v, forKey: "bt_locked") }
 
     private var uid: String? { FirebaseApp.app() != nil ? FirebaseAuth.Auth.auth().currentUser?.uid : nil }
@@ -78,6 +81,20 @@ final class Store: ObservableObject {
             try? await db.q.write { d in try Rec(boatId: b, coll: coll, id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d) }
             await MainActor.run { Store.shared.kick() }
         }
+    }
+
+    // ★ 항적 엔진(Trk)이 쓰는 문 — 지금 고른 배가 아니라 기록 중인 그 배(boat)에 읽고 쓴다 (안드로이드 Store.getRec · putRec)
+    func getRec(_ boat: String, _ coll: String, _ id: String) -> J? {
+        guard let r = try? db.q.read({ d in try Rec.filter(Column("boatId") == boat && Column("coll") == coll && Column("id") == id).fetchOne(d) }),
+              !r.deleted else { return nil }
+        return J(o: JSONText.obj(r.json))
+    }
+    // push 가 거짓이면 기기에만 (옛 saveLocal) — 다음 맞추기 때 함께 올라간다
+    func putRec(_ boat: String, _ coll: String, _ o: J, push: Bool) {
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        let json = JSONText.str(o.o.merging(["_m": now]) { _, x in x }), id = o.id
+        try? db.q.write { d in try Rec(boatId: boat, coll: coll, id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d) }
+        if push { kick() }
     }
 
     // 물품 지우기 — 옛 앱 deleteItem: 상자면 속까지, 휴지통(trash)에 _delAt 을 붙여 옮긴다

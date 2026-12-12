@@ -78,8 +78,22 @@ final class GeoFix: NSObject, CLLocationManagerDelegate {
 @MainActor
 final class FixGate: ObservableObject {
     @Published var askLogin = false
-    func fix(_ quiet: Bool, _ maxAgeMs: Double, _ cb: @escaping (LL?) -> Void) {
+    /// 무엇에 쓰려고 — 확인자료에 그대로 남는다 (옛 geoGet(why))
+    let why: String
+    init(_ why: String = "") { self.why = why }
+    func fix(_ quiet: Bool, _ maxAgeMs: Double, _ cb0: @escaping (LL?) -> Void) {
+        // ★ 실제로 받았을 때만 확인자료에 남긴다. 권한을 거절했으면 수집한 것이 없다 (옛 geoGet)
+        let why = self.why
+        let cb: (LL?) -> Void = { ll in if ll != nil && !why.isEmpty { Loc.lgAdd("수집", why) }; cb0(ll) }
         if Login.user == nil { if !quiet { askLogin = true }; cb(nil); return }
+        // ★ 로그인과 동의가 먼저다. 기기 권한이 있어도 동의가 없으면 안 읽는다 (옛 locAsk)
+        if !Loc.ok() {
+            if quiet { cb(nil); return }
+            Task { @MainActor in
+                if await Loc.ask(false) { GeoFix.one(quiet: false, maxAgeMs: maxAgeMs, timeoutMs: 15000, cb) } else { cb(nil) }
+            }
+            return
+        }
         GeoFix.one(quiet: quiet, maxAgeMs: maxAgeMs, timeoutMs: quiet ? 10000 : 15000, cb)
     }
 }
@@ -261,7 +275,7 @@ struct PortPick: View {
     let b: J
     let onClose: () -> Void
     @StateObject private var st = SeaMapState()
-    @StateObject private var gate = FixGate()
+    @StateObject private var gate = FixGate("홈포트 위치 지정")
     @State private var picked: LL? = nil
     @State private var err: String? = nil
     @State private var started = false

@@ -21,7 +21,7 @@ struct SettingsView: View {
                 Section(I18n.t("계정")) {
                     if let u = Login.user {
                         Text(u.displayName ?? u.email ?? "")
-                        Button(I18n.t("로그아웃")) { Login.out(); onClose(); onSignOut() }
+                        Button(I18n.t("로그아웃")) { Login.out(); Trk.boatChanged(); onClose(); onSignOut() }
                     } else {
                         Button(I18n.t("로그인")) { onClose(); onSignOut() }
                     }
@@ -79,6 +79,16 @@ struct SettingsView: View {
                         }
                     }
                 }
+                // ★ 5.40 — 항적 기록 간격 (옛 앱 「설정 › 항적 › 기록 간격」 — OsmAnd 「여행 레코딩 › 기록 간격」)
+                Section(I18n.t("항적")) {
+                    NavigationLink { TrkIntView() } label: {
+                        HStack {
+                            Text(I18n.t("기록 간격")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
+                            Spacer()
+                            Text(Trk.intLabel(Trk.intSec())).foregroundStyle(Sem.cur.muted)
+                        }
+                    }
+                }
                 Section(I18n.t("클라우드")) {
                     Button(I18n.t("클라우드에 올리기")) { st.kick() }.disabled(Login.user == nil)
                     Button(I18n.t("클라우드에서 가져오기")) { st.kick() }.disabled(Login.user == nil)
@@ -93,6 +103,30 @@ struct SettingsView: View {
             .navigationTitle(I18n.t("설정"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기"), action: onClose) } }
         }
+    }
+}
+
+// ★★★ 5.40 — 기록 간격 고르기 (옛 앱 openTrkInt). 고르는 값은 OsmAnd 그대로. 글은 이름과 값뿐이다.
+private struct TrkIntView: View {
+    @ObservedObject private var st = Store.shared
+    @State private var cur = Trk.intSec()
+    var body: some View {
+        List {
+            ForEach(Trk.INT_OPTS, id: \.self) { sec in
+                let on = sec == cur
+                HStack {
+                    Text(Trk.intLabel(sec)).fontWeight(.bold).foregroundStyle(Sem.cur.text)
+                    Spacer()
+                    Button { Trk.intPick(sec); cur = sec } label: {
+                        Text(I18n.t(on ? "선택됨" : "선택")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
+                    }.buttonStyle(.bordered)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture { Trk.intPick(sec); cur = sec }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle(I18n.t("기록 간격"))
     }
 }
 

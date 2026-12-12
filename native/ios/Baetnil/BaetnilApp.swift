@@ -12,17 +12,28 @@ struct BaetnilApp: App {
         if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
             FirebaseApp.configure()
         }
+        // ★★★ 5.34 — 아이폰이 앱을 껐다가 위치 때문에 뒤에서 다시 켠 것일 수 있다 — 기록 장치부터 다시 붙인다 (옛 AppDelegate)
+        BaetnilTrackRec.shared.resumeIfNeeded()
+        // 위치정보 동의 — 로그인하지 않았으면 로그인 화면으로 (옛 openAccount)
+        Loc.toLogin = { UserDefaults.standard.set(false, forKey: "bt_welcome") }
+        // 기록 중이던 항해가 있으면 이어 붙인다 (옛 trkResume)
+        Trk.resume()
     }
+    @Environment(\.scenePhase) private var phase
     @AppStorage("bt_welcome") private var welcomed = false
     @StateObject private var look = Store.shared
     var body: some Scene {
         WindowGroup {
             // 처음 켤 때만 첫 화면(로그인). 한 번 지나가면 다시 안 띄운다 — 옛 앱 bt_welcome
             Group {
-                if welcomed || Login.user != nil { ShellView { welcomed = false } } else { WelcomeView { welcomed = true; Store.shared.kick() } }
+                if welcomed || Login.user != nil { ShellView { welcomed = false } } else { WelcomeView { welcomed = true; Store.shared.kick(); Task { await Loc.pushAgree() } } }
             }
             .modifier(LookRoot(theme: look.theme, size: look.size))   // 노을 · 흰색 · 검정, 글자 크기
             .onOpenURL { GIDSignIn.sharedInstance.handle($0) }   // 구글 로그인에서 돌아오는 주소
+            // ★★★ 4.124 — 화면을 끈 동안 위치가 정말 들어왔는지 잰다 (옛 trkBgHide · trkBgShow)
+            .onChange(of: phase) { p in
+                if p == .active { Trk.appVisible() } else if p == .background { Trk.appHidden() }
+            }
         }
     }
 }

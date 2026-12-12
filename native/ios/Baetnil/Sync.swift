@@ -51,7 +51,18 @@ final class Sync: @unchecked Sendable {
                     let lm = (JSONText.obj(m.json)["_m"] as? NSNumber)?.doubleValue ?? 0
                     if cm <= lm { continue }
                 }
-                try Rec(boatId: boatId, coll: coll, id: id, json: json, updatedAt: now, dirty: false, deleted: false).save(d)
+                // 옛 앱 voyKeepLocalTrk — 클라우드 사본이 줄인 항적(trkCut)이면 이 기기에 더 긴 원래 기록이 있을 때 그것을 지킨다
+                var row = json
+                if coll == "voyage" {
+                    var o = JSONText.obj(json)
+                    if ((o["trkCut"] as? NSNumber)?.doubleValue ?? 0) > 0 {
+                        o.removeValue(forKey: "trkCut")
+                        let mt = byId[id].flatMap { JSONText.obj($0.json)["trk"] as? [Any] }
+                        if let mt, mt.count > ((o["trk"] as? [Any])?.count ?? 0) { o["trk"] = mt }
+                        row = JSONText.str(o)
+                    }
+                }
+                try Rec(boatId: boatId, coll: coll, id: id, json: row, updatedAt: now, dirty: false, deleted: false).save(d)
             }
             if isFull {
                 for m in mine where !seen.contains(m.id) && !m.dirty && !m.deleted { try m.delete(d) }

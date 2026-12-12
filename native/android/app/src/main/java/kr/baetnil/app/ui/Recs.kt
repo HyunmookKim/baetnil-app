@@ -279,6 +279,7 @@ private fun TrkBox(o: JsonObject) {
         }
         return
     }
+    if ((o["plan"] as? JsonPrimitive)?.booleanOrNull == true) return   // 예정 항해 (옛 isPlan) — 켤 일이 없다
     if (o.s("timeIn")?.trim().orEmpty().isNotEmpty()) return
     if (kr.baetnil.app.Trk.on()) return                    // 다른 항해를 기록하는 중이다
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

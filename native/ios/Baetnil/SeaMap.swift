@@ -320,7 +320,7 @@ struct SeaMap: View {
     var onHidden: (Int) -> Void = { _ in }
     @ObservedObject private var store = Store.shared
     @ObservedObject private var tiles = Tiles.shared
-    @StateObject private var gate = FixGate()
+    @StateObject private var gate = FixGate("지도에서 현재 위치 보기")
     @State private var err: String? = nil
 
     var body: some View {
