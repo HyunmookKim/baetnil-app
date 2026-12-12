@@ -7,8 +7,8 @@ enum Kinds {
     static let PUB: [(String, String)] = [("com", "공개"), ("boat", "일부 공개"), ("none", "비공개")]
     // 옛 앱 pubLvSet — pubLv 를 바꾸면 pub 도 같이
     static let pubSet: (J, String, Any) -> J = { o, k, v in k == "pubLv" ? o.with(["pubLv": v, "pub": (v as? String) != "none"]) : o.with([k: v]) }
-    private static func t(_ s: String) -> String { I18n.t(s) }
-    private static func nz(_ s: String?) -> String? { (s ?? "").isEmpty ? nil : s }
+    nonisolated private static func t(_ s: String) -> String { I18n.t(s) }
+    nonisolated private static func nz(_ s: String?) -> String? { (s ?? "").isEmpty ? nil : s }
 
     static let mlog = Kind(kind: "mlog", coll: "maint", title: "정비수첩", match: { $0.s("typ") == "log" },
         name: { $0.s("title") ?? "" }, sub: { $0.s("date") ?? "" },
@@ -58,7 +58,7 @@ enum Kinds {
         addLabel: "+ 주유")
 
     // 옛 앱 runStop — 끈 시각을 찍고 가동 시간을 셈해 넣는다
-    static func runHours(_ o: J) -> J {
+    nonisolated static func runHours(_ o: J) -> J {
         guard let d0 = o.s("date"), let t0 = o.s("time"), let t1 = nz(o.s("endTime")) else { return o }
         let d1 = nz(o.s("endDate")) ?? d0
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd HH:mm"
@@ -81,7 +81,7 @@ enum Kinds {
         acts: { o in o.b("on") ? [("지금 껐습니다", { x in runHours(x.with(["endDate": today(), "endTime": nowHM()])) })] : [] })
 
     // 옛 앱 gearName — 이름이 비면 종류 → 모델 → 제조사
-    static func gearName(_ o: J) -> String { ["name","kind","model","maker"].compactMap { nz(o.s($0)?.trimmingCharacters(in: .whitespaces)) }.first ?? "" }
+    nonisolated static func gearName(_ o: J) -> String { ["name","kind","model","maker"].compactMap { nz(o.s($0)?.trimmingCharacters(in: .whitespaces)) }.first ?? "" }
     static let gear = Kind(kind: "gear", coll: "maint", title: "장비", match: { $0.s("typ") == "gear" },
         name: gearName,
         sub: { o in [nz(o.s("sys")).map { t($0) }, nz([o.s("maker"), o.s("model")].compactMap { $0 }.joined(separator: " "))].compactMap { $0 }.joined(separator: " · ") },
@@ -154,7 +154,7 @@ enum Kinds {
         addLabel: "+ 제품 리뷰", onSet: pubSet)
 
     // 옛 앱 voyName — 제목이 없으면 「출발 → 도착」
-    static func voyName(_ o: J) -> String { nz(o.s("title")) ?? [nz(o.s("from")), nz(o.s("to"))].compactMap { $0 }.joined(separator: " → ") }
+    nonisolated static func voyName(_ o: J) -> String { nz(o.s("title")) ?? [nz(o.s("from")), nz(o.s("to"))].compactMap { $0 }.joined(separator: " → ") }
     static let voyage = Kind(kind: "voyage", coll: "voyage", title: "항해일지",
         name: voyName,
         sub: { o in [o.s("date"), nz(o.s("nm")).map { $0 + " NM" }, nz(o.s("hours")).map { $0 + "h" }].compactMap { $0 }.joined(separator: " · ") },
