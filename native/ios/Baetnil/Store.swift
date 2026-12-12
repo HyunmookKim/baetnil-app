@@ -47,6 +47,8 @@ final class Store: ObservableObject {
     @Published var cur: String? = UserDefaults.standard.string(forKey: "bt_curboat")
     @Published var status = ""
     @Published var locked = UserDefaults.standard.bool(forKey: "bt_locked")
+    @Published var theme = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"   // 옛 앱 bt_theme — sunset · light · black
+    @Published var size = UserDefaults.standard.string(forKey: "bt_fs") ?? "normal"      // 옛 앱 bt_fs — normal · big · bigger
     private var boatObs: AnyDatabaseCancellable?
 
     var boat: J? { boats.first { $0.id == cur } ?? boats.first }
@@ -116,6 +118,67 @@ final class Store: ObservableObject {
 
     // 옛 앱 boatCc — 사람이 고른 나라(bt_cc) → 모르면 '' (짐작하지 않는다)
     var cc: String { UserDefaults.standard.string(forKey: "bt_cc") ?? "" }
+    func setCc(_ v: String) { UserDefaults.standard.set(v, forKey: "bt_cc"); objectWillChange.send() }
+    func setLook(_ k: String, _ v: String) {
+        if k == "theme" { theme = v; UserDefaults.standard.set(v, forKey: "bt_theme") }
+        if k == "size" { size = v; UserDefaults.standard.set(v, forKey: "bt_fs") }
+    }
+
+    // ── 휴지통 (옛 앱 restoreItem · mrRestore · purgeItem · mrPurge · purgeAll)
+    nonisolated static let KIND_COLL = ["maint": "maint", "gear": "maint", "mlog": "maint", "review": "reviews", "sched": "scheds",
+        "repair": "repair", "voyage": "voyage", "fuel": "fuel", "run": "runs", "contact": "contacts", "vdoc": "vdocs", "check": "checkt"]
+    // 완전삭제는 줄을 없애지 않고 표만 남긴다 (옛 goneStub — 꺼져 있던 기기가 되살리지 못하게)
+    nonisolated static func goneStub(_ x: J) -> [String: Any] {
+        var o: [String: Any] = ["id": x.o["id"] ?? NSNull(), "gone": true, "goneAt": ISO8601DateFormatter.ms.string(from: Date())]
+        if let k = x.o["kind"] { o["kind"] = k }
+        if let d = x.o["data"] as? [String: Any], let i = d["id"] { o["data"] = ["id": i] }
+        return o
+    }
+    func restoreItem(_ t: J, trash: [J], items: [J]) {
+        guard let b = boat?.id, !t.b("gone") else { return }
+        let set = [t] + (t.b("box") ? trash.filter { $0.s("parentId") == t.id } : [])
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        let rows: [(String, String)] = set.map { x in
+            var o = x.o; o.removeValue(forKey: "_delAt")
+            if x.id == t.id, let p = x.s("parentId"), !items.contains(where: { $0.id == p }), !trash.contains(where: { $0.id == p }) { o["parentId"] = NSNull() }
+            return (x.id, JSONText.str(o))
+        }
+        Task.detached { [db] in
+            try? await db.q.write { d in
+                for (id, json) in rows {
+                    try Rec(boatId: b, coll: "items", id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d)
+                    if var r = try Rec.filter(Column("boatId") == b && Column("coll") == "trash" && Column("id") == id).fetchOne(d) {
+                        r.deleted = true; r.updatedAt = now; try r.save(d)
+                    }
+                }
+            }
+            await MainActor.run { Store.shared.kick() }
+        }
+    }
+    func mrRestore(_ e: J) {
+        guard let b = boat?.id, !e.b("gone"), let d0 = e.o["data"] as? [String: Any], let coll = Store.KIND_COLL[e.s("kind") ?? ""] else { return }
+        let now = Int64(Date().timeIntervalSince1970 * 1000), id = Val.str(d0["id"]), json = JSONText.str(d0), eid = e.id
+        Task.detached { [db] in
+            try? await db.q.write { d in
+                try Rec(boatId: b, coll: coll, id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d)
+                if var r = try Rec.filter(Column("boatId") == b && Column("coll") == "mrtrash" && Column("id") == eid).fetchOne(d) {
+                    r.deleted = true; r.updatedAt = now; try r.save(d)
+                }
+            }
+            await MainActor.run { Store.shared.kick() }
+        }
+    }
+    func purge(_ coll: String, _ xs: [J]) {
+        guard let b = boat?.id else { return }
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        let rows = xs.map { ($0.id, JSONText.str(Store.goneStub($0))) }
+        Task.detached { [db] in
+            try? await db.q.write { d in
+                for (id, json) in rows { try Rec(boatId: b, coll: coll, id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d) }
+            }
+            await MainActor.run { Store.shared.kick() }
+        }
+    }
 
     // 새 배 (옛 앱 createBoat — 기본 등급·연료 설정·공개 기본값 그대로)
     func createBoat(name: String, type: String, port: String) {

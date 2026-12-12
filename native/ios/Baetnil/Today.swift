@@ -1,8 +1,8 @@
 import SwiftUI
 
 // ★ 오늘 — 옛 앱 renderHome 카드 차례 그대로 (안드로이드 Today.kt 와 같다).
-private let RED = Color(red: 0xF0/255, green: 0x5B/255, blue: 0x52/255)
-private let AMBER = Color(red: 0xE8/255, green: 0xB3/255, blue: 0x3C/255)
+private var RED: Color { Sem.cur.red }       // 테마마다 옛 앱 규칙으로 바꾼 색
+private var AMBER: Color { Sem.cur.amber }
 
 struct TodayView: View {
     var go: (MainTab, String, String?) -> Void
@@ -27,7 +27,7 @@ struct TodayView: View {
                         let warns = Wx.warnings(st.boat?.o["spec"] as? [String: Any], n)
                         let bad = warns.contains { $0.high }
                         Text(I18n.t(bad ? "출항하지 마세요" : warns.isEmpty ? "출항해도 좋습니다" : "조심하세요")).bold()
-                            .foregroundStyle(bad ? RED : warns.isEmpty ? Color(hex: 0x46B87C) : AMBER)
+                            .foregroundStyle(bad ? RED : warns.isEmpty ? Sem.cur.green : AMBER)
                         Text(wxLine(n))
                     } else {
                         Text(I18n.t(wx.err ? "날씨 정보를 불러오지 못했습니다" : "날씨 정보를 불러오는 중입니다…")).foregroundStyle(.secondary)
@@ -111,7 +111,7 @@ struct TodayView: View {
             body()
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 16).fill(Sem.cur.card))
         .onTapGesture(perform: action)
     }
 }

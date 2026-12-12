@@ -1,0 +1,184 @@
+import SwiftUI
+
+// ★ ☰ 차림표 — 옛 앱 서랍(로그인 · 계류장 · 설정 · 고객센터)과 설정(화면 · 언어 · 국가 · 클라우드 · 휴지통)을 한 화면에. 안드로이드 Settings.kt 와 같다.
+//   「홈 화면에 추가」 · 「앱 업데이트」 는 웹 앱에만 있던 것이라 진짜 앱에는 없다(스토어가 업데이트한다).
+private let THEMES = [("sunset", "노을", "새벽 바다 배경"), ("light", "흰색", "흰 바탕에 진한 글씨"), ("black", "검정", "검은 바탕에 밝은 글씨")]
+private let SIZES: [(String, CGFloat)] = [("normal", 15), ("big", 19), ("bigger", 23)]
+private let LANG_NAMES = ["ko": "한국어", "en": "English", "ru": "Русский", "ja": "日本語"]
+private let COUNTRIES = [("kr", "대한민국"), ("jp", "일본"), ("ru", "러시아")]
+
+struct SettingsView: View {
+    var onClose: () -> Void
+    var onSignOut: () -> Void
+    var onNewBoat: () -> Void
+    @ObservedObject private var st = Store.shared
+    @State private var lang = I18n.lang()
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section(I18n.t("계정")) {
+                    if let u = Login.user {
+                        Text(u.displayName ?? u.email ?? "")
+                        Button(I18n.t("로그아웃")) { Login.out(); onClose(); onSignOut() }
+                    } else {
+                        Button(I18n.t("로그인")) { onClose(); onSignOut() }
+                    }
+                }
+                Section(I18n.t("계류장")) {
+                    ForEach(st.boats) { b in
+                        Button { st.pick(b.id); onClose() } label: {
+                            HStack {
+                                Text(b.s("name") ?? "").fontWeight(b.id == st.boat?.id ? .bold : .regular).foregroundStyle(Sem.cur.text)
+                                Spacer()
+                                if b.id == st.boat?.id { Text(I18n.t("보는 중")).font(.caption).foregroundStyle(Sem.cur.muted) }
+                            }
+                        }
+                    }
+                    Button("+ " + I18n.t("배 등록")) { onNewBoat() }
+                }
+                // 화면 — 옛 앱 LOOK_THEMES · LOOK_SIZES
+                Section(I18n.t("화면")) {
+                    ForEach(THEMES, id: \.0) { k, n, sub in
+                        Button { st.setLook("theme", k) } label: {
+                            HStack {
+                                Image(systemName: st.theme == k ? "largecircle.fill.circle" : "circle")
+                                VStack(alignment: .leading) {
+                                    Text(I18n.t(n)).foregroundStyle(Sem.cur.text)
+                                    Text(I18n.t(sub)).font(.caption).foregroundStyle(Sem.cur.muted)
+                                }
+                            }
+                        }
+                    }
+                    HStack(spacing: 8) {
+                        ForEach(SIZES, id: \.0) { k, px in
+                            Button { st.setLook("size", k) } label: {
+                                Text(I18n.t("가")).font(.system(size: px)).frame(maxWidth: .infinity, minHeight: 44)
+                            }
+                            .buttonStyle(.bordered).tint(st.size == k ? Sem.cur.accent : .gray)
+                        }
+                    }
+                }
+                Section(I18n.t("언어 · Language")) {
+                    ForEach(I18n.langs, id: \.self) { l in
+                        Button { I18n.setLang(l); lang = l; st.objectWillChange.send() } label: {
+                            HStack { Image(systemName: lang == l ? "largecircle.fill.circle" : "circle"); Text(LANG_NAMES[l]!).foregroundStyle(Sem.cur.text) }
+                        }
+                    }
+                }
+                // 국가 — 옛 앱 COUNTRIES (긴급 연락처·법 안내·통화가 이것을 따른다)
+                Section(I18n.t("국가")) {
+                    ForEach(COUNTRIES, id: \.0) { k, n in
+                        Button { st.setCc(k) } label: {
+                            HStack { Image(systemName: st.cc == k ? "largecircle.fill.circle" : "circle"); Text(I18n.t(n)).foregroundStyle(Sem.cur.text) }
+                        }
+                    }
+                }
+                Section(I18n.t("클라우드")) {
+                    Button(I18n.t("클라우드에 올리기")) { st.kick() }.disabled(Login.user == nil)
+                    Button(I18n.t("클라우드에서 가져오기")) { st.kick() }.disabled(Login.user == nil)
+                    if Login.user == nil { Text(I18n.t("로그인한 상태에서만 클라우드를 사용합니다")).font(.caption) }
+                }
+                Section {
+                    NavigationLink(I18n.t("휴지통")) { TrashView() }
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .navigationTitle(I18n.t("설정"))
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기"), action: onClose) } }
+        }
+    }
+}
+
+// ★ 휴지통 — 옛 앱 TRASH_GRPS 갈래(적재표·정비·장비·항해일지·문서·체크리스트·달력) · 되살리기 · 완전삭제(표만 남김) · 모두 비우기
+private let TRASH_GRP = ["item": "stow", "gear": "gear", "maint": "gear", "review": "gear", "mlog": "maint", "repair": "maint",
+    "fuel": "maint", "run": "maint", "voyage": "voyage", "vdoc": "docs", "contact": "docs", "check": "check", "sched": "cal"]
+private let TRASH_GRPS = [("stow", "적재표"), ("maint", "정비"), ("gear", "장비"), ("voyage", "항해일지"), ("docs", "문서"), ("check", "체크리스트"), ("cal", "달력")]
+private let KIND_LABEL = ["sched": "일정", "maint": "정기점검", "gear": "장비", "mlog": "정비수첩", "review": "제품 리뷰", "repair": "수리",
+    "voyage": "항해일지", "fuel": "연료", "contact": "연락처", "vdoc": "문서", "check": "체크항목"]
+
+private struct TrashRow: Identifiable {
+    let id: String, g: String, tag: String, name: String, sub: String
+    let restore: () -> Void, purge: () -> Void
+}
+
+struct TrashView: View {
+    @ObservedObject private var st = Store.shared
+    @StateObject private var trash = RecList()
+    @StateObject private var mr = RecList()
+    @StateObject private var items = RecList()
+    @State private var ask: (String, () -> Void)?
+    @State private var asking = false
+
+    private var tShown: [J] { trash.rows.filter { !$0.b("gone") } }
+    private var mShown: [J] { mr.rows.filter { !$0.b("gone") } }
+
+    private var rows: [TrashRow] {
+        let tr = trash.rows, it = items.rows
+        let a: [TrashRow] = tShown.map { x in
+            let nm = (x.b("box") ? "📦 " : "") + ((x.s("name") ?? "").isEmpty ? I18n.t("(이름 없음)") : x.s("name")!) + " ×" + (x.s("qty") ?? "") + (x.s("unit") ?? "")
+            return TrashRow(id: "t" + x.id, g: "stow", tag: "", name: nm, sub: "",
+                            restore: { Store.shared.restoreItem(x, trash: tr, items: it) },
+                            purge: { Store.shared.purge("trash", [x] + tr.filter { $0.s("parentId") == x.id }) })
+        }
+        let b: [TrashRow] = mShown.reversed().map { e in
+            let d = J(o: e.o["data"] as? [String: Any] ?? [:])
+            let k = e.s("kind") ?? ""
+            let nm = ["name", "title", "label"].compactMap { d.s($0) }.first { !$0.isEmpty }
+                ?? (k == "voyage" ? Kinds.voyName(d) : k == "gear" ? Kinds.gearName(d) : I18n.t("항목"))
+            return TrashRow(id: "m" + e.id, g: TRASH_GRP[k] ?? "docs", tag: I18n.t(KIND_LABEL[k] ?? k), name: nm,
+                            sub: I18n.t("{date} 삭제").replacingOccurrences(of: "{date}", with: String((e.s("delAt") ?? "").prefix(10))),
+                            restore: { Store.shared.mrRestore(e) }, purge: { Store.shared.purge("mrtrash", [e]) })
+        }
+        return (a + b).sorted { x, y in
+            (TRASH_GRPS.firstIndex { $0.0 == x.g } ?? 99) < (TRASH_GRPS.firstIndex { $0.0 == y.g } ?? 99)
+        }
+    }
+
+    var body: some View {
+        let all = rows
+        List {
+            if all.isEmpty { Text(I18n.t("휴지통이 비어 있습니다")) }
+            ForEach(TRASH_GRPS, id: \.0) { g, label in
+                let rs = all.filter { $0.g == g }
+                if !rs.isEmpty {
+                    Section(I18n.t(label)) {
+                        ForEach(rs) { r in
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text((r.tag.isEmpty ? "" : "[" + r.tag + "] ") + r.name)
+                                    if !r.sub.isEmpty { Text(r.sub).font(.caption).foregroundStyle(Sem.cur.muted) }
+                                }
+                                Spacer()
+                                Button(I18n.t("되돌리기"), action: r.restore).buttonStyle(.borderless)
+                                Button(I18n.t("완전삭제")) {
+                                    ask = (I18n.t("\"{name}\" 항목을 완전히 삭제합니다. 복구할 수 없습니다. 계속할까요?").replacingOccurrences(of: "{name}", with: r.name), r.purge)
+                                    asking = true
+                                }.buttonStyle(.borderless).foregroundStyle(Sem.cur.red)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle(I18n.t("휴지통"))
+        .toolbar {
+            if !all.isEmpty {
+                Button(I18n.t("모두 비우기")) {
+                    let t = tShown, m = mShown
+                    ask = (I18n.t("휴지통의 {n}개 항목을 모두 삭제합니다. 복구할 수 없습니다. 계속할까요?").replacingOccurrences(of: "{n}", with: String(all.count)),
+                           { Store.shared.purge("trash", t); Store.shared.purge("mrtrash", m) })
+                    asking = true
+                }.foregroundStyle(Sem.cur.red)
+            }
+        }
+        .alert(ask?.0 ?? "", isPresented: $asking) {
+            Button(I18n.t("완전삭제"), role: .destructive) { ask?.1(); ask = nil }
+            Button(I18n.t("취소"), role: .cancel) { ask = nil }
+        }
+        .onAppear {
+            trash.watch(st.boat?.id, "trash"); mr.watch(st.boat?.id, "mrtrash"); items.watch(st.boat?.id, "items")
+        }
+    }
+}

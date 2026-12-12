@@ -14,12 +14,14 @@ struct BaetnilApp: App {
         }
     }
     @AppStorage("bt_welcome") private var welcomed = false
+    @StateObject private var look = Store.shared
     var body: some Scene {
         WindowGroup {
             // 처음 켤 때만 첫 화면(로그인). 한 번 지나가면 다시 안 띄운다 — 옛 앱 bt_welcome
             Group {
                 if welcomed || Login.user != nil { ShellView { welcomed = false } } else { WelcomeView { welcomed = true; Store.shared.kick() } }
             }
+            .modifier(LookRoot(theme: look.theme, size: look.size))   // 노을 · 흰색 · 검정, 글자 크기
             .onOpenURL { GIDSignIn.sharedInstance.handle($0) }   // 구글 로그인에서 돌아오는 주소
         }
     }

@@ -28,7 +28,7 @@ struct WxView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(I18n.t("현재 위치는 로그인하신 분만 사용할 수 있습니다.") + "\n" + I18n.t("로그인하시거나, 지점을 직접 추가해 주세요."))
                         Button(I18n.t("로그인"), action: onLogin).buttonStyle(.borderedProminent)
-                    }.padding().background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+                    }.padding().background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
                 } else if let m = msg { Text(m).foregroundStyle(.red) }
                 content
             }.padding(12)
@@ -64,15 +64,15 @@ struct WxView: View {
                           n.temp.map { "\(Int($0.rounded()))°" }].compactMap { $0 }.joined(separator: " · ")).font(.footnote)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Button("▶") { sel = min(hours.count - 1, i + 1) }.buttonStyle(.bordered)
-            }.padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+            }.padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
             if st.boat != nil, let spec = st.boat?.o["spec"] as? [String: Any] {
                 let warns = Wx.warnings(spec, n)
                 let bad = warns.contains { $0.high }
                 VStack(alignment: .leading) {
                     Text(I18n.t(bad ? "출항하지 마세요" : warns.isEmpty ? "출항해도 좋습니다" : "조심하세요")).bold()
-                        .foregroundStyle(Color(hex: bad ? 0xF05B52 : warns.isEmpty ? 0x46B87C : 0xE8B33C))
+                        .foregroundStyle(bad ? Sem.cur.red : warns.isEmpty ? Sem.cur.green : Sem.cur.amber)
                     ForEach(Array(warns.enumerated()), id: \.offset) { _, x in Text(I18n.t(x.text)).font(.footnote) }
-                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
             }
             HStack(alignment: .top, spacing: 0) {
                 VStack(spacing: 0) { ForEach(["시각","바람","풍속 kt","돌풍","파고 m","기온","비 mm","조위 cm"], id: \.self) { cell(I18n.t($0), bold: true) } }.frame(width: 58)
@@ -109,7 +109,7 @@ struct WxView: View {
                         Text(f.string(from: Date(timeIntervalSince1970: p.t / 1000)) + "  " + I18n.t(p.hi ? "만조" : "간조") + "  \(Int((p.v * 100).rounded()))cm")
                     }
                     if let s = w.tide?["source"] as? String { Text(s).font(.caption2).foregroundStyle(.secondary) }
-                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
             }
             Text("Open-Meteo").font(.caption2).foregroundStyle(.secondary)
         }

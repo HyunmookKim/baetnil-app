@@ -28,6 +28,7 @@ struct ShellView: View {
     @State private var sub: [MainTab: String] = [:]
     @State private var inner: [String: String] = [:]
     @State private var setup = false
+    @State private var settings = false
 
     var body: some View {
         TabView(selection: $main) {
@@ -46,11 +47,18 @@ struct ShellView: View {
                     }
                     content(m).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
+                // 옛 앱 #tabbar — 노을 #081020, 검정 #0B0D0F
+                .toolbarBackground(Sem.cur.tab, for: .tabBar)
+                .toolbarBackground(.visible, for: .tabBar)
                 .tabItem { Label(I18n.t(m.rawValue), systemImage: m.icon) }
                 .tag(m)
             }
         }
         .sheet(isPresented: $setup) { BoatSetupView { setup = false } }
+        .fullScreenCover(isPresented: $settings) {
+            SettingsView(onClose: { settings = false }, onSignOut: onSignOut, onNewBoat: { settings = false; setup = true })
+                .modifier(LookRoot(theme: st.theme, size: st.size))
+        }
     }
 
     @ViewBuilder private func content(_ m: MainTab) -> some View {
@@ -91,14 +99,7 @@ struct ShellView: View {
             Text(st.status.isEmpty ? "" : I18n.t(st.status)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             Spacer()
             Button(I18n.t(st.locked ? "보기 전용" : "편집 중")) { st.setLocked(!st.locked) }.buttonStyle(.bordered)
-            Menu {
-                ForEach(I18n.langs, id: \.self) { l in
-                    Button(["ko": "한국어", "en": "English", "ru": "Русский", "ja": "日本語"][l]!) { I18n.setLang(l) }
-                }
-                Divider()
-                if Login.user != nil { Button(I18n.t("로그아웃")) { Login.out(); onSignOut() } }
-                else { Button(I18n.t("로그인")) { onSignOut() } }
-            } label: { Image(systemName: "line.3.horizontal").padding(8) }
+            Button { settings = true } label: { Image(systemName: "line.3.horizontal").padding(8) }.accessibilityLabel(I18n.t("메뉴"))
         }.padding(.horizontal, 12).padding(.vertical, 6)
     }
 }
