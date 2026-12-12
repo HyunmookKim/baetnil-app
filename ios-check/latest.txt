@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #396
+워크플로: iOS build check (ios-check) #397
 결과: success
-커밋: 37d8500 새 앱 지도 (아이폰): 홈포트 고르기 · 항해일지 항적 · 적재 배치도 / 안드로이드 Json · Auth 불러오기 고침
-시작: 2026-12-12T14:57:19Z · 끝: 2026-12-12T15:00:54Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48988438512
+커밋: ff94ed9 새 앱 안드로이드: 항해 항적 기록 — 옛 앱 기록 장치(BaetnilTrackService)와 trk 엔진 그대로
+시작: 2026-12-12T16:18:18Z · 끝: 2026-12-12T16:23:48Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48996681966
 
 ── 작업: build → success
   1. Set up job → success
