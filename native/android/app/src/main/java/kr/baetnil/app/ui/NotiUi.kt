@@ -282,6 +282,19 @@ fun HmField(value: String, modifier: Modifier = Modifier, onSet: (String) -> Uni
     }
 }
 
+// 몇 개 걸어 뒀는지, 못 걸었으면 왜 못 걸었는지 (옛 앱 maintAlarmHtml · maintAlarmNow)
+@Composable
+private fun AlarmLine() {
+    val al by kr.baetnil.app.Alarm.last.collectAsState()
+    val msg = if (al.why.isNotEmpty()) t("알람을 설정하지 못했습니다") + " — " + al.why
+        else if (al.n > 0) I18n.tsub("설정된 알람 {n}개", mapOf("n" to al.n))
+        else t("설정할 기한이 없습니다. 정비 항목에 마지막 정비일을 입력하면 알람이 설정됩니다.")
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(msg, Modifier.weight(1f), fontSize = 12.5.sp, color = LocalSem.current.muted)
+        OutlinedButton({ notiScope.launch { kr.baetnil.app.Alarm.sync(I18n.app()) } }) { Text(t("다시 설정")) }
+    }
+}
+
 // 알림 화면 (옛 앱 openNoti)
 @Composable
 fun NotiScreen(onClose: () -> Unit) {
@@ -321,6 +334,7 @@ fun NotiScreen(onClose: () -> Unit) {
                     }
                     if (d.maintAgain > 0) Text(I18n.tsub("기한이 지난 후 최대 {n}번 다시 알립니다", mapOf("n" to Noti.AGAIN_TIMES)),
                         Modifier.padding(horizontal = 20.dp), fontSize = 12.5.sp, color = LocalSem.current.muted)
+                    if (d.on) AlarmLine()
                 }
                 NotiRow(t("우리 배 출항 예정"), t("일정을 등록한 분이 선택한 사람에게만 전송됩니다"), d.boatPlan) { flip { it.copy(boatPlan = !it.boatPlan) } }
                 NotiLbl(t("구독 · 관심"))

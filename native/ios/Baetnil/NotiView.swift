@@ -366,6 +366,7 @@ struct NotiScreen: View {
                             Text(I18n.tsub("기한이 지난 후 최대 {n}번 다시 알립니다", ["n": Noti.AGAIN_TIMES]))
                                 .font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20)
                         }
+                        if d.on { AlarmLine() }
                     }
                     NotiRow(title: I18n.t("우리 배 출항 예정"), sub: I18n.t("일정을 등록한 분이 선택한 사람에게만 전송됩니다"), on: d.boatPlan) { flip { $0.boatPlan.toggle() } }
                     NotiLbl(s: I18n.t("구독 · 관심"))
@@ -450,5 +451,20 @@ struct MaintNotiRow: View {
         f(&m)
         m["seed"] = false
         set(J(o: m))
+    }
+}
+
+// 몇 개 걸어 뒀는지, 못 걸었으면 왜 못 걸었는지 (옛 앱 maintAlarmHtml · maintAlarmNow)
+private struct AlarmLine: View {
+    @ObservedObject private var al = Alarm.shared
+    var body: some View {
+        let l = al.last
+        let msg = !l.why.isEmpty ? I18n.t("알람을 설정하지 못했습니다") + " — " + l.why
+            : l.n > 0 ? I18n.tsub("설정된 알람 {n}개", ["n": l.n])
+            : I18n.t("설정할 기한이 없습니다. 정비 항목에 마지막 정비일을 입력하면 알람이 설정됩니다.")
+        HStack(spacing: 8) {
+            Text(msg).font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+            Button(I18n.t("다시 설정")) { Task { @MainActor in await Alarm.shared.sync() } }.buttonStyle(.bordered)
+        }.padding(.horizontal, 20).padding(.vertical, 4)
     }
 }

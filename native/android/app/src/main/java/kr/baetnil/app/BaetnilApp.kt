@@ -20,6 +20,8 @@ class BaetnilApp : Application() {
         // ★ 옛 앱 시작 때 trkResume — 기록 중이던 항해가 있으면 이어 붙이고, 없는데 장치만 돌면 끈다
         Loc.init(this)
         Trk.init(this)
+        // 정비 · 점검 기한 알람 — 기한 · 배 · 설정이 바뀌면 다시 건다 (옛 앱 maintAlarmSoon)
+        Alarm.start(this)
         Trk.resume()
     }
 }

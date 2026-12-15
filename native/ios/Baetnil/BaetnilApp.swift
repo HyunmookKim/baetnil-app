@@ -20,6 +20,8 @@ struct BaetnilApp: App {
         Loc.toLogin = { UserDefaults.standard.set(false, forKey: "bt_welcome") }
         // 기록 중이던 항해가 있으면 이어 붙인다 (옛 trkResume)
         Trk.resume()
+        // 정비 · 점검 기한 알람 — 기한 · 배 · 설정이 바뀌면 다시 건다 (옛 maintAlarmSoon)
+        Alarm.shared.start()
     }
     @Environment(\.scenePhase) private var phase
     @AppStorage("bt_welcome") private var welcomed = false
