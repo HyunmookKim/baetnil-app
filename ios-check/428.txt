@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #428
+결과: failure
+커밋: 41288df 9d-1 첫 운영자 세우기 (claimOwner, 두 플랫폼)
+시작: 2026-12-15T18:08:49Z · 끝: 2026-12-15T18:28:36Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49611224872
+
+── 작업: build → cancelled
+
