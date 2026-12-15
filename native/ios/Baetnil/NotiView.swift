@@ -353,6 +353,7 @@ struct NotiScreen: View {
                 VStack(alignment: .leading, spacing: 0) {
                     NotiLbl(s: I18n.t("나에게 오는 알림"))
                     NotiRow(title: I18n.t("내 글에 댓글"), sub: I18n.t("게시판 · 정박지"), on: d.myComment) { flip { $0.myComment.toggle() } }
+                    FcmLine()
                     NotiLbl(s: I18n.t("내 배"))
                     NotiRow(title: I18n.t("정비 · 점검 기한"), sub: Noti.whenText(d), on: d.maint) { flip { $0.maint.toggle() } }
                     if d.maint {
@@ -466,5 +467,23 @@ private struct AlarmLine: View {
             Text(msg).font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
             Button(I18n.t("다시 설정")) { Task { @MainActor in await Alarm.shared.sync() } }.buttonStyle(.bordered)
         }.padding(.horizontal, 20).padding(.vertical, 4)
+    }
+}
+
+// 이 폰이 서버 알림을 받을 수 있는 상태인가 (옛 앱 fcmLineHtml · fcmNow)
+private struct FcmLine: View {
+    @ObservedObject private var p = Push.shared
+    var body: some View {
+        let (ok, msg) = p.line()
+        HStack(spacing: 8) {
+            Text(msg).font(.system(size: 12.5)).foregroundStyle(ok ? Color(red: 0x5F / 255.0, green: 0xB8 / 255.0, blue: 0x94 / 255.0) : Sem.cur.muted)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(I18n.t("다시 등록")) {
+                Task { @MainActor in
+                    if Noti.shared.cfg.on, await Noti.ask() == "denied" { notiDeniedTell() }
+                    await Push.shared.register()
+                }
+            }.buttonStyle(.bordered)
+        }.padding(.horizontal, 20).padding(.bottom, 4)
     }
 }

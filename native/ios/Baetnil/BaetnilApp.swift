@@ -7,6 +7,8 @@ import GoogleSignIn
 //   서버 답을 기다리지 않는다. 옛 앱이 「로그인」·「클라우드 연결 안 됨」 을 보여 주던 것을 근본에서 없앤다.
 @main
 struct BaetnilApp: App {
+    // 애플 기기 토큰을 받는 자리 (서버 알림)
+    @UIApplicationDelegateAdaptor(PushAppDelegate.self) private var appDel
     init() {
         // GoogleService-Info.plist 가 들어간 빌드(깃허브 비밀 칸)에서만 켠다. 없어도 폰 안 기록만으로 앱은 돈다.
         if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
@@ -22,6 +24,8 @@ struct BaetnilApp: App {
         Trk.resume()
         // 정비 · 점검 기한 알람 — 기한 · 배 · 설정이 바뀌면 다시 건다 (옛 maintAlarmSoon)
         Alarm.shared.start()
+        // 서버 알림(푸시) — 로그인 · 설정이 바뀌면 이 폰을 서버에 적는다 (옛 fcmSoon)
+        Push.shared.start()
     }
     @Environment(\.scenePhase) private var phase
     @AppStorage("bt_welcome") private var welcomed = false

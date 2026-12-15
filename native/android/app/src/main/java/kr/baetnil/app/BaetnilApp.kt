@@ -22,6 +22,8 @@ class BaetnilApp : Application() {
         Trk.init(this)
         // 정비 · 점검 기한 알람 — 기한 · 배 · 설정이 바뀌면 다시 건다 (옛 앱 maintAlarmSoon)
         Alarm.start(this)
+        // 서버 알림(푸시) — 로그인 · 설정이 바뀌면 이 폰을 서버에 적는다 (옛 fcmSoon)
+        Push.start()
         Trk.resume()
     }
 }

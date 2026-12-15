@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -295,6 +296,22 @@ private fun AlarmLine() {
     }
 }
 
+// 이 폰이 서버 알림을 받을 수 있는 상태인가 (옛 앱 fcmLineHtml · fcmNow)
+@Composable
+private fun FcmLine() {
+    val st by kr.baetnil.app.Push.st.collectAsState()
+    val (ok, msg) = kr.baetnil.app.Push.line(st)
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(msg, Modifier.weight(1f), fontSize = 12.5.sp, color = if (ok) Color(0xFF5FB894) else LocalSem.current.muted)
+        OutlinedButton({
+            notiScope.launch {
+                if (Noti.get().on && notiAsk() == "denied") deniedTell()
+                kr.baetnil.app.Push.register()
+            }
+        }) { Text(t("다시 등록")) }
+    }
+}
+
 // 알림 화면 (옛 앱 openNoti)
 @Composable
 fun NotiScreen(onClose: () -> Unit) {
@@ -323,6 +340,7 @@ fun NotiScreen(onClose: () -> Unit) {
             Column(Modifier.alpha(if (d.on) 1f else 0.45f)) {
                 NotiLbl(t("나에게 오는 알림"))
                 NotiRow(t("내 글에 댓글"), t("게시판 · 정박지"), d.myComment) { flip { it.copy(myComment = !it.myComment) } }
+                FcmLine()
                 NotiLbl(t("내 배"))
                 NotiRow(t("정비 · 점검 기한"), Noti.whenText(d), d.maint) { flip { it.copy(maint = !it.maint) } }
                 if (d.maint) {

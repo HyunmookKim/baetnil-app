@@ -59,6 +59,7 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-functions")   // 글 옮기기 (옛 앱 getFunctions · httpsCallable tr)
     implementation("com.google.firebase:firebase-storage")   // 사진 창고 (옛 앱 getStorage)
+    implementation("com.google.firebase:firebase-messaging")   // 서버 알림 (옛 앱 @capacitor/push-notifications)
     implementation("androidx.credentials:credentials:1.6.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")

@@ -183,6 +183,8 @@ object Alarm {
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     fun start(c: Context) {
         val app = c.applicationContext
+        // ★ 서버 알림 채널은 켤 때 미리 만든다 — 없으면 서버가 보낸 것이 기본 채널로 간다
+        Alarm.channels(app)
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             combine(Store.recs("maint"), Store.recs("vdocs"), Logic.vrFlow, Noti.cfg) { a, b, v, n -> listOf(a, b, v, n) }
                 .debounce(900)

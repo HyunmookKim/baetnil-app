@@ -37,7 +37,7 @@ targets:
         NSLocationWhenInUseUsageDescription: 항해 중 현재 위치의 바람·파고·물때와 해상 특보를 보여 드리기 위해 사용합니다.
         # 옛 앱과 같은 항적 안내 글 · 화면이 꺼져도 위치를 받는 자리 (옛 ios/App/App/Info.plist 그대로)
         NSLocationAlwaysAndWhenInUseUsageDescription: 출항부터 입항까지 항적을 자동으로 기록하기 위해, 화면이 꺼져 있는 동안에도 위치를 사용합니다. 입항을 기록하면 멈춥니다.
-        UIBackgroundModes: [location]
+        UIBackgroundModes: [location, remote-notification]   # 서버 알림 — 옛 ios/App/App/Info.plist 그대로
         # 옛 앱과 같은 사진 안내 글 (옛 ios/App/App/Info.plist 그대로)
         NSCameraUsageDescription: 물품·정비 기록·정박지에 사진을 찍어 붙이기 위해 카메라를 사용합니다.
         NSPhotoLibraryUsageDescription: 물품·정비 기록·도면·정박지에 사진을 붙이기 위해 사진을 고릅니다.
@@ -64,6 +64,8 @@ targets:
         product: FirebaseStorage
       - package: Firebase
         product: FirebaseFunctions
+      - package: Firebase
+        product: FirebaseMessaging   # 서버 알림 (옛 앱 @capacitor-firebase/messaging)
       - package: GRDB
         product: GRDB
       - package: GoogleSignIn

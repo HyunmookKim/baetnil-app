@@ -49,5 +49,11 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <!-- 서버 알림(푸시) — 열쇠가 바뀌거나, 앱을 켜 둔 채로 알림이 오면 (옛 @capacitor/push-notifications) -->
+        <service android:name=".PushService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
