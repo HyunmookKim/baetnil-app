@@ -3,6 +3,7 @@ package kr.baetnil.app.data
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -105,7 +106,22 @@ object News {
         val u = runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull() ?: run { admin.value = null; return null }
         admin.value = runCatching { FirebaseFirestore.getInstance().collection("admins").document(u.uid).get().await() }.getOrNull()
             ?.takeIf { it.exists() }?.let { JsonObject(mapOf("uid" to JsonPrimitive(u.uid)) + (Json.fromFs(it.data) as? JsonObject ?: JsonObject(emptyMap()))) }
+        if (admin.value == null && claimOwner(u.uid)) return loadAdmin()
         return admin.value
+    }
+    // ★ 첫 운영자 세우기 (옛 앱 claimOwner).
+    //   운영자 문서를 만들려면 임명 권한이 있어야 하는데, 맨 처음에는 아무도 운영자가 아니다.
+    //   그래서 규칙이 딱 한 사람 — 이 앱의 주인 — 만 자기 문서를 스스로 세우도록 열어 뒀다.
+    //   앱은 누가 주인인지 모른다. 그냥 한 번 해 보고 안 되면 조용히 넘어간다. 막는 것은 규칙이다.
+    private var claimTried = false
+    private suspend fun claimOwner(uid: String): Boolean {
+        if (claimTried) return false
+        claimTried = true
+        return runCatching {
+            FirebaseFirestore.getInstance().collection("admins").document(uid).set(mapOf(
+                "name" to MyName.get(), "owner" to true,
+                "perms" to mapOf("postDel" to true, "boatMod" to true, "userBan" to true, "admin" to true)), SetOptions.merge()).await()
+        }.isSuccess   // 주인이 아니면 규칙이 거절한다 — 정상이다
     }
     fun isAdmin(perm: String?): Boolean {
         val a = admin.value ?: return false

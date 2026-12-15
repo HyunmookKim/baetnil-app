@@ -131,7 +131,26 @@ final class News: ObservableObject {
     @discardableResult func loadAdmin() async -> [String: Any]? {
         guard let u = Login.user else { admin = nil; return nil }
         admin = await News.adminText(u.uid).map { JSONText.obj($0) }
+        if admin == nil, await claimOwner(u.uid) { return await loadAdmin() }
         return admin
+    }
+    // ★ 첫 운영자 세우기 (옛 앱 claimOwner).
+    //   운영자 문서를 만들려면 임명 권한이 있어야 하는데, 맨 처음에는 아무도 운영자가 아니다.
+    //   그래서 규칙이 딱 한 사람 — 이 앱의 주인 — 만 자기 문서를 스스로 세우도록 열어 뒀다.
+    //   앱은 누가 주인인지 모른다. 그냥 한 번 해 보고 안 되면 조용히 넘어간다. 막는 것은 규칙이다.
+    private var claimTried = false
+    private func claimOwner(_ uid: String) async -> Bool {
+        if claimTried { return false }
+        claimTried = true
+        return await News.claimText(uid, MyName.get())
+    }
+    nonisolated private static func claimText(_ uid: String, _ name: String) async -> Bool {
+        do {
+            try await Firestore.firestore().collection("admins").document(uid).setData([
+                "name": name, "owner": true,
+                "perms": ["postDel": true, "boatMod": true, "userBan": true, "admin": true]], merge: true)
+            return true
+        } catch { return false }   // 주인이 아니면 규칙이 거절한다 — 정상이다
     }
     func isAdmin(_ perm: String?) -> Bool {
         guard let a = admin else { return false }
