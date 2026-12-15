@@ -41,6 +41,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
         NotiScreen { page = "" }
         return
     }
+    if (page == "admin") { AdminScreen { page = "" }; return }
     // 옛 앱 계류장 [정보] → openBoatInfo — 그 배로 바꾼 뒤 배 정보를 연다
     if (page == "join") {
         JoinByCode { page = "" }
@@ -94,6 +95,13 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                             page = "join"
                         }
                     }) { Text(t("참여 코드로 신청")) }
+                }
+            }
+            // 운영자 — 운영자에게만 보인다. 연재자는 운영자가 아니다 (옛 앱 dAdmin)
+            val adm by kr.baetnil.app.data.News.admin.collectAsState()
+            if (adm != null && kr.baetnil.app.data.News.isAdmin(null) && !kr.baetnil.app.data.News.amSeriesOnly()) Sec(t("운영자")) {
+                Column(Modifier.fillMaxWidth().clickable { page = "admin" }.padding(vertical = 6.dp)) {
+                    Text(t("운영자"), fontWeight = FontWeight.SemiBold)
                 }
             }
             // 화면 — 옛 앱 LOOK_THEMES · LOOK_SIZES

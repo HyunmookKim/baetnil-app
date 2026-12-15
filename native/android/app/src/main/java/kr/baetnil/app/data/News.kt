@@ -129,6 +129,16 @@ object News {
         if ((a["owner"] as? JsonPrimitive)?.booleanOrNull == true) return true
         return ((a["perms"] as? JsonObject)?.get(perm) as? JsonPrimitive)?.booleanOrNull == true
     }
+    // ★ 연재자 — 「연재 글 올리기」 하나만 켜진 사람. 운영자가 아니다. 남의 글도, 사람 명부도 못 본다 (옛 앱 ADMIN_PERMS · permOnlySeries · amSeriesOnly)
+    data class AP(val k: String, val name: String, val sub: String)
+    val ADMIN_PERMS = listOf(AP("postDel", "글 삭제", "신고된 글 삭제 · 숨김 해제"), AP("boatMod", "배 숨기기·삭제", "둘러보기에 올라온 배"),
+        AP("userBan", "사용자 차단", "글·댓글 쓰기 차단"), AP("admin", "운영자 지정", "다른 사람을 운영자로 지정"),
+        AP("series", "연재 글 올리기", "뉴스 ▸ 연재에 옮긴 글 올리기"))
+    fun permOnlySeries(perms: JsonObject?): Boolean {
+        fun on(k: String) = (perms?.get(k) as? JsonPrimitive)?.booleanOrNull == true
+        return on("series") && ADMIN_PERMS.none { it.k != "series" && on(it.k) }
+    }
+    fun amSeriesOnly(): Boolean = admin.value?.let { permOnlySeries(it["perms"] as? JsonObject) } ?: false
     fun canSeries() = isAdmin("series")
 
     // ══ 배 지역 (옛 앱 REGION_POINTS · boatRegion · boatOutsideKR) ══

@@ -158,6 +158,16 @@ final class News: ObservableObject {
         if (a["owner"] as? Bool) == true { return true }
         return ((a["perms"] as? [String: Any])?[perm] as? Bool) == true
     }
+    // ★ 연재자 — 「연재 글 올리기」 하나만 켜진 사람. 운영자가 아니다. 남의 글도, 사람 명부도 못 본다 (옛 앱 ADMIN_PERMS · permOnlySeries · amSeriesOnly)
+    static let ADMIN_PERMS: [(k: String, name: String, sub: String)] = [
+        ("postDel", "글 삭제", "신고된 글 삭제 · 숨김 해제"), ("boatMod", "배 숨기기·삭제", "둘러보기에 올라온 배"),
+        ("userBan", "사용자 차단", "글·댓글 쓰기 차단"), ("admin", "운영자 지정", "다른 사람을 운영자로 지정"),
+        ("series", "연재 글 올리기", "뉴스 ▸ 연재에 옮긴 글 올리기")]
+    nonisolated static func permOnlySeries(_ perms: [String: Any]?) -> Bool {
+        func on(_ k: String) -> Bool { (perms?[k] as? Bool) == true }
+        return on("series") && !["postDel", "boatMod", "userBan", "admin"].contains { on($0) }
+    }
+    func amSeriesOnly() -> Bool { admin.map { News.permOnlySeries($0["perms"] as? [String: Any]) } ?? false }
     func canSeries() -> Bool { isAdmin("series") }
 
     // ══ 배 지역 (옛 앱 REGION_POINTS · boatRegion · boatOutsideKR) ══

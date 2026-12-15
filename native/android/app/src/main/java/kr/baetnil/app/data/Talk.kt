@@ -112,6 +112,13 @@ object Feat {
             o?.filterValues { (it as? JsonPrimitive)?.booleanOrNull == true }?.keys ?: emptySet()
         }.getOrDefault(emptySet())
     }
+    // 운영자가 잠그고 연다 (옛 앱 setFeat) — 앱을 새로 내지 않고 모든 사용자에게 바로 적용된다
+    suspend fun set(k: String, on: Boolean) {
+        val next = off.value.toMutableSet()
+        if (on) next.remove(k) else next.add(k)
+        FirebaseFirestore.getInstance().collection("config").document("app").set(mapOf("off" to next.associateWith { true })).await()
+        off.value = next
+    }
     fun josa(w: String, a: String, b: String): String {
         val c = w.trim().lastOrNull() ?: return a
         val n = c.code

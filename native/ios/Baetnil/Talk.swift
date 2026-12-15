@@ -102,6 +102,18 @@ final class Feat: ObservableObject {
         // ★ 기본은 켬이다. 자료를 못 받아왔다고 기능이 통째로 사라지면 안 된다
         off = Set(await Feat.fsOff())
     }
+    // 운영자가 잠그고 연다 (옛 앱 setFeat) — 앱을 새로 내지 않고 모든 사용자에게 바로 적용된다
+    func set(_ k: String, _ on: Bool) async throws {
+        var next = off
+        if on { next.remove(k) } else { next.insert(k) }
+        try await Feat.fsSet(Array(next))
+        off = next
+    }
+    nonisolated private static func fsSet(_ keys: [String]) async throws {
+        var m: [String: Any] = [:]
+        for k in keys { m[k] = true }
+        try await Firestore.firestore().collection("config").document("app").setData(["off": m])
+    }
     static func josa(_ w: String, _ a: String, _ b: String) -> String {
         guard let c = w.trimmingCharacters(in: .whitespaces).unicodeScalars.last else { return a }
         let n = Int(c.value)

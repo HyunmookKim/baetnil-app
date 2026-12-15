@@ -12,6 +12,7 @@ struct SettingsView: View {
     var onSignOut: () -> Void
     var onNewBoat: () -> Void
     @ObservedObject private var st = Store.shared
+    @ObservedObject private var nw = News.shared
     @State private var lang = I18n.lang()
     @State private var info: String? = nil
     @State private var join = false
@@ -58,6 +59,12 @@ struct SettingsView: View {
                             if st.locked { st.setLocked(false) }
                             join = true
                         }
+                    }
+                }
+                // 운영자 — 운영자에게만 보인다. 연재자는 운영자가 아니다 (옛 앱 dAdmin)
+                if nw.admin != nil && nw.isAdmin(nil) && !nw.amSeriesOnly() {
+                    Section(I18n.t("운영자")) {
+                        NavigationLink { AdminScreen() } label: { Text(I18n.t("운영자")).fontWeight(.semibold).foregroundStyle(Sem.cur.text) }
                     }
                 }
                 // 화면 — 옛 앱 LOOK_THEMES · LOOK_SIZES
