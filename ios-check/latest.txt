@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #429
+워크플로: iOS build check (ios-check) #427
 결과: success
-커밋: 01c4b63 9d-2 운영자 화면 · 기능 잠금 (두 플랫폼)
-시작: 2026-12-15T18:10:42Z · 끝: 2026-12-15T18:23:01Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49611614031
+커밋: b5048e7 9c-3 서버 알림(푸시) 받기 — 이 폰 등록 · 받은 알림 보이기 (두 플랫폼)
+시작: 2026-12-15T18:07:40Z · 끝: 2026-12-15T18:23:18Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49610991034
 
 ── 작업: build → success
   1. Set up job → success
