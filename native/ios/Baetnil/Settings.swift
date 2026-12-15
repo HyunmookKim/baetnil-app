@@ -20,8 +20,16 @@ struct SettingsView: View {
             List {
                 Section(I18n.t("계정")) {
                     if let u = Login.user {
-                        Text(u.displayName ?? u.email ?? "")
-                        Button(I18n.t("로그아웃")) { Login.out(); Spots.shared.wipeDevice(); Trk.boatChanged(); onClose(); onSignOut() }
+                        Text(u.email ?? u.displayName ?? "")
+                        ProfCard()
+                        Button(I18n.t("로그아웃")) {
+                            Login.out()
+                            Prof.drop()
+                            Spots.shared.wipeDevice()
+                            Trk.boatChanged()
+                            onClose()
+                            onSignOut()
+                        }
                     } else {
                         Button(I18n.t("로그인")) { onClose(); onSignOut() }
                     }

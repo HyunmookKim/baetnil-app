@@ -397,7 +397,7 @@ private struct BerthOpenView: View {
                             let cph = Array(Photos.strs(c.o["photos"]).prefix(Berth.CMT_PH_MAX))
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 8) {
-                                    Text(Talk.whoName(c)).font(.system(size: 14, weight: .semibold))
+                                    WhoOf(x: c)
                                     Text(bDay10(c)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
                                     Spacer()
                                     if (cm || news.isAdmin("postDel")) && !st.locked {

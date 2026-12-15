@@ -537,7 +537,7 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
                 val cph = Photos.strs(c["photos"]).take(Berth.CMT_PH_MAX)
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(Talk.whoName(c), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        WhoOf(c)
                         Text(sDay10(c), fontSize = 12.sp, color = sem.muted)
                         Spacer(Modifier.weight(1f))
                         if ((cm || News.isAdmin("postDel")) && !locked) TextButton({ delCmt(c) }) { Text("✕", color = sem.muted) }

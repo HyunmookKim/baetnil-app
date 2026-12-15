@@ -261,8 +261,11 @@ private fun TalkRow(po: JsonObject, onOpen: () -> Unit) {
             if (ln > 0) Text("$ln", fontSize = 13.sp, color = sem.green)
             if (Talk.isHidden(po)) OChip(t("숨김"), "notice")
         }
-        Text(listOf(Talk.whoName(po), po.s("boatName") ?: "", po.s("region")?.let { t(it) } ?: "").filter { it.isNotEmpty() }.joinToString(" · ") +
-            " · " + day10(po), fontSize = 13.sp, color = sem.muted.copy(alpha = a))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            WhoOf(po, 13.sp, FontWeight.Normal)
+            Text(listOf(po.s("boatName") ?: "", po.s("region")?.let { t(it) } ?: "").filter { it.isNotEmpty() }.joinToString("") { " · $it" } +
+                " · " + day10(po), fontSize = 13.sp, color = sem.muted.copy(alpha = a))
+        }
     }
 }
 
@@ -395,7 +398,8 @@ private fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) 
             Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OChip(Talk.kindName(po.s("kind")))
                 po.s("region")?.takeIf { it.isNotEmpty() }?.let { OChip(t(it)) }
-                Text(listOf(Talk.whoName(po), po.s("boatName") ?: "", po.s("boatType") ?: "").filter { it.isNotEmpty() }.joinToString(" · ") + " · " + day10(po),
+                WhoOf(po, 13.sp, FontWeight.Normal)
+                Text(listOf(po.s("boatName") ?: "", po.s("boatType") ?: "").filter { it.isNotEmpty() }.joinToString("") { " · $it" } + " · " + day10(po),
                     fontSize = 13.sp, color = sem.muted)
             }
             TrBar("community", id, (po.s("title") ?: "") + " " + (po.s("body") ?: ""), all.joinToString(" ") { it.s("text") ?: "" })
@@ -421,7 +425,7 @@ private fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) 
                 val cm = me.isNotEmpty() && c.s("by") == me
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(Talk.whoName(c), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        WhoOf(c)
                         Text(day10(c), fontSize = 12.sp, color = sem.muted)
                         Spacer(Modifier.weight(1f))
                         if ((cm || News.isAdmin("postDel")) && !locked) TextButton({ delCmt(c) }) { Text("✕", color = sem.muted) }

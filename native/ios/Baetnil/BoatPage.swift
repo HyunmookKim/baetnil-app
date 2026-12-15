@@ -4,7 +4,7 @@ import SwiftUI
 // ★ 남의 배 페이지 — 옛 앱 openBoatPage · paintBoatPage · boatPageBody · pubHowBody · pubTrail 그대로.
 //   위에 붙어 남는 탭 줄(5.35), [⋯] 안의 신고 · 차단하기(4.122), 목록에서 누른 그 자리로 바로 가기(expJump),
 //   실제로 선 자리만 적는 뒤로 가기(4.102). 안드로이드 BoatPage.kt 와 같다.
-//   댓글 · 추천(bpSocial)은 8d, 기계 번역(trBar · trIn)은 새 앱에 없다.
+//   댓글 · 추천(bpSocial · loadBpMeta)은 8d에서 붙였다 — 리뷰 댓글도 열릴 때 받는다.
 
 private struct PV: Identifiable { let id = UUID(); let list: [String]; let start: Int }
 
@@ -143,7 +143,12 @@ struct BoatPageCover: View {
             }
             if o.sec == "review" { focus = o.rid }
         }
-        x = j; tab = t; voyId = v; howId = h
+        x = j
+        tab = t
+        voyId = v
+        howId = h
+        // ★ 8d — 이 배 기록들의 댓글 · 추천 숫자를 한 번에 (옛 앱 loadBpMeta)
+        Task { await Bp.loadMeta(j) }
         tab = curTab(j)
         // ★ 들른 자리는 여기 하나다
         trail = [spot()]
@@ -418,6 +423,7 @@ struct BoatPageCover: View {
                 SecL(s: "이 항해 사진")
                 PicRow(list: strs(v.o["photos"]), big: true) { i in pv = PV(list: strs(v.o["photos"]), start: i) }
             }
+            BpSocial(boatId: x?.id ?? o.boatId, recId: v.id)
         }
     }
 
@@ -457,6 +463,7 @@ struct BoatPageCover: View {
                 SecL(s: "메모")
                 Para(s: trIn("mlog", m.id, "note", n))
             }
+            BpSocial(boatId: x?.id ?? o.boatId, recId: m.id)
         }
     }
     @ViewBuilder private func mlogBody(_ x: J) -> some View {
@@ -553,6 +560,7 @@ struct BoatPageCover: View {
                 Para(s: trIn("review", r.id, "note", t))
             }
             PicRow(list: strs(r.o["photos"])) { i in pv = PV(list: strs(r.o["photos"]), start: i) }
+            BpSocial(boatId: x?.id ?? o.boatId, recId: r.id)
         }
         .padding(.vertical, 10).padding(.horizontal, 6)
         .background(focus == r.id ? Sem.cur.accent.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 10))

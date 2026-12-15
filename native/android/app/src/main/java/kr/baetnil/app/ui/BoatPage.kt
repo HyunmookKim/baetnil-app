@@ -39,7 +39,7 @@ import kr.baetnil.app.t
 // ★ 남의 배 페이지 — 옛 앱 openBoatPage · paintBoatPage · boatPageBody · pubHowBody · pubTrail 그대로.
 //   위에 붙어 남는 탭 줄(5.35), [⋯] 안의 신고 · 차단하기(4.122), 목록에서 누른 그 자리로 바로 가기(expJump),
 //   실제로 선 자리만 적는 뒤로 가기(4.102). 아이폰 BoatPage.swift 와 같다.
-//   댓글 · 추천(bpSocial)은 8d, 기계 번역(trBar · trIn)은 새 앱에 없다.
+//   댓글 · 추천(bpSocial)은 ProfUi.kt 의 BpSocial.
 
 
 private data class Pv(val list: List<String>, val start: Int)
@@ -154,6 +154,8 @@ fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
         x = r; tab = curTab(r, tt); voyId = v; howId = h
         // ★ 들른 자리는 여기 하나다
         trail.clear(); trail.add(spot())
+        // 이 배 기록들의 댓글·추천 숫자를 한 번에 받는다 (옛 앱 loadBpMeta)
+        runCatching { Bp.loadMeta(r) }
     }
     LaunchedEffect(voyId, howId) { if (x != null && list.firstVisibleItemIndex > 1) list.scrollToItem(1) }
 
@@ -239,7 +241,7 @@ fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
                                 }
                             }
                             if (k == "review") itemsIndexed(rvRows, key = { _, r -> "pubrv_" + r.id() }) { _, r ->
-                                Box(Modifier.padding(horizontal = 14.dp)) { ReviewRow(r, focus == r.id()) { l, i -> pv = Pv(l, i) } }
+                                Box(Modifier.padding(horizontal = 14.dp)) { ReviewRow(r, x!!.id(), focus == r.id()) { l, i -> pv = Pv(l, i) } }
                             } else item("body") {
                                 Column(Modifier.padding(horizontal = 14.dp).padding(bottom = 30.dp)) {
                                     SecBody(cur, k, voyId, howId, map, { pv = Pv(it.list, it.start) },
@@ -306,7 +308,7 @@ private fun SpecBody(x: JsonObject) {
 @Composable
 private fun VoyBody(x: JsonObject, voyId: String, map: SeaMapState, pv: (Pv) -> Unit, voyOpen: (String) -> Unit, voyBack: () -> Unit) {
     val all = objsOf(x["voyage"])
-    if (voyId.isNotEmpty()) { all.firstOrNull { it.id() == voyId }?.let { VoyDetail(it, map, pv, voyBack) }; return }
+    if (voyId.isNotEmpty()) { all.firstOrNull { it.id() == voyId }?.let { VoyDetail(it, x.id(), map, pv, voyBack) }; return }
     all.sortedByDescending { it.s("date") ?: "" }.forEach { v ->
         val nm = Oth.pubVoyName(v)
         val nmT = trIn("voyage", v.id(), "title", nm.ifEmpty { v.s("date") ?: "" })
@@ -383,7 +385,7 @@ private fun EndLeg(v: JsonObject, c: String, name: String, place: String?, time:
     }
 }
 @Composable
-private fun VoyDetail(v: JsonObject, map: SeaMapState, pv: (Pv) -> Unit, voyBack: () -> Unit) {
+private fun VoyDetail(v: JsonObject, boatId: String, map: SeaMapState, pv: (Pv) -> Unit, voyBack: () -> Unit) {
     val look = lookOf(Store.theme.collectAsState().value)
     val logs = objsOf(v["logs"]).sortedBy { it.s("time") ?: "" }
     val a = numOf(v["hours"]) ?: 0.0; val b = numOf(v["engineH"]) ?: 0.0
@@ -439,12 +441,13 @@ private fun VoyDetail(v: JsonObject, map: SeaMapState, pv: (Pv) -> Unit, voyBack
             val l = Photos.strs(v["photos"])
             PicRow(l, big = true) { i -> pv(Pv(l, i)) }
         }
+        BpSocial(boatId, v.id())
     }
 }
 
 // 정비수첩 — 내 앱에서 적을 때와 같은 모양(칸 이름 + 값)으로 보여 준다 (옛 앱 pubHowBody)
 @Composable
-private fun HowBody(m: JsonObject, backName: String, pv: (Pv) -> Unit, back: () -> Unit) {
+private fun HowBody(m: JsonObject, boatId: String, backName: String, pv: (Pv) -> Unit, back: () -> Unit) {
     val gname = nz(m.s("gear")) ?: joinDot(listOf(m.s("maker"), m.s("model"))).replace(" · ", " ")
     val steps = objsOf(m["how"])
     val pics = steps.mapNotNull { nz(it.s("p")) }
@@ -479,13 +482,14 @@ private fun HowBody(m: JsonObject, backName: String, pv: (Pv) -> Unit, back: () 
             SecL("메모")
             Para(trIn("mlog", m.id(), "note", it))
         }
+        BpSocial(boatId, m.id())
     }
 }
 @Composable
 private fun MlogBody(x: JsonObject, howId: String, pv: (Pv) -> Unit, howOpen: (String) -> Unit, howBack: () -> Unit) {
     val rows = objsOf(x["mlog"]).sortedByDescending { it.s("date") ?: "" }
     val m0 = if (howId.isNotEmpty()) rows.firstOrNull { it.id() == howId } else null
-    if (m0 != null) { HowBody(m0, t("이 배의 정비수첩"), pv, howBack); return }
+    if (m0 != null) { HowBody(m0, x.id(), t("이 배의 정비수첩"), pv, howBack); return }
     if (rows.isEmpty()) { NoneText(t("아직 공개된 정비수첩이 없습니다")); return }
     rows.forEach { m ->
         val n = m.arr("how").size
@@ -512,7 +516,7 @@ private fun MaintBody(x: JsonObject, howId: String, pv: (Pv) -> Unit, howOpen: (
             put("sys", m0["grp"] ?: JsonPrimitive("")); put("how", m0["how"] ?: JsonArray(emptyList()))
             put("hard", m0["hard"] ?: JsonNull); put("work", m0["work"] ?: JsonNull); put("cost", m0["cost"] ?: JsonNull); put("used", m0["used"] ?: JsonPrimitive(""))
         }
-        HowBody(h, t("이 배의 정비 기록"), pv, howBack); return
+        HowBody(h, x.id(), t("이 배의 정비 기록"), pv, howBack); return
     }
     val rows = all.sortedWith(compareByDescending<JsonObject> { it.arr("how").size }.thenByDescending { it.s("lastDate") ?: "" })
     rows.forEach { m ->
@@ -532,7 +536,7 @@ private fun MaintBody(x: JsonObject, howId: String, pv: (Pv) -> Unit, howOpen: (
 
 // 제품 리뷰 — 적는 화면과 같은 모양 (4.70)
 @Composable
-private fun ReviewRow(r: JsonObject, on: Boolean, pv: (List<String>, Int) -> Unit) {
+private fun ReviewRow(r: JsonObject, boatId: String, on: Boolean, pv: (List<String>, Int) -> Unit) {
     val look = lookOf(Store.theme.collectAsState().value)
     val isB = r.s("typ") == "boat"
     val prod = listOf(r.s("maker"), r.s("model")).mapNotNull { nz(it) }.joinToString(" ")
@@ -569,6 +573,7 @@ private fun ReviewRow(r: JsonObject, on: Boolean, pv: (List<String>, Int) -> Uni
             }
             val l = Photos.strs(r["photos"])
             PicRow(l) { i -> pv(l, i) }
+            BpSocial(boatId, r.id())
         }
         HorizontalDivider()
     }

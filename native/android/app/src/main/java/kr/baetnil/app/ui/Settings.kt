@@ -55,8 +55,16 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
             // 계정
             Sec(t("계정")) {
                 if (user != null) {
-                    Text(user.displayName ?: user.email ?: "")
-                    OutlinedButton({ Auth.out(); kr.baetnil.app.data.Spots.wipeDevice(); kr.baetnil.app.Trk.boatChanged(); onSignOut() }) { Text(t("로그아웃")) }
+                    Text(user.email ?: user.displayName ?: "")
+                    // ★ 8d — 내 프로필 · 회원번호 (옛 앱 openAccount · profCard · copyMyUid)
+                    ProfCard()
+                    OutlinedButton({
+                        Auth.out()
+                        kr.baetnil.app.data.Prof.drop()
+                        kr.baetnil.app.data.Spots.wipeDevice()
+                        kr.baetnil.app.Trk.boatChanged()
+                        onSignOut()
+                    }) { Text(t("로그아웃")) }
                 } else Button(onSignOut) { Text(t("로그인")) }
             }
             // 계류장 — 내 배 목록

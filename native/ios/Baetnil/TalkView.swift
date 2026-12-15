@@ -207,8 +207,12 @@ private struct TalkRowV: View {
                 if ln > 0 { Text("\(ln)").font(.system(size: 13)).foregroundStyle(Sem.cur.green) }
                 if Talk.isHidden(po) { OChip(s: I18n.t("숨김"), kind: "notice") }
             }
-            Text([Talk.whoName(po), po.s("boatName") ?? "", po.s("region").map { I18n.t($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
-                 + " · " + day10(po)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            // ★ 8d — 글쓴이 이름을 누르면 그 사람의 프로필 (옛 앱 talkRow whoLink)
+            HStack(spacing: 0) {
+                WhoOf(x: po, size: 13, weight: .regular).foregroundStyle(Sem.cur.muted)
+                Text([po.s("boatName") ?? "", po.s("region").map { I18n.t($0) } ?? ""].filter { !$0.isEmpty }.map { " · " + $0 }.joined()
+                     + " · " + day10(po)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).lineLimit(1)
+            }
         }
         .opacity(dim ? 0.5 : 1)
         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 10).contentShape(Rectangle())
@@ -243,8 +247,11 @@ private struct TalkOpenView: View {
                     HStack(spacing: 6) {
                         OChip(s: Talk.kindName(p.s("kind")))
                         if let r = p.s("region"), !r.isEmpty { OChip(s: I18n.t(r)) }
-                        Text([Talk.whoName(p), p.s("boatName") ?? "", p.s("boatType") ?? ""].filter { !$0.isEmpty }.joined(separator: " · ") + " · " + day10(p))
-                            .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        HStack(spacing: 0) {
+                            WhoOf(x: p, size: 13, weight: .regular).foregroundStyle(Sem.cur.muted)
+                            Text([p.s("boatName") ?? "", p.s("boatType") ?? ""].filter { !$0.isEmpty }.map { " · " + $0 }.joined() + " · " + day10(p))
+                                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        }
                     }
                     TrBar(coll: "community", id: p.id, src: (p.s("title") ?? "") + " " + (p.s("body") ?? ""),
                           cmt: all.map { $0.s("text") ?? "" }.joined(separator: " "))
@@ -267,7 +274,7 @@ private struct TalkOpenView: View {
                         let cm = !me.isEmpty && c.s("by") == me
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 8) {
-                                Text(Talk.whoName(c)).font(.system(size: 14, weight: .semibold))
+                                WhoOf(x: c)
                                 Text(day10(c)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
                                 Spacer()
                                 if (cm || news.isAdmin("postDel")) && !st.locked {
