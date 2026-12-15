@@ -73,6 +73,13 @@ struct TodayView: View {
                             }
                         }
                     }
+                    // 옛 앱 — 오늘 할 일 (myTasks · openMyTasks)
+                    let mine = Tasks.mine(maint.rows, checkt.rows, hub.vr)
+                    if !mine.isEmpty {
+                        card(I18n.t("내 할 일"), I18n.t("할 일"), { Go.shared.tab = "tasks" }) {
+                            ForEach(Array(mine.prefix(4))) { tk in Text(tk.name) }
+                        }
+                    }
                     let rp = repair.rows.filter { $0.s("status") != "done" }
                     if !rp.isEmpty {
                         card(I18n.t("수리 필요"), I18n.t("수리"), { go(.boat, "maint", "repair") }) {

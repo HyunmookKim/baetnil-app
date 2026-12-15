@@ -24,6 +24,7 @@ fun Check() {
     val all by Store.recs("checkt").collectAsState(initial = emptyList())
     val locked by Store.locked.collectAsState()
     val tick by Store.ckTick.collectAsState()
+    val boat by Store.boat.collectAsState(initial = null)
     val lists = Logic.ckLists(all)
     var sel by remember { mutableStateOf<String?>(null) }
     var editList by remember { mutableStateOf<JsonObject?>(null) }
@@ -55,6 +56,8 @@ fun Check() {
                 }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(on, null)
                     Text(c.s("label") ?: "", Modifier.weight(1f))
+                    // 옛 앱 renderCheck — 담당자가 있으면 이름 칩 (whochip)
+                    c.s("who")?.ifEmpty { null }?.let { OChip(Tasks.ownerName(boat, it)) }
                     if (!locked) OutlinedButton({ editItem = c }) { Text(t("수정")) }
                 }
             }

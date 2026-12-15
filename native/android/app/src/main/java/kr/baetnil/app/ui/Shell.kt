@@ -41,6 +41,21 @@ fun Shell(onSignOut: () -> Unit) {
     val boat by Store.boat.collectAsState(initial = null)
 
     var settings by remember { mutableStateOf(false) }
+    // 다른 화면이 부탁한 자리로 (옛 앱 switchTab('check') · openMyTasks())
+    var tasks by remember { mutableStateOf(false) }
+    val go by Go.tab.collectAsState()
+    LaunchedEffect(go) {
+        when (go) {
+            "check" -> {
+                settings = false
+                tasks = false
+                main = Main.Home
+                subSel[Main.Home] = "check"
+            }
+            "tasks" -> tasks = true
+        }
+        if (go != null) Go.tab.value = null
+    }
     // 새 소식 · 특보 (옛 앱 checkNewsBadge — 켤 때 · 배를 바꿀 때)
     LaunchedEffect(boat?.s("id"), boat?.get("lat"), boat?.get("lon")) { kr.baetnil.app.data.News.checkBadge(boat) }
     // 날씨 지점 — 옛 앱 syncPortSpot(켤 때 · 배를 바꿀 때 · 홈포트를 고칠 때) · wxPrefPull(누구인지 정해진 그때)
@@ -64,6 +79,10 @@ fun Shell(onSignOut: () -> Unit) {
             .collect { kr.baetnil.app.data.Gear.db.value = it }
     }
     if (setup) { BoatSetup(onDone = { setup = false }); return }
+    if (tasks) {
+        MyTasksScreen { tasks = false }
+        return
+    }
     if (settings) { Settings(onClose = { settings = false }, onSignOut = onSignOut, onNewBoat = { settings = false; setup = true }); return }
 
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent,

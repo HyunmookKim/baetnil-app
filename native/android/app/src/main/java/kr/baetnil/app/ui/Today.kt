@@ -90,6 +90,13 @@ fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
                 soon.take(4).forEach { (x, s) -> Line(t(if (s.k == "late") "기한 지남" else "임박"), if (s.k == "late") RED else AMBER, x.s("name") ?: "") }
             }
         }
+        // 옛 앱 — 오늘 할 일 (myTasks · openMyTasks)
+        val mine = Tasks.mine(maint, checkt, vr)
+        if (mine.isNotEmpty()) item {
+            HomeCard(t("내 할 일"), t("할 일"), { Go.tab.value = "tasks" }) {
+                mine.take(4).forEach { Text(it.name) }
+            }
+        }
         val rp = repair.filter { it.s("status") != "done" }
         if (rp.isNotEmpty()) item {
             HomeCard(t("수리 필요"), t("수리"), { go(Main.Boat, "maint", "repair") }) {

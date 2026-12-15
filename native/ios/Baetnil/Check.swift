@@ -36,6 +36,8 @@ struct CheckView: View {
                         HStack {
                             Image(systemName: on ? "checkmark.square.fill" : "square")
                             Text(c.s("label") ?? "")
+                            // 옛 앱 renderCheck — 담당자가 있으면 이름 칩 (whochip)
+                            if let w = c.s("who"), !w.isEmpty { OChip(s: Tasks.ownerName(st.boat, w)) }
                             Spacer()
                             if !st.locked { Button(I18n.t("수정")) { editItem = c }.buttonStyle(.bordered) }
                         }

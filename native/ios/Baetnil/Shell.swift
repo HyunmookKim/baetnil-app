@@ -33,6 +33,8 @@ struct ShellView: View {
     @State private var inner: [String: String] = [:]
     @State private var setup = false
     @State private var settings = false
+    @State private var tasks = false
+    @ObservedObject private var go = Go.shared
 
     var body: some View {
         TabView(selection: $main) {
@@ -81,6 +83,23 @@ struct ShellView: View {
         .sheet(isPresented: $setup) {
             BoatSetupView { setup = false }
                 .environment(\.toLogin, { setup = false; onSignOut() })
+                .modifier(LookRoot(theme: st.theme, size: st.size))
+        }
+        // 다른 화면이 부탁한 자리로 (옛 앱 switchTab('check') · openMyTasks())
+        .onChange(of: go.tab) { v in
+            guard let v else { return }
+            if v == "check" {
+                settings = false
+                tasks = false
+                main = .home
+                sub[.home] = "check"
+            } else if v == "tasks" {
+                tasks = true
+            }
+            go.tab = nil
+        }
+        .fullScreenCover(isPresented: $tasks) {
+            NavigationStack { MyTasksScreen { tasks = false } }
                 .modifier(LookRoot(theme: st.theme, size: st.size))
         }
         .fullScreenCover(isPresented: $settings) {

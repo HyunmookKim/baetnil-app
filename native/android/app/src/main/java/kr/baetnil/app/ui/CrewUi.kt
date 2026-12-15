@@ -28,21 +28,27 @@ import kotlinx.coroutines.MainScope
  *   옛 앱 BOAT_TABS2 · boatTabsFor · openRoster · pickRank · removeMemberUI · editRoster · askPay · openRanks · addRankUI ·
  *   editRankUI · renameRankUI · setPermUI · delRankUI · memberBlock · copyJoinCode · editMember · toggleOpenJoin ·
  *   joinByCode · openJoinReqs · approveJoin · rejectJoin 그대로. 아이폰 CrewView.swift 와 같다.
- *   「게시판」 · 「할일」 단추는 그 화면이 들어올 때 붙인다.
+ *   「게시판」 단추는 그 화면이 들어올 때 붙인다.
  */
 
 private val crewScope = MainScope()
 
 // 옛 앱 BOAT_TABS2 — [키, 이름, 있어야 하는 권한(없으면 누구나)]. 등급이 낮은 사람에게는 아예 안 보인다.
 val CREW_TABS = listOf(Triple("roster", "회원명부", "roster"), Triple("ranks", "등급 설정", "ranks"),
-    Triple("joins", "참여신청", "members"), Triple("publish", "공개설정", "publish"))
+    Triple("tasks", "할일", ""), Triple("joins", "참여신청", "members"), Triple("publish", "공개설정", "publish"))
 
 @Composable
 fun CrewTabs(b: JsonObject, onOpen: (String) -> Unit) {
-    val list = CREW_TABS.filter { Perm.can(b, it.third, "view") }
+    val list = CREW_TABS.filter { it.third.isEmpty() || Perm.can(b, it.third, "view") }
     if (list.isEmpty()) return
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        list.forEach { (k, n, _) -> AssistChip({ onOpen(k) }, { Text(t(n)) }) }
+        list.forEach { (k, n, _) ->
+            AssistChip({
+                // 옛 앱 openMyTasks — 볼 권한이 없으면 열지 않고 말해 준다
+                if (k == "tasks" && !Perm.can(b, "task", "view")) Say.tell(t("할 일을 볼 권한이 없습니다"))
+                else onOpen(k)
+            }, { Text(t(n)) })
+        }
     }
 }
 

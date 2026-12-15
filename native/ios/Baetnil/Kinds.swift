@@ -305,7 +305,11 @@ enum Kinds {
         if !last && !pick { return AnyView(EmptyView()) }
         return AnyView(VStack(alignment: .leading, spacing: 10) {
             if last { MaintLast(o: o) }
-            if pick { GearPickRow(o: o, edit: edit, set: set) }
+            if pick {
+                GearPickRow(o: o, edit: edit, set: set)
+                // 옛 앱 — 장비 줄 밑에 「담당」 줄 (pickAssignee)
+                TaskRow(o: o, set: set)
+            }
         })
     }
     static func maintFoot(_ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
@@ -356,6 +360,8 @@ enum Kinds {
         // 옛 앱 — 임박 줄 밑에 장비 줄 (gearPickRow)
         after: maintAfter,
         badge: { o, vr in let s = Logic.mStatus(o, vr); return (s.text, s.k) },
+        // 옛 앱 renderMaintList — 담당자가 있으면 이름 칩 (whochip)
+        chip: { o, b in (o.s("who") ?? "").isEmpty ? nil : Tasks.ownerName(b, o.s("who")) },
         actAsk: { o, label in label == "완료 처리" ? I18n.tsub("\"{name}\"을(를) 오늘({d}) 완료 처리할까요?", ["name": o.s("name") ?? "", "d": today()]) : nil },
         // 옛 앱 — 이력 밑에 「이 항목의 정비수첩」 · 「+ 정비수첩에 작업 방법 기록」
         foot: maintFoot)

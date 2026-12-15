@@ -235,6 +235,8 @@ object Kinds {
         name = { it.s("name") ?: "" },
         sub = ::maintSub,
         badge = { o -> Logic.mStatus(o, Logic.vrFlow.value).let { it.text to it.k } },
+        // 옛 앱 renderMaintList — 담당자가 있으면 이름 칩 (whochip)
+        chip = { o, b -> o.s("who")?.ifEmpty { null }?.let { Tasks.ownerName(b, it) } },
         fields = listOf(
             F("name", "이름", ph = "점검 항목 이름"),
             F("grp", "계통"),
@@ -259,7 +261,12 @@ object Kinds {
         // 옛 앱 — 임박 줄 밑에 장비 줄 (gearPickRow)
         after = { f, o, edit, set ->
             if (f.key == "lastDate") MaintLast(o)
-            if (f.key == (if (Logic.mHasMonths(o)) "soonDays" else "lastDate")) GearPickRow(o, edit, set) },
+            if (f.key == (if (Logic.mHasMonths(o)) "soonDays" else "lastDate")) {
+                GearPickRow(o, edit, set)
+                // 옛 앱 — 장비 줄 밑에 「담당」 줄 (pickAssignee)
+                TaskRow(o, set)
+            }
+        },
         fresh = { obj("id" to Store.newId(), "grp" to "기타", "name" to "", "months" to 12, "unit" to "m", "lastDate" to "",
             "note" to "", "photos" to empty, "pin" to null, "history" to empty, "seed" to false) },
         order = { l -> l.sortedWith(compareBy<JsonObject> { it.s("grp") ?: "" }.thenBy { it.s("name") ?: "" }) },

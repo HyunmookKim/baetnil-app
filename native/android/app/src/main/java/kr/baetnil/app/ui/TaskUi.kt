@@ -1,0 +1,115 @@
+package kr.baetnil.app.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.serialization.json.*
+import kr.baetnil.app.I18n
+import kr.baetnil.app.data.*
+import kr.baetnil.app.t
+
+/*
+ * ★ 9 — 내 할 일 · 담당자 지정 (옛 앱 openMyTasks · pickAssignee · 정기점검 「담당」 줄 · whochip 그대로)
+ *   아이폰 TaskView.swift 와 같다.
+ */
+
+// 다른 화면에서 맨 위 틀에 「여기로 가 주세요」 를 부탁한다 (옛 앱 switchTab('check') · openMyTasks())
+object Go {
+    val tab = MutableStateFlow<String?>(null)
+}
+
+// 담당자 고르기에 내놓을 사람들 (옛 앱 pickAssignee 의 opts)
+private fun whoOpts(b: JsonObject?): List<Opt> =
+    listOf(Opt("", "없음", "담당자 없음")) + Crew.rows(b).map { Opt(it.uid, it.name, it.rankName, tr = false) }
+
+// ── 정기점검 창의 「담당」 줄 (옛 앱 openMR('maint') · pickAssignee('maint'))
+@Composable
+fun TaskRow(o: JsonObject, set: (JsonObject) -> Unit) {
+    val boat by Store.boat.collectAsState(initial = null)
+    var pick by remember { mutableStateOf(false) }
+    val who = o.s("who") ?: ""
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(t("담당"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(if (who.isNotEmpty()) Tasks.ownerName(boat, who) else t("없음"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
+        if (Perm.can(boat, "task", "write")) OutlinedButton({ pick = true }) { Text(t("담당자 지정")) }
+    }
+    if (pick) {
+        PickList(o.s("name")?.ifEmpty { null } ?: t("정기점검"), whoOpts(boat), who) { v ->
+            pick = false
+            if (v != null) {
+                // 옛 앱 assignTask — 고르면 바로 저장한다 (saveMR)
+                Tasks.assign(boat, o, v)?.let { nb ->
+                    set(nb)
+                    Store.put("maint", nb)
+                }
+            }
+        }
+    }
+}
+
+// ── 내 할 일 (옛 앱 openMyTasks)
+@Composable
+fun MyTasksScreen(onClose: () -> Unit) {
+    val boat by Store.boat.collectAsState(initial = null)
+    val locked by Store.locked.collectAsState()
+    val vr by Logic.vrFlow.collectAsState()
+    val maint by Store.recs("maint").collectAsState(initial = emptyList())
+    val checkt by Store.recs("checkt").collectAsState(initial = emptyList())
+    val sem = LocalSem.current
+    var open by remember { mutableStateOf<JsonObject?>(null) }
+    val b = boat
+    val seeAll = Perm.can(b, "task", "write")
+    val mine = remember(maint, checkt, vr) { Tasks.mine(maint, checkt, vr) }
+    val free = remember(maint, checkt, vr, seeAll) { if (seeAll) Tasks.openOf("", maint, checkt, vr) else emptyList() }
+    fun tap(tk: Tasks.Tk) {
+        if (tk.kind == "maint") open = maint.firstOrNull { it.s("id") == tk.id }
+        else {
+            // 옛 앱 switchTab('check')
+            onClose()
+            Go.tab.value = "check"
+        }
+    }
+    FullPane(t("내 할 일"), onClose) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            if (mine.isEmpty()) NoneText(t("담당한 작업이 없습니다")) else mine.forEach { TaskLine(it) { tap(it) } }
+            if (seeAll && free.isNotEmpty()) {
+                Row(Modifier.padding(top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(t("담당자 없는 업무"), fontWeight = FontWeight.Bold)
+                    Text(free.size.toString(), fontSize = 13.sp, color = sem.muted)
+                }
+                free.forEach { TaskLine(it) { tap(it) } }
+            }
+            Spacer(Modifier.height(30.dp))
+        }
+    }
+    open?.let { o -> RecEdit(Kinds.maint, o, false, locked) { open = null } }
+}
+
+// 할 일 한 줄 (옛 앱 openMyTasks 의 row)
+@Composable
+private fun TaskLine(tk: Tasks.Tk, onTap: () -> Unit) {
+    val sem = LocalSem.current
+    Column(Modifier.fillMaxWidth().clickable { onTap() }.padding(vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(tk.name.ifEmpty { t("(이름 없음)") }, fontWeight = FontWeight.SemiBold)
+            if (tk.late) OChip(t("기한 지남"), "late")
+            OChip(t(if (tk.kind == "maint") "정기점검" else "체크리스트"))
+        }
+        val sub = if (tk.kind == "maint") {
+            if (tk.next != null) I18n.tsub("다음 {d}", mapOf("d" to tk.next.toString())) +
+                (tk.days?.let { d -> " · " + (if (d < 0) I18n.tsub("{n}일 지남", mapOf("n" to -d)) else I18n.tsub("{n}일 남음", mapOf("n" to d))) } ?: "")
+            else t("기록 없음")
+        } else tk.grp.trim().let { if (it.isEmpty()) "" else t(it) }
+        if (sub.isNotEmpty()) Text(sub, fontSize = 13.sp, color = sem.muted)
+    }
+    HorizontalDivider()
+}

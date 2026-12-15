@@ -194,11 +194,12 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
     if (pick) { PortPick(b) { pick = false }; return }
     // 옛 앱 openPublish — 뒤로 가면 배 정보로 (data-up="openBoat('info')")
     if (pub) { PublishScreen(boatId) { pub = false }; return }
-    // 옛 앱 BOAT_TABS2 — 회원명부 · 등급 설정 · 참여신청 · 공개설정
+    // 옛 앱 BOAT_TABS2 — 회원명부 · 등급 설정 · 할일 · 참여신청 · 공개설정
     if (crew.isNotEmpty()) {
         when (crew) {
             "roster" -> RosterScreen(boatId) { crew = "" }
             "ranks" -> RanksScreen(boatId) { crew = "" }
+            "tasks" -> MyTasksScreen { crew = "" }
             "joins" -> JoinReqsScreen(boatId) { crew = "" }
             else -> PublishScreen(boatId) { crew = "" }
         }

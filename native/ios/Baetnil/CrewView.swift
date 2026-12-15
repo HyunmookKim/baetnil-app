@@ -6,23 +6,26 @@ import UIKit
  *   옛 앱 BOAT_TABS2 · boatTabsFor · openRoster · pickRank · removeMemberUI · editRoster · askPay · openRanks · addRankUI ·
  *   editRankUI · renameRankUI · setPermUI · delRankUI · memberBlock · copyJoinCode · editMember · toggleOpenJoin ·
  *   joinByCode · openJoinReqs · approveJoin · rejectJoin 그대로. 안드로이드 CrewUi.kt 와 같다.
- *   「게시판」 · 「할일」 단추는 그 화면이 들어올 때 붙인다.
+ *   「게시판」 단추는 그 화면이 들어올 때 붙인다.
  */
 
 // 옛 앱 BOAT_TABS2 — [키, 이름, 있어야 하는 권한]. 등급이 낮은 사람에게는 아예 안 보인다.
-let CREW_TABS: [(String, String, String)] = [("roster", "회원명부", "roster"), ("ranks", "등급 설정", "ranks"),
+let CREW_TABS: [(String, String, String)] = [("roster", "회원명부", "roster"), ("ranks", "등급 설정", "ranks"), ("tasks", "할일", ""),
                                              ("joins", "참여신청", "members"), ("publish", "공개설정", "publish")]
 
 struct CrewTabs: View {
     let b: J
     let onOpen: (String) -> Void
     var body: some View {
-        let list = CREW_TABS.filter { Perm.can(b, $0.2, "view") }
+        let list = CREW_TABS.filter { $0.2.isEmpty || Perm.can(b, $0.2, "view") }
         if !list.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(list, id: \.0) { k, n, _ in
-                        Button(I18n.t(n)) { onOpen(k) }.buttonStyle(.bordered)
+                        Button(I18n.t(n)) {
+                            // 옛 앱 openMyTasks — 볼 권한이 없으면 열지 않고 말해 준다
+                            if k == "tasks" && !Perm.can(b, "task", "view") { Say.tell(I18n.t("할 일을 볼 권한이 없습니다")) } else { onOpen(k) }
+                        }.buttonStyle(.bordered)
                     }
                 }
             }
@@ -38,6 +41,7 @@ struct CrewDest: View {
         switch k {
         case "roster": RosterScreen(boatId: boatId)
         case "ranks": RanksScreen(boatId: boatId)
+        case "tasks": MyTasksScreen()
         case "joins": JoinReqsScreen(boatId: boatId)
         default: PublishScreen(boatId: boatId)
         }
