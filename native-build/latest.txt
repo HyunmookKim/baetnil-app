@@ -1,8 +1,10 @@
-워크플로: 새 앱 빌드 (native-build) #60
+워크플로: 새 앱 빌드 (native-build) #61
 결과: failure
-커밋: 0ef7a0d 빌드 고침: 아이폰 PRow 이름 겹침, 안드로이드 프로필 배 목록 타입
-시작: 2026-12-15T17:50:21Z · 끝: 2026-12-15T18:05:24Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49607375910
+커밋: 70c2441 9c-1 알림 설정 · 연재 구독 · 관심 분야 · 항목별 알림 (두 플랫폼)
+시작: 2026-12-15T17:58:33Z · 끝: 2026-12-15T18:13:35Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49609081834
+
+── 작업: ios → cancelled
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,5 +16,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → cancelled
-
