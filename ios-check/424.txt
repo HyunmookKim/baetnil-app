@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #424
+결과: failure
+커밋: 0ef7a0d 빌드 고침: 아이폰 PRow 이름 겹침, 안드로이드 프로필 배 목록 타입
+시작: 2026-12-15T17:50:21Z · 끝: 2026-12-15T18:05:23Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49607375866
+
+── 작업: build → cancelled
+
