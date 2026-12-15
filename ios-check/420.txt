@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #420
+결과: failure
+커밋: faca4b8 8c 정박지 아이폰(Berth.swift · SpotsView.swift · Shell 연결) 작업 중 보관, 안드로이드 B…
+시작: 2026-12-15T17:20:11Z · 끝: 2026-12-15T17:35:13Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49600987519
+
+── 작업: build → cancelled
+
