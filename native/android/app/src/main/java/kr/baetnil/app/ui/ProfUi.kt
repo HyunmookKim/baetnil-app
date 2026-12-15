@@ -166,7 +166,7 @@ fun ProfEdit(onClose: () -> Unit) {
     var seas by remember { mutableStateOf(p0.s("seas") ?: "") }
     var want by remember { mutableStateOf(p0.s("want") ?: "") }
     var lv by remember { mutableStateOf(Prof.lvOne(p0.s("lv")).k) }
-    var picked by remember { mutableStateOf((p0["boats"] as? JsonArray)?.map { strOf(it) } ?: emptyList()) }
+    var picked by remember { mutableStateOf<List<String>>((p0["boats"] as? JsonArray)?.map { strOf(it) } ?: emptyList()) }
     var msg by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val snap = remember { listOf(name0, p0.s("intro") ?: "", p0.s("seas") ?: "", p0.s("want") ?: "", Prof.lvOne(p0.s("lv")).k, (p0["boats"] as? JsonArray)?.map { strOf(it) } ?: emptyList<String>()).toString() }

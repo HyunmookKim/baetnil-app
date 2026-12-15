@@ -47,7 +47,7 @@ struct WhoOf: View {
 }
 
 // 이름표 + 값 (옛 앱 .mrrow · .mrlbl · .mrv)
-private struct PRow: View {
+private struct ProfRow: View {
     let lbl: String
     let v: String
     var dash = false
@@ -87,7 +87,7 @@ struct ProfileView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     // 같은 배 사람이면 이 배에서 무엇을 하는 사람인지 명부가 이미 안다 (옛 앱 openProfile 등급 줄)
                     if let rk = Crew.rows(st.boat).first(where: { $0.uid == uid }) {
-                        PRow(lbl: "등급", v: rk.rankName)
+                        ProfRow(lbl: "등급", v: rk.rankName)
                     }
                     if !loaded {
                         ONone(s: I18n.t("불러오는 중…"))
@@ -97,9 +97,9 @@ struct ProfileView: View {
                         Text(mine ? I18n.t("아직 소개를 작성하지 않으셨습니다.") : I18n.t("이 회원은 소개를 작성하지 않았거나 나에게 공개하지 않았습니다."))
                             .foregroundStyle(Sem.cur.muted).padding(.vertical, 12)
                     } else {
-                        PRow(lbl: "소개", v: p?.s("intro") ?? "")
-                        PRow(lbl: "자주 타는 바다", v: p?.s("seas") ?? "")
-                        PRow(lbl: "가고 싶은 곳", v: p?.s("want") ?? "")
+                        ProfRow(lbl: "소개", v: p?.s("intro") ?? "")
+                        ProfRow(lbl: "자주 타는 바다", v: p?.s("seas") ?? "")
+                        ProfRow(lbl: "가고 싶은 곳", v: p?.s("want") ?? "")
                     }
                     // 내 프로필이면 고치는 길 — 프로필 **안의 단추**로
                     if mine {
@@ -150,11 +150,11 @@ struct ProfCard: View {
                 Spacer()
                 Button(I18n.t("프로필 수정")) { edit = true }.buttonStyle(.borderedProminent)
             }
-            PRow(lbl: "이름@@사람", v: MyName.get(), dash: true)
-            PRow(lbl: "소개", v: p.s("intro") ?? "", dash: true)
-            PRow(lbl: "자주 타는 바다", v: p.s("seas") ?? "", dash: true)
-            PRow(lbl: "가고 싶은 곳", v: p.s("want") ?? "", dash: true)
-            PRow(lbl: "공개 범위", v: I18n.t(Prof.lvOne(p.s("lv")).name))
+            ProfRow(lbl: "이름@@사람", v: MyName.get(), dash: true)
+            ProfRow(lbl: "소개", v: p.s("intro") ?? "", dash: true)
+            ProfRow(lbl: "자주 타는 바다", v: p.s("seas") ?? "", dash: true)
+            ProfRow(lbl: "가고 싶은 곳", v: p.s("want") ?? "", dash: true)
+            ProfRow(lbl: "공개 범위", v: I18n.t(Prof.lvOne(p.s("lv")).name))
             Text(Prof.lvWho(p)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).padding(.leading, 4).padding(.bottom, 8)
             Divider().padding(.vertical, 8)
             HStack(spacing: 10) {
