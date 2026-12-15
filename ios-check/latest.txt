@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #423
+워크플로: iOS build check (ios-check) #425
 결과: success
-커밋: 1a619f9 9b 내 할 일 · 담당자 (두 플랫폼)
-시작: 2026-12-15T17:49:10Z · 끝: 2026-12-15T17:59:39Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49607131542
+커밋: 70c2441 9c-1 알림 설정 · 연재 구독 · 관심 분야 · 항목별 알림 (두 플랫폼)
+시작: 2026-12-15T17:58:33Z · 끝: 2026-12-15T18:04:07Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49609082099
 
 ── 작업: build → success
   1. Set up job → success
