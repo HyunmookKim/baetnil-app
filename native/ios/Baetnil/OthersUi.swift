@@ -14,6 +14,7 @@ struct OChip: View {
             : kind == "good" ? (0x17453A, 0x7AEFAA, 0x2A6A58)
             : kind == "engon" ? (0x14304A, 0x7AEFAA, 0x24486C)
             : kind == "engoff" ? (0x2A1A1A, 0xFF9A8A, 0x2A1A1A)
+            : kind == "mute" ? (0x1A2430, 0x7B8794, 0x26323F)
             : kind == "late" ? (0x7A3A30, 0xFF9A8A, 0x7A3A30) : (0x14304A, 0x9ED0F5, 0x24486C)
         Text(s).font(.system(size: 11, weight: .heavy)).foregroundStyle(OldColor.of(fg, look)).lineLimit(1)
             .padding(.horizontal, 9).padding(.vertical, 3)

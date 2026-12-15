@@ -5,7 +5,7 @@ import UIKit
 //   · 날짜별로 묶고(오늘 · 어제), 마지막으로 본 뒤에 올라온 것에 「신규」
 //   · 「원문」 은 폰의 브라우저로 연다 (앱 안 브라우저는 쓰지 않는다)
 //   · 자동 번역은 하지 않는다 (HANDOFF 규칙) — 옛 앱의 「자동 번역된 글입니다 · 원문 보기」 줄은 없다.
-//   · 「관심 분야 선택」 · 연재 알림 단추는 푸시 알림(9번)과 함께 붙는다.
+//   · 「관심 분야 선택」 · 연재 구독 단추 — 옛 앱 catBar · notiSubBtn · notiSubBar (NotiView.swift)
 
 @MainActor func openLink(_ url: String?) {
     guard let s = url, s.hasPrefix("http://") || s.hasPrefix("https://"), let u = URL(string: s) else { return }
@@ -97,6 +97,7 @@ struct NewsView: View {
     @State private var seenAt = News.shared.newsSeenAt()
     @State private var open: J?
     @State private var apply = false
+    @State private var cats = false
     @State private var asked = News.shared.seriesAsked()
     @State private var started = false
 
@@ -132,9 +133,11 @@ struct NewsView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if busy && sub != "sr" { NoneText(s: I18n.t("뉴스 불러오는 중…"), look: look) }
                     else if sub == "kr" {
+                        CatBar { cats = true }
                         if !mine.isEmpty { byDay(mine, look) { n in if lang == "ko" { krRow(n, look) } else { wwRow(n, look) } } }
                         else { NoneText(s: I18n.t("아직 수집된 소식이 없습니다."), look: look, left: true) }
                     } else if sub == "ww" {
+                        CatBar { cats = true }
                         if !world.isEmpty {
                             Text(I18n.tsub("마지막 수집 {d} · {n}건", ["d": localDate(J(o: nw.news ?? [:]).s("updated")), "n": world.count]))
                                 .font(.system(size: 11)).foregroundStyle(td).padding(.horizontal, 18).padding(.top, 12)
@@ -160,6 +163,10 @@ struct NewsView: View {
         .task(id: sub) { if sub == "sr" { await nw.loadAdmin(); await nw.loadSeries() } }
         .fullScreenCover(item: Binding(get: { open.map { OpenJ(j: $0) } }, set: { open = $0?.j })) { o in
             SeriesView(x: o.j, rows: nw.series ?? [], onOpen: { open = $0 }, onClose: { open = nil })
+                .modifier(LookRoot(theme: st.theme, size: st.size))
+        }
+        .fullScreenCover(isPresented: $cats) {
+            NavigationStack { NotiCatsScreen { cats = false } }
                 .modifier(LookRoot(theme: st.theme, size: st.size))
         }
         .fullScreenCover(isPresented: $apply) {
@@ -247,6 +254,7 @@ struct NewsView: View {
                         Text(g.name.isEmpty ? I18n.t("연재에 포함되지 않은 글") : g.name).font(.system(size: 13.5, weight: .heavy)).foregroundStyle(OldColor.of(0xD6E2EC, look))
                         Spacer()
                         Text(I18n.tsub("{n}편@@개수", ["n": g.items.count])).font(.system(size: 11)).foregroundStyle(td)
+                        SubBtn(name: g.name)
                     }.padding(.horizontal, 22).padding(.bottom, 6)
                     ForEach(Array(g.items.enumerated()), id: \.offset) { _, x in
                         Button { open = x } label: {
@@ -392,6 +400,8 @@ private struct SeriesView: View {
                         Text([x.s("author") ?? "", x.s("source") ?? "", String((x.s("date") ?? "").prefix(10))].filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.system(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, look))
                     }.padding(.horizontal, 14).padding(.vertical, 10)
+                    // 옛 앱 notiSubBar — 어느 연재인지와 구독 단추
+                    SubBar(name: News.seriesName(x))
                     if !News.seriesMine(x) {
                         AlertCard(warn: false, title: I18n.t("원문")) {
                             if let ot = x.s("origTitle"), !ot.isEmpty { Text(ot).font(.system(size: 13)).foregroundStyle(OldColor.of(0xD6E2EC, look)) }

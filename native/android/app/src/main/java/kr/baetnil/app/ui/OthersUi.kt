@@ -46,6 +46,7 @@ fun OChip(s: String, kind: String = "") {
         "good" -> Triple(0x17453A, 0x7AEFAA, 0x2A6A58)
         "engon" -> Triple(0x14304A, 0x7AEFAA, 0x24486C)
         "engoff" -> Triple(0x2A1A1A, 0xFF9A8A, 0x2A1A1A)
+        "mute" -> Triple(0x1A2430, 0x7B8794, 0x26323F)
         else -> Triple(0x14304A, 0x9ED0F5, 0x24486C)
     }
     Text(s, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(fg, look), maxLines = 1,

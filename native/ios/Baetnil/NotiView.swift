@@ -1,0 +1,454 @@
+import SwiftUI
+
+/*
+ * 알림 — 옛 앱 openNoti · notiToggleAll · notiToggle · notiTime · notiPick · notiWakeAll ·
+ *   notiSubToggle · notiCatToggle · notiSubBtn · notiSubBar · newsCats · openNotiCats · openNotiSubs · notiSoonHtml ·
+ *   maintNotiRow · maintNotiToggle · maintSnooze 그대로. 안드로이드 NotiUi.kt 와 같다.
+ */
+
+@MainActor private func notiDeniedTell() {
+    Say.tell(I18n.t("휴대폰에서 이 앱의 알림이 차단되어 있습니다.\n\n휴대폰 설정 → 앱 → 뱃일 → 알림에서 켜 주세요."), big: true)
+}
+
+// ★ 전체 알림이 꺼져 있으면 구독해 봐야 아무것도 안 온다. 처음 구독할 때 같이 켜 주되, 말없이 켜지는 않는다.
+@MainActor private func notiWakeAll() async -> Bool {
+    let n = Noti.shared
+    if n.cfg.on { return true }
+    if await Noti.ask() == "denied" {
+        notiDeniedTell()
+        return false
+    }
+    var c = n.cfg
+    c.on = true
+    n.set(c)
+    Say.tell(I18n.t("알림을 함께 켰습니다.\n\n메뉴 › 설정 › 알림 에서 언제든 끄실 수 있습니다."), kind: "good")
+    return true
+}
+
+@MainActor func notiSubToggle(_ name: String) {
+    let s = name.trimmingCharacters(in: .whitespaces)
+    if s.isEmpty { return }
+    Task { @MainActor in
+        var list = Noti.shared.cfg.series
+        if let i = list.firstIndex(of: s) { list.remove(at: i) }
+        else {
+            if !(await notiWakeAll()) { return }
+            list.append(s)
+        }
+        var c = Noti.shared.cfg
+        c.series = list
+        Noti.shared.set(c)
+    }
+}
+
+@MainActor func notiCatToggle(_ kind: String, _ cat: String) {
+    let s = cat.trimmingCharacters(in: .whitespaces)
+    if s.isEmpty { return }
+    Task { @MainActor in
+        var list = Noti.cats(Noti.shared.cfg, kind)
+        if let i = list.firstIndex(of: s) { list.remove(at: i) }
+        else {
+            if !(await notiWakeAll()) { return }
+            list.append(s)
+        }
+        Noti.shared.set(Noti.withCats(Noti.shared.cfg, kind, list))
+    }
+}
+
+// 연재 구독 단추 — 세 자리가 같은 것을 쓴다 (옛 앱 notiSubBtn)
+struct SubBtn: View {
+    let name: String
+    @ObservedObject private var nt = Noti.shared
+    var body: some View {
+        let n = name.trimmingCharacters(in: .whitespaces)
+        if !n.isEmpty {
+            if nt.cfg.series.contains(n) {
+                Button(I18n.t("구독 중")) { notiSubToggle(n) }.buttonStyle(.borderedProminent)
+            } else {
+                Button(I18n.t("구독")) { notiSubToggle(n) }.buttonStyle(.bordered)
+            }
+        }
+    }
+}
+
+// 연재 글 위쪽 — 어느 연재인지와 구독 단추 (옛 앱 notiSubBar)
+struct SubBar: View {
+    let name: String
+    var body: some View {
+        let n = name.trimmingCharacters(in: .whitespaces)
+        if !n.isEmpty {
+            HStack {
+                Text(n).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                SubBtn(name: n)
+            }.padding(.horizontal, 18).padding(.vertical, 4)
+        }
+    }
+}
+
+// 뉴스 위 「관심 분야 선택」 단추 (옛 앱 catBar)
+struct CatBar: View {
+    let onOpen: () -> Void
+    @ObservedObject private var nt = Noti.shared
+    var body: some View {
+        let n = nt.cfg.krCats.count + nt.cfg.wwCats.count
+        HStack {
+            Spacer()
+            Button(action: onOpen) {
+                HStack(spacing: 6) {
+                    Text(I18n.t("관심 분야 선택"))
+                    if n > 0 { OChip(s: String(n)) }
+                }
+            }.buttonStyle(.bordered)
+        }.padding(.horizontal, 20).padding(.vertical, 6)
+    }
+}
+
+// 목록에 실제로 있는 분야만 (옛 앱 newsCats) — 이미 골라 둔 것은 오늘 목록에 없어도 남긴다
+@MainActor func newsCats(_ kind: String) -> [String] {
+    let nw = News.shared
+    let lang = I18n.lang()
+    let gov = (nw.kr?["gov"] as? [Any] ?? []).compactMap { $0 as? [String: Any] }.map { J(o: $0) }
+    let items = (nw.news?["items"] as? [Any] ?? []).compactMap { $0 as? [String: Any] }.map { J(o: $0) }
+    let home = lang == "ko" ? gov : items.filter { ($0.s("lang") ?? "en") == lang }
+    let world = lang == "ko" ? items : items.filter { ($0.s("lang") ?? "en") != lang }
+    var out: [String] = []
+    for n in (kind == "ww" ? world : home) {
+        let c = (n.s("cat") ?? "").trimmingCharacters(in: .whitespaces)
+        if !c.isEmpty && !out.contains(c) { out.append(c) }
+    }
+    for c in Noti.cats(Noti.shared.cfg, kind) where !out.contains(c) { out.append(c) }
+    let ko = Locale(identifier: "ko")
+    return out.sorted { $0.compare($1, locale: ko) == .orderedAscending }
+}
+
+private struct NotiSoon: View {
+    var body: some View {
+        Text(I18n.t("알림 발송 기능은 아직 준비 중입니다. 여기서 선택하신 설정은 저장해 두었다가 준비가 끝나면 적용합니다."))
+            .font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20).padding(.vertical, 14)
+    }
+}
+
+private struct NotiLbl: View {
+    let s: String
+    var body: some View {
+        Text(s).font(.system(size: 12, weight: .bold)).foregroundStyle(Sem.cur.muted)
+            .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 6)
+    }
+}
+
+// 고르는 칩 (옛 앱 .catbtn · .optb)
+private struct NotiChip: View {
+    let s: String
+    let on: Bool
+    let tap: () -> Void
+    var body: some View {
+        Button(action: tap) {
+            Text(s).font(.system(size: 16)).padding(.horizontal, 12).padding(.vertical, 6)
+                .foregroundStyle(on ? Color.white : Color.primary)
+                .background(Capsule().fill(on ? Sem.cur.accent : Color.clear))
+                .overlay(Capsule().stroke(Sem.cur.line, lineWidth: 1))
+        }.buttonStyle(.plain)
+    }
+}
+
+// 관심 분야 고르기 (옛 앱 openNotiCats)
+struct NotiCatsScreen: View {
+    var onClose: (() -> Void)? = nil
+    @ObservedObject private var nt = Noti.shared
+    @ObservedObject private var nw = News.shared
+    @State private var ready = false
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if !ready {
+                    ONone(s: I18n.t("불러오는 중…"))
+                } else {
+                    Text(I18n.t("선택한 분야의 소식만 매일 아침 한 번에 알려 드립니다."))
+                        .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20).padding(.vertical, 12)
+                    let blocks = [("kr", News.homeName()), ("ww", I18n.t("세계 소식"))].map { ($0.0, $0.1, newsCats($0.0)) }.filter { !$0.2.isEmpty }
+                    ForEach(blocks, id: \.0) { kind, title, cats in
+                        NotiLbl(s: title)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(cats, id: \.self) { c in
+                                    NotiChip(s: News.catName(c), on: Noti.cats(nt.cfg, kind).contains(c)) { notiCatToggle(kind, c) }
+                                }
+                            }.padding(.horizontal, 16)
+                        }
+                    }
+                    if blocks.isEmpty { ONone(s: I18n.t("아직 수집된 소식이 없어 선택할 분야가 없습니다.")) }
+                    NotiSoon()
+                }
+            }
+        }
+        .navigationTitle(I18n.t("관심 분야"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let onClose {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button { onClose() } label: { Image(systemName: "chevron.left") }.accessibilityLabel(I18n.t("뒤로"))
+                }
+            }
+        }
+        .task {
+            if nw.kr == nil { await nw.loadKr() }
+            if nw.news == nil { await nw.loadNews() }
+            ready = true
+        }
+    }
+}
+
+// 구독한 연재 (옛 앱 openNotiSubs) — 없어진 연재라도 구독해 두었으면 보여 준다
+struct NotiSubsScreen: View {
+    @ObservedObject private var nt = Noti.shared
+    @ObservedObject private var nw = News.shared
+    @State private var ready = false
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if !ready {
+                    ONone(s: I18n.t("불러오는 중…"))
+                } else {
+                    let names = subNames()
+                    if names.isEmpty { ONone(s: I18n.t("아직 올라온 연재가 없습니다.")) }
+                    ForEach(names, id: \.self) { n in
+                        HStack {
+                            Text(n).font(.system(size: 16)).frame(maxWidth: .infinity, alignment: .leading)
+                            SubBtn(name: n)
+                        }.padding(.horizontal, 20).padding(.vertical, 8)
+                        Divider()
+                    }
+                    NotiSoon()
+                }
+            }
+        }
+        .navigationTitle(I18n.t("구독한 연재"))
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await nw.loadSeries()
+            ready = true
+        }
+    }
+    private func subNames() -> [String] {
+        var names: [String] = []
+        for x in nw.series ?? [] {
+            let n = News.seriesName(x)
+            if !n.isEmpty && !names.contains(n) { names.append(n) }
+        }
+        for n in nt.cfg.series where !names.contains(n) { names.append(n) }
+        return names
+    }
+}
+
+// 켜고 끄는 줄 (옛 앱 openNoti row)
+private struct NotiRow: View {
+    let title: String
+    let sub: String
+    let on: Bool
+    let flip: () -> Void
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).fontWeight(.bold)
+                if !sub.isEmpty { Text(sub).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+            Toggle("", isOn: Binding(get: { on }, set: { _ in flip() })).labelsHidden()
+        }.padding(.horizontal, 20).padding(.vertical, 10)
+    }
+}
+
+// 골라 둔 것이 몇 개인가를 보여 주고 고르러 가는 줄 (옛 앱 openNoti go)
+private struct NotiGo: View {
+    let title: String
+    let sub: String
+    let n: Int
+    let open: () -> Void
+    var body: some View {
+        Button(action: open) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).fontWeight(.bold)
+                    Text(sub).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                if n > 0 { OChip(s: I18n.tsub("{n}개", ["n": n])) }
+                Text("›").font(.system(size: 18)).foregroundStyle(Sem.cur.muted).padding(.leading, 8)
+            }.contentShape(Rectangle())
+        }.buttonStyle(.plain).padding(.horizontal, 20).padding(.vertical, 10)
+    }
+}
+
+// 눌러서 고르는 줄 (옛 앱 maintWhenRows pick) — 숫자를 손으로 찍게 하지 않는다
+private struct NotiPick: View {
+    let lbl: String
+    let opts: [Int]
+    let cur: Int
+    let name: (Int) -> String
+    let pick: (Int) -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(lbl).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(opts, id: \.self) { v in NotiChip(s: name(v), on: cur == v) { pick(v) } }
+                }
+            }
+        }.padding(.horizontal, 20).padding(.vertical, 4)
+    }
+}
+
+// 시각 칸 (옛 앱 hmField) — 숫자 자판으로 치고, 친 것을 말로 되비친다
+struct HmField: View {
+    let value: String
+    let onSet: (String) -> Void
+    @State private var txt = ""
+    @FocusState private var focus: Bool
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            TextField("--:--", text: $txt)
+                .keyboardType(.numberPad)
+                .font(.system(size: 16))
+                .frame(width: 90)
+                .textFieldStyle(.roundedBorder)
+                .focused($focus)
+                .onChange(of: txt) { v in
+                    let x = Hm.type(v)
+                    if x != v { txt = x }
+                }
+                .onChange(of: focus) { f in if !f { commit() } }
+                .onSubmit { commit() }
+            let say = Hm.say(txt)
+            if !say.isEmpty { Text(say).font(.system(size: 12)).foregroundStyle(Sem.cur.muted) }
+        }
+        .onAppear { txt = Hm.norm(value) }
+        .onChange(of: value) { v in txt = Hm.norm(v) }
+    }
+    private func commit() {
+        guard let v = Hm.parse(txt) else {
+            Say.tell(I18n.t("시각은 0000~2359 사이로 입력해 주세요."))
+            txt = Hm.norm(value)
+            return
+        }
+        txt = v
+        if !v.isEmpty && v != Hm.norm(value) { onSet(v) }
+    }
+}
+
+// 알림 화면 (옛 앱 openNoti)
+struct NotiScreen: View {
+    @ObservedObject private var nt = Noti.shared
+    @State private var page: String? = nil
+    var body: some View {
+        let d = nt.cfg
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                NotiRow(title: I18n.t("알림 받기"), sub: I18n.t("이 설정을 끄면 아래 알림이 모두 꺼집니다"), on: d.on) {
+                    if d.on {
+                        flip { $0.on = false }
+                    } else {
+                        Task { @MainActor in
+                            if await Noti.ask() == "denied" { notiDeniedTell() } else { flip { $0.on = true } }
+                        }
+                    }
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    NotiLbl(s: I18n.t("나에게 오는 알림"))
+                    NotiRow(title: I18n.t("내 글에 댓글"), sub: I18n.t("게시판 · 정박지"), on: d.myComment) { flip { $0.myComment.toggle() } }
+                    NotiLbl(s: I18n.t("내 배"))
+                    NotiRow(title: I18n.t("정비 · 점검 기한"), sub: Noti.whenText(d), on: d.maint) { flip { $0.maint.toggle() } }
+                    if d.maint {
+                        NotiPick(lbl: I18n.t("사전 알림"), opts: Noti.BEFORE_OPT, cur: d.maintBefore, name: Noti.beforeName) { v in flip { $0.maintBefore = v } }
+                        NotiPick(lbl: I18n.t("기한 경과 후 다시 알림"), opts: Noti.AGAIN_OPT, cur: d.maintAgain, name: Noti.againName) { v in flip { $0.maintAgain = v } }
+                        HStack {
+                            Text(I18n.t("알림 시각")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                            HmField(value: d.maintAt) { v in flip { $0.maintAt = v.isEmpty ? "09:00" : v } }
+                        }.padding(.horizontal, 20).padding(.vertical, 4)
+                        if d.maintAgain > 0 {
+                            Text(I18n.tsub("기한이 지난 후 최대 {n}번 다시 알립니다", ["n": Noti.AGAIN_TIMES]))
+                                .font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20)
+                        }
+                    }
+                    NotiRow(title: I18n.t("우리 배 출항 예정"), sub: I18n.t("일정을 등록한 분이 선택한 사람에게만 전송됩니다"), on: d.boatPlan) { flip { $0.boatPlan.toggle() } }
+                    NotiLbl(s: I18n.t("구독 · 관심"))
+                    NotiGo(title: I18n.t("구독한 연재"), sub: I18n.t("연재에서 [구독]을 누르면 새 글이 올라올 때 알려 드립니다"), n: d.series.count) { page = "subs" }
+                    NotiGo(title: I18n.t("관심 분야 소식"), sub: I18n.t("뉴스에서 [관심 분야 선택]을 누르면 선택할 수 있습니다"), n: d.krCats.count + d.wwCats.count) { page = "cats" }
+                    NotiLbl(s: I18n.t("야간"))
+                    NotiRow(title: I18n.t("야간 알림 끄기"), sub: I18n.t("그 사이에 온 알림은 아침에 한 번에 보내 드립니다"), on: d.quiet) { flip { $0.quiet.toggle() } }
+                    HStack(spacing: 8) {
+                        Text(I18n.t("시각")).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+                        HmField(value: d.from) { v in if !v.isEmpty { flip { $0.from = v } } }
+                        Text("~").foregroundStyle(Sem.cur.muted)
+                        HmField(value: d.to) { v in if !v.isEmpty { flip { $0.to = v } } }
+                    }.padding(.horizontal, 20).padding(.vertical, 4)
+                }.opacity(d.on ? 1 : 0.45)
+                Text(I18n.t("정비 · 점검 기한 알림은 휴대폰에서 직접 울립니다. 댓글 · 구독한 연재 · 관심 분야 알림은 로그인 후 앱에서만 받을 수 있습니다."))
+                    .font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20).padding(.vertical, 10)
+                Text(I18n.t("휴대폰에서 알림이 차단되어 있으면 여기서 켜도 알림이 오지 않습니다. 휴대폰 설정에서도 허용해 주세요."))
+                    .font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20)
+            }.padding(.bottom, 40)
+        }
+        .navigationTitle(I18n.t("알림"))
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(isPresented: Binding(get: { page != nil }, set: { if !$0 { page = nil } })) {
+            if page == "subs" { NotiSubsScreen() } else { NotiCatsScreen() }
+        }
+    }
+    private func flip(_ f: (inout NotiCfg) -> Void) {
+        var c = nt.cfg
+        f(&c)
+        nt.set(c)
+    }
+}
+
+// 정비 상세 — 이 항목 알림 · 미루기 (옛 앱 maintNotiRow · maintNotiToggle · maintSnooze)
+struct MaintNotiRow: View {
+    let o: J
+    let locked: Bool
+    let set: (J) -> Void
+    var body: some View {
+        let on = Noti.itemOn(o)
+        let sn = Noti.snoozed(o)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(I18n.t("이 항목 알림")).fontWeight(.bold)
+                    Text(!on ? I18n.t("알림 받지 않음") : sn ? I18n.tsub("{d}까지 미뤄 둠", ["d": o.s("snooze") ?? ""]) : I18n.t("기한이 다가오면 알려 드립니다"))
+                        .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                // ★ 5.42 — 보기 전용이면 감춘다. 배 기록 it.noti 를 바꾼다
+                if !locked {
+                    Toggle("", isOn: Binding(get: { on }, set: { v in
+                        put { m in
+                            m["noti"] = v
+                            if v { m["snooze"] = "" }
+                        }
+                    })).labelsHidden()
+                }
+            }
+            if !locked && on {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        Text(I18n.t("미루기")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        ForEach(Noti.SNOOZE, id: \.0) { days, name in
+                            Button(I18n.t(name)) {
+                                let d = Calendar.current.date(byAdding: .day, value: days, to: Date()) ?? Date()
+                                put { m in
+                                    m["snooze"] = MaintLast.ymd(d)
+                                    m["noti"] = true
+                                }
+                            }.buttonStyle(.bordered)
+                        }
+                        if !(o.s("snooze") ?? "").isEmpty {
+                            Button(I18n.t("알림 다시 받기")) { put { m in m["snooze"] = "" } }.foregroundStyle(Sem.cur.green)
+                        }
+                    }
+                }
+            }
+        }.padding(.vertical, 6)
+    }
+    private func put(_ f: (inout [String: Any]) -> Void) {
+        var m = o.o
+        f(&m)
+        m["seed"] = false
+        set(J(o: m))
+    }
+}

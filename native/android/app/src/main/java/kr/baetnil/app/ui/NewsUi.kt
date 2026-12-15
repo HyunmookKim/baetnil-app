@@ -37,7 +37,7 @@ import java.time.*
 //   · 날짜별로 묶고(오늘 · 어제), 마지막으로 본 뒤에 올라온 것에 「신규」
 //   · 「원문」 은 폰의 브라우저로 연다 (앱 안 브라우저는 쓰지 않는다)
 //   · 자동 번역은 하지 않는다 (HANDOFF 규칙) — 옛 앱의 「자동 번역된 글입니다 · 원문 보기」 줄은 없다.
-//   · 「관심 분야 선택」 · 연재 알림 단추는 푸시 알림(9번)과 함께 붙는다.
+//   · 「관심 분야 선택」 · 연재 구독 단추 — 옛 앱 catBar · notiSubBtn · notiSubBar (NotiUi.kt)
 
 fun openLink(c: android.content.Context, url: String?) {
     val u = url?.takeIf { it.startsWith("http://") || it.startsWith("https://") } ?: return
@@ -84,6 +84,7 @@ fun NewsScreen() {
     var open by remember { mutableStateOf<JsonObject?>(null) }
     var apply by remember { mutableStateOf(false) }
     var asked by remember { mutableStateOf(News.seriesAsked()) }
+    var cats by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         busy = news == null || kr == null
@@ -115,13 +116,19 @@ fun NewsScreen() {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
             if (busy && sub != "sr") { None(t("뉴스 불러오는 중…"), look); return@Column }
             when (sub) {
-                "kr" -> if (mine.isNotEmpty()) ByDay(mine, seenAt, look) { n -> if (lang == "ko") KrRow(n, seenAt, look) else WwRow(n, seenAt, look) }
-                        else None(t("아직 수집된 소식이 없습니다."), look, left = true)
-                "ww" -> if (world.isNotEmpty()) {
+                "kr" -> {
+                    CatBar { cats = true }
+                    if (mine.isNotEmpty()) ByDay(mine, seenAt, look) { n -> if (lang == "ko") KrRow(n, seenAt, look) else WwRow(n, seenAt, look) }
+                    else None(t("아직 수집된 소식이 없습니다."), look, left = true)
+                }
+                "ww" -> {
+                    CatBar { cats = true }
+                    if (world.isNotEmpty()) {
                             Text(tsub("마지막 수집 {d} · {n}건", mapOf("d" to localDate(news?.s("updated")), "n" to world.size)),
                                 Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp), fontSize = 11.sp, color = td)
                             ByDay(world, seenAt, look) { n -> WwRow(n, seenAt, look) }
                         } else None(t("아직 수집된 뉴스가 없습니다.") + "\n" + t("잠시 후 다시 확인해 주세요."), look)
+                }
                 else -> {
                     val can = adm != null && News.canSeries()
                     // 연재자면 올리는 단추(플로팅), 아니면 신청하는 길
@@ -133,6 +140,7 @@ fun NewsScreen() {
                             Row(Modifier.padding(horizontal = 22.dp).padding(bottom = 6.dp), verticalAlignment = Alignment.Bottom) {
                                 Text(g.name.ifEmpty { t("연재에 포함되지 않은 글") }, Modifier.weight(1f), fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(0xD6E2EC, look))
                                 Text(tsub("{n}편@@개수", mapOf("n" to g.items.size)), fontSize = 11.sp, color = td)
+                                SubBtn(g.name)
                             }
                             g.items.forEach { x ->
                                 Column(Modifier.fillMaxWidth().clickable { open = x }.padding(horizontal = 18.dp, vertical = 15.dp)) {
@@ -153,6 +161,7 @@ fun NewsScreen() {
     }
     open?.let { x -> SeriesView(x, series ?: emptyList(), look, onOpen = { open = it }) { open = null } }
     if (apply) SeriesApply(look, onClose = { apply = false }) { asked = News.seriesAsked() }
+    if (cats) NotiCatsScreen { cats = false }
 }
 
 private fun noStr(v: String) = v.toDoubleOrNull()?.let { if (it == Math.floor(it)) it.toLong().toString() else v } ?: v
@@ -309,6 +318,8 @@ private fun SeriesView(x: JsonObject, rows: List<JsonObject>, look: Look, onOpen
                         x.s("no")?.takeIf { it.isNotEmpty() && it != "0" }?.let { Chip(tsub("{n}편", mapOf("n" to noStr(it))), look) }
                         Text(listOf(x.s("author") ?: "", x.s("source") ?: "", (x.s("date") ?: "").take(10)).filter { it.isNotEmpty() }.joinToString(" · "), fontSize = 12.5.sp, color = OldColor.of(0x8A97A8, look))
                     }
+                    // 옛 앱 notiSubBar — 어느 연재인지와 구독 단추
+                    SubBar(News.seriesName(x))
                     if (!News.seriesMine(x)) AlertCard(false, t("원문"), look) {
                         x.s("origTitle")?.takeIf { it.isNotEmpty() }?.let { Text(it, fontSize = 13.sp, color = OldColor.of(0xD6E2EC, look)) }
                         x.s("link")?.takeIf { it.isNotEmpty() }?.let { l -> Text(l, Modifier.padding(top = 7.dp).clickable { openLink(c, l) }, fontSize = 11.sp, color = OldColor.of(0x9CC6E8, look), textDecoration = TextDecoration.Underline) }

@@ -26,8 +26,8 @@ struct Kind {
     var after: (@MainActor (F, J, Bool, @escaping (J) -> Void) -> AnyView)? = nil
     // 목록 줄 오른쪽 상태 글자 (옛 앱 .st late · soon · ok · none)
     var badge: ((J, Logic.VR) -> (String, String)?)? = nil
-    // 목록 줄 이름 옆 칩 (옛 앱 정기점검 담당자 whochip) — 지금 배를 함께 받는다
-    var chip: (@MainActor (J, J?) -> String?)? = nil
+    // 목록 줄 이름 옆 칩들 [글, 종류] (옛 앱 정기점검 담당자 whochip · 알림 꺼짐 · 미룸) — 지금 배를 함께 받는다
+    var chip: (@MainActor (J, J?) -> [(String, String)])? = nil
     // 단추를 누르기 전에 물을 말 (옛 앱 mrComplete 「"{name}"을(를) 오늘({d}) 완료 처리할까요?」)
     var actAsk: ((J, String) -> String?)? = nil
     // 창 맨 아래 (옛 앱 정기점검의 이력 · 이 항목의 정비수첩)
@@ -68,7 +68,9 @@ struct RecScreen: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
                             Text(k.name(o).isEmpty ? I18n.t("(이름 없음)") : k.name(o)).fontWeight(.semibold)
-                            if let c = k.chip?(o, st.boat) { OChip(s: c) }
+                            if let cs = k.chip?(o, st.boat) {
+                                ForEach(Array(cs.enumerated()), id: \.offset) { _, c in OChip(s: c.0, kind: c.1) }
+                            }
                             Spacer(minLength: 0)
                             if let b = k.badge?(o, hub.vr) {
                                 let sem = Sem.cur

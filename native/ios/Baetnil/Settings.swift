@@ -97,6 +97,15 @@ struct SettingsView: View {
                         }
                     }
                 }
+                // 옛 앱 설정 「알림」 줄 (openNoti)
+                Section(I18n.t("알림")) {
+                    NavigationLink { NotiScreen() } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(I18n.t("알림")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
+                            Text(I18n.t("댓글 · 정비 기한 · 관심 있는 글")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        }
+                    }
+                }
                 // ★ 5.40 — 항적 기록 간격 (옛 앱 「설정 › 항적 › 기록 간격」 — OsmAnd 「여행 레코딩 › 기록 간격」)
                 Section(I18n.t("항적")) {
                     NavigationLink { TrkIntView() } label: {

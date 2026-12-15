@@ -235,8 +235,14 @@ object Kinds {
         name = { it.s("name") ?: "" },
         sub = ::maintSub,
         badge = { o -> Logic.mStatus(o, Logic.vrFlow.value).let { it.text to it.k } },
-        // 옛 앱 renderMaintList — 담당자가 있으면 이름 칩 (whochip)
-        chip = { o, b -> o.s("who")?.ifEmpty { null }?.let { Tasks.ownerName(b, it) } },
+        // 옛 앱 renderMaintList — 담당자가 있으면 이름 칩 (whochip), 알림을 껐거나 미뤘으면 그 칩
+        chip = { o, b ->
+            val out = ArrayList<Pair<String, String>>()
+            o.s("who")?.ifEmpty { null }?.let { out.add(Tasks.ownerName(b, it) to "") }
+            if (!Noti.itemOn(o)) out.add(t("알림 꺼짐") to "mute")
+            else if (Noti.snoozed(o)) out.add(t("미룸") to "mute")
+            out
+        },
         fields = listOf(
             F("name", "이름", ph = "점검 항목 이름"),
             F("grp", "계통"),
@@ -263,8 +269,9 @@ object Kinds {
             if (f.key == "lastDate") MaintLast(o)
             if (f.key == (if (Logic.mHasMonths(o)) "soonDays" else "lastDate")) {
                 GearPickRow(o, edit, set)
-                // 옛 앱 — 장비 줄 밑에 「담당」 줄 (pickAssignee)
+                // 옛 앱 — 장비 줄 밑에 「담당」 줄 (pickAssignee), 그 밑에 이 항목 알림 (maintNotiRow)
                 TaskRow(o, set)
+                MaintNotiRow(o, !edit, set)
             }
         },
         fresh = { obj("id" to Store.newId(), "grp" to "기타", "name" to "", "months" to 12, "unit" to "m", "lastDate" to "",

@@ -55,8 +55,8 @@ data class Kind(
     val after: (@Composable (F, JsonObject, Boolean, (JsonObject) -> Unit) -> Unit)? = null,
     // 목록 줄 오른쪽 상태 글자 (옛 앱 .st late · soon · ok · none)
     val badge: ((JsonObject) -> Pair<String, String>?)? = null,
-    // 목록 줄 이름 옆 칩 (옛 앱 정기점검 담당자 whochip) — 지금 배를 함께 받는다
-    val chip: ((JsonObject, JsonObject?) -> String?)? = null,
+    // 목록 줄 이름 옆 칩들 [글, 종류] (옛 앱 정기점검 담당자 whochip · 알림 꺼짐 · 미룸) — 지금 배를 함께 받는다
+    val chip: ((JsonObject, JsonObject?) -> List<Pair<String, String>>)? = null,
     // 단추를 누르기 전에 물을 말 (옛 앱 mrComplete 「"{name}"을(를) 오늘({d}) 완료 처리할까요?」)
     val actAsk: ((JsonObject, String) -> String?)? = null,
     // 창 맨 아래 (옛 앱 정기점검의 이력 · 이 항목의 정비수첩)
@@ -99,9 +99,9 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
                 Column(Modifier.fillMaxWidth().clickable { isNew = false; open = o }.padding(vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(k.name(o).ifBlank { t("(이름 없음)") }, Modifier.weight(1f, fill = false), fontWeight = FontWeight.SemiBold)
-                        k.chip?.invoke(o, boatNow)?.let {
+                        k.chip?.invoke(o, boatNow)?.forEach { (c, ck) ->
                             Spacer(Modifier.width(6.dp))
-                            OChip(it)
+                            OChip(c, ck)
                         }
                         Spacer(Modifier.weight(1f))
                         remember(o, vr, gdb) { k.badge?.invoke(o) }?.let { (txt, kk) ->

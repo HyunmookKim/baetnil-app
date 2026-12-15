@@ -37,6 +37,10 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
     if (page == "trash") { Trash { page = "" }; return }
     if (page == "trkint") { TrkInt { page = "" }; return }
     if (page == "muted") { MutedPeople { page = "" }; return }
+    if (page == "noti") {
+        NotiScreen { page = "" }
+        return
+    }
     // 옛 앱 계류장 [정보] → openBoatInfo — 그 배로 바꾼 뒤 배 정보를 연다
     if (page == "join") {
         JoinByCode { page = "" }
@@ -122,6 +126,13 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                     Row(Modifier.fillMaxWidth().clickable { Store.setCc(k); cc = k }, verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(cc == k, { Store.setCc(k); cc = k }); Text(t(n))
                     }
+                }
+            }
+            // 옛 앱 설정 「알림」 줄 (openNoti)
+            Sec(t("알림")) {
+                Column(Modifier.fillMaxWidth().clickable { page = "noti" }.padding(vertical = 6.dp)) {
+                    Text(t("알림"), fontWeight = FontWeight.SemiBold)
+                    Text(t("댓글 · 정비 기한 · 관심 있는 글"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             // ★ 5.40 — 항적 기록 간격 (옛 앱 「설정 › 항적 › 기록 간격」 — OsmAnd 「여행 레코딩 › 기록 간격」)

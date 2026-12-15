@@ -307,8 +307,9 @@ enum Kinds {
             if last { MaintLast(o: o) }
             if pick {
                 GearPickRow(o: o, edit: edit, set: set)
-                // 옛 앱 — 장비 줄 밑에 「담당」 줄 (pickAssignee)
+                // 옛 앱 — 장비 줄 밑에 「담당」 줄 (pickAssignee), 그 밑에 이 항목 알림 (maintNotiRow)
                 TaskRow(o: o, set: set)
+                MaintNotiRow(o: o, locked: !edit, set: set)
             }
         })
     }
@@ -360,8 +361,14 @@ enum Kinds {
         // 옛 앱 — 임박 줄 밑에 장비 줄 (gearPickRow)
         after: maintAfter,
         badge: { o, vr in let s = Logic.mStatus(o, vr); return (s.text, s.k) },
-        // 옛 앱 renderMaintList — 담당자가 있으면 이름 칩 (whochip)
-        chip: { o, b in (o.s("who") ?? "").isEmpty ? nil : Tasks.ownerName(b, o.s("who")) },
+        // 옛 앱 renderMaintList — 담당자가 있으면 이름 칩 (whochip), 알림을 껐거나 미뤘으면 그 칩
+        chip: { o, b in
+            var out: [(String, String)] = []
+            if let w = o.s("who"), !w.isEmpty { out.append((Tasks.ownerName(b, w), "")) }
+            if !Noti.itemOn(o) { out.append((I18n.t("알림 꺼짐"), "mute")) }
+            else if Noti.snoozed(o) { out.append((I18n.t("미룸"), "mute")) }
+            return out
+        },
         actAsk: { o, label in label == "완료 처리" ? I18n.tsub("\"{name}\"을(를) 오늘({d}) 완료 처리할까요?", ["name": o.s("name") ?? "", "d": today()]) : nil },
         // 옛 앱 — 이력 밑에 「이 항목의 정비수첩」 · 「+ 정비수첩에 작업 방법 기록」
         foot: maintFoot)
