@@ -195,12 +195,15 @@ struct BoatInfo: View {
     @ObservedObject private var st = Store.shared
     @State private var pick = false
     @State private var pub = false
+    @State private var crew: String? = nil
     var body: some View {
         let locked = st.locked
         Group {
             if let b = st.boats.first(where: { $0.id == boatId }) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
+                        // 옛 앱 BOAT_TABS2 — 회원명부 · 등급 설정 · 참여신청 · 공개설정
+                        CrewTabs(b: b) { crew = $0 }
                         BoatText(b: b, key: "name", label: "이름", ph: "예: 여수 Sunshine", locked: locked) { field(b, "name", $0) }
                         if locked { RoRow(label: I18n.t("종류"), v: I18n.t(Store.BOAT_TYPES.first { $0.0 == b.s("type") }?.1 ?? "")) }
                         else { TypePick(type: b.s("type") ?? "other", enabled: true) { field(b, "type", $0) } }
@@ -219,6 +222,8 @@ struct BoatInfo: View {
                         }
                         // 옛 앱 openBoat('info') — 배 둘러보기 · 영업용 두 줄
                         BoatPubRows(b: b) { pub = true }
+                        // 옛 앱 openBoat('info') — 참여 코드 · 신청 받기 · 함께 관리
+                        CrewInfoRows(b: b)
                         Spacer(minLength: 40)
                     }.padding(16)
                 }
@@ -229,6 +234,9 @@ struct BoatInfo: View {
         }
         .navigationTitle(I18n.t("배 정보"))
         .navigationDestination(isPresented: $pub) { PublishScreen(boatId: boatId) }
+        .navigationDestination(isPresented: Binding(get: { crew != nil }, set: { if !$0 { crew = nil } })) {
+            CrewDest(boatId: boatId, k: crew ?? "")
+        }
     }
     private func field(_ b: J, _ k: String, _ v: Any) { Store.shared.saveBoat(b.with([k: v])) }
 }

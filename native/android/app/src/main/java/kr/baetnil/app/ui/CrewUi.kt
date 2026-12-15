@@ -1,0 +1,525 @@
+package kr.baetnil.app.ui
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.*
+import kr.baetnil.app.I18n
+import kr.baetnil.app.data.*
+import kr.baetnil.app.t
+import kotlinx.coroutines.MainScope
+
+/*
+ * ★ 9 — 회원 명부 · 등급 설정 · 참여 신청 · 함께 관리 · 참여 코드로 신청
+ *   옛 앱 BOAT_TABS2 · boatTabsFor · openRoster · pickRank · removeMemberUI · editRoster · askPay · openRanks · addRankUI ·
+ *   editRankUI · renameRankUI · setPermUI · delRankUI · memberBlock · copyJoinCode · editMember · toggleOpenJoin ·
+ *   joinByCode · openJoinReqs · approveJoin · rejectJoin 그대로. 아이폰 CrewView.swift 와 같다.
+ *   「게시판」 · 「할일」 단추는 그 화면이 들어올 때 붙인다.
+ */
+
+private val crewScope = MainScope()
+
+// 옛 앱 BOAT_TABS2 — [키, 이름, 있어야 하는 권한(없으면 누구나)]. 등급이 낮은 사람에게는 아예 안 보인다.
+val CREW_TABS = listOf(Triple("roster", "회원명부", "roster"), Triple("ranks", "등급 설정", "ranks"),
+    Triple("joins", "참여신청", "members"), Triple("publish", "공개설정", "publish"))
+
+@Composable
+fun CrewTabs(b: JsonObject, onOpen: (String) -> Unit) {
+    val list = CREW_TABS.filter { Perm.can(b, it.third, "view") }
+    if (list.isEmpty()) return
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        list.forEach { (k, n, _) -> AssistChip({ onOpen(k) }, { Text(t(n)) }) }
+    }
+}
+
+// 한 사람 줄 (옛 앱 .fleet)
+@Composable
+private fun MemRow(m: Crew.Mem, sub: String?, right: @Composable RowScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(m.name, fontWeight = FontWeight.SemiBold)
+            if (m.me) OChip(t("나"))
+            OChip(m.rankName)
+        }
+        if (sub != null) Text(sub, fontSize = 13.sp, color = LocalSem.current.muted)
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End), content = right)
+    }
+    HorizontalDivider()
+}
+
+private fun rankOpts(b: JsonObject): List<Opt> = Crew.lower(b).map { Opt(it.s("id") ?: "", it.s("name") ?: "", Crew.summary(it), tr = false) }
+
+// ── 회원 명부 (옛 앱 openRoster)
+@Composable
+fun RosterScreen(boatId: String, onClose: () -> Unit) {
+    val boats by Store.boats.collectAsState(initial = emptyList())
+    val locked by Store.locked.collectAsState()
+    val b = boats.firstOrNull { it.s("id") == boatId }
+    val scope = rememberCoroutineScope()
+    var prof by remember { mutableStateOf<Crew.Mem?>(null) }
+    var rank by remember { mutableStateOf<Crew.Mem?>(null) }
+    var edit by remember { mutableStateOf<Crew.Mem?>(null) }
+    FullPane(t("회원 명부"), onClose) {
+        if (b == null) return@FullPane
+        val seeDues = Perm.can(b, "dues", "view")
+        val editD = Perm.can(b, "dues", "write")
+        val canMem = Perm.can(b, "members", "write")
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            val al = if (seeDues) Crew.alerts(b) else emptyList()
+            if (al.isNotEmpty()) Text(al.joinToString("\n"), color = LocalSem.current.amber, fontSize = 14.sp,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp))
+            Crew.rows(b).forEach { m ->
+                val r = Crew.rosterOf(b, m.uid)
+                val bits = mutableListOf<String>()
+                val cyc = r.s("duesCycle") ?: ""
+                if (seeDues && cyc.isNotEmpty()) bits.add(t("회비") + " " + t(Crew.DUES.firstOrNull { it.v == cyc }?.name ?: ""))
+                r.s("visitNote")?.ifEmpty { null }?.let { bits.add(it) }
+                if (Crew.isAway(b, m.uid)) {
+                    val note = r.s("awayNote") ?: ""
+                    bits.add(I18n.tsub("~{to} 부재", mapOf("to" to (r.s("awayTo") ?: ""))) + (if (note.isNotEmpty()) " ($note)" else ""))
+                }
+                if (seeDues && Crew.duesDue(b, m.uid)) bits.add(t("회비 미납"))
+                MemRow(m, bits.joinToString(" · ").ifEmpty { t("기록 없음") }) {
+                    // ★ 4.137 — 명부에서 그 사람 소개를 연다. 여기가 사람을 만나는 자리다.
+                    OutlinedButton({ prof = m }) { Text(t("소개@@남")) }
+                    if (editD && !locked) OutlinedButton({
+                        scope.launch { if (needEdit("회비 설정을 바꿉니다.")) edit = m }
+                    }) { Text(t("기록@@회비")) }
+                    if (canMem && Crew.canTouchMember(b, m.uid) && !locked) {
+                        OutlinedButton({
+                            scope.launch {
+                                if (!needEdit("이 사람의 등급을 변경합니다.")) return@launch
+                                if (Crew.lower(b).isEmpty()) Say.tell(t("부여할 수 있는 등급이 없습니다")) else rank = m
+                            }
+                        }) { Text(t("등급")) }
+                        OutlinedButton({ scope.launch { removeUI(b, m) } }) { Text(t("내보내기"), color = LocalSem.current.red) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(30.dp))
+        }
+    }
+    prof?.let { m -> ProfileView(m.uid, m.name) { prof = null } }
+    if (b != null) rank?.let { m ->
+        PickList(I18n.tsub("{name}의 등급", mapOf("name" to m.name)), rankOpts(b), m.rankId) { v ->
+            rank = null
+            if (v != null) Crew.assignRank(b, m.uid, v)?.let { Store.saveBoat(it) }
+        }
+    }
+    if (b != null) edit?.let { m -> RosterEdit(b, m) { edit = null } }
+}
+
+private suspend fun removeUI(b: JsonObject, m: Crew.Mem) {
+    if (!Perm.can(b, "members", "write")) {
+        Say.tell(t("구성원을 관리할 권한이 없습니다"))
+        return
+    }
+    if (!needEdit("이 사람을 배에서 내보냅니다.")) return
+    if (!Say.ask(I18n.tsub("{name} 님을 이 배에서 내보낼까요?", mapOf("name" to m.name)) + "\n\n" +
+            t("이 배의 기록을 더 이상 볼 수 없습니다.\n다시 참여시키려면 새로 참여 신청을 받아야 합니다."), t("내보내기"), warn = true)) return
+    Crew.removeMember(b, m.uid)?.let { Store.saveBoat(it) }
+}
+
+// ── 한 사람의 명부 기록 (옛 앱 editRoster · askPay)
+@Composable
+private fun RosterEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
+    val r = remember { Crew.rosterOf(b, m.uid) }
+    var cyc by remember { mutableStateOf(r.s("duesCycle") ?: "") }
+    var from by remember { mutableStateOf(r.s("duesFrom") ?: "") }
+    var visit by remember { mutableStateOf(r.s("visitNote") ?: "") }
+    var awayTo by remember { mutableStateOf(r.s("awayTo") ?: "") }
+    var awayNote by remember { mutableStateOf(r.s("awayNote") ?: "") }
+    var memo by remember { mutableStateOf(r.s("memo") ?: "") }
+    var errFrom by remember { mutableStateOf("") }
+    var errAway by remember { mutableStateOf("") }
+    val nd = Crew.nextDueDate(r.s("duesFrom"), r.s("duesCycle"))
+    val paid = objsOf(r["pays"]).size
+    val bad = { s: String -> s.isNotEmpty() && !Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(s) }
+    FullPane(m.name, onClose, right = {
+        TextButton({
+            errFrom = if (bad(from.trim())) t("날짜는 2026-08-20 형식으로 입력해 주세요") else ""
+            errAway = if (bad(awayTo.trim())) t("날짜는 2026-08-20 형식으로 입력해 주세요") else ""
+            if (errFrom.isNotEmpty() || errAway.isNotEmpty()) return@TextButton
+            val patch = buildJsonObject {
+                put("duesAmount", 0)          // ★ 금액은 안 담는다 (옛 값도 여기서 지워진다)
+                put("duesCycle", cyc)
+                put("duesFrom", from.trim())
+                put("visitNote", visit.trim())
+                put("awayTo", awayTo.trim())
+                put("awayNote", awayNote.trim())
+                put("memo", memo.trim())
+            }
+            val nb = Crew.setRoster(b, m.uid, patch) ?: return@TextButton
+            Store.saveBoat(nb)
+            onClose()
+            // 회비를 냈는지 바로 물어본다 — 따로 들어가게 하면 아무도 안 적는다
+            if (Crew.duesDue(nb, m.uid)) crewScope.launch {
+                if (!Say.ask(I18n.tsub("{name} 님의 회비 납부일이 지났습니다.", mapOf("name" to m.name)) + "\n\n" + t("지금 납부한 것으로 기록할까요?"), t("기록하기"))) return@launch
+                Crew.payDues(nb, m.uid)?.let { Store.saveBoat(it) }
+            }
+        }) { Text(t("저장")) }
+    }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text((if (nd != null) I18n.tsub("다음 납부일 {d}", mapOf("d" to nd)) else t("회비 없음")) +
+                (if (paid > 0) " · " + I18n.tsub("납부 {n}회", mapOf("n" to paid)) else ""), fontSize = 13.sp, color = LocalSem.current.muted)
+            PickField("회비 주기", Crew.DUES.map { Opt(it.v, it.name, it.sub) }, cyc) { cyc = it }
+            OutlinedTextField(from, {
+                from = it
+                errFrom = ""
+            }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("회비 시작일")) }, placeholder = { Text("2026-01-15") },
+                isError = errFrom.isNotEmpty(), supportingText = if (errFrom.isNotEmpty()) ({ Text(errFrom) }) else null,
+                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+            OutlinedTextField(visit, { visit = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("방문 주기")) },
+                placeholder = { Text(t("예: 한 달에 한 번, 격주 토요일")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+            OutlinedTextField(awayTo, {
+                awayTo = it
+                errAway = ""
+            }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("복귀 예정일")) }, placeholder = { Text("2026-08-20") },
+                isError = errAway.isNotEmpty(), supportingText = if (errAway.isNotEmpty()) ({ Text(errAway) }) else null,
+                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+            OutlinedTextField(awayNote, { awayNote = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("부재 사유")) },
+                placeholder = { Text(t("예: 출장")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+            OutlinedTextField(memo, { memo = it }, Modifier.fillMaxWidth(), minLines = 3, label = { Text(t("메모")) },
+                placeholder = { Text(t("메모")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+        }
+    }
+}
+
+// ── 등급 설정 (옛 앱 openRanks · addRankUI)
+@Composable
+fun RanksScreen(boatId: String, onClose: () -> Unit) {
+    val boats by Store.boats.collectAsState(initial = emptyList())
+    val locked by Store.locked.collectAsState()
+    val b = boats.firstOrNull { it.s("id") == boatId }
+    val scope = rememberCoroutineScope()
+    var open by remember { mutableStateOf<String?>(null) }
+    var add by remember { mutableStateOf(false) }
+    if (b != null && open != null) {
+        RankEdit(boatId, open!!) { open = null }
+        return
+    }
+    FullPane(t("등급 설정"), onClose) {
+        if (b == null) return@FullPane
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            Text(t("위에 있을수록 높은 등급입니다. 자신보다 낮은 등급만 수정할 수 있습니다."), fontSize = 13.sp, color = LocalSem.current.muted,
+                modifier = Modifier.padding(vertical = 8.dp))
+            Crew.rankList(b).forEach { r ->
+                val id = r.s("id") ?: ""
+                val n = Crew.memberCount(b, id)
+                val own = r.b("owner")
+                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(r.s("name") ?: "", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
+                        if (own) OChip(t("고정"))
+                        OChip(I18n.tsub("{n}명", mapOf("n" to n)))
+                        Spacer(Modifier.weight(1f))
+                        if (((own && Crew.myPos(b) == 0) || (!own && Crew.canTouchRank(b, id))) && !locked)
+                            OutlinedButton({ open = id }) { Text(t("수정")) }
+                    }
+                    Text(Crew.summary(r), fontSize = 13.sp, color = LocalSem.current.muted)
+                }
+                HorizontalDivider()
+            }
+            if (!locked) Button({ scope.launch { if (needEdit("새 등급을 만듭니다.")) add = true } },
+                Modifier.fillMaxWidth().padding(vertical = 14.dp)) { Text(t("+ 등급 추가")) }
+        }
+    }
+    if (b != null && add) AskText(t("새 등급"), "", t("이름은 배에 맞게 지으세요 (예: 기관장, 갑판원, 낚시꾼)"), t("등급 이름"), t("예: 기관장"), "만들기",
+        check = { if (it.trim().isEmpty()) t("등급 이름을 입력해 주세요") else null }) { v ->
+        add = false
+        if (v != null) Crew.addRank(b, v)?.let { Store.saveBoat(it) }
+    }
+}
+
+// ── 등급 이름과 권한 스위치 (옛 앱 editRankUI · renameRankUI · setPermUI · delRankUI)
+@Composable
+private fun RankEdit(boatId: String, id: String, onClose: () -> Unit) {
+    val boats by Store.boats.collectAsState(initial = emptyList())
+    val locked by Store.locked.collectAsState()
+    val b = boats.firstOrNull { it.s("id") == boatId }
+    val r = Crew.rankOf(b, id)
+    val scope = rememberCoroutineScope()
+    val sem = LocalSem.current
+    var name by remember(id) { mutableStateOf(r?.s("name") ?: "") }
+    FullPane(r?.s("name") ?: "", onClose) {
+        if (b == null || r == null) return@FullPane
+        val own = r.b("owner")
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (locked) {
+                Row {
+                    Text(t("등급 이름"), color = sem.muted, modifier = Modifier.width(96.dp))
+                    Text(r.s("name") ?: "", fontWeight = FontWeight.Bold)
+                }
+            } else {
+                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("등급 이름")) },
+                    textStyle = LocalTextStyle.current.copy(fontSize = 16.sp),
+                    trailingIcon = {
+                        if (name.trim() != (r.s("name") ?: "") && name.isNotBlank()) TextButton({
+                            scope.launch {
+                                if (!needEdit("등급 이름을 바꿉니다.")) return@launch
+                                Crew.renameRank(b, id, name)?.let { Store.saveBoat(it) }
+                            }
+                        }) { Text(t("저장")) }
+                    })
+            }
+            if (own) Text(t("선주 등급입니다. 이름만 바꿀 수 있고 권한은 낮출 수 없습니다."), fontSize = 13.sp, color = sem.muted)
+            else Text(t("이 등급의 구성원이 각 화면에서 할 수 있는 일입니다.") + "\n" +
+                Crew.LEVELS.joinToString(" · ") { t(it.name) + " " + t(it.sub) } + "\n" +
+                t("오른쪽 권한은 왼쪽 권한을 모두 포함합니다. 「쓰기」 권한이 있으면 보기도 가능합니다."), fontSize = 13.sp, color = sem.muted)
+            Crew.PERMS.forEach { (k, n) ->
+                val cur = Perm.permOf(r, k)
+                Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Text(t(n), fontSize = 14.sp)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Crew.LEVELS.forEach { l ->
+                            FilterChip(l.v == cur, {
+                                if (own || locked || l.v == cur) return@FilterChip
+                                scope.launch {
+                                    if (!needEdit("등급의 권한을 바꿉니다.")) return@launch
+                                    Crew.setPerm(b, id, k, l.v)?.let { Store.saveBoat(it) }
+                                }
+                            }, { Text(t(l.name)) }, enabled = !own)
+                        }
+                    }
+                }
+            }
+            if (!own && !locked) OutlinedButton({
+                scope.launch {
+                    if (!needEdit("등급을 삭제합니다.")) return@launch
+                    val cnt = Crew.memberCount(b, id)
+                    if (!Say.ask(I18n.tsub("'{name}' 등급을 지울까요?", mapOf("name" to (r.s("name") ?: ""))) +
+                            (if (cnt > 0) "\n\n" + I18n.tsub("이 등급의 {n}명은 가장 낮은 등급으로 변경됩니다.", mapOf("n" to cnt)) else ""), t("삭제"), warn = true)) return@launch
+                    val nb = Crew.delRank(b, id) ?: return@launch
+                    Store.saveBoat(nb)
+                    onClose()
+                }
+            }, Modifier.fillMaxWidth().padding(vertical = 14.dp)) { Text(t("이 등급 삭제")) }
+        }
+    }
+}
+
+// ── 참여 신청 (옛 앱 openJoinReqs · approveJoin · rejectJoin)
+@Composable
+fun JoinReqsScreen(boatId: String, onClose: () -> Unit) {
+    val boats by Store.boats.collectAsState(initial = emptyList())
+    val locked by Store.locked.collectAsState()
+    val b = boats.firstOrNull { it.s("id") == boatId }
+    val scope = rememberCoroutineScope()
+    var list by remember { mutableStateOf<List<JsonObject>?>(null) }
+    var err by remember { mutableStateOf("") }
+    var ver by remember { mutableStateOf(0) }
+    var take by remember { mutableStateOf<JsonObject?>(null) }
+    LaunchedEffect(boatId, ver) {
+        try {
+            list = Crew.pending(boatId)
+            err = ""
+        } catch (e: Exception) {
+            err = t("신청을 불러오지 못했습니다: ") + (e.message ?: e.toString())
+            list = emptyList()
+        }
+    }
+    FullPane(t("참여 신청"), onClose) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            val l = list
+            when {
+                l == null -> NoneText(t("불러오는 중…"))
+                err.isNotEmpty() -> NoneText(err)
+                l.isEmpty() -> NoneText(t("받은 참여 신청이 없습니다"))
+                else -> l.forEach { v ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(v.s("name")?.ifEmpty { null } ?: t("이름 미등록"), fontWeight = FontWeight.SemiBold)
+                            OChip((v.s("uid") ?: "").takeLast(6))
+                        }
+                        v.s("msg")?.ifEmpty { null }?.let { Text(it, modifier = Modifier.padding(vertical = 6.dp)) }
+                        Text((v.s("ts") ?: "").take(10), fontSize = 13.sp, color = LocalSem.current.muted)
+                        if (!locked) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
+                            Button({
+                                scope.launch {
+                                    if (b == null || !Perm.can(b, "members", "write")) return@launch
+                                    if (needEdit("참여 신청을 받습니다.")) take = v
+                                }
+                            }) { Text(t("수락")) }
+                            OutlinedButton({
+                                scope.launch {
+                                    if (!Say.ask(t("이 신청을 거절할까요?"), t("거절하기"), warn = true)) return@launch
+                                    runCatching { Crew.close(v.s("id") ?: "", "rejected") }
+                                    ver++
+                                }
+                            }) { Text(t("거절"), color = LocalSem.current.red) }
+                        }
+                    }
+                    HorizontalDivider()
+                }
+            }
+        }
+    }
+    val v = take
+    if (b != null && v != null) {
+        val opts = rankOpts(b)
+        PickList(v.s("name")?.ifEmpty { null } ?: t("참여 신청"), opts, opts.lastOrNull()?.v ?: "") { role ->
+            take = null
+            if (role != null) {
+                val nm = v.s("name") ?: ""
+                Store.saveBoat(Crew.admit(b, v.s("uid") ?: "", role, nm))
+                scope.launch {
+                    runCatching { Crew.close(v.s("id") ?: "") }
+                    ver++
+                }
+                Say.tell(I18n.tsub("{name} 님이 구성원으로 등록되었습니다", mapOf("name" to nm.ifEmpty { t("이분") })), kind = "good")
+            }
+        }
+    }
+}
+
+// ── 배 정보 화면의 참여 코드 · 신청 받기 · 함께 관리 (옛 앱 openBoat('info') · copyJoinCode · toggleOpenJoin · memberBlock · editMember)
+@Composable
+fun CrewInfoRows(b: JsonObject) {
+    val ctx = LocalContext.current
+    val locked by Store.locked.collectAsState()
+    val scope = rememberCoroutineScope()
+    val sem = LocalSem.current
+    var who by remember { mutableStateOf<Crew.Mem?>(null) }
+    val id = b.s("id") ?: ""
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(t("참여 코드"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(id, Modifier.weight(1f), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        OutlinedButton({
+            val ok = runCatching {
+                (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("code", id))
+            }.isSuccess
+            if (ok) Say.tell(t("참여 코드를 복사했습니다.\n\n") + id, kind = "good") else Say.tell(t("참여 코드\n\n") + id)
+        }) { Text(t("복사")) }
+    }
+    val open = b["openJoin"]?.let { (it as? JsonPrimitive)?.booleanOrNull } != false
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(t("신청 받기"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t(if (open) "받는 중" else "받지 않음"), Modifier.weight(1f))
+        if (Perm.can(b, "members", "write") && !locked) OutlinedButton({
+            scope.launch {
+                if (!needEdit("참여 신청 받기를 켜거나 끕니다.")) return@launch
+                Store.saveBoat(JsonObject(b + ("openJoin" to JsonPrimitive(!open))))
+            }
+        }) { Text(t(if (open) "닫기" else "열기")) }
+    }
+    Text(Rich.safe(t("함께 관리할 사람에게 참여 코드를 알려 주세요.") + "\n" + t("그 사람이 <b>메뉴 › 계류장 › 참여 코드로 신청</b>에서 코드를 입력하면 신청이 들어옵니다.") +
+        "\n" + t("신청을 받지 않으려면 위에서 닫아 두세요.")), fontSize = 13.sp, lineHeight = 20.sp, color = sem.muted)
+    // 함께 관리 (옛 앱 memberBlock)
+    if (Me.uid().isEmpty()) {
+        Text(t("로그인하면 다른 사람과 함께 관리할 수 있습니다."), fontSize = 13.sp, color = sem.muted)
+        return
+    }
+    val rows = Crew.rows(b)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(t("함께 관리"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(I18n.tsub("{n}명", mapOf("n" to rows.size)), Modifier.weight(1f))
+    }
+    rows.forEach { m ->
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(m.name, fontWeight = FontWeight.SemiBold)
+            if (m.me) OChip(t("나"))
+            OChip(m.rankName)
+            Spacer(Modifier.weight(1f))
+            if (Crew.canTouchMember(b, m.uid) && !locked) OutlinedButton({
+                scope.launch {
+                    if (!needEdit("이 사람의 등급을 변경합니다.")) return@launch
+                    if (Crew.lower(b).isEmpty()) Say.tell(t("부여할 수 있는 등급이 없습니다")) else who = m
+                }
+            }) { Text(t("등급")) }
+        }
+    }
+    who?.let { m -> MemberEdit(b, m) { who = null } }
+}
+
+// 권한 바꾸기 · 내보내기 (옛 앱 editMember)
+@Composable
+private fun MemberEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
+    var role by remember { mutableStateOf(m.rankId) }
+    FullPane(m.name, onClose, right = {
+        TextButton({
+            Crew.assignRank(b, m.uid, role)?.let { Store.saveBoat(it) }
+            onClose()
+        }) { Text(t("저장")) }
+    }) {
+        Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(t("이 사람의 등급"), fontSize = 13.sp, color = LocalSem.current.muted)
+            PickField("등급", rankOpts(b), role) { role = it }
+            OutlinedButton({
+                crewScope.launch {
+                    if (!Say.ask(I18n.tsub("'{name}' 을(를) 이 배에서 내보낼까요?", mapOf("name" to m.name)) + "\n\n" +
+                            t("상대방은 더 이상 이 배의 기록을 볼 수 없습니다."), t("내보내기"), warn = true)) return@launch
+                    Crew.removeMember(b, m.uid)?.let { Store.saveBoat(it) }
+                    onClose()
+                }
+            }, Modifier.fillMaxWidth()) { Text(t("내보내기"), color = LocalSem.current.red) }
+        }
+    }
+}
+
+// ── 참여 코드로 신청 (옛 앱 joinByCode) — 둘러보기에 안 올라온 배에 들어갈 때 쓴다
+@Composable
+fun JoinByCode(onClose: () -> Unit) {
+    val boats by Store.boats.collectAsState(initial = emptyList())
+    var code by remember { mutableStateOf("") }
+    var msg by remember { mutableStateOf("") }
+    var errCode by remember { mutableStateOf("") }
+    var errMsg by remember { mutableStateOf("") }
+    FullPane(t("참여 코드로 신청"), onClose, right = {
+        TextButton({
+            val c = code.trim()
+            val m = msg.trim()
+            if (c.isEmpty()) {
+                errCode = t("참여 코드를 입력해 주세요")
+                return@TextButton
+            }
+            if (boats.any { it.s("id") == c }) {
+                Say.tell(t("이미 이 배의 구성원입니다"))
+                return@TextButton
+            }
+            if (m.isEmpty()) {
+                errMsg = t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.")
+                return@TextButton
+            }
+            onClose()
+            crewScope.launch {
+                try {
+                    Invite.request(c, m)
+                    Say.tell(t("신청했습니다.") + "\n\n" + t("선주가 승인하면 배 목록에 나타납니다."), kind = "good")
+                } catch (e: Exception) {
+                    Say.tell(t("신청하지 못했습니다") + ": " + (e.message ?: e.toString()), kind = "bad")
+                }
+            }
+        }) { Text(t("신청")) }
+    }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(t("「배 둘러보기」에 없는 배는 선주에게 받은 참여 코드로 신청합니다"), color = LocalSem.current.muted)
+            OutlinedTextField(code, {
+                code = it
+                errCode = ""
+            }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("참여 코드")) }, placeholder = { Text("b1723…") },
+                isError = errCode.isNotEmpty(), supportingText = if (errCode.isNotEmpty()) ({ Text(errCode) }) else null,
+                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+            OutlinedTextField(msg, {
+                msg = it
+                errMsg = ""
+            }, Modifier.fillMaxWidth(), minLines = 4, label = { Text(t("선장님께 한마디")) },
+                placeholder = { Text(t("누구인지, 어떻게 알게 되었는지 입력해 주세요")) },
+                isError = errMsg.isNotEmpty(), supportingText = if (errMsg.isNotEmpty()) ({ Text(errMsg) }) else null,
+                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+        }
+    }
+}

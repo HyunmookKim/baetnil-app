@@ -76,6 +76,9 @@ fun ProfileView(uid: String, name: String, onClose: () -> Unit) {
     var failed by remember { mutableStateOf(false) }
     var edit by remember { mutableStateOf(false) }
     val mineP by Prof.mine.collectAsState()
+    // 같은 배 사람이면 이 배에서 무엇을 하는 사람인지 명부가 이미 안다 (옛 앱 openProfile 등급 줄)
+    val boat by Store.boat.collectAsState(initial = null)
+    val rk = remember(boat, uid) { boat?.let { b -> Crew.rows(b).firstOrNull { it.uid == uid } } }
     LaunchedEffect(uid, mineP) {
         try {
             p = Prof.of(uid)
@@ -86,6 +89,7 @@ fun ProfileView(uid: String, name: String, onClose: () -> Unit) {
     }
     FullPane(title, onClose) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
+            if (rk != null) PRow("등급", rk.rankName)
             when {
                 !loaded -> NoneText(t("불러오는 중…"))
                 failed -> Text(t("소개를 불러오지 못했습니다. 인터넷을 확인해 주세요."), color = LocalSem.current.muted, modifier = Modifier.padding(vertical = 12.dp))

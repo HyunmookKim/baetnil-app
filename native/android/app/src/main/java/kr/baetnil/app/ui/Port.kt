@@ -189,10 +189,21 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
     val b = boats.firstOrNull { it.s("id") == boatId }
     var pick by remember { mutableStateOf(false) }
     var pub by remember { mutableStateOf(false) }
+    var crew by remember { mutableStateOf("") }
     if (b == null) { Column(Modifier.fillMaxSize().statusBarsPadding()) { IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, t("뒤로")) } }; return }
     if (pick) { PortPick(b) { pick = false }; return }
     // 옛 앱 openPublish — 뒤로 가면 배 정보로 (data-up="openBoat('info')")
     if (pub) { PublishScreen(boatId) { pub = false }; return }
+    // 옛 앱 BOAT_TABS2 — 회원명부 · 등급 설정 · 참여신청 · 공개설정
+    if (crew.isNotEmpty()) {
+        when (crew) {
+            "roster" -> RosterScreen(boatId) { crew = "" }
+            "ranks" -> RanksScreen(boatId) { crew = "" }
+            "joins" -> JoinReqsScreen(boatId) { crew = "" }
+            else -> PublishScreen(boatId) { crew = "" }
+        }
+        return
+    }
     fun field(k: String, v: JsonElement) = Store.saveBoat(JsonObject(b + (k to v)))
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -200,6 +211,7 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
             Text(t("배 정보"), style = MaterialTheme.typography.titleLarge)
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            CrewTabs(b) { crew = it }
             BoatText(b, "name", "이름", "예: 여수 Sunshine", locked) { field("name", JsonPrimitive(it)) }
             if (locked) RoRow(t("종류"), t(Store.BOAT_TYPES[b.s("type")] ?: ""))
             else TypePick(b.s("type") ?: "other", true) { field("type", JsonPrimitive(it)) }
@@ -214,6 +226,8 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
             }
             // 옛 앱 openBoat('info') — 배 둘러보기 · 영업용 줄
             BoatPubRows(b) { pub = true }
+            // 옛 앱 openBoat('info') — 참여 코드 · 신청 받기 · 함께 관리
+            CrewInfoRows(b)
             Spacer(Modifier.height(40.dp))
         }
     }

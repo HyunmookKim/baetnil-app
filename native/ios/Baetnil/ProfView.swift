@@ -85,6 +85,10 @@ struct ProfileView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    // 같은 배 사람이면 이 배에서 무엇을 하는 사람인지 명부가 이미 안다 (옛 앱 openProfile 등급 줄)
+                    if let rk = Crew.rows(st.boat).first(where: { $0.uid == uid }) {
+                        PRow(lbl: "등급", v: rk.rankName)
+                    }
                     if !loaded {
                         ONone(s: I18n.t("불러오는 중…"))
                     } else if failed {

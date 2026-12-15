@@ -38,6 +38,10 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
     if (page == "trkint") { TrkInt { page = "" }; return }
     if (page == "muted") { MutedPeople { page = "" }; return }
     // 옛 앱 계류장 [정보] → openBoatInfo — 그 배로 바꾼 뒤 배 정보를 연다
+    if (page == "join") {
+        JoinByCode { page = "" }
+        return
+    }
     if (page.startsWith("info:")) { BoatInfo(page.removePrefix("info:")) { page = "" }; return }
     val theme by Store.theme.collectAsState()
     val size by Store.size.collectAsState()
@@ -76,7 +80,17 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                         TextButton({ Store.pick(b.s("id")!!); page = "info:" + b.s("id") }) { Text(t("정보")) }
                     }
                 }
-                OutlinedButton(onNewBoat) { Text("+ " + t("배 등록")) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onNewBoat) { Text("+ " + t("배 등록")) }
+                    // 옛 앱 editGo(joinByCode) — 보기 전용이면 풀고 연다
+                    OutlinedButton({
+                        if (Auth.user() == null) Say.tell(t("참여하려면 먼저 로그인해 주세요"))
+                        else {
+                            if (Store.locked.value) Store.setLocked(false)
+                            page = "join"
+                        }
+                    }) { Text(t("참여 코드로 신청")) }
+                }
             }
             // 화면 — 옛 앱 LOOK_THEMES · LOOK_SIZES
             Sec(t("화면")) {

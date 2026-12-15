@@ -14,6 +14,7 @@ struct SettingsView: View {
     @ObservedObject private var st = Store.shared
     @State private var lang = I18n.lang()
     @State private var info: String? = nil
+    @State private var join = false
 
     var body: some View {
         NavigationStack {
@@ -49,6 +50,15 @@ struct SettingsView: View {
                         }
                     }
                     Button("+ " + I18n.t("배 등록")) { onNewBoat() }
+                    // 옛 앱 editGo(joinByCode) — 보기 전용이면 풀고 연다
+                    Button(I18n.t("참여 코드로 신청")) {
+                        if Login.user == nil {
+                            Say.tell(I18n.t("참여하려면 먼저 로그인해 주세요"))
+                        } else {
+                            if st.locked { st.setLocked(false) }
+                            join = true
+                        }
+                    }
                 }
                 // 화면 — 옛 앱 LOOK_THEMES · LOOK_SIZES
                 Section(I18n.t("화면")) {
@@ -119,6 +129,7 @@ struct SettingsView: View {
             }
             .scrollContentBackground(.hidden)
             .navigationDestination(isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) { BoatInfo(boatId: info ?? "") }
+            .navigationDestination(isPresented: $join) { JoinByCode { join = false } }
             .navigationTitle(I18n.t("설정"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기"), action: onClose) } }
         }
