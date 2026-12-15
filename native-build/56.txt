@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #56
+결과: failure
+커밋: faca4b8 8c 정박지 아이폰(Berth.swift · SpotsView.swift · Shell 연결) 작업 중 보관, 안드로이드 B…
+시작: 2026-12-15T17:20:11Z · 끝: 2026-12-15T17:35:13Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49600987449
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+

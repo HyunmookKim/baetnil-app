@@ -1,15 +1,9 @@
-워크플로: 새 앱 빌드 (native-build) #55
-결과: success
-커밋: 4fef0ae 8c 정박지 안드로이드(옛 앱 renderSpots·openSpot·writeSpot·spotDepthCalc·수정 기록·다…
-시작: 2026-12-12T22:24:23Z · 끝: 2026-12-12T22:36:34Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49034087295
+워크플로: 새 앱 빌드 (native-build) #56
+결과: failure
+커밋: faca4b8 8c 정박지 아이폰(Berth.swift · SpotsView.swift · Shell 연결) 작업 중 보관, 안드로이드 B…
+시작: 2026-12-15T17:20:11Z · 끝: 2026-12-15T17:35:13Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49600987449
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -20,3 +14,5 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → cancelled
+
