@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #421
+결과: failure
+커밋: a340075 8d 프로필 · 글쓴이 이름 누르기 · 남의 배 게시물 댓글 · 추천 (두 플랫폼)
+시작: 2026-12-15T17:30:35Z · 끝: 2026-12-15T17:45:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49603225706
+
+── 작업: build → cancelled
+
