@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #422
+결과: failure
+커밋: 66602bd 9a 선원 · 등급 · 참여 신청 (두 플랫폼)
+시작: 2026-12-15T17:42:29Z · 끝: 2026-12-15T17:57:31Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49605743940
+
+── 작업: build → cancelled
+
