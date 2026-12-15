@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #426
+워크플로: iOS build check (ios-check) #429
 결과: success
-커밋: e4b1891 9c-2 정비 · 점검 기한 알람 (두 플랫폼)
-시작: 2026-12-15T18:03:51Z · 끝: 2026-12-15T18:17:42Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49610192046
+커밋: 01c4b63 9d-2 운영자 화면 · 기능 잠금 (두 플랫폼)
+시작: 2026-12-15T18:10:42Z · 끝: 2026-12-15T18:23:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49611614031
 
 ── 작업: build → success
   1. Set up job → success
