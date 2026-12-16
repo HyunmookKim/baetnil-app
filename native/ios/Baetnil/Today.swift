@@ -17,12 +17,36 @@ struct TodayView: View {
     @StateObject private var maint = RecList()
     @ObservedObject private var hub = VRHub.shared     // 정기점검 상태가 엔진 가동 기록을 따라 바뀐다
     @StateObject private var repair = RecList()
+    @StateObject private var voyages = RecList()
+    // 옛 앱 introSide — 고르는 줄의 쪽이 크루 걸음(crewCard)을 펼지 정한다 (bt_introside, 이 기기에만)
+    @AppStorage("bt_introside") private var side = "own"
+    // 옛 앱 startGoPort(openPortPick) · crewGoJoin(joinByCode) — 그 화면을 띄운다
+    @State private var portPick = false
+    @State private var join = false
 
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
                 // ★ 옛 앱 renderHome — 배가 없으면 소개 칸(introCard)이 날씨보다 먼저 (4.125)
+                // ★ 옛 앱 renderHome — 배가 있으면 첫 걸음(startCard)과 배 이력서 권유(cvOfferCard)가 맨 위 (4.122)
+                if let b = st.boat {
+                    StartCard(boat: b, maint: maint.rows, checkt: checkt.rows,
+                              onPort: { if st.locked { needEdit() } else { portPick = true } },
+                              onCheck: { go(.home, "check", nil) },
+                              onMlog: { if st.locked { needEdit() } else { go(.boat, "maint", "mlog") } })
+                    CvOfferCard(maint: maint.rows, repairN: repair.rows.count, voyages: voyages.rows) { go(.boat, "docs", "docs") }
+                }
                 if st.boat == nil { IntroCards(newBoat: newBoat) { go(.community, MainTab.community.subs.first?.0 ?? "", nil) } }
+                // ★ 배가 없으면 소개 칸 밑에 크루의 걸음 — 「타기만 합니다」 를 고르셨을 때만 (4.128)
+                if st.boat == nil && side == "crew" {
+                    CrewCard(hasWx: wxPlace(st.boat) != nil,
+                             onWx: { wxGeoTried = false; go(.home, "wx", nil) },
+                             onRide: { go(.community, "talk", nil) },
+                             onJoin: {
+                                 if Login.user == nil { Say.tell(I18n.t("참여하려면 먼저 로그인해 주세요")) }
+                                 else { if st.locked { st.setLocked(false) }; join = true }
+                             })
+                }
                 card(I18n.t("출항 가능 여부"), I18n.t("날씨 · 물때"), { go(.home, "wx", nil) }) {
                     let place = wxPlace(st.boat)
                     if place == nil {
@@ -99,12 +123,14 @@ struct TodayView: View {
             }.padding(12)
         }
         .onAppear { watch() }
+        .fullScreenCover(isPresented: $portPick) { if let b = st.boat { PortPick(b: b) { portPick = false }.modifier(LookRoot(theme: st.theme, size: st.size)) } }
+        .sheet(isPresented: $join) { NavigationStack { JoinByCode { join = false } }.modifier(LookRoot(theme: st.theme, size: st.size)) }
         .onChange(of: st.cur) { _ in watch() }
     }
 
     private func watch() {
         let b = st.boat?.id
-        items.watch(b, "items"); checkt.watch(b, "checkt"); vdocs.watch(b, "vdocs"); maint.watch(b, "maint"); repair.watch(b, "repair")
+        items.watch(b, "items"); checkt.watch(b, "checkt"); vdocs.watch(b, "vdocs"); maint.watch(b, "maint"); repair.watch(b, "repair"); voyages.watch(b, "voyage")
     }
     // 바람 · 돌풍 · 파고 한 줄 (식을 나눠 둔다 — 한 줄로 쓰면 스위프트 컴파일러가 못 푼다)
     private func wxLine(_ n: Wx.Now) -> String {
@@ -116,6 +142,7 @@ struct TodayView: View {
         let c: String = I18n.t("파고") + " " + wave
         return [a, b, c].joined(separator: " · ")
     }
+    private func needEdit() { Say.tell(I18n.t("먼저 오른쪽 위 [보기 전용]을 [편집 중]으로 바꿔 주세요.")) }
     private func num(_ d: Double) -> String { d == d.rounded() ? String(Int64(d)) : String(d) }
     private func line(_ tag: String, _ c: Color, _ text: String) -> some View {
         HStack(spacing: 8) { Text(tag).bold().foregroundStyle(c); Text(text); Spacer() }

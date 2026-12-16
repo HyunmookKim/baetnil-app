@@ -36,9 +36,37 @@ fun Today(onNewBoat: () -> Unit = {}, go: (main: Main, sub: String, inner: Strin
     val spotVer by kr.baetnil.app.data.Spots.ver.collectAsState()
     val place = remember(boat, spotVer) { wxPlace(ctx, boat) }
     LaunchedEffect(place) { place?.let { Wx.load(it.lat, it.lon) } }
+    val voyages by Store.recs("voyage").collectAsState(initial = emptyList())
+    // 옛 앱 introSide — 고르는 줄의 쪽이 크루 걸음(crewCard)을 펼지 정한다 (bt_introside, 이 기기에만)
+    var side by remember { mutableStateOf(if (Store.prefGet("bt_introside") == "crew") "crew" else "own") }
+    // 옛 앱 startGoPort(openPortPick) · crewGoJoin(joinByCode) — 그 화면을 이 자리에 연다
+    var portPick by remember { mutableStateOf(false) }
+    var join by remember { mutableStateOf(false) }
+    boat?.let { b -> if (portPick) { PortPick(b) { portPick = false }; return } }
+    if (join) { JoinByCode { join = false }; return }
+    val needEdit = { kr.baetnil.app.ui.Say.tell(t("먼저 오른쪽 위 [보기 전용]을 [편집 중]으로 바꿔 주세요.")) }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
         // ★ 옛 앱 renderHome — 배가 없으면 소개 칸(introCard)이 날씨보다 먼저 (4.125)
-        if (boat == null) item(key = "intro") { IntroCards(onNewBoat) { go(Main.Community, Main.Community.subs.firstOrNull()?.first ?: "", null) } }
+        // ★ 옛 앱 renderHome — 배가 있으면 첫 걸음(startCard)과 배 이력서 권유(cvOfferCard)가 맨 위 (4.122)
+        boat?.let { b ->
+            item(key = "start$tick") {
+                StartCard(b, maint, checkt,
+                    onPort = { if (Store.locked.value) needEdit() else portPick = true },
+                    onCheck = { go(Main.Home, "check", null) },
+                    onMlog = { if (Store.locked.value) needEdit() else go(Main.Boat, "maint", "mlog") })
+            }
+            item(key = "cvoffer") { CvOfferCard(maint, repair.size, voyages) { go(Main.Boat, "docs", "docs") } }
+        }
+        if (boat == null) item(key = "intro") {
+            IntroCards(side, { side = it; Store.prefSet("bt_introside", it) }, onNewBoat) { go(Main.Community, Main.Community.subs.firstOrNull()?.first ?: "", null) }
+        }
+        // ★ 배가 없으면 소개 칸 밑에 크루의 걸음 — 「타기만 합니다」 를 고르셨을 때만 (4.128)
+        if (boat == null && side == "crew") item(key = "crew") {
+            CrewCard(place != null,
+                onWx = { wxGeoTried = false; go(Main.Home, "wx", null) },
+                onRide = { go(Main.Community, "talk", null) },
+                onJoin = { if (kr.baetnil.app.Auth.user() == null) Say.tell(t("참여하려면 먼저 로그인해 주세요")) else { if (Store.locked.value) Store.setLocked(false); join = true } })
+        }
         item(key = "wx") {
             HomeCard(t("출항 가능 여부"), t("날씨 · 물때"), { go(Main.Home, "wx", null) }) {
                 val n = if (place != null) Wx.now() else null
@@ -136,9 +164,8 @@ private val INTRO_OWN_JA = listOf(
     "배 이력서" to "장비·정비·수리·항해를 한 장으로. 배를 넘길 때 그대로 드리면 됩니다")
 
 @Composable
-private fun IntroCards(onNewBoat: () -> Unit, onCommunity: () -> Unit) {
+private fun IntroCards(side: String, setSide: (String) -> Unit, onNewBoat: () -> Unit, onCommunity: () -> Unit) {
     val sem = LocalSem.current
-    var side by remember { mutableStateOf(if (Store.prefGet("bt_introside") == "crew") "crew" else "own") }
     val own = side == "own"
     val ja = kr.baetnil.app.I18n.lang() == "ja"
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -148,7 +175,7 @@ private fun IntroCards(onNewBoat: () -> Unit, onCommunity: () -> Unit) {
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((k, label) in listOf("own" to "배가 있습니다", "crew" to "타기만 합니다")) {
-                        val pick = { side = k; Store.prefSet("bt_introside", k) }
+                        val pick = { setSide(k) }
                         if (side == k) OkButton(pick, Modifier.weight(1f)) { Text(t(label)) }
                         else OutlinedButton(pick, Modifier.weight(1f)) { Text(t(label)) }
                     }
