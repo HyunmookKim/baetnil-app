@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #91
+결과: failure
+커밋: 522f080 빌드 #88 아이폰 실패 고침: Legal.swift LegalDocs.raw([String: Any]) 를 nonisola…
+시작: 2026-12-16T21:14:35Z · 끝: 2026-12-16T21:40:03Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49906522247
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+
