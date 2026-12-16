@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #72
-결과: failure
-커밋: f657b3e 11 옛 앱 기기 자료 옮기기 (숨은 화면: 안드로이드 https://localhost · 아이폰 capacitor://lo…
-시작: 2026-12-16T10:17:46Z · 끝: 2026-12-16T10:33:03Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49773260883
+워크플로: 새 앱 빌드 (native-build) #74
+결과: success
+커밋: 42764b1 12 세 테마 화면 대조 준비: 빌드 「shots」 — 옛 앱(Playwright) · 안드로이드 에뮬레이터 · 아이폰 시뮬…
+시작: 2026-12-16T10:26:56Z · 끝: 2026-12-16T10:35:46Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49774948390
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,5 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → cancelled
-
