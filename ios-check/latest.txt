@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #438
+워크플로: iOS build check (ios-check) #441
 결과: success
-커밋: e69f42c 빌드 전 검사에 아이폰 메인 스레드 검사 더함: @MainActor 없는 함수가 Say.tell·Pub.num 같은 메인 전…
-시작: 2026-12-16T10:23:46Z · 끝: 2026-12-16T10:40:11Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49774371268
+커밋: b9d61db 화면 찍기 고침: 에뮬레이터 AVD 자리를 한 곳으로 (#76 Unknown AVD name)
+시작: 2026-12-16T11:37:25Z · 끝: 2026-12-16T11:40:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49787581418
 
 ── 작업: build → success
   1. Set up job → success
