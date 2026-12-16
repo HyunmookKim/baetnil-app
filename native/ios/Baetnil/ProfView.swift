@@ -74,7 +74,9 @@ struct ProfileView: View {
     @State private var loaded = false
     @State private var failed = false
     @State private var edit = false
+    @State private var person = false
     private var mine: Bool { uid == Me.uid() }
+    private var adm: Bool { !mine && News.shared.isAdmin(nil) }
     private var title: String {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if !n.isEmpty { return n }
@@ -102,10 +104,12 @@ struct ProfileView: View {
                         ProfRow(lbl: "가고 싶은 곳", v: p?.s("want") ?? "")
                     }
                     // 내 프로필이면 고치는 길 — 프로필 **안의 단추**로
-                    if mine {
-                        HStack {
+                    // 운영자면 관리하는 길 — 둘 다 프로필 **안의 단추**로 (보통 프로필을 대신하지 않는다)
+                    if mine || adm {
+                        HStack(spacing: 8) {
                             Spacer()
-                            Button(I18n.t("프로필 수정")) { edit = true }.buttonStyle(.borderedProminent)
+                            if mine { Button(I18n.t("프로필 수정")) { edit = true }.buttonStyle(.borderedProminent) }
+                            if adm { Button(I18n.t("관리")) { person = true }.buttonStyle(.bordered) }
                         }.padding(.vertical, 10)
                     }
                 }.padding(.horizontal, 16).padding(.vertical, 8)
@@ -121,6 +125,9 @@ struct ProfileView: View {
         .task(id: prof.mine?.o.count ?? -1) { await load() }
         .fullScreenCover(isPresented: $edit) {
             ProfEdit { edit = false }.modifier(LookRoot(theme: st.theme, size: st.size))
+        }
+        .fullScreenCover(isPresented: $person) {
+            PersonScreen(uid: uid) { person = false }.modifier(LookRoot(theme: st.theme, size: st.size))
         }
     }
     private func load() async {

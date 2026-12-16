@@ -75,6 +75,7 @@ fun ProfileView(uid: String, name: String, onClose: () -> Unit) {
     var loaded by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var edit by remember { mutableStateOf(false) }
+    var person by remember { mutableStateOf(false) }
     val mineP by Prof.mine.collectAsState()
     // 같은 배 사람이면 이 배에서 무엇을 하는 사람인지 명부가 이미 안다 (옛 앱 openProfile 등급 줄)
     val boat by Store.boat.collectAsState(initial = null)
@@ -102,12 +103,16 @@ fun ProfileView(uid: String, name: String, onClose: () -> Unit) {
                 }
             }
             // 내 프로필이면 고치는 길 — 프로필 **안의 단추**로
-            if (mine) Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.End) {
-                Button({ edit = true }) { Text(t("프로필 수정")) }
+            // 운영자면 관리하는 길 — 둘 다 프로필 **안의 단추**로 (보통 프로필을 대신하지 않는다)
+            val adm = !mine && News.isAdmin(null)
+            if (mine || adm) Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.End) {
+                if (mine) Button({ edit = true }) { Text(t("프로필 수정")) }
+                if (adm) OutlinedButton({ person = true }) { Text(t("관리")) }
             }
         }
     }
     if (edit) ProfEdit { edit = false }
+    if (person) PersonScreen(uid) { person = false }
 }
 
 // ── 계정 화면의 「내 프로필」 (옛 앱 profCard) + 회원번호 (옛 앱 openAccount · copyMyUid)
