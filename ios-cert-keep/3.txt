@@ -1,0 +1,8 @@
+워크플로: 아이폰 인증서 보관함 살려 두기 (ios-cert-keep) #3
+결과: failure
+커밋: 6e631e3 아이폰 인증서 보관함 살려 두기
+시작: 2026-12-16T16:02:05Z · 끝: 2026-12-16T16:17:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49840532851
+
+── 작업: keep → cancelled
+
