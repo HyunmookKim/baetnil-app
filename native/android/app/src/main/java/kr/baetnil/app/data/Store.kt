@@ -218,6 +218,8 @@ object Store {
     // 옛 앱 localStorage 의 보는 기준들 (bt_ehfrom@배 · bt_ehtot@배 …) — 이 기기에만
     fun prefGet(k: String): String? = prefs.getString(k, null)
     fun prefSet(k: String, v: String?) { prefs.edit().apply { if (v == null) remove(k) else putString(k, v) }.apply() }
+    fun prefHas(k: String): Boolean = prefs.contains(k)
+    fun prefBool(k: String, v: Boolean) { prefs.edit().putBoolean(k, v).apply() }
 
     fun saveBoat(o: JsonObject) = scope.launch {
         val id = o.s("id") ?: return@launch
@@ -245,6 +247,17 @@ object Store {
         val c = cloud() ?: return
         val me = uidSafe() ?: return
         status.value = "연결 중…"
+        // ⓪ 로그인 전에 만든 배는 주인이 없다. 처음 로그인한 사람을 선주로 잡는다 (옛 앱 onAuth — 등급이 없으면 기본 등급을 깐다)
+        for (b in db.recs().boats()) {
+            val o = Json.parse(b.json).jsonObject
+            if (!(o["members"] as? JsonObject).isNullOrEmpty()) continue
+            val ranks = (o["ranks"] as? JsonObject)?.takeIf { it.isNotEmpty() } ?: Seeds.ranks()
+            val own = ranks.values.mapNotNull { it as? JsonObject }.firstOrNull { (it["owner"] as? JsonPrimitive)?.booleanOrNull == true }?.s("id") ?: continue
+            val names = (o["memberNames"] as? JsonObject) ?: JsonObject(emptyMap())
+            val nb = JsonObject(o + mapOf("ranks" to ranks, "members" to buildJsonObject { put(me, own) },
+                "memberNames" to JsonObject(names + (me to JsonPrimitive(MyName.get())))))
+            db.recs().putBoat(b.copy(json = Json.str(nb), dirty = true))
+        }
         // ① 내 배 목록 (옛 mergeCloudBoats — 구성원은 덮지 않고 합친다, 연료 설정은 나중에 고친 쪽)
         val mine = db.recs().boats().associateBy { it.id }
         for (cb in c.myBoats(me)) {

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import kr.baetnil.app.ui.Say
 import kr.baetnil.app.ui.SayHost
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import kr.baetnil.app.data.Store
 import kr.baetnil.app.ui.BaetnilTheme
 import kr.baetnil.app.ui.Look
@@ -31,10 +32,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Say.permAsk = { arr, done -> permDone?.invoke(emptyMap()); permDone = done; permLauncher.launch(arr) }
         val prefs = getSharedPreferences("baetnil", MODE_PRIVATE)
+        // ★ HANDOFF 11 — 옛 앱이 이 기기에 남긴 자료를 처음 한 번 옮긴다. 옮기는 동안은 빈 바탕만 (첫 화면 · 배 목록이 옛 자료를 보고 정해진다)
+        var moved by mutableStateOf(!kr.baetnil.app.data.OldData.needed())
+        if (!moved) OldWeb.read(this) { s ->
+            if (s == null) { moved = true; return@read }
+            kotlinx.coroutines.MainScope().launch {
+                runCatching { kr.baetnil.app.data.OldData.apply(s) }
+                moved = true
+                Store.kick()
+            }
+        }
         setContent {
             val theme by Store.theme.collectAsState()
             val size by Store.size.collectAsState()
             BaetnilTheme(kr.baetnil.app.ui.lookOf(theme), size) { Box(Modifier.fillMaxSize()) {
+                if (!moved) return@Box
                 // 처음 켤 때만 첫 화면(로그인). 한 번 지나가면(로그인했든 「나중에 하기」든) 다시 안 띄운다 — 옛 앱 bt_welcome
                 var welcomed by remember { mutableStateOf(prefs.getBoolean("bt_welcome", false) || Auth.user() != null) }
                 if (!welcomed) Welcome { prefs.edit().putBoolean("bt_welcome", true).apply(); welcomed = true; Store.kick(); Loc.pushAgree0() }

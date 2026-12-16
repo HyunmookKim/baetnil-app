@@ -53,6 +53,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
     implementation("androidx.room:room-runtime:2.8.5")
     implementation("androidx.room:room-ktx:2.8.5")
+    implementation("androidx.webkit:webkit:1.14.0")   // 옛 앱 자료 옮기기 — 옛 앱과 같은 출처(https://localhost)로 숨은 화면을 띄운다 (WebViewAssetLoader)
     ksp("androidx.room:room-compiler:2.8.5")
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-auth")

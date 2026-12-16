@@ -261,6 +261,7 @@ final class Store: ObservableObject {
     func kick() {
         guard let me = uid else { return }
         if running { again = true; return }
+        claimSolo(me)
         running = true; again = false; status = "연결 중…"
         let cur = self.cur
         Task.detached { [db] in
@@ -271,6 +272,28 @@ final class Store: ObservableObject {
                 // 배 사진을 폰에 챙겨 두고, 옛 사진이 아직 기록 안에 있으면 조금씩 창고로 옮긴다 (옛 앱 — 기다리지 않는다)
                 if ok, let b = s.boat?.id { Photos.afterSync(b) }
                 if s.again { s.kick() }
+            }
+        }
+    }
+
+    // ⓪ 로그인 전에 만든 배는 주인이 없다. 처음 로그인한 사람을 선주로 잡는다 (옛 앱 onAuth — 등급이 없으면 기본 등급을 깐다)
+    private func claimSolo(_ me: String) {
+        let nm = MyName.get()
+        var put: [(String, String)] = []
+        for b in boats where (b.o["members"] as? [String: Any] ?? [:]).isEmpty {
+            var o = b.o
+            let rk = (o["ranks"] as? [String: Any]).flatMap { $0.isEmpty ? nil : $0 } ?? Seeds.ranks()
+            guard let own = rk.values.compactMap({ $0 as? [String: Any] }).first(where: { ($0["owner"] as? Bool) == true })?["id"] as? String else { continue }
+            o["ranks"] = rk; o["members"] = [me: own]
+            var names = o["memberNames"] as? [String: Any] ?? [:]; names[me] = nm; o["memberNames"] = names
+            put.append((b.id, JSONText.str(o)))
+        }
+        if put.isEmpty { return }
+        let rows = put
+        try? db.q.write { d in
+            for (id, j) in rows {
+                guard var r = try BoatRow.fetchOne(d, key: id) else { continue }
+                r.json = j; r.dirty = true; try r.save(d)
             }
         }
     }
