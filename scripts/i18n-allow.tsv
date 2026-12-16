@@ -1,0 +1,258 @@
+Admin.kt	자동검사
+Admin.swift	자동검사
+Auth.kt	구글 로그인 설정이 없는 빌드입니다
+Berth.kt	(마리나|요트하버|요트항|ヨットハーバー|マリーナ)$
+Berth.kt	KANA_어두
+Berth.kt	KANA_어중
+Berth.swift	(마리나|요트하버|요트항|ヨットハーバー|マリーナ)$
+Berth.swift	KANA_어두
+Berth.swift	KANA_어중
+Cal.kt	${y}년 ${m}월
+Cal.kt	^(\\d{1,2})\\s*[:시]?\\s*(\\d{1,2})$
+Cal.kt	금
+Cal.kt	목
+Cal.kt	수
+Cal.kt	월
+Cal.kt	토
+Cal.kt	화
+Cal.swift	\(y)년 \(m)월
+Cal.swift	^(\\d{1,2})\\s*[:시]?\\s*(\\d{1,2})$
+Cal.swift	금
+Cal.swift	목
+Cal.swift	수
+Cal.swift	월
+Cal.swift	토
+Cal.swift	화
+Gear.kt	\\s*(점검|교체|교환|수리|고장|확인|청소|정비)\\s*$
+Gear.swift	\\s*(점검|교체|교환|수리|고장|확인|청소|정비)\\s*$
+Kinds.kt	구입일
+Kinds.kt	배에 설치된 장비(엔진, 윈치, 플로터, 빌지펌프 등)를 기록하는 곳입니다.
+Kinds.kt	사용해 본 제품
+Kinds.kt	작업 한 번에 한 건입니다. 오늘 무엇을 어떻게 했는지 사진과 함께 기록합니다.
+Kinds.swift	구입일
+Kinds.swift	배에 설치된 장비(엔진, 윈치, 플로터, 빌지펌프 등)를 기록하는 곳입니다.
+Kinds.swift	사용해 본 제품
+Kinds.swift	작업 한 번에 한 건입니다. 오늘 무엇을 어떻게 했는지 사진과 함께 기록합니다.
+Loc.kt	마다
+Loc.swift	마다
+Logic.kt	^(\\d{1,2})\\s*[:시]?\\s*(\\d{1,2})$
+Logic.swift	^(\\d{1,2})\\s*[:시]?\\s*(\\d{1,2})$
+Login.swift	구글 로그인 설정이 없는 빌드입니다
+Names.kt	[가-힣]
+News.kt	(남해동부|남해서부|경남|거제|통영)
+News.kt	(남해동부|부산)
+News.kt	(동해남부|울산)
+News.kt	(동해중부|동해남부|경북|울릉|독도)
+News.kt	(동해중부|동해북부|강원)
+News.kt	(서해남부|남해서부|전남|여수|거문도|초도|추자)
+News.kt	(서해중부|서해남부|전북)
+News.kt	(서해중부|서해남부|충남)
+News.kt	(서해중부|인천|경기)
+News.kt	(시|군)$
+News.kt	(제주|남해서부)
+News.kt	(특별자치도|특별자치시|광역시|특별시)$
+News.kt	[가-힣]
+News.kt	^(.*?)(먼바다|앞바다)$
+News.kt	^(.*?)(주의보|경보|예비)$
+News.kt	^(.+?)(?=북부|중부|남부|서부|동부|서해|남해|동해|북쪽|남쪽|서쪽|동쪽|남서쪽|남동쪽|안쪽|바깥|$)
+News.kt	건조
+News.kt	경보
+News.kt	규정
+News.kt	기상
+News.kt	남동쪽
+News.kt	남부
+News.kt	남서쪽
+News.kt	남쪽
+News.kt	남해
+News.kt	대설
+News.kt	동부
+News.kt	동쪽
+News.kt	동해
+News.kt	레이스
+News.kt	먼바다
+News.kt	바깥
+News.kt	보던 곳 $where
+News.kt	북부
+News.kt	북쪽
+News.kt	사고
+News.kt	산업
+News.kt	서부
+News.kt	서쪽
+News.kt	서해
+News.kt	안전
+News.kt	안쪽
+News.kt	앞바다
+News.kt	앱 
+News.kt	예비
+News.kt	온라인
+News.kt	인천·경기
+News.kt	제주도
+News.kt	주의보
+News.kt	중부
+News.kt	폭염
+News.kt	폭풍해일
+News.kt	풍랑
+News.kt	한파
+News.kt	항만
+News.kt	항해술
+News.kt	호우
+News.kt	화면 
+News.kt	황사
+News.swift	(남해동부|남해서부|경남|거제|통영)
+News.swift	(남해동부|부산)
+News.swift	(동해남부|울산)
+News.swift	(동해중부|동해남부|경북|울릉|독도)
+News.swift	(동해중부|동해북부|강원)
+News.swift	(서해남부|남해서부|전남|여수|거문도|초도|추자)
+News.swift	(서해중부|서해남부|전북)
+News.swift	(서해중부|서해남부|충남)
+News.swift	(서해중부|인천|경기)
+News.swift	(시|군)$
+News.swift	(제주|남해서부)
+News.swift	(특별자치도|특별자치시|광역시|특별시)$
+News.swift	^(.*?)(먼바다|앞바다)$
+News.swift	^(.*?)(주의보|경보|예비)$
+News.swift	^(.+?)(?=북부|중부|남부|서부|동부|서해|남해|동해|북쪽|남쪽|서쪽|동쪽|남서쪽|남동쪽|안쪽|바깥|$)
+News.swift	건조
+News.swift	경보
+News.swift	규정
+News.swift	기상
+News.swift	남동쪽
+News.swift	남부
+News.swift	남서쪽
+News.swift	남쪽
+News.swift	남해
+News.swift	대설
+News.swift	동부
+News.swift	동쪽
+News.swift	동해
+News.swift	레이스
+News.swift	먼바다
+News.swift	바깥
+News.swift	보던 곳 
+News.swift	북부
+News.swift	북쪽
+News.swift	사고
+News.swift	산업
+News.swift	서부
+News.swift	서쪽
+News.swift	서해
+News.swift	안전
+News.swift	안쪽
+News.swift	앞바다
+News.swift	앱 
+News.swift	예비
+News.swift	온라인
+News.swift	인천·경기
+News.swift	제주도
+News.swift	주의보
+News.swift	중부
+News.swift	폭염
+News.swift	폭풍해일
+News.swift	풍랑
+News.swift	한파
+News.swift	항만
+News.swift	항해술
+News.swift	호우
+News.swift	화면 \(Int(sz.width.rounded()))×\(Int(sz.height.rounded()))
+News.swift	황사
+NewsUi.kt	[뱃일] 
+NewsUi.kt	계정 $it
+NewsUi.kt	그동안 쓴 글: $it
+NewsUi.kt	로그인 안 함
+NewsUi.kt	앱 
+NewsUi.kt	옮긴 글 (허락 필요)
+NewsView.swift	[뱃일] 
+NewsView.swift	계정 
+NewsView.swift	그동안 쓴 글: 
+NewsView.swift	로그인 안 함
+NewsView.swift	앱 
+NewsView.swift	옮긴 글 (허락 필요)
+Noti.kt	^(\\d{1,2})\\s*[:시]?\\s*(\\d{1,2})$
+Noti.swift	^(\\d{1,2})\\s*[:시]?\\s*(\\d{1,2})$
+Port.kt	옛 기기용
+Pub.kt	개년
+Pub.kt	개놈
+Pub.kt	개새끼
+Pub.kt	개색기
+Pub.kt	걸레년
+Pub.kt	니미
+Pub.kt	미친놈
+Pub.kt	병신
+Pub.kt	시발
+Pub.kt	시발역
+Pub.kt	시발자
+Pub.kt	시발점
+Pub.kt	시발지
+Pub.kt	시발항
+Pub.kt	썅
+Pub.kt	씨발
+Pub.kt	씨발놈
+Pub.kt	씨빨
+Pub.kt	자동검사
+Pub.kt	좆
+Pub.kt	지랄
+Pub.kt	창녀
+Pub.kt	호로새끼
+Pub.swift	개년
+Pub.swift	개놈
+Pub.swift	개새끼
+Pub.swift	개색기
+Pub.swift	걸레년
+Pub.swift	니미
+Pub.swift	미친놈
+Pub.swift	병신
+Pub.swift	시발
+Pub.swift	시발역
+Pub.swift	시발자
+Pub.swift	시발점
+Pub.swift	시발지
+Pub.swift	시발항
+Pub.swift	썅
+Pub.swift	씨발
+Pub.swift	씨발놈
+Pub.swift	씨빨
+Pub.swift	자동검사
+Pub.swift	좆
+Pub.swift	지랄
+Pub.swift	창녀
+Pub.swift	호로새끼
+Settings.kt	모두 비우기
+Settings.kt	한국어
+Settings.swift	모두 비우기
+Settings.swift	한국어
+Spots.kt	$it 홈포트
+Spots.swift	 홈포트
+Store.kt	오프라인
+Store.swift	오프라인
+Stow.kt	상자
+Stow.swift	상자
+Talk.kt	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\u3040-\\u30ff\\u4e00-\\u9fff\\u0400-\\u04ff]+
+Talk.kt	는
+Talk.kt	은
+Talk.swift	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\u{3040}-\\u{30ff}\\u{4e00}-\\u{9fff}\\u{0400}-\\u{04ff}]+
+Talk.swift	는
+Talk.swift	은
+Welcome.kt	가입
+Welcome.swift	가입
+WxScreen.kt	금
+WxScreen.kt	목
+WxScreen.kt	비 mm
+WxScreen.kt	수
+WxScreen.kt	시
+WxScreen.kt	월
+WxScreen.kt	토
+WxScreen.kt	파고 m
+WxScreen.kt	풍속 kt
+WxScreen.kt	화
+WxView.swift	금
+WxView.swift	목
+WxView.swift	비 mm
+WxView.swift	수
+WxView.swift	시
+WxView.swift	월
+WxView.swift	조위 cm
+WxView.swift	토
+WxView.swift	파고 m
+WxView.swift	풍속 kt
+WxView.swift	화

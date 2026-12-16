@@ -72,6 +72,10 @@
 
 ## 5. 주의할 점
 
+- 푸시 전 검사(2026-12-16): 저장소를 받으면 먼저 `ln -sf ../../scripts/pre-push.sh .git/hooks/pre-push` 로 훅을 겁니다.
+  - 이름 겹침·@MainActor·return@ 꼬리표(check-names.py), 괄호 짝(brace-check.py), 화면 글자는 옛 사전만(i18n-check.py), kotlinc 문법·꼬리표 오류 중 하나라도 걸리면 git 이 푸시를 하지 않습니다.
+  - 이미 있던 사전 밖 글자(자료 키·정규식 등)는 scripts/i18n-allow.tsv 에 있고, 새로 생긴 것만 걸립니다.
+  - 같은 검사(kotlinc 빼고)를 ci/native-*.sh 도 빌드 전에 다시 합니다.
 - 올리는 방법(깃허브 커넥터):
   - 보통 파일은 push_files로 올립니다. 커넥터로는 `.github/workflows`를 바꿀 수 없습니다.
   - 이미 있는 큰 파일을 고칠 때는 `patches/<이름>.patch`와 `patches/<이름>.sha256`(결과 파일들의 sha256)을 main에 올립니다. 「패치 붙이기」(apply-patch.yml)가 git apply → sha256 확인 → 커밋까지 합니다.
