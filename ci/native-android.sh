@@ -24,6 +24,7 @@ case "${1:-build}" in
     gradle --no-daemon :app:assembleDebug
     APK=$PWD/app/build/outputs/apk/debug/app-debug.apk; OUT=/tmp/shots; mkdir -p $OUT
     (cd /tmp && npm i -q --no-save playwright-core@1.49.1 >/dev/null 2>&1)
+    sudo apt-get install -y -q fonts-noto-cjk >/dev/null 2>&1 || true   # ★ #76 — 한글 글꼴이 없어 옛 앱 글자가 네모로 나옴
     NODE_PATH=/tmp/node_modules node ../../ci/oldshot.js "$(command -v google-chrome)" $OUT || echo "옛 앱 찍기 실패"
     command -v convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null
     shot() { for f in "$@"; do convert "$f" -resize 450x -quality 72 /tmp/x.jpg; echo "SHOT $(basename "$f" .png) $(base64 -w0 /tmp/x.jpg)"; done; }
