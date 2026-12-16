@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #431
+워크플로: iOS build check (ios-check) #435
 결과: success
-커밋: 36e956e 9d-3 운영자 화면: 신고된 글 · 배 · 회원 · 운영자 지정 · 사람 화면
-시작: 2026-12-16T09:58:00Z · 끝: 2026-12-16T10:05:39Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49769586654
+커밋: edce525 10 배 나라 짐작 (옛 앱 boatCc · countryOf): 고른 나라 → 배가 매인 자리 → 모르면 빈 값. 항해 종…
+시작: 2026-12-16T10:11:21Z · 끝: 2026-12-16T10:17:56Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49772052546
 
 ── 작업: build → success
   1. Set up job → success
