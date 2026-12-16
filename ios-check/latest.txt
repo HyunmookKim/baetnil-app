@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #439
+워크플로: iOS build check (ios-check) #438
 결과: success
-커밋: 42764b1 12 세 테마 화면 대조 준비: 빌드 「shots」 — 옛 앱(Playwright) · 안드로이드 에뮬레이터 · 아이폰 시뮬…
-시작: 2026-12-16T10:26:56Z · 끝: 2026-12-16T10:37:22Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49774948562
+커밋: e69f42c 빌드 전 검사에 아이폰 메인 스레드 검사 더함: @MainActor 없는 함수가 Say.tell·Pub.num 같은 메인 전…
+시작: 2026-12-16T10:23:46Z · 끝: 2026-12-16T10:40:11Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49774371268
 
 ── 작업: build → success
   1. Set up job → success
