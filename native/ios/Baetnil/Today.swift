@@ -27,6 +27,9 @@ struct TodayView: View {
                     let place = wxPlace(st.boat)
                     if place == nil {
                         Text(I18n.t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + I18n.t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다.")).foregroundStyle(.secondary)
+                        // ★ 옛 앱 homeUseGPS — 켜자마자 위치를 묻지 않는다. 무엇에 쓰는지 적어 두고 누른 사람에게만 묻는다 (날씨 화면이 묻는다)
+                        Button { wxGeoTried = false; go(.home, "wx", nil) } label: { Text(I18n.t("현재 위치 날씨 보기")).frame(maxWidth: .infinity) }
+                            .buttonStyle(MiniStyle(big: true)).padding(.top, 6)
                     } else if let n = wx.now() {
                         // 옛 앱 — 한계를 넘으면 「출항하지 마세요」, 주의만 있으면 「조심하세요」, 없으면 「출항해도 좋습니다」
                         let warns = Wx.warnings(st.boat?.o["spec"] as? [String: Any], n)

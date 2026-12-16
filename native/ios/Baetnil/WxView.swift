@@ -4,7 +4,7 @@ import SwiftUI
 private let WD = ["월","화","수","목","금","토","일"]
 
 // 옛 앱 wxGeoTried — 지점이 없으면 한 번만 곧바로 현재 위치로 시작한다(묻지 않는다)
-@MainActor private var wxGeoTried = false
+@MainActor var wxGeoTried = false     // 오늘 화면 「현재 위치 날씨 보기」 가 다시 false 로 돌려 한 번 더 묻게 한다
 
 struct WxView: View {
     var onLogin: () -> Void
