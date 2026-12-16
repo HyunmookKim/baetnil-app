@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #430
+결과: failure
+커밋: 9cd7b37 빌드 고침 — Alarm.kt Json 이름 겹침, TalkView 긴 식 나눔
+시작: 2026-12-16T09:44:36Z · 끝: 2026-12-16T09:59:38Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49767152292
+
+── 작업: build → cancelled
+
