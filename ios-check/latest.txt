@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #440
+워크플로: iOS build check (ios-check) #445
 결과: success
-커밋: 8c083a6 화면 찍기 고침: 에뮬레이터가 안 뜨면 5분에 멈추고 기록 남김(#75 는 60분 기다리다 취소), 옛 앱 사진은 먼저 남김
-시작: 2026-12-16T11:27:47Z · 끝: 2026-12-16T11:44:45Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49785892717
+커밋: 6e631e3 12 화면 대조 고침(두 플랫폼): 배가 없을 때 오늘 화면 맨 위 소개 칸 — 옛 앱 introCard(어느 쪽에 해당하시…
+시작: 2026-12-16T11:50:47Z · 끝: 2026-12-16T11:59:36Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49789894843
 
 ── 작업: build → success
   1. Set up job → success
