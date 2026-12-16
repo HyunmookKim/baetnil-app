@@ -2,6 +2,8 @@
 # ★ 2026-12-11 — 새 아이폰 앱(native/ios) 빌드 (맥). 자동 작업 파일(native-build.yml)은 이것을 부르기만 한다.
 #   받는 값: $1 = 할 일(build) · GOOGLE_SERVICE_PLIST(있으면 파이어베이스가 붙은 빌드)
 set -e
+# ★ 2026-12-16 — 맨 먼저 이름 겹침 검사(아이폰 몫). 걸리면 빌드하지 않고 멈춘다
+python3 "$(dirname "$0")/../scripts/check-names.py" --swift
 node "$(dirname "$0")/i18n-extract.js"   # 화면 말 사전(옛 앱 그대로)
 node "$(dirname "$0")/seeds-extract.js"   # 새 배 기본값(옛 앱 그대로)
 node "$(dirname "$0")/dg-extract.js"      # 기본 도면 · 기본 칸 번호(옛 앱 그대로)

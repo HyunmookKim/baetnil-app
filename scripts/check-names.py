@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""
+이름 겹침 검사 — 빌드 전에 돌린다. 하나라도 걸리면 1 로 끝나 빌드를 멈춘다.
+
+  python3 scripts/check-names.py                  # 저장소 코드 검사
+  python3 scripts/check-names.py --refresh JAR..  # 바깥 라이브러리 이름표(scripts/kotlin-star-names.tsv)에 jar·aar 이름을 더한다
+
+검사하는 것
+ (1) 아이폰(native/ios/Baetnil): 한 모듈 안 Swift 최상위 타입·함수·상수 이름이 두 파일 이상에서 같으면 실패.
+     같은 파일 안에서 두 번 선언해도 실패. (private 끼리 다른 파일이면 괜찮다 — 스위프트 규칙)
+     private 과 internal 이 다른 파일에서 같은 이름이면 경고(헷갈리기 쉽다).
+ (2) 안드로이드: 같은 패키지 안 최상위 class·object·interface·typealias 이름이 두 번이면 실패 (private 이라도 JVM 클래스 이름이 겹친다).
+ (3) 안드로이드: 한 파일이 별(*) import 두 개 이상으로 같은 이름을 받고, 그 이름을 실제로 쓰는데,
+     그 이름이 파일 자신의 패키지에도 없고 명시 import 도 없으면 실패. (2026-12-15 Alarm.kt 의 Json 겹침이 이것)
+     우리 패키지끼리(kr.baetnil.app.*)와, 우리 패키지와 바깥 라이브러리(이름표 파일) 사이를 모두 본다.
+"""
+import os, re, sys, zipfile, subprocess, io
+from collections import defaultdict
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IOS = os.path.join(ROOT, "native/ios/Baetnil")
+AND = os.path.join(ROOT, "native/android/app/src/main/java")
+TSV = os.path.join(ROOT, "scripts/kotlin-star-names.tsv")
+bad, warn = [], []
+
+def strip_comments(s):
+    # 줄 주석 · 블록 주석 · 문자열을 지운다 (줄 번호는 남긴다)
+    out, i, n = [], 0, len(s)
+    while i < n:
+        c = s[i]
+        if s.startswith("//", i):
+            j = s.find("\n", i); j = n if j < 0 else j; i = j; continue
+        if s.startswith("/*", i):
+            depth, i = 1, i + 2
+            while i < n and depth:
+                if s.startswith("/*", i): depth += 1; i += 2
+                elif s.startswith("*/", i): depth -= 1; i += 2
+                else:
+                    if s[i] == "\n": out.append("\n")
+                    i += 1
+            continue
+        if s.startswith('"""', i):
+            j = s.find('"""', i + 3); j = n if j < 0 else j + 3
+            out.append('""' + "\n" * s.count("\n", i, j)); i = j; continue
+        if c == '"':
+            j = i + 1
+            while j < n and s[j] != '"' and s[j] != "\n":
+                j += 2 if s[j] == "\\" else 1
+            out.append('""'); i = j + 1; continue
+        out.append(c); i += 1
+    return "".join(out)
+
+# ── (1) 스위프트
+SW_DECL = re.compile(r'^(?:@\w+(?:\([^)]*\))?\s+)*((?:(?:public|internal|private|fileprivate|final|nonisolated|indirect)\s+)*)'
+                     r'(struct|class|enum|actor|protocol|typealias|func|let|var)\s+([A-Za-z_]\w*)')
+def swift():
+    seen = defaultdict(list)   # 이름 -> [(파일, 줄, private?)]
+    for f in sorted(os.listdir(IOS)):
+        if not f.endswith(".swift"): continue
+        txt = strip_comments(open(os.path.join(IOS, f), encoding="utf-8").read())
+        for ln, line in enumerate(txt.split("\n"), 1):
+            if not line or line[0] in " \t}": continue       # 최상위(들여쓰기 없음)만
+            m = SW_DECL.match(line)
+            if not m: continue
+            mods, kind, name = m.groups()
+            if kind == "func" and name in ("==", "<"): continue
+            priv = "private" in mods
+            seen[name].append((f, ln, priv, kind))
+    for name, l in seen.items():
+        if len(l) < 2: continue
+        pub = [x for x in l if not x[2]]
+        files = defaultdict(int)
+        for x in l: files[x[0]] += 1
+        # 함수는 겹쳐 싣기(overload)가 되므로 같은 파일 여러 개는 넘긴다 — 타입·상수만 같은 파일 두 번을 막는다
+        same_file = [f for f, c in files.items() if c > 1 and any(x[0] == f and x[3] != "func" for x in l)]
+        where = ", ".join(f"{x[0]}:{x[1]}" for x in l)
+        if len({x[0] for x in pub}) > 1 and not all(x[3] == "func" for x in pub):
+            bad.append(f"[아이폰] 최상위 이름 '{name}' 이 여러 파일에 있습니다: {where}")
+        elif same_file:
+            bad.append(f"[아이폰] 최상위 이름 '{name}' 이 한 파일에 두 번 있습니다: {where}")
+        elif pub and len(l) > len(pub) and not all(x[3] == "func" for x in l):
+            warn.append(f"[아이폰] '{name}' 이 private 과 공개 양쪽에 있습니다: {where}")
+
+# ── 안드로이드 파일 읽기
+KT_PKG = re.compile(r'^package\s+([\w.]+)', re.M)
+KT_IMP = re.compile(r'^import\s+(\w+(?:\.\w+)*)(\.\*)?(?:\s+as\s+(\w+))?', re.M)
+KT_TYPE = re.compile(r'^(?:@[\w.]+(?:\([^)]*\))?\s+)*((?:(?:private|internal|public|data|sealed|abstract|open|enum|annotation|inline|value|fun|inner)\s+)*)'
+                     r'(class|object|interface|typealias)\s+([A-Za-z_]\w*)', re.M)
+KT_TOP = re.compile(r'^(?:@[\w.]+(?:\([^)]*\))?\s+)*(?:(?:private|internal|public|inline|suspend|operator|infix|tailrec|const)\s+)*'
+                    r'(?:fun|val|var)\s+(?:<[^>]*>\s*)?(?:[\w.<>?, ]+\.)?([A-Za-z_]\w*)', re.M)
+def kt_files():
+    for d, _, fs in os.walk(AND):
+        for f in sorted(fs):
+            if f.endswith(".kt"): yield os.path.join(d, f)
+
+def kotlin():
+    files = []
+    types = defaultdict(lambda: defaultdict(list))   # 패키지 -> 이름 -> [파일:줄]
+    names = defaultdict(set)                         # 패키지 -> 최상위 이름 (공개만)
+    for p in kt_files():
+        raw = open(p, encoding="utf-8").read()
+        txt = strip_comments(raw)
+        pkg = (KT_PKG.search(txt) or [None, ""])[1]
+        rel = os.path.relpath(p, ROOT)
+        for m in KT_TYPE.finditer(txt):
+            mods, kind, name = m.groups()
+            ln = txt.count("\n", 0, m.start()) + 1
+            types[pkg][name].append(f"{rel}:{ln}")
+            if "private" not in (mods or ""): names[pkg].add(name)
+        for m in KT_TOP.finditer(txt):
+            if "private" in m.group(0).split("fun")[0].split("val")[0].split("var")[0]: continue
+            names[pkg].add(m.group(1))
+        files.append((rel, pkg, txt))
+    # (2) 같은 패키지 안 타입 이름 두 번
+    for pkg, d in types.items():
+        for name, l in d.items():
+            if len(l) > 1:
+                bad.append(f"[안드로이드] {pkg} 안에 '{name}' 타입이 두 번 있습니다: {', '.join(l)}")
+    # (3) 별 import 로 같은 이름이 두 곳에서 들어오는 것
+    ext = defaultdict(set)
+    if os.path.exists(TSV):
+        for line in open(TSV, encoding="utf-8"):
+            if "\t" in line:
+                a, b = line.rstrip("\n").split("\t", 1); ext[a].add(b)
+    else:
+        bad.append(f"[안드로이드] 바깥 라이브러리 이름표가 없습니다: {os.path.relpath(TSV, ROOT)}")
+    missing = set()
+    for rel, pkg, txt in files:
+        stars, explicit = [], set()
+        for m in KT_IMP.finditer(txt):
+            path, star, alias = m.groups()
+            if star: stars.append(path)
+            else: explicit.add(alias or path.rsplit(".", 1)[-1])
+        if len(stars) < 2: continue
+        body = KT_IMP.sub("", txt)
+        used = set(re.findall(r'(?<![\w.])([A-Za-z_]\w*)\b', body))
+        src = defaultdict(list)
+        for s in stars:
+            if s.startswith("kr.baetnil."): pool = names.get(s, set())
+            else:
+                pool = ext.get(s)
+                if pool is None: missing.add(s); continue
+            for n in pool:
+                if n in used: src[n].append(s)
+        for n, l in src.items():
+            l = sorted(set(l))
+            if len(l) < 2 or n in explicit or n in names.get(pkg, set()): continue
+            # 바깥 라이브러리끼리만 겹치는 것은 우리 책임이 아니다 (컴파일러가 이미 통과시킨 조합)
+            if not any(x.startswith("kr.baetnil.") for x in l): continue
+            bad.append(f"[안드로이드] {rel}: '{n}' 이 {' 와 '.join(x + '.*' for x in l)} 양쪽에서 들어옵니다 — 'import {[x for x in l if x.startswith('kr.baetnil.')][0]}.{n}' 처럼 하나를 적어 주세요")
+    for s in sorted(missing):
+        bad.append(f"[안드로이드] 이름표에 없는 별 import: {s}.* — scripts/check-names.py --refresh <jar> 로 더해 주세요")
+
+# ── 이름표 만들기: jar · aar · JDK 모듈에서 패키지 바로 아래 공개 이름을 뽑는다
+def jar_names(data, facades):
+    out = set()
+    z = zipfile.ZipFile(io.BytesIO(data))
+    for n in z.namelist():
+        if n.endswith(".jar"):            # aar 안 classes.jar
+            out |= jar_names(z.read(n), facades); continue
+        if not n.endswith(".class") or "$" in n or n.startswith("META-INF") or "/" not in n: continue
+        pkg, cls = n[:-6].rsplit("/", 1)
+        pkg = pkg.replace("/", ".")
+        if cls.endswith("Kt") or "Kt__" in cls: facades.append(z.read(n))
+        else: out.add((pkg, cls))
+    return out
+def facade_members(blobs):
+    # 최상위 함수·속성 이름 — javap 로 public static 을 한꺼번에 읽는다 (파일 하나씩 부르면 아이콘 묶음에서 몇 분 걸린다)
+    import tempfile
+    out = set()
+    d = tempfile.mkdtemp()
+    paths = []
+    for i, b in enumerate(blobs):
+        q = os.path.join(d, f"c{i}.class"); open(q, "wb").write(b); paths.append(q)
+    for k in range(0, len(paths), 400):
+        r = subprocess.run(["javap"] + paths[k:k + 400], capture_output=True, text=True).stdout
+        pkg = ""
+        for line in r.split("\n"):
+            m = re.match(r'(?:public )?(?:final )?(?:abstract )?class ([\w.]+)\.\w+ ', line)
+            if m: pkg = m.group(1); continue
+            m = re.search(r'public static (?:final )?(?:synchronized )?[\w.<>\[\], ?]+ (\w+)(?:\(|;)', line)
+            if m and pkg:
+                n = m.group(1)
+                if n.startswith("get") and len(n) > 3 and n[3].isupper(): n = n[3].lower() + n[4:]
+                out.add((pkg, n.split("-")[0]))
+    return out
+def refresh(paths):
+    rows = set()
+    if os.path.exists(TSV):
+        rows = {tuple(l.rstrip("\n").split("\t", 1)) for l in open(TSV, encoding="utf-8") if "\t" in l}
+    for p in paths:
+        if p.startswith("jdk:"):          # jdk:java.time
+            pk = p[4:]
+            r = subprocess.run(["jimage", "list", os.path.join(os.environ.get("JAVA_HOME", "/usr/lib/jvm/default-java"), "lib/modules")],
+                               capture_output=True, text=True).stdout
+            pre = pk.replace(".", "/") + "/"
+            for line in r.split("\n"):
+                line = line.strip()
+                if line.startswith(pre) and line.endswith(".class") and "$" not in line and "/" not in line[len(pre):]:
+                    rows.add((pk, line[len(pre):-6]))
+        else:
+            fac = []
+            rows |= jar_names(open(p, "rb").read(), fac)
+            rows |= facade_members(fac)
+    with open(TSV, "w", encoding="utf-8") as f:
+        for a, b in sorted(rows): f.write(f"{a}\t{b}\n")
+    print("이름표:", len(rows), "줄")
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--refresh":
+        refresh(sys.argv[2:]); sys.exit(0)
+    swift()
+    if "--swift" not in sys.argv: kotlin()
+    for w in warn: print("경고:", w)
+    for b in bad: print("실패:", b)
+    print(f"이름 겹침 검사: 실패 {len(bad)} · 경고 {len(warn)}")
+    sys.exit(1 if bad else 0)
