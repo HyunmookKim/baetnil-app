@@ -19,7 +19,7 @@ import kr.baetnil.app.t
 //   글자 색도 옛 앱 그대로(지남·없음 #F05B52, 임박·진행중 #E8B33C). 카드를 누르면 그 화면으로 간다.
 
 @Composable
-fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
+fun Today(onNewBoat: () -> Unit = {}, go: (main: Main, sub: String, inner: String?) -> Unit) {
     val boat by Store.boat.collectAsState(initial = null)
     val vr by Logic.vrFlow.collectAsState()
     val items by Store.recs("items").collectAsState(initial = emptyList())
@@ -37,6 +37,8 @@ fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
     val place = remember(boat, spotVer) { wxPlace(ctx, boat) }
     LaunchedEffect(place) { place?.let { Wx.load(it.lat, it.lon) } }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
+        // ★ 옛 앱 renderHome — 배가 없으면 소개 칸(introCard)이 날씨보다 먼저 (4.125)
+        if (boat == null) item(key = "intro") { IntroCards(onNewBoat) { go(Main.Community, Main.Community.subs.firstOrNull()?.first ?: "", null) } }
         item(key = "wx") {
             HomeCard(t("출항 가능 여부"), t("날씨 · 물때"), { go(Main.Home, "wx", null) }) {
                 val n = if (place != null) Wx.now() else null
@@ -102,6 +104,73 @@ fun Today(go: (main: Main, sub: String, inner: String?) -> Unit) {
             HomeCard(t("수리 필요"), t("수리"), { go(Main.Boat, "maint", "repair") }) {
                 rp.take(4).forEach { x -> Line(t(if (x.s("status") == "progress") "진행중" else "고장"), if (x.s("status") == "progress") AMBER else RED,
                     x.s("name") ?: x.s("title")?.ifBlank { null } ?: t("(이름 없음)")) }
+            }
+        }
+    }
+}
+
+// ★ 옛 앱 introCard · INTRO_OPEN · INTRO_OWN(_JA) · introOwnTitle/Say/Foot 그대로.
+//   고르는 줄(배가 있습니다 · 타기만 합니다)은 저장하지 않는 것처럼 보이지만 옛 앱도 bt_introside 에 둔다(다음에 켜도 같은 쪽).
+private val INTRO_OPEN = listOf(
+    "지금 나가도 되나" to "바람·돌풍·파고·물때를 한 화면에서 보고 판단합니다",
+    "어디에 댈까" to "정박지 수심·요금·연락처를 다녀온 사람들이 직접 올립니다",
+    "중고 장터" to "닻·세일·구명조끼… 배 장비를 사고팝니다",
+    "게시판" to "배 타는 사람들끼리 묻고 답합니다. 해양 뉴스와 특보도 함께")
+private val INTRO_OWN = listOf(
+    "정비수첩" to "한 단계에 사진 한 장과 설명 한 줄. 다음에도 그대로 따라 할 수 있게 남습니다",
+    "정기점검" to "주기마다 알려 드리고, 한 일은 그대로 이력이 됩니다",
+    "장비 목록" to "제조사·모델·일련번호·설치일. 교체하면 지난 것도 이력에 남습니다",
+    "배 이력서" to "장비·정비·수리·항해를 한 장으로. 배를 넘길 때 그대로 드리면 됩니다",
+    "항해일지" to "출항·입항 시각과 그때 날씨·위치까지 함께 남습니다",
+    "적재표" to "배 도면 위에 칸을 그려 두고 물건을 넣어 둡니다")
+private val INTRO_OWN_JA = listOf(
+    "출항 전 점검" to "출항할 때마다 체크리스트로 점검하고, 한 일은 그 날짜로 기록됩니다.",
+    "정비수첩" to "한 단계에 사진 한 장과 설명 한 줄. 다음에도 그대로 따라 할 수 있게 남습니다",
+    "정기점검" to "주기마다 알려 드리고, 한 일은 그대로 이력이 됩니다",
+    "항해일지" to "출항·입항 시각과 그때 날씨·위치까지 함께 남습니다",
+    "적재표" to "배 도면 위에 칸을 그려 두고 물건을 넣어 둡니다",
+    "배 이력서" to "장비·정비·수리·항해를 한 장으로. 배를 넘길 때 그대로 드리면 됩니다")
+
+@Composable
+private fun IntroCards(onNewBoat: () -> Unit, onCommunity: () -> Unit) {
+    val sem = LocalSem.current
+    var side by remember { mutableStateOf(if (Store.prefGet("bt_introside") == "crew") "crew" else "own") }
+    val own = side == "own"
+    val ja = kr.baetnil.app.I18n.lang() == "ja"
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = sem.card)) {
+            Column(Modifier.padding(18.dp)) {
+                Text(t("어느 쪽에 해당하시나요?"), color = sem.muted, fontSize = 14.sp)
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for ((k, label) in listOf("own" to "배가 있습니다", "crew" to "타기만 합니다")) {
+                        val pick = { side = k; Store.prefSet("bt_introside", k) }
+                        if (side == k) Button(pick, Modifier.weight(1f)) { Text(t(label)) }
+                        else OutlinedButton(pick, Modifier.weight(1f)) { Text(t(label)) }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(t("아무것도 저장하지 않습니다. 언제든 바꿔 보실 수 있습니다."), color = sem.muted, fontSize = 14.sp)
+            }
+        }
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = sem.card)) {
+            Column(Modifier.padding(18.dp)) {
+                Text(t(if (!own) "배가 없어도" else if (ja) "출항 전 점검부터 정비와 항해까지" else "배 한 척의 기록을 한 곳에"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                if (own) { Spacer(Modifier.height(4.dp)); Text(t(if (ja) "출항 전 점검은 법으로 정해진 의무입니다." else "정비수첩이 중심입니다.")) }
+                Spacer(Modifier.height(6.dp))
+                for ((k, v) in if (!own) INTRO_OPEN else if (ja) INTRO_OWN_JA else INTRO_OWN) {
+                    Row(Modifier.padding(vertical = 6.dp)) {
+                        Text(t(k), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(t(v), color = sem.muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                if (own) Button(onNewBoat, Modifier.fillMaxWidth()) { Text(t("배 등록하기")) }
+                else OutlinedButton(onCommunity, Modifier.fillMaxWidth()) { Text(t("커뮤니티 둘러보기")) }
+                Spacer(Modifier.height(8.dp))
+                Text(t(if (!own) "여기까지는 배가 없어도 바로 사용할 수 있습니다." else if (ja) "기록은 이 기기에 저장되고, 파일로도 저장할 수 있습니다." else "등록하면 그 배 기준으로 날씨·물때·정비가 맞춰집니다."),
+                    color = sem.muted, fontSize = 14.sp)
             }
         }
     }

@@ -130,7 +130,7 @@ struct ShellView: View {
         } else if m == .home && s == "wx" {
             WxView(onLogin: onSignOut)
         } else if m == .home && s == "today" {
-            TodayView { mt, sb, i in main = mt; sub[mt] = sb; if let i { inner[sb] = i } }
+            TodayView(newBoat: { setup = true }) { mt, sb, i in main = mt; sub[mt] = sb; if let i { inner[sb] = i } }
         } else if m == .others {
             OthersView(kind: s ?? "voyage")
         } else if m == .community && s == "talk" {

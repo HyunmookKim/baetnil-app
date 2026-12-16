@@ -5,6 +5,7 @@ private var RED: Color { Sem.cur.red }       // 테마마다 옛 앱 규칙으�
 private var AMBER: Color { Sem.cur.amber }
 
 struct TodayView: View {
+    var newBoat: () -> Void = {}
     var go: (MainTab, String, String?) -> Void
     @ObservedObject private var st = Store.shared
     @ObservedObject private var ck = CheckState.shared
@@ -20,6 +21,8 @@ struct TodayView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
+                // ★ 옛 앱 renderHome — 배가 없으면 소개 칸(introCard)이 날씨보다 먼저 (4.125)
+                if st.boat == nil { IntroCards(newBoat: newBoat) { go(.community, MainTab.community.subs.first?.0 ?? "", nil) } }
                 card(I18n.t("출항 가능 여부"), I18n.t("날씨 · 물때"), { go(.home, "wx", nil) }) {
                     let place = wxPlace(st.boat)
                     if place == nil {
@@ -122,5 +125,72 @@ struct TodayView: View {
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 16).fill(Sem.cur.card))
         .onTapGesture(perform: action)
+    }
+}
+
+// ★ 옛 앱 introCard · INTRO_OPEN · INTRO_OWN(_JA) · introOwnTitle/Say/Foot 그대로 (안드로이드 Today.kt IntroCards 와 같다).
+private let INTRO_OPEN: [(String, String)] = [
+    ("지금 나가도 되나", "바람·돌풍·파고·물때를 한 화면에서 보고 판단합니다"),
+    ("어디에 댈까", "정박지 수심·요금·연락처를 다녀온 사람들이 직접 올립니다"),
+    ("중고 장터", "닻·세일·구명조끼… 배 장비를 사고팝니다"),
+    ("게시판", "배 타는 사람들끼리 묻고 답합니다. 해양 뉴스와 특보도 함께")]
+private let INTRO_OWN: [(String, String)] = [
+    ("정비수첩", "한 단계에 사진 한 장과 설명 한 줄. 다음에도 그대로 따라 할 수 있게 남습니다"),
+    ("정기점검", "주기마다 알려 드리고, 한 일은 그대로 이력이 됩니다"),
+    ("장비 목록", "제조사·모델·일련번호·설치일. 교체하면 지난 것도 이력에 남습니다"),
+    ("배 이력서", "장비·정비·수리·항해를 한 장으로. 배를 넘길 때 그대로 드리면 됩니다"),
+    ("항해일지", "출항·입항 시각과 그때 날씨·위치까지 함께 남습니다"),
+    ("적재표", "배 도면 위에 칸을 그려 두고 물건을 넣어 둡니다")]
+private let INTRO_OWN_JA: [(String, String)] = [
+    ("출항 전 점검", "출항할 때마다 체크리스트로 점검하고, 한 일은 그 날짜로 기록됩니다."),
+    ("정비수첩", "한 단계에 사진 한 장과 설명 한 줄. 다음에도 그대로 따라 할 수 있게 남습니다"),
+    ("정기점검", "주기마다 알려 드리고, 한 일은 그대로 이력이 됩니다"),
+    ("항해일지", "출항·입항 시각과 그때 날씨·위치까지 함께 남습니다"),
+    ("적재표", "배 도면 위에 칸을 그려 두고 물건을 넣어 둡니다"),
+    ("배 이력서", "장비·정비·수리·항해를 한 장으로. 배를 넘길 때 그대로 드리면 됩니다")]
+
+private struct IntroCards: View {
+    var newBoat: () -> Void
+    var community: () -> Void
+    @AppStorage("bt_introside") private var side = "own"
+    var body: some View {
+        let own = side != "crew"
+        let ja = I18n.lang() == "ja"
+        VStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(I18n.t("어느 쪽에 해당하시나요?")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
+                HStack(spacing: 8) {
+                    ForEach([("own", "배가 있습니다"), ("crew", "타기만 합니다")], id: \.0) { k, label in
+                        if (k == "own") == own {
+                            Button { side = k } label: { Text(I18n.t(label)).frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent)
+                        } else {
+                            Button { side = k } label: { Text(I18n.t(label)).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+                        }
+                    }
+                }
+                Text(I18n.t("아무것도 저장하지 않습니다. 언제든 바꿔 보실 수 있습니다.")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
+            }
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 16).fill(Sem.cur.card))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(I18n.t(!own ? "배가 없어도" : ja ? "출항 전 점검부터 정비와 항해까지" : "배 한 척의 기록을 한 곳에")).font(.system(size: 18, weight: .bold))
+                if own { Text(I18n.t(ja ? "출항 전 점검은 법으로 정해진 의무입니다." : "정비수첩이 중심입니다.")) }
+                ForEach(!own ? INTRO_OPEN : ja ? INTRO_OWN_JA : INTRO_OWN, id: \.0) { k, v in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(I18n.t(k)).font(.system(size: 15, weight: .bold)).foregroundStyle(Sem.cur.accent)
+                        Text(I18n.t(v)).font(.system(size: 14)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                    }.padding(.vertical, 4)
+                }
+                if own {
+                    Button(action: newBoat) { Text(I18n.t("배 등록하기")).frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent).padding(.top, 8)
+                } else {
+                    Button(action: community) { Text(I18n.t("커뮤니티 둘러보기")).frame(maxWidth: .infinity) }.buttonStyle(.bordered).padding(.top, 8)
+                }
+                Text(I18n.t(!own ? "여기까지는 배가 없어도 바로 사용할 수 있습니다." : ja ? "기록은 이 기기에 저장되고, 파일로도 저장할 수 있습니다." : "등록하면 그 배 기준으로 날씨·물때·정비가 맞춰집니다."))
+                    .font(.system(size: 14)).foregroundStyle(Sem.cur.muted).padding(.top, 4)
+            }
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 16).fill(Sem.cur.card))
+        }
     }
 }
