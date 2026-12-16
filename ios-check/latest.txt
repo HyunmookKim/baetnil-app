@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #445
+워크플로: iOS build check (ios-check) #443
 결과: success
-커밋: 6e631e3 12 화면 대조 고침(두 플랫폼): 배가 없을 때 오늘 화면 맨 위 소개 칸 — 옛 앱 introCard(어느 쪽에 해당하시…
-시작: 2026-12-16T11:50:47Z · 끝: 2026-12-16T11:59:36Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49789894843
+커밋: 6648ea2 12 화면 대조 고침(아이폰): 노을 테마에서 탭마다 노을 바탕을 깖 — 시스템 탭 바탕에 가려 검정처럼 나오던 것. 화면 …
+시작: 2026-12-16T11:41:04Z · 끝: 2026-12-16T11:59:47Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49788209845
 
 ── 작업: build → success
   1. Set up job → success
