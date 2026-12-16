@@ -87,7 +87,7 @@ fun OthersScreen(kind: String) {
         if (kind == "review" || kind == "boatrv") {
             OkButton({
                 val b = boat
-                if (locked || b == null) return@Button        // 옛 앱 addReview — 잠금 시 조용히 무시
+                if (locked || b == null) return@OkButton        // 옛 앱 addReview — 잠금 시 조용히 무시
                 var o = Kinds.review.fresh()
                 if (kind == "boatrv") o = JsonObject(o + mapOf("typ" to JsonPrimitive("boat"), "maker" to JsonPrimitive(b.s("maker") ?: ""),
                     "model" to JsonPrimitive(b.s("model") ?: ""), "year" to (b["year"] ?: JsonPrimitive("")), "kind" to JsonPrimitive(""), "sys" to JsonPrimitive("")))

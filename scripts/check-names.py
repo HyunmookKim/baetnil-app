@@ -13,6 +13,8 @@
  (3) 안드로이드: 한 파일이 별(*) import 두 개 이상으로 같은 이름을 받고, 그 이름을 실제로 쓰는데,
      그 이름이 파일 자신의 패키지에도 없고 명시 import 도 없으면 실패. (2026-12-15 Alarm.kt 의 Json 겹침이 이것)
      우리 패키지끼리(kr.baetnil.app.*)와, 우리 패키지와 바깥 라이브러리(이름표 파일) 사이를 모두 본다.
+ (5) 안드로이드: return@이름 의 이름이 앞쪽에서 부른 함수(이름( · 이름 {) 나 붙인 표(이름@)로 없으면 실패.
+     (2026-12-16 Button → OkButton 으로 바꾸며 return@Button 을 남겨 빌드 #86 이 깨진 것이 이것)
  (4) 아이폰: @MainActor 없는 함수가 메인 스레드 전용(@MainActor 타입의 static · @MainActor 최상위)을 await 없이 부르면 실패.
      (2026-12-12 TalkView likeN → Pub.num, 2026-12-16 AdminView fail → Say.tell 이 이것. --swift 로도 돈다)
 """
@@ -300,12 +302,24 @@ def swift_mainactor():
         if hits:
             bad.append(f"[아이폰] {f}:{ln} 함수 '{name}' 에 @MainActor 가 없는데 메인 스레드 전용 {', '.join(sorted(set(hits)))} 을 부릅니다 — 함수 앞에 @MainActor 를 붙이세요")
 
+def kt_labels():
+    for f in kt_files():
+        txt = strip_comments(open(f, encoding="utf-8").read())
+        rel = os.path.relpath(f, ROOT)
+        for m in re.finditer(r"\breturn@(\w+)", txt):
+            lab, at = m.group(1), m.start()
+            back = txt[max(0, at - 8000):at]
+            if re.search(r"\b" + re.escape(lab) + r"\s*(\(|\{)", back) or re.search(r"\b" + re.escape(lab) + r"@", back):
+                continue
+            ln = txt.count("\n", 0, at) + 1
+            bad.append(f"[안드로이드] {rel}:{ln} return@{lab} — 앞에서 {lab}( 나 {lab} {{ 를 부른 곳이 없습니다 (이름을 바꾸고 표를 안 바꿨나요?)")
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--refresh":
         refresh(sys.argv[2:]); sys.exit(0)
     swift()
     swift_mainactor()
-    if "--swift" not in sys.argv: kotlin()
+    if "--swift" not in sys.argv: kotlin(); kt_labels()
     for w in warn: print("경고:", w)
     for b in bad: print("실패:", b)
     print(f"이름 겹침 검사: 실패 {len(bad)} · 경고 {len(warn)}")

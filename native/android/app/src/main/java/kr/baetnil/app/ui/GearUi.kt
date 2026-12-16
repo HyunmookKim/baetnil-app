@@ -440,7 +440,7 @@ private fun GearTie(g: JsonObject) {
     }
     if (cs.isNotEmpty() || find.isNotEmpty()) OkButton({
         val keys = picked.filterValues { it }.keys
-        if (keys.isEmpty()) { Say.tell(t("연결할 항목을 선택해 주세요.")); return@Button }
+        if (keys.isEmpty()) { Say.tell(t("연결할 항목을 선택해 주세요.")); return@OkButton }
         val done = (cs + find).filter { it.key in keys }.filter { c ->
             val r = Gear.recOf(d, c.kind, c.id)
             if (r != null && Gear.gid(r).isEmpty()) { Store.put(Gear.collOf(c.kind), JsonObject(r + ("gearId" to JsonPrimitive(gid)))); true } else false
