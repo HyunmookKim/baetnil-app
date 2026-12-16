@@ -31,5 +31,31 @@ case "${1:-build}" in
     if [ $rc -ne 0 ]; then echo "==== 오류 줄 ===="; grep -E "error:|\*\* BUILD FAILED" build.log | head -n 60; fi
     rm -f Baetnil/GoogleService-Info.plist
     exit $rc ;;
+  shots)
+    # ★ 2026-12-16 HANDOFF 12번 — 새 아이폰 앱 화면을 세 테마로 시뮬레이터에서 찍어 기록 줄(SHOT 이름 base64)로 남긴다.
+    #   로그인하지 않는다(자동검사 계정 없음). 설정은 실행 인자(-bt_theme 등 = 옛 앱 열쇠 이름)로만 준다. 사진은 저장소에 올리지 않는다.
+    set +e
+    SIM=$(xcrun simctl list devices available | grep -E "^\s+iPhone" | head -n 1 | grep -oE "[0-9A-F-]{36}")
+    xcodebuild -project Baetnil.xcodeproj -scheme Baetnil -configuration Debug -destination "id=$SIM" -derivedDataPath /tmp/dd \
+      CODE_SIGNING_ALLOWED=NO REVERSED_CLIENT_ID="${REV:-com.googleusercontent.apps.none}" build > build.log 2>&1 \
+      || { grep -E "error:|BUILD FAILED" build.log | head -n 40; rm -f Baetnil/GoogleService-Info.plist; exit 1; }
+    rm -f Baetnil/GoogleService-Info.plist
+    APP=$(ls -d /tmp/dd/Build/Products/Debug-iphonesimulator/*.app | head -n 1)
+    BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+    xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b >/dev/null
+    xcrun simctl install "$SIM" "$APP"
+    xcrun simctl privacy "$SIM" grant all "$BID"
+    OUT=/tmp/shots; mkdir -p $OUT
+    for theme in sunset light black; do for scr in welcome home; do
+      xcrun simctl terminate "$SIM" "$BID" 2>/dev/null
+      W=NO; [ $scr = home ] && W=YES
+      xcrun simctl launch "$SIM" "$BID" -bt_theme $theme -bt_welcome $W -bt_oldmoved 1 >/dev/null
+      sleep 15
+      xcrun simctl io "$SIM" screenshot $OUT/ios-$theme-$scr.png >/dev/null 2>&1
+      echo "찍음 $theme $scr"
+    done; done
+    for f in $OUT/*.png; do sips -s format jpeg -s formatOptions 72 --resampleWidth 450 "$f" --out /tmp/x.jpg >/dev/null; echo "SHOT $(basename "$f" .png) $(base64 -i /tmp/x.jpg | tr -d '\n')"; done
+    xcrun simctl shutdown "$SIM"
+    exit 0 ;;
   *) echo "모르는 일: $1"; exit 1 ;;
 esac

@@ -18,6 +18,41 @@ fi
 case "${1:-build}" in
   build) gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest; ls -la app/build/outputs/apk/debug/
          grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml || true ;;
+  shots)
+    # ★ 2026-12-16 HANDOFF 12번 — 옛 앱 · 새 안드로이드 앱 화면을 세 테마로 찍어 기록 줄(SHOT 이름 base64)로 남긴다.
+    #   검사용 디버그 빌드만 쓴다. 로그인하지 않는다(자동검사 계정 없음). 사진은 저장소에 올리지 않는다.
+    gradle --no-daemon :app:assembleDebug
+    APK=$PWD/app/build/outputs/apk/debug/app-debug.apk; OUT=/tmp/shots; mkdir -p $OUT
+    (cd /tmp && npm i -q --no-save playwright-core@1.49.1 >/dev/null 2>&1)
+    NODE_PATH=/tmp/node_modules node ../../ci/oldshot.js "$(command -v google-chrome)" $OUT || echo "옛 앱 찍기 실패"
+    echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+    sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+    SDK=${ANDROID_HOME:-$ANDROID_SDK_ROOT}; SM=$SDK/cmdline-tools/latest/bin; ADB=$SDK/platform-tools/adb
+    IMG="system-images;android-35;google_apis;x86_64"
+    yes | $SM/sdkmanager --install emulator "$IMG" >/dev/null
+    echo no | $SM/avdmanager create avd -n shot -k "$IMG" -d pixel_7 >/dev/null
+    $SDK/emulator/emulator -avd shot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot >/tmp/emu.log 2>&1 &
+    $ADB wait-for-device
+    n=0; until [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 5; n=$((n+1)); [ $n -gt 120 ] && { tail -n 30 /tmp/emu.log; exit 1; }; done
+    $ADB shell settings put global window_animation_scale 0; $ADB shell settings put global transition_animation_scale 0
+    $ADB install -r "$APK"
+    for theme in sunset light black; do for scr in welcome home; do
+      $ADB shell pm clear kr.baetnil.app >/dev/null
+      for pm in POST_NOTIFICATIONS ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACTIVITY_RECOGNITION; do $ADB shell pm grant kr.baetnil.app android.permission.$pm 2>/dev/null || true; done
+      W=false; [ $scr = home ] && W=true
+      printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n<string name="bt_theme">%s</string>\n<boolean name="bt_welcome" value="%s" />\n<string name="bt_oldmoved">1</string>\n</map>\n' $theme $W > /tmp/b.xml
+      $ADB push /tmp/b.xml /data/local/tmp/b.xml >/dev/null
+      $ADB shell "run-as kr.baetnil.app sh -c 'mkdir -p shared_prefs && cp /data/local/tmp/b.xml shared_prefs/baetnil.xml'"
+      $ADB shell am start -W -n kr.baetnil.app/.MainActivity >/dev/null
+      sleep 15
+      $ADB exec-out screencap -p > $OUT/and-$theme-$scr.png
+      $ADB shell am force-stop kr.baetnil.app
+      echo "찍음 $theme $scr"
+    done; done
+    $ADB logcat -d | grep -E "AndroidRuntime|FATAL" | head -n 40 || true
+    command -v convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null
+    for f in $OUT/*.png; do convert "$f" -resize 450x -quality 72 /tmp/x.jpg; echo "SHOT $(basename "$f" .png) $(base64 -w0 /tmp/x.jpg)"; done
+    $ADB emu kill || true ;;
   *) echo "모르는 일: $1"; exit 1 ;;
 esac
 rm -f app/google-services.json
