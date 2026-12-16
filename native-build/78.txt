@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #78
+결과: success
+커밋: b9d61db 화면 찍기 고침: 에뮬레이터 AVD 자리를 한 곳으로 (#76 Unknown AVD name)
+시작: 2026-12-16T11:37:25Z · 끝: 2026-12-16T11:48:51Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49787581383
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
