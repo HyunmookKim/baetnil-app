@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #433
+워크플로: iOS build check (ios-check) #437
 결과: success
-커밋: 0ef3af9 9d-5 연재 글 쓰기·지우기 (옛 앱 writeSeries · delSeries)
-시작: 2026-12-16T10:06:25Z · 끝: 2026-12-16T10:24:40Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49771139290
+커밋: 0410b57 빌드 고침: 운영자 화면 fail 을 MainActor 로 (아이폰 #69~#71 실패)
+시작: 2026-12-16T10:19:23Z · 끝: 2026-12-16T10:27:41Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49773555271
 
 ── 작업: build → success
   1. Set up job → success
