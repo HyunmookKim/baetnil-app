@@ -271,7 +271,7 @@ private fun TalkRow(po: JsonObject, onOpen: () -> Unit) {
 
 // ── 글 하나 (옛 앱 openTalk)
 @Composable
-private fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit) {
+fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit) {
     val scope = rememberCoroutineScope()
     val sem = LocalSem.current
     val locked by Store.locked.collectAsState()

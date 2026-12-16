@@ -230,7 +230,7 @@ private struct TalkRowV: View {
 }
 
 // ── 글 하나 (옛 앱 openTalk)
-private struct TalkOpenView: View {
+struct TalkOpenView: View {
     let po0: J
     let onClose: () -> Void
     let onEdit: (J) -> Void
