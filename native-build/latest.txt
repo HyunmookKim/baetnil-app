@@ -1,18 +1,22 @@
-워크플로: 새 앱 빌드 (native-build) #75
-결과: failure
-커밋: 42764b1 새 앱 빌드
-시작: 2026-12-16T10:26:56Z · 끝: 2026-12-16T11:27:15Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49774948873
+워크플로: 새 앱 빌드 (native-build) #77
+결과: success
+커밋: 8c083a6 화면 찍기 고침: 에뮬레이터가 안 뜨면 5분에 멈추고 기록 남김(#75 는 60분 기다리다 취소), 옛 앱 사진은 먼저 남김
+시작: 2026-12-16T11:27:47Z · 끝: 2026-12-16T11:37:55Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49785892720
 
-── 작업: ios → cancelled
-
-── 작업: android → cancelled
+── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
   3. Run actions/setup-java@v4 → success
   4. Run gradle/actions/setup-gradle@v4 → success
-  5. 안드로이드 → cancelled
-  8. Post Run gradle/actions/setup-gradle@v4 → skipped
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
