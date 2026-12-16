@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #451
+결과: failure
+커밋: 522f080 빌드 #88 아이폰 실패 고침: Legal.swift LegalDocs.raw([String: Any]) 를 nonisola…
+시작: 2026-12-16T21:14:35Z · 끝: 2026-12-16T21:40:03Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49906522210
+
+── 작업: build → cancelled
+
