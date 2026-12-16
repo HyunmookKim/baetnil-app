@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #449
+워크플로: iOS build check (ios-check) #452
 결과: success
-커밋: f798b89 빌드 #86 안드로이드 실패 고침: Button → OkButton 으로 바꾸며 남은 return@Button 세 곳 · 같…
-시작: 2026-12-16T21:09:18Z · 끝: 2026-12-16T21:25:04Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49905451464
+커밋: 21e988f 12: 하위 탭 밑줄 · 「보기 전용 / 편집 중」 칩 색 — 옛 .hsub · #lockBtn 그대로 (양쪽, 세 테마)
+시작: 2026-12-16T21:17:01Z · 끝: 2026-12-16T21:34:56Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49907018670
 
 ── 작업: build → success
   1. Set up job → success
