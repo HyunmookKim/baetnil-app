@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #444
+워크플로: iOS build check (ios-check) #448
 결과: success
-커밋: 37687ab 화면 찍기: 안드로이드도 한국어로 (앱 언어 ko-KR)
-시작: 2026-12-16T11:48:31Z · 끝: 2026-12-16T12:03:44Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49789503224
+커밋: 1a9c9cd 12: 오늘 맨 위 「시작하기」 칸 — 옛 startCard · crewCard · cvOfferCard 그대로 (양쪽)
+시작: 2026-12-16T21:08:16Z · 끝: 2026-12-16T21:13:51Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49905243713
 
 ── 작업: build → success
   1. Set up job → success
