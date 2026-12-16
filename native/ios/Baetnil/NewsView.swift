@@ -182,7 +182,7 @@ struct NewsView: View {
             if sub == "sr" && nw.admin != nil && nw.canSeries() {
                 Button(I18n.t("+ 연재 글 올리기")) {
                     Task { @MainActor in if await needEdit("연재 글을 올리거나 수정합니다.") { write = SWOpen(x: nil) } }
-                }.buttonStyle(.borderedProminent).controlSize(.large).padding(16)
+                }.buttonStyle(.ok).controlSize(.large).padding(16)
             }
         }
         .fullScreenCover(isPresented: $cats) {

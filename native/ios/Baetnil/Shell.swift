@@ -115,7 +115,7 @@ struct ShellView: View {
         if m == .boat && st.boat == nil {
             VStack(alignment: .leading, spacing: 12) {
                 Text(I18n.t("이 앱은 배 한 척을 기준으로 기록을 관리합니다."))
-                Button(I18n.t("배 등록")) { setup = true }.buttonStyle(.borderedProminent)
+                Button(I18n.t("배 등록")) { setup = true }.buttonStyle(.ok)
             }.padding(24)
         } else if m == .boat && s == "stow" {
             StowView()
@@ -219,7 +219,7 @@ struct BoatSetupView: View {
                                                         maker: maker.trimmingCharacters(in: .whitespaces), model: model.trimmingCharacters(in: .whitespaces), year: year)
                                 onDone()
                             } label: { Text(I18n.t("저장")).font(.system(size: 16)).frame(minHeight: 52).padding(.horizontal, 12) }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.ok)
                         }
                         Spacer(minLength: 40)
                     }.padding(.horizontal, 20)

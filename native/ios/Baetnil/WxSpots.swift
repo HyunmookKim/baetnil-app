@@ -48,7 +48,7 @@ struct SpotList: View {
                     }
                     ForEach(spots) { s2 in row(s2) }
                     Button(action: onAdd) { Text(I18n.t("+ 지도에서 선택해 추가")).font(.system(size: 16)).frame(minHeight: 44) }
-                        .buttonStyle(.borderedProminent).frame(maxWidth: .infinity).padding(14)
+                        .buttonStyle(.ok).frame(maxWidth: .infinity).padding(14)
                     Spacer(minLength: 40)
                 }.padding(.horizontal, 12)
             }

@@ -438,7 +438,7 @@ private fun GearTie(g: JsonObject) {
             shown.forEach { TieRow(it) }
         }
     }
-    if (cs.isNotEmpty() || find.isNotEmpty()) Button({
+    if (cs.isNotEmpty() || find.isNotEmpty()) OkButton({
         val keys = picked.filterValues { it }.keys
         if (keys.isEmpty()) { Say.tell(t("연결할 항목을 선택해 주세요.")); return@Button }
         val done = (cs + find).filter { it.key in keys }.filter { c ->

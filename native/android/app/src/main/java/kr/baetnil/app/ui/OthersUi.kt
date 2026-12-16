@@ -85,7 +85,7 @@ fun OthersScreen(kind: String) {
         SearchBox(t(PH[kind] ?: ""), q) { q = it }
         // ★ 4.66 — 리뷰는 「쓰는 것」이다. 인터넷과 상관없이 늘 먼저 그린다.
         if (kind == "review" || kind == "boatrv") {
-            Button({
+            OkButton({
                 val b = boat
                 if (locked || b == null) return@Button        // 옛 앱 addReview — 잠금 시 조용히 무시
                 var o = Kinds.review.fresh()

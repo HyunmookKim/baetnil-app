@@ -8,6 +8,7 @@ grep '^androidx' "$(dirname "$0")/../scripts/kotlin-star-names.tsv" | sed 's/^/S
 python3 "$(dirname "$0")/../scripts/check-names.py"
 node "$(dirname "$0")/i18n-extract.js"   # 화면 말 사전(옛 앱 그대로)
 node "$(dirname "$0")/seeds-extract.js"   # 새 배 기본값(옛 앱 그대로)
+node "$(dirname "$0")/legal-extract.js"     # 약관 · 개인정보 · 위치정보 약관(옛 앱 그대로)
 node "$(dirname "$0")/dg-extract.js"      # 기본 도면 · 기본 칸 번호(옛 앱 그대로)
 cd "$(dirname "$0")/../native/android"
 if [ -n "$GOOGLE_SERVICES_JSON" ]; then

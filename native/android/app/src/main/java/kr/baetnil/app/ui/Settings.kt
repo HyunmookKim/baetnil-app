@@ -42,6 +42,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
         return
     }
     if (page == "admin") { AdminScreen { page = "" }; return }
+    if (page == "legal") { LegalScreen("terms") { page = "" }; return }
     // 옛 앱 계류장 [정보] → openBoatInfo — 그 배로 바꾼 뒤 배 정보를 연다
     if (page == "join") {
         JoinByCode { page = "" }
@@ -76,7 +77,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                         kr.baetnil.app.Trk.boatChanged()
                         onSignOut()
                     }) { Text(t("로그아웃")) }
-                } else Button(onSignOut) { Text(t("로그인")) }
+                } else OkButton(onSignOut) { Text(t("로그인")) }
             }
             // 계류장 — 내 배 목록
             Sec(t("계류장")) {
@@ -117,7 +118,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SIZES.forEach { (k, px) ->
                         val on = size == k
-                        if (on) Button({ Store.setLook("size", k) }, Modifier.weight(1f).height(56.dp)) { Text(t("가"), fontSize = (px * 1.0).sp) }
+                        if (on) OkButton({ Store.setLook("size", k) }, Modifier.weight(1f).height(56.dp)) { Text(t("가"), fontSize = (px * 1.0).sp) }
                         else OutlinedButton({ Store.setLook("size", k) }, Modifier.weight(1f).height(56.dp)) { Text(t("가"), fontSize = (px * 1.0).sp) }
                     }
                 }
@@ -180,6 +181,13 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                 Column(Modifier.fillMaxWidth().clickable { page = "muted" }.padding(vertical = 6.dp)) {
                     Text(t("차단한 사람"), fontWeight = FontWeight.SemiBold)
                     Text(t("차단을 해제하면 그 사람의 글이 다시 보입니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            // ★ 앱 — 옛 앱 「약관 · 개인정보」 (openLegal). 법이 「언제든 볼 수 있게」 하라는 것이라 감추지 않는다
+            Sec(t("앱")) {
+                Column(Modifier.fillMaxWidth().clickable { page = "legal" }.padding(vertical = 6.dp)) {
+                    Text(t("약관 · 개인정보"), fontWeight = FontWeight.SemiBold)
+                    Text(t("이용약관 · 개인정보 처리방침"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.height(40.dp))

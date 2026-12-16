@@ -176,7 +176,7 @@ private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: 
 private fun NoBoat(onNew: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(t("이 앱은 배 한 척을 기준으로 기록을 관리합니다."))
-        Button(onNew) { Text(t("배 등록")) }
+        OkButton(onNew) { Text(t("배 등록")) }
     }
 }
 
@@ -227,7 +227,7 @@ fun BoatSetup(onDone: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(t("배를 둘러보기에 공개합니다 · 공개 설정에서 언제든 끌 수 있습니다"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                Button({
+                OkButton({
                     if (name.isBlank()) { err = true; return@Button }
                     val p = st.pick
                     Store.createBoat(name.trim(), type, port.trim(), p?.lat, p?.lon, maker.trim(), model.trim(), year)

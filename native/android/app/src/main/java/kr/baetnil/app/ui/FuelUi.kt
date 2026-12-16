@@ -145,7 +145,7 @@ fun FuelScreen() {
                         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(false to "앱 추정", true to "연료 게이지").forEach { (g, l) ->
                                 val pick = { boat?.let { Fuel.setPut(it, mapOf("how" to if (g) JsonPrimitive("gauge") else JsonNull)) }; Unit }
-                                if (g == gauge) Button(pick, Modifier.weight(1f)) { Text(t(l)) } else OutlinedButton(pick, Modifier.weight(1f)) { Text(t(l)) }
+                                if (g == gauge) OkButton(pick, Modifier.weight(1f)) { Text(t(l)) } else OutlinedButton(pick, Modifier.weight(1f)) { Text(t(l)) }
                             }
                         }
                     }
@@ -294,7 +294,7 @@ private fun LeftForm(boat: JsonObject?, m: Fuel.Model, fuel: List<JsonObject>, g
                         val on = g == k
                         val lab: @Composable () -> Unit = { Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(Fuel.gaugeShow(k), fontSize = 17.sp); Text(Math.round(tank * fr).toString() + " L", fontSize = 11.sp) } }
-                        if (on) Button({ g = k }, Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { lab() }
+                        if (on) OkButton({ g = k }, Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { lab() }
                         else OutlinedButton({ g = k }, Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { lab() }
                     }
                 }

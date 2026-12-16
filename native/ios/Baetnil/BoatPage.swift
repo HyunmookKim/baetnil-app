@@ -223,7 +223,7 @@ struct BoatPageCover: View {
                             if mine { ONone(s: I18n.t("이미 이 배의 구성원입니다")) }
                             else {
                                 Button { joinUI() } label: { Text(I18n.t("이 배에 참여 신청")).fontWeight(.bold).frame(maxWidth: .infinity).frame(minHeight: 48) }
-                                    .buttonStyle(.borderedProminent).padding(.vertical, 12)
+                                    .buttonStyle(.ok).padding(.vertical, 12)
                             }
                             if secs.isEmpty { ONone(s: I18n.t("아직 공개한 자료가 없습니다.")) }
                             else { secBody(x, k) }

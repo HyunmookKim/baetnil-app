@@ -227,7 +227,7 @@ fun SpotScreen() {
                 }
                 Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) { SearchBox(t("정박지 이름 · 지역으로 찾기"), q) { q = it } }
                 if (!locked) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
-                    Button({
+                    OkButton({
                         scope.launch {
                             if (!needEdit("정박지를 올리거나 수정합니다.")) return@launch
                             if (Auth.user() == null) {
@@ -491,7 +491,7 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
                     (if (own) "" else " " + t("이름과 위치만 들어 있습니다.")), fontWeight = FontWeight.Bold, color = sem.muted)
                 if (Pub.truthy(s["plan"])) Text(Rich.safe(t("국가 마리나 <b>계획 단계</b>에 있는 곳입니다. 가시기 전에 확인해 주세요.")), color = sem.muted)
                 Text(t("다녀오셨다면 수심 · 바닥 · 트인 방향을 입력해 주세요."), color = sem.muted)
-                if (Me.uid().isNotEmpty() && !locked) Button({ writeSpot() }, Modifier.padding(top = 10.dp)) { Text(t("상세 정보 입력")) }
+                if (Me.uid().isNotEmpty() && !locked) OkButton({ writeSpot() }, Modifier.padding(top = 10.dp)) { Text(t("상세 정보 입력")) }
             }
             val sh = Berth.shelterText(s)
             if (sh.isNotEmpty()) Text(sh, color = sem.amber, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
@@ -549,7 +549,7 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
                 }
                 HorizontalDivider()
             }
-            if (!locked) Button({ writeCmt() }, Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 48.dp)) { Text(t("글 남기기")) }
+            if (!locked) OkButton({ writeCmt() }, Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 48.dp)) { Text(t("글 남기기")) }
             Spacer(Modifier.height(30.dp))
         }
     }

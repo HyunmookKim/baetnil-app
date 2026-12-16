@@ -185,7 +185,7 @@ struct SpotsView: View {
         if !st.locked {
             HStack {
                 Spacer()
-                Button(I18n.t("+ 정박지 올리기")) { Task { await newSpot() } }.buttonStyle(.borderedProminent)
+                Button(I18n.t("+ 정박지 올리기")) { Task { await newSpot() } }.buttonStyle(.ok)
             }.padding(.horizontal, 12).padding(.vertical, 4)
         }
         Color.clear.frame(height: 0).task(id: rows.prefix(15).map { $0.id }.joined(separator: ",")) {
@@ -414,7 +414,7 @@ private struct BerthOpenView: View {
                         }
                         if !st.locked {
                             Button { Task { await writeCmt() } } label: { Text(I18n.t("글 남기기")).frame(maxWidth: .infinity, minHeight: 48) }
-                                .buttonStyle(.borderedProminent).padding(.vertical, 12)
+                                .buttonStyle(.ok).padding(.vertical, 12)
                         }
                         Spacer().frame(height: 30)
                     }.padding(.horizontal, 14)
@@ -480,7 +480,7 @@ private struct BerthOpenView: View {
             if Pub.truthy(x.o["plan"]) { Text(Rich.safe(I18n.t("국가 마리나 <b>계획 단계</b>에 있는 곳입니다. 가시기 전에 확인해 주세요."))).foregroundStyle(Sem.cur.muted) }
             Text(I18n.t("다녀오셨다면 수심 · 바닥 · 트인 방향을 입력해 주세요.")).foregroundStyle(Sem.cur.muted)
             if !Me.uid().isEmpty && !st.locked {
-                Button(I18n.t("상세 정보 입력")) { Task { await writeSpot() } }.buttonStyle(.borderedProminent).padding(.top, 10)
+                Button(I18n.t("상세 정보 입력")) { Task { await writeSpot() } }.buttonStyle(.ok).padding(.top, 10)
             }
         }.padding(.vertical, 8)
     }

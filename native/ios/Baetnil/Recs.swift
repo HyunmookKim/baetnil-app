@@ -242,7 +242,7 @@ private struct TrkBox: View {
             HStack(spacing: 6) {
                 Text(I18n.t("항적")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
                 Text(I18n.t("아직 기록하지 않고 있습니다")).frame(maxWidth: .infinity, alignment: .leading)
-                Button(I18n.t("항적 기록 시작")) { Trk.startSay(id) }.buttonStyle(.borderedProminent)
+                Button(I18n.t("항적 기록 시작")) { Trk.startSay(id) }.buttonStyle(.ok)
             }
         }
     }

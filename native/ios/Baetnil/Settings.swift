@@ -142,6 +142,15 @@ struct SettingsView: View {
                         }
                     }
                 }
+                // ★ 앱 — 옛 앱 「약관 · 개인정보」 (openLegal). 법이 「언제든 볼 수 있게」 하라는 것이라 감추지 않는다
+                Section(I18n.t("앱")) {
+                    NavigationLink { LegalView("terms") } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(I18n.t("약관 · 개인정보"))
+                            Text(I18n.t("이용약관 · 개인정보 처리방침")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
+                        }
+                    }
+                }
             }
             .scrollContentBackground(.hidden)
             .navigationDestination(isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) { BoatInfo(boatId: info ?? "") }

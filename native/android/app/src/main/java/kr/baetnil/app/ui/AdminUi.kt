@@ -438,7 +438,7 @@ private fun AdminAdmins(go: AGo) {
             }
         }
         Box(Modifier.fillMaxWidth().padding(14.dp), contentAlignment = Alignment.Center) {
-            Button({
+            OkButton({
                 val why = adminGuard("", null, "add")
                 if (why.isNotEmpty()) Say.tell(t(why)) else add = true
             }) { Text(t("+ 회원번호로 지정")) }

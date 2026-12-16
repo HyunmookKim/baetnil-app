@@ -270,7 +270,7 @@ private struct TrkHideRows: View {
 private struct LvButton: View {
     let label: String; let on: Bool; let go: () -> Void
     var body: some View {
-        if on { Button(action: go) { Text(label).font(.system(size: 13)) }.buttonStyle(.borderedProminent) }
+        if on { Button(action: go) { Text(label).font(.system(size: 13)) }.buttonStyle(.ok) }
         else { Button(action: go) { Text(label).font(.system(size: 13)) }.buttonStyle(.bordered) }
     }
 }

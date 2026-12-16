@@ -136,7 +136,7 @@ struct TalkView: View {
         if !st.locked {
             HStack {
                 Spacer()
-                Button(I18n.t("글쓰기")) { Task { await newPost() } }.buttonStyle(.borderedProminent)
+                Button(I18n.t("글쓰기")) { Task { await newPost() } }.buttonStyle(.ok)
             }.padding(.horizontal, 12).padding(.vertical, 8)
         }
         // ★ 4.79 — 목록도 옮긴다. 제목만 보고 뭘 열지 고르는 것이라 여기가 먼저다
@@ -297,7 +297,7 @@ struct TalkOpenView: View {
                     }
                     if !st.locked {
                         Button { Task { await writeCmt() } } label: { Text(I18n.t("댓글 쓰기")).frame(maxWidth: .infinity, minHeight: 36) }
-                            .buttonStyle(.borderedProminent).padding(.vertical, 12)
+                            .buttonStyle(.ok).padding(.vertical, 12)
                     }
                     Spacer().frame(height: 30)
                 }.padding(.horizontal, 14)

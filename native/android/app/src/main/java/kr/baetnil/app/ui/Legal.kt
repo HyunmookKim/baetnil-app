@@ -1,0 +1,119 @@
+package kr.baetnil.app.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kr.baetnil.app.Auth
+import kr.baetnil.app.I18n
+import kr.baetnil.app.data.Json
+import kr.baetnil.app.Loc
+import kr.baetnil.app.t
+
+// ★ 약관 및 정책 — 옛 앱 openLegal 그대로 (이용약관 · 개인정보처리방침 · 위치정보 이용약관, 위치정보 동의 · 철회).
+//   글은 ci/legal-extract.js 가 빌드 때 옛 앱 LEGAL_DOCS 를 legalText 로 말마다 다 채워 뽑은 assets/i18n/legal.json (손으로 옮겨 적지 않는다).
+//   ★ 법이 「앱 안에서 언제든 볼 수 있게」 하라는 것이다. 첫 화면 · 설정 › 앱 › 약관 · 개인정보 두 곳에서 연다.
+object LegalDocs {
+    private val raw: JsonObject by lazy {
+        runCatching { Json.parse(I18n.app().assets.open("i18n/legal.json").bufferedReader().use { it.readText() }).jsonObject }.getOrDefault(JsonObject(emptyMap()))
+    }
+    val keys: List<String> get() = runCatching { raw["keys"]!!.jsonArray.map { it.jsonPrimitive.content } }.getOrDefault(emptyList())
+    /** 옛 앱 legalSet — 고른 말의 판, 없으면 한국어(정본) */
+    fun doc(k: String): Pair<String, String> {
+        val d = (raw[I18n.lang()] as? JsonObject)?.get(k) as? JsonObject ?: (raw["ko"] as? JsonObject)?.get(k) as? JsonObject
+        return (d?.get("title")?.jsonPrimitive?.content ?: "") to (d?.get("body")?.jsonPrimitive?.content ?: "")
+    }
+    // 옛 앱 legalText 뒤의 replace — 별 두 개로 감싼 말(**굵게**)을 굵은 글씨로
+    fun bold(s: String): AnnotatedString = buildAnnotatedString {
+        val re = Regex("\\*\\*([^*\\n]+)\\*\\*")
+        var at = 0
+        re.findAll(s).forEach { m ->
+            append(s.substring(at, m.range.first))
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(m.groupValues[1]) }
+            at = m.range.last + 1
+        }
+        append(s.substring(at))
+    }
+}
+
+@Composable
+fun LegalScreen(start: String = "terms", onClose: () -> Unit) {
+    val keys = LegalDocs.keys
+    var key by remember { mutableStateOf(if (start in keys) start else "terms") }
+    val scope = rememberCoroutineScope()
+    var on by remember { mutableStateOf(Loc.ok()) }
+    val cs = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
+            Text(t("약관 및 정책"), style = MaterialTheme.typography.titleLarge)
+        }
+        // 옛 앱 .subrow .tab — 고른 것은 강조색 옅은 바탕 · 강조색 글씨, 나머지는 테두리만
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            keys.forEach { k ->
+                val sel = k == key
+                OutlinedButton({ key = k }, shape = RoundedCornerShape(999.dp),
+                    border = BorderStroke(1.dp, if (sel) Color(0xFF2A5673) else LocalSem.current.line),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = if (sel) cs.primary.copy(alpha = 0.19f) else Color.Transparent,
+                        contentColor = if (sel) cs.primary else LocalSem.current.muted)) {
+                    Text(LegalDocs.doc(k).first, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                }
+            }
+        }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            SelectionContainer {
+                Text(LegalDocs.bold(LegalDocs.doc(key).second), Modifier.padding(12.dp).fillMaxWidth(), fontSize = 15.sp, lineHeight = (15 * 1.65).sp)
+            }
+            if (key == "location") {
+                // 옛 앱 .lgnote — 지금 동의 상태와 동의 · 철회 단추 (법 제24조 제1항 제1호)
+                Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().background(LocalSem.current.card, RoundedCornerShape(10.dp)).padding(12.dp)) {
+                    Text(when {
+                        Auth.user() == null -> t("현재 위치는 로그인하신 분만 사용할 수 있습니다.")
+                        on -> t("지금은 위치정보 수집에 동의하신 상태입니다.")
+                        else -> t("현재 동의하지 않으신 상태이므로 위치정보를 수집하지 않습니다.")
+                    })
+                    Spacer(Modifier.height(10.dp))
+                    // 옛 lgToggleConsent
+                    val act: () -> Unit = {
+                        scope.launch {
+                            if (Loc.ok()) {
+                                if (!Say.ask(t("위치정보 수집 동의를 철회할까요?\n\n철회하면 「지금 여기」, 현재 위치 날씨 등의 기능을 사용할 수 없습니다.\n이미 저장된 좌표는 그대로 남습니다. 항해 기록에서 따로 삭제하실 수 있습니다."), ok = t("철회"), warn = true)) return@launch
+                                Loc.set(false)
+                            } else {
+                                if (Auth.user() == null) { Say.tell(t("현재 위치는 로그인하신 분만 사용할 수 있습니다.")); return@launch }
+                                Loc.set(true)
+                            }
+                            on = Loc.ok()
+                        }
+                    }
+                    if (on) OutlinedButton(act, Modifier.fillMaxWidth(), border = BorderStroke(1.dp, Color(0xFF4A2A28)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalSem.current.red)) { Text(t("위치정보 수집 동의 철회")) }
+                    else OkButton(act, Modifier.fillMaxWidth()) { Text(t("위치정보 수집에 동의하기")) }
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}

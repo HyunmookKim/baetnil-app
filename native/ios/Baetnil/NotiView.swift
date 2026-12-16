@@ -63,7 +63,7 @@ struct SubBtn: View {
         let n = name.trimmingCharacters(in: .whitespaces)
         if !n.isEmpty {
             if nt.cfg.series.contains(n) {
-                Button(I18n.t("구독 중")) { notiSubToggle(n) }.buttonStyle(.borderedProminent)
+                Button(I18n.t("구독 중")) { notiSubToggle(n) }.buttonStyle(.ok)
             } else {
                 Button(I18n.t("구독")) { notiSubToggle(n) }.buttonStyle(.bordered)
             }

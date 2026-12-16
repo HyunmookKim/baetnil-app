@@ -418,7 +418,7 @@ struct StowPlan: View {
                     VStack(spacing: 8) {
                         if !locked {
                             Button { if canEdit() { pick = "builtin" } } label: { Text(I18n.t("기본 도면에서 선택")).frame(maxWidth: .infinity, minHeight: 46) }
-                                .buttonStyle(.borderedProminent)
+                                .buttonStyle(.ok)
                         }
                         Button { if canEdit() { pick = "lib" } } label: { Text(I18n.t("공개 도면에서 선택")).frame(maxWidth: .infinity, minHeight: 46) }
                             .buttonStyle(.bordered)
@@ -682,7 +682,7 @@ private struct LockerPanel: View {
                 }
             }.listStyle(.plain)
             if !locked {
-                Button { add(box) } label: { Text("+ " + I18n.t("추가")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.borderedProminent)
+                Button { add(box) } label: { Text("+ " + I18n.t("추가")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.ok)
             }
             Text(I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", ["a": items.count, "b": lockers.count])
                  + (stray > 0 ? " · " + I18n.tsub("미배치 {n}개", ["n": stray]) : ""))

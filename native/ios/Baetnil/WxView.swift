@@ -87,9 +87,9 @@ struct WxView: View {
             Text(msg).multilineTextAlignment(.center)
             HStack(spacing: 8) {
                 if noIn {
-                    Button { onLogin() } label: { Text(I18n.t("로그인")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.borderedProminent)
+                    Button { onLogin() } label: { Text(I18n.t("로그인")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.ok)
                 } else if noYes {
-                    Button { useGps() } label: { Text(I18n.t("동의하기")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.borderedProminent)
+                    Button { useGps() } label: { Text(I18n.t("동의하기")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.ok)
                 } else {
                     Button { useGps() } label: { Text(I18n.t("현재 위치 다시 시도")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.bordered)
                 }

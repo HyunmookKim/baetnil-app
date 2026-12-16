@@ -160,7 +160,7 @@ fun MarketScreen() {
                     }
                     Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) { SearchBox(t("물건 이름 · 내용으로 찾기"), q) { q = it } }
                     if (!locked) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
-                        Button({
+                        OkButton({
                             scope.launch {
                                 if (!needEdit("장터에 물건을 올리거나 수정합니다.")) return@launch
                                 if (Auth.user() == null) {

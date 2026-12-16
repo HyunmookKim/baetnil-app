@@ -104,8 +104,8 @@ fun WxScreen(onLogin: () -> Unit) {
                 }, textAlign = TextAlign.Center)
                 Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     when {
-                        noIn -> Button(onLogin, Modifier.heightIn(min = 48.dp)) { Text(t("로그인"), fontSize = 16.sp) }
-                        noYes -> Button({ useGps() }, Modifier.heightIn(min = 48.dp)) { Text(t("동의하기"), fontSize = 16.sp) }
+                        noIn -> OkButton(onLogin, Modifier.heightIn(min = 48.dp)) { Text(t("로그인"), fontSize = 16.sp) }
+                        noYes -> OkButton({ useGps() }, Modifier.heightIn(min = 48.dp)) { Text(t("동의하기"), fontSize = 16.sp) }
                         else -> OutlinedButton({ useGps() }, Modifier.heightIn(min = 48.dp)) { Text(t("현재 위치 다시 시도"), fontSize = 16.sp) }
                     }
                     OutlinedButton({ scope.launch { if (needEdit("날씨 지점을 추가합니다.")) { editing = null; page = "pick" } } },

@@ -175,7 +175,7 @@ fun TalkScreen() {
                     if (sort == "likeN") Text(t("「도움됐어요」를 많이 받은 순서입니다. 아주 오래된 글은 여기에 표시되지 않을 수 있습니다."),
                         fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
                     if (!locked) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                        Button({
+                        OkButton({
                             scope.launch {
                                 if (!needEdit("커뮤니티에 글을 씁니다.")) return@launch
                                 if (Me.needLogin("로그인해야 글을 쓸 수 있습니다")) return@launch
@@ -434,7 +434,7 @@ fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit)
                 }
                 HorizontalDivider()
             }
-            if (!locked) Button({ writeCmt() }, Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 48.dp)) { Text(t("댓글 쓰기")) }
+            if (!locked) OkButton({ writeCmt() }, Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 48.dp)) { Text(t("댓글 쓰기")) }
             Spacer(Modifier.height(30.dp))
         }
     }

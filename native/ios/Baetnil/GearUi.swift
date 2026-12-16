@@ -575,7 +575,7 @@ private struct GearTie: View {
             if !cs.isEmpty { guessBlock(cs) }
             if !find.isEmpty { findBlock(find) }
             if !cs.isEmpty || !find.isEmpty {
-                Button { tie(d, cs + find) } label: { Text(I18n.t("선택 항목 연결")).frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent)
+                Button { tie(d, cs + find) } label: { Text(I18n.t("선택 항목 연결")).frame(maxWidth: .infinity) }.buttonStyle(.ok)
             }
         }
         .onChange(of: q) { _ in unpickHidden(find) }

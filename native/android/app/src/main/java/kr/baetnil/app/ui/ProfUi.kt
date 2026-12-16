@@ -106,7 +106,7 @@ fun ProfileView(uid: String, name: String, onClose: () -> Unit) {
             // 운영자면 관리하는 길 — 둘 다 프로필 **안의 단추**로 (보통 프로필을 대신하지 않는다)
             val adm = !mine && News.isAdmin(null)
             if (mine || adm) Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.End) {
-                if (mine) Button({ edit = true }) { Text(t("프로필 수정")) }
+                if (mine) OkButton({ edit = true }) { Text(t("프로필 수정")) }
                 if (adm) OutlinedButton({ person = true }) { Text(t("관리")) }
             }
         }
@@ -129,7 +129,7 @@ fun ProfCard() {
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(t("내 프로필"), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Button({ edit = true }) { Text(t("프로필 수정")) }
+            OkButton({ edit = true }) { Text(t("프로필 수정")) }
         }
         PRow("이름@@사람", remember(myNameV) { MyName.get() }, true)
         PRow("소개", p.s("intro") ?: "", true)
@@ -319,7 +319,7 @@ fun BpSocial(boatId: String, recId: String) {
             }
             HorizontalDivider()
         }
-        if (!locked) Button({
+        if (!locked) OkButton({
             scope.launch {
                 if (!needEdit("댓글을 남깁니다.")) return@launch
                 if (me.isEmpty()) {

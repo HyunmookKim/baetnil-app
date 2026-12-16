@@ -81,7 +81,7 @@ struct RunOnBox: View {
                         Store.shared.put("runs", x); done(x)
                         if let m = Logic.runMins(x) { Say.tell(I18n.tsub("엔진을 껐습니다. 가동 시간 {v}", ["v": Logic.durText(m / 60)]), kind: "good") }
                     }
-                } label: { Text(I18n.t("지금 껐습니다")).frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent)
+                } label: { Text(I18n.t("지금 껐습니다")).frame(maxWidth: .infinity) }.buttonStyle(.ok)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)

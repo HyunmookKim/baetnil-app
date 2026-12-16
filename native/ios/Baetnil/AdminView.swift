@@ -46,7 +46,7 @@ struct AdminScreen: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(tabs, id: \.0) { k, n, _ in
-                                if cur == k { Button(I18n.t(n)) { tab = k }.buttonStyle(.borderedProminent) }
+                                if cur == k { Button(I18n.t(n)) { tab = k }.buttonStyle(.ok) }
                                 else { Button(I18n.t(n)) { tab = k }.buttonStyle(.bordered) }
                             }
                         }.padding(.horizontal, 16).padding(.vertical, 6)
@@ -92,7 +92,7 @@ private struct ASub: View {
 private struct AChip: View {
     let s: String; var on = false; let f: () -> Void
     var body: some View {
-        if on { Button(s, action: f).buttonStyle(.borderedProminent).controlSize(.small) }
+        if on { Button(s, action: f).buttonStyle(.ok).controlSize(.small) }
         else { Button(s, action: f).buttonStyle(.bordered).controlSize(.small) }
     }
 }
@@ -571,7 +571,7 @@ private struct AdminAdmins: View {
                     Button(I18n.t("+ 회원번호로 지정")) {
                         let why = adminGuard("", nil, "add")
                         if !why.isEmpty { Say.tell(I18n.t(why)) } else { uid = ""; nm = ""; add = true }
-                    }.buttonStyle(.borderedProminent)
+                    }.buttonStyle(.ok)
                     Spacer()
                 }.padding(14)
             } else { ONone(s: I18n.t("불러오는 중…")) }

@@ -192,7 +192,7 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
                             Pub.SPEC_LEVELS.forEach { x ->
                                 val on = Pub.specLv(b) == x.k
                                 val go = { if (edit && need()) Store.saveBoat(Pub.setPub(b, "spec", when (x.k) { "none" -> JsonPrimitive(false); "full" -> JsonPrimitive("full"); else -> JsonPrimitive(true) })!!) }
-                                if (on) Button(go) { Text(t(x.name), fontSize = 13.sp) } else OutlinedButton(go) { Text(t(x.name), fontSize = 13.sp) }
+                                if (on) OkButton(go) { Text(t(x.name), fontSize = 13.sp) } else OutlinedButton(go) { Text(t(x.name), fontSize = 13.sp) }
                             }
                         }
                     }
@@ -211,7 +211,7 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
                     Pub.TRK_HIDE.forEach { v ->
                         val label = if (v > 0) I18n.tsub("{n}해리", mapOf("n" to (if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()))) else t("없음")
                         val go = { if (edit && need()) Store.saveBoat(JsonObject(b + ("trkHide" to (if (v % 1.0 == 0.0) JsonPrimitive(v.toLong()) else JsonPrimitive(v))))) }
-                        if (cur == v) Button(go, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(label, fontSize = 13.sp) }
+                        if (cur == v) OkButton(go, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(label, fontSize = 13.sp) }
                         else OutlinedButton(go, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(label, fontSize = 13.sp) }
                     }
                 }
@@ -233,9 +233,9 @@ private fun OnOffRow(name: String, sub: String, on: Boolean, edit: Boolean, set:
         }
         if (!edit) Text(t(if (on) "켜짐" else "꺼짐"), Modifier.padding(horizontal = 6.dp))
         else Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (!on) Button({ }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("끄기"), fontSize = 13.sp) }
+            if (!on) OkButton({ }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("끄기"), fontSize = 13.sp) }
             else OutlinedButton({ set(false) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("끄기"), fontSize = 13.sp) }
-            if (on) Button({ }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("켜기"), fontSize = 13.sp) }
+            if (on) OkButton({ }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("켜기"), fontSize = 13.sp) }
             else OutlinedButton({ set(true) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("켜기"), fontSize = 13.sp) }
         }
     }

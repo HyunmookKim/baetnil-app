@@ -147,7 +147,7 @@ struct MarketView: View {
         if !st.locked {
             HStack {
                 Spacer()
-                Button(I18n.t("+ 내 물건 팔기")) { Task { await newItem() } }.buttonStyle(.borderedProminent)
+                Button(I18n.t("+ 내 물건 팔기")) { Task { await newItem() } }.buttonStyle(.ok)
             }.padding(.horizontal, 12).padding(.vertical, 4)
         }
         // ★ 4.79 — 목록도 옮긴다. 물건 이름이 남의 말이면 고를 수가 없다

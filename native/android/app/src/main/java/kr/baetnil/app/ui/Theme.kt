@@ -12,6 +12,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 
@@ -87,4 +89,20 @@ fun SunsetSky() = Canvas(Modifier.fillMaxSize()) {
     val w = size.width
     drawRect(Brush.verticalGradient(0f to Color(0x00040C15), (w * 0.26f / size.height) to Color(0x00040C15), (w * 0.33f / size.height) to Color(0xA8040C15),
         (w * 0.50f / size.height) to Color(0x99040C15), (w * 0.78f / size.height) to Color(0x00040C15), 1f to Color(0x00040C15)))
+}
+
+// ★ 옛 앱 .mrbtn.ok — 강조색 옅은 바탕 + 강조색 글씨, 모서리 11 (노을·검정 rgba(156,198,232,.19) · 흰색 --acs #D0EFFF).
+//   머티리얼 Button 은 강조색 꽉 찬 바탕이라 흰색 테마에서 남색 덩어리가 되어 옛 앱과 달랐다 (#85 사진 비교).
+//   그래서 화면의 「누르는 단추」 는 모두 이것으로 그린다. 받는 값은 Button 과 같다.
+@Composable
+fun OkButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+             contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding,
+             content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val dark = cs.background.luminance() < 0.5f
+    val bg = if (dark) cs.primary.copy(alpha = 0.19f) else cs.primaryContainer
+    Button(onClick, modifier, enabled, shape = androidx.compose.foundation.shape.RoundedCornerShape(11.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = cs.primary,
+            disabledContainerColor = bg.copy(alpha = bg.alpha * 0.45f), disabledContentColor = cs.primary.copy(alpha = 0.45f)),
+        elevation = null, contentPadding = contentPadding, content = content)
 }

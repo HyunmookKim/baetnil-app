@@ -68,7 +68,7 @@ fun RunOnBox(o: JsonObject, set: (JsonObject) -> Unit) {
             Text(if (min != null) Logic.durText(min / 60.0).ifEmpty { t("0분") } else "—", fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Text(I18n.tsub("{d} {t}부터", mapOf("d" to (o.s("date") ?: ""), "t" to Logic.hm(o.s("time") ?: ""))), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (long) Text(I18n.tsub("{h}시간이 넘었습니다. 엔진 끄는 것을 잊으셨다면 시각을 수정해 주세요.", mapOf("h" to Kinds.RUN_MAXH)), color = OldColor.of(0xE4756A, look))
-            Button({ scope.launch {
+            OkButton({ scope.launch {
                 if (!needEdit("엔진 가동을 마칩니다.")) return@launch
                 // 옛 앱 runStop — 끈 시각을 찍고 가동시간을 셈해 넣고 바로 저장한다
                 val x = Kinds.runSync(JsonObject(o + mapOf("endDate" to JsonPrimitive(today()), "endTime" to JsonPrimitive(nowHM()), "on" to JsonPrimitive(false))))

@@ -70,7 +70,7 @@ struct OthersView: View {
             }
             write = CalOpen(k: Kinds.review, o: o, isNew: true)
         } label: { Text(I18n.t(kind == "boatrv" ? "+ 내 배 리뷰" : "+ 제품 리뷰")).frame(maxWidth: .infinity).frame(minHeight: 44) }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.ok)
     }
     @ViewBuilder private var content: some View {
         if let e = ex.err[ex.biz], ex.rows[ex.biz] == nil { ONone(s: e) }

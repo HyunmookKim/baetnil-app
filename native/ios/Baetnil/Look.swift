@@ -39,6 +39,75 @@ struct LookRoot: ViewModifier {
     }
 }
 
+// 옛 앱 .mrbtn.ok — 연한 강조 바탕(--acs, 강조색 19%) 위에 강조색 글씨. 아이폰 기본 .borderedProminent 는 뿌리의 글자 색
+//   (LookRoot foregroundStyle)에 글씨가 덮여, 흰색 테마는 진한 바탕에 진한 글씨 · 검정 테마는 연한 바탕에 연한 글씨가 되어
+//   안 보였다 (2026-12-16 12번 화면 대조). 그래서 앱 전체의 .borderedProminent 를 이것(.ok)으로 바꿨다.
+struct OkStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var on
+    @Environment(\.controlSize) private var size
+    func makeBody(configuration c: Configuration) -> some View {
+        let s = Sem.cur
+        let small = size == .small || size == .mini
+        return c.label
+            .fontWeight(.semibold)
+            .foregroundStyle(s.accent)
+            .padding(.horizontal, small ? 10 : 15).padding(.vertical, small ? 5 : 9)
+            // 노을 · 검정은 rgba(156,198,232,.19), 흰색은 --acs #D0EFFF (옛 앱 흰색 테마 값)
+            .background(RoundedRectangle(cornerRadius: 11).fill(s.dark ? s.accent.opacity(c.isPressed ? 0.30 : 0.19)
+                                                                       : Color(hex: c.isPressed ? 0xB8E4FA : 0xD0EFFF)))
+            .opacity(on ? 1 : 0.45)
+    }
+}
+extension ButtonStyle where Self == OkStyle { static var ok: OkStyle { OkStyle() } }
+
+// 옛 앱 .mrbtn.warn — 바탕 없이 어두운 붉은 테두리 · 붉은 글씨 (지우기 · 철회처럼 되돌리기 어려운 일)
+struct WarnStyle: ButtonStyle {
+    func makeBody(configuration c: Configuration) -> some View {
+        let s = Sem.cur
+        return c.label
+            .fontWeight(.semibold)
+            .foregroundStyle(s.red)
+            .padding(.horizontal, 15).padding(.vertical, 9)
+            .background(RoundedRectangle(cornerRadius: 11).strokeBorder(Color(hex: 0x4A2A28)))
+            .opacity(c.isPressed ? 0.7 : 1)
+    }
+}
+extension ButtonStyle where Self == WarnStyle { static var warn: WarnStyle { WarnStyle() } }
+
+// 옛 앱 .minib (작은 단추 — 옅게 채운 바탕 --sf2 · 글씨 --tx, 모서리 11) · .minib.blu (--acs 바탕 · 강조색 글씨)
+//   .mrbtn.big 도 같은 바탕에 크기만 크다 (높이 46 · 모서리 9 · 14px) → big
+struct MiniStyle: ButtonStyle {
+    var blu = false
+    var big = false
+    static func sf2(_ s: Sem) -> Color { s.dark ? (s.bg == Sem.black.bg ? Color(hex: 0x1D1E20) : Color(hex: 0x132633)) : Color(hex: 0xDDF3FF) }
+    func makeBody(configuration c: Configuration) -> some View {
+        let s = Sem.cur
+        let fill = blu ? (s.dark ? s.accent.opacity(0.19) : Color(hex: 0xD0EFFF)) : MiniStyle.sf2(s)
+        return c.label
+            .font(.system(size: big ? 14 : 12.5, weight: big ? .semibold : .regular))
+            .foregroundStyle(blu ? s.accent : s.text)
+            .padding(.horizontal, big ? 20 : 14).padding(.vertical, big ? 11 : 7)
+            .frame(minHeight: big ? 46 : 34)
+            .background(RoundedRectangle(cornerRadius: big ? 9 : 11).fill(fill))
+            .opacity(c.isPressed ? 0.7 : 1)
+    }
+}
+
+// 옛 앱 .subrow .tab — 고른 것은 강조색 옅은 바탕(--acs) · 테두리 #2A5673 · 강조색 글씨, 나머지는 테두리만 · 흐린 글씨
+struct TabChip: ButtonStyle {
+    let on: Bool
+    func makeBody(configuration c: Configuration) -> some View {
+        let s = Sem.cur
+        return c.label
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(on ? s.accent : s.muted)
+            .padding(.horizontal, 13).padding(.vertical, 8)
+            .background(Capsule().fill(on ? (s.dark ? s.accent.opacity(0.19) : Color(hex: 0xD0EFFF)) : Color.clear))
+            .overlay(Capsule().strokeBorder(on ? Color(hex: 0x2A5673) : s.line))
+            .opacity(c.isPressed ? 0.7 : 1)
+    }
+}
+
 // 탭 한 장마다 까는 바탕 — 아이폰 TabView 는 탭마다 불투명한 시스템 바탕을 깔아 뿌리(LookRoot)의 노을이 가려진다
 //   (2026-12-16 12번 화면 대조: 노을 테마 홈이 검정과 똑같이 새까맣게 나옴). 그래서 탭 안에도 같은 바탕을 깐다.
 struct LookBg: View {

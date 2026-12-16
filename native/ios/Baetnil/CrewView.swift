@@ -315,7 +315,7 @@ struct RanksScreen: View {
             if !locked {
                 Button { Task { if await needEdit("새 등급을 만듭니다.") { add = true } } } label: {
                     Text(I18n.t("+ 등급 추가")).frame(maxWidth: .infinity)
-                }.buttonStyle(.borderedProminent).padding(.vertical, 14)
+                }.buttonStyle(.ok).padding(.vertical, 14)
             }
         }.padding(.horizontal, 16)
     }
@@ -482,7 +482,7 @@ struct JoinReqsScreen: View {
                             guard let b, Perm.can(b, "members", "write") else { return }
                             if await needEdit("참여 신청을 받습니다.") { take = v }
                         }
-                    }.buttonStyle(.borderedProminent)
+                    }.buttonStyle(.ok)
                     Button {
                         Task {
                             if !(await Say.ask(I18n.t("이 신청을 거절할까요?"), ok: I18n.t("거절하기"), warn: true)) { return }

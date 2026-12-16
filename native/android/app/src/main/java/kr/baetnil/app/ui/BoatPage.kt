@@ -219,7 +219,7 @@ fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
                                 // ★ 4.70 — 내 말이 아닌 배 소개는 알아서 옮긴다. 단추는 「원문 보기」
                                 if (k == "intro" && cur.arr("intro").isNotEmpty()) TrBar("boatPublic", cur.id(), Tr.pubBoatText(cur))
                                 if (mine) NoneText(t("이미 이 배의 구성원입니다"))
-                                else Button({ joinUI() }, Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 48.dp)) {
+                                else OkButton({ joinUI() }, Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 48.dp)) {
                                     Text(t("이 배에 참여 신청"), fontWeight = FontWeight.Bold)
                                 }
                                 if (secs.isEmpty()) NoneText(t("아직 공개한 자료가 없습니다."))

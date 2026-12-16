@@ -380,7 +380,7 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(t("이 배의 평면도가 아직 없습니다."), color = OldColor.of(0x8A97A8, look), textAlign = TextAlign.Center)
                 Column(Modifier.widthIn(max = 280.dp).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (!locked) Button({ if (canEdit()) pick = "builtin" }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("기본 도면에서 선택")) }
+                    if (!locked) OkButton({ if (canEdit()) pick = "builtin" }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("기본 도면에서 선택")) }
                     OutlinedButton({ if (canEdit()) pick = "lib" }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("공개 도면에서 선택")) }
                 }
             }
@@ -625,7 +625,7 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
                         ItemRow(it, false, open == it.s("id"), locked, path(it), tap, { edit = it })
                     }
                 }
-                if (!locked) Button({ add = true }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text("+ " + t("추가")) }
+                if (!locked) OkButton({ add = true }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text("+ " + t("추가")) }
                 Text(kr.baetnil.app.I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", mapOf("a" to items.size, "b" to lockers.size)) +
                     (if (stray > 0) " · " + kr.baetnil.app.I18n.tsub("미배치 {n}개", mapOf("n" to stray)) else ""),
                     Modifier.padding(top = 6.dp), fontSize = px(11f), color = MaterialTheme.colorScheme.onSurfaceVariant)

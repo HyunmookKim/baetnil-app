@@ -108,7 +108,7 @@ struct ProfileView: View {
                     if mine || adm {
                         HStack(spacing: 8) {
                             Spacer()
-                            if mine { Button(I18n.t("프로필 수정")) { edit = true }.buttonStyle(.borderedProminent) }
+                            if mine { Button(I18n.t("프로필 수정")) { edit = true }.buttonStyle(.ok) }
                             if adm { Button(I18n.t("관리")) { person = true }.buttonStyle(.bordered) }
                         }.padding(.vertical, 10)
                     }
@@ -155,7 +155,7 @@ struct ProfCard: View {
             HStack {
                 Text(I18n.t("내 프로필")).fontWeight(.bold)
                 Spacer()
-                Button(I18n.t("프로필 수정")) { edit = true }.buttonStyle(.borderedProminent)
+                Button(I18n.t("프로필 수정")) { edit = true }.buttonStyle(.ok)
             }
             ProfRow(lbl: "이름@@사람", v: MyName.get(), dash: true)
             ProfRow(lbl: "소개", v: p.s("intro") ?? "", dash: true)
@@ -355,7 +355,7 @@ struct BpSocial: View {
                 }
                 if !st.locked {
                     Button { Task { await writeCmt() } } label: { Text(I18n.t("댓글 남기기")).frame(maxWidth: .infinity, minHeight: 48) }
-                        .buttonStyle(.borderedProminent).padding(.vertical, 12)
+                        .buttonStyle(.ok).padding(.vertical, 12)
                 }
             }
             .padding(.top, 10)

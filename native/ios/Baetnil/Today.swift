@@ -162,7 +162,7 @@ private struct IntroCards: View {
                 HStack(spacing: 8) {
                     ForEach([("own", "배가 있습니다"), ("crew", "타기만 합니다")], id: \.0) { k, label in
                         if (k == "own") == own {
-                            Button { side = k } label: { Text(I18n.t(label)).frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent)
+                            Button { side = k } label: { Text(I18n.t(label)).frame(maxWidth: .infinity) }.buttonStyle(.ok)
                         } else {
                             Button { side = k } label: { Text(I18n.t(label)).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
                         }
@@ -182,7 +182,7 @@ private struct IntroCards: View {
                     }.padding(.vertical, 4)
                 }
                 if own {
-                    Button(action: newBoat) { Text(I18n.t("배 등록하기")).frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent).padding(.top, 8)
+                    Button(action: newBoat) { Text(I18n.t("배 등록하기")).frame(maxWidth: .infinity) }.buttonStyle(.ok).padding(.top, 8)
                 } else {
                     Button(action: community) { Text(I18n.t("커뮤니티 둘러보기")).frame(maxWidth: .infinity) }.buttonStyle(.bordered).padding(.top, 8)
                 }

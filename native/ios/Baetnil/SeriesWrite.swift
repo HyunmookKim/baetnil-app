@@ -49,7 +49,7 @@ struct SeriesWriteView: View {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 6) {
                                 ForEach(names, id: \.self) { n in
-                                    if sname.trimmingCharacters(in: .whitespaces) == n { Button(n) { sname = n }.buttonStyle(.borderedProminent).controlSize(.small) }
+                                    if sname.trimmingCharacters(in: .whitespaces) == n { Button(n) { sname = n }.buttonStyle(.ok).controlSize(.small) }
                                     else { Button(n) { sname = n }.buttonStyle(.bordered).controlSize(.small) }
                                 }
                             }

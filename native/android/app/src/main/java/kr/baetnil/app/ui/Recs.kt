@@ -258,7 +258,7 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, set: (JsonElement) -> Unit
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 f.opts.forEach { (v, l) ->
                     val on = (o[f.key] as? JsonPrimitive)?.let { if (it is JsonNull) null else it.content } == v
-                    if (on) Button({ }) { Text(t(l)) } else OutlinedButton({ if (edit) set(JsonPrimitive(v.toBooleanStrict())) }) { Text(t(l)) }
+                    if (on) OkButton({ }) { Text(t(l)) } else OutlinedButton({ if (edit) set(JsonPrimitive(v.toBooleanStrict())) }) { Text(t(l)) }
                 }
             }
         }
@@ -372,7 +372,7 @@ private fun TrkBox(o: JsonObject) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(t("항적"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(t("아직 기록하지 않고 있습니다"), Modifier.weight(1f))
-        Button({ kr.baetnil.app.Trk.startSay(id) }) { Text(t("항적 기록 시작")) }
+        OkButton({ kr.baetnil.app.Trk.startSay(id) }) { Text(t("항적 기록 시작")) }
     }
 }
 

@@ -74,7 +74,7 @@ struct FuelView: View {
                             Text(I18n.t("잔량 확인 방법")).foregroundStyle(.secondary)
                             ForEach([(false, "앱 추정"), (true, "연료 게이지")], id: \.1) { g, l in
                                 let pick: @MainActor () -> Void = { if let b = boat { Fuel.setPut(b, ["how": g ? "gauge" as Any : NSNull()]) } }
-                                if g == gauge { Button(I18n.t(l), action: pick).buttonStyle(.borderedProminent).frame(maxWidth: .infinity) }
+                                if g == gauge { Button(I18n.t(l), action: pick).buttonStyle(.ok).frame(maxWidth: .infinity) }
                                 else { Button(I18n.t(l), action: pick).buttonStyle(.bordered).frame(maxWidth: .infinity) }
                             }
                         }
@@ -111,8 +111,8 @@ struct FuelView: View {
             }.listStyle(.plain)
             if !locked {
                 VStack(alignment: .trailing, spacing: 10) {
-                    Button(I18n.t("+ 주유")) { open = FOpen(k: Kinds.fuel, o: Kinds.fuel.fresh(), isNew: true) }.buttonStyle(.borderedProminent)
-                    Button(I18n.t("+ 엔진가동")) { open = FOpen(k: Kinds.run, o: Kinds.run.fresh(), isNew: true) }.buttonStyle(.borderedProminent)
+                    Button(I18n.t("+ 주유")) { open = FOpen(k: Kinds.fuel, o: Kinds.fuel.fresh(), isNew: true) }.buttonStyle(.ok)
+                    Button(I18n.t("+ 엔진가동")) { open = FOpen(k: Kinds.run, o: Kinds.run.fresh(), isNew: true) }.buttonStyle(.ok)
                 }.padding(18)
             }
         }
@@ -340,7 +340,7 @@ private struct LeftForm: View {
                             ForEach(Fuel.GAUGE, id: \.0) { k, fr in
                                 let lab = VStack(spacing: 0) { Text(Fuel.gaugeShow(k)).font(.system(size: 17)); Text(String(jr(tank * fr)) + " L").font(.system(size: 11)) }
                                     .frame(maxWidth: .infinity)
-                                if g == k { Button { g = k } label: { lab }.buttonStyle(.borderedProminent) }
+                                if g == k { Button { g = k } label: { lab }.buttonStyle(.ok) }
                                 else { Button { g = k } label: { lab }.buttonStyle(.bordered) }
                             }
                         }

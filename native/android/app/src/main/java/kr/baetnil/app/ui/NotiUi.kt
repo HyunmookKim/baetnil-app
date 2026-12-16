@@ -99,7 +99,7 @@ fun SubBtn(name: String) {
     if (n.isEmpty()) return
     val cfg by Noti.cfg.collectAsState()
     val on = n in cfg.series
-    if (on) Button({ notiSubToggle(n) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text(t("구독 중")) }
+    if (on) OkButton({ notiSubToggle(n) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text(t("구독 중")) }
     else OutlinedButton({ notiSubToggle(n) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text(t("구독")) }
 }
 

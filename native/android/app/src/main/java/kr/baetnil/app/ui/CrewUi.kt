@@ -240,7 +240,7 @@ fun RanksScreen(boatId: String, onClose: () -> Unit) {
                 }
                 HorizontalDivider()
             }
-            if (!locked) Button({ scope.launch { if (needEdit("새 등급을 만듭니다.")) add = true } },
+            if (!locked) OkButton({ scope.launch { if (needEdit("새 등급을 만듭니다.")) add = true } },
                 Modifier.fillMaxWidth().padding(vertical = 14.dp)) { Text(t("+ 등급 추가")) }
         }
     }
@@ -354,7 +354,7 @@ fun JoinReqsScreen(boatId: String, onClose: () -> Unit) {
                         v.s("msg")?.ifEmpty { null }?.let { Text(it, modifier = Modifier.padding(vertical = 6.dp)) }
                         Text((v.s("ts") ?: "").take(10), fontSize = 13.sp, color = LocalSem.current.muted)
                         if (!locked) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-                            Button({
+                            OkButton({
                                 scope.launch {
                                     if (b == null || !Perm.can(b, "members", "write")) return@launch
                                     if (needEdit("참여 신청을 받습니다.")) take = v

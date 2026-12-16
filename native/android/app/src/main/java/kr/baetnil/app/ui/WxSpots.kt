@@ -89,7 +89,7 @@ fun SpotList(locked: Boolean, curId: String?, spots: List<JsonObject>, onBack: (
                 } }
             }
             Box(Modifier.fillMaxWidth().padding(14.dp), contentAlignment = Alignment.Center) {
-                Button(onAdd, Modifier.heightIn(min = 52.dp)) { Text(t("+ 지도에서 선택해 추가"), fontSize = 16.sp) }
+                OkButton(onAdd, Modifier.heightIn(min = 52.dp)) { Text(t("+ 지도에서 선택해 추가"), fontSize = 16.sp) }
             }
             Spacer(Modifier.height(40.dp))
         }
