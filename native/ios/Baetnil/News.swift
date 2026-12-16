@@ -593,6 +593,31 @@ final class News: ObservableObject {
         let s = x.s("body") ?? ""
         return s.isEmpty ? [] : [J(o: ["t": "text", "v": s])]
     }
+    // ── 연재 올리기 · 고치기 · 지우기 (옛 앱 window.__series.put · del · canEditSeries · canDelSeries · seriesNames)
+    // 고치기는 쓴 사람 본인(연재 권한)만. 지우기는 본인 말고 '글 삭제' 운영자도 된다 —
+    //   연재자와 연락이 끊긴 채 저작권 문제가 생기면 손댈 사람이 있어야 한다.
+    func canEditSeries(_ x: J?) -> Bool {
+        let u = Me.uid()
+        guard let x, !u.isEmpty else { return false }
+        return x.s("by") == u && isAdmin("series")
+    }
+    func canDelSeries(_ x: J?) -> Bool { canEditSeries(x) || isAdmin("postDel") }
+    // 이미 있는 연재 이름 — 손으로 다시 적으면 한 글자만 달라도 딴 묶음이 되어 흩어진다
+    static func seriesNames(_ rows: [J]) -> [String] {
+        var out: [String] = []
+        for r in rows { let n = seriesName(r); if !n.isEmpty && !out.contains(n) { out.append(n) } }
+        return out
+    }
+    nonisolated private static func fsSeriesPut(_ id: String, _ txt: String) async throws {
+        try await Firestore.firestore().collection("series").document(id).setData(JSONText.obj(txt))
+    }
+    nonisolated private static func fsSeriesDel(_ id: String) async throws {
+        try await Firestore.firestore().collection("series").document(id).delete()
+    }
+    static func seriesPut(_ body: [String: Any]) async throws {
+        try await fsSeriesPut(Val.str(body["id"]), JSONText.str(FsSafe.of(body) as? [String: Any] ?? [:]))
+    }
+    static func seriesDel(_ id: String) async throws { try await fsSeriesDel(id) }
     func seriesAsked() -> String { ud.string(forKey: "bt_seriesreq") ?? "" }
     func setSeriesAsked() { ud.set(News.isoNow(), forKey: "bt_seriesreq") }
 

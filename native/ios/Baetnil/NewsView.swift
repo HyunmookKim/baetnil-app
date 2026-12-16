@@ -97,6 +97,7 @@ struct NewsView: View {
     @State private var seenAt = News.shared.newsSeenAt()
     @State private var open: J?
     @State private var apply = false
+    @State private var write: SWOpen?
     @State private var cats = false
     @State private var asked = News.shared.seriesAsked()
     @State private var started = false
@@ -162,8 +163,27 @@ struct NewsView: View {
         }
         .task(id: sub) { if sub == "sr" { await nw.loadAdmin(); await nw.loadSeries() } }
         .fullScreenCover(item: Binding(get: { open.map { OpenJ(j: $0) } }, set: { open = $0?.j })) { o in
-            SeriesView(x: o.j, rows: nw.series ?? [], onOpen: { open = $0 }, onClose: { open = nil })
+            SeriesView(x: o.j, rows: nw.series ?? [], onOpen: { open = $0 },
+                       onEdit: nw.canEditSeries(o.j) ? { Task { @MainActor in if await needEdit("연재 글을 올리거나 수정합니다.") {
+                           // 보던 글 창이 다 닫힌 뒤에 쓰는 창을 연다 (두 창을 한꺼번에 바꾸면 아이폰이 둘째 창을 안 연다)
+                           open = nil; try? await Task.sleep(nanoseconds: 450_000_000); write = SWOpen(x: o.j) } } } : nil,
+                       onDel: nw.canDelSeries(o.j) ? { Task { @MainActor in if await seriesDelUI(o.j) { open = nil } } } : nil,
+                       onClose: { open = nil })
                 .modifier(LookRoot(theme: st.theme, size: st.size))
+        }
+        .fullScreenCover(item: $write) { w in
+            SeriesWriteView(x: w.x, rows: nw.series ?? [], onClose: { write = nil }) { b in
+                write = nil
+                Task { @MainActor in try? await Task.sleep(nanoseconds: 450_000_000); open = b }
+            }
+        }
+        // 연재자면 올리는 단추(플로팅) — 옛 앱 fab '+ 연재 글 올리기'
+        .overlay(alignment: .bottomTrailing) {
+            if sub == "sr" && nw.admin != nil && nw.canSeries() {
+                Button(I18n.t("+ 연재 글 올리기")) {
+                    Task { @MainActor in if await needEdit("연재 글을 올리거나 수정합니다.") { write = SWOpen(x: nil) } }
+                }.buttonStyle(.borderedProminent).controlSize(.large).padding(16)
+            }
         }
         .fullScreenCover(isPresented: $cats) {
             NavigationStack { NotiCatsScreen { cats = false } }
@@ -296,6 +316,7 @@ struct NewsView: View {
 }
 
 private struct OpenJ: Identifiable { let j: J; var id: String { j.id } }
+private struct SWOpen: Identifiable { let id = UUID(); let x: J? }
 
 // 연재자 신청 창 (옛 앱 applySeries — openForm: 글 종류 고르기 · 작성할 글 소개 · 그동안 쓰신 글)
 private struct SeriesApply: View {
@@ -380,6 +401,8 @@ private struct SeriesView: View {
     let x: J
     let rows: [J]
     let onOpen: (J) -> Void
+    var onEdit: (() -> Void)? = nil
+    var onDel: (() -> Void)? = nil
     let onClose: () -> Void
     @ObservedObject private var st = Store.shared
     var body: some View {
@@ -391,6 +414,9 @@ private struct SeriesView: View {
             HStack {
                 Text(x.s("title") ?? "").font(.system(size: 17, weight: .bold)).foregroundStyle(th).padding(.leading, 8)
                 Spacer()
+                // ★ 4.120 — 할 일은 머리줄에 모은다. 긴 글 끝까지 내려가지 않아도 닿는다
+                if let onEdit { Button(I18n.t("수정"), action: onEdit) }
+                if let onDel { Button(I18n.t("삭제"), role: .destructive, action: onDel) }
                 Button(action: onClose) { Text("✕").font(.system(size: 20)).padding(8) }
             }.padding(.horizontal, 8).padding(.vertical, 6)
             ScrollView {

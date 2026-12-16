@@ -83,6 +83,7 @@ fun NewsScreen() {
     val seenAt = remember { News.newsSeenAt() }
     var open by remember { mutableStateOf<JsonObject?>(null) }
     var apply by remember { mutableStateOf(false) }
+    var write by remember { mutableStateOf<SW?>(null) }
     var asked by remember { mutableStateOf(News.seriesAsked()) }
     var cats by remember { mutableStateOf(false) }
 
@@ -102,6 +103,7 @@ fun NewsScreen() {
     fun nNew(rows: List<JsonObject>) = rows.count { News.isNew(it, seenAt) }
     val td = OldColor.of(0x6B8298, look); val tm = OldColor.of(0x8AA0B4, look); val th = OldColor.of(0xF1F7FC, look); val bd2 = OldColor.of(0x132433, look)
 
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         // 갈래 줄 — 옛 앱 .pinbar .subrow
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
@@ -159,7 +161,18 @@ fun NewsScreen() {
             }
         }
     }
-    open?.let { x -> SeriesView(x, series ?: emptyList(), look, onOpen = { open = it }) { open = null } }
+    // 연재자면 올리는 단추(플로팅) — 옛 앱 fab '+ 연재 글 올리기'
+    if (sub == "sr" && adm != null && News.canSeries())
+        ExtendedFloatingActionButton({ write = SW(null) }, Modifier.align(Alignment.BottomEnd).padding(16.dp)) { Text(t("+ 연재 글 올리기")) }
+    }
+    open?.let { x ->
+        SeriesView(x, series ?: emptyList(), look, onOpen = { open = it },
+            onEdit = if (News.canEditSeries(x)) ({ scope.launch { if (needEdit("연재 글을 올리거나 수정합니다.")) write = SW(x) } }) else null,
+            onDel = if (News.canDelSeries(x)) ({ scope.launch { if (seriesDelUI(x)) open = null } }) else null) { open = null }
+    }
+    write?.let { w ->
+        SeriesWrite(w.x, series ?: emptyList(), onClose = { write = null }) { body -> write = null; open = body }
+    }
     if (apply) SeriesApply(look, onClose = { apply = false }) { asked = News.seriesAsked() }
     if (cats) NotiCatsScreen { cats = false }
 }
@@ -302,8 +315,11 @@ private fun SeriesApply(look: Look, onClose: () -> Unit, onSent: () -> Unit) {
 }
 
 // 연재 글 보기 (옛 앱 openSeries — 머리줄 · 편 · 저자 · 매체 · 날짜 · 원문 상자 · 본문 덩이 · 이 연재의 다른 글)
+private class SW(val x: JsonObject?)
+
 @Composable
-private fun SeriesView(x: JsonObject, rows: List<JsonObject>, look: Look, onOpen: (JsonObject) -> Unit, onClose: () -> Unit) {
+private fun SeriesView(x: JsonObject, rows: List<JsonObject>, look: Look, onOpen: (JsonObject) -> Unit,
+                       onEdit: (() -> Unit)? = null, onDel: (() -> Unit)? = null, onClose: () -> Unit) {
     val c = LocalContext.current
     val th = OldColor.of(0xF1F7FC, look); val tm = OldColor.of(0x8AA0B4, look); val td = OldColor.of(0x6B8298, look)
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
@@ -311,6 +327,9 @@ private fun SeriesView(x: JsonObject, rows: List<JsonObject>, look: Look, onOpen
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(x.s("title") ?: "", Modifier.weight(1f).padding(start = 8.dp), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = th)
+                    // ★ 4.120 — 할 일은 머리줄에 모은다. 긴 글 끝까지 내려가지 않아도 닿는다
+                    onEdit?.let { f -> TextButton(f) { Text(t("수정")) } }
+                    onDel?.let { f -> TextButton(f) { Text(t("삭제"), color = LocalSem.current.red) } }
                     TextButton(onClose) { Text("✕", fontSize = 20.sp) }
                 }
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {

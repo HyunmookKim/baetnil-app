@@ -505,6 +505,21 @@ object News {
         val s = x.s("body") ?: ""
         return if (s.isNotEmpty()) listOf(buildJsonObject { put("t", "text"); put("v", s) }) else emptyList()
     }
+    // ── 연재 올리기 · 고치기 · 지우기 (옛 앱 window.__series.put · del · canEditSeries · canDelSeries · seriesNames)
+    // 고치기는 쓴 사람 본인(연재 권한)만. 지우기는 본인 말고 '글 삭제' 운영자도 된다 —
+    //   연재자와 연락이 끊긴 채 저작권 문제가 생기면 손댈 사람이 있어야 한다.
+    fun canEditSeries(x: JsonObject?): Boolean {
+        val u = Me.uid()
+        return x != null && u.isNotEmpty() && x.s("by") == u && isAdmin("series")
+    }
+    fun canDelSeries(x: JsonObject?) = canEditSeries(x) || isAdmin("postDel")
+    // 이미 있는 연재 이름 — 손으로 다시 적으면 한 글자만 달라도 딴 묶음이 되어 흩어진다
+    fun seriesNames(rows: List<JsonObject>): List<String> = rows.map { seriesName(it) }.filter { it.isNotEmpty() }.distinct()
+    @Suppress("UNCHECKED_CAST")
+    suspend fun seriesPut(body: JsonObject) {
+        FirebaseFirestore.getInstance().collection("series").document(body.s("id") ?: "").set(Json.toFs(Txt.fsSafe(body)) as Map<String, Any?>).await()
+    }
+    suspend fun seriesDel(id: String) { FirebaseFirestore.getInstance().collection("series").document(id).delete().await() }
     fun seriesAsked(): String = prefs().getString("bt_seriesreq", "") ?: ""
     fun setSeriesAsked() = prefs().edit().putString("bt_seriesreq", isoNow()).apply()
 
