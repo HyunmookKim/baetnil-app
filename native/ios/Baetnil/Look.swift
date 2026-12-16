@@ -39,6 +39,13 @@ struct LookRoot: ViewModifier {
     }
 }
 
+// 탭 한 장마다 까는 바탕 — 아이폰 TabView 는 탭마다 불투명한 시스템 바탕을 깔아 뿌리(LookRoot)의 노을이 가려진다
+//   (2026-12-16 12번 화면 대조: 노을 테마 홈이 검정과 똑같이 새까맣게 나옴). 그래서 탭 안에도 같은 바탕을 깐다.
+struct LookBg: View {
+    let theme: String
+    var body: some View { if theme == "sunset" { SunsetSky() } else { Sem.of(theme).bg.ignoresSafeArea() } }
+}
+
 // 노을 바탕 — 옛 앱 body 배경 SVG 그대로 (360×780, 폭에 맞춰 늘림): 하늘 띠 · 해 번짐 · 물에 비친 빛 · 아래 어둠
 struct SunsetSky: View {
     var body: some View {

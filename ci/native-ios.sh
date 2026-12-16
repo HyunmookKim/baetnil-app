@@ -45,11 +45,12 @@ case "${1:-build}" in
     xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b >/dev/null
     xcrun simctl install "$SIM" "$APP"
     xcrun simctl privacy "$SIM" grant all "$BID"
+    xcrun simctl spawn "$SIM" defaults write -g AppleLanguages -array ko; xcrun simctl spawn "$SIM" defaults write -g AppleLocale ko_KR   # ★ 옛 앱과 같은 한국어로 찍는다
     OUT=/tmp/shots; mkdir -p $OUT
     for theme in sunset light black; do for scr in welcome home; do
       xcrun simctl terminate "$SIM" "$BID" 2>/dev/null
       W=NO; [ $scr = home ] && W=YES
-      xcrun simctl launch "$SIM" "$BID" -bt_theme $theme -bt_welcome $W -bt_oldmoved 1 >/dev/null
+      xcrun simctl launch "$SIM" "$BID" -AppleLanguages "(ko)" -AppleLocale ko_KR -bt_theme $theme -bt_welcome $W -bt_oldmoved 1 >/dev/null
       sleep 15
       xcrun simctl io "$SIM" screenshot $OUT/ios-$theme-$scr.png >/dev/null 2>&1
       echo "찍음 $theme $scr"

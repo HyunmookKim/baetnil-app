@@ -61,6 +61,7 @@ struct ShellView: View {
                     }
                     content(m).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
+                .background { LookBg(theme: st.theme) }
                 // 옛 앱 #tabbar — 노을 #081020, 검정 #0B0D0F
                 .toolbarBackground(Sem.cur.tab, for: .tabBar)
                 .toolbarBackground(.visible, for: .tabBar)
