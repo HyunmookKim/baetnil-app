@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #452
+워크플로: iOS build check (ios-check) #450
 결과: success
-커밋: 21e988f 12: 하위 탭 밑줄 · 「보기 전용 / 편집 중」 칩 색 — 옛 .hsub · #lockBtn 그대로 (양쪽, 세 테마)
-시작: 2026-12-16T21:17:01Z · 끝: 2026-12-16T21:34:56Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49907018670
+커밋: e073e06 푸시 전 검사 장치: scripts/pre-push.sh (git pre-push 훅) — 검사 하나라도 걸리면 푸시 안 됨
+시작: 2026-12-16T21:13:20Z · 끝: 2026-12-16T21:36:45Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49906269901
 
 ── 작업: build → success
   1. Set up job → success
