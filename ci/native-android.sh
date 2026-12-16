@@ -33,6 +33,7 @@ case "${1:-build}" in
     SDK=${ANDROID_HOME:-$ANDROID_SDK_ROOT}; SM=$SDK/cmdline-tools/latest/bin; ADB=$SDK/platform-tools/adb
     IMG="system-images;android-35;google_apis;x86_64"
     yes | $SM/sdkmanager --install emulator "$IMG" >/dev/null
+    export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME   # ★ #76 — avdmanager 와 에뮬레이터가 다른 곳을 봐 「Unknown AVD name」
     echo no | $SM/avdmanager create avd -n shot -k "$IMG" -d pixel_7 2>&1 | tail -n 3
     $SM/avdmanager list avd | grep -E "Name|Error" || true
     $SDK/emulator/emulator -accel-check 2>&1 | tail -n 3
