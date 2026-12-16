@@ -47,6 +47,7 @@ case "${1:-build}" in
     for theme in sunset light black; do for scr in welcome home; do
       $ADB shell pm clear kr.baetnil.app >/dev/null
       for pm in POST_NOTIFICATIONS ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACTIVITY_RECOGNITION; do $ADB shell pm grant kr.baetnil.app android.permission.$pm 2>/dev/null || true; done
+      $ADB shell cmd locale set-app-locales kr.baetnil.app --locales ko-KR >/dev/null 2>&1 || true   # ★ 옛 앱과 같은 한국어로 찍는다
       W=false; [ $scr = home ] && W=true
       printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n<string name="bt_theme">%s</string>\n<boolean name="bt_welcome" value="%s" />\n<string name="bt_oldmoved">1</string>\n</map>\n' $theme $W > /tmp/b.xml
       $ADB push /tmp/b.xml /data/local/tmp/b.xml >/dev/null
