@@ -1,22 +1,434 @@
-워크플로: 새 앱 빌드 (native-build) #85
-결과: success
-커밋: 6e631e3 새 앱 빌드
-시작: 2026-12-16T12:05:00Z · 끝: 2026-12-16T12:19:27Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49792372005
+워크플로: 새 앱 빌드 (native-build) #88
+결과: failure
+커밋: 1a9c9cd 12: 오늘 맨 위 「시작하기」 칸 — 옛 startCard · crewCard · cvOfferCard 그대로 (양쪽)
+시작: 2026-12-16T21:08:16Z · 끝: 2026-12-16T21:12:56Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49905243945
 
-── 작업: android → success
+── 작업: ios → failure
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → failure
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → failure
   1. Set up job → success
   2. Run actions/checkout@v4 → success
   3. Run actions/setup-java@v4 → success
   4. Run gradle/actions/setup-gradle@v4 → success
-  5. 안드로이드 → success
+  5. 안드로이드 → failure
   8. Post Run gradle/actions/setup-gradle@v4 → success
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
+
+── 실패한 작업 153803118921 — 로그 끝 200줄
+(오류 줄만 먼저)
+2026-12-16T21:12:46.5130560Z ** TEST FAILED **
+2026-12-16T21:12:46.5277990Z /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Legal.swift:7:24: error: static property 'raw' is not concurrency-safe because non-'Sendable' type '[String : Any]' may have shared mutable state
+(로그 끝)
+2026-12-16T21:08:42.2355480Z 26.7.3
+2026-12-16T21:08:42.2356080Z 25G342
+2026-12-16T21:08:42.2356700Z ##[endgroup]
+2026-12-16T21:08:42.2357340Z ##[group]Runner Image
+2026-12-16T21:08:42.2358360Z Image: macos-26-arm64
+2026-12-16T21:08:42.2359040Z Version: 20261207.0551.1
+2026-12-16T21:08:42.2360220Z Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261207.0551/images/macos/macos-26-arm64-Readme.md
+2026-12-16T21:08:42.2361610Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261207.0551
+2026-12-16T21:08:42.2362660Z ##[endgroup]
+2026-12-16T21:08:42.2363920Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T21:08:42.2365330Z Contents: read
+2026-12-16T21:08:42.2366010Z Metadata: read
+2026-12-16T21:08:42.2366890Z Packages: read
+2026-12-16T21:08:42.2367960Z ##[endgroup]
+2026-12-16T21:08:42.2369740Z Secret source: Actions
+2026-12-16T21:08:42.2371000Z Cache mode: write
+2026-12-16T21:08:42.2371850Z Prepare workflow directory
+2026-12-16T21:08:42.2692630Z Prepare all required actions
+2026-12-16T21:08:42.2843300Z Getting action download info
+2026-12-16T21:08:42.6381830Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-16T21:08:43.0261590Z Complete job name: ios
+2026-12-16T21:08:43.0937440Z ##[group]Run actions/checkout@v4
+2026-12-16T21:08:43.0938460Z with:
+2026-12-16T21:08:43.0939120Z   repository: HyunmookKim/baetnil-app
+2026-12-16T21:08:43.0942530Z   token: ***
+2026-12-16T21:08:43.0943210Z   ssh-strict: true
+2026-12-16T21:08:43.0943820Z   ssh-user: git
+2026-12-16T21:08:43.0944420Z   persist-credentials: true
+2026-12-16T21:08:43.0945050Z   clean: true
+2026-12-16T21:08:43.0945830Z   sparse-checkout-cone-mode: true
+2026-12-16T21:08:43.0946530Z   fetch-depth: 1
+2026-12-16T21:08:43.0947130Z   fetch-tags: false
+2026-12-16T21:08:43.0947720Z   show-progress: true
+2026-12-16T21:08:43.0948310Z   lfs: false
+2026-12-16T21:08:43.0948880Z   submodules: false
+2026-12-16T21:08:43.0949480Z   set-safe-directory: true
+2026-12-16T21:08:43.0950150Z   allow-unsafe-pr-checkout: false
+2026-12-16T21:08:43.0951110Z ##[endgroup]
+2026-12-16T21:08:43.5448150Z Syncing repository: HyunmookKim/baetnil-app
+2026-12-16T21:08:43.5450020Z ##[group]Getting Git version info
+2026-12-16T21:08:43.5450960Z Working directory is '/Users/runner/work/baetnil-app/baetnil-app'
+2026-12-16T21:08:43.5452210Z [command]/opt/homebrew/bin/git version
+2026-12-16T21:08:43.5808000Z git version 2.56.1
+2026-12-16T21:08:43.5826650Z ##[endgroup]
+2026-12-16T21:08:43.5833530Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/0955f763-2157-4d47-be29-b3d23fdca840/.gitconfig'
+2026-12-16T21:08:43.5846410Z Temporarily overriding HOME='/Users/runner/work/_temp/0955f763-2157-4d47-be29-b3d23fdca840' before making global git config changes
+2026-12-16T21:08:43.5850030Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-16T21:08:43.5853410Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/baetnil-app/baetnil-app
+2026-12-16T21:08:43.5976820Z Deleting the contents of '/Users/runner/work/baetnil-app/baetnil-app'
+2026-12-16T21:08:43.5995790Z ##[group]Initializing the repository
+2026-12-16T21:08:43.5997330Z [command]/opt/homebrew/bin/git init /Users/runner/work/baetnil-app/baetnil-app
+2026-12-16T21:08:43.6265160Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-16T21:08:43.6269750Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-16T21:08:43.6272650Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-16T21:08:43.6274940Z hint: call:
+2026-12-16T21:08:43.6276510Z hint:
+2026-12-16T21:08:43.6278500Z hint: 	git config --global init.defaultBranch <name>
+2026-12-16T21:08:43.6280530Z hint:
+2026-12-16T21:08:43.6282820Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-16T21:08:43.6285560Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-16T21:08:43.6287970Z hint:
+2026-12-16T21:08:43.6289770Z hint: 	git branch -m <name>
+2026-12-16T21:08:43.6293150Z hint:
+2026-12-16T21:08:43.6294260Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-16T21:08:43.6295510Z Initialized empty Git repository in /Users/runner/work/baetnil-app/baetnil-app/.git/
+2026-12-16T21:08:43.6306450Z [command]/opt/homebrew/bin/git remote add origin https://github.com/HyunmookKim/baetnil-app
+2026-12-16T21:08:43.6403000Z ##[endgroup]
+2026-12-16T21:08:43.6404620Z ##[group]Disabling automatic garbage collection
+2026-12-16T21:08:43.6405520Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-16T21:08:43.6536530Z ##[endgroup]
+2026-12-16T21:08:43.6538200Z ##[group]Setting up auth
+2026-12-16T21:08:43.6539770Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T21:08:43.6623030Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T21:08:43.7905720Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T21:08:43.8039530Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T21:08:44.0105810Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-16T21:08:44.0950410Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-16T21:08:44.2646970Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-16T21:08:44.2767320Z ##[endgroup]
+2026-12-16T21:08:44.2771010Z ##[group]Fetching the repository
+2026-12-16T21:08:44.2780070Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1a9c9cd853b8593bb011d37c8950752df9252db7:refs/remotes/origin/main
+2026-12-16T21:08:45.2401850Z From https://github.com/HyunmookKim/baetnil-app
+2026-12-16T21:08:45.2406840Z  * [new ref]         1a9c9cd853b8593bb011d37c8950752df9252db7 -> origin/main
+2026-12-16T21:08:45.2417490Z ##[endgroup]
+2026-12-16T21:08:45.2419520Z ##[group]Determining the checkout info
+2026-12-16T21:08:45.2420900Z ##[endgroup]
+2026-12-16T21:08:45.2421790Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-16T21:08:45.2547990Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-16T21:08:45.2649410Z ##[group]Checking out the ref
+2026-12-16T21:08:45.2657310Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-16T21:08:45.5495950Z Switched to a new branch 'main'
+2026-12-16T21:08:45.5528180Z branch 'main' set up to track 'origin/main'.
+2026-12-16T21:08:45.5533060Z ##[endgroup]
+2026-12-16T21:08:45.5877100Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-16T21:08:45.6036370Z 1a9c9cd853b8593bb011d37c8950752df9252db7
+2026-12-16T21:08:45.6371700Z ##[group]Run bash ci/native-ios.sh "build"
+2026-12-16T21:08:45.6372310Z [36;1mbash ci/native-ios.sh "build"[0m
+2026-12-16T21:08:45.6415510Z shell: /bin/bash -e {0}
+2026-12-16T21:08:45.6415920Z env:
+2026-12-16T21:08:45.6420720Z   GOOGLE_SERVICE_PLIST: ***
+2026-12-16T21:08:45.6421190Z ##[endgroup]
+2026-12-16T21:08:46.4130180Z 이름 겹침 검사: 실패 0 · 경고 0
+2026-12-16T21:08:46.9176160Z en 3497 줄
+2026-12-16T21:08:46.9365590Z ru 3497 줄
+2026-12-16T21:08:46.9464850Z ja 3497 줄
+2026-12-16T21:08:47.1289180Z seeds: MAINT_COMMON 16 · MAINT_BY_TYPE 4 · GRP_MAP 15 · CHECK_DEFAULTS 28 · CONTACT_COMMON 1 · CONTACT_BY_CC 3 · SPOT_SEED 152 · HAT_BUILTIN 7 · SPOT_NM 565 · SPOT_NOTE 482 · JP_PREF 47 · BORDER 3 · KANA_어두 122 · KANA_어중 15
+2026-12-16T21:08:47.2709170Z legal: ver 2.2 terms · privacy · location ko 4674/5725/3407 · en 10511/11945/7999 · ru 11010/12586/8164 · ja 4754/7065/3249
+2026-12-16T21:08:47.3785300Z dg: first45 png 104950 · sail svg 1113 · power svg 959 · fishing svg 878
+2026-12-16T21:08:50.5701310Z [32m==>[0m [1mDownloading bottle manifests[0m
+2026-12-16T21:08:50.5801640Z ✔︎ Bottle Manifest xcodegen (2.49.0)
+2026-12-16T21:08:50.6559070Z [32m==>[0m [1mFetching downloads for: [32mxcodegen[39m[0m
+2026-12-16T21:08:53.0544180Z ✔︎ Bottle xcodegen (2.49.0)
+2026-12-16T21:08:53.0640730Z [34m==>[0m [1mPouring xcodegen--2.49.0.arm64_tahoe.bottle.tar.gz[0m
+2026-12-16T21:08:54.1169070Z 🍺  /opt/homebrew/Cellar/xcodegen/2.49.0: 38 files, 10MB
+2026-12-16T21:08:54.1592060Z GoogleService-Info.plist 넣음
+2026-12-16T21:08:54.2051450Z ⚙️  Generating plists...
+2026-12-16T21:08:54.2104970Z ⚙️  Generating project...
+2026-12-16T21:08:54.2299210Z ⚙️  Writing project...
+2026-12-16T21:08:54.2409570Z Created project at /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil.xcodeproj
+2026-12-16T21:09:00.0162900Z 시뮬레이터: 3A3833F0-9ECC-41F1-AACC-C86662581AFB
+2026-12-16T21:12:46.2694920Z     
+2026-12-16T21:12:46.2719620Z 
+2026-12-16T21:12:46.2832990Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Recs.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.2983180Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T21:12:46.3103450Z     
+2026-12-16T21:12:46.3226880Z 
+2026-12-16T21:12:46.3331460Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/RichEdit.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.3436630Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T21:12:46.3556790Z     
+2026-12-16T21:12:46.3589090Z 
+2026-12-16T21:12:46.3700460Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Say.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.3751250Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T21:12:46.3857140Z     
+2026-12-16T21:12:46.3976210Z 
+2026-12-16T21:12:46.4096010Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/SeaMap.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.4216030Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T21:12:46.4298930Z     
+2026-12-16T21:12:46.4351680Z 
+2026-12-16T21:12:46.4402680Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Seeds.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.4460390Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T21:12:46.4468600Z     
+2026-12-16T21:12:46.4516040Z 
+2026-12-16T21:12:46.4524320Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/SeriesWrite.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.4540460Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T21:12:46.4546440Z     
+2026-12-16T21:12:46.4547190Z 
+2026-12-16T21:12:46.4730350Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Settings.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.4740340Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T21:12:46.4749500Z     
+2026-12-16T21:12:46.5060840Z 
+2026-12-16T21:12:46.5066830Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Shell.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.5074360Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T21:12:46.5078170Z     
+2026-12-16T21:12:46.5078680Z 
+2026-12-16T21:12:46.5080760Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Spots.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.5082310Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T21:12:46.5087780Z     
+2026-12-16T21:12:46.5088360Z 
+2026-12-16T21:12:46.5096870Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/SpotsView.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.5104140Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T21:12:46.5105110Z     
+2026-12-16T21:12:46.5105320Z 
+2026-12-16T21:12:46.5112230Z SwiftCompile normal arm64 Compiling\ Loc.swift,\ LocalDb.swift,\ Logic.swift,\ Login.swift,\ Look.swift,\ MaintUi.swift,\ Market.swift,\ MarketView.swift,\ Moon.swift,\ Names.swift,\ News.swift,\ NewsView.swift,\ Noti.swift,\ NotiView.swift,\ OldColor.swift,\ OldData.swift,\ OldWeb.swift,\ Others.swift,\ OthersUi.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Loc.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/LocalDb.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Logic.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Login.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Look.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/MaintUi.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Market.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/MarketView.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Moon.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Names.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/News.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/NewsView.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Noti.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/NotiView.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/OldColor.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/OldData.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/OldWeb.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Others.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/OthersUi.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.5123290Z 
+2026-12-16T21:12:46.5123290Z 
+2026-12-16T21:12:46.5123660Z Test session results, code coverage, and logs:
+2026-12-16T21:12:46.5124740Z 	/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Logs/Test/Test-Baetnil-2026.12.16_21-10-42-+0000.xcresult
+2026-12-16T21:12:46.5125390Z 
+2026-12-16T21:12:46.5125560Z Testing failed:
+2026-12-16T21:12:46.5126600Z 	Static property 'raw' is not concurrency-safe because non-'Sendable' type '[String : Any]' may have shared mutable state
+2026-12-16T21:12:46.5127650Z 	Testing cancelled because the build failed.
+2026-12-16T21:12:46.5128010Z 
+2026-12-16T21:12:46.5130560Z ** TEST FAILED **
+2026-12-16T21:12:46.5130910Z 
+2026-12-16T21:12:46.5130920Z 
+2026-12-16T21:12:46.5131190Z The following build commands failed:
+2026-12-16T21:12:46.5134570Z 	EmitSwiftModule normal arm64 (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.5135680Z 	SwiftEmitModule normal arm64 Emitting\ module\ for\ Baetnil (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T21:12:46.5137280Z 	Testing project Baetnil with scheme Baetnil
+2026-12-16T21:12:46.5138000Z (3 failures)
+2026-12-16T21:12:46.5276120Z ==== 오류 줄 ====
+2026-12-16T21:12:46.5277990Z /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Legal.swift:7:24: error: static property 'raw' is not concurrency-safe because non-'Sendable' type '[String : Any]' may have shared mutable state
+2026-12-16T21:12:46.5434390Z ##[error]Process completed with exit code 65.
+2026-12-16T21:12:46.6541500Z Post job cleanup.
+2026-12-16T21:12:48.1151250Z [command]/opt/homebrew/bin/git version
+2026-12-16T21:12:48.1744170Z git version 2.56.1
+2026-12-16T21:12:48.1866600Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/7dd5eeab-701d-491e-9b42-b69cc3c8a0f7/.gitconfig'
+2026-12-16T21:12:48.1895330Z Temporarily overriding HOME='/Users/runner/work/_temp/7dd5eeab-701d-491e-9b42-b69cc3c8a0f7' before making global git config changes
+2026-12-16T21:12:48.1898360Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-16T21:12:48.1899290Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/baetnil-app/baetnil-app
+2026-12-16T21:12:48.2162560Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T21:12:48.2418110Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T21:12:48.4937270Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T21:12:48.5029660Z http.https://github.com/.extraheader
+2026-12-16T21:12:48.5043340Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-16T21:12:48.5193620Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T21:12:48.7856070Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-16T21:12:48.7955770Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-16T21:12:49.1808940Z Cleaning up orphan processes
+2026-12-16T21:12:54.3158030Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+── 실패한 작업 153803119510 — 로그 끝 200줄
+(오류 줄만 먼저)
+2026-12-16T21:10:02.3650021Z > Task :app:compileDebugKotlin FAILED
+2026-12-16T21:10:02.4903031Z BUILD FAILED in 56s
+(로그 끝)
+2026-12-16T21:09:01.5763661Z STARNAME	androidx.room	withTransactionContext
+2026-12-16T21:09:01.5763851Z STARNAME	androidx.room.concurrent	CloseBarrier
+2026-12-16T21:09:01.5764041Z STARNAME	androidx.room.concurrent	ExclusiveLock
+2026-12-16T21:09:01.5764212Z STARNAME	androidx.room.concurrent	FileLock
+2026-12-16T21:09:01.5764416Z STARNAME	androidx.room.concurrent	ThreadLocal$annotations
+2026-12-16T21:09:01.5764604Z STARNAME	androidx.room.concurrent	asContextElement
+2026-12-16T21:09:01.5764790Z STARNAME	androidx.room.concurrent	currentThreadId
+2026-12-16T21:09:01.5764965Z STARNAME	androidx.room.concurrent	ifNotClosed
+2026-12-16T21:09:01.5765138Z STARNAME	androidx.room.concurrent	loop
+2026-12-16T21:09:01.5765326Z STARNAME	androidx.room.concurrent	synchronized
+2026-12-16T21:09:01.5765487Z STARNAME	androidx.room.concurrent	withLock
+2026-12-16T21:09:01.5765673Z STARNAME	androidx.room.coroutines	ConnectionElement
+2026-12-16T21:09:01.5765868Z STARNAME	androidx.room.coroutines	ConnectionElementKey
+2026-12-16T21:09:01.5766046Z STARNAME	androidx.room.coroutines	ConnectionPool
+2026-12-16T21:09:01.5766244Z STARNAME	androidx.room.coroutines	ConnectionPoolImpl
+2026-12-16T21:09:01.5766429Z STARNAME	androidx.room.coroutines	ConnectionWithLock
+2026-12-16T21:09:01.5766602Z STARNAME	androidx.room.coroutines	FlowUtil
+2026-12-16T21:09:01.5766814Z STARNAME	androidx.room.coroutines	LOG_TIMEOUT_EXCEPTION
+2026-12-16T21:09:01.5767017Z STARNAME	androidx.room.coroutines	PassthroughConnection
+2026-12-16T21:09:01.5767231Z STARNAME	androidx.room.coroutines	PassthroughConnectionPool
+2026-12-16T21:09:01.5767408Z STARNAME	androidx.room.coroutines	Pool
+2026-12-16T21:09:01.5767594Z STARNAME	androidx.room.coroutines	PooledConnectionImpl
+2026-12-16T21:09:01.5767788Z STARNAME	androidx.room.coroutines	RawConnectionAccessor
+2026-12-16T21:09:01.5767992Z STARNAME	androidx.room.coroutines	THROW_TIMEOUT_EXCEPTION
+2026-12-16T21:09:01.5768226Z STARNAME	androidx.room.coroutines	newConnectionPool
+2026-12-16T21:09:01.5768454Z STARNAME	androidx.room.coroutines	newConnectionPool$default
+2026-12-16T21:09:01.5768668Z STARNAME	androidx.room.coroutines	newSingleConnectionPool
+2026-12-16T21:09:01.5768901Z STARNAME	androidx.room.coroutines	newSingleConnectionPool$default
+2026-12-16T21:09:01.5769129Z STARNAME	androidx.room.coroutines	runBlockingUninterruptible
+2026-12-16T21:09:01.5769332Z STARNAME	androidx.room.migration	AutoMigrationSpec
+2026-12-16T21:09:01.5769507Z STARNAME	androidx.room.migration	Migration
+2026-12-16T21:09:01.5769691Z STARNAME	androidx.room.migration	MigrationImpl
+2026-12-16T21:09:01.5769887Z STARNAME	androidx.room.paging	CursorSQLiteStatement
+2026-12-16T21:09:01.5770076Z STARNAME	androidx.room.paging	LimitOffsetDataSource
+2026-12-16T21:09:01.5770253Z STARNAME	androidx.room.support	AutoCloser
+2026-12-16T21:09:01.5770463Z STARNAME	androidx.room.support	AutoClosingRoomOpenHelper
+2026-12-16T21:09:01.5770684Z STARNAME	androidx.room.support	AutoClosingRoomOpenHelperFactory
+2026-12-16T21:09:01.5770884Z STARNAME	androidx.room.support	PrePackagedCopyOpenHelper
+2026-12-16T21:09:01.5771112Z STARNAME	androidx.room.support	PrePackagedCopyOpenHelperFactory
+2026-12-16T21:09:01.5771323Z STARNAME	androidx.room.support	QueryInterceptorDatabase
+2026-12-16T21:09:01.5771537Z STARNAME	androidx.room.support	QueryInterceptorOpenHelper
+2026-12-16T21:09:01.5771757Z STARNAME	androidx.room.support	QueryInterceptorOpenHelperFactory
+2026-12-16T21:09:01.5771954Z STARNAME	androidx.room.support	QueryInterceptorProgram
+2026-12-16T21:09:01.5772157Z STARNAME	androidx.room.support	QueryInterceptorStatement
+2026-12-16T21:09:01.5772487Z STARNAME	androidx.room.util	ByteArrayWrapper
+2026-12-16T21:09:01.5772679Z STARNAME	androidx.room.util	CursorUtil
+2026-12-16T21:09:01.5772850Z STARNAME	androidx.room.util	DBUtil
+2026-12-16T21:09:01.5773021Z STARNAME	androidx.room.util	FileUtil
+2026-12-16T21:09:01.5773225Z STARNAME	androidx.room.util	ForeignKeyWithSequence
+2026-12-16T21:09:01.5773408Z STARNAME	androidx.room.util	FtsTableInfo
+2026-12-16T21:09:01.5773584Z STARNAME	androidx.room.util	KClassUtil
+2026-12-16T21:09:01.5773815Z STARNAME	androidx.room.util	MappedColumnsSQLiteStatementWrapper
+2026-12-16T21:09:01.5774062Z STARNAME	androidx.room.util	MigrationUtil
+2026-12-16T21:09:01.5774232Z STARNAME	androidx.room.util	RelationUtil
+2026-12-16T21:09:01.5774425Z STARNAME	androidx.room.util	SQLiteConnectionUtil
+2026-12-16T21:09:01.5774606Z STARNAME	androidx.room.util	SQLiteResultCode
+2026-12-16T21:09:01.5774812Z STARNAME	androidx.room.util	SQLiteStatementUtil
+2026-12-16T21:09:01.5774984Z STARNAME	androidx.room.util	StringUtil
+2026-12-16T21:09:01.5775158Z STARNAME	androidx.room.util	TableInfo
+2026-12-16T21:09:01.5775327Z STARNAME	androidx.room.util	UUIDUtil
+2026-12-16T21:09:01.5775491Z STARNAME	androidx.room.util	ViewInfo
+2026-12-16T21:09:01.5775661Z STARNAME	androidx.room.util	columnIndex
+2026-12-16T21:09:01.5775836Z STARNAME	androidx.room.util	columnIndexOf
+2026-12-16T21:09:01.5776026Z STARNAME	androidx.room.util	columnIndexOfCommon
+2026-12-16T21:09:01.5776207Z STARNAME	androidx.room.util	columnIndexOrThrow
+2026-12-16T21:09:01.5776391Z STARNAME	androidx.room.util	coroutineContext
+2026-12-16T21:09:01.5776589Z STARNAME	androidx.room.util	createCancellationSignal
+2026-12-16T21:09:01.5776783Z STARNAME	androidx.room.util	defaultValueEqualsCommon
+2026-12-16T21:09:01.5776972Z STARNAME	androidx.room.util	dropFtsSyncTriggers
+2026-12-16T21:09:01.5777144Z STARNAME	androidx.room.util	equalsCommon
+2026-12-16T21:09:01.5777312Z STARNAME	androidx.room.util	findAffinity
+2026-12-16T21:09:01.5777525Z STARNAME	androidx.room.util	foreignKeyCheck
+2026-12-16T21:09:01.5777695Z STARNAME	androidx.room.util	formatString
+2026-12-16T21:09:01.5777873Z STARNAME	androidx.room.util	hashCodeCommon
+2026-12-16T21:09:01.5778048Z STARNAME	androidx.room.util	internalPerform
+2026-12-16T21:09:01.5778219Z STARNAME	androidx.room.util	parseFtsOptions
+2026-12-16T21:09:01.5778389Z STARNAME	androidx.room.util	performBlocking
+2026-12-16T21:09:01.5778659Z STARNAME	androidx.room.util	performInTransactionSuspending
+2026-12-16T21:09:01.5778849Z STARNAME	androidx.room.util	performSuspending
+2026-12-16T21:09:01.5779020Z STARNAME	androidx.room.util	query
+2026-12-16T21:09:01.5779193Z STARNAME	androidx.room.util	readFtsColumns
+2026-12-16T21:09:01.5779376Z STARNAME	androidx.room.util	readFtsOptions
+2026-12-16T21:09:01.5779550Z STARNAME	androidx.room.util	readTableInfo
+2026-12-16T21:09:01.5779726Z STARNAME	androidx.room.util	readVersion
+2026-12-16T21:09:01.5779891Z STARNAME	androidx.room.util	readViewInfo
+2026-12-16T21:09:01.5780086Z STARNAME	androidx.room.util	recursiveFetchArrayMap
+2026-12-16T21:09:01.5780273Z STARNAME	androidx.room.util	recursiveFetchHashMap
+2026-12-16T21:09:01.5780479Z STARNAME	androidx.room.util	recursiveFetchLongSparseArray
+2026-12-16T21:09:01.5780653Z STARNAME	androidx.room.util	recursiveFetchMap
+2026-12-16T21:09:01.5780835Z STARNAME	androidx.room.util	toSQLiteConnection
+2026-12-16T21:09:01.5781012Z STARNAME	androidx.room.util	toStringCommon
+2026-12-16T21:09:01.5781196Z STARNAME	androidx.room.util	wrapMappedColumns
+2026-12-16T21:09:01.5781745Z 이름 겹침 검사: 실패 0 · 경고 0
+2026-12-16T21:09:05.1037540Z en 3497 줄
+2026-12-16T21:09:05.2796500Z ru 3497 줄
+2026-12-16T21:09:05.3166022Z ja 3497 줄
+2026-12-16T21:09:05.7340486Z seeds: MAINT_COMMON 16 · MAINT_BY_TYPE 4 · GRP_MAP 15 · CHECK_DEFAULTS 28 · CONTACT_COMMON 1 · CONTACT_BY_CC 3 · SPOT_SEED 152 · HAT_BUILTIN 7 · SPOT_NM 565 · SPOT_NOTE 482 · JP_PREF 47 · BORDER 3 · KANA_어두 122 · KANA_어중 15
+2026-12-16T21:09:05.7960391Z legal: ver 2.2 terms · privacy · location ko 4674/5725/3407 · en 10511/11945/7999 · ru 11010/12586/8164 · ja 4754/7065/3249
+2026-12-16T21:09:05.8434997Z dg: first45 png 104950 · sail svg 1113 · power svg 959 · fishing svg 878
+2026-12-16T21:09:05.8523747Z google-services.json 넣음
+2026-12-16T21:09:06.3641639Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-16T21:09:07.5634223Z Daemon will be stopped at the end of the build 
+2026-12-16T21:09:15.1660484Z > Task :app:preBuild UP-TO-DATE
+2026-12-16T21:09:15.1662168Z > Task :app:preDebugBuild UP-TO-DATE
+2026-12-16T21:09:15.1663247Z > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+2026-12-16T21:09:15.2633007Z > Task :app:generateDebugBuildConfig
+2026-12-16T21:09:15.2636576Z > Task :app:generateDebugResources
+2026-12-16T21:09:15.2637314Z > Task :app:processDebugGoogleServices
+2026-12-16T21:09:15.3644164Z > Task :app:packageDebugResources
+2026-12-16T21:09:15.8630618Z > Task :app:processDebugNavigationResources
+2026-12-16T21:09:19.3663902Z > Task :app:generateDebugAssets UP-TO-DATE
+2026-12-16T21:09:19.3683619Z > Task :app:parseDebugLocalResources
+2026-12-16T21:09:19.3713435Z > Task :app:javaPreCompileDebug
+2026-12-16T21:09:19.4644196Z > Task :app:mergeDebugAssets
+2026-12-16T21:09:19.5630786Z > Task :app:generateDebugRFile
+2026-12-16T21:09:19.5631399Z > Task :app:compressDebugAssets
+2026-12-16T21:09:21.4654032Z > Task :app:generateDebugGlobalSynthetics
+2026-12-16T21:09:22.1668282Z > Task :app:desugarDebugFileDependencies
+2026-12-16T21:09:22.2654001Z > Task :app:mapDebugSourceSetPaths
+2026-12-16T21:09:22.2657977Z > Task :app:checkDebugDuplicateClasses
+2026-12-16T21:09:22.2683319Z > Task :app:checkDebugAarMetadata
+2026-12-16T21:09:22.2713251Z > Task :app:compileDebugNavigationResources
+2026-12-16T21:09:22.5641578Z > Task :app:mergeLibDexDebug
+2026-12-16T21:09:24.9644028Z > Task :app:createDebugCompatibleScreenManifests
+2026-12-16T21:09:24.9673899Z > Task :app:extractDeepLinksDebug
+2026-12-16T21:09:25.9674068Z > Task :app:processDebugMainManifest
+2026-12-16T21:09:26.1673844Z > Task :app:processDebugManifest
+2026-12-16T21:09:26.6667512Z > Task :app:processDebugManifestForPackage
+2026-12-16T21:09:26.6713461Z > Task :app:mergeDebugJniLibFolders
+2026-12-16T21:09:26.9666312Z > Task :app:mergeDebugNativeLibs
+2026-12-16T21:09:27.1636175Z 
+2026-12-16T21:09:27.1664623Z > Task :app:stripDebugDebugSymbols
+2026-12-16T21:09:27.1723012Z Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+2026-12-16T21:09:27.2642939Z 
+2026-12-16T21:09:27.2673465Z > Task :app:mergeDebugResources
+2026-12-16T21:09:29.6643796Z > Task :app:validateSigningDebug
+2026-12-16T21:09:29.9663942Z > Task :app:writeDebugAppMetadata
+2026-12-16T21:09:29.9693765Z > Task :app:writeDebugSigningConfigVersions
+2026-12-16T21:09:29.9743329Z > Task :app:preDebugUnitTestBuild UP-TO-DATE
+2026-12-16T21:09:29.9773136Z > Task :app:javaPreCompileDebugUnitTest
+2026-12-16T21:09:30.5631357Z > Task :app:processDebugResources
+2026-12-16T21:09:36.4634296Z > Task :app:mergeExtDexDebug
+2026-12-16T21:09:37.9633870Z > Task :app:kspDebugKotlin
+2026-12-16T21:10:02.3646818Z 
+2026-12-16T21:10:02.3648586Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/GearUi.kt:443:70 Unresolved label.
+2026-12-16T21:10:02.3650021Z > Task :app:compileDebugKotlin FAILED
+2026-12-16T21:10:02.3651076Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/OthersUi.kt:90:48 Unresolved label.
+2026-12-16T21:10:02.3652655Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797455349312.json
+2026-12-16T21:10:02.3654062Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Shell.kt:231:61 Unresolved label.
+2026-12-16T21:10:02.4657474Z 
+2026-12-16T21:10:02.4658353Z 34 actionable tasks: 34 executed
+2026-12-16T21:10:02.4686812Z FAILURE: Build failed with an exception.
+2026-12-16T21:10:02.4715792Z 
+2026-12-16T21:10:02.4716545Z * What went wrong:
+2026-12-16T21:10:02.4743817Z Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+2026-12-16T21:10:02.4773856Z > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+2026-12-16T21:10:02.4783293Z    > Compilation error. See log for more details
+2026-12-16T21:10:02.4801561Z 
+2026-12-16T21:10:02.4802114Z * Try:
+2026-12-16T21:10:02.4803146Z > Run with --stacktrace option to get the stack trace.
+2026-12-16T21:10:02.4808540Z > Run with --info or --debug option to get more log output.
+2026-12-16T21:10:02.4833319Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-12-16T21:10:02.4863239Z > Get more help at https://help.gradle.org.
+2026-12-16T21:10:02.4892719Z 
+2026-12-16T21:10:02.4903031Z BUILD FAILED in 56s
+2026-12-16T21:10:02.8400478Z ##[error***Process completed with exit code 1.
+2026-12-16T21:10:02.8566624Z Post job cleanup.
+2026-12-16T21:10:03.0378863Z In post-action step
+2026-12-16T21:10:03.0387095Z ##[group***Stopping Gradle daemons
+2026-12-16T21:10:03.0387933Z Stopping Gradle daemons for /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.4
+2026-12-16T21:10:03.0398201Z [command***/home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.4/bin/gradle --stop
+2026-12-16T21:10:03.5395445Z No Gradle daemons are running.
+2026-12-16T21:10:03.5561459Z ##[endgroup***
+2026-12-16T21:10:03.5562014Z Not performing cache-cleanup due to build failure
+2026-12-16T21:10:03.5562944Z ##[group***Caching Gradle state
+2026-12-16T21:10:04.2854086Z [command***/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --files-from manifest.txt --use-compress-program zstdmt
+2026-12-16T21:10:05.7055840Z Sent 8551299 of 8551299 (100.0%), 8.2 MBs/sec
+2026-12-16T21:10:06.3102797Z Saved cache entry with key gradle-home-v1|Linux-X64|android[ba100222c7db15beeebe19a1254c3140***-1a9c9cd853b8593bb011d37c8950752df9252db7 from /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 2037ms
+2026-12-16T21:10:06.3104566Z ##[endgroup***
+2026-12-16T21:10:06.3108142Z Generating Job Summary
+2026-12-16T21:10:06.3117804Z Completed post-action step
+2026-12-16T21:10:06.3292777Z Post job cleanup.
+2026-12-16T21:10:06.4368489Z (node:3568) [DEP0040*** DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T21:10:06.4369248Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T21:10:06.4496582Z Post job cleanup.
+2026-12-16T21:10:06.5199462Z [command***/usr/bin/git version
+2026-12-16T21:10:06.5248758Z git version 2.56.1
+2026-12-16T21:10:06.5299062Z Temporarily overriding HOME='/home/runner/work/_temp/357ff677-3de9-4a82-a43f-6d37ca33ec5a' before making global git config changes
+2026-12-16T21:10:06.5300514Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-16T21:10:06.5301698Z [command***/usr/bin/git config --global --add safe.directory /home/runner/work/baetnil-app/baetnil-app
+2026-12-16T21:10:06.5331801Z [command***/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T21:10:06.5364733Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T21:10:06.5644801Z [command***/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T21:10:06.5667679Z http.https://github.com/.extraheader
+2026-12-16T21:10:06.5677927Z [command***/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-16T21:10:06.5700972Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T21:10:06.5897644Z [command***/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-16T21:10:06.5922968Z [command***/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-16T21:10:06.6210540Z Cleaning up orphan processes
+2026-12-16T21:10:06.6463834Z ##[warning***Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
