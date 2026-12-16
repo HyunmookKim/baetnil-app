@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #442
+워크플로: iOS build check (ios-check) #440
 결과: success
-커밋: b3717e4 화면 찍기 고침: 옛 앱 찍을 때 한글 글꼴 넣기 (#76 글자가 네모)
-시작: 2026-12-16T11:37:36Z · 끝: 2026-12-16T11:42:20Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49787615349
+커밋: 8c083a6 화면 찍기 고침: 에뮬레이터가 안 뜨면 5분에 멈추고 기록 남김(#75 는 60분 기다리다 취소), 옛 앱 사진은 먼저 남김
+시작: 2026-12-16T11:27:47Z · 끝: 2026-12-16T11:44:45Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49785892717
 
 ── 작업: build → success
   1. Set up job → success
