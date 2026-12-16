@@ -13,6 +13,8 @@
  (3) 안드로이드: 한 파일이 별(*) import 두 개 이상으로 같은 이름을 받고, 그 이름을 실제로 쓰는데,
      그 이름이 파일 자신의 패키지에도 없고 명시 import 도 없으면 실패. (2026-12-15 Alarm.kt 의 Json 겹침이 이것)
      우리 패키지끼리(kr.baetnil.app.*)와, 우리 패키지와 바깥 라이브러리(이름표 파일) 사이를 모두 본다.
+ (4) 아이폰: @MainActor 없는 함수가 메인 스레드 전용(@MainActor 타입의 static · @MainActor 최상위)을 await 없이 부르면 실패.
+     (2026-12-12 TalkView likeN → Pub.num, 2026-12-16 AdminView fail → Say.tell 이 이것. --swift 로도 돈다)
 """
 import os, re, sys, zipfile, subprocess, io
 from collections import defaultdict
@@ -206,10 +208,103 @@ def refresh(paths):
         for a, b in sorted(rows): f.write(f"{a}\t{b}\n")
     print("이름표:", len(rows), "줄")
 
+# ── (4) 아이폰 메인 스레드 검사 (2026-12-16 AdminView fail 이 Say.tell 을 불러 아이폰 빌드 #69~#71 실패 — 같은 실수 두 번째)
+#   @MainActor 가 붙은 타입의 static 함수·값(nonisolated 아닌 것)과 @MainActor 최상위 함수·값은 메인 스레드 전용이다.
+#   @MainActor 없는 최상위 함수, 또는 메인 스레드 아닌 타입 안의 함수가 그것을 await 없이 부르면 실패.
+#   (본문에 MainActor · DispatchQueue.main 이 있으면 스스로 메인으로 넘기는 것으로 보고 넘긴다)
+MA_TYPE = re.compile(r'^(?:@[\w.]+(?:\([^)]*\))?\s+)*(?:(?:public|internal|private|fileprivate|final|indirect)\s+)*'
+                     r'(struct|class|enum|actor|extension)\s+([A-Za-z_][\w.]*)([^{]*)')
+MA_MEM = re.compile(r'^\s*((?:@[\w.]+(?:\([^)]*\))?\s+)*)((?:(?:public|internal|private|fileprivate|final|override|nonisolated(?:\(unsafe\))?|static|class|lazy|mutating)\s+)*)'
+                    r'(func|var|let)\s+([A-Za-z_]\w*)')
+MA_TOP = re.compile(r'^((?:@[\w.]+(?:\([^)]*\))?\s+)*)((?:(?:public|internal|private|fileprivate|nonisolated(?:\(unsafe\))?)\s+)*)(func|var|let)\s+([A-Za-z_]\w*)')
+
+def _ma_body(txt, start):
+    # start 위치부터 첫 { 를 찾아 짝 맞는 } 까지 (본문 시작, 끝) — 없으면 None
+    i = txt.find("{", start)
+    if i < 0: return None
+    d, j = 0, i
+    while j < len(txt):
+        c = txt[j]
+        if c == "{": d += 1
+        elif c == "}":
+            d -= 1
+            if d == 0: return (i, j + 1)
+        j += 1
+    return (i, len(txt))
+
+def swift_mainactor():
+    files = {}
+    for f in sorted(os.listdir(IOS)):
+        if f.endswith(".swift"):
+            files[f] = strip_comments(open(os.path.join(IOS, f), encoding="utf-8").read())
+    main_types, ma_static, ma_top = set(), set(), {}   # ma_top: 이름 -> 파일(private 이면) 또는 None
+    types, funcs = [], []   # types: (파일, 이름, 메인?, 본문범위) · funcs: (파일, 줄, 이름, 메인?, async?, 본문범위, 타입이름)
+    for f, txt in files.items():
+        lines = txt.split("\n"); off = 0; offs = []
+        for l in lines: offs.append(off); off += len(l) + 1
+        for k, line in enumerate(lines):
+            if not line or line[0] in " \t}": continue
+            prev = lines[k - 1].strip() if k else ""
+            m = MA_TYPE.match(line)
+            if m:
+                kind, name, rest = m.groups()
+                main = "@MainActor" in line or prev == "@MainActor" or re.search(r'[:,]\s*(View|App|ViewModifier|Scene|UIViewRepresentable|UIViewControllerRepresentable|UIView|UIViewController|UIApplicationDelegate)\b', rest)
+                rng = _ma_body(txt, offs[k])
+                types.append((f, name, bool(main), kind, rng))
+                if main and kind != "extension": main_types.add(name)
+                continue
+            m = MA_TOP.match(line)
+            if m:
+                attrs, mods, kind, name = m.groups()
+                main = "@MainActor" in attrs or prev == "@MainActor"
+                if main: ma_top[name] = f if ("private" in mods) else None
+                if kind == "func":
+                    rng = _ma_body(txt, offs[k])
+                    head = txt[offs[k]: rng[0]] if rng else line
+                    funcs.append((f, k + 1, name, main, " async" in head, rng, None))
+    # 타입 안의 멤버 (한 단계 안쪽만)
+    for f, tname, tmain, kind, rng in types:
+        if not rng: continue
+        txt = files[f]; base = tname.split(".")[0]
+        if kind == "extension" and base in main_types: tmain = True
+        body = txt[rng[0] + 1: rng[1] - 1]; d = 0; pos = 0
+        for line in body.split("\n"):
+            if d == 0:
+                m = MA_MEM.match(line)
+                if m:
+                    attrs, mods, mk, mname = m.groups()
+                    iso_off = "nonisolated" in mods
+                    mmain = (tmain and not iso_off) or "@MainActor" in attrs
+                    if tmain and not iso_off and ("static" in mods or "class " in mods) and kind != "extension":
+                        ma_static.add((base, mname))
+                    if mk == "func":
+                        a = rng[0] + 1 + pos; r = _ma_body(txt, a)
+                        head = txt[a: r[0]] if r else line
+                        ln = txt.count("\n", 0, a) + 1
+                        funcs.append((f, ln, f"{tname}.{mname}", mmain, " async" in head, r, tname))
+            d += line.count("{") - line.count("}")
+            pos += len(line) + 1
+    for f, ln, name, main, asy, rng, tname in funcs:
+        if main or not rng: continue
+        body = files[f][rng[0]: rng[1]]
+        if "MainActor" in body or "DispatchQueue.main" in body: continue
+        hits = []
+        for st in body.split("\n"):
+            for tm in re.finditer(r'\b([A-Z]\w*)\s*\.\s*([A-Za-z_]\w*)\b', st):
+                if (tm.group(1), tm.group(2)) in ma_static and not (asy and "await" in st[:tm.start()]):
+                    hits.append(f"{tm.group(1)}.{tm.group(2)}")
+            for tm in re.finditer(r'(?<![\w.])([A-Za-z_]\w*)\b', st):
+                n = tm.group(1)
+                if n in ma_top and (ma_top[n] is None or ma_top[n] == f) and not (asy and "await" in st[:tm.start()]):
+                    hits.append(n)
+        if hits:
+            bad.append(f"[아이폰] {f}:{ln} 함수 '{name}' 에 @MainActor 가 없는데 메인 스레드 전용 {', '.join(sorted(set(hits)))} 을 부릅니다 — 함수 앞에 @MainActor 를 붙이세요")
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--refresh":
         refresh(sys.argv[2:]); sys.exit(0)
     swift()
+    swift_mainactor()
     if "--swift" not in sys.argv: kotlin()
     for w in warn: print("경고:", w)
     for b in bad: print("실패:", b)
