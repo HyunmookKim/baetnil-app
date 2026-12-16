@@ -178,11 +178,11 @@ def facade_members(blobs):
         for line in r.split("\n"):
             m = re.match(r'(?:public )?(?:final )?(?:abstract )?class ([\w.]+)\.\w+ ', line)
             if m: pkg = m.group(1); continue
-            m = re.search(r'public static (?:final )?(?:synchronized )?[\w.<>\[\], ?]+ (\w+)(?:\(|;)', line)
+            m = re.search(r'public static (?:final )?(?:synchronized )?[\w.<>\[\], ?$]+ ([\w$]+(?:-[\w$]+)?)(?:\(|;)', line)
             if m and pkg:
                 n = m.group(1)
                 if n.startswith("get") and len(n) > 3 and n[3].isupper(): n = n[3].lower() + n[4:]
-                out.add((pkg, n.split("-")[0]))
+                out.add((pkg, n.split("-")[0]))     # Text-fLXpl1I 처럼 값 클래스 때문에 뒤에 붙는 꼬리를 뗀다
     return out
 def refresh(paths):
     rows = set()

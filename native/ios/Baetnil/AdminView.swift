@@ -11,7 +11,7 @@ import SwiftUI
  */
 // 옛 앱 ADMIN_TABS — (k, 이름, 필요한 권한)
 private let ADMIN_TABS: [(String, String, String)] = [
-    ("reports", "신고된 글", "postDel"), ("boats", "배", "boatMod"),
+    ("support", "고객센터", ""), ("reports", "신고된 글", "postDel"), ("boats", "배", "boatMod"),
     // ★ 「사람」 은 무엇의 목록인지가 안 드러난다. 앱이 이미 「회원」 을 쓴다
     ("people", "회원", ""), ("admins", "운영자", "admin"), ("feat", "기능 잠금", "admin")]
 
@@ -53,6 +53,7 @@ struct AdminScreen: View {
                     }
                     Group {
                         switch cur {
+                        case "support": AdminSupport(go: go)
                         case "reports": AdminReports(go: go)
                         case "boats": AdminBoats(go: go)
                         case "people": AdminPeople(go: go)
@@ -146,6 +147,98 @@ private func isOwner(_ a: J?) -> Bool { a?.b("owner") ?? false }
     if isOwner(a) { return "최고 관리자는 차단할 수 없습니다.\n\n이 앱의 소유자입니다." }
     if isMe(uid) { return "본인은 차단할 수 없습니다." }
     return ""
+}
+
+// ── 고객센터 받은 글 (옛 앱 adminSupport · supportDone · SUPPORT_KINDS)
+private let SUPPORT_KINDS: [(String, String)] = [("bug", "오류 신고"), ("idea", "건의"), ("ask", "질문하기"), ("etc", "그 밖"), ("series", "연재자 신청"), ("mail", "메일")]
+private struct AdminSupport: View {
+    let go: AGo
+    @State private var all: [J]?
+    @State private var supTab = "new"
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let all {
+                if all.isEmpty { ONone(s: I18n.t("받은 메시지가 없습니다")) }
+                else {
+                    let nNew = all.filter { !$0.b("done") }.count
+                    AChips {
+                        AChip(s: I18n.t("새 항목") + " \(nNew)", on: supTab == "new") { supTab = "new" }
+                        AChip(s: I18n.t("확인함") + " \(all.count - nNew)", on: supTab == "done") { supTab = "done" }
+                        AChip(s: I18n.t("전체") + " \(all.count)", on: supTab == "all") { supTab = "all" }
+                    }.padding(.horizontal, 16).padding(.vertical, 6)
+                    let rows = pick(all)
+                    if rows.isEmpty { ONone(s: supTab == "new" ? I18n.t("새로 들어온 것이 없습니다") : I18n.t("확인한 항목이 없습니다")) }
+                    ForEach(rows) { x in SupRow(go: go, s: x) }
+                }
+            } else { ONone(s: I18n.t("불러오는 중…")) }
+        }
+        .task { all = (try? await Adm.support()) ?? [] }
+    }
+    // 안 읽은 것이 먼저, 그 다음 최근 순
+    private func pick(_ a: [J]) -> [J] {
+        a.filter { supTab == "all" ? true : supTab == "new" ? !$0.b("done") : $0.b("done") }
+            .sorted { x, y in
+                let dx = x.b("done") ? 1 : 0, dy = y.b("done") ? 1 : 0
+                return dx != dy ? dx < dy : (x.s("ts") ?? "") > (y.s("ts") ?? "")
+            }
+    }
+}
+// ★ 본문은 접어 둔다. 메일은 길다 — 빈 줄이 수십 개면 보여 줄 때만 줄인다 (저장된 글은 그대로)
+private func supTidy(_ text: String) -> String {
+    let lines = text.components(separatedBy: "\n").map { l -> String in
+        l.range(of: "^[\\s|\u{00a0}\u{200b}\u{200c}\u{200d}\u{feff}]*$", options: .regularExpression) != nil ? ""
+            : l.replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression)
+    }
+    return lines.joined(separator: "\n").replacingOccurrences(of: "\n{3,}", with: "\n\n", options: .regularExpression)
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+}
+private struct SupRow: View {
+    let go: AGo
+    let s: J
+    @State private var open = false
+    @Environment(\.openURL) private var openURL
+    var body: some View {
+        let kind = s.s("kind") ?? ""
+        let sr = kind == "series"     // 연재자 신청은 답장이 아니라 '권한을 켜 주는 일' 이라 눈에 띄게 둔다
+        let done = s.b("done")
+        let text = s.s("text") ?? ""
+        let full = supTidy(text)
+        let short = full.count <= 160 && full.components(separatedBy: "\n").count <= 3
+        let shown = (short || open) ? full
+            : String(full.prefix(160)).replacingOccurrences(of: "\\s+\\S*$", with: "", options: .regularExpression) + "…"
+        let by = s.s("by") ?? ""
+        ARow {
+            HStack(spacing: 6) {
+                if done { OChip(s: I18n.t("확인함")) } else { OChip(s: I18n.t("새 글@@문의"), kind: "notice") }
+                OChip(s: I18n.t(SUPPORT_KINDS.first { $0.0 == kind }?.1 ?? "문의"), kind: sr ? "notice" : "")
+                Text(String(text.prefix(40))).fontWeight(.semibold).lineLimit(1)
+            }
+            ASub(s: join([s.s("byName"), s.s("email"), String((s.s("ts") ?? "").prefix(16)).replacingOccurrences(of: "T", with: " ")]))
+            ASub(s: s.s("info") ?? "")
+            Text(shown).font(.system(size: 14)).padding(.vertical, 6)
+            if !short { AChip(s: open ? I18n.t("접기") : I18n.t("자세히")) { open.toggle() } }
+            if sr && !by.isEmpty {
+                ANote(s: I18n.t("허용하려면 <b>[보낸 사람]</b> → <b>연재 글 올리기</b>를 켜 주세요. 연재자는 운영자가 아니므로 운영자 화면은 열리지 않습니다.")
+                    .replacingOccurrences(of: "</?b>", with: "", options: .regularExpression))
+            }
+            AChips {
+                if !by.isEmpty && kind != "mail" { AChip(s: I18n.t("보낸 사람"), on: sr) { go.person(by) } }
+                AChip(s: done ? I18n.t("읽지 않음으로 표시") : I18n.t("확인함"), on: done) { supportDone(s.s("id") ?? "", !done, go) }
+                if let em = s.s("email"), !em.isEmpty { AChip(s: I18n.t("답장")) { reply(em, text) } }
+            }
+        }
+    }
+    private func reply(_ em: String, _ text: String) {
+        let sub = ("Re: " + String((text.components(separatedBy: "\n").first ?? "").prefix(60)))
+            .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        if let u = URL(string: "mailto:\(em)?subject=\(sub)") { openURL(u) }
+    }
+}
+@MainActor private func supportDone(_ id: String, _ on: Bool, _ go: AGo) {
+    if !News.shared.isAdmin(nil) { Say.tell(I18n.t("운영자만 할 수 있습니다")); return }
+    Task { @MainActor in
+        do { try await Adm.supportEdit(id, ["done": on]); go.reload() } catch { fail("변경하지 못했습니다.\n\n", error) }
+    }
 }
 
 // ── 신고된 글 (옛 앱 adminReports · adminReportBox)

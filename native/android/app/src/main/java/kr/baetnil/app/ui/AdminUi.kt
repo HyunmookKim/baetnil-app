@@ -37,7 +37,7 @@ private val adminScope = MainScope()
 
 // 옛 앱 ADMIN_TABS — (k, 이름, 필요한 권한)
 private val ADMIN_TABS = listOf(
-    Triple("reports", "신고된 글", "postDel"), Triple("boats", "배", "boatMod"),
+    Triple("support", "고객센터", ""), Triple("reports", "신고된 글", "postDel"), Triple("boats", "배", "boatMod"),
     // ★ 「사람」 은 무엇의 목록인지가 안 드러난다. 앱이 이미 「회원」 을 쓴다
     Triple("people", "회원", ""), Triple("admins", "운영자", "admin"), Triple("feat", "기능 잠금", "admin"))
 
@@ -69,6 +69,7 @@ fun AdminScreen(onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
             key(tab, ver) {
                 when (tab) {
+                    "support" -> AdminSupport(go)
                     "reports" -> AdminReports(go)
                     "boats" -> AdminBoats(go)
                     "people" -> AdminPeople(go)
@@ -151,6 +152,69 @@ private fun banGuard(uid: String, a: JsonObject?): String {
     if (isOwner(a)) return "최고 관리자는 차단할 수 없습니다.\n\n이 앱의 소유자입니다."
     if (isMe(uid)) return "본인은 차단할 수 없습니다."
     return ""
+}
+
+// ── 고객센터 받은 글 (옛 앱 adminSupport · supportDone · SUPPORT_KINDS)
+private val SUPPORT_KINDS = listOf("bug" to "오류 신고", "idea" to "건의", "ask" to "질문하기", "etc" to "그 밖", "series" to "연재자 신청", "mail" to "메일")
+@Composable
+private fun AdminSupport(go: AGo) {
+    var supTab by rememberSaveable { mutableStateOf("new") }
+    Load({ runCatching { Adm.support() }.getOrDefault(emptyList()) }) { all ->
+        if (all.isEmpty()) { NoneText(t("받은 메시지가 없습니다")); return@Load }
+        val nNew = all.count { !it.b("done") }
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            AChip(t("새 항목") + " " + nNew, supTab == "new") { supTab = "new" }
+            AChip(t("확인함") + " " + (all.size - nNew), supTab == "done") { supTab = "done" }
+            AChip(t("전체") + " " + all.size, supTab == "all") { supTab = "all" }
+        }
+        // 안 읽은 것이 먼저, 그 다음 최근 순
+        val rows = all.filter { if (supTab == "all") true else if (supTab == "new") !it.b("done") else it.b("done") }
+            .sortedWith(compareBy<JsonObject> { if (it.b("done")) 1 else 0 }.thenByDescending { it.s("ts") ?: "" })
+        if (rows.isEmpty()) NoneText(if (supTab == "new") t("새로 들어온 것이 없습니다") else t("확인한 항목이 없습니다"))
+        rows.forEach { x -> SupRow(go, x) }
+    }
+}
+@Composable
+private fun SupRow(go: AGo, s: JsonObject) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    val kind = s.s("kind") ?: ""
+    val sr = kind == "series"     // 연재자 신청은 답장이 아니라 '권한을 켜 주는 일' 이라 눈에 띄게 둔다
+    val done = s.b("done")
+    val text = s.s("text") ?: ""
+    // ★ 본문은 접어 둔다. 메일은 길다 — 빈 줄이 수십 개면 보여 줄 때만 줄인다 (저장된 글은 그대로)
+    val full = text.split("\n").joinToString("\n") { l -> if (Regex("^[\\s|\u00a0\u200b\u200c\u200d\ufeff]*$").matches(l)) "" else l.trimEnd() }
+        .replace(Regex("\n{3,}"), "\n\n").trim()
+    val short = full.length <= 160 && full.split("\n").size <= 3
+    val shown = if (short || open) full else full.take(160).replace(Regex("\\s+\\S*$"), "") + "…"
+    ARow {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (done) OChip(t("확인함")) else OChip(t("새 글@@문의"), "notice")
+            OChip(t(SUPPORT_KINDS.firstOrNull { it.first == kind }?.second ?: "문의"), if (sr) "notice" else "")
+            Text(text.take(40), fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
+        ASub(listOf(s.s("byName") ?: "", s.s("email") ?: "", (s.s("ts") ?: "").take(16).replace("T", " ")).filter { it.isNotEmpty() }.joinToString(" · "))
+        s.s("info")?.takeIf { it.isNotEmpty() }?.let { ASub(it) }
+        Text(shown, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
+        if (!short) AChip(if (open) t("접기") else t("자세히")) { open = !open }
+        if (sr && !s.s("by").isNullOrEmpty())
+            ANote(I18n.t("허용하려면 <b>[보낸 사람]</b> → <b>연재 글 올리기</b>를 켜 주세요. 연재자는 운영자가 아니므로 운영자 화면은 열리지 않습니다.").replace(Regex("</?b>"), ""))
+        AChips {
+            val by = s.s("by") ?: ""
+            if (by.isNotEmpty() && kind != "mail") AChip(t("보낸 사람"), sr) { go.person(by) }
+            AChip(if (done) t("읽지 않음으로 표시") else t("확인함"), done) { supportDone(s.s("id") ?: "", !done, go) }
+            s.s("email")?.takeIf { it.isNotEmpty() }?.let { em ->
+                AChip(t("답장")) {
+                    val sub = android.net.Uri.encode("Re: " + text.split("\n").first().take(60))
+                    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:$em?subject=$sub"))) }
+                }
+            }
+        }
+    }
+}
+private fun supportDone(id: String, on: Boolean, go: AGo) {
+    if (!News.isAdmin(null)) { Say.tell(t("운영자만 할 수 있습니다")); return }
+    adminScope.launch { runCatching { Adm.supportEdit(id, mapOf("done" to on)) }.onSuccess { go.reload() }.onFailure { fail("변경하지 못했습니다.\n\n", it) } }
 }
 
 // ── 신고된 글 (옛 앱 adminReports · adminReportBox)
