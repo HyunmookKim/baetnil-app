@@ -210,13 +210,23 @@ private struct TalkRowV: View {
             // ★ 8d — 글쓴이 이름을 누르면 그 사람의 프로필 (옛 앱 talkRow whoLink)
             HStack(spacing: 0) {
                 WhoOf(x: po, size: 13, weight: .regular).foregroundStyle(Sem.cur.muted)
-                Text([po.s("boatName") ?? "", po.s("region").map { I18n.t($0) } ?? ""].filter { !$0.isEmpty }.map { " · " + $0 }.joined()
-                     + " · " + day10(po)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).lineLimit(1)
+                Text(talkMeta(po)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).lineLimit(1)
             }
         }
         .opacity(dim ? 0.5 : 1)
         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 10).contentShape(Rectangle())
     }
+}
+
+// 글쓴이 뒤에 붙는 배 · 해역 · 날짜 — 한 식에 다 넣으면 아이폰 컴파일러가 시간 안에 못 푼다
+@MainActor private func talkMeta(_ po: J) -> String {
+    var parts: [String] = []
+    let bn = po.s("boatName") ?? ""
+    if !bn.isEmpty { parts.append(bn) }
+    let rg = po.s("region") ?? ""
+    if !rg.isEmpty { parts.append(I18n.t(rg)) }
+    parts.append(day10(po))
+    return parts.map { " · " + $0 }.joined()
 }
 
 // ── 글 하나 (옛 앱 openTalk)
