@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #446
+워크플로: iOS build check (ios-check) #449
 결과: success
-커밋: a9c78d2 12: 단추를 옛 앱 모양으로 (.mrbtn.ok · .minib · 로그인 단추 · 로고) · 빠져 있던 약관 및 정책 화…
-시작: 2026-12-16T21:03:37Z · 끝: 2026-12-16T21:14:46Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49904300780
+커밋: f798b89 빌드 #86 안드로이드 실패 고침: Button → OkButton 으로 바꾸며 남은 return@Button 세 곳 · 같…
+시작: 2026-12-16T21:09:18Z · 끝: 2026-12-16T21:25:04Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49905451464
 
 ── 작업: build → success
   1. Set up job → success
