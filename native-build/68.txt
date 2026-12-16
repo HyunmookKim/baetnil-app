@@ -1,0 +1,228 @@
+워크플로: 새 앱 빌드 (native-build) #68
+결과: failure
+커밋: 7acde1a 9d-4 운영자 고객센터 받은 글 · 이름 겹침 검사 이름표 채움
+시작: 2026-12-16T10:01:28Z · 끝: 2026-12-16T10:22:20Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49770231139
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → failure
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → failure
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+
+── 실패한 작업 153326824151 — 로그 끝 200줄
+(오류 줄만 먼저)
+2026-12-16T10:22:09.3175200Z ** TEST FAILED **
+2026-12-16T10:22:09.3213240Z /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/AdminView.swift:118:53: error: call to main actor-isolated static method 'tell(_:big:kind:)' in a synchronous nonisolated context
+(로그 끝)
+2026-12-16T10:16:49.1037720Z macOS
+2026-12-16T10:16:49.1038560Z 26.7.3
+2026-12-16T10:16:49.1039350Z 25G342
+2026-12-16T10:16:49.1040740Z ##[endgroup]
+2026-12-16T10:16:49.1041460Z ##[group]Runner Image
+2026-12-16T10:16:49.1042280Z Image: macos-26-arm64
+2026-12-16T10:16:49.1043100Z Version: 20261207.0551.1
+2026-12-16T10:16:49.1044510Z Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261207.0551/images/macos/macos-26-arm64-Readme.md
+2026-12-16T10:16:49.1046080Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261207.0551
+2026-12-16T10:16:49.1047190Z ##[endgroup]
+2026-12-16T10:16:49.1048660Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T10:16:49.1050710Z Contents: read
+2026-12-16T10:16:49.1051490Z Metadata: read
+2026-12-16T10:16:49.1052730Z Packages: read
+2026-12-16T10:16:49.1053570Z ##[endgroup]
+2026-12-16T10:16:49.1056390Z Secret source: Actions
+2026-12-16T10:16:49.1057840Z Cache mode: write
+2026-12-16T10:16:49.1058720Z Prepare workflow directory
+2026-12-16T10:16:49.1489470Z Prepare all required actions
+2026-12-16T10:16:49.1651820Z Getting action download info
+2026-12-16T10:16:49.7261480Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-16T10:16:50.2240890Z Complete job name: ios
+2026-12-16T10:16:50.3097450Z ##[group]Run actions/checkout@v4
+2026-12-16T10:16:50.3098360Z with:
+2026-12-16T10:16:50.3099030Z   repository: HyunmookKim/baetnil-app
+2026-12-16T10:16:50.3102120Z   token: ***
+2026-12-16T10:16:50.3102690Z   ssh-strict: true
+2026-12-16T10:16:50.3103270Z   ssh-user: git
+2026-12-16T10:16:50.3103860Z   persist-credentials: true
+2026-12-16T10:16:50.3104470Z   clean: true
+2026-12-16T10:16:50.3105080Z   sparse-checkout-cone-mode: true
+2026-12-16T10:16:50.3105710Z   fetch-depth: 1
+2026-12-16T10:16:50.3106290Z   fetch-tags: false
+2026-12-16T10:16:50.3106870Z   show-progress: true
+2026-12-16T10:16:50.3107450Z   lfs: false
+2026-12-16T10:16:50.3108010Z   submodules: false
+2026-12-16T10:16:50.3108600Z   set-safe-directory: true
+2026-12-16T10:16:50.3109250Z   allow-unsafe-pr-checkout: false
+2026-12-16T10:16:50.3110090Z ##[endgroup]
+2026-12-16T10:16:50.8135010Z Syncing repository: HyunmookKim/baetnil-app
+2026-12-16T10:16:50.8137170Z ##[group]Getting Git version info
+2026-12-16T10:16:50.8138170Z Working directory is '/Users/runner/work/baetnil-app/baetnil-app'
+2026-12-16T10:16:50.8140670Z [command]/opt/homebrew/bin/git version
+2026-12-16T10:16:50.8775580Z git version 2.56.1
+2026-12-16T10:16:50.8795810Z ##[endgroup]
+2026-12-16T10:16:50.8802940Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/ee0a91fb-98ff-48fd-890b-d298e15560c6/.gitconfig'
+2026-12-16T10:16:50.8823840Z Temporarily overriding HOME='/Users/runner/work/_temp/ee0a91fb-98ff-48fd-890b-d298e15560c6' before making global git config changes
+2026-12-16T10:16:50.8830220Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-16T10:16:50.8831790Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/baetnil-app/baetnil-app
+2026-12-16T10:16:50.8985800Z Deleting the contents of '/Users/runner/work/baetnil-app/baetnil-app'
+2026-12-16T10:16:50.8988240Z ##[group]Initializing the repository
+2026-12-16T10:16:50.8989670Z [command]/opt/homebrew/bin/git init /Users/runner/work/baetnil-app/baetnil-app
+2026-12-16T10:16:50.9407300Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-16T10:16:50.9409080Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-16T10:16:50.9410200Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-16T10:16:50.9411400Z hint: call:
+2026-12-16T10:16:50.9412080Z hint:
+2026-12-16T10:16:50.9412870Z hint: 	git config --global init.defaultBranch <name>
+2026-12-16T10:16:50.9413560Z hint:
+2026-12-16T10:16:50.9416230Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-16T10:16:50.9417370Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-16T10:16:50.9418400Z hint:
+2026-12-16T10:16:50.9419110Z hint: 	git branch -m <name>
+2026-12-16T10:16:50.9419740Z hint:
+2026-12-16T10:16:50.9420620Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-16T10:16:50.9431420Z Initialized empty Git repository in /Users/runner/work/baetnil-app/baetnil-app/.git/
+2026-12-16T10:16:50.9446020Z [command]/opt/homebrew/bin/git remote add origin https://github.com/HyunmookKim/baetnil-app
+2026-12-16T10:16:50.9530330Z ##[endgroup]
+2026-12-16T10:16:50.9531510Z ##[group]Disabling automatic garbage collection
+2026-12-16T10:16:50.9533090Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-16T10:16:50.9609350Z ##[endgroup]
+2026-12-16T10:16:50.9612360Z ##[group]Setting up auth
+2026-12-16T10:16:50.9614910Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T10:16:50.9722630Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T10:16:51.1743060Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T10:16:51.1835560Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T10:16:51.3178290Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-16T10:16:51.3273380Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-16T10:16:51.4639080Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-16T10:16:51.4968630Z ##[endgroup]
+2026-12-16T10:16:51.4974390Z ##[group]Fetching the repository
+2026-12-16T10:16:51.4989410Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7acde1a82b51f6fdca11b40f5d08ffe2a293ca55:refs/remotes/origin/main
+2026-12-16T10:16:52.7475020Z From https://github.com/HyunmookKim/baetnil-app
+2026-12-16T10:16:52.7477040Z  * [new ref]         7acde1a82b51f6fdca11b40f5d08ffe2a293ca55 -> origin/main
+2026-12-16T10:16:52.7481730Z ##[endgroup]
+2026-12-16T10:16:52.7483460Z ##[group]Determining the checkout info
+2026-12-16T10:16:52.7486550Z ##[endgroup]
+2026-12-16T10:16:52.7500260Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-16T10:16:52.7638330Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-16T10:16:52.7726320Z ##[group]Checking out the ref
+2026-12-16T10:16:52.7738990Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-16T10:16:53.0176590Z Switched to a new branch 'main'
+2026-12-16T10:16:53.0209760Z branch 'main' set up to track 'origin/main'.
+2026-12-16T10:16:53.0214960Z ##[endgroup]
+2026-12-16T10:16:53.0637390Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-16T10:16:53.0682720Z 7acde1a82b51f6fdca11b40f5d08ffe2a293ca55
+2026-12-16T10:16:53.1114310Z ##[group]Run bash ci/native-ios.sh "build"
+2026-12-16T10:16:53.1115070Z [36;1mbash ci/native-ios.sh "build"[0m
+2026-12-16T10:16:53.1173130Z shell: /bin/bash -e {0}
+2026-12-16T10:16:53.1173830Z env:
+2026-12-16T10:16:53.1178960Z   GOOGLE_SERVICE_PLIST: ***
+2026-12-16T10:16:53.1179430Z ##[endgroup]
+2026-12-16T10:16:53.7096820Z 이름 겹침 검사: 실패 0 · 경고 0
+2026-12-16T10:16:54.1165110Z en 3497 줄
+2026-12-16T10:16:54.1333070Z ru 3497 줄
+2026-12-16T10:16:54.1395540Z ja 3497 줄
+2026-12-16T10:16:54.2985890Z seeds: MAINT_COMMON 16 · MAINT_BY_TYPE 4 · GRP_MAP 15 · CHECK_DEFAULTS 28 · CONTACT_COMMON 1 · CONTACT_BY_CC 3 · SPOT_SEED 152 · HAT_BUILTIN 7 · SPOT_NM 565 · SPOT_NOTE 482 · JP_PREF 47 · BORDER 3 · KANA_어두 122 · KANA_어중 15
+2026-12-16T10:16:54.3813220Z dg: first45 png 104950 · sail svg 1113 · power svg 959 · fishing svg 878
+2026-12-16T10:16:57.9708220Z [32m==>[0m [1mDownloading bottle manifests[0m
+2026-12-16T10:16:57.9789090Z ✔︎ Bottle Manifest xcodegen (2.49.0)
+2026-12-16T10:16:58.0647770Z [32m==>[0m [1mFetching downloads for: [32mxcodegen[39m[0m
+2026-12-16T10:17:00.4199990Z ✔︎ Bottle xcodegen (2.49.0)
+2026-12-16T10:17:00.4359920Z [34m==>[0m [1mPouring xcodegen--2.49.0.arm64_tahoe.bottle.tar.gz[0m
+2026-12-16T10:17:01.9007280Z 🍺  /opt/homebrew/Cellar/xcodegen/2.49.0: 38 files, 10MB
+2026-12-16T10:17:01.9480300Z GoogleService-Info.plist 넣음
+2026-12-16T10:17:02.0005320Z ⚙️  Generating plists...
+2026-12-16T10:17:02.0044730Z ⚙️  Generating project...
+2026-12-16T10:17:02.0393880Z ⚙️  Writing project...
+2026-12-16T10:17:02.0606070Z Created project at /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil.xcodeproj
+2026-12-16T10:17:24.0969300Z 시뮬레이터: 3A3833F0-9ECC-41F1-AACC-C86662581AFB
+2026-12-16T10:22:09.1189580Z     
+2026-12-16T10:22:09.1318620Z 
+2026-12-16T10:22:09.1446630Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Tr.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.1572880Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T10:22:09.1675230Z     
+2026-12-16T10:22:09.1797200Z 
+2026-12-16T10:22:09.1908690Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Track.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.2040360Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T10:22:09.2141230Z     
+2026-12-16T10:22:09.2243170Z 
+2026-12-16T10:22:09.2344980Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Trk.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.2445160Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T10:22:09.2545330Z     
+2026-12-16T10:22:09.2726870Z 
+2026-12-16T10:22:09.2729570Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/TrkDev.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.2733450Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T10:22:09.2793260Z     
+2026-12-16T10:22:09.2799080Z 
+2026-12-16T10:22:09.2803940Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/TrkView.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.2805440Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T10:22:09.2806330Z     
+2026-12-16T10:22:09.2808420Z 
+2026-12-16T10:22:09.2817350Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Welcome.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.2818540Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T10:22:09.2819520Z     
+2026-12-16T10:22:09.2819910Z 
+2026-12-16T10:22:09.2831320Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Wx.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.2835700Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T10:22:09.2851080Z     
+2026-12-16T10:22:09.2892800Z 
+2026-12-16T10:22:09.2908480Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/WxSpots.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.2938000Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T10:22:09.2938590Z     
+2026-12-16T10:22:09.2939100Z 
+2026-12-16T10:22:09.2939790Z SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/WxView.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.2940880Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T10:22:09.2941600Z     
+2026-12-16T10:22:09.2941800Z 
+2026-12-16T10:22:09.2942420Z SwiftDriverJobDiscovery normal arm64 Emitting module for Baetnil (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.2943080Z 
+2026-12-16T10:22:09.2943660Z SwiftDriver\ Compilation\ Requirements Baetnil normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.2944780Z     cd /Users/runner/work/baetnil-app/baetnil-app/native/ios
+2026-12-16T10:22:09.3086680Z     builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Baetnil -Onone @/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/Objects-normal/arm64/Baetnil.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/RecaptchaInterop.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/FirebaseAuthInternal.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/abslWrapper.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/opensslWrapper.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/grpcWrapper.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/grpcppWrapper.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/leveldb.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/FirebaseFirestoreInternalWrapper.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/FirebaseFirestoreTarget.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/FirebaseMessagingInterop.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/FirebaseCoreExtension.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/FirebaseAuthInterop.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/FirebaseAppCheckInterop.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/GoogleUtilities-Network.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/GoogleUtilities-NSData.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/GoogleUtilities-AppDelegateSwizzler.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/GoogleUtilities-Reachability.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/GoogleDataTransport.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/nanopb.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/FirebaseInstallations.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/FirebaseCore.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/FirebaseMessaging.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/GRDB.swift/Sources/GRDBSQLite/module.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/AppAuth.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/GoogleUtilities-Logger.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/GoogleUtilities-Environment.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/third-party-IsAppEncrypted.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/GoogleUtilities-UserDefaults.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/AppCheckCore.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/AppAuthCore.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/GTMSessionFetcherCore.modulemap -Xcc -fmodule-map-file\=/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/GoogleSignIn.modulemap -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/Objects-normal/arm64/Baetnil-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/Objects-normal/arm64/Baetnil.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/Objects-normal/arm64/Baetnil_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/Baetnil-generated-files.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/Baetnil-own-target-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/Baetnil-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil-09cef42f19333e52a1b2298ff99c764b-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/Baetnil-project-headers.hmap -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/interop-ios-for-google-sdks/RecaptchaEnterprise/RecaptchaInterop/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/firebase-ios-sdk/FirebaseAuth/Sources/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/abseil-cpp-binary/absl-Wrapper/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/grpc-binary/openssl-grpc-Wrapper/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/grpc-binary/grpc-Wrapper/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/grpc-binary/grpcpp-Wrapper/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/leveldb/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/firebase-ios-sdk/FirebaseFirestoreInternal -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/firebase-ios-sdk/SwiftPM-PlatformExclude/FirebaseFirestoreWrap/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/firebase-ios-sdk/FirebaseMessaging/Interop -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/firebase-ios-sdk/FirebaseCore/Extension -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/firebase-ios-sdk/FirebaseAuth/Interop/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/firebase-ios-sdk/FirebaseAppCheck/Interop/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/GoogleUtilities/GoogleUtilities/Network/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/GoogleUtilities/GoogleUtilities/NSData+zlib/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/GoogleUtilities/GoogleUtilities/AppDelegateSwizzler/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/GoogleUtilities/GoogleUtilities/Reachability/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/GoogleDataTransport/GoogleDataTransport/GDTCORLibrary/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/nanopb/spm_headers -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/firebase-ios-sdk/FirebaseInstallations/Source/Library/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/firebase-ios-sdk/FirebaseCore/Sources/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/firebase-ios-sdk/CoreOnly/Sources -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/firebase-ios-sdk/FirebaseMessaging/Sources/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/AppAuth-iOS/Sources/AppAuth -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/promises/Sources/FBLPromises/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/GoogleUtilities/GoogleUtilities/Logger/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/GoogleUtilities/GoogleUtilities/Environment/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/GoogleUtilities/third_party/IsAppEncrypted/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/GoogleUtilities/GoogleUtilities/UserDefaults/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/app-check/AppCheckCore/Sources/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/AppAuth-iOS/Sources/AppAuthCore -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/gtm-session-fetcher/Sources/Core/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/SourcePackages/checkouts/GoogleSignIn-iOS/GoogleSignIn/Sources/Public -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/DerivedSources/arm64 -Xcc -I/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Build/Intermediates.noindex/Baetnil.build/Debug-iphonesimulator/Baetnil.build/Objects-normal/arm64/Baetnil-Swift.h -working-directory /Users/runner/work/baetnil-app/baetnil-app/native/ios -experimental-emit-module-separately -disable-cmo
+2026-12-16T10:22:09.3168730Z 
+2026-12-16T10:22:09.3168750Z 
+2026-12-16T10:22:09.3169050Z Test session results, code coverage, and logs:
+2026-12-16T10:22:09.3170730Z 	/Users/runner/Library/Developer/Xcode/DerivedData/Baetnil-ensskhnnsygltfevjhpucdgcqgyr/Logs/Test/Test-Baetnil-2026.12.16_10-19-12-+0000.xcresult
+2026-12-16T10:22:09.3172270Z 
+2026-12-16T10:22:09.3172500Z Testing failed:
+2026-12-16T10:22:09.3173330Z 	Call to main actor-isolated static method 'tell(_:big:kind:)' in a synchronous nonisolated context
+2026-12-16T10:22:09.3174560Z 	Testing cancelled because the build failed.
+2026-12-16T10:22:09.3174940Z 
+2026-12-16T10:22:09.3175200Z ** TEST FAILED **
+2026-12-16T10:22:09.3175430Z 
+2026-12-16T10:22:09.3175440Z 
+2026-12-16T10:22:09.3175700Z The following build commands failed:
+2026-12-16T10:22:09.3183160Z 	SwiftCompile normal arm64 Compiling\ Admin.swift,\ AdminView.swift,\ Alarm.swift,\ BaetnilApp.swift,\ Berth.swift,\ Blocks.swift,\ BoatPage.swift,\ Cal.swift,\ Check.swift,\ Cloud.swift,\ Crew.swift,\ CrewView.swift,\ Fuel.swift,\ FuelView.swift,\ Gear.swift,\ GearUi.swift,\ I18n.swift,\ Kinds.swift,\ Loc.swift,\ LocalDb.swift,\ Logic.swift,\ Login.swift,\ Look.swift,\ MaintUi.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Admin.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/AdminView.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Alarm.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/BaetnilApp.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Berth.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Blocks.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/BoatPage.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Cal.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Check.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Cloud.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Crew.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/CrewView.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Fuel.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/FuelView.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Gear.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/GearUi.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/I18n.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Kinds.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Loc.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/LocalDb.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Logic.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Login.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/Look.swift /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/MaintUi.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.3195280Z 	SwiftCompile normal arm64 /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/AdminView.swift (in target 'Baetnil' from project 'Baetnil')
+2026-12-16T10:22:09.3196450Z 	Testing project Baetnil with scheme Baetnil
+2026-12-16T10:22:09.3197040Z (3 failures)
+2026-12-16T10:22:09.3212240Z ==== 오류 줄 ====
+2026-12-16T10:22:09.3213240Z /Users/runner/work/baetnil-app/baetnil-app/native/ios/Baetnil/AdminView.swift:118:53: error: call to main actor-isolated static method 'tell(_:big:kind:)' in a synchronous nonisolated context
+2026-12-16T10:22:09.3245940Z ##[error]Process completed with exit code 65.
+2026-12-16T10:22:09.3673240Z Post job cleanup.
+2026-12-16T10:22:10.1940340Z [command]/opt/homebrew/bin/git version
+2026-12-16T10:22:10.2388370Z git version 2.56.1
+2026-12-16T10:22:10.2412260Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/a567965b-1bc9-457d-81d1-045cda2ca5b8/.gitconfig'
+2026-12-16T10:22:10.2421170Z Temporarily overriding HOME='/Users/runner/work/_temp/a567965b-1bc9-457d-81d1-045cda2ca5b8' before making global git config changes
+2026-12-16T10:22:10.2422420Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-16T10:22:10.2425040Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/baetnil-app/baetnil-app
+2026-12-16T10:22:10.2623650Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T10:22:10.2763310Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T10:22:10.4867030Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T10:22:10.4988810Z http.https://github.com/.extraheader
+2026-12-16T10:22:10.5009760Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-16T10:22:10.5203900Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T10:22:10.7564750Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-16T10:22:10.7770940Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-16T10:22:11.0402780Z Cleaning up orphan processes
+2026-12-16T10:22:18.4196030Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
