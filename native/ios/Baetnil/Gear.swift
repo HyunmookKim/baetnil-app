@@ -185,7 +185,7 @@ enum Gear {
 
     // ── 화폐 단위 (옛 앱 CUR_BY_CC · curNow · curOf)
     private static let CUR_BY_CC = ["kr": "원", "jp": "円", "ru": "₽"]
-    static func curNow() -> String { CUR_BY_CC[UserDefaults.standard.string(forKey: "bt_cc") ?? ""] ?? "" }
+    static func curNow() -> String { CUR_BY_CC[Store.ccNow()] ?? "" }
     static func hasCur(_ x: J) -> Bool { x.o["cur"] is String }
     static func curOf(_ x: J) -> String {
         if let c = x.o["cur"] as? String { return c.isEmpty ? "" : I18n.t(c) }

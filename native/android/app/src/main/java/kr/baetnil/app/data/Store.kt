@@ -38,6 +38,7 @@ object Store {
         locked.value = prefs.getBoolean("bt_locked", false)
         theme.value = prefs.getString("bt_theme", "sunset")!!
         size.value = prefs.getString("bt_fs", "normal")!!
+        scope.launch { boat.collect { boatNow = it } }
         scope.launch {
             // 고른 배가 없으면 폰에 있는 첫 배
             if (cur.value == null) db.recs().boats().firstOrNull()?.let { pick(it.id) }
@@ -182,7 +183,7 @@ object Store {
         }
         db.recs().putBoat(Boat(id, Json.str(nb), System.currentTimeMillis(), dirty = true))
         // 옛 앱 createBoat — 새 배는 선종 정기점검 · 연락처 · 출항 전 점검표를 깔고 시작한다 (손 안 댄 기본 항목이라 _m 없음)
-        val now = System.currentTimeMillis(); val c = cc()
+        val now = System.currentTimeMillis(); val c = ccFor(lat, lon)   // 옛 앱 createBoat — 새 배가 지금 배가 된 뒤 boatCc() 를 본다
         val rows = Seeds.maint(type).map { "maint" to it } + Seeds.contacts(c).map { "contacts" to it } + Seeds.checks(c).map { "checkt" to it }
         db.recs().putAll(rows.map { (coll, o) -> Rec(id, coll, o.s("id")!!, Json.str(o), now, dirty = true) })
         pick(id)
@@ -202,8 +203,18 @@ object Store {
         prefs.edit().putString(ckKey(), Json.str(JsonObject(st))).apply(); ckTick.value++
     }
 
-    // 옛 앱 boatCc — 사람이 고른 나라(bt_cc) → 모르면 '' (짐작하지 않는다)
-    fun cc(): String = prefs.getString("bt_cc", null) ?: ""
+    // 옛 앱 boatCc — ① 사람이 처음 설정에서 고른 나라(bt_cc)가 제일 앞이다
+    //   (자리로만 정하면 일본에 놀러 갔을 때 긴급 연락처·법 안내가 저절로 바뀐다 — 사장님: 「사용자가 혼란이 올 수도 있으니까」)
+    //   ② 안 골랐으면 배가 매인 자리(홈포트 lat · lon)로 짐작한다 (옛 앱 countryOf({lat, lon}))
+    //   ③ 그래도 모르면 '' — 짐작하지 않는다
+    fun cc(): String = ccFor(boatNow?.n("lat"), boatNow?.n("lon"))
+    fun ccFor(la: Double?, lo: Double?): String {
+        prefs.getString("bt_cc", null)?.takeIf { v -> Berth.COUNTRIES.any { it.k == v } }?.let { return it }
+        if (la != null && lo != null) Berth.countryAt(la, lo).takeIf { it.isNotEmpty() }?.let { return it }
+        return ""
+    }
+    // 지금 배 — 화면 밖(값 단위 · 리뷰 단위 · 새 배 기본값)에서 바로 읽으려고 붙들어 둔다
+    @Volatile private var boatNow: JsonObject? = null
     // 옛 앱 localStorage 의 보는 기준들 (bt_ehfrom@배 · bt_ehtot@배 …) — 이 기기에만
     fun prefGet(k: String): String? = prefs.getString(k, null)
     fun prefSet(k: String, v: String?) { prefs.edit().apply { if (v == null) remove(k) else putString(k, v) }.apply() }

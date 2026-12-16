@@ -43,8 +43,8 @@ final class Store: ObservableObject {
     // 옛 앱 BOAT_TYPES
     nonisolated static let BOAT_TYPES: [(String, String)] = [("sail","세일링 요트"),("power","모터보트·요트"),("fishing","낚시·유어선"),("fishery","어선"),("other","기타")]
 
-    @Published var boats: [J] = []
-    @Published var cur: String? = UserDefaults.standard.string(forKey: "bt_curboat")
+    @Published var boats: [J] = [] { didSet { llSync() } }
+    @Published var cur: String? = UserDefaults.standard.string(forKey: "bt_curboat") { didSet { llSync() } }
     @Published var status = ""
     @Published var locked = UserDefaults.standard.bool(forKey: "bt_locked")
     @Published var theme = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"   // 옛 앱 bt_theme — sunset · light · black
@@ -133,8 +133,20 @@ final class Store: ObservableObject {
         }
     }
 
-    // 옛 앱 boatCc — 사람이 고른 나라(bt_cc) → 모르면 '' (짐작하지 않는다)
-    var cc: String { UserDefaults.standard.string(forKey: "bt_cc") ?? "" }
+    // 옛 앱 boatCc — ① 사람이 처음 설정에서 고른 나라(bt_cc)가 제일 앞이다
+    //   (자리로만 정하면 일본에 놀러 갔을 때 긴급 연락처·법 안내가 저절로 바뀐다 — 사장님: 「사용자가 혼란이 올 수도 있으니까」)
+    //   ② 안 골랐으면 배가 매인 자리(홈포트 lat · lon)로 짐작한다 (옛 앱 countryOf({lat, lon}))
+    //   ③ 그래도 모르면 '' — 짐작하지 않는다
+    var cc: String { Store.ccFor(boat?.n("lat"), boat?.n("lon")) }
+    nonisolated static func ccFor(_ la: Double?, _ lo: Double?) -> String {
+        if let v = UserDefaults.standard.string(forKey: "bt_cc"), Berth.COUNTRIES.contains(where: { $0.k == v }) { return v }
+        if la != nil, lo != nil { let k = Berth.countryAt(la, lo); if !k.isEmpty { return k } }
+        return ""
+    }
+    // 화면 밖(값 단위 · 리뷰 단위)에서 쓰는 지금 배의 자리 — 배 목록이나 고른 배가 바뀔 때마다 맞춘다
+    nonisolated(unsafe) static var boatLL: (Double?, Double?) = (nil, nil)
+    nonisolated static func ccNow() -> String { ccFor(boatLL.0, boatLL.1) }
+    private func llSync() { Store.boatLL = (boat?.n("lat"), boat?.n("lon")) }
     func setCc(_ v: String) { UserDefaults.standard.set(v, forKey: "bt_cc"); objectWillChange.send() }
     func setLook(_ k: String, _ v: String) {
         if k == "theme" { theme = v; UserDefaults.standard.set(v, forKey: "bt_theme") }
@@ -213,6 +225,7 @@ final class Store: ObservableObject {
         } else { nb["members"] = [String: Any]() }
         let json = JSONText.str(nb), now = Int64(Date().timeIntervalSince1970 * 1000)
         // 옛 앱 createBoat — 새 배는 선종 정기점검 · 연락처 · 출항 전 점검표를 깔고 시작한다 (손 안 댄 기본 항목이라 _m 없음)
+        let cc = Store.ccFor(lat, lon)     // 옛 앱 createBoat — 새 배가 지금 배가 된 뒤 boatCc() 를 본다
         let rows: [(String, String, String)] = Seeds.maint(type).map { ("maint", Val.str($0["id"]), JSONText.str($0)) }
             + Seeds.contacts(cc).map { ("contacts", Val.str($0["id"]), JSONText.str($0)) }
             + Seeds.checks(cc).map { ("checkt", Val.str($0["id"]), JSONText.str($0)) }

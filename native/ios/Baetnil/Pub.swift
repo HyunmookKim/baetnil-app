@@ -159,6 +159,17 @@ enum Pub {
             return (la, lo)
         }
     }
+    // 옛 앱 TRIP_KINDS · TRIP_FAR_NM · tripFar — 출발항에서 가장 멀리 간 거리(도착 · 중간 기록 · 항적)가 10해리를 넘는가
+    //   ★ 글자('원거리 항해')만 보는 게 아니라 거리도 함께 본다. 직접 쓴 말이어도 안 놓친다.
+    static let TRIP_KINDS = ["출조", "연안 항해", "원거리 항해", "회항", "시운전"]
+    static let TRIP_FAR_NM = 10      // 해리 — 이 밖은 원거리 수상레저활동 신고 대상
+    static func tripFar(_ v: [String: Any]?) -> Bool {
+        guard let a = ll(v?["posOut"]) else { return false }
+        var mx = ll(v?["posIn"]).map { nmBetween(a, $0) } ?? 0
+        for g in arr(v, "logs") { if let p = ll((g as? [String: Any])?["pos"]) { mx = max(mx, nmBetween(a, p)) } }
+        for p in trkPts(v) { if let p { mx = max(mx, nmBetween(a, p)) } }
+        return mx > Double(TRIP_FAR_NM)
+    }
     static func trkAnchors(_ v: [String: Any]?) -> [(Double, Double)] {
         var out: [(Double, Double)] = []
         if let p = ll(v?["posOut"]) { out.append(p) }

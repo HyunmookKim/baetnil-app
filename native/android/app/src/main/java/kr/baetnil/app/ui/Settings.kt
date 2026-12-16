@@ -53,7 +53,9 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
     val boats by Store.boats.collectAsState(initial = emptyList())
     val cur by Store.cur.collectAsState()
     var lang by remember { mutableStateOf(I18n.lang()) }
-    var cc by remember { mutableStateOf(Store.cc()) }
+    // 옛 앱 설정 「국가」 줄 — boatCc() 그대로 (고른 나라, 안 골랐으면 배가 매인 자리로 짐작)
+    val bNow = boats.firstOrNull { it.s("id") == cur } ?: boats.firstOrNull()
+    var cc by remember(bNow) { mutableStateOf(Store.ccFor(bNow?.n("lat"), bNow?.n("lon"))) }
     val user = Auth.user()
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {

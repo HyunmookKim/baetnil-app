@@ -404,7 +404,19 @@ enum Kinds {
     }
     static func voyAfter(_ f: F, _ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
         if f.key == "title" { return PubUi.lvRow("voyage", o, "voyage", "", edit, set) }
-        if f.key == "kind" { return PubUi.posRow(o, edit, set) }
+        if f.key == "kind" {
+            // 옛 앱 tripKindRow — 골라 쓰거나 직접 쓰기 (TRIP_KINDS)
+            // ★ 한국 수상레저안전법 이야기다 — 일본·러시아에서 타는 사람에게는 없는 제도라 안 띄운다 (옛 앱 boatCc() === 'kr')
+            let warn = (Pub.tripFar(o.o) || o.s("kind") == "원거리 항해") && Store.shared.cc == "kr"
+            return AnyView(VStack(alignment: .leading, spacing: 0) {
+                if edit { SuggestMenu(list: Pub.TRIP_KINDS, tr: true) { v in set(o.with(["kind": v])) } }
+                if warn {
+                    Text(I18n.tsub("출발항에서 {n}해리를 넘습니다. 원거리 수상레저활동 신고 대상입니다 (해양경찰서).", ["n": String(Pub.TRIP_FAR_NM)]))
+                        .font(.system(size: 13)).foregroundStyle(Sem.cur.amber).padding(.bottom, 8)
+                }
+                PubUi.posRow(o, edit, set)
+            })
+        }
         return AnyView(EmptyView())
     }
     // 옛 앱 voyName — 제목이 없으면 「출발 → 도착」

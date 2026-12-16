@@ -44,11 +44,11 @@ final class Berth: ObservableObject {
 
     // ══ 나라 (옛 앱 COUNTRIES · inBoxes · countryOf · countriesIn) — 재는 곳은 countryOf 하나다
     struct Cn: Sendable { let k: String; let name: String; let boxes: [[Double]] }
-    static let COUNTRIES = [
+    nonisolated static let COUNTRIES = [
         Cn(k: "kr", name: "대한민국", boxes: [[33.0, 124.5, 38.7, 129.6]]),
         Cn(k: "jp", name: "일본", boxes: [[30.0, 129.2, 46.0, 146.5], [24.0, 122.0, 30.0, 131.5]]),
         Cn(k: "ru", name: "러시아", boxes: [[42.20, 130.60, 45.20, 136.20], [45.20, 136.20, 51.50, 141.50], [45.80, 141.50, 54.50, 144.90]])]
-    static func inBoxes(_ boxes: [[Double]], _ la: Double?, _ lo: Double?) -> Bool {
+    nonisolated static func inBoxes(_ boxes: [[Double]], _ la: Double?, _ lo: Double?) -> Bool {
         guard let la, let lo, la.isFinite, lo.isFinite else { return false }
         return boxes.contains { b in la >= b[0] && la <= b[2] && lo >= b[1] && lo <= b[3] }
     }
@@ -58,7 +58,7 @@ final class Berth: ObservableObject {
         if let cc = x.s("cc"), COUNTRIES.contains(where: { $0.k == cc }) { return cc }     // ① 적혀 있으면 그대로
         return countryAt(x.n("lat"), x.n("lon"))                                           // ② 좌표로
     }
-    static func countryAt(_ la: Double?, _ lo: Double?) -> String { COUNTRIES.first { inBoxes($0.boxes, la, lo) }?.k ?? "" }
+    nonisolated static func countryAt(_ la: Double?, _ lo: Double?) -> String { COUNTRIES.first { inBoxes($0.boxes, la, lo) }?.k ?? "" }
     // 지금 자료에 실제로 있는 나라만 띠에 올린다
     static func countriesIn(_ rows: [J]) -> [Cn] {
         let seen = Set(rows.map { countryOf($0) }.filter { !$0.isEmpty })

@@ -1,8 +1,14 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.serialization.json.*
 import kr.baetnil.app.data.*
+import kr.baetnil.app.I18n
 import kr.baetnil.app.t
 
 // ★ 기록 갈래마다의 칸 — 옛 앱 기록 창(openMR · mlogBody · gearBody …)의 칸 이름·차례·고를 것·빈 화면 글을 그대로 옮겼다.
@@ -341,7 +347,14 @@ object Kinds {
         order = { l -> l.sortedByDescending { (it.s("date") ?: "") + (it.s("timeOut") ?: "") } },
         emptyLines = listOf("기록된 항해가 없습니다. 오른쪽 아래 [+]를 눌러 시작해 보세요."),
         // ★ 옛 앱 — 제목 밑 공개 줄 (pubLvRow), 종류 밑 위치 공개 줄 (posLvRow — 배의 항해일지 공개가 켜져 있을 때만)
-        after = { f, o, edit, set -> when (f.key) { "title" -> PubLvRow("voyage", o, "voyage", "", edit, set); "kind" -> PosLvRow(o, edit, set) } },
+        after = { f, o, edit, set -> when (f.key) { "title" -> PubLvRow("voyage", o, "voyage", "", edit, set); "kind" -> {
+            // 옛 앱 tripKindRow — 골라 쓰거나 직접 쓰기 (TRIP_KINDS)
+            if (edit) SuggestMenu(Pub.TRIP_KINDS, true) { set(JsonObject(o + ("kind" to JsonPrimitive(it)))) }
+            // ★ 한국 수상레저안전법 이야기다 — 일본·러시아에서 타는 사람에게는 없는 제도라 안 띄운다 (옛 앱 boatCc() === 'kr')
+            if ((Pub.tripFar(o) || o.s("kind") == "원거리 항해") && Store.cc() == "kr")
+                Text(I18n.tsub("출발항에서 {n}해리를 넘습니다. 원거리 수상레저활동 신고 대상입니다 (해양경찰서).", mapOf("n" to Pub.TRIP_FAR_NM.toString())),
+                    fontSize = 13.sp, lineHeight = 20.sp, color = LocalSem.current.amber, modifier = Modifier.padding(bottom = 8.dp))
+            PosLvRow(o, edit, set) } } },
         addLabel = "+", onSet = pubSet)
 
     val contact = Kind("contact", "contacts", "연락처",

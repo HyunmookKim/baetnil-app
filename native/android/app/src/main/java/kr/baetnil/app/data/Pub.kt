@@ -167,6 +167,17 @@ object Pub {
         if (!(nm > 0)) return false
         return anchors.any { nmBetween(it, p) <= nm }
     }
+    // 옛 앱 TRIP_KINDS · TRIP_FAR_NM · tripFar — 출발항에서 가장 멀리 간 거리(도착 · 중간 기록 · 항적)가 10해리를 넘는가
+    //   ★ 글자('원거리 항해')만 보는 게 아니라 거리도 함께 본다. 직접 쓴 말이어도 안 놓친다.
+    val TRIP_KINDS = listOf("출조", "연안 항해", "원거리 항해", "회항", "시운전")
+    const val TRIP_FAR_NM = 10      // 해리 — 이 밖은 원거리 수상레저활동 신고 대상
+    fun tripFar(v: JsonObject?): Boolean {
+        val a = ll(v?.get("posOut")) ?: return false
+        var mx = ll(v?.get("posIn"))?.let { nmBetween(a, it) } ?: 0.0
+        (v?.get("logs") as? JsonArray)?.forEach { g -> ll((g as? JsonObject)?.get("pos"))?.let { val d = nmBetween(a, it); if (d > mx) mx = d } }
+        trkPts(v).forEach { p -> if (p != null) { val d = nmBetween(a, p); if (d > mx) mx = d } }
+        return mx > TRIP_FAR_NM
+    }
     private fun pubTrkOn(v: JsonObject?) = (v?.get("pubTrk") as? JsonPrimitive)?.booleanOrNull == true
     fun trkPublicLine(v: JsonObject?, nm: Double): JsonArray? {
         if (posLv(v) != "exact") return null
