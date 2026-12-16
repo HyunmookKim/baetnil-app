@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #78
+워크플로: 새 앱 빌드 (native-build) #80
 결과: success
-커밋: b9d61db 화면 찍기 고침: 에뮬레이터 AVD 자리를 한 곳으로 (#76 Unknown AVD name)
-시작: 2026-12-16T11:37:25Z · 끝: 2026-12-16T11:48:51Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49787581383
+커밋: b3717e4 새 앱 빌드
+시작: 2026-12-16T11:40:19Z · 끝: 2026-12-16T11:53:18Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49788077154
 
 ── 작업: android → success
   1. Set up job → success
