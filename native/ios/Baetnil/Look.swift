@@ -151,3 +151,24 @@ struct SunsetSky: View {
         .ignoresSafeArea()
     }
 }
+
+// ★ 옛 앱 #lockBtn 그대로 — 테두리 없이 옅게 채운 칩 (높이 40 · 글씨 12.5 · 6×12).
+//   보기 전용: --sf2 바탕(작은 단추와 같은 바탕) · --tm 글씨.
+//   편집 중: #12291F 바탕 · #86D6B0 글씨. 흰색은 옛 light() 로 바꾼 값(#DDF7EA · #00300A),
+//   검정은 옛 유리 바탕 rgba(95,184,148,.16) 을 검은 바탕에 얹은 값(#101E18) · 글씨는 그대로. 안드로이드 Shell.kt LockChip 과 같다.
+struct LockStyle: ButtonStyle {
+    let locked: Bool
+    func makeBody(configuration c: Configuration) -> some View {
+        let s = Sem.cur
+        let black = s.bg == Sem.black.bg
+        let fill = locked ? MiniStyle.sf2(s) : Color(hex: !s.dark ? 0xDDF7EA : black ? 0x101E18 : 0x12291F)
+        let fg = locked ? s.muted : Color(hex: s.dark ? 0x86D6B0 : 0x00300A)
+        return c.label
+            .font(.system(size: 12.5))
+            .foregroundStyle(fg)
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .frame(minHeight: 40)
+            .background(RoundedRectangle(cornerRadius: 11).fill(fill))
+            .opacity(c.isPressed ? 0.7 : 1)
+    }
+}

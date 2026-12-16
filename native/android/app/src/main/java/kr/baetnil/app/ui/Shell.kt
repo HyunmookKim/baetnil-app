@@ -12,6 +12,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
@@ -102,8 +105,14 @@ fun Shell(onSignOut: () -> Unit) {
                             val closed = feat && k in featOff
                             if (closed && (adm == null || !kr.baetnil.app.data.News.isAdmin(null))) return@forEach
                             val on = k == sel
-                            TextButton({ subSel[main] = k }) {
-                                Text(if (closed) kr.baetnil.app.I18n.tsub("{name} (닫힘)", mapOf("name" to t(label))) else t(label), fontSize = 17.sp, color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                            // ★ 옛 앱 .hsub — 글씨만 있는 탭. 고른 것은 진한 글씨(550) · 강조색 2px 밑줄, 나머지는 흐린 글씨(450). 탭 사이 18
+                            val ac = MaterialTheme.colorScheme.primary
+                            Row(Modifier.padding(end = 18.dp).clickable { subSel[main] = k }.padding(top = 10.dp)
+                                .drawBehind { if (on) drawRect(ac, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 2.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx())) }
+                                .padding(top = 2.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (closed) kr.baetnil.app.I18n.tsub("{name} (닫힘)", mapOf("name" to t(label))) else t(label), fontSize = 17.sp,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight(if (on) 550 else 450),
+                                    color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                                 // 옛 앱 .dot — 새 소식 · 특보가 있으면 붉은 점 (#e0574c, 7px)
                                 if (k == "news" && (fresh || wxOn)) Box(Modifier.padding(start = 4.dp).size(7.dp)
                                     .background(androidx.compose.ui.graphics.Color(0xFFE0574C), androidx.compose.foundation.shape.CircleShape))
@@ -167,7 +176,7 @@ private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: 
         Spacer(Modifier.width(8.dp))
         Text(if (status.isEmpty()) "" else t(status), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-        OutlinedButton({ Store.setLocked(!locked) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t(if (locked) "보기 전용" else "편집 중")) }
+        LockChip(locked) { Store.setLocked(!locked) }
         IconButton(onMenu) { Icon(Icons.Outlined.Menu, contentDescription = t("메뉴")) }
     }
 }
@@ -273,3 +282,22 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
     }
 }
 
+
+// ★ 옛 앱 #lockBtn 그대로 — 테두리 없이 옅게 채운 칩 (높이 40 · 글씨 12.5 · 6×12).
+//   보기 전용: --sf2 바탕(작은 단추와 같은 바탕) · --tm 글씨.
+//   편집 중: #12291F 바탕 · #86D6B0 글씨. 흰색은 옛 light() 로 바꾼 값(#DDF7EA · #00300A),
+//   검정은 옛 유리 바탕 rgba(95,184,148,.16) 을 검은 바탕에 얹은 값(#101E18) · 글씨는 그대로.
+@Composable
+private fun LockChip(locked: Boolean, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val light = cs.background.luminance() >= 0.5f
+    val black = cs.background == androidx.compose.ui.graphics.Color(0xFF010102)
+    val bg = if (locked) cs.surfaceVariant
+        else androidx.compose.ui.graphics.Color(if (light) 0xFFDDF7EA else if (black) 0xFF101E18 else 0xFF12291F)
+    val fg = if (locked) cs.onSurfaceVariant
+        else androidx.compose.ui.graphics.Color(if (light) 0xFF00300A else 0xFF86D6B0)
+    Box(Modifier.heightIn(min = 40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp)).background(bg)
+        .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+        Text(t(if (locked) "보기 전용" else "편집 중"), color = fg, fontSize = 12.5.sp)
+    }
+}

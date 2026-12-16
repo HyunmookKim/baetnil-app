@@ -54,7 +54,11 @@ struct ShellView: View {
                                             // 옛 앱 .dot — 새 소식 · 특보가 있으면 「뉴스」 옆에 붉은 점
                                             if k == "news" && (nw.fresh || nw.wxOn) { Circle().fill(Color(hex: 0xE0574C)).frame(width: 7, height: 7) }
                                         }
-                                    }.font(.system(size: 17)).foregroundStyle(on ? .primary : .secondary)
+                                    }
+                                    // ★ 옛 앱 .hsub — 글씨만 있는 탭. 고른 것은 진한 글씨(550) · 강조색 2px 밑줄, 나머지는 흐린 글씨(450). 탭 사이 18
+                                    .font(.system(size: 17, weight: on ? .semibold : .regular)).foregroundStyle(on ? Sem.cur.text : Sem.cur.muted)
+                                    .padding(.top, 2).padding(.bottom, 6)
+                                    .overlay(alignment: .bottom) { if on { Rectangle().fill(Sem.cur.accent).frame(height: 2) } }
                                 }
                             }.padding(.horizontal, 16).padding(.vertical, 6)
                         }
@@ -168,7 +172,7 @@ struct ShellView: View {
             }
             Text(st.status.isEmpty ? "" : I18n.t(st.status)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             Spacer()
-            Button(I18n.t(st.locked ? "보기 전용" : "편집 중")) { st.setLocked(!st.locked) }.buttonStyle(.bordered)
+            Button(I18n.t(st.locked ? "보기 전용" : "편집 중")) { st.setLocked(!st.locked) }.buttonStyle(LockStyle(locked: st.locked))
             Button { settings = true } label: { Image(systemName: "line.3.horizontal").padding(8) }.accessibilityLabel(I18n.t("메뉴"))
         }.padding(.horizontal, 12).padding(.vertical, 6)
     }
