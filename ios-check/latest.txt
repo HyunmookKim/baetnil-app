@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #436
+워크플로: iOS build check (ios-check) #434
 결과: success
-커밋: f657b3e 11 옛 앱 기기 자료 옮기기 (숨은 화면: 안드로이드 https://localhost · 아이폰 capacitor://lo…
-시작: 2026-12-16T10:17:46Z · 끝: 2026-12-16T10:21:01Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49773260943
+커밋: 2c0e3b3 9d-6 프로필 안 「관리」 단추 (옛 앱 openProfile) · 이름 겹침 이름표에 androidx 이름 채움
+시작: 2026-12-16T10:07:31Z · 끝: 2026-12-16T10:23:30Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49771345004
 
 ── 작업: build → success
   1. Set up job → success
