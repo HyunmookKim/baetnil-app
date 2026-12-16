@@ -25,14 +25,20 @@ case "${1:-build}" in
     APK=$PWD/app/build/outputs/apk/debug/app-debug.apk; OUT=/tmp/shots; mkdir -p $OUT
     (cd /tmp && npm i -q --no-save playwright-core@1.49.1 >/dev/null 2>&1)
     NODE_PATH=/tmp/node_modules node ../../ci/oldshot.js "$(command -v google-chrome)" $OUT || echo "옛 앱 찍기 실패"
+    command -v convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null
+    shot() { for f in "$@"; do convert "$f" -resize 450x -quality 72 /tmp/x.jpg; echo "SHOT $(basename "$f" .png) $(base64 -w0 /tmp/x.jpg)"; done; }
+    shot $OUT/old-*.png   # ★ 에뮬레이터가 안 떠도 옛 앱 사진은 남게 바로 찍어 둔다
     echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
-    sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+    sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; ls -l /dev/kvm || true
     SDK=${ANDROID_HOME:-$ANDROID_SDK_ROOT}; SM=$SDK/cmdline-tools/latest/bin; ADB=$SDK/platform-tools/adb
     IMG="system-images;android-35;google_apis;x86_64"
     yes | $SM/sdkmanager --install emulator "$IMG" >/dev/null
-    echo no | $SM/avdmanager create avd -n shot -k "$IMG" -d pixel_7 >/dev/null
+    echo no | $SM/avdmanager create avd -n shot -k "$IMG" -d pixel_7 2>&1 | tail -n 3
+    $SM/avdmanager list avd | grep -E "Name|Error" || true
+    $SDK/emulator/emulator -accel-check 2>&1 | tail -n 3
     $SDK/emulator/emulator -avd shot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot >/tmp/emu.log 2>&1 &
-    $ADB wait-for-device
+    # ★ 2026-12-16 #75 — 에뮬레이터가 안 뜨면 wait-for-device 가 끝없이 기다려 60분에 취소됐다. 5분 넘으면 기록을 찍고 멈춘다.
+    timeout 300 $ADB wait-for-device || { echo "에뮬레이터가 5분 안에 안 떴습니다"; tail -n 40 /tmp/emu.log; exit 1; }
     n=0; until [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 5; n=$((n+1)); [ $n -gt 120 ] && { tail -n 30 /tmp/emu.log; exit 1; }; done
     $ADB shell settings put global window_animation_scale 0; $ADB shell settings put global transition_animation_scale 0
     $ADB install -r "$APK"
@@ -50,8 +56,7 @@ case "${1:-build}" in
       echo "찍음 $theme $scr"
     done; done
     $ADB logcat -d | grep -E "AndroidRuntime|FATAL" | head -n 40 || true
-    command -v convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null
-    for f in $OUT/*.png; do convert "$f" -resize 450x -quality 72 /tmp/x.jpg; echo "SHOT $(basename "$f" .png) $(base64 -w0 /tmp/x.jpg)"; done
+    shot $OUT/and-*.png
     $ADB emu kill || true ;;
   *) echo "모르는 일: $1"; exit 1 ;;
 esac
