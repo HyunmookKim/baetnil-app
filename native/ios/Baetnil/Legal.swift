@@ -4,7 +4,7 @@ import SwiftUI
 //   글은 ci/legal-extract.js 가 빌드 때 옛 앱 LEGAL_DOCS 를 legalText 로 말마다 다 채워 뽑은 i18n/legal.json (손으로 옮겨 적지 않는다).
 //   ★ 법이 「앱 안에서 언제든 볼 수 있게」 하라는 것이다. 첫 화면 · 설정 › 앱 › 약관 · 개인정보 두 곳에서 연다. 안드로이드 Legal.kt 와 같다.
 enum LegalDocs {
-    private static let raw: [String: Any] = {
+    nonisolated(unsafe) private static let raw: [String: Any] = {
         guard let u = Bundle.main.url(forResource: "legal", withExtension: "json", subdirectory: "i18n"),
               let d = try? Data(contentsOf: u), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return [:] }
         return o

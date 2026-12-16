@@ -15,6 +15,9 @@
      우리 패키지끼리(kr.baetnil.app.*)와, 우리 패키지와 바깥 라이브러리(이름표 파일) 사이를 모두 본다.
  (5) 안드로이드: return@이름 의 이름이 앞쪽에서 부른 함수(이름( · 이름 {) 나 붙인 표(이름@)로 없으면 실패.
      (2026-12-16 Button → OkButton 으로 바꾸며 return@Button 을 남겨 빌드 #86 이 깨진 것이 이것)
+ (6) 아이폰: @MainActor 아닌 타입의 static 저장값이 Swift 6 에서 안전하지 않으면 실패 — static var(저장), 또는
+     Any · Formatter · NSRegularExpression · EKEventStore · JSONDecoder 같은 Sendable 아닌 형의 static let 인데
+     nonisolated(unsafe) 가 없는 것. (2026-12-16 Legal.swift LegalDocs.raw: [String: Any] 로 빌드 #88 아이폰이 깨진 것이 이것)
  (4) 아이폰: @MainActor 없는 함수가 메인 스레드 전용(@MainActor 타입의 static · @MainActor 최상위)을 await 없이 부르면 실패.
      (2026-12-12 TalkView likeN → Pub.num, 2026-12-16 AdminView fail → Say.tell 이 이것. --swift 로도 돈다)
 """
@@ -302,6 +305,44 @@ def swift_mainactor():
         if hits:
             bad.append(f"[아이폰] {f}:{ln} 함수 '{name}' 에 @MainActor 가 없는데 메인 스레드 전용 {', '.join(sorted(set(hits)))} 을 부릅니다 — 함수 앞에 @MainActor 를 붙이세요")
 
+NONSEND = re.compile(r'\bAny\b|AnyObject|Formatter\b|NSRegularExpression|EKEventStore|JSONDecoder|JSONEncoder|NSCache|UserDefaults|NSMutable|\bData\?|URLSession\b|CLLocationManager|AVAudio')
+def swift_static():
+    for f in sorted(os.listdir(IOS)):
+        if not f.endswith(".swift"): continue
+        txt = strip_comments(open(os.path.join(IOS, f), encoding="utf-8").read())
+        lines = txt.split("\n"); off = 0; offs = []
+        for l in lines: offs.append(off); off += len(l) + 1
+        for k, line in enumerate(lines):
+            if not line or line[0] in " \t}": continue
+            m = MA_TYPE.match(line)
+            if not m: continue
+            kind, name, rest = m.groups()
+            prev = lines[k - 1].strip() if k else ""
+            if kind == "actor" or "@MainActor" in line or prev == "@MainActor" or re.search(r'[:,]\s*(View|App|ViewModifier|Scene|UIViewRepresentable|UIViewControllerRepresentable|UIView|UIViewController|UIApplicationDelegate)\b', rest):
+                continue
+            rng = _ma_body(txt, offs[k])
+            if not rng: continue
+            body = txt[rng[0] + 1: rng[1] - 1]; d = 0; pos = 0
+            for bl in body.split("\n"):
+                if d == 0:
+                    mm = re.match(r'^\s*((?:@[\w.]+(?:\([^)]*\))?\s+)*)((?:(?:public|internal|private|fileprivate|final|nonisolated(?:\(unsafe\))?|static|lazy)\s+)*)(var|let)\s+([A-Za-z_]\w*)(.*)$', bl)
+                    if mm and "static" in mm.group(2) and "nonisolated" not in mm.group(2) and "@MainActor" not in mm.group(1):
+                        vk, vname, tail = mm.group(3), mm.group(4), mm.group(5)
+                        eq = tail.find("="); br = tail.find("{")
+                        stored = eq >= 0 and (br < 0 or eq < br) or br < 0
+                        if stored:
+                            why = None
+                            if vk == "var": why = "static var(바뀌는 공유 값)"
+                            else:
+                                head = tail[:eq] if eq >= 0 else tail
+                                rhs = tail[eq + 1:].strip() if eq >= 0 else ""
+                                if NONSEND.search(head) or (":" not in head and NONSEND.search(rhs[:60])): why = "Sendable 아닌 형"
+                            if why:
+                                ln = txt.count("\n", 0, rng[0] + 1 + pos) + 1
+                                bad.append(f"[아이폰] {f}:{ln} {name}.{vname} — {why} 의 static 이 @MainActor 아닌 타입에 있습니다. 앞에 nonisolated(unsafe) 를 붙이거나 타입에 @MainActor 를 붙이세요")
+                d += bl.count("{") - bl.count("}")
+                pos += len(bl) + 1
+
 def kt_labels():
     for f in kt_files():
         txt = strip_comments(open(f, encoding="utf-8").read())
@@ -319,6 +360,7 @@ if __name__ == "__main__":
         refresh(sys.argv[2:]); sys.exit(0)
     swift()
     swift_mainactor()
+    swift_static()
     if "--swift" not in sys.argv: kotlin(); kt_labels()
     for w in warn: print("경고:", w)
     for b in bad: print("실패:", b)
