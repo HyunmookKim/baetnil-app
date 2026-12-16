@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #437
+워크플로: iOS build check (ios-check) #439
 결과: success
-커밋: 0410b57 빌드 고침: 운영자 화면 fail 을 MainActor 로 (아이폰 #69~#71 실패)
-시작: 2026-12-16T10:19:23Z · 끝: 2026-12-16T10:27:41Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49773555271
+커밋: 42764b1 12 세 테마 화면 대조 준비: 빌드 「shots」 — 옛 앱(Playwright) · 안드로이드 에뮬레이터 · 아이폰 시뮬…
+시작: 2026-12-16T10:26:56Z · 끝: 2026-12-16T10:37:22Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49774948562
 
 ── 작업: build → success
   1. Set up job → success
