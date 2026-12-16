@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #84
+워크플로: 새 앱 빌드 (native-build) #85
 결과: success
-커밋: 6e631e3 12 화면 대조 고침(두 플랫폼): 배가 없을 때 오늘 화면 맨 위 소개 칸 — 옛 앱 introCard(어느 쪽에 해당하시…
-시작: 2026-12-16T11:50:46Z · 끝: 2026-12-16T12:07:19Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49789894618
+커밋: 6e631e3 새 앱 빌드
+시작: 2026-12-16T12:05:00Z · 끝: 2026-12-16T12:19:27Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49792372005
 
 ── 작업: android → success
   1. Set up job → success
