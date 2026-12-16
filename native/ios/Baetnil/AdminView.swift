@@ -115,7 +115,7 @@ private struct AChips<C: View>: View {
         ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 6) { content() } }.padding(.top, 4)
     }
 }
-private func fail(_ head: String, _ e: Error) { Say.tell(I18n.t(head) + e.localizedDescription, kind: "bad") }
+@MainActor private func fail(_ head: String, _ e: Error) { Say.tell(I18n.t(head) + e.localizedDescription, kind: "bad") }
 private func join(_ a: [String?]) -> String { a.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ") }
 
 // 최고 관리자 — 이 앱의 주인. 앱으로는 누구도 권한을 바꾸거나 해임할 수 없다 (옛 앱 isOwnerAdmin · roleChip)
