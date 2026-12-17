@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #458
+워크플로: iOS build check (ios-check) #460
 결과: success
-커밋: 0dd0943 13번: 단위 검사는 testDebugUnitTest (AGP 가 release 단위 검사 작업을 만들지 않음 — 스토어 작…
-시작: 2026-12-17T03:07:14Z · 끝: 2026-12-17T03:16:18Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49964925658
+커밋: f964ca1 12번 사진 #98 대조: 배 없을 때 안내 · 찾기 칸을 옛 앱 그대로
+시작: 2026-12-17T03:14:53Z · 끝: 2026-12-17T03:21:30Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49965993791
 
 ── 작업: build → success
   1. Set up job → success
