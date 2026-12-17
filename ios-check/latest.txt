@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #456
+워크플로: iOS build check (ios-check) #458
 결과: success
-커밋: 87da9d6 12번 사진: 내 배 · 남의 배 · 커뮤니티 탭도 옛 앱 · 안드로이드 · 아이폰에서 찍는다
-시작: 2026-12-17T02:52:54Z · 끝: 2026-12-17T03:08:52Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49962955105
+커밋: 0dd0943 13번: 단위 검사는 testDebugUnitTest (AGP 가 release 단위 검사 작업을 만들지 않음 — 스토어 작…
+시작: 2026-12-17T03:07:14Z · 끝: 2026-12-17T03:16:18Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49964925658
 
 ── 작업: build → success
   1. Set up job → success
