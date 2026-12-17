@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #475
+워크플로: iOS build check (ios-check) #476
 결과: failure
-커밋: 43e90b1 계정 삭제 · 배 삭제 · 운영자 배 목록(boatIndex) — 옛 openWipe/doWipe/__delBoat/__bo…
-시작: 2026-12-17T15:18:23Z · 끝: 2026-12-17T15:35:24Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50086538837
+커밋: 820c33d 계정 삭제 · 배 삭제 · 운영자 배 목록(boatIndex) — 아이폰 (안드로이드와 같게)
+시작: 2026-12-17T15:23:11Z · 끝: 2026-12-17T15:40:51Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50087573724
 
 ── 작업: build → cancelled
 
