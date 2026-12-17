@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #469
+결과: failure
+커밋: 99a068e 아이폰 Release 빌드: 날씨 경고 한계값을 클로저 없이 읽음 (Swift 6 데이터 경합 오류)
+시작: 2026-12-17T13:10:14Z · 끝: 2026-12-17T13:25:16Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50060542725
+
+── 작업: build → cancelled
+

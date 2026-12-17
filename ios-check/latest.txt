@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #468
+워크플로: iOS build check (ios-check) #469
 결과: failure
-커밋: ca1aa69 아이폰 스토어: 애플 클라우드 서명으로 (인증서 취소·비밀 열쇠 보관 없이). 옛 fastlane 방식은 SIGN_MODE=…
-시작: 2026-12-17T12:45:11Z · 끝: 2026-12-17T13:00:13Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50055922864
+커밋: 99a068e 아이폰 Release 빌드: 날씨 경고 한계값을 클로저 없이 읽음 (Swift 6 데이터 경합 오류)
+시작: 2026-12-17T13:10:14Z · 끝: 2026-12-17T13:25:16Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50060542725
 
 ── 작업: build → cancelled
 
