@@ -23,12 +23,12 @@ printf '%s' "$KS" | base64 --decode > "$KSF"
 export BAETNIL_KS="$KSF" BAETNIL_KSPW="$KSPW" BAETNIL_ALIAS="$ALIAS" BAETNIL_KEYPW="$KEYPW"
 trap 'rm -f "$KSF" app/google-services.json /tmp/gs.raw' EXIT
 # ★ 2026-12-17 HANDOFF 13번 — 「R8 켠 release 빌드의 전체 검사가 실패 0일 때만 올립니다」
-#   스토어에 내는 것과 똑같이 R8 로 줄인 release 빌드로 ① 단위 검사 ② 에뮬레이터에서 세 테마 × 다섯 화면을 켜 보고
-#   앱이 하나라도 죽으면(FATAL) 여기서 멈춘다 → 다음 단계(구글 플레이에 올리기)가 돌지 않는다.
-gradle --no-daemon :app:bundleRelease :app:assembleRelease :app:testReleaseUnitTest
-grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' app/build/test-results/testReleaseUnitTest/*.xml || true
-if grep -h -o 'failures="[1-9][0-9]*"\|errors="[1-9][0-9]*"' app/build/test-results/testReleaseUnitTest/*.xml >/dev/null 2>&1; then
-  echo "::error::release 단위 검사에 실패가 있습니다 — 올리지 않습니다"; exit 1; fi
+#   ① 단위 검사(이 판의 AGP 는 단위 검사를 debug 에만 만든다 — 같은 코드다) ② R8 로 줄인 스토어용 release APK 를
+#   에뮬레이터에서 실제로 돌려 보고(아래 탭 넷 · monkey) 앱이 하나라도 죽으면 여기서 멈춘다 → 구글 플레이에 올리는 단계가 돌지 않는다.
+gradle --no-daemon :app:bundleRelease :app:assembleRelease :app:testDebugUnitTest
+grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml || true
+if grep -h -o 'failures="[1-9][0-9]*"\|errors="[1-9][0-9]*"' app/build/test-results/testDebugUnitTest/*.xml >/dev/null 2>&1; then
+  echo "::error::단위 검사에 실패가 있습니다 — 올리지 않습니다"; exit 1; fi
 bash "$(dirname "$0")/native-r8check.sh" "$PWD/app/build/outputs/apk/release/app-release.apk"
 ls -la app/build/outputs/bundle/release/
 echo "판 $BAETNIL_VERSION_NAME ($BAETNIL_VERSION_CODE)"
