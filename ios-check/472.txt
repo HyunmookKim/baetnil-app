@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #472
+결과: failure
+커밋: 125fb4d 사진 대조에 ☰ 메뉴 화면 추가 (옛 openDrawer ↔ 새 앱 설정 목록, 세 테마)
+시작: 2026-12-17T14:20:55Z · 끝: 2026-12-17T14:35:57Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50074390042
+
+── 작업: build → cancelled
+
