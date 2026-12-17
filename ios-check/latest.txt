@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #474
+워크플로: iOS build check (ios-check) #475
 결과: failure
-커밋: 3a10302 옛 기기 자료 옮기기: 못 올린 기록은 dirty로, 이미 있는 배는 줄마다 합치기 (안드로이드·아이폰)
-시작: 2026-12-17T15:10:22Z · 끝: 2026-12-17T15:25:24Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50084800150
+커밋: 43e90b1 계정 삭제 · 배 삭제 · 운영자 배 목록(boatIndex) — 옛 openWipe/doWipe/__delBoat/__bo…
+시작: 2026-12-17T15:18:23Z · 끝: 2026-12-17T15:35:24Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50086538837
 
 ── 작업: build → cancelled
 
