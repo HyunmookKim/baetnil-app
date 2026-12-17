@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #476
+워크플로: iOS build check (ios-check) #477
 결과: failure
-커밋: 820c33d 계정 삭제 · 배 삭제 · 운영자 배 목록(boatIndex) — 아이폰 (안드로이드와 같게)
-시작: 2026-12-17T15:23:11Z · 끝: 2026-12-17T15:40:51Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50087573724
+커밋: 272c661 물품 옮기기 · 합치기 · 고르기 · 도면 보기 — 옛 mvFromMap/mvAskBox/renderMoveSub/showI…
+시작: 2026-12-17T15:31:15Z · 끝: 2026-12-17T15:46:18Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50089328582
 
 ── 작업: build → cancelled
 
