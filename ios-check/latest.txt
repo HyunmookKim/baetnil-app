@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #463
+워크플로: iOS build check (ios-check) #464
 결과: success
-커밋: d773da7 아이폰 입력칸 .roundedBorder → 옛 앱 #mrPanel input 모양(.oldBox)
-시작: 2026-12-17T03:24:49Z · 끝: 2026-12-17T03:29:30Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49967415831
+커밋: fd71ed1 아래 탭 그림을 옛 앱 #tabbar svg 그대로 (집 · 배 · 남의 배 · 사람들)
+시작: 2026-12-17T03:37:23Z · 끝: 2026-12-17T03:45:52Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49969156565
 
 ── 작업: build → success
   1. Set up job → success
