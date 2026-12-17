@@ -33,6 +33,14 @@ case "${1:-build}" in
     grep -E "Test Suite .* (passed|failed)|Executed [0-9]+ test" build.log | tail -n 5
     tail -n 60 build.log
     if [ $rc -ne 0 ]; then echo "==== 오류 줄 ===="; grep -E "error:|\*\* BUILD FAILED" build.log | head -n 60; fi
+    # ★ 2026-12-17 — 스토어용 Release(기기) 빌드도 서명 없이 한 번 만든다.
+    #   까닭: Swift 6 데이터 경합 검사는 Release 에서만 걸리는 것이 있다(Wx.swift 116줄, 스토어 올리기에서야 드러남). 같은 실수를 평소 빌드에서 막는다.
+    if [ $rc -eq 0 ]; then
+      xcodebuild -project Baetnil.xcodeproj -scheme Baetnil -configuration Release -destination 'generic/platform=iOS' \
+        CODE_SIGNING_ALLOWED=NO REVERSED_CLIENT_ID="${REV:-com.googleusercontent.apps.none}" build > release.log 2>&1
+      rc=$?
+      if [ $rc -ne 0 ]; then echo "==== Release 빌드 오류 줄 ===="; grep -E "error:|\*\* BUILD FAILED" release.log | head -n 60; else echo "Release 빌드: 통과"; fi
+    fi
     rm -f Baetnil/GoogleService-Info.plist
     exit $rc ;;
   shots)
