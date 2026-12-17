@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #98
+워크플로: 새 앱 빌드 (native-build) #99
 결과: success
-커밋: 87da9d6 새 앱 빌드
-시작: 2026-12-17T02:52:57Z · 끝: 2026-12-17T03:10:49Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49962963220
+커밋: 444c4bf 13번 새 앱 스토어: 아이폰 스토어용 빌드 채움 · 판 번호 5.x 검사 · 안드로이드 R8 release 실제 실행 검사
+시작: 2026-12-17T02:56:46Z · 끝: 2026-12-17T03:12:18Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49963478954
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
