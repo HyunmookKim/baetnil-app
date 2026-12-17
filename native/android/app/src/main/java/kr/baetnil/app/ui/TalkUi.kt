@@ -112,6 +112,21 @@ fun TalkScreen() {
         finding = false
     }
 
+    // 옛 앱 writeTalk — 머리줄 「글쓰기」 와 떠 있는 「+ 글쓰기」 가 같은 일을 한다
+    fun startWrite() {
+        scope.launch {
+            if (!needEdit("커뮤니티에 글을 씁니다.")) return@launch
+            if (Me.needLogin("로그인해야 글을 쓸 수 있습니다")) return@launch
+            if (Bans.me != null) {
+                Say.tell(Bans.notice())
+                return@launch
+            }
+            writeNew = true
+        }
+    }
+    // 옛 앱 fabActs: comSub === 'talk' → [['+ 글쓰기', 'writeTalk()']] (보기 전용이면 없다)
+    FabActs(if (!locked && Feat.on("talk")) listOf("+ 글쓰기" to { startWrite() }) else emptyList())
+
     Column(Modifier.fillMaxSize()) {
         if (!Feat.on("talk")) {
             Column(Modifier.padding(16.dp)) {
@@ -131,7 +146,7 @@ fun TalkScreen() {
         }
         // ★ 4.79 — 목록도 옮긴다. 제목만 보고 뭘 열지 고르는 것이라 여기가 먼저다
         LaunchedEffect(rows) { Tr.listAuto("community", rows) { po -> (po.s("title") ?: "") + " " + (po.s("text") ?: "") } }
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {   // 옛 body.hasfab — 「+」 가 맨 아래 줄을 가리지 않게
             item("q") {
                 Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) { SearchBox(t("제목 · 올린 사람으로 찾기"), q) { q = it } }
             }
@@ -176,17 +191,7 @@ fun TalkScreen() {
                     if (sort == "likeN") Text(t("「도움됐어요」를 많이 받은 순서입니다. 아주 오래된 글은 여기에 표시되지 않을 수 있습니다."),
                         fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
                     if (!locked) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                        OkButton({
-                            scope.launch {
-                                if (!needEdit("커뮤니티에 글을 씁니다.")) return@launch
-                                if (Me.needLogin("로그인해야 글을 쓸 수 있습니다")) return@launch
-                                if (Bans.me != null) {
-                                    Say.tell(Bans.notice())
-                                    return@launch
-                                }
-                                writeNew = true
-                            }
-                        }) { Text(t("글쓰기")) }
+                        OkButton({ startWrite() }) { Text(t("글쓰기")) }
                     }
                 }
             }

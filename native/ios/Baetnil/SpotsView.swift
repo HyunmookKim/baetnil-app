@@ -71,9 +71,13 @@ struct SpotsView: View {
             } else {
                 GeometryReader { geo in
                     ScrollView { LazyVStack(alignment: .leading, spacing: 0) { listRows(geo.size.height) } }
+                        // 옛 body.hasfab — 「+」 가 맨 아래 줄을 가리지 않게
+                        .safeAreaInset(edge: .bottom) { Color.clear.frame(height: st.locked || offline ? 0 : 88) }
                 }
             }
         }
+        // 옛 앱 fabActs: comSub === 'spots' → 오프라인이면 안 띄운다 (눌러 놓고 안 된다고 하느니)
+        .fabActs(!st.locked && !offline && Feat.on("spots") ? [FabAct(label: "+ 정박지 올리기") { Task { await newSpot() } }] : [])
         .task {
             await feat.load()
             Berth.sync()
@@ -182,12 +186,7 @@ struct SpotsView: View {
             }.pickerStyle(.segmented).frame(width: 140).padding(.trailing, 12)
         }
         SearchBox(ph: I18n.t("정박지 이름 · 지역으로 찾기"), q: $q).padding(.horizontal, 14).padding(.vertical, 8)
-        if !st.locked {
-            HStack {
-                Spacer()
-                Button(I18n.t("+ 정박지 올리기")) { Task { await newSpot() } }.buttonStyle(.ok)
-            }.padding(.horizontal, 12).padding(.vertical, 4)
-        }
+        // ★ 옛 앱 정박지에는 머리줄 단추가 없다 — 떠 있는 「+ 정박지 올리기」 하나 (아래 .fabActs)
         Color.clear.frame(height: 0).task(id: rows.prefix(15).map { $0.id }.joined(separator: ",")) {
             Tr.shared.listAuto("spots", rows.filter { !Berth.isSeed($0) }) { s in (s.s("name") ?? "") + " " + (s.s("note") ?? "") }
             Tr.shared.wordsAuto(rows.filter { Berth.isSeed($0) }.flatMap { Berth.noteRest($0) })

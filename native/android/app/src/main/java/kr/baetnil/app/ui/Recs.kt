@@ -84,6 +84,24 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
         if (k.kind == "voyage") { kr.baetnil.app.Trk.addVoyage(v); isNew = false; open = v }
         else { isNew = true; open = v }
     }
+    // 옛 앱 addPlan — 예정 항해. 기본 날짜는 이레 뒤, 시각·위치·날씨는 비워 둔다
+    fun addPlan() {
+        if (!Perm.ok(boatNow, "voyage")) {
+            Say.tell(kr.baetnil.app.I18n.tsub("이 배에서 {what}을(를) 작성할 권한이 없습니다.", mapOf("what" to t(Perm.NAME["voyage"] ?: "voyage"))) + "\n\n" +
+                t("작성해도 이 기기에만 저장되고 다른 사람에게는 보이지 않습니다.") + "\n" + t("선주에게 등급을 올려 달라고 요청하세요. 「등급 설정」에서 변경할 수 있습니다."),
+                big = true, kind = "bad")
+            return
+        }
+        val day = java.time.LocalDate.now().plusDays(7).toString()
+        isNew = true
+        open = JsonObject(k.fresh() + mapOf("plan" to JsonPrimitive(true), "date" to JsonPrimitive(day), "timeOut" to JsonPrimitive("")))
+    }
+    // 옛 앱 fabActs — 내 배 하위 탭마다 떠 있는 「+」 (항해일지는 「+ 기록 · + 예정」 둘이라 펼친다)
+    FabActs(when {
+        locked || k.addLabel.isEmpty() -> emptyList()
+        k.kind == "voyage" -> listOf("+ 기록" to { add() }, "+ 예정" to { addPlan() })
+        else -> listOf(k.addLabel to { add() })
+    })
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentPadding = PaddingValues(bottom = 96.dp)) {
             header?.let { h -> item { h() } }
@@ -115,8 +133,6 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
                 HorizontalDivider()
             }
         }
-        if (!locked && k.addLabel.isNotEmpty()) FloatingActionButton({ add() },
-            Modifier.align(Alignment.BottomEnd).padding(18.dp)) { Text("+", fontSize = 24.sp) }
     }
     open?.let { o -> RecEdit(k, o, isNew, locked) { open = null } }
 }

@@ -109,13 +109,11 @@ struct FuelView: View {
                 }
                 Color.clear.frame(height: 110).listRowSeparator(.hidden)
             }.listStyle(.plain)
-            if !locked {
-                VStack(alignment: .trailing, spacing: 10) {
-                    Button(I18n.t("+ 주유")) { open = FOpen(k: Kinds.fuel, o: Kinds.fuel.fresh(), isNew: true) }.buttonStyle(.ok)
-                    Button(I18n.t("+ 엔진가동")) { open = FOpen(k: Kinds.run, o: Kinds.run.fresh(), isNew: true) }.buttonStyle(.ok)
-                }.padding(18)
-            }
         }
+        // 옛 앱 fabActs: mntSub === 'fuel' → [['+ 주유','addFuel()'], ['+ 엔진가동','addRun()']] — 둘이라 「+」 를 누르면 펼친다
+        .fabActs(locked ? [] : [
+            FabAct(label: "+ 주유") { open = FOpen(k: Kinds.fuel, o: Kinds.fuel.fresh(), isNew: true) },
+            FabAct(label: "+ 엔진가동") { open = FOpen(k: Kinds.run, o: Kinds.run.fresh(), isNew: true) }])
         .onAppear { watch() }
         .onChange(of: st.cur) { _ in watch() }
         .onReceive(timer) { _ in tick += 1 }

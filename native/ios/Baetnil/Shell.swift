@@ -65,6 +65,8 @@ struct ShellView: View {
                         }
                     }
                     content(m).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        // 옛 앱 #fabHost — 화면이 알린 「+」 단추 (Fab.swift)
+                        .overlayPreferenceValue(FabKey.self) { acts in OldFab(acts: acts) }
                 }
                 .background { LookBg(theme: st.theme) }
                 // 옛 앱 #tabbar — 노을 #081020, 검정 #0B0D0F

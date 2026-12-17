@@ -103,6 +103,10 @@ fun NewsScreen() {
     fun nNew(rows: List<JsonObject>) = rows.count { News.isNew(it, seenAt) }
     val td = OldColor.of(0x6B8298, look); val tm = OldColor.of(0x8AA0B4, look); val th = OldColor.of(0xF1F7FC, look); val bd2 = OldColor.of(0x132433, look)
 
+    // 연재자면 떠 있는 「+ 연재 글 올리기」 — 옛 앱 fabActs: newsSub === 'sr' && canSeries() (보기 전용이면 없다)
+    val lockedNow by Store.locked.collectAsState()
+    FabActs(if (!lockedNow && sub == "sr" && adm != null && News.canSeries()) listOf("+ 연재 글 올리기" to { write = SW(null) }) else emptyList())
+
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         // 갈래 줄 — 옛 앱 .pinbar .subrow
@@ -161,9 +165,6 @@ fun NewsScreen() {
             }
         }
     }
-    // 연재자면 올리는 단추(플로팅) — 옛 앱 fab '+ 연재 글 올리기'
-    if (sub == "sr" && adm != null && News.canSeries())
-        ExtendedFloatingActionButton({ write = SW(null) }, Modifier.align(Alignment.BottomEnd).padding(16.dp)) { Text(t("+ 연재 글 올리기")) }
     }
     open?.let { x ->
         SeriesView(x, series ?: emptyList(), look, onOpen = { open = it },

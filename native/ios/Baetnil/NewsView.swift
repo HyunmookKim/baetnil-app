@@ -177,14 +177,10 @@ struct NewsView: View {
                 Task { @MainActor in try? await Task.sleep(nanoseconds: 450_000_000); open = b }
             }
         }
-        // 연재자면 올리는 단추(플로팅) — 옛 앱 fab '+ 연재 글 올리기'
-        .overlay(alignment: .bottomTrailing) {
-            if sub == "sr" && nw.admin != nil && nw.canSeries() {
-                Button(I18n.t("+ 연재 글 올리기")) {
-                    Task { @MainActor in if await needEdit("연재 글을 올리거나 수정합니다.") { write = SWOpen(x: nil) } }
-                }.buttonStyle(.ok).controlSize(.large).padding(16)
-            }
-        }
+        // 연재자면 떠 있는 「+ 연재 글 올리기」 — 옛 앱 fabActs: newsSub === 'sr' && canSeries() (보기 전용이면 없다)
+        .fabActs(!st.locked && sub == "sr" && nw.admin != nil && nw.canSeries() ? [FabAct(label: "+ 연재 글 올리기") {
+            Task { @MainActor in if await needEdit("연재 글을 올리거나 수정합니다.") { write = SWOpen(x: nil) } }
+        }] : [])
         .fullScreenCover(isPresented: $cats) {
             NavigationStack { NotiCatsScreen { cats = false } }
                 .modifier(LookRoot(theme: st.theme, size: st.size))

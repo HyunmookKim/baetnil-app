@@ -126,6 +126,24 @@ fun MarketScreen() {
         finding = false
     }
 
+    // 옛 앱 writeItem — 장터에는 머리줄 단추가 없고 떠 있는 「+ 내 물건 팔기」 하나다
+    fun startWrite() {
+        scope.launch {
+            if (!needEdit("장터에 물건을 올리거나 수정합니다.")) return@launch
+            if (Auth.user() == null) {
+                Say.tell(t("로그인해야 올릴 수 있습니다"))
+                return@launch
+            }
+            if (Bans.me != null) {
+                Say.tell(Bans.notice())
+                return@launch
+            }
+            writeNew = true
+        }
+    }
+    // 옛 앱 fabActs: comSub === 'market' → [['+ 내 물건 팔기', 'writeItem()']] (보기 전용이면 없다)
+    FabActs(if (!locked && Feat.on("market")) listOf("+ 내 물건 팔기" to { startWrite() }) else emptyList())
+
     Column(Modifier.fillMaxSize()) {
         if (!Feat.on("market")) {
             Column(Modifier.padding(16.dp)) {
@@ -151,7 +169,7 @@ fun MarketScreen() {
         }
         // ★ 4.79 — 목록도 옮긴다. 물건 이름이 남의 말이면 고를 수가 없다
         LaunchedEffect(rows) { Tr.listAuto("market", rows) { m -> (m.s("title") ?: "") + " " + (m.s("text") ?: "") } }
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {   // 옛 body.hasfab
             item("chips") {
                 Column {
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -159,22 +177,6 @@ fun MarketScreen() {
                         Market.CATS.forEach { c -> FilterChip(cat == c.v, { cat = c.v }, { Text(t(c.name)) }) }
                     }
                     Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) { SearchBox(t("물건 이름 · 내용으로 찾기"), q) { q = it } }
-                    if (!locked) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
-                        OkButton({
-                            scope.launch {
-                                if (!needEdit("장터에 물건을 올리거나 수정합니다.")) return@launch
-                                if (Auth.user() == null) {
-                                    Say.tell(t("로그인해야 올릴 수 있습니다"))
-                                    return@launch
-                                }
-                                if (Bans.me != null) {
-                                    Say.tell(Bans.notice())
-                                    return@launch
-                                }
-                                writeNew = true
-                            }
-                        }) { Text(t("+ 내 물건 팔기")) }
-                    }
                 }
             }
             if (q.trim().isNotEmpty() && finding) item("busy") { Box(Modifier.padding(horizontal = 14.dp)) { NoneText(t("서버에서도 검색하는 중…")) } }

@@ -52,6 +52,25 @@ struct RecScreen: View {
         if k.kind == "voyage" { Trk.addVoyage(v); isNew = false; open = v }
         else { isNew = true; open = v }
     }
+    // 옛 앱 addPlan — 예정 항해. 기본 날짜는 이레 뒤, 시각·위치·날씨는 비워 둔다
+    private func addPlan() {
+        if !Perm.ok(st.boat, "voyage") {
+            Say.tell(I18n.tsub("이 배에서 {what}을(를) 작성할 권한이 없습니다.", ["what": I18n.t(Perm.NAME["voyage"] ?? "voyage")]) + "\n\n" +
+                     I18n.t("작성해도 이 기기에만 저장되고 다른 사람에게는 보이지 않습니다.") + "\n" + I18n.t("선주에게 등급을 올려 달라고 요청하세요. 「등급 설정」에서 변경할 수 있습니다."),
+                     big: true, kind: "bad")
+            return
+        }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        let day = f.string(from: Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date())
+        isNew = true
+        open = k.fresh().with(["plan": true, "date": day, "timeOut": ""])
+    }
+    // 옛 앱 fabActs — 내 배 하위 탭마다 떠 있는 「+」 (항해일지는 「+ 기록 · + 예정」 둘이라 펼친다)
+    private var fab: [FabAct] {
+        if st.locked || k.addLabel.isEmpty { return [] }
+        if k.kind == "voyage" { return [FabAct(label: "+ 기록") { add() }, FabAct(label: "+ 예정") { addPlan() }] }
+        return [FabAct(label: k.addLabel) { add() }]
+    }
 
     var body: some View {
         let rows = k.order(list.rows.filter(k.match))
@@ -84,11 +103,10 @@ struct RecScreen: View {
                     .onTapGesture { isNew = false; open = o }
                 }
             }.listStyle(.plain)
-            if !st.locked && !k.addLabel.isEmpty {
-                Button { add() } label: { Image(systemName: "plus").font(.title2).padding(18) }
-                    .background(Circle().fill(Color.accentColor.opacity(0.25))).padding(18)
-            }
+            // 옛 body.hasfab — 「+」 가 맨 아래 줄을 가리지 않게
+            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: fab.isEmpty ? 0 : 88) }
         }
+        .fabActs(fab)
         .onAppear { list.watch(st.boat?.id, k.coll) }
         .onChange(of: st.cur) { _ in list.watch(st.boat?.id, k.coll) }
         .sheet(item: $open) { o in RecEditView(k: k, start: o, isNew: isNew, locked: st.locked) { open = nil } }

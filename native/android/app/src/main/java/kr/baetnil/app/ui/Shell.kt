@@ -171,6 +171,8 @@ fun Shell(onSignOut: () -> Unit) {
                 main == Main.Home && sub == "today" -> Today(onNewBoat = { setup = true }) { m, s, i -> main = m; subSel[m] = s; if (i != null) innerSel[s] = i }
                 else -> Column(Modifier.padding(20.dp)) { Text(t(main.subs.firstOrNull { it.first == sub }?.second ?: main.label), style = MaterialTheme.typography.titleLarge) }
             }
+            // 옛 앱 #fabHost — 화면이 알린 「+」 단추 (Fab.kt)
+            OldFab()
         }
     }
 }

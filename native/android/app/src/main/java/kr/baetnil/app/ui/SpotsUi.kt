@@ -196,7 +196,25 @@ fun SpotScreen() {
         Store.prefSet("bt_spotview", view)
     }
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    // 옛 앱 writeSpot — 정박지에는 머리줄 단추가 없고 떠 있는 「+ 정박지 올리기」 하나다
+    fun startWrite() {
+        scope.launch {
+            if (!needEdit("정박지를 올리거나 수정합니다.")) return@launch
+            if (Auth.user() == null) {
+                Say.tell(t("로그인해야 올릴 수 있습니다"))
+                return@launch
+            }
+            if (Bans.me != null) {
+                Say.tell(Bans.notice())
+                return@launch
+            }
+            writeNew = true
+        }
+    }
+    // 옛 앱 fabActs: comSub === 'spots' → 오프라인이면 안 띄운다 (눌러 놓고 안 된다고 하느니)
+    FabActs(if (!locked && !offline) listOf("+ 정박지 올리기" to { startWrite() }) else emptyList())
+
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {   // 옛 body.hasfab
         item("head") {
             Column {
                 if (offline) Text(t("인터넷이 없습니다 — 공공 자료 정박지는 그대로 보입니다. 사람들이 올린 곳과 다녀온 이야기는 연결되면 보입니다."),
@@ -226,22 +244,6 @@ fun SpotScreen() {
                     }
                 }
                 Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) { SearchBox(t("정박지 이름 · 지역으로 찾기"), q) { q = it } }
-                if (!locked) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
-                    OkButton({
-                        scope.launch {
-                            if (!needEdit("정박지를 올리거나 수정합니다.")) return@launch
-                            if (Auth.user() == null) {
-                                Say.tell(t("로그인해야 올릴 수 있습니다"))
-                                return@launch
-                            }
-                            if (Bans.me != null) {
-                                Say.tell(Bans.notice())
-                                return@launch
-                            }
-                            writeNew = true
-                        }
-                    }) { Text(t("+ 정박지 올리기")) }
-                }
             }
         }
         if (view == "map") {

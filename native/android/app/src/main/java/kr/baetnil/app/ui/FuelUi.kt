@@ -123,6 +123,10 @@ fun FuelScreen() {
     val rows = remember(fuel, runs) {
         (fuel.map { "fuel" to it } + runs.map { "run" to it }).sortedByDescending { it.second.s("date") ?: "" }
     }
+    // 옛 앱 fabActs: mntSub === 'fuel' → [['+ 주유','addFuel()'], ['+ 엔진가동','addRun()']] — 둘이라 「+」 를 누르면 펼친다
+    FabActs(if (locked) emptyList() else listOf(
+        "+ 주유" to { isNew = true; open = Kinds.fuel to Kinds.fuel.fresh() },
+        "+ 엔진가동" to { isNew = true; open = Kinds.run to Kinds.run.fresh() }))
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentPadding = PaddingValues(bottom = 110.dp)) {
             item {
@@ -205,10 +209,6 @@ fun FuelScreen() {
                 }
                 HorizontalDivider()
             }
-        }
-        if (!locked) Column(Modifier.align(Alignment.BottomEnd).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.End) {
-            ExtendedFloatingActionButton({ isNew = true; open = Kinds.fuel to Kinds.fuel.fresh() }) { Text(t("+ 주유")) }
-            ExtendedFloatingActionButton({ isNew = true; open = Kinds.run to Kinds.run.fresh() }) { Text(t("+ 엔진가동")) }
         }
     }
     open?.let { (k, o) -> RecEdit(k, o, isNew, locked) { open = null } }

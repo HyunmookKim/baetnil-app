@@ -72,8 +72,12 @@ struct MarketView: View {
                 }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 ScrollView { LazyVStack(alignment: .leading, spacing: 0) { listRows } }
+                    // 옛 body.hasfab — 「+」 가 맨 아래 줄을 가리지 않게
+                    .safeAreaInset(edge: .bottom) { Color.clear.frame(height: st.locked ? 0 : 88) }
             }
         }
+        // 옛 앱 fabActs: comSub === 'market' → [['+ 내 물건 팔기', 'writeItem()']] (보기 전용이면 없다)
+        .fabActs(!st.locked && Feat.on("market") ? [FabAct(label: "+ 내 물건 팔기") { Task { await newItem() } }] : [])
         .task {
             await feat.load()
             if Feat.on("market") { Market.firstNotice() }      // 처음 들어올 때 한 번은 눈으로 읽게 한다
@@ -142,14 +146,9 @@ struct MarketView: View {
         let got = Lists.fresh("market") || !Lists.rows("market").isEmpty
         let rows = rowsNow()
         Chips(list: [("", "전체")] + Market.CATS.map { ($0.v, $0.name) }, sel: cat) { cat = $0 }
-        TextField(I18n.t("물건 이름 · 내용으로 찾기"), text: $q).font(.system(size: 16)).textFieldStyle(.roundedBorder)
-            .autocorrectionDisabled().padding(.horizontal, 14).padding(.vertical, 8)
-        if !st.locked {
-            HStack {
-                Spacer()
-                Button(I18n.t("+ 내 물건 팔기")) { Task { await newItem() } }.buttonStyle(.ok)
-            }.padding(.horizontal, 12).padding(.vertical, 4)
-        }
+        // 옛 앱 .qbox — 어두운 테마에서 .roundedBorder 는 검은 상자가 된다
+        SearchBox(ph: I18n.t("물건 이름 · 내용으로 찾기"), q: $q).padding(.horizontal, 14).padding(.vertical, 8)
+        // ★ 옛 앱 장터에는 머리줄 단추가 없다 — 떠 있는 「+ 내 물건 팔기」 하나 (아래 .fabActs)
         // ★ 4.79 — 목록도 옮긴다. 물건 이름이 남의 말이면 고를 수가 없다
         Color.clear.frame(height: 0).task(id: rows.prefix(15).map { $0.id }.joined(separator: ",")) {
             Tr.shared.listAuto("market", rows) { m in (m.s("title") ?? "") + " " + (m.s("text") ?? "") }

@@ -48,13 +48,17 @@ struct TalkView: View {
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        TextField(I18n.t("제목 · 올린 사람으로 찾기"), text: $q).font(.system(size: 16)).textFieldStyle(.roundedBorder)
-                            .autocorrectionDisabled().padding(.horizontal, 14).padding(.vertical, 8)
+                        // 옛 앱 .qbox — 어두운 테마에서 .roundedBorder 는 검은 상자가 된다
+                        SearchBox(ph: I18n.t("제목 · 올린 사람으로 찾기"), q: $q).padding(.horizontal, 14).padding(.vertical, 8)
                         if !q.trimmingCharacters(in: .whitespaces).isEmpty { findRows } else { listRows }
                     }
                 }
+                // 옛 body.hasfab — 「+」 가 맨 아래 줄을 가리지 않게
+                .safeAreaInset(edge: .bottom) { Color.clear.frame(height: st.locked ? 0 : 88) }
             }
         }
+        // 옛 앱 fabActs: comSub === 'talk' → [['+ 글쓰기', 'writeTalk()']] (보기 전용이면 없다). 머리줄 「글쓰기」 와 같은 일
+        .fabActs(!st.locked && Feat.on("talk") ? [FabAct(label: "+ 글쓰기") { Task { await newPost() } }] : [])
         .task {
             await feat.load()
             await news.loadAdmin()
