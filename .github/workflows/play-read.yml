@@ -1,0 +1,36 @@
+# ★ 2026-12-17 — 구글 플레이 내부 테스트 트랙을 읽기만 한다(아무것도 바꾸지 않음).
+#   올라간 판 번호·상태와 테스터 그룹 수만 적는다. 저장소가 공개라 주소·이메일은 기록에 적지 않는다.
+#   손으로 누를 때만 돈다(workflow_dispatch).
+name: 플레이 읽기
+
+on:
+  workflow_dispatch:
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 내부 테스트 트랙 읽기
+        env:
+          SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          pip install -q google-api-python-client google-auth
+          python3 - <<'PY'
+          import json, os
+          from google.oauth2 import service_account
+          from googleapiclient.discovery import build
+          cr = service_account.Credentials.from_service_account_info(json.loads(os.environ["SA"]), scopes=["https://www.googleapis.com/auth/androidpublisher"])
+          ap = build("androidpublisher", "v3", credentials=cr, cache_discovery=False)
+          pkg = "kr.baetnil.app"
+          e = ap.edits().insert(packageName=pkg, body={}).execute()["id"]
+          try:
+              for t in ap.edits().tracks().list(packageName=pkg, editId=e).execute().get("tracks", []):
+                  for r in t.get("releases", []):
+                      print("트랙", t["track"], "| 판", r.get("name"), "| 번호", r.get("versionCodes"), "| 상태", r.get("status"))
+              ts = ap.edits().testers().get(packageName=pkg, editId=e, track="internal").execute()
+              print("내부 테스트 구글 그룹 수:", len(ts.get("googleGroups", [])))
+          finally:
+              ap.edits().delete(packageName=pkg, editId=e).execute()
+              print("읽기만 하고 바꾼 것 없음 (edit 지움)")
+          PY
