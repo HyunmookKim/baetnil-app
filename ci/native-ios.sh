@@ -59,10 +59,10 @@ case "${1:-build}" in
     xcrun simctl privacy "$SIM" grant all "$BID"
     xcrun simctl spawn "$SIM" defaults write -g AppleLanguages -array ko; xcrun simctl spawn "$SIM" defaults write -g AppleLocale ko_KR   # ★ 옛 앱과 같은 한국어로 찍는다
     OUT=/tmp/shots; mkdir -p $OUT
-    for theme in sunset light black; do for scr in welcome home boat others community; do
+    for theme in sunset light black; do for scr in welcome home boat others community menu; do
       xcrun simctl terminate "$SIM" "$BID" 2>/dev/null
       W=YES; [ $scr = welcome ] && W=NO
-      xcrun simctl launch "$SIM" "$BID" -AppleLanguages "(ko)" -AppleLocale ko_KR -bt_theme $theme -bt_welcome $W -bt_oldmoved 1 -bt_shot_tab $scr >/dev/null
+      xcrun simctl launch "$SIM" "$BID" -AppleLanguages "(ko)" -AppleLocale ko_KR -bt_theme $theme -bt_welcome $W -bt_oldmoved 1 -bt_shot_tab $scr -bt_shot_open $scr >/dev/null
       sleep 15
       xcrun simctl io "$SIM" screenshot $OUT/ios-$theme-$scr.png >/dev/null 2>&1
       echo "찍음 $theme $scr"

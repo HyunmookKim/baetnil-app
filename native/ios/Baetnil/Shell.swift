@@ -43,7 +43,8 @@ struct ShellView: View {
     @State private var sub: [MainTab: String] = [:]
     @State private var inner: [String: String] = [:]
     @State private var setup = false
-    @State private var settings = false
+    // 사진 찍기만 -bt_shot_open menu 로 ☰ 메뉴를 연 채 시작한다(옛 openDrawer 와 대조). 인자는 그 실행에만 있다.
+    @State private var settings = UserDefaults.standard.string(forKey: "bt_shot_open") == "menu"
     @State private var tasks = false
     @ObservedObject private var go = Go.shared
 
