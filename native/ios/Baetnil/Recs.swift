@@ -69,6 +69,15 @@ struct RecScreen: View {
     private var fab: [FabAct] {
         if st.locked || k.addLabel.isEmpty { return [] }
         if k.kind == "voyage" { return [FabAct(label: "+ 기록") { add() }, FabAct(label: "+ 예정") { addPlan() }] }
+        // 옛 앱 gearView === 'review' — 내 배 리뷰(brRows)가 아직 없으면 「+ 내 배 리뷰」 도 (옛 addBoatReview)
+        if k.kind == "review" && !list.rows.contains(where: { $0.s("typ") == "boat" }) {
+            return [FabAct(label: k.addLabel) { add() }, FabAct(label: "+ 내 배 리뷰") {
+                let b = st.boat
+                isNew = true
+                open = k.fresh().with(["typ": "boat", "maker": b?.s("maker") ?? "", "model": b?.s("model") ?? "",
+                                       "year": b?.o["year"] ?? "", "kind": "", "sys": ""])
+            }]
+        }
         return [FabAct(label: k.addLabel) { add() }]
     }
 

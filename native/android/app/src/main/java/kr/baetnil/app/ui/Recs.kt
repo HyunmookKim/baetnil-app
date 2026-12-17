@@ -100,6 +100,14 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
     FabActs(when {
         locked || k.addLabel.isEmpty() -> emptyList()
         k.kind == "voyage" -> listOf("+ 기록" to { add() }, "+ 예정" to { addPlan() })
+        // 옛 앱 gearView === 'review' — 내 배 리뷰(brRows)가 아직 없으면 「+ 내 배 리뷰」 도 (옛 addBoatReview)
+        k.kind == "review" && all.none { it.s("typ") == "boat" } -> listOf(k.addLabel to { add() }, "+ 내 배 리뷰" to {
+            val b = boatNow
+            isNew = true
+            open = JsonObject(k.fresh() + mapOf("typ" to JsonPrimitive("boat"), "maker" to JsonPrimitive(b?.s("maker") ?: ""),
+                "model" to JsonPrimitive(b?.s("model") ?: ""), "year" to (b?.get("year") ?: JsonPrimitive("")),
+                "kind" to JsonPrimitive(""), "sys" to JsonPrimitive("")))
+        })
         else -> listOf(k.addLabel to { add() })
     })
     Box(Modifier.fillMaxSize()) {
