@@ -1,15 +1,11 @@
-워크플로: 새 앱 빌드 (native-build) #100
-결과: success
-커밋: 0dd0943 13번: 단위 검사는 testDebugUnitTest (AGP 가 release 단위 검사 작업을 만들지 않음 — 스토어 작…
-시작: 2026-12-17T03:07:14Z · 끝: 2026-12-17T03:23:51Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49964925644
+워크플로: 새 앱 빌드 (native-build) #101
+결과: cancelled
+커밋: a43f035 안드로이드: fragment 1.8.5 를 직접 넣음 — 스토어용 빌드 lintVitalRelease 오류(InvalidFr…
+시작: 2026-12-17T03:12:43Z · 끝: 2026-12-17T03:25:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49965684975
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
+── 작업: ios → cancelled
+
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
