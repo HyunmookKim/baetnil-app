@@ -194,7 +194,7 @@ private struct IntroCards: View {
                         if (k == "own") == own {
                             Button { side = k } label: { Text(I18n.t(label)).frame(maxWidth: .infinity) }.buttonStyle(.ok)
                         } else {
-                            Button { side = k } label: { Text(I18n.t(label)).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+                            Button { side = k } label: { Text(I18n.t(label)).frame(maxWidth: .infinity) }.buttonStyle(.mr)
                         }
                     }
                 }
@@ -203,7 +203,7 @@ private struct IntroCards: View {
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 16).fill(Sem.cur.card))
             VStack(alignment: .leading, spacing: 6) {
-                Text(I18n.t(!own ? "배가 없어도" : ja ? "출항 전 점검부터 정비와 항해까지" : "배 한 척의 기록을 한 곳에")).font(.system(size: 18, weight: .bold))
+                Text(I18n.t(!own ? "배가 없어도" : ja ? "출항 전 점검부터 정비와 항해까지" : "배 한 척의 기록을 한 곳에")).font(.system(size: 18, weight: .medium)) // 옛 .hct b{font-weight:500}
                 if own { Text(I18n.t(ja ? "출항 전 점검은 법으로 정해진 의무입니다." : "정비수첩이 중심입니다.")) }
                 ForEach(!own ? INTRO_OPEN : ja ? INTRO_OWN_JA : INTRO_OWN, id: \.0) { k, v in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {

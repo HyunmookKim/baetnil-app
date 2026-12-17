@@ -3,17 +3,19 @@ import SwiftUI
 // ★ 세 테마 — 옛 앱 노을 · 흰색 · 검정, 글자 크기 보통 · 크게 · 더 크게 (안드로이드 Theme.kt 와 같은 값).
 //   색은 옛 앱 btLook(OKLab 규칙)을 옛 앱 코드 그대로 돌려서 나온 값이다.
 //   테마를 바꾸면 앱 뿌리에 .id(테마) 를 걸어 화면 전체를 새로 그린다 — 그래서 아래 Sem.cur 는 그때의 테마를 읽으면 된다.
+// ★ 2026-12-17 #93 사진 대조 — 바탕은 옛 btThemeCss 가 흰 · 검정으로 칠하고(body{background:#FFFFFF/#000000}),
+//   카드는 옛 마지막 규칙 .hcard{background:rgba(255,255,255,.05)} 를 btLook 으로 바꾼 값(흰색은 rgba(1,1,1,.05)).
 struct Sem {
     let bg: Color, card: Color, line: Color, text: Color, muted: Color, accent: Color, red: Color, amber: Color, green: Color, tab: Color
     let dark: Bool
 
-    static let sunset = Sem(bg: Color(hex: 0x081521), card: Color(hex: 0x0E1D2B).opacity(0.8), line: Color(hex: 0x1B2E3E), text: Color(hex: 0xD6E2EC),
+    static let sunset = Sem(bg: Color(hex: 0x081521), card: Color.white.opacity(0.05), line: Color(hex: 0x1B2E3E), text: Color(hex: 0xD6E2EC),
         muted: Color(hex: 0x8AA0B4), accent: Color(hex: 0x9CC6E8), red: Color(hex: 0xF05B52), amber: Color(hex: 0xE8B33C), green: Color(hex: 0x46B87C),
         tab: Color(hex: 0x081020), dark: true)
-    static let black = Sem(bg: Color(hex: 0x010102), card: Color(hex: 0x1D1E20), line: Color(hex: 0x101214), text: Color(hex: 0xD6E2EC),
+    static let black = Sem(bg: Color(hex: 0x000000), card: Color.white.opacity(0.05), line: Color(hex: 0x101214), text: Color(hex: 0xD6E2EC),
         muted: Color(hex: 0x8AA0B4), accent: Color(hex: 0x9CC6E8), red: Color(hex: 0xF05B52), amber: Color(hex: 0xE8B33C), green: Color(hex: 0x46B87C),
         tab: Color(hex: 0x0B0D0F), dark: true)
-    static let light = Sem(bg: Color(hex: 0xEDF1F6), card: Color(hex: 0xDDF3FF), line: Color(hex: 0xDAF0FF), text: Color(hex: 0x040E17),
+    static let light = Sem(bg: Color(hex: 0xFFFFFF), card: Color(hex: 0x010101).opacity(0.05), line: Color(hex: 0xDAF0FF), text: Color(hex: 0x040E17),
         muted: Color(hex: 0x233E55), accent: Color(hex: 0x002347), red: Color(hex: 0x830007), amber: Color(hex: 0x461000), green: Color(hex: 0x004F0F),
         tab: Color(hex: 0xEBEFF4), dark: false)
 
@@ -46,18 +48,39 @@ struct OkStyle: ButtonStyle {
     @Environment(\.isEnabled) private var on
     @Environment(\.controlSize) private var size
     func makeBody(configuration c: Configuration) -> some View {
-        let s = Sem.cur
+        // ★ 2026-12-17 #93 사진 대조 — 옛 마지막 규칙(2231줄) .mrbtn.ok{background:rgba(22,58,86,.82);color:#CFE6F7;
+        //   box-shadow:inset 0 0 0 1px rgba(156,198,232,.45)} 를 btLook 으로 바꾼 값. 옛 단추는 테두리가 있다.
+        let k = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"
+        let bg = k == "light" ? Color(hex: 0xCEEDFF).opacity(0.82) : k == "black" ? Color(hex: 0x1C1E21).opacity(0.92) : Color(hex: 0x163A56).opacity(0.82)
+        let fg = k == "light" ? Color(hex: 0x000D1C) : Color(hex: 0xCFE6F7)
+        let bd = k == "light" ? Color(hex: 0x002347).opacity(0.45) : Color(hex: 0x9CC6E8).opacity(0.45)
         let small = size == .small || size == .mini
         return c.label
             .fontWeight(.semibold)
-            .foregroundStyle(s.accent)
+            .foregroundStyle(fg)
             .padding(.horizontal, small ? 10 : 15).padding(.vertical, small ? 5 : 9)
-            // 노을 · 검정은 rgba(156,198,232,.19), 흰색은 --acs #D0EFFF (옛 앱 흰색 테마 값)
-            .background(RoundedRectangle(cornerRadius: 11).fill(s.dark ? s.accent.opacity(c.isPressed ? 0.30 : 0.19)
-                                                                       : Color(hex: c.isPressed ? 0xB8E4FA : 0xD0EFFF)))
+            .background(RoundedRectangle(cornerRadius: 11).fill(bg).opacity(c.isPressed ? 0.8 : 1))
+            .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(bd, lineWidth: 1))
             .opacity(on ? 1 : 0.45)
     }
 }
+
+// ★ 옛 앱 보통 단추 .mrbtn (2228줄) — background:rgba(9,24,39,.62); box-shadow:inset 0 0 0 1px rgba(255,255,255,.10); 글씨 --tx
+struct PlainStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var on
+    func makeBody(configuration c: Configuration) -> some View {
+        let k = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"
+        let bg = k == "light" ? Color(hex: 0xEBF0F6).opacity(0.62) : k == "black" ? Color(hex: 0x1D1E20).opacity(0.92) : Color(hex: 0x091827).opacity(0.62)
+        let bd = k == "light" ? Color(hex: 0x010101).opacity(0.10) : Color.white.opacity(0.10)
+        return c.label
+            .foregroundStyle(Sem.cur.text)
+            .padding(.horizontal, 15).padding(.vertical, 9)
+            .background(RoundedRectangle(cornerRadius: 11).fill(bg).opacity(c.isPressed ? 0.8 : 1))
+            .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(bd, lineWidth: 1))
+            .opacity(on ? 1 : 0.45)
+    }
+}
+extension ButtonStyle where Self == PlainStyle { static var mr: PlainStyle { PlainStyle() } }
 extension ButtonStyle where Self == OkStyle { static var ok: OkStyle { OkStyle() } }
 
 // 옛 앱 .mrbtn.warn — 바탕 없이 어두운 붉은 테두리 · 붉은 글씨 (지우기 · 철회처럼 되돌리기 어려운 일)

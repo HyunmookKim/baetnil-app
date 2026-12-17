@@ -177,7 +177,7 @@ private fun IntroCards(side: String, setSide: (String) -> Unit, onNewBoat: () ->
                     for ((k, label) in listOf("own" to "배가 있습니다", "crew" to "타기만 합니다")) {
                         val pick = { setSide(k) }
                         if (side == k) OkButton(pick, Modifier.weight(1f)) { Text(t(label)) }
-                        else OutlinedButton(pick, Modifier.weight(1f)) { Text(t(label)) }
+                        else PlainButton(pick, Modifier.weight(1f)) { Text(t(label)) }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -186,7 +186,7 @@ private fun IntroCards(side: String, setSide: (String) -> Unit, onNewBoat: () ->
         }
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = sem.card)) {
             Column(Modifier.padding(18.dp)) {
-                Text(t(if (!own) "배가 없어도" else if (ja) "출항 전 점검부터 정비와 항해까지" else "배 한 척의 기록을 한 곳에"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text(t(if (!own) "배가 없어도" else if (ja) "출항 전 점검부터 정비와 항해까지" else "배 한 척의 기록을 한 곳에"), fontWeight = FontWeight.Medium, fontSize = 18.sp) // 옛 .hct b{font-weight:500}
                 if (own) { Spacer(Modifier.height(4.dp)); Text(t(if (ja) "출항 전 점검은 법으로 정해진 의무입니다." else "정비수첩이 중심입니다.")) }
                 Spacer(Modifier.height(6.dp))
                 for ((k, v) in if (!own) INTRO_OPEN else if (ja) INTRO_OWN_JA else INTRO_OWN) {

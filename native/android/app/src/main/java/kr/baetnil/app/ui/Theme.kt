@@ -24,13 +24,15 @@ enum class Look { Sunset, Black, Light }
 fun lookOf(k: String) = when (k) { "light" -> Look.Light; "black" -> Look.Black; else -> Look.Sunset }
 
 // 뜻이 있는 색 (지남·임박·좋음) — 테마마다 옛 앱 규칙으로 바꾼 값
-data class Sem(val red: Color, val amber: Color, val green: Color, val muted: Color, val card: Color, val line: Color)
+data class Sem(val red: Color, val amber: Color, val green: Color, val muted: Color, val card: Color, val line: Color, val look: Look = Look.Sunset)
 val LocalSem = staticCompositionLocalOf { Sem(Color(0xFFF05B52), Color(0xFFE8B33C), Color(0xFF46B87C), Color(0xFF8AA0B4), Color(0xCC0E1D2B), Color(0xFF1B2E3E)) }
 
+// ★ 2026-12-17 #93 사진 대조 — 카드는 옛 앱 마지막 규칙 .hcard{background:rgba(255,255,255,.05)} 를 btLook 으로 바꾼 값.
+//   흰색 → rgba(1,1,1,.05)(흰 바탕 위 #F2F2F2), 검정 → rgba(255,255,255,.05)(검정 바탕 위 #0D0D0D). 옛 사진에서 잰 값과 같다.
 private fun semOf(l: Look) = when (l) {
-    Look.Sunset -> Sem(Color(0xFFF05B52), Color(0xFFE8B33C), Color(0xFF46B87C), Color(0xFF8AA0B4), Color(0xCC0E1D2B), Color(0xFF1B2E3E))
-    Look.Black -> Sem(Color(0xFFF05B52), Color(0xFFE8B33C), Color(0xFF46B87C), Color(0xFF8AA0B4), Color(0xFF1D1E20), Color(0xFF101214))
-    Look.Light -> Sem(Color(0xFF830007), Color(0xFF461000), Color(0xFF004F0F), Color(0xFF233E55), Color(0xFFDDF3FF), Color(0xFFDAF0FF))
+    Look.Sunset -> Sem(Color(0xFFF05B52), Color(0xFFE8B33C), Color(0xFF46B87C), Color(0xFF8AA0B4), Color(0x0DFFFFFF), Color(0xFF1B2E3E), Look.Sunset)
+    Look.Black -> Sem(Color(0xFFF05B52), Color(0xFFE8B33C), Color(0xFF46B87C), Color(0xFF8AA0B4), Color(0x0DFFFFFF), Color(0xFF101214), Look.Black)
+    Look.Light -> Sem(Color(0xFF830007), Color(0xFF461000), Color(0xFF004F0F), Color(0xFF233E55), Color(0x0D010101), Color(0xFFDAF0FF), Look.Light)
 }
 
 @Composable
@@ -43,13 +45,13 @@ fun BaetnilTheme(look: Look, size: String = "normal", content: @Composable () ->
             primary = Color(0xFF9CC6E8), onPrimary = Color(0xFF08131F), primaryContainer = Color(0xFF16344C), onPrimaryContainer = Color(0xFFF1F7FC),
             secondaryContainer = Color(0xFF16344C), onSecondaryContainer = Color(0xFFF1F7FC), error = Color(0xFFE4756A))
         // 검정 — 같은 색을 옛 앱 black() 으로
-        Look.Black -> darkColorScheme(background = Color(0xFF010102), surface = Color(0xFF040505), surfaceVariant = Color(0xFF090B0C),
+        Look.Black -> darkColorScheme(background = Color(0xFF000000), surface = Color(0xFF040505), surfaceVariant = Color(0xFF090B0C),
             surfaceContainer = Color(0xFF1D1E20), surfaceContainerHigh = Color(0xFF1D1E20), outline = Color(0xFF101214), outlineVariant = Color(0xFF101214),
             onBackground = Color(0xFFD6E2EC), onSurface = Color(0xFFD6E2EC), onSurfaceVariant = Color(0xFF8AA0B4),
             primary = Color(0xFF9CC6E8), onPrimary = Color(0xFF010101), primaryContainer = Color(0xFF14171A), onPrimaryContainer = Color(0xFFF1F7FC),
             secondaryContainer = Color(0xFF14171A), onSecondaryContainer = Color(0xFFF1F7FC), error = Color(0xFFE4756A))
         // 흰색 — 같은 색을 옛 앱 light() 로
-        Look.Light -> lightColorScheme(background = Color(0xFFEDF1F6), surface = Color(0xFFEBEFF4), surfaceVariant = Color(0xFFDDF3FF),
+        Look.Light -> lightColorScheme(background = Color(0xFFFFFFFF), surface = Color(0xFFEBEFF4), surfaceVariant = Color(0xFFDDF3FF),
             surfaceContainer = Color(0xFFDDF3FF), surfaceContainerHigh = Color(0xFFDDF3FF), outline = Color(0xFFDAF0FF), outlineVariant = Color(0xFFDAF0FF),
             onBackground = Color(0xFF040E17), onSurface = Color(0xFF040E17), onSurfaceVariant = Color(0xFF233E55),
             primary = Color(0xFF002347), onPrimary = Color(0xFFEDF1F6), primaryContainer = Color(0xFFD0EFFF), onPrimaryContainer = Color(0xFF010305),
@@ -62,7 +64,8 @@ fun BaetnilTheme(look: Look, size: String = "normal", content: @Composable () ->
         MaterialTheme(colorScheme = scheme) {
             Box(Modifier.fillMaxSize()) {
                 if (look == Look.Sunset) SunsetSky() else Canvas(Modifier.fillMaxSize()) { drawRect(scheme.background) }
-                content()
+                // 글자색을 정하지 않은 Text 가 검정(기본값)이 되지 않게 — 옛 앱 body{color:var(--tx)}
+                CompositionLocalProvider(LocalContentColor provides scheme.onBackground) { content() }
             }
         }
     }
@@ -98,11 +101,31 @@ fun SunsetSky() = Canvas(Modifier.fillMaxSize()) {
 fun OkButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
              contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding,
              content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val dark = cs.background.luminance() < 0.5f
-    val bg = if (dark) cs.primary.copy(alpha = 0.19f) else cs.primaryContainer
+    // ★ 2026-12-17 #93 사진 대조 — 옛 앱 마지막 규칙(2231줄) .mrbtn.ok{background:rgba(22,58,86,.82);color:#CFE6F7;
+    //   box-shadow:inset 0 0 0 1px rgba(156,198,232,.45)} 를 btLook(흰색 light() · 검정 black())으로 바꾼 값. 옛 단추는 테두리가 있다.
+    val lk = LocalSem.current.look
+    val bg = when (lk) { Look.Light -> Color(0xD1CEEDFF); Look.Black -> Color(0xEB1C1E21); else -> Color(0xD1163A56) }
+    val fg = if (lk == Look.Light) Color(0xFF000D1C) else Color(0xFFCFE6F7)
+    val bd = if (lk == Look.Light) Color(0x73002347) else Color(0x739CC6E8)
     Button(onClick, modifier, enabled, shape = androidx.compose.foundation.shape.RoundedCornerShape(11.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = cs.primary,
-            disabledContainerColor = bg.copy(alpha = bg.alpha * 0.45f), disabledContentColor = cs.primary.copy(alpha = 0.45f)),
+        colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = fg,
+            disabledContainerColor = bg.copy(alpha = bg.alpha * 0.45f), disabledContentColor = fg.copy(alpha = 0.45f)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (enabled) bd else bd.copy(alpha = bd.alpha * 0.45f)),
+        elevation = null, contentPadding = contentPadding, content = content)
+}
+
+// ★ 옛 앱 보통 단추 .mrbtn (2228줄) — background:rgba(9,24,39,.62); box-shadow:inset 0 0 0 1px rgba(255,255,255,.10); 글씨 --tx
+@Composable
+fun PlainButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+                contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding,
+                content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val lk = LocalSem.current.look
+    val bg = when (lk) { Look.Light -> Color(0x9EEBF0F6); Look.Black -> Color(0xEB1D1E20); else -> Color(0x9E091827) }
+    val bd = if (lk == Look.Light) Color(0x1A010101) else Color(0x1AFFFFFF)
+    val fg = MaterialTheme.colorScheme.onSurface
+    Button(onClick, modifier, enabled, shape = androidx.compose.foundation.shape.RoundedCornerShape(11.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = fg,
+            disabledContainerColor = bg.copy(alpha = bg.alpha * 0.45f), disabledContentColor = fg.copy(alpha = 0.45f)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, bd),
         elevation = null, contentPadding = contentPadding, content = content)
 }

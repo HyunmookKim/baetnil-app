@@ -100,7 +100,8 @@ fun Shell(onSignOut: () -> Unit) {
     }
     if (settings) { Settings(onClose = { settings = false }, onSignOut = onSignOut, onNewBoat = { settings = false; setup = true }); return }
 
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent,
+    // ★ 2026-12-17 #93 사진 — 바탕을 투명으로 두면 Scaffold 가 글자색을 못 정해 검정이 된다(검정·노을에서 머리줄 배 이름 · ☰ · 카드 제목이 안 보였다).
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             Column(Modifier.statusBarsPadding()) {
                 Header(boat?.s("name"), boats.map { (it.s("id") ?: "") to (it.s("name") ?: "") }, onNewBoat = { setup = true }, onMenu = { settings = true })
@@ -135,14 +136,19 @@ fun Shell(onSignOut: () -> Unit) {
             }
         },
         bottomBar = {
-            // 옛 앱 #tabbar — 노을 #081020, 검정 #0B0D0F
-            NavigationBar(containerColor = when (lookOf(Store.theme.collectAsState().value)) { Look.Sunset -> androidx.compose.ui.graphics.Color(0xFF081020); Look.Black -> androidx.compose.ui.graphics.Color(0xFF0B0D0F); else -> MaterialTheme.colorScheme.surface }) {
+            // 옛 앱 #tabbar — 노을 #081020. 흰색 · 검정은 btThemeCss 가 화면 바탕색(흰 · 검정)으로 비치게 한다(5.39)
+            val tabDim = if (lookOf(Store.theme.collectAsState().value) == Look.Light) androidx.compose.ui.graphics.Color(0xFF61778A) else androidx.compose.ui.graphics.Color(0xFF4A5F72)
+            NavigationBar(containerColor = when (lookOf(Store.theme.collectAsState().value)) { Look.Sunset -> androidx.compose.ui.graphics.Color(0xFF081020); Look.Black -> androidx.compose.ui.graphics.Color(0xFF000000); else -> androidx.compose.ui.graphics.Color(0xFFFFFFFF) }) {
                 val newsDot = kr.baetnil.app.data.News.fresh.collectAsState().value || kr.baetnil.app.data.News.wxOn.collectAsState().value
                 Main.entries.forEach { m ->
                     val dotOn = m == Main.Home && newsDot
                     NavigationBarItem(selected = main == m, onClick = { main = m },
                         icon = { BadgedBox(badge = { if (dotOn) Badge(Modifier.size(7.dp), containerColor = androidx.compose.ui.graphics.Color(0xFFE0574C)) }) {
-                            Icon(m.icon, contentDescription = t(m.label)) } }, label = { Text(t(m.label)) })
+                            Icon(m.icon, contentDescription = t(m.label)) } }, label = { Text(t(m.label)) },
+                        // 옛 앱 #tabbar button{color:var(--td)} · .on{color:var(--ac);background:transparent} — 고른 탭에 알약 바탕이 없다
+                        colors = NavigationBarItemDefaults.colors(indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                            selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
+                            unselectedIconColor = tabDim, unselectedTextColor = tabDim))
                 }
             }
         }
