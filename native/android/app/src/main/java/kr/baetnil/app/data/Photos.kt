@@ -222,6 +222,12 @@ object Photos {
         val list = urls.filter { isUrl(it) }; if (list.isEmpty()) return
         scope.launch { list.forEach { u -> del(u); runCatching { keepFile(u).delete() }; mem.remove(u) } }
     }
+    // 같은 일을 끝날 때까지 기다린다 — 배 · 계정을 지울 때 (옛 dropMinePhotos 는 await 했다)
+    suspend fun dropWait(urls: Collection<String>) {
+        urls.filter { isUrl(it) }.distinct().forEach { u -> del(u); runCatching { keepFile(u).delete() }; mem.remove(u) }
+    }
+    // 계정을 지울 때 폰에 챙겨 둔 사진을 통째로 버린다 (옛 wipeLocal — caches 'baetnil-photos')
+    fun wipeKept() { runCatching { keepDir().deleteRecursively() }; mem.evictAll() }
 
     // ── 폰에 챙겨 둔 사진 (옛 앱 PHOTO_CACHE)
     private fun keepDir() = File(app.filesDir, "photos").apply { mkdirs() }

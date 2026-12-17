@@ -46,6 +46,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
         return
     }
     if (page == "admin") { AdminScreen { page = "" }; return }
+    if (page == "wipe") { WipeScreen({ page = "" }, onSignOut); return }
     if (page == "legal") { LegalScreen("terms") { page = "" }; return }
     // 옛 앱 계류장 [정보] → openBoatInfo — 그 배로 바꾼 뒤 배 정보를 연다
     if (page == "join") {
@@ -62,6 +63,32 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
     val bNow = boats.firstOrNull { it.s("id") == cur } ?: boats.firstOrNull()
     var cc by remember(bNow) { mutableStateOf(Store.ccFor(bNow?.n("lat"), bNow?.n("lon"))) }
     val user = Auth.user()
+    val scope = rememberCoroutineScope()
+    var delName by remember { mutableStateOf<JsonObject?>(null) }
+    // 옛 askDelBoat — 되돌릴 수 없으므로 무엇이 사라지는지 정확히 알린다. 그 뒤 배 이름을 그대로 적어야 지운다
+    fun askDel(b: JsonObject) = scope.launch {
+        val id = b.s("id") ?: return@launch
+        if (!kr.baetnil.app.data.BoatDel.canDel(b)) { Say.tell(t("선주만 배를 삭제할 수 있습니다")); return@launch }
+        if (!needEdit("배를 삭제합니다.")) return@launch
+        val mine = id == Store.cur.value
+        val n = if (mine) Store.db.recs().count(id, "items") else 0L
+        val what = if (mine) I18n.tsub("물품 {n}개와 정비·수리·항해일지·도면", mapOf("n" to n)) else t("물품과 정비·수리·항해일지·도면")
+        if (!Say.ask(I18n.tsub("'{name}' 을(를) 지울까요?", mapOf("name" to (b.s("name") ?: ""))) + "\n\n" +
+                I18n.tsub("이 배의 {what} 기록이 모두 삭제됩니다.", mapOf("what" to what)) + "\n" +
+                t("되돌릴 수 없습니다.") + "\n\n" + t("먼저 파일로 저장해 두시길 권합니다."), ok = t("삭제"), warn = true)) return@launch
+        delName = b
+    }
+    delName?.let { b ->
+        val nm = b.s("name") ?: ""
+        AskText(t("배 삭제 확인"), "", I18n.tsub("되돌릴 수 없습니다. 지우려면 '{name}' 을 그대로 적어 주세요.", mapOf("name" to nm)),
+            "배 이름", nm, "삭제", check = { v -> if (v.trim() != nm.trim()) t("이름이 일치하지 않아 삭제하지 않았습니다") else null }) { v ->
+            delName = null
+            if (v != null) scope.launch {
+                Store.delBoat(b.s("id")!!)
+                if (Store.db.recs().boats().isEmpty()) onNewBoat()
+            }
+        }
+    }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
@@ -81,6 +108,12 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                         kr.baetnil.app.Trk.boatChanged()
                         onSignOut()
                     }) { Text(t("로그아웃")) }
+                    // 옛 wipeLink — 계정 지우기는 한 겹 안으로. 단추가 아니라 글씨 하나로 두어 손이 미끄러져 눌리는 자리에서 뺀다
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        TextButton({ page = "wipe" }) { Text(t("계정 삭제"), color = MaterialTheme.colorScheme.error) }
+                        Text(t("계정을 삭제하면 클라우드 기록과 내가 올린 정박지·중고 장터가 함께 삭제됩니다. 커뮤니티 글·댓글은 남고, 글쓴이는 「탈퇴한 회원」으로 보입니다."),
+                            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 } else OkButton(onSignOut) { Text(t("로그인")) }
             }
             // 계류장 — 내 배 목록
@@ -90,6 +123,8 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                         Text(b.s("name") ?: "", Modifier.weight(1f), fontWeight = if (b.s("id") == cur) FontWeight.Bold else FontWeight.Normal)
                         if (b.s("id") == cur) Text(t("보는 중"), fontSize = 12.sp)
                         TextButton({ Store.pick(b.s("id")!!); page = "info:" + b.s("id") }) { Text(t("정보")) }
+                        // 옛 openFleet — 선주에게만 [삭제] (감추지 않는다 — 누르면 잠금을 되묻는다)
+                        if (kr.baetnil.app.data.BoatDel.canDel(b)) TextButton({ askDel(b) }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -169,7 +204,6 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
             // ★ 이 기기 — 옛 앱 「이 기기에 저장한 사진」 (장수 · 쓰는 자리). 누르면 내 배 사진을 지금 챙긴다 (keepBoatPhotos)
             Sec(t("이 기기")) {
                 var stat by remember { mutableStateOf(kr.baetnil.app.data.Photos.keptStat()) }
-                val scope = rememberCoroutineScope()
                 Column(Modifier.fillMaxWidth().clickable {
                     scope.launch { Store.cur.value?.let { kr.baetnil.app.data.Photos.keepBoat(it) }; stat = kr.baetnil.app.data.Photos.keptStat() }
                 }.padding(vertical = 6.dp)) {

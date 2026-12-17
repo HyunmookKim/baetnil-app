@@ -60,6 +60,19 @@ object Store {
     }
     fun setCc(v: String) { prefs.edit().putString("bt_cc", v).apply() }
 
+    // ── 배 지우기 (옛 doDelBoat) — 확인은 화면이 받는다
+    suspend fun delBoat(id: String) {
+        // ★ 지금 배를 지우는데 그 배 항해를 기록 중이면 먼저 멈춘다 (4.139)
+        if (kr.baetnil.app.Trk.now?.boat == id) runCatching { kr.baetnil.app.Trk.stop() }
+        BoatDel.local(id)
+        BoatDel.cloud(id)
+        if (cur.value == id) {
+            val next = db.recs().boats().firstOrNull()?.id
+            cur.value = next; prefs.edit().apply { if (next == null) remove("bt_curboat") else putString("bt_curboat", next) }.apply()
+            kick()
+        }
+    }
+
     // ── 배 목록
     val boats: Flow<List<JsonObject>> = flow { emitAll(db.recs().watchBoats()) }
         .map { l -> l.map { Json.parse(it.json).jsonObject } }
@@ -247,6 +260,8 @@ object Store {
         val c = cloud() ?: return
         val me = uidSafe() ?: return
         status.value = "연결 중…"
+        // 옛 retryBoatDels — 전에 지우다 만 배부터 (클라우드에 주인 없는 배 문서가 남지 않게)
+        BoatDel.retry()
         // ⓪ 로그인 전에 만든 배는 주인이 없다. 처음 로그인한 사람을 선주로 잡는다 (옛 앱 onAuth — 등급이 없으면 기본 등급을 깐다)
         for (b in db.recs().boats()) {
             val o = Json.parse(b.json).jsonObject
@@ -286,8 +301,11 @@ object Store {
             runCatching {
                 FirebaseFirestore.getInstance().collection("boats").document(b.id).set(body, SetOptions.merge()).await()
                 db.recs().putBoat(b.copy(dirty = false))
+                BoatIdx.put(o)      // 운영자 목록 한 줄 (옛 __saveBoat → __boatIndex.put) — 안 돼도 배 저장은 된 것이다
             }
         }
+        // 옛 ensureBoatIndex — 켤 때 한 번, 내가 선주인 배
+        BoatIdx.ensure(db.recs().boats().map { Json.parse(it.json).jsonObject })
         if (cur.value == null) db.recs().boats().firstOrNull()?.let { cur.value = it.id; prefs.edit().putString("bt_curboat", it.id).apply() }
         // ③ 지금 배 기록 받기 → 올리기
         cur.value?.let { Sync(db.recs(), c).boat(it) }

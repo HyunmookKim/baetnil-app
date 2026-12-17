@@ -59,6 +59,14 @@ interface RecDao {
 
     @Upsert suspend fun putBoat(b: Boat)
 
+    // 배 지우기 (옛 delBoatData — 그 배의 칸을 모두 지운다)
+    @Query("DELETE FROM rec WHERE boatId = :boatId")
+    suspend fun dropBoatRecs(boatId: String)
+    @Query("DELETE FROM boat WHERE id = :id")
+    suspend fun dropBoat(id: String)
+    @Query("DELETE FROM syncstate WHERE boatId = :boatId")
+    suspend fun dropBoatState(boatId: String)
+
     @Query("SELECT * FROM syncstate WHERE boatId = :boatId")
     suspend fun states(boatId: String): List<SyncState>
 
