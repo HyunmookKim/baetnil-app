@@ -113,7 +113,11 @@ final class Wx: ObservableObject {
     static func warnings(_ spec: [String: Any]?, _ n: Now) -> [Warn] {
         var out: [Warn] = []
         func chk(_ key: String, _ v: Double?, _ over: Bool, _ text: String, _ high: Bool) {
-            guard let lim = (spec?[key] as? NSNumber)?.doubleValue ?? (spec?[key] as? String).flatMap(Double.init), lim > 0, let v else { return }
+            // ★ Release 빌드(Swift 6)는 「??」 뒤 클로저가 spec 을 잡는 것을 데이터 경합으로 막는다 → 클로저 없이 푼다
+            let raw = spec?[key]
+            var limv: Double? = nil
+            if let n = raw as? NSNumber { limv = n.doubleValue } else if let s = raw as? String { limv = Double(s) }
+            guard let lim = limv, lim > 0, let v else { return }
             if over ? v > lim : v < lim { out.append(Warn(text: text, high: high)) }
         }
         chk("maxWind", n.wind, true, "풍속이 설정한 한계를 넘었습니다", true)
