@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -86,6 +87,7 @@ private fun PicRow(list: List<String>, big: Boolean = false, open: (Int) -> Unit
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val boats by Store.boats.collectAsState(initial = emptyList())
     val look = lookOf(Store.theme.collectAsState().value)
     var x by remember { mutableStateOf<JsonObject?>(null) }
@@ -217,7 +219,7 @@ fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
                                     Text(Names.nameFor(cur.s("port")), fontSize = 13.sp, color = OldColor.of(0x8A97A8, look))
                                 }
                                 // ★ 4.70 — 내 말이 아닌 배 소개는 알아서 옮긴다. 단추는 「원문 보기」
-                                if (k == "intro" && cur.arr("intro").isNotEmpty()) TrBar("boatPublic", cur.id(), Tr.pubBoatText(cur))
+                                if (k == "intro" && cur.arr("intro").isNotEmpty()) { Tr.keepDoc("boatPublic", cur.id(), cur); TrBar("boatPublic", cur.id(), Tr.pubBoatText(cur)) }
                                 if (mine) NoneText(t("이미 이 배의 구성원입니다"))
                                 else OkButton({ joinUI() }, Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 48.dp)) {
                                     Text(t("이 배에 참여 신청"), fontWeight = FontWeight.Bold)

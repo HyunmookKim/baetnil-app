@@ -138,14 +138,50 @@ object Tr {
     }
 
     // 함수를 부르기 전에 먼저 글 밑을 들여다본다 (옛 앱 window.__tr.get)
+    //   ★ 2026-12-17 사장님 지적 — 일본어로 바꿨는데 남의 배 항해일지 · 정비수첩 제목이 한국어로 남았다.
+    //     서버 함수 tr 은 배 하나에 한 번 부를 때 LIST_TOTAL(12000자)까지만 옮기고 「못 옮긴 칸은 다음에 다시 온다」 고 되어 있다.
+    //     그런데 앱은 담아 둔 것(…/tr/{말})이 있으면 그것만 읽고 함수를 다시 안 불렀다 → 처음에 못 옮긴 기록은 영영 원문.
+    //     그래서 배 문서를 알면, 담아 둔 것에 빠진 칸이 있을 때 함수를 부른다(서버 listNeed 와 같은 셈).
+    //     서버는 빠진 칸만 옮기고 나머지는 담아 둔 것 그대로 주므로 값이 두 번 들지 않는다.
     suspend fun get(coll: String, id: String, lang: String): JsonObject? {
+        val doc = docs[key(coll, id)]
         runCatching {
             val d = FirebaseFirestore.getInstance().collection(coll).document(id).collection("tr").document(lang).get().await()
-            if (d.exists()) return Json.fromFs(d.data) as? JsonObject
+            if (d.exists()) {
+                val kept = Json.fromFs(d.data) as? JsonObject
+                if (doc == null || coll != "boatPublic" || missing(doc, kept) == 0) return kept
+            }
         }
+        return callTr(coll, id, lang)
+    }
+    private suspend fun callTr(coll: String, id: String, lang: String): JsonObject? {
         val r = FirebaseFunctions.getInstance("asia-northeast3").getHttpsCallable("tr")
             .call(mapOf("coll" to coll, "id" to id, "lang" to lang)).await()
         return Json.fromFs(r.getData()) as? JsonObject
+    }
+    // 배 문서 (목록에서 넘겨받는다) — 담아 둔 번역에 빠진 칸을 세는 데만 쓴다
+    private val docs = HashMap<String, JsonObject>()
+    fun keepDoc(coll: String, id: String, doc: JsonObject?) { if (doc != null) docs[key(coll, id)] = doc }
+    // 서버 함수 tr 의 OK.boatPublic 과 같은 칸 — 글자가 있는데 담아 둔 번역에 없는 칸 수 (서버 listNeed 와 같은 셈)
+    private val LIST_F = mapOf("mlog" to listOf("title", "note", "used"),
+        "voyage" to listOf("title", "note", "from", "to"),
+        "review" to listOf("title", "text", "bad", "note", "used"))
+    fun missing(doc: JsonObject, kept: JsonObject?): Int {
+        var n = 0
+        listOf("name", "port").forEach { f -> if (str(kept?.get(f)) == null && (doc.s(f) ?: "").isNotBlank()) n++ }
+        val L = kept?.get("L") as? JsonObject
+        LIST_F.forEach { (arr, fs) ->
+            doc.arr(arr).forEach { re ->
+                val r = re as? JsonObject ?: return@forEach
+                val rid = r.s("id")?.takeIf { it.isNotEmpty() } ?: return@forEach
+                val cur = (L?.get(arr) as? JsonObject)?.get(rid) as? JsonObject
+                fs.forEach { f -> if (str(cur?.get(f)) == null && (r.s(f) ?: "").isNotBlank()) n++ }
+                if (arr == "mlog") r.arr("how").forEachIndexed { i, h ->
+                    if (str(cur?.get("h$i")) == null && ((h as? JsonObject)?.s("v") ?: "").isNotBlank()) n++
+                }
+            }
+        }
+        return n
     }
 
     // 글 위에 붙는 한 줄이 무엇을 보일지 (옛 앱 trBar) — "on" 원문 보기 · "busy" 번역하는 중 · "go" 번역 보기 · "" 아무것도
@@ -192,7 +228,8 @@ object Tr {
         skip[key(coll, id)] = true      // 원어로 보겠다고 했으면 다시 자동으로 옮기지 않는다
         bump()
     }
-    fun auto(coll: String, id: String, src: String?, cmt: String? = null) {
+    fun auto(coll: String, id: String, src: String?, cmt: String? = null, doc: JsonObject? = null) {
+        keepDoc(coll, id, doc)
         if (Auth.user() == null) return
         val k = key(coll, id)
         val lg = lang()
@@ -215,8 +252,25 @@ object Tr {
                 val lg = lang()
                 busy[job.key] = true
                 try {
-                    val g = get(job.coll, job.id, lg)
+                    var g = get(job.coll, job.id, lg)
                     if (g != null) { got[job.key + ":" + lg] = g; on[job.key] = true }
+                    // ★ 한 번에 12000자까지만 옮기므로 기록이 많은 배는 여러 번 불러야 다 옮겨진다.
+                    //   빠진 칸이 줄어드는 동안만 다시 부른다 (안 줄면 오늘 한도를 다 썼거나 옮길 수 없는 칸 — 맴돌지 않는다)
+                    val doc = docs[job.key]
+                    if (job.coll == "boatPublic" && doc != null && g != null) {
+                        var left = missing(doc, g)
+                        var round = 0
+                        while (left > 0 && round < 4) {
+                            round++
+                            bump()
+                            val g2 = callTr(job.coll, job.id, lg) ?: break
+                            val left2 = missing(doc, g2)
+                            got[job.key + ":" + lg] = g2
+                            g = g2
+                            if (left2 >= left) break
+                            left = left2
+                        }
+                    }
                 } catch (_: Exception) { }      // 조용히 넘어간다 — 못 옮겼다고 화면을 막지 않는다
                 busy[job.key] = false
                 run -= 1
@@ -241,7 +295,7 @@ object Tr {
             }
             val src = runCatching { srcOf(r) }.getOrDefault("")
             if (src.isBlank()) return@forEach
-            auto(coll, id, src)
+            auto(coll, id, src, doc = r)
         }
     }
     // 배 소개를 글자로 (옛 앱 introText) — 사진 · 영상은 뺀다

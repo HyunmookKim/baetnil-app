@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -81,7 +82,18 @@ fun Shell(onSignOut: () -> Unit) {
         ) { m, r, v, i, l -> kr.baetnil.app.data.Gear.Db(m, r, v, i, l) }
             .collect { kr.baetnil.app.data.Gear.db.value = it }
     }
-    if (setup) { BoatSetup(onDone = { setup = false }); return }
+    // 옛 앱 navNativeBack · navBackKind — 맨 아래 받는 자리. 위에 뜬 화면은 저마다의 BackHandler 가 먼저 받는다.
+    //   첫 탭(오늘)이 아니면 오늘로, 오늘이면 2초 안에 한 번 더 눌러야 앱이 닫힌다 (navExitAt · navSayExit)
+    val act = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    var exitAt by remember { mutableStateOf(0L) }
+    BackHandler {
+        if (main != Main.Home) { main = Main.Home; return@BackHandler }
+        val now = System.currentTimeMillis()
+        if (now - exitAt < 2000) { act?.finish(); return@BackHandler }
+        exitAt = now
+        Say.snack(t("한 번 더 누르면 앱이 닫힙니다"))
+    }
+    if (setup) { BackHandler { setup = false }; BoatSetup(onDone = { setup = false }); return }
     if (tasks) {
         MyTasksScreen { tasks = false }
         return

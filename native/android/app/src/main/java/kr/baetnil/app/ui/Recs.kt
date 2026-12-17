@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -145,6 +146,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
     val live = remember { booleanArrayOf(true, false) }      // [0] 창이 열려 있다 · [1] 저장하고 닫았다
     val startUrls = remember(start) { Photos.urlsOf(start) }
     fun cancel() { live[0] = false; Photos.drop(Photos.urlsOf(o) - startUrls.toSet()); onClose() }
+    BackHandler { cancel() } // 옛 앱처럼 뒤로 가기 = 취소
     fun addPhotos(slot: String, files: List<ByteArray>) {
         if (voy && Photos.slotGet(o, slot).size + files.size > Photos.VPH_MAX) {
             Say.tell(kr.baetnil.app.I18n.tsub("사진은 한 곳에 최대 {n}장까지 추가할 수 있습니다.", mapOf("n" to Photos.VPH_MAX))); return

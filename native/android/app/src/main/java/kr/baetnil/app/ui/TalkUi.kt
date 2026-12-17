@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -272,6 +273,7 @@ private fun TalkRow(po: JsonObject, onOpen: () -> Unit) {
 // ── 글 하나 (옛 앱 openTalk)
 @Composable
 fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val scope = rememberCoroutineScope()
     val sem = LocalSem.current
     val locked by Store.locked.collectAsState()

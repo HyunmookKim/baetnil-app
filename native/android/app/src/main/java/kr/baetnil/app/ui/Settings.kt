@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +35,9 @@ private val COUNTRIES = listOf("kr" to "대한민국", "jp" to "일본", "ru" to
 @Composable
 fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) {
     var page by remember { mutableStateOf("") }
+    // 2026-12-17 사장님 지적 — 하위 목록에서 뒤로 가면 설정이 통째로 닫혔다.
+    // 하위 화면이 열려 있으면 설정 첫 화면으로만 돌아온다. (하위 화면 자신의 BackHandler 가 먼저 받는다)
+    BackHandler { if (page.isNotEmpty()) page = "" else onClose() }
     if (page == "trash") { Trash { page = "" }; return }
     if (page == "trkint") { TrkInt { page = "" }; return }
     if (page == "muted") { MutedPeople { page = "" }; return }
@@ -198,6 +202,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
 // ★★★ 5.40 — 기록 간격 고르기 (옛 앱 openTrkInt). 고르는 값은 OsmAnd 그대로. 글은 이름과 값뿐이다.
 @Composable
 private fun TrkInt(onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     var cur by remember { mutableStateOf(kr.baetnil.app.Trk.intSec()) }
     val look = lookOf(Store.theme.collectAsState().value)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -238,6 +243,7 @@ private val KIND_LABEL = mapOf("sched" to "일정", "maint" to "정기점검", "
 
 @Composable
 fun Trash(onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val trash by Store.recs("trash").collectAsState(initial = emptyList())
     val mr by Store.recs("mrtrash").collectAsState(initial = emptyList())
     val items by Store.recs("items").collectAsState(initial = emptyList())

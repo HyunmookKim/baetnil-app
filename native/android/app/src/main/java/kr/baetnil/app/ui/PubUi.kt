@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -159,6 +160,7 @@ private fun setBiz(b: JsonObject, on: Boolean) {
 // ── 배 공개 설정 (옛 앱 openPublish)
 @Composable
 fun PublishScreen(boatId: String, onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val boats by Store.boats.collectAsState(initial = emptyList())
     val locked by Store.locked.collectAsState()
     val b = boats.firstOrNull { it.s("id") == boatId }

@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -46,6 +47,7 @@ private class AGo(val person: (String) -> Unit, val talk: (JsonObject) -> Unit, 
 
 @Composable
 fun AdminScreen(onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val adm by News.admin.collectAsState()
     if (adm == null || !News.isAdmin(null) || News.amSeriesOnly()) {
         LaunchedEffect(Unit) { Say.tell(t("운영자만 볼 수 있습니다")); onClose() }

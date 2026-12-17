@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -46,6 +47,7 @@ private fun SmallChip(s: String) =
 // 옛 앱 wxSpotList — 「날씨 지점」 머리 · 안내 · 지점 줄(수정·삭제는 편집 중일 때만) · 「+ 지도에서 선택해 추가」
 @Composable
 fun SpotList(locked: Boolean, curId: String?, spots: List<JsonObject>, onBack: () -> Unit, onAdd: () -> Unit, onEdit: (JsonObject) -> Unit) {
+    BackHandler { onBack() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val scope = rememberCoroutineScope()
     val sem = LocalSem.current
     Column(Modifier.fillMaxSize()) {

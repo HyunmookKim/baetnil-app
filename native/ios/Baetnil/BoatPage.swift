@@ -219,7 +219,7 @@ struct BoatPageCover: View {
                                 Text(Names.nameFor(x.s("port"))).font(.system(size: 13)).foregroundStyle(OldColor.of(0x8A97A8, st.theme))
                             }.padding(.top, 10)
                             // ★ 4.70 — 내 말이 아닌 배 소개는 알아서 옮긴다. 단추는 「원문 보기」
-                            if k == "intro" && !x.arr("intro").isEmpty { TrBar(coll: "boatPublic", id: x.id, src: tr.pubBoatText(x)) }
+                            if k == "intro" && !x.arr("intro").isEmpty { let _ = tr.keepDoc("boatPublic", x.id, x); TrBar(coll: "boatPublic", id: x.id, src: tr.pubBoatText(x)) }
                             if mine { ONone(s: I18n.t("이미 이 배의 구성원입니다")) }
                             else {
                                 Button { joinUI() } label: { Text(I18n.t("이 배에 참여 신청")).fontWeight(.bold).frame(maxWidth: .infinity).frame(minHeight: 48) }

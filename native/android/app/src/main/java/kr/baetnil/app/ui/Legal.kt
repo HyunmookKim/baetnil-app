@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -60,6 +61,7 @@ object LegalDocs {
 
 @Composable
 fun LegalScreen(start: String = "terms", onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val keys = LegalDocs.keys
     var key by remember { mutableStateOf(if (start in keys) start else "terms") }
     val scope = rememberCoroutineScope()

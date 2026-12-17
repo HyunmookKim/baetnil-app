@@ -88,7 +88,12 @@ struct OthersView: View {
                 Color.clear.frame(height: 0).task(id: rows.prefix(30).map { $0.b.id + ":" + $0.r.id }.joined(separator: ",")) {
                     var seen = Set<String>()
                     for o in rows.prefix(30) where !o.b.id.isEmpty && seen.insert(o.b.id).inserted {
-                        Tr.shared.auto("boatPublic", o.b.id, Tr.shared.pubBoatText(o.b))
+                        Tr.shared.auto("boatPublic", o.b.id, Tr.shared.pubBoatText(o.b), doc: o.b)
+                    }
+                    // ★ 2026-12-17 — 옛 정비 기록(maint 배열)과 장비 이름은 서버 tr 이 옮기는 칸에 없다.
+                    //   옛 앱 4.81 「보이는 모든 글자는 보는 사람 말로」 — 문서 길로 못 가는 글자는 trText(옛 앱 trWordsAuto) 로 옮긴다.
+                    if kind == "maint" {
+                        Tr.shared.wordsAuto(rows.prefix(30).flatMap { o in [o.old ? o.r.s("title") : nil, o.r.s("gear")].compactMap { $0 } }.filter { !$0.isEmpty })
                     }
                 }
             }
@@ -129,7 +134,7 @@ private struct ExpRow: View {
     private var title: String {
         let r = o.r
         if kind == "voyage" { let n = Oth.pubVoyName(r); return tr.inArr("voyage", r.id, "title", n.isEmpty ? (r.s("date") ?? "") : n, o.b.id) }
-        if kind == "maint" { return tr.inArr(o.old ? "maint" : "mlog", r.id, "title", r.s("title") ?? "", o.b.id) }
+        if kind == "maint" { let v = tr.inArr(o.old ? "maint" : "mlog", r.id, "title", r.s("title") ?? "", o.b.id); return o.old ? tr.word(v) : v }
         return tr.inArr("review", r.id, "title", (r.s("title") ?? "").isEmpty ? (r.s("kind") ?? "") : r.s("title")!, o.b.id)
     }
     private var subs: [String] {
@@ -140,7 +145,7 @@ private struct ExpRow: View {
                 .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")]
         }
         if kind == "maint" {
-            let g = (r.s("gear") ?? "").isEmpty ? [r.s("maker"), r.s("model")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ") : r.s("gear")!
+            let g = (r.s("gear") ?? "").isEmpty ? [r.s("maker"), r.s("model")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ") : tr.word(r.s("gear")!)
             let w: String? = Pub.truthy(r.o["work"]) ? I18n.tsub("소요 시간 {v}", ["v": Oth.durOf(r.o["work"])]) : nil
             return [[g, (r.s("kind") ?? "").isEmpty ? nil : I18n.t(r.s("kind")!), r.s("date"), w].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")]
         }

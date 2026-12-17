@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -21,6 +22,7 @@ import kr.baetnil.app.t
  */
 @Composable
 fun SeriesWrite(x: JsonObject?, rows: List<JsonObject>, onClose: () -> Unit, onSaved: (JsonObject) -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val scope = rememberCoroutineScope()
     val sem = LocalSem.current
     var mine by remember { mutableStateOf(if (x != null) News.seriesMine(x) else true) }

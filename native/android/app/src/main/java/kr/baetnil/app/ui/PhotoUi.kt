@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -170,6 +171,7 @@ fun VoyPhotoBox(list: List<String>, edit: Boolean, onFiles: (List<ByteArray>) ->
 /** 사진 보기 — 옛 앱 #photoView: 어두운 바탕 · ‹ › · × · 「i / n」 · 「{n}배」 · 두 손가락 · 두 번 톡(2.5배) · 끌기 · 1~6배 · 움직였으면 바탕을 눌러도 안 닫힌다 */
 @Composable
 fun PhotoViewer(list: List<String>, start: Int, onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     if (list.isEmpty()) { onClose(); return }
     var idx by remember { mutableIntStateOf(start.coerceIn(0, list.size - 1)) }
     var s by remember { mutableFloatStateOf(1f) }

@@ -205,8 +205,8 @@ final class Tr: ObservableObject {
         return "\(v)"
     }
     // 함수를 부르기 전에 먼저 글 밑을 들여다본다 (옛 앱 window.__tr.get) — 글(JSON)로 넘긴다
-    nonisolated private static func fetch(_ coll: String, _ id: String, _ lang: String) async throws -> String? {
-        if let d = try? await Firestore.firestore().collection(coll).document(id).collection("tr").document(lang).getDocument(),
+    nonisolated private static func fetch(_ coll: String, _ id: String, _ lang: String, force: Bool = false) async throws -> String? {
+        if !force, let d = try? await Firestore.firestore().collection(coll).document(id).collection("tr").document(lang).getDocument(),
            d.exists, let m = d.data() {
             return JSONText.str((plain(m) as? [String: Any]) ?? [:])
         }
@@ -214,10 +214,46 @@ final class Tr: ObservableObject {
         guard let m = r.data as? [String: Any] else { return nil }
         return JSONText.str((plain(m) as? [String: Any]) ?? [:])
     }
-    func get(_ coll: String, _ id: String, _ lang: String) async throws -> J? {
-        guard let s = try await Tr.fetch(coll, id, lang) else { return nil }
+    //   ★ 2026-12-17 사장님 지적 — 일본어로 바꿨는데 남의 배 항해일지 · 정비수첩 제목이 한국어로 남았다.
+    //     서버 함수 tr 은 배 하나에 한 번 부를 때 LIST_TOTAL(12000자)까지만 옮기고 「못 옮긴 칸은 다음에 다시 온다」 고 되어 있다.
+    //     그런데 앱은 담아 둔 것(…/tr/{말})이 있으면 그것만 읽고 함수를 다시 안 불렀다 → 처음에 못 옮긴 기록은 영영 원문.
+    //     그래서 배 문서를 알면, 담아 둔 것에 빠진 칸이 있을 때 함수를 부른다(서버 listNeed 와 같은 셈).
+    //     서버는 빠진 칸만 옮기고 나머지는 담아 둔 것 그대로 주므로 값이 두 번 들지 않는다. 안드로이드 Tr.kt 와 같다.
+    func get(_ coll: String, _ id: String, _ lang: String, force: Bool = false) async throws -> J? {
+        guard let s = try await Tr.fetch(coll, id, lang, force: force) else { return nil }
         let o = JSONText.obj(s)
-        return o.isEmpty ? nil : J(o: o)
+        if o.isEmpty { return nil }
+        let g = J(o: o)
+        if !force, coll == "boatPublic", let doc = docs[key(coll, id)], missing(doc, g) > 0 {
+            return try await get(coll, id, lang, force: true)
+        }
+        return g
+    }
+    // 배 문서 (목록에서 넘겨받는다) — 담아 둔 번역에 빠진 칸을 세는 데만 쓴다
+    private var docs: [String: J] = [:]
+    func keepDoc(_ coll: String, _ id: String, _ doc: J?) { if let doc { docs[key(coll, id)] = doc } }
+    // 서버 함수 tr 의 OK.boatPublic 과 같은 칸 — 글자가 있는데 담아 둔 번역에 없는 칸 수 (서버 listNeed 와 같은 셈)
+    private let LIST_F: [(String, [String])] = [("mlog", ["title", "note", "used"]),
+        ("voyage", ["title", "note", "from", "to"]),
+        ("review", ["title", "text", "bad", "note", "used"])]
+    func missing(_ doc: J, _ kept: J?) -> Int {
+        func has(_ m: [String: Any]?, _ f: String) -> Bool { if let v = m?[f], !(v is NSNull) { return true }; return false }
+        func txt(_ v: Any?) -> Bool { !Val.str(v).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        var n = 0
+        for f in ["name", "port"] where !has(kept?.o, f) && txt(doc.o[f]) { n += 1 }
+        let L = kept?.o["L"] as? [String: Any]
+        for (arr, fs) in LIST_F {
+            for re in doc.arr(arr) {
+                guard let r = re as? [String: Any] else { continue }
+                let rid = Val.str(r["id"]); if rid.isEmpty { continue }
+                let cur = (L?[arr] as? [String: Any])?[rid] as? [String: Any]
+                for f in fs where !has(cur, f) && txt(r[f]) { n += 1 }
+                if arr == "mlog" {
+                    for (i, h) in ((r["how"] as? [Any]) ?? []).enumerated() where !has(cur, "h\(i)") && txt((h as? [String: Any])?["v"]) { n += 1 }
+                }
+            }
+        }
+        return n
     }
 
     // 글 위에 붙는 한 줄이 무엇을 보일지 (옛 앱 trBar) — "on" 원문 보기 · "busy" 번역하는 중 · "go" 번역 보기 · "" 아무것도
@@ -259,7 +295,8 @@ final class Tr: ObservableObject {
         skip[key(coll, id)] = true      // 원어로 보겠다고 했으면 다시 자동으로 옮기지 않는다
         bump()
     }
-    func auto(_ coll: String, _ id: String, _ src: String?, _ cmt: String? = nil) {
+    func auto(_ coll: String, _ id: String, _ src: String?, _ cmt: String? = nil, doc: J? = nil) {
+        keepDoc(coll, id, doc)
         guard signedIn else { return }
         let k = key(coll, id), lg = lang()
         if skip[k] == true || on[k] == true || busy[k] == true { return }
@@ -276,9 +313,24 @@ final class Tr: ObservableObject {
             Task { @MainActor in
                 let lg = self.lang()
                 self.busy[job.key] = true
-                if let g = try? await self.get(job.coll, job.id, lg) {
+                if var g = try? await self.get(job.coll, job.id, lg) {
                     self.got[job.key + ":" + lg] = g
                     self.on[job.key] = true
+                    // ★ 한 번에 12000자까지만 옮기므로 기록이 많은 배는 여러 번 불러야 다 옮겨진다.
+                    //   빠진 칸이 줄어드는 동안만 다시 부른다 (안 줄면 오늘 한도를 다 썼거나 옮길 수 없는 칸 — 맴돌지 않는다)
+                    if job.coll == "boatPublic", let doc = self.docs[job.key] {
+                        var left = self.missing(doc, g), round = 0
+                        while left > 0 && round < 4 {
+                            round += 1
+                            self.bump()
+                            guard let g2 = try? await self.get(job.coll, job.id, lg, force: true) else { break }
+                            let left2 = self.missing(doc, g2)
+                            self.got[job.key + ":" + lg] = g2
+                            g = g2
+                            if left2 >= left { break }
+                            left = left2
+                        }
+                    }
                 }       // 조용히 넘어간다 — 못 옮겼다고 화면을 막지 않는다
                 self.busy[job.key] = false
                 self.run -= 1
@@ -301,7 +353,7 @@ final class Tr: ObservableObject {
                 }
                 let src = srcOf(r)
                 if src.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { continue }
-                self.auto(coll, id, src)
+                self.auto(coll, id, src, doc: r)
             }
         }
     }

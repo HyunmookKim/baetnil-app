@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -59,6 +60,7 @@ fun TaskRow(o: JsonObject, set: (JsonObject) -> Unit) {
 // ── 내 할 일 (옛 앱 openMyTasks)
 @Composable
 fun MyTasksScreen(onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val boat by Store.boat.collectAsState(initial = null)
     val locked by Store.locked.collectAsState()
     val vr by Logic.vrFlow.collectAsState()

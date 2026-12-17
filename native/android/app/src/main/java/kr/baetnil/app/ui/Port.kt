@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -184,6 +185,7 @@ fun PosRow(b: JsonObject, locked: Boolean, onPick: () -> Unit) {
 // ── 배 정보 — 옛 앱 openBoat('info') 의 위쪽(이름 · 종류 · 홈포트 · 위치 · 제조사 · 모델 · 연식)
 @Composable
 fun BoatInfo(boatId: String, onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val boats by Store.boats.collectAsState(initial = emptyList())
     val locked by Store.locked.collectAsState()
     val b = boats.firstOrNull { it.s("id") == boatId }
@@ -252,6 +254,7 @@ private fun BoatText(b: JsonObject, key: String, label: String, ph: String, lock
 // ── 홈포트 위치 고르기 — 옛 앱 openPortPick (취소 · 홈포트 위치 · 저장 / 지도 52vh / 현재 위치로)
 @Composable
 fun PortPick(b: JsonObject, onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val c = LocalContext.current
     val st = remember { SeaMapState() }
     val cur = b.n("lat")?.let { la -> b.n("lon")?.let { lo -> LL(la, lo) } }

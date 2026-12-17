@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.activity.compose.BackHandler
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -67,6 +68,7 @@ private fun PRow(lbl: String, v: String, dash: Boolean = false) {
 // ── 회원 프로필 (옛 앱 openProfile)
 @Composable
 fun ProfileView(uid: String, name: String, onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val me = Me.uid()
     val mine = uid == me
     val myNameV by MyName.ver.collectAsState()
@@ -162,6 +164,7 @@ fun ProfCard() {
 //   저장은 위 오른쪽 「저장」. 바꾼 것이 있으면 나가기 전에 묻는다.
 @Composable
 fun ProfEdit(onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val scope = rememberCoroutineScope()
     val boats by Store.boats.collectAsState(initial = emptyList())
     val p0 = remember { Prof.mine.value ?: Prof.blank() }

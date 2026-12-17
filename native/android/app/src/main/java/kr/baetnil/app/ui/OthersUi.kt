@@ -116,8 +116,11 @@ fun OthersScreen(kind: String) {
                         rows.take(30).forEach { o ->
                             val bid = o.b.s("id") ?: return@forEach
                             if (!seen.add(bid)) return@forEach
-                            Tr.auto("boatPublic", bid, Tr.pubBoatText(o.b))
+                            Tr.auto("boatPublic", bid, Tr.pubBoatText(o.b), doc = o.b)
                         }
+                        // ★ 2026-12-17 — 옛 정비 기록(maint 배열)과 장비 이름은 서버 tr 이 옮기는 칸에 없다.
+                        //   옛 앱 4.81 「보이는 모든 글자는 보는 사람 말로」 — 문서 길로 못 가는 글자는 trText(옛 앱 trWordsAuto) 로 옮긴다.
+                        if (kind == "maint") Tr.wordsAuto(rows.take(30).flatMap { o -> listOfNotNull(if (o.old) o.r.s("title") else null, o.r.s("gear")) }.filter { it.isNotBlank() })
                     }
                     LazyColumn(Modifier.fillMaxSize()) {
                     items(rows.take(200)) { o ->
@@ -145,7 +148,7 @@ private fun ExpRow(kind: String, o: Oth.Row) {
     val rid = r.s("id") ?: ""
     val title = when (kind) {
         "voyage" -> Tr.inArr("voyage", rid, "title", Oth.pubVoyName(r).ifEmpty { r.s("date") ?: "" }, bid)
-        "maint" -> Tr.inArr(if (o.old) "maint" else "mlog", rid, "title", r.s("title") ?: "", bid)
+        "maint" -> Tr.inArr(if (o.old) "maint" else "mlog", rid, "title", r.s("title") ?: "", bid).let { if (o.old) Tr.word(it) else it }
         else -> Tr.inArr("review", rid, "title", (r.s("title") ?: "").ifEmpty { r.s("kind") ?: "" }, bid)
     }
     val subs: List<String> = when (kind) {
@@ -155,7 +158,7 @@ private fun ExpRow(kind: String, o: Oth.Row) {
                 .filter { !it.isNullOrEmpty() }.joinToString(" · "))
         }
         "maint" -> {
-            val g = (r.s("gear") ?: "").ifEmpty { listOfNotNull(r.s("maker"), r.s("model")).filter { it.isNotEmpty() }.joinToString(" ") }
+            val g = Tr.word(r.s("gear") ?: "").ifEmpty { listOfNotNull(r.s("maker"), r.s("model")).filter { it.isNotEmpty() }.joinToString(" ") }
             val w = if (Pub.truthy(r["work"])) I18n.tsub("소요 시간 {v}", mapOf("v" to Oth.durOf(r["work"]))) else null
             listOf(listOf(g, r.s("kind")?.takeIf { it.isNotEmpty() }?.let { t(it) }, r.s("date"), w).filter { !it.isNullOrEmpty() }.joinToString(" · "))
         }
