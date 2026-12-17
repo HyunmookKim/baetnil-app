@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #111
+결과: failure
+커밋: ca1aa69 아이폰 스토어: 애플 클라우드 서명으로 (인증서 취소·비밀 열쇠 보관 없이). 옛 fastlane 방식은 SIGN_MODE=…
+시작: 2026-12-17T12:45:11Z · 끝: 2026-12-17T13:00:14Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50055922916
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+
