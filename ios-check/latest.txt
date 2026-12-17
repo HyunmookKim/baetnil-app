@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #453
+워크플로: iOS build check (ios-check) #454
 결과: success
-커밋: c57dd8f 번역: 남의 배 캐시에 빠진 칸이 있으면 함수를 다시 부름 · 옛 정비 제목·장비 낱말 번역 / 안드로이드 뒤로 가기: 화면…
-시작: 2026-12-17T02:45:03Z · 끝: 2026-12-17T02:50:04Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49961875444
+커밋: 7e00636 12번 사진 #93 대조: 글자색 검정 버그 · 카드 · 바탕 · 단추 · 아래 탭을 옛 앱 값으로
+시작: 2026-12-17T02:49:48Z · 끝: 2026-12-17T02:53:57Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49962530482
 
 ── 작업: build → success
   1. Set up job → success
