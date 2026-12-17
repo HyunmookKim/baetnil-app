@@ -16,6 +16,29 @@ struct SettingsView: View {
     @State private var lang = I18n.lang()
     @State private var info: String? = nil
     @State private var join = false
+    @State private var wipe = false
+
+    // 옛 askDelBoat — 되돌릴 수 없으므로 무엇이 사라지는지 정확히 알린다. 그 뒤 배 이름을 그대로 적어야 지운다
+    private func askDel(_ b: J) {
+        Task {
+            if !BoatDel.canDel(b) { Say.tell(I18n.t("선주만 배를 삭제할 수 있습니다")); return }
+            if !(await needEdit("배를 삭제합니다.")) { return }
+            let nm = b.s("name") ?? ""
+            let isCur = b.id == st.cur
+            let n = isCur ? st.allRecs(b.id, "items").count : 0
+            let what = isCur ? I18n.tsub("물품 {n}개와 정비·수리·항해일지·도면", ["n": n]) : I18n.t("물품과 정비·수리·항해일지·도면")
+            if !(await Say.ask(I18n.tsub("'{name}' 을(를) 지울까요?", ["name": nm]) + "\n\n" +
+                    I18n.tsub("이 배의 {what} 기록이 모두 삭제됩니다.", ["what": what]) + "\n" +
+                    I18n.t("되돌릴 수 없습니다.") + "\n\n" + I18n.t("먼저 파일로 저장해 두시길 권합니다."), ok: I18n.t("삭제"), warn: true)) { return }
+            guard let v = await Say.askText(I18n.t("배 삭제 확인"), I18n.tsub("되돌릴 수 없습니다. 지우려면 '{name}' 을 그대로 적어 주세요.", ["name": nm]),
+                                            ph: nm, ok: I18n.t("삭제")) else { return }
+            if v.trimmingCharacters(in: .whitespacesAndNewlines) != nm.trimmingCharacters(in: .whitespacesAndNewlines) {
+                Say.tell(I18n.t("이름이 일치하지 않아 삭제하지 않았습니다"), big: true); return
+            }
+            await st.delBoat(b.id)
+            if st.boatCount() == 0 { onClose(); onNewBoat() }
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -32,6 +55,12 @@ struct SettingsView: View {
                             onClose()
                             onSignOut()
                         }
+                        // 옛 wipeLink — 계정 지우기는 한 겹 안으로. 단추가 아니라 글씨 하나로 두어 손이 미끄러져 눌리는 자리에서 뺀다
+                        VStack(spacing: 4) {
+                            Button { wipe = true } label: { Text(I18n.t("계정 삭제")).foregroundStyle(Sem.cur.red) }.buttonStyle(.borderless)
+                            Text(I18n.t("계정을 삭제하면 클라우드 기록과 내가 올린 정박지·중고 장터가 함께 삭제됩니다. 커뮤니티 글·댓글은 남고, 글쓴이는 「탈퇴한 회원」으로 보입니다."))
+                                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        }.frame(maxWidth: .infinity)
                     } else {
                         Button(I18n.t("로그인")) { onClose(); onSignOut() }
                     }
@@ -48,6 +77,8 @@ struct SettingsView: View {
                             }.buttonStyle(.borderless)
                             // 배 정보 — 이름 · 종류 · 홈포트 · 지도 위치 · 제조사 · 모델 · 연식
                             Button(I18n.t("정보")) { info = b.id }.buttonStyle(.borderless)
+                            // 옛 openFleet — 선주에게만 [삭제] (감추지 않는다 — 누르면 잠금을 되묻는다)
+                            if BoatDel.canDel(b) { Button { askDel(b) } label: { Text(I18n.t("삭제")).foregroundStyle(Sem.cur.red) }.buttonStyle(.borderless) }
                         }
                     }
                     Button("+ " + I18n.t("배 등록")) { onNewBoat() }
@@ -155,6 +186,7 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .navigationDestination(isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) { BoatInfo(boatId: info ?? "") }
             .navigationDestination(isPresented: $join) { JoinByCode { join = false } }
+            .navigationDestination(isPresented: $wipe) { WipeView(onClose: { wipe = false }, onSignOut: { onClose(); onSignOut() }) }
             .navigationTitle(I18n.t("설정"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기"), action: onClose) } }
         }

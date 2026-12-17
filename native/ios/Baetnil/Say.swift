@@ -7,7 +7,8 @@ import UIKit
 //   창은 옛 앱처럼 하나씩 차례로 뜬다(tellShow 줄). 기록 창(시트) 위에서도 보이게 맨 위 화면에 띄운다.
 @MainActor
 enum Say {
-    private struct Job { let msg: String; let ok: String; let no: String?; let warn: Bool; let done: (Bool) -> Void }
+    private struct Job { let msg: String; let ok: String; let no: String?; let warn: Bool; let done: (Bool) -> Void
+        var title: String? = nil; var ph: String? = nil; var got: ((String?) -> Void)? = nil }
     private static var q: [Job] = []
     private static var showing = false
 
@@ -18,6 +19,13 @@ enum Say {
     static func ask(_ msg: String, ok: String = I18n.t("확인"), no: String = I18n.t("닫기"), warn: Bool = false) async -> Bool {
         await withCheckedContinuation { (c: CheckedContinuation<Bool, Never>) in
             q.append(Job(msg: msg, ok: ok, no: no, warn: warn, done: { c.resume(returning: $0) })); next()
+        }
+    }
+
+    // 옛 앱 form([{label, ph}]) 한 칸짜리 — 정해진 글자를 그대로 적게 하는 확인 (배 삭제 · 계정 삭제). 닫으면 nil
+    static func askText(_ title: String, _ msg: String, ph: String, ok: String, warn: Bool = true) async -> String? {
+        await withCheckedContinuation { (c: CheckedContinuation<String?, Never>) in
+            q.append(Job(msg: msg, ok: ok, no: I18n.t("취소"), warn: warn, done: { _ in }, title: title, ph: ph, got: { c.resume(returning: $0) })); next()
         }
     }
 
@@ -36,8 +44,12 @@ enum Say {
             return
         }
         showing = true
-        let a = UIAlertController(title: nil, message: j.msg, preferredStyle: .alert)
-        func fin(_ v: Bool) { q.removeFirst(); showing = false; j.done(v); next() }
+        let a = UIAlertController(title: j.title, message: j.msg, preferredStyle: .alert)
+        if let ph = j.ph { a.addTextField { tf in tf.placeholder = ph; tf.font = .systemFont(ofSize: 17); tf.autocorrectionType = .no; tf.autocapitalizationType = .none } }
+        func fin(_ v: Bool) {
+            let txt = a.textFields?.first?.text ?? ""
+            q.removeFirst(); showing = false; j.done(v); j.got?(v ? txt : nil); next()
+        }
         if let n = j.no { a.addAction(UIAlertAction(title: n, style: .cancel) { _ in MainActor.assumeIsolated { fin(false) } }) }
         a.addAction(UIAlertAction(title: j.ok, style: j.warn ? .destructive : .default) { _ in MainActor.assumeIsolated { fin(true) } })
         vc.present(a, animated: true)

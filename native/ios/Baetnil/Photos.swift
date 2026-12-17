@@ -206,6 +206,17 @@ enum Photos {
         let list = urls.filter { isUrl($0) }; if list.isEmpty { return }
         Task.detached { for u in list { await del(u); try? FileManager.default.removeItem(at: keepFile(u)); mem.removeObject(forKey: u as NSString) } }
     }
+    // 옛 dropMinePhotos — 배 · 계정을 지울 때는 다 지울 때까지 기다린다 (그 뒤 계정이 없어지면 못 지운다)
+    static func dropWait(_ urls: [String]) async {
+        var seen = Set<String>()
+        for u in urls where isUrl(u) && seen.insert(u).inserted {
+            await del(u); try? FileManager.default.removeItem(at: keepFile(u)); mem.removeObject(forKey: u as NSString)
+        }
+    }
+    // 옛 wipeLocal — 이 기기에 챙겨 둔 사진도 지운다
+    static func wipeKept() {
+        try? FileManager.default.removeItem(at: keepDir()); mem.removeAllObjects()
+    }
 
     // ── 폰에 챙겨 둔 사진 (옛 앱 PHOTO_CACHE)
     private static func keepDir() -> URL {
@@ -260,6 +271,8 @@ enum Photos {
     nonisolated(unsafe) private static var online = true
     nonisolated(unsafe) private static let mon: NWPathMonitor = { let m = NWPathMonitor(); m.pathUpdateHandler = { p in Photos.online = p.status == .satisfied }; m.start(queue: DispatchQueue(label: "bt.net")); return m }()
     static func start() { _ = mon }
+    // 계정 삭제가 쓴다 (옛 doWipe 의 navigator.onLine)
+    static var isOnline: Bool { _ = mon; return online }
     // 폰 여유의 4분의 1까지만
     private static func keepN() -> Int {
         let v = try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])

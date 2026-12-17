@@ -236,6 +236,21 @@ final class Store: ObservableObject {
         pick(id)
     }
 
+    // ── 배 지우기 (옛 doDelBoat) — 확인은 화면이 받는다
+    func delBoat(_ id: String) async {
+        // ★ 지금 배를 지우는데 그 배 항해를 기록 중이면 먼저 멈춘다 (4.139)
+        if Trk.now?.boat == id { await Trk.stop() }
+        await BoatDel.local(id)
+        await BoatDel.cloud(id)
+        if cur == id {
+            let next = boats.first { $0.id != id }?.id
+            cur = next
+            if let next { UserDefaults.standard.set(next, forKey: "bt_curboat") } else { UserDefaults.standard.removeObject(forKey: "bt_curboat") }
+            Trk.boatChanged()
+        }
+        kick()
+    }
+
     // 배 정보 고치기 — 옛 앱 saveBoat (배 문서 통째로 다시 쓴다)
     func saveBoat(_ o: J) {
         let id = o.id
@@ -250,6 +265,7 @@ final class Store: ObservableObject {
         guard let r = try? db.q.read({ d in try BoatRow.filter(Column("id") == id).fetchOne(d) }) else { return nil }
         return J(o: JSONText.obj(r.json))
     }
+    func boatCount() -> Int { (try? db.q.read { d in try BoatRow.fetchCount(d) }) ?? 0 }
     func allRecs(_ boat: String, _ coll: String) -> [J] {
         let rows = (try? db.q.read { d in try Rec.filter(Column("boatId") == boat && Column("coll") == coll && Column("deleted") == false).fetchAll(d) }) ?? []
         return rows.map { J(o: JSONText.obj($0.json)) }
@@ -300,6 +316,8 @@ final class Store: ObservableObject {
 
     nonisolated private static func refresh(db: LocalDb, me: String, cur: String?) async -> Bool {
         let cloud = Cloud()
+        // 옛 retryBoatDels — 전에 지우다 만 배부터 (클라우드에 주인 없는 배 문서가 남지 않게)
+        await BoatDel.retry()
         do {
             // ① 내 배 목록 (옛 mergeCloudBoats — 구성원은 합친다, 연료 설정은 나중에 고친 쪽)
             let list = try await cloud.myBoats(uid: me).map { JSONText.str($0) }
@@ -333,8 +351,12 @@ final class Store: ObservableObject {
                 do {
                     try await Firestore.firestore().collection("boats").document(b.id).setData(body, merge: true)
                     try await db.q.write { d in var r = b; r.dirty = false; try r.save(d) }
+                    await BoatIdx.put(o)      // 운영자 목록 한 줄 (옛 __saveBoat → __boatIndex.put) — 안 돼도 배 저장은 된 것이다
                 } catch {}
             }
+            // 옛 ensureBoatIndex — 켤 때 한 번, 내가 선주인 배
+            let allB = try await db.q.read { d in try BoatRow.fetchAll(d) }.map { JSONText.obj($0.json) }
+            await BoatIdx.ensure(allB)
             // ③ 지금 배 기록 받기 → 올리기
             let id = try await db.q.read { d in try cur ?? BoatRow.fetchOne(d)?.id }
             if let id { try await Sync(db: db, cloud: cloud).boat(id) }
