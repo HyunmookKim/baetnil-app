@@ -1,15 +1,9 @@
-워크플로: 새 앱 빌드 (native-build) #95
+워크플로: 새 앱 빌드 (native-build) #98
 결과: success
-커밋: 7e00636 12번 사진 #93 대조: 글자색 검정 버그 · 카드 · 바탕 · 단추 · 아래 탭을 옛 앱 값으로
-시작: 2026-12-17T02:49:48Z · 끝: 2026-12-17T03:06:06Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49962530474
+커밋: 87da9d6 새 앱 빌드
+시작: 2026-12-17T02:52:57Z · 끝: 2026-12-17T03:10:49Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49962963220
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -20,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
