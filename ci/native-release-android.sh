@@ -3,6 +3,8 @@
 #   받는 값: VERSION(예 6.0) · GOOGLE_SERVICES_JSON · KS(열쇠 파일 base64) · KSPW · ALIAS · KEYPW
 #   ★ 열쇠는 기계의 임시 폴더에만 풀고 끝나면 지운다. 저장소·로그에 남기지 않는다.
 set -e
+# ★ 2026-12-17 시험 #3 실패 — 아래에서 cd 한 뒤 $(dirname "$0")(=ci) 가 안 맞아 native-r8check.sh 를 못 찾았다. 처음에 절대 경로로 잡아 둔다
+HERE="$(cd "$(dirname "$0")" && pwd)"
 # ★ 2026-12-17 HANDOFF 13번 — 판 번호는 5.x 소수점 뒤만 (옛 앱 APP_VER 보다 커야 한다)
 : "${VERSION:?판 번호가 없습니다}"
 bash "$(dirname "$0")/native-version-check.sh" "$VERSION"
@@ -29,6 +31,6 @@ gradle --no-daemon :app:bundleRelease :app:assembleRelease :app:testDebugUnitTes
 grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml || true
 if grep -h -o 'failures="[1-9][0-9]*"\|errors="[1-9][0-9]*"' app/build/test-results/testDebugUnitTest/*.xml >/dev/null 2>&1; then
   echo "::error::단위 검사에 실패가 있습니다 — 올리지 않습니다"; exit 1; fi
-bash "$(dirname "$0")/native-r8check.sh" "$PWD/app/build/outputs/apk/release/app-release.apk"
+bash "$HERE/native-r8check.sh" "$PWD/app/build/outputs/apk/release/app-release.apk"
 ls -la app/build/outputs/bundle/release/
 echo "판 $BAETNIL_VERSION_NAME ($BAETNIL_VERSION_CODE)"

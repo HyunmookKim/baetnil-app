@@ -35,7 +35,8 @@ struct SearchBox: View {
         let light = !Sem.cur.dark
         HStack(spacing: 9) {
             Image(systemName: "magnifyingglass").font(.system(size: 15)).foregroundStyle(Sem.cur.muted)
-            TextField("", text: $q, prompt: Text(ph).foregroundStyle(Sem.cur.muted)).font(.system(size: 16)).autocorrectionDisabled()
+            // prompt 는 Text 여야 한다 — Text 를 돌려주는 foregroundStyle 은 iOS 17 부터라 foregroundColor (빌드 #102 실패)
+            TextField("", text: $q, prompt: Text(ph).foregroundColor(Sem.cur.muted)).font(.system(size: 16)).autocorrectionDisabled()
         }
         .padding(.horizontal, 14).padding(.vertical, 13)
         .background(RoundedRectangle(cornerRadius: 13).fill(light ? Color(hex: 0xFAFAFA).opacity(0.30) : Color.black.opacity(0.30)))

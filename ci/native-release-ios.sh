@@ -19,7 +19,7 @@ node "$R/ci/seeds-extract.js"    # 새 배 기본값(옛 앱 그대로)
 node "$R/ci/legal-extract.js"    # 약관 · 개인정보 · 위치정보 약관(옛 앱 그대로)
 node "$R/ci/dg-extract.js"       # 기본 도면 · 기본 칸 번호(옛 앱 그대로)
 (cd "$R" && python3 scripts/check-names.py --swift && python3 scripts/brace-check.py $(git -C "$R" ls-files 'native/ios/*.swift') \
-   && python3 scripts/i18n-check.py $(git -C "$R" ls-files 'native/ios/*.swift'))
+   && python3 scripts/swift-api-check.py $(git -C "$R" ls-files 'native/ios/*.swift') && python3 scripts/i18n-check.py $(git -C "$R" ls-files 'native/ios/*.swift'))
 
 cd "$R/native/ios"
 command -v xcodegen >/dev/null || brew install xcodegen
