@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #455
+워크플로: iOS build check (ios-check) #457
 결과: success
-커밋: c99e76d 12번 로그인 화면: 단추마다 옛 줄 칸(#mrPanel.full .mrrow) 바탕을 깐다
-시작: 2026-12-17T02:51:24Z · 끝: 2026-12-17T02:54:29Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49962753284
+커밋: 444c4bf 13번 새 앱 스토어: 아이폰 스토어용 빌드 채움 · 판 번호 5.x 검사 · 안드로이드 R8 release 실제 실행 검사
+시작: 2026-12-17T02:56:46Z · 끝: 2026-12-17T03:02:52Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49963479027
 
 ── 작업: build → success
   1. Set up job → success
