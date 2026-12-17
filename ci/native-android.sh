@@ -48,16 +48,21 @@ case "${1:-build}" in
     n=0; until [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 5; n=$((n+1)); [ $n -gt 120 ] && { tail -n 30 /tmp/emu.log; exit 1; }; done
     $ADB shell settings put global window_animation_scale 0; $ADB shell settings put global transition_animation_scale 0
     $ADB install -r "$APK"
-    for theme in sunset light black; do for scr in welcome home; do
+    # 아래 탭 자리 — 화면 폭을 넷으로 나눈 가운데, 높이는 아래에서 (제스처 줄 24dp + 탭 줄 40dp)
+    read SW SH < <($ADB shell wm size | tail -n1 | sed 's/.*: //; s/x/ /' | tr -d '\r'); DEN=$($ADB shell wm density | tail -n1 | sed 's/.*: //' | tr -d '\r')
+    TY=$(( SH - (64 * DEN / 160) ))
+    for theme in sunset light black; do for scr in welcome home boat others community; do
       $ADB shell pm clear kr.baetnil.app >/dev/null
       for pm in POST_NOTIFICATIONS ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACTIVITY_RECOGNITION; do $ADB shell pm grant kr.baetnil.app android.permission.$pm 2>/dev/null || true; done
       $ADB shell cmd locale set-app-locales kr.baetnil.app --locales ko-KR >/dev/null 2>&1 || true   # ★ 옛 앱과 같은 한국어로 찍는다
-      W=false; [ $scr = home ] && W=true
+      W=true; [ $scr = welcome ] && W=false
       printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n<string name="bt_theme">%s</string>\n<boolean name="bt_welcome" value="%s" />\n<string name="bt_oldmoved">1</string>\n</map>\n' $theme $W > /tmp/b.xml
       $ADB push /tmp/b.xml /data/local/tmp/b.xml >/dev/null
       $ADB shell "run-as kr.baetnil.app sh -c 'mkdir -p shared_prefs && cp /data/local/tmp/b.xml shared_prefs/baetnil.xml'"
       $ADB shell am start -W -n kr.baetnil.app/.MainActivity >/dev/null
       sleep 15
+      case $scr in boat) TX=3;; others) TX=5;; community) TX=7;; *) TX=0;; esac
+      [ $TX -gt 0 ] && { $ADB shell input tap $(( SW * TX / 8 )) $TY; sleep 5; }
       $ADB exec-out screencap -p > $OUT/and-$theme-$scr.png
       $ADB shell am force-stop kr.baetnil.app
       echo "찍음 $theme $scr"

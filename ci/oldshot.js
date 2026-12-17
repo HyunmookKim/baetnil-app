@@ -17,12 +17,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const url = 'http://127.0.0.1:' + server.address().port + '/';
   const br = await chromium.launch({ executablePath: process.argv[2] });
   for (const theme of ['sunset', 'light', 'black']) {
-    for (const scr of ['welcome', 'home']) {
+    for (const scr of ['welcome', 'home', 'boat', 'others', 'community']) {   // ★ 12번 — 내 배 · 남의 배 · 커뮤니티 탭도
       const ctx = await br.newContext({ locale: 'ko-KR', viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
       await ctx.route(/googleapis|gstatic|firebaseio|firestore|open-meteo/, r => r.abort());
       await ctx.addInitScript(({ theme, scr }) => {
         try { localStorage.setItem('bt_setup', 'done'); localStorage.setItem('bt_theme', theme);
-          if (scr === 'home') localStorage.setItem('bt_welcome', 'done'); } catch (_) {}
+          if (scr !== 'welcome') localStorage.setItem('bt_welcome', 'done'); } catch (_) {}
         window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android',
           Plugins: { StatusBar: { setStyle: () => Promise.resolve(), setBackgroundColor: () => Promise.resolve() },
                      App: { addListener: () => Promise.resolve({ remove() {} }) } } };
@@ -31,7 +31,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       pg.on('pageerror', e => console.log('페이지 오류', theme, scr, String(e).slice(0, 200)));
       await pg.goto(url, { waitUntil: 'domcontentloaded' });
       await sleep(2500);
-      if (scr === 'home') { await pg.evaluate(() => { try { skipWelcome(); } catch (_) {} }); await sleep(1200); }
+      if (scr !== 'welcome') { await pg.evaluate(() => { try { skipWelcome(); } catch (_) {} }); await sleep(1200); }
+      if (!['welcome', 'home'].includes(scr)) { await pg.evaluate(t => { try { switchTab(t); } catch (_) {} }, scr); await sleep(2500); }
       await pg.screenshot({ path: path.join(OUT, `old-${theme}-${scr}.png`) });
       console.log('찍음', theme, scr);
       await ctx.close();

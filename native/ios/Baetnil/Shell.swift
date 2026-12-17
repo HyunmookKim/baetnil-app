@@ -28,7 +28,8 @@ struct ShellView: View {
     @StateObject private var st = Store.shared
     @ObservedObject private var nw = News.shared
     @ObservedObject private var feat = Feat.shared
-    @State private var main: MainTab = .home
+    // 사진 찍기(ci/native-ios.sh shots)만 실행 인자 -bt_shot_tab 으로 첫 탭을 고른다. 인자는 그 실행에만 있고 저장되지 않는다.
+    @State private var main: MainTab = ["boat": .boat, "others": .others, "community": .community][UserDefaults.standard.string(forKey: "bt_shot_tab") ?? ""] ?? .home
     @State private var sub: [MainTab: String] = [:]
     @State private var inner: [String: String] = [:]
     @State private var setup = false
