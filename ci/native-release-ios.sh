@@ -62,6 +62,12 @@ security set-keychain-settings -lut 21600 "$KC"
 security unlock-keychain -p ci "$KC"
 security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
 security default-keychain -s "$KC"
+# ★ 2026-12-17 — 서명은 기본으로 애플 클라우드 서명(SIGN_MODE=cloud).
+#   까닭: 옛 배포 인증서의 비밀 열쇠가 있던 깃허브 보관함(ios-dist-cert-v1)이 지워졌고, 애플 배포 인증서는 3개 한도라 새로 못 만든다.
+#   클라우드 서명은 인증서를 취소하지도, 비밀 열쇠를 보관하지도 않는다. 보관본은 서명 없이 만들고, 내보낼 때 애플이 서명한다.
+#   옛 방식(fastlane cert/sigh)은 SIGN_MODE=fastlane 으로 그대로 남겨 둔다.
+SIGN_MODE="${SIGN_MODE:-cloud}"
+if [ "$SIGN_MODE" = fastlane ]; then
 mkdir -p "$R/certs" "$RUNNER_TEMP/profiles"
 fastlane run cert development:false api_key_path:"$RUNNER_TEMP/asc_key.json" team_id:"$APPLE_TEAM_ID" \
   keychain_path:"$KC" keychain_password:ci output_path:"$R/certs"
@@ -92,12 +98,29 @@ proj.save
 puts "Baetnil 타깃 서명 설정 완료"
 RUBY
 
+else
+TEAM="$APPLE_TEAM_ID" BUNDLE_ID="$BUNDLE_ID" ruby - <<'RUBY'
+require 'xcodeproj'
+proj = Xcodeproj::Project.open('Baetnil.xcodeproj')
+app  = proj.targets.find { |t| t.name == 'Baetnil' }
+raise 'Baetnil 타깃을 못 찾음' unless app
+app.build_configurations.each do |c|
+  c.build_settings['CODE_SIGN_ENTITLEMENTS']    = 'Baetnil/Baetnil.entitlements'
+  c.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = ENV['BUNDLE_ID']
+  c.build_settings['DEVELOPMENT_TEAM']          = ENV['TEAM']
+  c.build_settings['CODE_SIGN_STYLE']           = 'Automatic'
+end
+proj.save
+puts "Baetnil 타깃 서명 설정 완료 (클라우드 서명)"
+RUBY
+fi
 # ── 보관본 만들기 (archive). 빌드 번호는 시각(분까지) — 늘 커지고 겹치지 않는다
 BUILD_NO=$(date -u +%Y%m%d%H%M)
 security unlock-keychain -p ci "$KC"
 set +e
 xcodebuild archive -project Baetnil.xcodeproj -scheme Baetnil -configuration Release -destination 'generic/platform=iOS' \
-  -archivePath "$RUNNER_TEMP/Baetnil.xcarchive" MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NO" > "$RUNNER_TEMP/archive.log" 2>&1
+  -archivePath "$RUNNER_TEMP/Baetnil.xcarchive" MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NO" \
+  $([ "$SIGN_MODE" = cloud ] && echo CODE_SIGNING_ALLOWED=NO) > "$RUNNER_TEMP/archive.log" 2>&1
 AR=$?
 set -e
 grep -E " error: |\*\* ARCHIVE" "$RUNNER_TEMP/archive.log" | head -n 40 || true
@@ -107,12 +130,54 @@ grep -E " error: |\*\* ARCHIVE" "$RUNNER_TEMP/archive.log" | head -n 40 || true
 APP=$(ls -d "$RUNNER_TEMP/Baetnil.xcarchive/Products/Applications"/*.app | head -1)
 [ -f "$APP/GoogleService-Info.plist" ] || { echo "::error::앱 알맹이에 GoogleService-Info.plist 가 없습니다. 이대로 내면 아이폰에서 켜자마자 죽습니다."; exit 1; }
 plutil -lint "$APP/GoogleService-Info.plist"
-codesign -d --entitlements - "$APP" > "$RUNNER_TEMP/ent.txt" 2>&1 || true
+entcheck () {
+codesign -d --entitlements - "$1" > "$RUNNER_TEMP/ent.txt" 2>&1 || true
 grep -q "com.apple.developer.applesignin" "$RUNNER_TEMP/ent.txt" || { echo "::error::서명에 애플 로그인 권한(applesignin)이 없습니다."; exit 1; }
 grep -q "aps-environment" "$RUNNER_TEMP/ent.txt" || { echo "::error::서명에 알림 권한(aps-environment)이 없습니다."; exit 1; }
+}
+# 클라우드 서명은 보관본에 서명이 없으니, 권한 검사는 내보낸 앱에서 한다(아래).
+[ "$SIGN_MODE" = fastlane ] && entcheck "$APP"
 SV=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
 [ "$SV" = "$VERSION" ] || { echo "::error::앱 판 번호가 $SV 입니다($VERSION 이어야 합니다)."; exit 1; }
 echo "확인 끝 · 판 $SV ($BUILD_NO)"
+
+# ── 클라우드 서명: 먼저 이 기계로 내보내 서명 권한을 보고, 고르면 그 .ipa 를 애플(테스트플라이트)로 올린다
+if [ "$SIGN_MODE" = cloud ]; then
+cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>method</key><string>app-store-connect</string>
+  <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+  <key>destination</key><string>export</string>
+  <key>uploadSymbols</key><true/>
+  <key>signingStyle</key><string>automatic</string>
+  <key>generateAppStoreInformation</key><true/>
+</dict>
+</plist>
+PLIST
+plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
+set +e
+xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Baetnil.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+  -exportPath "$RUNNER_TEMP/out" -allowProvisioningUpdates \
+  -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" > "$RUNNER_TEMP/export.log" 2>&1
+EX=$?
+set -e
+grep -iE "error|cloud|certificate|signing|EXPORT" "$RUNNER_TEMP/export.log" | head -n 40 || true
+[ $EX = 0 ] || { tail -n 40 "$RUNNER_TEMP/export.log"; echo "::error::클라우드 서명으로 내보내지 못했습니다"; exit 1; }
+IPA=$(ls "$RUNNER_TEMP/out"/*.ipa | head -1)
+rm -rf "$RUNNER_TEMP/ipa" && mkdir -p "$RUNNER_TEMP/ipa" && (cd "$RUNNER_TEMP/ipa" && unzip -q "$IPA")
+entcheck "$(ls -d "$RUNNER_TEMP/ipa/Payload"/*.app | head -1)"
+codesign -dvv "$(ls -d "$RUNNER_TEMP/ipa/Payload"/*.app | head -1)" 2>&1 | grep -E "^Authority=" | head -3
+if [ "$UPLOAD" = testflight ]; then
+  xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+  echo "테스트플라이트로 올렸습니다 · 판 $VERSION ($BUILD_NO)"
+else
+  echo "만들기만 했습니다(올리지 않음) · 판 $VERSION ($BUILD_NO)"; ls -la "$RUNNER_TEMP/out"
+fi
+exit 0
+fi
 
 # ── 내보내기 · 고르면 애플(테스트플라이트)로 올리기
 DEST=export; [ "$UPLOAD" = testflight ] && DEST=upload
