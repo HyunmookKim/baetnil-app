@@ -30,7 +30,16 @@ struct ONone: View {
 struct SearchBox: View {
     let ph: String; @Binding var q: String
     var body: some View {
-        TextField(ph, text: $q).font(.system(size: 16)).textFieldStyle(.roundedBorder).autocorrectionDisabled()
+        // ★ 2026-12-17 #98 사진 대조 — .roundedBorder 는 어두운 테마에서 검은 상자가 됐다. 옛 앱 .qbox input 그대로:
+        //   앞에 돋보기, 바탕 rgba(0,0,0,.30), 테두리 1px rgba(255,255,255,.10), 모서리 13 (흰색 테마는 btLook light() 값)
+        let light = !Sem.cur.dark
+        HStack(spacing: 9) {
+            Image(systemName: "magnifyingglass").font(.system(size: 15)).foregroundStyle(Sem.cur.muted)
+            TextField("", text: $q, prompt: Text(ph).foregroundStyle(Sem.cur.muted)).font(.system(size: 16)).autocorrectionDisabled()
+        }
+        .padding(.horizontal, 14).padding(.vertical, 13)
+        .background(RoundedRectangle(cornerRadius: 13).fill(light ? Color(hex: 0xFAFAFA).opacity(0.30) : Color.black.opacity(0.30)))
+        .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(light ? Color(hex: 0x010101).opacity(0.10) : Color.white.opacity(0.10), lineWidth: 1))
     }
 }
 

@@ -156,7 +156,7 @@ fun Shell(onSignOut: () -> Unit) {
         Box(Modifier.padding(pad).fillMaxSize()) {
             val sub = subSel[main] ?: main.subs.firstOrNull()?.first
             when {
-                main == Main.Boat && boat == null -> NoBoat { setup = true }
+                main == Main.Boat && boat == null -> NoBoat(main.subs.firstOrNull { it.first == sub }?.second) { setup = true }
                 main == Main.Boat && sub == "stow" -> Stow()
                 main == Main.Boat -> BoatSub(sub ?: "stow", innerSel)
                 main == Main.Home && sub == "cal" -> CalScreen()
@@ -200,10 +200,15 @@ private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: 
 }
 
 @Composable
-private fun NoBoat(onNew: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(t("이 앱은 배 한 척을 기준으로 기록을 관리합니다."))
-        OkButton(onNew) { Text(t("배 등록")) }
+private fun NoBoat(what: String?, onNew: () -> Unit) {
+    // ★ 2026-12-17 #98 사진 대조 — 옛 앱 needBoatCard(what) 그대로: 그 화면 이름(굵게) · 「배를 등록해야 …」 · [배 등록하기]
+    //   .mrnone{color:#7C93A8} — 막지 않고 알려만 준다. 다른 탭은 그대로 쓸 수 있다.
+    val c = if (LocalSem.current.look == Look.Light) androidx.compose.ui.graphics.Color(0xFF2C4962) else androidx.compose.ui.graphics.Color(0xFF7C93A8)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp)) {
+        Text(t(what ?: "이 화면"), color = c, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        Text(t("배를 등록해야 사용할 수 있습니다. 등록하면 이 화면이 바로 열립니다."), color = c)
+        Spacer(Modifier.height(20.dp))
+        OkButton(onNew) { Text(t("배 등록하기")) }
     }
 }
 

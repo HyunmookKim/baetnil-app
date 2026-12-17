@@ -17,6 +17,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,8 +62,25 @@ fun NoneText(s: String) {
 }
 @Composable
 fun SearchBox(ph: String, q: String, onQ: (String) -> Unit) {
-    OutlinedTextField(q, onQ, placeholder = { Text(ph) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-        textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+    // ★ 2026-12-17 #98 사진 대조 — 옛 앱 .qbox input 그대로: 앞에 돋보기, 바탕 rgba(0,0,0,.30), 테두리 1px rgba(255,255,255,.10),
+    //   모서리 13, 누르면 테두리 rgba(156,198,232,.55). 흰색 테마는 btLook light() 값. 글씨는 16(입력칸은 16 이상).
+    val sem = LocalSem.current
+    val light = sem.look == Look.Light
+    var focus by remember { mutableStateOf(false) }
+    val bd = if (focus) (if (light) Color(0x8C002347) else Color(0x8C9CC6E8)) else (if (light) Color(0x1A010101) else Color(0x1AFFFFFF))
+    val shape = RoundedCornerShape(13.dp)
+    androidx.compose.foundation.text.BasicTextField(q, onQ, singleLine = true,
+        textStyle = LocalTextStyle.current.copy(fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
+        modifier = Modifier.fillMaxWidth().onFocusChanged { focus = it.isFocused },
+        decorationBox = { inner ->
+            Row(Modifier.fillMaxWidth().clip(shape).background(if (light) Color(0x4DFAFAFA) else Color(if (focus) 0x6B000000 else 0x4D000000))
+                .border(1.dp, bd, shape).padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(androidx.compose.material.icons.Icons.Outlined.Search, null, Modifier.size(17.dp), tint = sem.muted)
+                Spacer(Modifier.width(9.dp))
+                Box(Modifier.weight(1f)) { if (q.isEmpty()) Text(ph, color = sem.muted, fontSize = 16.sp, maxLines = 1); inner() }
+            }
+        })
 }
 
 /** 배 페이지를 어디서 어느 자리로 여나 (옛 앱 expJump) */

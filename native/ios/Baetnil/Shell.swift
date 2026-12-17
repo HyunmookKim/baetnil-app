@@ -118,10 +118,13 @@ struct ShellView: View {
     @ViewBuilder private func content(_ m: MainTab) -> some View {
         let s = sub[m] ?? m.subs.first?.0
         if m == .boat && st.boat == nil {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(I18n.t("이 앱은 배 한 척을 기준으로 기록을 관리합니다."))
-                Button(I18n.t("배 등록")) { setup = true }.buttonStyle(.ok)
-            }.padding(24)
+            // ★ 2026-12-17 #98 사진 대조 — 옛 앱 needBoatCard(what) 그대로: 그 화면 이름(굵게) · 「배를 등록해야 …」 · [배 등록하기]
+            let c = Sem.cur.dark ? Color(hex: 0x7C93A8) : Color(hex: 0x2C4962)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(I18n.t(m.subs.first { $0.0 == s }?.1 ?? "이 화면")).fontWeight(.bold).foregroundStyle(c)
+                Text(I18n.t("배를 등록해야 사용할 수 있습니다. 등록하면 이 화면이 바로 열립니다.")).foregroundStyle(c)
+                Button(I18n.t("배 등록하기")) { setup = true }.buttonStyle(.ok).padding(.top, 20)
+            }.padding(.horizontal, 16).padding(.vertical, 20).frame(maxWidth: .infinity, alignment: .leading)
         } else if m == .boat && s == "stow" {
             StowView()
         } else if m == .boat {
