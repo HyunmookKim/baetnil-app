@@ -28,11 +28,22 @@ import kr.baetnil.app.t
 object Say {
     class Job(val msg: String, val ok: String, val no: String?, val warn: Boolean, val res: CompletableDeferred<Boolean>)
     val q = MutableStateFlow<List<Job>>(emptyList())
-    class Snack(val msg: String, val kind: String, val n: Long)
+    class Snack(val msg: String, val kind: String, val n: Long, val actName: String? = null, val act: (() -> Unit)? = null)
     val snack = MutableStateFlow<Snack?>(null)
     private var seq = 0L
 
     fun snack(msg: String, kind: String = "") { snack.value = Snack(msg, kind, ++seq) }
+    // 옛 snack(글, {act:{name, fn}}) — 알림에 단추 하나 (되돌리기)
+    fun snack(msg: String, kind: String, actName: String, act: () -> Unit) { snack.value = Snack(msg, kind, ++seq, actName, act) }
+    // 옛 tellShow({title, btns}) — 단추 여럿 중 하나. 닫으면 null
+    class Btn(val name: String, val v: String?, val warn: Boolean = false)
+    class Choice(val title: String, val btns: List<Btn>, val res: CompletableDeferred<String?>)
+    val choice = MutableStateFlow<Choice?>(null)
+    suspend fun choose(title: String, btns: List<Btn>): String? {
+        val c = Choice(title, btns, CompletableDeferred())
+        choice.value = c
+        return c.res.await()
+    }
     fun tell(msg: String, big: Boolean = false, kind: String = "") {
         if (!big) { snack(msg, kind); return }
         q.value = q.value + Job(msg, t("확인"), null, false, CompletableDeferred())
@@ -67,15 +78,34 @@ fun SayHost() {
             } },
             dismissButton = j.no?.let { n -> { TextButton({ Say.done(j, false) }) { Text(n) } } })
     }
+    val ch by Say.choice.collectAsState()
+    ch?.let { c ->
+        fun fin(v: String?) { if (Say.choice.value === c) Say.choice.value = null; c.res.complete(v) }
+        AlertDialog({ fin(null) }, title = { Text(c.title) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    c.btns.forEach { b ->
+                        OutlinedButton({ fin(b.v) }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) {
+                            Text(b.name, color = if (b.warn) OldColor.of(0xE4756A, look) else MaterialTheme.colorScheme.onSurface)
+                        }
+                    }
+                }
+            }, confirmButton = {})
+    }
     val s by Say.snack.collectAsState()
     s?.let { sn ->
         LaunchedEffect(sn.n) { delay(if (sn.msg.length > 40) 5000L else 3000L); if (Say.snack.value === sn) Say.snack.value = null }
         Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 70.dp), contentAlignment = Alignment.BottomCenter) {
             val bd = when (sn.kind) { "bad" -> OldColor.of(0xE4756A, 0.5, look); "good" -> OldColor.of(0x5FB894, 0.45, look); else -> OldColor.of(0x1B2E3E, look) }
-            Text(sn.msg, Modifier.padding(horizontal = 14.dp).widthIn(max = 520.dp)
+            Row(Modifier.padding(horizontal = 14.dp).widthIn(max = 520.dp)
                 .background(OldColor.of(0x132633, 0.96, look), RoundedCornerShape(14.dp))
-                .border(1.dp, bd, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
-                color = if (sn.kind == "bad") OldColor.of(0xF0B9B2, look) else OldColor.of(0xD6E2EC, look), fontWeight = FontWeight.Medium)
+                .border(1.dp, bd, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(sn.msg, Modifier.weight(1f, fill = false),
+                    color = if (sn.kind == "bad") OldColor.of(0xF0B9B2, look) else OldColor.of(0xD6E2EC, look), fontWeight = FontWeight.Medium)
+                if (sn.act != null && sn.actName != null) TextButton({ Say.snack.value = null; sn.act.invoke() }) {
+                    Text(sn.actName, color = OldColor.of(0x7FD1AC, look), fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }

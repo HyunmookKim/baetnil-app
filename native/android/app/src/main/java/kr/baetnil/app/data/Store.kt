@@ -104,6 +104,19 @@ object Store {
         if (push) { kick(); Pub.refresh() }
     }
 
+    // 합쳐진 물품 — 옛 doMerge 의 filter(!dead) : 휴지통으로 가지 않고 사라진다 (서버에서도)
+    fun dropItems(ids: Collection<String>) = scope.launch {
+        val b = cur.value ?: return@launch
+        val now = System.currentTimeMillis()
+        db.recs().all(b, "items").filter { it.id in ids }.forEach { r -> db.recs().put(r.copy(deleted = true, dirty = true, updatedAt = now)) }
+        kick(); Pub.refresh()
+    }
+    // 되돌리기가 쓰는 — 지금 이 물품 (그새 바뀐 수량 · 사진은 그대로 두고 자리만 되돌린다)
+    suspend fun itemNow(id: String?): JsonObject? {
+        val b = cur.value ?: return null
+        return db.recs().all(b, "items").firstOrNull { it.id == id && !it.deleted }?.let { Json.parse(it.json).jsonObject }
+    }
+
     // 물품 지우기 — 옛 앱 deleteItem: 상자면 속까지, 휴지통(trash)에 _delAt 을 붙여 옮긴다
     fun deleteItems(ids: Collection<String>, all: List<JsonObject>) = scope.launch {
         val b = cur.value ?: return@launch

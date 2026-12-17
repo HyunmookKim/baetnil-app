@@ -347,7 +347,12 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
     val plan = shapes.filter { it.s("map") != "side" }
     val (pic, ready) = rememberPlanPic(lockers)
     val drawn = lockers.isNotEmpty() || plan.isNotEmpty()
-    var openId by remember { mutableStateOf<String?>(null) }
+    // 옛 selected — 열어 둔 칸. 목록의 [이동] · [+ 추가] 도 이 칸을 연다 (StowMv)
+    val openId by StowMv.open.collectAsState()
+    val mvPick by StowMv.pick.collectAsState()
+    var askBox by remember { mutableStateOf<Pair<String, List<JsonObject>>?>(null) }
+    // 옛 zflash — 확대한 칸을 잠깐 반짝인다 (0.7초 × 3)
+    var flashId by remember { mutableStateOf<String?>(null) }
     var pick by remember { mutableStateOf<String?>(null) }   // "builtin" · "lib"
     var tell by remember { mutableStateOf<String?>(null) }
 
@@ -375,6 +380,19 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
     }
 
     Column(Modifier.fillMaxWidth()) {
+        // 옛 #mvBanner — 「<b>이름</b> — 넣을 칸을 도면에서 눌러 주세요」 [취소]
+        mvPick?.let { pid ->
+            val it = items.firstOrNull { x -> x.s("id") == pid }
+            Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp)
+                .background(OldColor.of(0x122A1E, look), RoundedCornerShape(12.dp)).border(1.dp, OldColor.of(0x2E6B4C, look), RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                Text(if (it != null) Rich.safe(kr.baetnil.app.I18n.tsub("<b>{name}</b> — 넣을 칸을 도면에서 눌러 주세요",
+                        mapOf("name" to rEsc(StowMv.nameOf(it)))), OldColor.of(0xD8F5E6, look))
+                    else androidx.compose.ui.text.AnnotatedString(t("옮길 칸을 도면에서 눌러 주세요")),
+                    Modifier.weight(1f, fill = false), color = OldColor.of(0x8FE0B4, look), fontSize = px(14f), textAlign = TextAlign.Center)
+                OutlinedButton({ StowMv.cancel() }, Modifier.padding(start = 8.dp)) { Text(t("취소")) }
+            }
+        }
         if (ready && pic == null && !drawn) {
             // 옛 앱 #fpNone — 이 배의 평면도가 아직 없습니다 + 고르는 길
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -387,6 +405,21 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
         } else {
             BoxWithConstraints(Modifier.fillMaxWidth().then(if (s > 1f) Modifier.clipToBounds() else Modifier)
                 .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 16.dp)) {
+                // 옛 mapFocusLocker — 칸이 화면 절반쯤 되게. 아주 작은 칸도 너무 크게 키우지 않는다
+                val focus by StowMv.focus.collectAsState()
+                LaunchedEffect(focus, mapPx) {
+                    val (fid, _) = focus ?: return@LaunchedEffect
+                    val l = lockers.firstOrNull { it.s("id") == fid } ?: return@LaunchedEffect
+                    val W = mapPx.width.toFloat(); val H = mapPx.height.toFloat()
+                    if (W <= 0f || H <= 0f) return@LaunchedEffect
+                    val wP = maxOf(2.0, l.n("w") ?: 0.0).toFloat(); val hP = maxOf(2.0, l.n("h") ?: 0.0).toFloat()
+                    s = maxOf(1.4f, minOf(6f, minOf(50f / wP, 50f / hP)))
+                    val cx = (l.n("x") ?: 0.0).toFloat() + wP / 2; val cy = (l.n("y") ?: 0.0).toFloat() + hP / 2
+                    tx = W / 2 - (cx / 100) * W * s; ty = H / 2 - (cy / 100) * H * s
+                    clamp()
+                    StowMv.focus.value = null
+                    flashId = fid; kotlinx.coroutines.delay(2400); if (flashId == fid) flashId = null
+                }
                 val mw: Dp = minOf(420.dp, maxWidth)
                 val mh: Dp = pic?.let { mw * (it.h / it.w) } ?: 205.dp
                 val ox = with(LocalDensity.current) { ((maxWidth - mw) / 2).toPx() }
@@ -420,7 +453,12 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
                                     lockers.lastOrNull { l ->
                                         val x = l.n("x") ?: 0.0; val y = l.n("y") ?: 0.0
                                         px >= x && px <= x + (l.n("w") ?: 0.0) && py >= y && py <= y + (l.n("h") ?: 0.0)
-                                    }?.let { openId = it.s("id") }
+                                    }?.let { l ->
+                                        val lid = l.s("id") ?: return@let
+                                        // 옛 mvHit — 도면에서 넣을 칸을 고르는 중이면 칸 차림을 열지 않고 옮긴다
+                                        if (mvPick != null) StowMv.hit(lid, items, lockers)?.let { bx -> askBox = lid to bx }
+                                        else StowMv.open.value = lid
+                                    }
                                 }
                             }
                         }
@@ -462,7 +500,8 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
                         lockers.forEach { l ->
                             val id = l.s("id") ?: return@forEach
                             val n = counts[id] ?: 0
-                            LockerBox(l, n, openId == id, look, mw, mh)
+                            LockerBox(l, n, openId == id, look, mw, mh,
+                                mv = mvPick != null, from = mvPick != null && items.firstOrNull { it.s("id") == mvPick }?.s("lockerId") == id, flash = flashId == id)
                         }
                         // 방위 표시 (.mark) — 도면이 없으면 숨긴다 (#map.nodg .mark)
                         if (pic != null) Marks(look)
@@ -493,7 +532,9 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
         }
     }
 
-    openId?.let { id -> lockers.firstOrNull { it.s("id") == id }?.let { l -> LockerPanel(l, items, lockers, locked) { openId = null } } ?: run { openId = null } }
+    openId?.let { id -> lockers.firstOrNull { it.s("id") == id }?.let { l -> LockerPanel(l, items, lockers, locked) { StowMv.open.value = null; StowMv.inBox.value = null } }
+        ?: run { StowMv.open.value = null } }
+    askBox?.let { (lid, bx) -> MvAskBox(lid, bx, items, lockers) { askBox = null } }
     pick?.let { k -> DgPick(k) { pick = null } }
     tell?.let { m -> AlertDialog({ tell = null }, confirmButton = { TextButton({ tell = null }) { Text(t("확인")) } }, text = { Text(m) }) }
 }
@@ -523,7 +564,7 @@ private fun lkColors(deck2: Boolean, wall: Boolean, has: Boolean, sel: Boolean, 
 }
 
 @Composable
-private fun LockerBox(l: JsonObject, n: Int, sel: Boolean, look: Look, mw: Dp, mh: Dp) {
+private fun LockerBox(l: JsonObject, n: Int, sel: Boolean, look: Look, mw: Dp, mh: Dp, mv: Boolean = false, from: Boolean = false, flash: Boolean = false) {
     val x = (l.n("x") ?: 0.0).toFloat(); val y = (l.n("y") ?: 0.0).toFloat()
     val w = (l.n("w") ?: 0.0).toFloat(); val h = (l.n("h") ?: 0.0).toFloat()
     val shape = l.s("shape").let { if (it == "circ" || it == "tri") it else "rect" }
@@ -531,6 +572,9 @@ private fun LockerBox(l: JsonObject, n: Int, sel: Boolean, look: Look, mw: Dp, m
     val (border, bg, label) = lkColors(deck2, wall, has, sel, look)
     val inset = OldColor.of(0x78E0BC, 0.55, look)
     val white = OldColor.of(0xFFFFFF, look)
+    val gold = OldColor.of(0xD9AE63, look); val goldBg = OldColor.of(0xD9AE63, 0x22 / 255.0, look); val green = OldColor.of(0x3E8F68, look)
+    var flashOn by remember { mutableStateOf(false) }
+    LaunchedEffect(flash) { if (flash) repeat(3) { flashOn = true; kotlinx.coroutines.delay(350); flashOn = false; kotlinx.coroutines.delay(350) } else flashOn = false }
     val dn = LocalDensity.current.density
     Box(Modifier.offset(mw * (x / 100f), mh * (y / 100f)).size(mw * (w / 100f), mh * (h / 100f))
         .drawBehind {
@@ -546,12 +590,17 @@ private fun LockerBox(l: JsonObject, n: Int, sel: Boolean, look: Look, mw: Dp, m
                 drawPath(outline(-bw / 2), border, style = Stroke(bw, pathEffect = if (wall) PathEffect.dashPathEffect(floatArrayOf(bw * 3, bw * 3)) else null))
                 if (has) drawPath(outline(-bw - 0.5f * dn), inset, style = Stroke(1f * dn))
                 if (sel) drawPath(outline(1f * dn + dn), white, style = Stroke(2f * dn))   // 흰 테두리 2px · 1px 띄워서
+                // 옛 #map.mvpick .box — 고를 수 있는 칸은 초록 점선, 지금 들어 있는 칸은 금빛 실선 + 옅은 금빛 바탕
+                if (mv && from) { drawPath(outline(0f), goldBg); drawPath(outline(-dn), gold, style = Stroke(2f * dn)) }
+                else if (mv) drawPath(outline(-dn), green, style = Stroke(2f * dn, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * dn, 3 * dn))))
+                // 옛 .zflash — 안쪽 흰 테두리
+                if (flash && flashOn) drawPath(outline(-1.5f * dn), white, style = Stroke(3f * dn))
             }
             // 세모 칸은 옛 앱 clip-path 그대로 — 네모 칸을 세모로 잘라 낸다
             if (shape == "tri") clipPath(tri) { body() } else body()
         }
         .clipToBounds(), contentAlignment = Alignment.Center) {
-        Text(l.s("label").orEmpty() + (if (n > 0) " ($n)" else ""), color = label, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
+        Text(l.s("label").orEmpty() + (if (n > 0) " ($n)" else "") + (if (mv && from) " ←" else ""), color = if (mv && from) gold else label, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
             style = TextStyle(fontSize = px(6.4f), lineHeight = px(6.4f), textAlign = TextAlign.Center,
                 shadow = Shadow(Color.Black, Offset(0f, 1f * dn), 3f * dn)),
             modifier = Modifier.padding(start = 1.dp, end = 1.dp, top = if (shape == "tri") mh * (h / 100f) * 0.4f else 1.dp, bottom = 1.dp))
@@ -588,12 +637,14 @@ private fun ZoomBtn(label: String, desc: String, look: Look, onClick: () -> Unit
 private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<JsonObject>, locked: Boolean, onClose: () -> Unit) {
     val look = lookOf(Store.theme.collectAsState().value)
     val lid = l.s("id")
-    var inBox by remember { mutableStateOf<String?>(null) }
+    val inBox by StowMv.inBox.collectAsState()
+    val pickOn by StowMv.pickOn.collectAsState()
+    val pickSet by StowMv.pickSet.collectAsState()
     var open by remember { mutableStateOf<String?>(null) }
     var edit by remember { mutableStateOf<JsonObject?>(null) }
     var add by remember { mutableStateOf(false) }
     val box = inBox?.let { b -> items.firstOrNull { it.s("id") == b } }
-    if (inBox != null && box == null) inBox = null
+    if (inBox != null && box == null) StowMv.inBox.value = null
     val list = sortItems(if (box != null) items.filter { it.s("parentId") == inBox } else items.filter { it.s("lockerId") == lid && it.s("parentId") == null }, "name")
     val zl = t(l.s("zone") ?: "") + " · " + t(l.s("label") ?: "")
     val stray = items.count { val k = it.s("lockerId"); k == null || lockers.none { x -> x.s("id") == k } }
@@ -606,7 +657,7 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
         Surface(Modifier.fillMaxWidth().fillMaxHeight(0.86f), shape = RoundedCornerShape(16.dp)) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (box != null) TextButton({ inBox = null; open = null }) { Text("‹") }
+                    if (box != null) TextButton({ StowMv.inBox.value = null; open = null }) { Text("‹") }
                     Column(Modifier.weight(1f)) {
                         Text(if (box != null) zl else t(l.s("zone") ?: "") + " · " + t(if (l.b("deck2")) "2층" else "1층"),
                             color = OldColor.of(0x9DB3C6, look), fontSize = px(12f))
@@ -615,17 +666,19 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
                     TextButton(onClose) { Text("×") }
                 }
                 HorizontalDivider()
+                if (pickOn) Text(kr.baetnil.app.I18n.tsub("{n}개 선택", mapOf("n" to pickSet.size)), Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.Bold)
                 LazyColumn(Modifier.weight(1f)) {
                     if (list.isEmpty()) item {
                         Text(t("등록된 물품 없음"), Modifier.fillMaxWidth().padding(top = 14.dp), color = OldColor.of(0x2A4A6A, look),
                             fontSize = px(12f), textAlign = TextAlign.Center)
                     }
                     items(list, key = { it.s("id")!! }) { it ->
-                        val tap = if (it.b("box") && box == null) ({ inBox = it.s("id"); open = null }) else ({ open = if (open == it.s("id")) null else it.s("id") })
-                        ItemRow(it, false, open == it.s("id"), locked, path(it), tap, { edit = it })
+                        val tap = if (it.b("box") && box == null) ({ StowMv.inBox.value = it.s("id"); open = null }) else ({ open = if (open == it.s("id")) null else it.s("id") })
+                        ItemRow(it, false, open == it.s("id"), locked, items, lockers, tap, { edit = it })
                     }
                 }
-                if (!locked) OkButton({ add = true }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text("+ " + t("추가")) }
+                PickBar(items, lockers, locked)
+                if (!locked && !pickOn) OkButton({ add = true }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text("+ " + t("추가")) }
                 Text(kr.baetnil.app.I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", mapOf("a" to items.size, "b" to lockers.size)) +
                     (if (stray > 0) " · " + kr.baetnil.app.I18n.tsub("미배치 {n}개", mapOf("n" to stray)) else ""),
                     Modifier.padding(top = 6.dp), fontSize = px(11f), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -721,3 +774,5 @@ private fun DgPick(kind: String, onClose: () -> Unit) {
         }
     }
 }
+
+private fun rEsc(x: String) = x.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")

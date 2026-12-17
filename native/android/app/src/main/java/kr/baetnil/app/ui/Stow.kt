@@ -51,22 +51,29 @@ fun Stow() {
     var open by remember { mutableStateOf<String?>(null) }
     var edit by remember { mutableStateOf<JsonObject?>(null) }
     var addTo by remember { mutableStateOf<JsonObject?>(null) }
-    // 옛 앱 view — 처음은 「도면」. 단추 글은 갈 곳(도면이면 「목록」, 목록이면 「도면」)
-    var view by rememberSaveable { mutableStateOf("map") }
+    // 옛 앱 view — 처음은 「도면」. 단추 글은 갈 곳(도면이면 「목록」, 목록이면 「도면」). 옮기기 · 도면 보기가 같은 것을 바꾼다
+    val view by StowMv.view.collectAsState()
+    val mvPick by StowMv.pick.collectAsState()
+    val pickOn by StowMv.pickOn.collectAsState()
+    val mergeId by StowMv.mergeId.collectAsState()
+    val moveId by StowMv.moveId.collectAsState()
+    // 옛 MODES — 뒤로 가기는 맨 안쪽 모드부터 끈다 (모드를 모르면 적재표가 통째로 닫힌다)
+    androidx.activity.compose.BackHandler(mvPick != null || mergeId != null || moveId != null || pickOn) {
+        when {
+            mvPick != null -> StowMv.back()
+            mergeId != null -> StowMv.mergeId.value = null
+            moveId != null -> StowMv.cancel()
+            else -> StowMv.pickEnd()
+        }
+    }
 
     val lockerOf = lockers.associateBy { it.s("id") }
     val alive = items.map { it.s("id") }.toSet()
     fun kids(id: String?) = items.filter { it.s("parentId") == id && id != null }
-    fun path(it: JsonObject): String {
-        val l = lockerOf[it.s("lockerId")]
-        var p = if (l != null) t(l.s("zone") ?: "") + " · " + t(l.s("label") ?: "") else "?"
-        it.s("parentId")?.let { pid -> items.firstOrNull { x -> x.s("id") == pid }?.let { b -> p += " › 📦 " + (b.s("name") ?: "") } }
-        return p
-    }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton({ view = if (view == "map") "list" else "map" }) { Text(t(if (view == "map") "목록" else "도면")) }
+            OutlinedButton({ StowMv.view.value = if (view == "map") "list" else "map" }) { Text(t(if (view == "map") "목록" else "도면")) }
             Box {
                 OutlinedButton({ sortOpen = true }) { Text(t(SORT_MODES.first { it.first == sort }.second) + " ▾") }
                 DropdownMenu(sortOpen, { sortOpen = false }) {
@@ -80,18 +87,19 @@ fun Stow() {
 
         if (q.isNotBlank()) {
             val hit = items.filter { (it.s("name") ?: "").contains(q, true) || (it.s("note") ?: "").contains(q, true) }
-            LazyColumn {
+            LazyColumn(Modifier.weight(1f)) {
                 items(sortItems(hit, sort), key = { it.s("id")!! }) { it ->
-                    ItemRow(it, false, open == it.s("id"), locked, path(it), { open = if (open == it.s("id")) null else it.s("id") }, { edit = it })
+                    ItemRow(it, false, open == it.s("id"), locked, items, lockers, { open = if (open == it.s("id")) null else it.s("id") }, { edit = it })
                 }
             }
+            PickBar(items, lockers, locked)
             return@Column
         }
         if (view == "map") {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { StowPlan(lockers, items, locked) }
             return@Column
         }
-        if (lockers.isEmpty() && items.isEmpty()) {
+        if (lockers.isEmpty()) {
             Column(Modifier.padding(top = 24.dp)) {
                 Text(t("아직 수납칸이 없습니다"), fontWeight = FontWeight.Bold)
                 Text(t("이 배의 도면과 수납칸을 만들면 여기에 표시됩니다."))
@@ -99,7 +107,9 @@ fun Stow() {
             return@Column
         }
         val zones = lockers.mapNotNull { it.s("zone") }.distinct()
-        val stray = items.filter { val l = it.s("lockerId"); l == null || lockerOf[l] == null || (it.s("parentId") != null && it.s("parentId") !in alive) }
+        // ★ 4.135 — 부모 상자가 없어진 아이도 여기서는 윗줄로 본다. 안 그러면 또 사라진다
+        val stray = items.filter { val l = it.s("lockerId"); l == null || lockerOf[l] == null }
+        val strayTop = stray.filter { it.s("parentId") == null || it.s("parentId") !in alive }
         LazyColumn(Modifier.fillMaxSize()) {
             zones.forEach { z ->
                 val locs = lockers.filter { it.s("zone") == z }
@@ -115,26 +125,33 @@ fun Stow() {
                     item(key = "l_$lid") {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text("▸ " + t(l.s("label") ?: ""), modifier = Modifier.weight(1f))
-                            if (!locked) TextButton({ addTo = l }) { Text("+ " + t("추가")) }
+                            // 옛 renderList [+ 추가] — 도면으로 가서 그 칸을 연다
+                            TextButton({ StowMv.inBox.value = null; StowMv.open.value = lid; StowMv.view.value = "map" }) { Text("+ " + t("추가")) }
                         }
                         if (top.isEmpty()) Text("—", Modifier.padding(start = 12.dp))
                     }
                     top.forEach { it ->
-                        item(key = it.s("id")!!) { ItemRow(it, false, open == it.s("id"), locked, path(it), { open = if (open == it.s("id")) null else it.s("id") }, { edit = it }) }
+                        item(key = it.s("id")!!) { ListRow(it, false, locked, items) { edit = it } }
                         if (it.b("box")) sortItems(kids(it.s("id")), sort).forEach { c ->
-                            item(key = c.s("id")!!) { ItemRow(c, true, open == c.s("id"), locked, path(c), { open = if (open == c.s("id")) null else c.s("id") }, { edit = c }) }
+                            item(key = c.s("id")!!) { ListRow(c, true, locked, items) { edit = c } }
                         }
                     }
                 }
             }
-            if (stray.isNotEmpty()) {
+            if (strayTop.isNotEmpty()) {
                 item(key = "stray") {
-                    Text(t("미배치"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp))
+                    Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp)) {
+                        Text(t("미배치"), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text(kr.baetnil.app.I18n.tsub("{n}개", mapOf("n" to strayTop.size)), fontSize = 12.sp)
+                    }
                     Text("▸ " + t("수납칸을 찾지 못한 물품"))
                     Text(t("기록은 그대로 있습니다. 도면에서 칸을 만든 뒤 [이동]으로 옮겨 주세요."), fontSize = 12.sp)
                 }
-                items(sortItems(stray, sort), key = { "s_" + it.s("id") }) { it ->
-                    ItemRow(it, false, open == it.s("id"), locked, path(it), { open = if (open == it.s("id")) null else it.s("id") }, { edit = it })
+                sortItems(strayTop, sort).forEach { it ->
+                    item(key = "s_" + it.s("id")) { ListRow(it, false, locked, items) { edit = it } }
+                    if (it.b("box")) sortItems(kids(it.s("id")), sort).forEach { c ->
+                        item(key = "s_" + c.s("id")) { ListRow(c, true, locked, items) { edit = c } }
+                    }
                 }
             }
             item { Spacer(Modifier.height(24.dp)); Text(t("전체 {a}개 물품 · {b}개 수납칸").replace("{a}", items.size.toString()).replace("{b}", lockers.size.toString()), fontSize = 12.sp) }
@@ -152,32 +169,33 @@ fun Stow() {
     }
 }
 
+// 옛 rowHTML — 목록 한 줄: 📷 · 이름(└ 상자 속 · 📦 상자) · ×수량(최소 밑이면 빨강·노랑) · 비고 · [이동][수정][✕]
+//   잠그면 [이동][수정][✕] 는 감춘다 (body.locked .pm .pe .pd)
 @Composable
-internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Boolean, path: String, onTap: () -> Unit, onEdit: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onTap).padding(start = if (child) 24.dp else 8.dp, top = 6.dp, bottom = 6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text((if (it.b("box")) "📦 " else "") + (it.s("name")?.ifBlank { null } ?: t("(이름 없음)")), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                it.s("note")?.takeIf { n -> n.isNotBlank() }?.let { n -> Text(n, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
-            if (!locked) TextButton({ step(it, -1) }) { Text("−") }
-            Text((it.s("qty") ?: "") + (it.s("unit") ?: ""))
-            if (!locked) TextButton({ step(it, 1) }) { Text("+") }
-        }
-        if (opened) {
-            Text(path, fontSize = 12.sp)
-            if (!locked) Row { TextButton(onEdit) { Text(t("수정")) } }
+private fun ListRow(it: JsonObject, child: Boolean, locked: Boolean, items: List<JsonObject>, onEdit: () -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val photos = Photos.strs(it["photos"])
+    var view by remember { mutableStateOf<Int?>(null) }
+    view?.let { i -> PhotoViewer(photos, i) { view = null } }
+    val low = Logic.stockLow(listOf(it)).firstOrNull()
+    Row(Modifier.fillMaxWidth().padding(start = if (child) 18.dp else 0.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (photos.isNotEmpty()) Text("📷" + (if (photos.size > 1) photos.size.toString() else ""), Modifier.clickable { view = 0 }.padding(end = 3.dp))
+        Text((if (child) "└ " else "") + (if (it.b("box")) "📦 " else "") + (it.s("name")?.ifBlank { null } ?: t("(이름 없음)")),
+            Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
+            color = when { it.b("box") -> OldColor.of(0xE8C890, look); child -> OldColor.of(0xA8C0D8, look); else -> OldColor.of(0xC0D8F0, look) })
+        Text("×" + (it.s("qty") ?: "") + (it.s("unit") ?: ""), Modifier.padding(horizontal = 6.dp), color = OldColor.of(0x7AEFAA, look))
+        if (low != null) Text(if (low.have == 0.0) t("없음") else kr.baetnil.app.I18n.tsub("최소 {n}", mapOf("n" to fmtN(low.need) + (it.s("unit") ?: ""))),
+            Modifier.padding(end = 4.dp), fontWeight = FontWeight.Bold, color = OldColor.of(if (low.have == 0.0) 0xF05B52 else 0xE8B33C, look))
+        it.s("note")?.takeIf { n -> n.isNotBlank() }?.let { n -> Text(n, Modifier.weight(0.8f), fontSize = 11.sp, color = OldColor.of(0x7A98B0, look), maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        if (!locked) {
+            TextButton({ StowMv.listMove(it) }, contentPadding = PaddingValues(horizontal = 6.dp)) { Text(t("이동"), fontSize = 12.sp, color = OldColor.of(0x7FD1AC, look)) }
+            TextButton(onEdit, contentPadding = PaddingValues(horizontal = 6.dp)) { Text(t("수정"), fontSize = 12.sp, color = OldColor.of(0x9CC6E8, look)) }
+            // 옛 deleteItem — 묻지 않고 휴지통으로 (휴지통에서 되살린다)
+            TextButton({ Store.deleteItems(listOf(it.s("id")!!), items) }, contentPadding = PaddingValues(horizontal = 6.dp)) { Text("✕", fontSize = 12.sp, color = OldColor.of(0xDD8078, look)) }
         }
     }
 }
-
-// 옛 앱 qtyStep — 숫자가 아닌 수량은 그대로 둔다, 0 아래로 안 간다, 글자로 저장
-private fun step(it: JsonObject, d: Int) {
-    val n = it.s("qty")?.toDoubleOrNull() ?: return
-    val v = maxOf(0.0, n + d)
-    val s = if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()
-    Store.put("items", JsonObject(it + ("qty" to JsonPrimitive(s))))
-}
+private fun fmtN(d: Double) = if (d % 1.0 == 0.0) d.toLong().toString() else d.toString()
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
