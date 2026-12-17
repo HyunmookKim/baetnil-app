@@ -68,13 +68,14 @@ struct OkStyle: ButtonStyle {
 // ★ 옛 앱 보통 단추 .mrbtn (2228줄) — background:rgba(9,24,39,.62); box-shadow:inset 0 0 0 1px rgba(255,255,255,.10); 글씨 --tx
 struct PlainStyle: ButtonStyle {
     @Environment(\.isEnabled) private var on
+    var tight = false      // 안쪽 여백 없이 (그림 단추 — 옛 .tab.iconb 처럼 크기를 밖에서 정한다)
     func makeBody(configuration c: Configuration) -> some View {
         let k = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"
         let bg = k == "light" ? Color(hex: 0xEBF0F6).opacity(0.62) : k == "black" ? Color(hex: 0x1D1E20).opacity(0.92) : Color(hex: 0x091827).opacity(0.62)
         let bd = k == "light" ? Color(hex: 0x010101).opacity(0.10) : Color.white.opacity(0.10)
         return c.label
             .foregroundStyle(Sem.cur.text)
-            .padding(.horizontal, 15).padding(.vertical, 9)
+            .padding(.horizontal, tight ? 0 : 15).padding(.vertical, tight ? 0 : 9)
             .background(RoundedRectangle(cornerRadius: 11).fill(bg).opacity(c.isPressed ? 0.8 : 1))
             .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(bd, lineWidth: 1))
             .opacity(on ? 1 : 0.45)

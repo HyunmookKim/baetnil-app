@@ -197,7 +197,11 @@ private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: 
         Text(if (status.isEmpty()) "" else t(status), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         LockChip(locked) { Store.setLocked(!locked) }
-        IconButton(onMenu) { Icon(Icons.Outlined.Menu, contentDescription = t("메뉴")) }
+        Spacer(Modifier.width(6.dp))
+        // 옛 앱 #menuBtn.tab.iconb — .mrbtn 과 같은 유리 바탕 · 테두리, 최소 44×40, 줄 셋 19px
+        PlainButton(onMenu, Modifier.size(width = 44.dp, height = 40.dp), contentPadding = PaddingValues(0.dp)) {
+            Icon(Icons.Outlined.Menu, contentDescription = t("메뉴"), modifier = Modifier.size(19.dp))
+        }
     }
 }
 

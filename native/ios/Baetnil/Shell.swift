@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // ★ 앱 틀 — 옛 앱 머리줄(배 이름 ▾ · 동기화 글자 · 편집 중 · ☰) + 위 갈래 줄 + 아래 탭 넷 그대로. 안드로이드 Shell.kt 와 같다.
 enum MainTab: String, CaseIterable, Identifiable {
@@ -46,9 +47,16 @@ struct ShellView: View {
     @State private var tasks = false
     @ObservedObject private var go = Go.shared
 
+    // ★ 2026-12-17 #106 사진 대조 — 시스템 TabView 는 새 iOS 에서 떠 있는 유리 알약 탭줄이 되어 옛 앱 #tabbar 와 달랐다.
+    //   옛 앱처럼 화면 아래에 붙은 줄을 직접 그린다. 한 번 연 탭은 살려 두어(TabView 처럼) 돌아와도 그 자리 그대로다.
+    @State private var seen: Set<MainTab> = []
+    @State private var kbd = false        // 글자판이 뜨면 탭줄을 감춘다 (옛 body.kbdrs #tabbar{display:none})
+
     var body: some View {
-        TabView(selection: $main) {
+        VStack(spacing: 0) {
+          ZStack {
             ForEach(MainTab.allCases) { m in
+              if seen.contains(m) || m == main {
                 VStack(spacing: 0) {
                     header
                     if !m.subs.isEmpty {
@@ -77,15 +85,19 @@ struct ShellView: View {
                         // 옛 앱 #fabHost — 화면이 알린 「+」 단추 (Fab.swift)
                         .overlayPreferenceValue(FabKey.self) { acts in OldFab(acts: acts) }
                 }
-                .background { LookBg(theme: st.theme) }
-                // 옛 앱 #tabbar — 노을 #081020, 검정 #0B0D0F
-                .toolbarBackground(Sem.cur.tab, for: .tabBar)
-                .toolbarBackground(.visible, for: .tabBar)
-                .tabItem { Label { Text(I18n.t(m.rawValue)) } icon: { Image(uiImage: TabIcons.image(m.iconKey)) } }
-                .badge(m == .home && (nw.fresh || nw.wxOn) ? Text(" ") : nil)
-                .tag(m)
+                .opacity(main == m ? 1 : 0)
+                .allowsHitTesting(main == m)
+                .accessibilityHidden(main != m)
+              }
             }
+          }
+          if !kbd { tabBar }
         }
+        .background { LookBg(theme: st.theme) }
+        .onAppear { seen.insert(main) }
+        .onChange(of: main) { m in seen.insert(m) }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in kbd = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in kbd = false }
         .environment(\.toLogin, onSignOut)
         // 앱을 켤 때 · 배를 바꿀 때 새 소식 · 특보를 본다 (옛 앱 checkNewsBadge)
         .task(id: "\(st.boat?.id ?? "")|\(st.boat?.n("lat") ?? -999)|\(st.boat?.n("lon") ?? -999)") { await nw.checkBadge(st.boat) }
@@ -165,6 +177,39 @@ struct ShellView: View {
         }
     }
 
+    // 옛 앱 #tabbar — 바탕 linear-gradient(rgba(c,.35) → rgba(c,.86)) · 위 줄 1px rgba(255,255,255,.05)
+    //   그림 22px · 글자 아래 3 · 고른 탭 var(--ac), 나머지 var(--td) · 새 소식 · 특보가 있으면 「오늘」 위에 붉은 점 7px (#e0574c)
+    private var tabBar: some View {
+        let s = Sem.cur
+        let black = s.bg == Sem.black.bg
+        let c: Color = !s.dark ? .white : black ? .black : Color(red: 4 / 255, green: 12 / 255, blue: 21 / 255)
+        let dim = s.dark ? Color(hex: 0x4A5F72) : Color(hex: 0x61778A)
+        return HStack(spacing: 0) {
+            ForEach(MainTab.allCases) { m in
+                let on = main == m
+                Button { main = m } label: {
+                    VStack(spacing: 3) {
+                        Image(uiImage: TabIcons.image(m.iconKey)).renderingMode(.template)
+                            .overlay(alignment: .topTrailing) {
+                                if m == .home && (nw.fresh || nw.wxOn) {
+                                    Circle().fill(Color(hex: 0xE0574C)).frame(width: 7, height: 7).offset(x: 6, y: -1)
+                                }
+                            }
+                        Text(I18n.t(m.rawValue)).font(.system(size: 10.5, weight: .semibold)).lineLimit(1)
+                    }
+                    .foregroundStyle(on ? s.accent : dim)
+                    .frame(maxWidth: .infinity).padding(.top, 7).padding(.bottom, 6)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 8)
+        .background(LinearGradient(colors: [c.opacity(0.35), c.opacity(0.86)], startPoint: .top, endPoint: .bottom).ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill((s.dark ? Color.white : Color.black).opacity(0.05)).frame(height: 1) }
+    }
+
     private func subsOf(_ m: MainTab) -> [(String, String)] {
         if m != .community { return m.subs }
         let adm = nw.admin != nil && nw.isAdmin(nil)
@@ -188,7 +233,9 @@ struct ShellView: View {
             Text(st.status.isEmpty ? "" : I18n.t(st.status)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             Spacer()
             Button(I18n.t(st.locked ? "보기 전용" : "편집 중")) { st.setLocked(!st.locked) }.buttonStyle(LockStyle(locked: st.locked))
-            Button { settings = true } label: { Image(systemName: "line.3.horizontal").padding(8) }.accessibilityLabel(I18n.t("메뉴"))
+            // 옛 앱 #menuBtn.tab.iconb — .mrbtn 과 같은 유리 바탕 · 테두리, 최소 44×40, 줄 셋 19px
+            Button { settings = true } label: { Image(systemName: "line.3.horizontal").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 40) }
+                .buttonStyle(PlainStyle(tight: true)).accessibilityLabel(I18n.t("메뉴"))
         }.padding(.horizontal, 12).padding(.vertical, 6)
     }
 }
