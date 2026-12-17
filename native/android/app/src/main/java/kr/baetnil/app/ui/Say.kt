@@ -94,7 +94,8 @@ fun SayHost() {
     }
     val s by Say.snack.collectAsState()
     s?.let { sn ->
-        LaunchedEffect(sn.n) { delay(if (sn.msg.length > 40) 5000L else 3000L); if (Say.snack.value === sn) Say.snack.value = null }
+        // 옛 snack — 단추가 붙거나 글이 길면 5초
+        LaunchedEffect(sn.n) { delay(if (sn.act != null || sn.msg.length > 40) 5000L else 3000L); if (Say.snack.value === sn) Say.snack.value = null }
         Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 70.dp), contentAlignment = Alignment.BottomCenter) {
             val bd = when (sn.kind) { "bad" -> OldColor.of(0xE4756A, 0.5, look); "good" -> OldColor.of(0x5FB894, 0.45, look); else -> OldColor.of(0x1B2E3E, look) }
             Row(Modifier.padding(horizontal = 14.dp).widthIn(max = 520.dp)
