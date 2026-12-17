@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #100
+결과: success
+커밋: 0dd0943 13번: 단위 검사는 testDebugUnitTest (AGP 가 release 단위 검사 작업을 만들지 않음 — 스토어 작…
+시작: 2026-12-17T03:07:14Z · 끝: 2026-12-17T03:23:51Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49964925644
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
