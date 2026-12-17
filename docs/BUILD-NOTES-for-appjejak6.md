@@ -77,6 +77,7 @@
 - 「+」 단추: 옛 앱에 없던 안쪽 「+ 내 물건 팔기」「+ 정박지 올리기」 줄은 지움. 게시판 안쪽 「글쓰기」 단추는 남김(옛 앱에도 있음).
 - 제품리뷰 탭: 내 배 리뷰가 없으면 FAB 에 「+ 내 배 리뷰」 추가(옛 fabActs·addBoatReview).
 - 안쪽 화면(설정 하위·입력 양식) 옛 앱과 사진 대조 안 함.
+- ☰ 메뉴 [확인됨, 2026-12-17 사진 대조 run 50074435396 의 old-/and-*-menu]: 옛 앱 ☰ 은 openDrawer() → 오른쪽 서랍(#drawerOv/#drawer, index.html 2974줄): 머리 「뱃일」+✕, 로그인(acctBtn → openAccount, 로그인 뒤 글자 바뀜) · 계류장(openBoat) · 내 승선 이력(dCrewCv → crewCvExport) · 운영자(dAdmin, 권한 있을 때만) · 구분선 · 설정(openSettings) · 고객센터 · 건의하기(openSupport) · 홈 화면에 추가(insBtn, PWA 만) · 구분선 · 앱 업데이트(reloadBtn) · 판 번호(dVer, paintVer). paintMenuPerms 가 권한 없는 줄을 감춘다. 새 앱은 ☰ 이 곧바로 설정 전체 화면(Settings.kt / SettingsView)을 연다 → 서랍을 옮겨야 함(다음 할 일). 네이티브에서는 「홈 화면에 추가」「앱 업데이트」는 [추측] 감추는 게 맞음(옛 앱도 네이티브에서 감추는지 paintMenuPerms·paintVer 로 확인할 것).
 - 이 스레드에서 검토 안 된 것 [추측으로 위험]: 실제 기기에서 백그라운드 항적이 오래 도는지, 푸시가 실제로 오는지(시뮬/에뮬에서만 봄).
 
 ## 8. 알려진 실패와 원인 (다시 만나면)
