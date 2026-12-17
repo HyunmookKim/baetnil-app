@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #116
+워크플로: 새 앱 빌드 (native-build) #117
 결과: success
-커밋: 3a10302 옛 기기 자료 옮기기: 못 올린 기록은 dirty로, 이미 있는 배는 줄마다 합치기 (안드로이드·아이폰)
-시작: 2026-12-17T15:10:22Z · 끝: 2026-12-17T15:29:05Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50084800151
+커밋: 43e90b1 계정 삭제 · 배 삭제 · 운영자 배 목록(boatIndex) — 옛 openWipe/doWipe/__delBoat/__bo…
+시작: 2026-12-17T15:18:23Z · 끝: 2026-12-17T15:35:41Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50086538857
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
