@@ -1,14 +1,9 @@
-워크플로: 새 앱 빌드 (native-build) #114
+워크플로: 새 앱 빌드 (native-build) #115
 결과: failure
-커밋: 125fb4d 사진 대조에 ☰ 메뉴 화면 추가 (옛 openDrawer ↔ 새 앱 설정 목록, 세 테마)
-시작: 2026-12-17T14:20:55Z · 끝: 2026-12-17T14:35:57Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50074390047
+커밋: 125fb4d 새 앱 빌드
+시작: 2026-12-17T14:21:08Z · 끝: 2026-12-17T14:36:12Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50074435396
 
-── 작업: ios → null
-  1. Set up job → success
-  2. Run actions/checkout@v4 → in_progress
-  3. 아이폰 → pending
-  6. Post Run actions/checkout@v4 → pending
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -19,3 +14,5 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → cancelled
+
