@@ -196,9 +196,12 @@ object StowMv {
         pickEnd()
         Say.snack(I18n.tsub("{n}개를 {name}으로 옮겼습니다.", mapOf("n" to ids.size, "name" to (l.s("label") ?: ""))), "good", t("되돌리기")) {
             // 되돌린 것은 목록이 눈앞에서 도로 바뀌는 것으로 보인다 — 또 알림을 띄우지 않는다
-            before.forEach { o ->
-                val now = Store.itemNow(o.s("id")) ?: return@forEach
-                Store.put("items", JsonObject(now + listOf("lockerId", "zone", "locker", "parentId").associateWith { k -> o[k] ?: JsonNull }))
+            // 지금 기록을 읽는 것은 기다림이 든다 — 알림 단추 안에서는 따로 돌린다
+            Photos.scope.launch {
+                before.forEach { o ->
+                    val now = Store.itemNow(o.s("id")) ?: return@forEach
+                    Store.put("items", JsonObject(now + listOf("lockerId", "zone", "locker", "parentId").associateWith { k -> o[k] ?: JsonNull }))
+                }
             }
         }
     }

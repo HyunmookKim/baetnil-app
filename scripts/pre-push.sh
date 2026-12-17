@@ -45,6 +45,15 @@ if [ -x "$T/kotlinc/bin/kotlinc" ]; then
   hits=$(grep -iE "syntax|expecting|unexpected|unclosed|redeclaration|conflicting|ambiguity|unresolved label|no parameter with name" "$L" \
          | grep -v "component[12]()' is ambiguous")
   if [ -n "$hits" ]; then echo "$hits" | head -20; bad "kotlinc"; fi
+  # ★ 2026-12-18 — 기다림이 드는 함수(suspend)를 보통 블록(알림 단추 등)에서 부른 실수 (272c661 빌드 실패).
+  #   여기 검사는 Compose 가 없어서 LaunchedEffect 안의 것도 걸린다 — 이미 있던 것은 scripts/suspend-allow.tsv 에
+  #   「파일 · 함수」 짝으로 적어 두고, 거기 없는 새 것만 실패로 친다.
+  sus=$(grep -iE "suspension functions can only be called|should be called only from a coroutine" "$L" \
+        | sed -E "s#^.*/([^/]+\.kt):[0-9]+:[0-9]+: error: (suspend function '([^']*)'|([Ss]uspension functions can only be called within coroutine body)).*#\1\t\3\4#" | sort -u)
+  if [ -n "$sus" ]; then
+    new=$(printf '%s\n' "$sus" | grep -vxF -f scripts/suspend-allow.tsv || true)
+    if [ -n "$new" ]; then echo "새로 생긴 suspend 부름 (코루틴 밖):"; echo "$new" | head -20; bad "kotlinc suspend"; fi
+  fi
   rm -rf "$D" "$L"
 else
   echo "(kotlinc 없음 — 이 검사는 건너뜀)"
