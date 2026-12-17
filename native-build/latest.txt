@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #108
+워크플로: 새 앱 빌드 (native-build) #110
 결과: success
-커밋: 1198c8c 사진 #106 대조: 아이폰 탭줄 · ☰ 단추를 옛 앱 모양으로
-시작: 2026-12-17T03:59:20Z · 끝: 2026-12-17T04:09:02Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49972013647
+커밋: 4038ac7 제품리뷰 탭 「+」: 내 배 리뷰가 없으면 「+ 내 배 리뷰」 도 (옛 fabActs · addBoatReview)
+시작: 2026-12-17T04:10:14Z · 끝: 2026-12-17T04:20:54Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49973502823
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
