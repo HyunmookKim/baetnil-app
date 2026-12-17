@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #97
+결과: success
+커밋: 87da9d6 12번 사진: 내 배 · 남의 배 · 커뮤니티 탭도 옛 앱 · 안드로이드 · 아이폰에서 찍는다
+시작: 2026-12-17T02:52:54Z · 끝: 2026-12-17T03:04:48Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49962955016
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
