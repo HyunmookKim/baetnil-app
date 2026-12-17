@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #454
+워크플로: iOS build check (ios-check) #455
 결과: success
-커밋: 7e00636 12번 사진 #93 대조: 글자색 검정 버그 · 카드 · 바탕 · 단추 · 아래 탭을 옛 앱 값으로
-시작: 2026-12-17T02:49:48Z · 끝: 2026-12-17T02:53:57Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49962530482
+커밋: c99e76d 12번 로그인 화면: 단추마다 옛 줄 칸(#mrPanel.full .mrrow) 바탕을 깐다
+시작: 2026-12-17T02:51:24Z · 끝: 2026-12-17T02:54:29Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49962753284
 
 ── 작업: build → success
   1. Set up job → success
