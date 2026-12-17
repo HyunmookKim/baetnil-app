@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #465
+워크플로: iOS build check (ios-check) #466
 결과: success
-커밋: 1198c8c 사진 #106 대조: 아이폰 탭줄 · ☰ 단추를 옛 앱 모양으로
-시작: 2026-12-17T03:59:20Z · 끝: 2026-12-17T04:04:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49972013597
+커밋: 4038ac7 제품리뷰 탭 「+」: 내 배 리뷰가 없으면 「+ 내 배 리뷰」 도 (옛 fabActs · addBoatReview)
+시작: 2026-12-17T04:10:14Z · 끝: 2026-12-17T04:16:05Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49973502889
 
 ── 작업: build → success
   1. Set up job → success
