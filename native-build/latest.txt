@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #110
+워크플로: 새 앱 빌드 (native-build) #109
 결과: success
-커밋: 4038ac7 제품리뷰 탭 「+」: 내 배 리뷰가 없으면 「+ 내 배 리뷰」 도 (옛 fabActs · addBoatReview)
-시작: 2026-12-17T04:10:14Z · 끝: 2026-12-17T04:20:54Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49973502823
+커밋: 1198c8c 새 앱 빌드
+시작: 2026-12-17T04:09:17Z · 끝: 2026-12-17T04:24:10Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49973375406
 
 ── 작업: ios → success
   1. Set up job → success
