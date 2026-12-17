@@ -46,6 +46,30 @@ object OldWeb {
       db.close();
     }
   }catch(_){}
+  // ★ 옛 앱 「아직 못 올린 것」 (unsentCount · rowMark · markFromSnap) — 옛 앱은 기록 한 줄마다
+  //   strHash(JSON.stringify(줄)) 지문을 올린 자국(mark@<배>)과 대 본다. 지문은 옛 앱과 똑같이 이 화면에서 낸다
+  //   (다른 언어로 다시 글자로 만들면 칸 순서 · 숫자 꼴이 달라져 지문이 어긋난다).
+  //   물품 · 휴지통은 옛 앱이 읽을 때 migrate 를 거친 뒤 지문을 냈으니 여기서도 같은 migrate 를 거친다.
+  function strHash(s){ var h = 0, x = String(s); for(var i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) | 0; return h.toString(36); }
+  function migrate(arr){ return (arr || []).map(function(i){
+    if(i && i.gone) return i;
+    var o = Object.assign({ box: false, parentId: null, unit: '' }, i);
+    o.photos = Array.isArray(i.photos) ? i.photos : (i.photo ? [i.photo] : []);
+    o.unit = i.unit || '';
+    delete o.photo;
+    return o; }); }
+  out.fp = {};
+  function fpOf(tag, v, mig){
+    if(typeof v === 'string'){ try{ v = JSON.parse(v); }catch(_){ return; } }
+    if(!Array.isArray(v)) return;
+    try{ if(mig) v = migrate(v); }catch(_){}
+    var m = {}, any = false;
+    v.forEach(function(x){ if(x && typeof x === 'object' && x.id != null){ m[String(x.id)] = strHash(JSON.stringify(x)); any = true; } });
+    if(any) out.fp[tag] = m;
+  }
+  try{ Object.keys(out.kv).forEach(function(k){ var n = k.split('@')[0]; fpOf('kv:' + k, out.kv[k], n === 'all' || n === 'trash'); }); }catch(_){}
+  try{ Object.keys(out.ls).forEach(function(k){ if(k.indexOf('bt_') !== 0) return; var n = k.split('@')[0];
+    fpOf('ls:' + k, out.ls[k], n === 'bt_items' || n === 'bt_trash'); }); }catch(_){}
   send();
 })();
 </script></body></html>"""

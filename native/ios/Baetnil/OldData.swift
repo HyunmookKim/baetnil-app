@@ -4,13 +4,15 @@ import GRDB
 // ★ HANDOFF 11 — 로그인 없이 쓰던 옛 사용자 자료 옮기기.
 //   새 앱은 옛 앱과 같은 번호(kr.baetnil.app)로 그 자리에 깔린다. 옛 앱 기록은 이 기기의 웹 저장소에 남아 있다.
 //   숨은 화면(OldWeb)이 그것을 읽어 오면 여기서 폰 DB 와 설정에 옮긴다. 한 번만 한다.
-//   ★ 새 앱에 이미 있는 배 · 설정은 덮지 않는다. 빈 자리만 채운다.
+//   ★ 새 앱에 이미 있는 설정은 덮지 않는다. 빈 자리만 채운다. 이미 있는 배는 기록을 한 줄씩 합친다 (옛 keepMine).
 //   ★ 옛 앱이 기록을 읽던 순서 그대로다 (initStorage · loadBoatData):
 //     IndexedDB 'baetnil' kv 의 boats · curboat · <칸>@<배> (없으면 배가 하나뿐이던 시절의 <칸>),
 //     IndexedDB 를 못 열던 기기는 localStorage 의 bt_boats · bt_items · bt_<칸>.
 @MainActor
 enum OldData {
-    private static let DONE = "bt_oldmoved"
+    // ★ 2 — 처음 판(bt_oldmoved)은 로그인한 배의 못 올린 기록을 「올린 것」 으로 넣었고 이미 있는 배는 건너뛰었다.
+    //   고친 판은 한 번 더 돈다 (합치기라 두 번 돌아도 새 앱 기록을 덮지 않는다).
+    private static let DONE = "bt_oldmoved2"
     static func needed() -> Bool { UserDefaults.standard.string(forKey: DONE) == nil }
 
     // 기록은 아래에서 따로 옮긴다. 정박지 꾸러미는 새 앱이 파일로 받고, 항적 기록 중 표는 새 앱 꼴이 다르다.
@@ -67,29 +69,100 @@ enum OldData {
         let want = idb ? idOf(kv["curboat"]) : lsStr("bt_curboat")
         let cur = want.flatMap { ids.contains($0) ? $0 : nil } ?? ids.first
         let have = Set((try? st.db.q.read { d in try BoatRow.fetchAll(d).map { $0.id } }) ?? [])
+        let fp = d["fp"] as? [String: Any] ?? [:]
+        func fpOf(_ tag: String) -> [String: String] { (fp[tag] as? [String: Any])?.compactMapValues { $0 as? String } ?? [:] }
+        func markOf(_ e: Any?) -> [String: Any]? {
+            if let o = e as? [String: Any] { return o }
+            if let s = e as? String { return (try? JSONSerialization.jsonObject(with: Data(s.utf8))) as? [String: Any] }
+            return nil
+        }
+        func mNum(_ o: [String: Any]?) -> Double { (o?["_m"] as? NSNumber)?.doubleValue ?? 0 }
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         var boatRows: [BoatRow] = []
         var recs: [Rec] = []
         for b in boats {
-            guard let id = idOf(b["id"]), !have.contains(id) else { continue }   // 새 앱에 이미 있는 배는 건드리지 않는다
-            // 주인이 없는 배 = 로그인 없이 혼자 쓰던 배. 기록이 이 기기에만 있으니 로그인하면 올라가도록 「고친 것」 으로 둔다.
-            //   주인이 있는 배는 클라우드에 있다. 로그인하면 클라우드 것과 맞춘다 (덮지 않는다).
-            let solo = (b["members"] as? [String: Any] ?? [:]).isEmpty
-            boatRows.append(BoatRow(id: id, json: JSONText.str(b), updatedAt: now, dirty: false))
+            guard let id = idOf(b["id"]) else { continue }
+            let had = have.contains(id)
+            // ★ 새 앱에 이미 있는 배도 건너뛰지 않는다 — 배 정보는 새 앱 것을 두고, 기록은 한 줄씩 합친다 (아래).
+            if !had { boatRows.append(BoatRow(id: id, json: JSONText.str(b), updatedAt: now, dirty: false)) }
+            // 옛 앱이 마지막으로 올린 자국(mark@<배>). 배가 하나뿐이던 시절 칸을 쓸 때는 그 시절 자국(mark)
+            let markNew = markOf(idb ? kv["mark@\(id)"] : ls["bt_mark@\(id)"])
+            let markOld = markOf(idb ? kv["mark"] : ls["bt_mark"])
+            var lists: [String: [[String: Any]]] = [:]
+            var tags: [String: String] = [:]
+            var marks: [String: [String: Any]] = [:]
             for coll in Cloud.colls {
                 let nm = coll == "items" ? "all" : coll
-                var v: Any? = idb ? kv["\(nm)@\(id)"] : nil
-                // 배별 칸에 없으면 배가 하나뿐이던 시절의 칸 (옛 앱 loadBoatData get) — 지금 배만
-                if (v == nil || v is NSNull), id == cur { v = idb ? kv[nm] : lsArr(coll == "items" ? "bt_items" : "bt_\(coll)") }
+                let lsn = coll == "items" ? "bt_items" : "bt_\(coll)"
+                var tag: String? = nil
+                var mark = markNew
+                var v: Any? = nil
+                if idb {
+                    v = kv["\(nm)@\(id)"]; tag = "kv:\(nm)@\(id)"
+                    // 배별 칸에 없으면 배가 하나뿐이던 시절의 칸 (옛 앱 loadBoatData get) — 지금 배만
+                    if (v == nil || v is NSNull), id == cur { v = kv[nm]; tag = "kv:\(nm)"; if markNew == nil { mark = markOld } }
+                    // 옛 앱 loadBoatData — 물품이 비었으면 IndexedDB 이전 시절 localStorage bt_items
+                    if coll == "items", arr(v).isEmpty, id == cur, let l = lsArr("bt_items") { v = l; tag = "ls:bt_items"; if markNew == nil { mark = markOld } }
+                } else if id == cur {
+                    // IndexedDB 를 못 열던 기기 — 옛 saveLocal 은 bt_<칸>@<배> 에 적었다. 그것이 가장 나중 것이다. 없으면 bt_<칸>
+                    v = lsArr("\(lsn)@\(id)"); tag = "ls:\(lsn)@\(id)"
+                    if v == nil { v = lsArr(lsn); tag = "ls:\(lsn)"; if markNew == nil { mark = markOld } }
+                }
                 var list = arr(v)
                 if coll == "items" || coll == "trash" { list = list.map(migrateItem) }
+                lists[coll] = list
+                if let tag { tags[coll] = tag }
+                if let mc = mark?[coll] as? [String: Any] { marks[coll] = mc }
+            }
+            // 옛 앱 deadIds — 이 배의 휴지통(mrtrash · trash)에 든 번호
+            let kinds: [String: [String]] = ["maint": ["maint","gear","mlog"], "repair": ["repair"], "reviews": ["review"],
+                "scheds": ["sched"], "voyage": ["voyage"], "fuel": ["fuel"], "runs": ["run"],
+                "contacts": ["contact"], "vdocs": ["vdoc"], "checkt": ["check"]]
+            func deadIds(_ coll: String) -> Set<String> {
+                var s = Set<String>()
+                if let ks = kinds[coll] {
+                    for e in lists["mrtrash"] ?? [] {
+                        if let k = e["kind"] as? String, ks.contains(k), let dd = e["data"] as? [String: Any], let i = idOf(dd["id"]) { s.insert(i) }
+                    }
+                }
+                if coll == "items" { for x in lists["trash"] ?? [] { if let i = idOf(x["id"]) { s.insert(i) } } }
+                return s
+            }
+            for coll in Cloud.colls {
+                let list = lists[coll] ?? []
+                let f = tags[coll].map(fpOf) ?? [:]
+                let mk = marks[coll]
+                var mine: [String: Rec] = [:]
+                if had, let all = try? st.db.q.read({ d in try Rec.filter(Column("boatId") == id && Column("coll") == coll).fetchAll(d) }) {
+                    for r in all { mine[r.id] = r }
+                }
+                var seen = Set<String>()
                 for o in list {
                     guard let rid = idOf(o["id"]) else { continue }
-                    recs.append(Rec(boatId: id, coll: coll, id: rid, json: JSONText.str(o), updatedAt: now, dirty: solo, deleted: false))
+                    seen.insert(rid)
+                    // 옛 unsentCount — 자국이 없거나 지문이 다르면 아직 못 올린 것이다 → 올라가도록 「고친 것」 으로 둔다
+                    let unsent = mk == nil || (mk?[rid] as? String) != f[rid]
+                    guard let m = mine[rid] else {
+                        recs.append(Rec(boatId: id, coll: coll, id: rid, json: JSONText.str(o), updatedAt: now, dirty: unsent, deleted: false)); continue
+                    }
+                    // 새 앱에 같은 줄이 있다 — 옛 keepMine 그대로: 나중에 고친 쪽(_m)이 이긴다.
+                    //   시각이 같거나 없으면, 옛 앱에서 못 올린 것이면 옛 것을 남긴다. 새 앱에서 고친 것(dirty)은 시각으로만 가른다.
+                    let lm = mNum(o), xm = mNum(JSONText.obj(m.json))
+                    let oldWins = lm > xm || (!m.dirty && !m.deleted && xm <= lm && unsent)
+                    if oldWins { recs.append(Rec(boatId: id, coll: coll, id: rid, json: JSONText.str(o), updatedAt: now, dirty: unsent || m.dirty, deleted: false)) }
+                }
+                // 옛 앱에서 휴지통으로 보냈는데 클라우드에서 아직 못 지운 것 — 옛 pushNow 는 올린 자국에 있고 기기에 없는 번호를 지웠다.
+                //   옛 앱은 휴지통에 든 번호만 되살리지 않았으니(deadIds), 그 번호만 「지운 것」 으로 둔다.
+                if let mk {
+                    let dead = deadIds(coll)
+                    for rid in mk.keys where !seen.contains(rid) && dead.contains(rid) {
+                        if let m = mine[rid], m.dirty { continue }
+                        recs.append(Rec(boatId: id, coll: coll, id: rid, json: mine[rid]?.json ?? "{}", updatedAt: now, dirty: false, deleted: true))
+                    }
                 }
             }
         }
-        if !boatRows.isEmpty {
+        if !boatRows.isEmpty || !recs.isEmpty {
             let br = boatRows, rr = recs
             do {
                 try st.db.q.write { d in
