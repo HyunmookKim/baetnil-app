@@ -12,6 +12,15 @@ enum MainTab: String, CaseIterable, Identifiable {
         case .community: return "person.3"
         }
     }
+    // 옛 앱 #tabbar 그림 (TabIcons.swift)
+    var iconKey: String {
+        switch self {
+        case .home: return "home"
+        case .boat: return "boat"
+        case .others: return "others"
+        case .community: return "community"
+        }
+    }
     var subs: [(String, String)] {
         switch self {
         case .home: return [("today","오늘"),("cal","달력"),("wx","날씨 · 물때"),("news","뉴스"),("check","체크리스트")]
@@ -72,7 +81,7 @@ struct ShellView: View {
                 // 옛 앱 #tabbar — 노을 #081020, 검정 #0B0D0F
                 .toolbarBackground(Sem.cur.tab, for: .tabBar)
                 .toolbarBackground(.visible, for: .tabBar)
-                .tabItem { Label(I18n.t(m.rawValue), systemImage: m.icon) }
+                .tabItem { Label { Text(I18n.t(m.rawValue)) } icon: { Image(uiImage: TabIcons.image(m.iconKey)) } }
                 .badge(m == .home && (nw.fresh || nw.wxOn) ? Text(" ") : nil)
                 .tag(m)
             }
