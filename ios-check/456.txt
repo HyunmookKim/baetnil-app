@@ -1,0 +1,21 @@
+워크플로: iOS build check (ios-check) #456
+결과: success
+커밋: 87da9d6 12번 사진: 내 배 · 남의 배 · 커뮤니티 탭도 옛 앱 · 안드로이드 · 아이폰에서 찍는다
+시작: 2026-12-17T02:52:54Z · 끝: 2026-12-17T03:08:52Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49962955105
+
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success
