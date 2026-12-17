@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #103
+결과: cancelled
+커밋: e951072 옛 앱 떠 있는 「+」 단추(.fab · fabActs) 옮김 — 커뮤니티 · 내 배 하위 탭 · 주유 · 연재
+시작: 2026-12-17T03:22:07Z · 끝: 2026-12-17T03:25:04Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49967031431
+
+── 작업: android → cancelled
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → cancelled
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+
