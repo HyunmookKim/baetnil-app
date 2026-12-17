@@ -27,8 +27,8 @@ struct WelcomeView: View {
                  + Text(I18n.t("로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다.")))
                     .foregroundStyle(Sem.cur.muted).lineSpacing(5)
                 // ★ 옛 앱 loginBtns — 아이폰에서는 애플이 먼저 (구글도 애플도 「내 단추가 남의 것보다 덜 눈에 띄면 안 된다」. 크기와 모양은 똑같이)
-                LoginBtn(apple: true) { go { try await Login.apple() } }
-                LoginBtn(apple: false) { go { try await Login.google() } }
+                LoginBtn(apple: true) { go { try await Login.apple() } }.modifier(MrRow())
+                LoginBtn(apple: false) { go { try await Login.google() } }.modifier(MrRow())
                 // 이용약관 · 개인정보처리방침 — 누르면 옛 앱 openLegal 화면
                 HStack(spacing: 6) {
                     Button(I18n.t("이용약관")) { legal = "terms" }.buttonStyle(MiniStyle(blu: true))
@@ -37,7 +37,7 @@ struct WelcomeView: View {
                 }
                 Text(I18n.t("· 만 14세 미만은 가입할 수 없습니다.")).foregroundStyle(Sem.cur.muted)
                 Text(I18n.t("또는")).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity)
-                Button { email.toggle() } label: { Text(I18n.t("이메일로 시작하기")).frame(maxWidth: .infinity) }.buttonStyle(MiniStyle(big: true))
+                Button { email.toggle() } label: { Text(I18n.t("이메일로 시작하기")).frame(maxWidth: .infinity) }.buttonStyle(MiniStyle(big: true)).modifier(MrRow())
                 if email {
                     TextField(I18n.t("이메일"), text: $em).textInputAutocapitalization(.never).keyboardType(.emailAddress).textFieldStyle(.roundedBorder)
                     SecureField(I18n.t("비밀번호"), text: $pw).textFieldStyle(.roundedBorder)
@@ -66,6 +66,17 @@ struct WelcomeView: View {
 // ★ 로그인 단추 — 옛 앱 .lgbtn · .lg-g · .lg-a 그대로. 구글 · 애플이 정해 둔 모양에서 벗어나면 안 된다.
 //   높이 50 · 모서리 10 · 15pt 굵게 · 왼쪽에 로고 20, 글씨는 가운데. 두 단추의 크기 · 모서리 · 글자 크기를 똑같이 둔다.
 //   구글 어두운 테마 #131314 · 글씨 #E3E3E3 · 테두리 #8E918F / 애플 검정 #000 · 흰 글씨
+// ★ 2026-12-17 #93 사진 대조 — 옛 로그인 화면은 단추마다 줄 칸에 들어 있다:
+//   #mrPanel.full .mrrow{border-radius:14px;padding:13px 15px} 의 마지막 바탕 rgba(9,24,39,.5) 를 btLook 으로
+private struct MrRow: ViewModifier {
+    func body(content: Content) -> some View {
+        let k = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"
+        let bg = k == "light" ? Color(hex: 0xEBF0F6).opacity(0.5) : k == "black" ? Color(hex: 0x1D1E20).opacity(0.92) : Color(hex: 0x091827).opacity(0.5)
+        return content.padding(.horizontal, 15).padding(.vertical, 13).frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 14).fill(bg))
+    }
+}
+
 private struct LoginBtn: View {
     let apple: Bool
     let act: () -> Void

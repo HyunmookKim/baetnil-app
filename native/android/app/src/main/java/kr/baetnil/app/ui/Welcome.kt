@@ -54,8 +54,8 @@ fun Welcome(onDone: () -> Unit) {
         }, color = sem.muted, lineHeight = 24.sp)
         // ★ 옛 앱 loginBtns — 아이폰이 아니면 구글이 먼저 (구글도 애플도 「내 단추가 남의 것보다 덜 눈에 띄면 안 된다」. 크기와 모양은 똑같이)
         //   애플은 안드로이드에도 낸다 — 안드로이드 쓰는 사람도 애플 아이디를 쓴다 (사장님 지적)
-        LoginBtn(apple = false) { go { Auth.google(a) } }
-        LoginBtn(apple = true) { go { Auth.apple(a) } }
+        MrRow { LoginBtn(apple = false) { go { Auth.google(a) } } }
+        MrRow { LoginBtn(apple = true) { go { Auth.apple(a) } } }
         // 이용약관 · 개인정보처리방침 — 누르면 옛 앱 openLegal 화면
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             MiniBtn(t("이용약관"), blu = true) { legal = "terms" }
@@ -64,7 +64,7 @@ fun Welcome(onDone: () -> Unit) {
         }
         Text(t("· 만 14세 미만은 가입할 수 없습니다."), color = sem.muted)
         Text(t("또는"), Modifier.fillMaxWidth(), color = sem.muted, textAlign = TextAlign.Center)
-        MiniBtn(t("이메일로 시작하기"), Modifier.fillMaxWidth(), big = true) { email = !email }
+        MrRow { MiniBtn(t("이메일로 시작하기"), Modifier.fillMaxWidth(), big = true) { email = !email } }
         if (email) EmailBox(::go)
         Text(buildAnnotatedString {
             withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = tx)) { append(t("구글(gmail) 계정이 없어도 됩니다.")) }
@@ -74,6 +74,14 @@ fun Welcome(onDone: () -> Unit) {
         err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { MiniBtn(t("나중에 하기"), onClick = onDone) }
     }
+}
+
+// ★ 2026-12-17 #93 사진 대조 — 옛 로그인 화면은 단추마다 줄 칸에 들어 있다:
+//   #mrPanel.full .mrrow{border-radius:14px;padding:13px 15px} 의 마지막 바탕 rgba(9,24,39,.5) 를 btLook 으로
+@Composable
+private fun MrRow(content: @Composable () -> Unit) {
+    val bg = when (LocalSem.current.look) { Look.Light -> Color(0x80EBF0F6); Look.Black -> Color(0xEB1D1E20); else -> Color(0x80091827) }
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).padding(horizontal = 15.dp, vertical = 13.dp)) { content() }
 }
 
 // 옛 앱 .minib (옅게 채운 바탕 --sf2 · 글씨 --tx, 모서리 11) · .minib.blu (--acs 바탕 · 강조색 글씨) · .mrbtn.big (높이 46 · 모서리 9 · 14px)
