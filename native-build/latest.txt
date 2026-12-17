@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #93
+워크플로: 새 앱 빌드 (native-build) #94
 결과: success
-커밋: 21e988f 새 앱 빌드
-시작: 2026-12-16T21:32:09Z · 끝: 2026-12-16T21:44:25Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49910014076
+커밋: c57dd8f 번역: 남의 배 캐시에 빠진 칸이 있으면 함수를 다시 부름 · 옛 정비 제목·장비 낱말 번역 / 안드로이드 뒤로 가기: 화면…
+시작: 2026-12-17T02:45:03Z · 끝: 2026-12-17T02:55:25Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/49961875533
 
 ── 작업: android → success
   1. Set up job → success
