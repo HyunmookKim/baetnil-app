@@ -97,6 +97,22 @@ final class Store: ObservableObject {
         if push { kick(); Pub.refresh() }
     }
 
+    // 합쳐진 물품 — 휴지통으로 가지 않고 사라진다 (옛 doMerge · 안드로이드 Store.dropItems)
+    func dropItems(_ ids: [String]) {
+        guard let b = boat?.id else { return }
+        let now = Int64(Date().timeIntervalSince1970 * 1000), set = Set(ids)
+        Task.detached { [db] in
+            try? await db.q.write { d in
+                for var r in try Rec.filter(Column("boatId") == b && Column("coll") == "items").fetchAll(d) where set.contains(r.id) {
+                    r.deleted = true; r.dirty = true; r.updatedAt = now; try r.save(d)
+                }
+            }
+            await MainActor.run { Store.shared.kick(); Pub.refresh() }
+        }
+    }
+    // 되돌리기가 쓰는 — 지금 이 물품 (그새 바뀐 수량 · 사진은 그대로 두고 자리만 되돌린다)
+    func itemNow(_ id: String) -> J? { boat.flatMap { getRec($0.id, "items", id) } }
+
     // 물품 지우기 — 옛 앱 deleteItem: 상자면 속까지, 휴지통(trash)에 _delAt 을 붙여 옮긴다
     func deleteItems(_ ids: [String], all: [J]) {
         guard let b = boat?.id else { return }

@@ -8,7 +8,10 @@ import UIKit
 @MainActor
 enum Say {
     private struct Job { let msg: String; let ok: String; let no: String?; let warn: Bool; let done: (Bool) -> Void
-        var title: String? = nil; var ph: String? = nil; var got: ((String?) -> Void)? = nil }
+        var title: String? = nil; var ph: String? = nil; var got: ((String?) -> Void)? = nil
+        var btns: [Btn]? = nil }
+    // 옛 tellShow({title, btns}) — 단추 여럿 중 하나. 닫으면 nil (안드로이드 Say.choose)
+    struct Btn { let name: String; let v: String?; var warn: Bool = false }
     private static var q: [Job] = []
     private static var showing = false
 
@@ -29,6 +32,12 @@ enum Say {
         }
     }
 
+    static func choose(_ title: String, _ btns: [Btn]) async -> String? {
+        await withCheckedContinuation { (c: CheckedContinuation<String?, Never>) in
+            q.append(Job(msg: "", ok: "", no: nil, warn: false, done: { _ in }, title: title, got: { c.resume(returning: $0) }, btns: btns)); next()
+        }
+    }
+
     private static func top() -> UIViewController? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let win = scenes.flatMap { $0.windows }.first { $0.isKeyWindow } ?? scenes.first?.windows.first
@@ -44,6 +53,18 @@ enum Say {
             return
         }
         showing = true
+        if let bs = j.btns {
+            let a = UIAlertController(title: j.title, message: nil, preferredStyle: .alert)
+            var cancelUsed = false
+            for b in bs {
+                let style: UIAlertAction.Style = b.warn ? .destructive : (b.v == nil && !cancelUsed) ? .cancel : .default
+                if b.v == nil { cancelUsed = true }
+                a.addAction(UIAlertAction(title: b.name, style: style) { _ in MainActor.assumeIsolated {
+                    q.removeFirst(); showing = false; j.got?(b.v); next()
+                } })
+            }
+            vc.present(a, animated: true); return
+        }
         let a = UIAlertController(title: j.title, message: j.msg, preferredStyle: .alert)
         if let ph = j.ph { a.addTextField { tf in tf.placeholder = ph; tf.font = .systemFont(ofSize: 17); tf.autocorrectionType = .no; tf.autocapitalizationType = .none } }
         func fin(_ v: Bool) {
@@ -58,7 +79,8 @@ enum Say {
     // ── 옛 앱 #snack — 화면 아래 70pt 위, 바탕 #132633 · 테두리는 종류대로
     private static var snackView: UIView?
     private static var snackSeq = 0
-    static func snack(_ msg: String, _ kind: String = "") {
+    // 옛 snack(글, {act:{name, fn}}) — 알림에 단추 하나 (되돌리기). 단추가 붙거나 글이 길면 5초
+    static func snack(_ msg: String, _ kind: String = "", act: (String, @MainActor () -> Void)? = nil) {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         guard let win = scenes.flatMap({ $0.windows }).first(where: { $0.isKeyWindow }) ?? scenes.first?.windows.first else { return }
         snackView?.removeFromSuperview()
@@ -75,18 +97,33 @@ enum Say {
         l.textColor = UIColor(kind == "bad" ? OldColor.of(0xF0B9B2, look) : OldColor.of(0xD6E2EC, look))
         l.translatesAutoresizingMaskIntoConstraints = false
         box.addSubview(l)
+        var btn: UIButton? = nil
+        if let act {
+            let b = UIButton(type: .system)
+            b.setTitle(act.0, for: .normal)
+            b.titleLabel?.font = .systemFont(ofSize: 15, weight: .bold)
+            b.setTitleColor(UIColor(OldColor.of(0x7FD1AC, look)), for: .normal)
+            b.addAction(UIAction { _ in MainActor.assumeIsolated { snackView?.removeFromSuperview(); snackView = nil; act.1() } }, for: .touchUpInside)
+            b.translatesAutoresizingMaskIntoConstraints = false
+            b.setContentHuggingPriority(.required, for: .horizontal)
+            box.addSubview(b); btn = b
+        }
         box.translatesAutoresizingMaskIntoConstraints = false
         win.addSubview(box)
         NSLayoutConstraint.activate([
-            l.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 16), l.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -16),
+            l.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 16),
+            l.trailingAnchor.constraint(equalTo: btn?.leadingAnchor ?? box.trailingAnchor, constant: btn == nil ? -16 : -10),
             l.topAnchor.constraint(equalTo: box.topAnchor, constant: 12), l.bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -12),
             box.centerXAnchor.constraint(equalTo: win.centerXAnchor),
             box.widthAnchor.constraint(lessThanOrEqualToConstant: 520),
             box.leadingAnchor.constraint(greaterThanOrEqualTo: win.leadingAnchor, constant: 14),
             box.bottomAnchor.constraint(equalTo: win.safeAreaLayoutGuide.bottomAnchor, constant: -70),
         ])
+        if let b = btn {
+            NSLayoutConstraint.activate([b.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -12), b.centerYAnchor.constraint(equalTo: box.centerYAnchor)])
+        }
         snackView = box
-        DispatchQueue.main.asyncAfter(deadline: .now() + (msg.count > 40 ? 5 : 3)) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + (act != nil || msg.count > 40 ? 5 : 3)) {
             MainActor.assumeIsolated { if snackSeq == me { snackView?.removeFromSuperview(); snackView = nil } }
         }
     }
