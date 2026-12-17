@@ -1,21 +1,8 @@
-워크플로: iOS build check (ios-check) #467
-결과: success
-커밋: 0f753f4 플레이 읽기: 내부 테스트 트랙 판·상태·테스터 그룹 수만 읽는 손 실행 작업 (바꾸지 않음)
-시작: 2026-12-17T08:27:22Z · 끝: 2026-12-17T08:34:10Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50010216921
+워크플로: iOS build check (ios-check) #468
+결과: failure
+커밋: ca1aa69 아이폰 스토어: 애플 클라우드 서명으로 (인증서 취소·비밀 열쇠 보관 없이). 옛 fastlane 방식은 SIGN_MODE=…
+시작: 2026-12-17T12:45:11Z · 끝: 2026-12-17T13:00:13Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50055922864
 
-── 작업: build → success
-  1. Set up job → success
-  2. checkout → success
-  3. select Xcode → success
-  4. setup node → success
-  5. npm install → success
-  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
-  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
-  8. cap sync ios → success
-  9. pod install → success
-  10. build (no signing) → success
-  11. done → success
-  21. Post setup node → success
-  22. Post checkout → success
-  23. Complete job → success
+── 작업: build → cancelled
+
