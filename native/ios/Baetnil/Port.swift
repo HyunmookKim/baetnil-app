@@ -262,7 +262,7 @@ private struct BoatText: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(I18n.t(label)).font(.caption).foregroundStyle(Sem.cur.muted)
                 TextField(I18n.t(ph), text: Binding(get: { v ?? (b.s(key) ?? "") }, set: { v = $0 }))
-                    .font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                    .font(.system(size: 16)).textFieldStyle(.oldBox)
             }
             .task(id: v) {
                 guard let now = v, now != (b.s(key) ?? "") else { return }

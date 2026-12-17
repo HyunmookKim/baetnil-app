@@ -225,18 +225,18 @@ struct ProfEdit: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(I18n.t("이름@@사람")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                    TextField(MyName.get(), text: $name).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                    TextField(MyName.get(), text: $name).font(.system(size: 16)).textFieldStyle(.oldBox)
                         .onChange(of: name) { v in if v.count > 20 { name = String(v.prefix(20)) } }
                     Text(I18n.t("배 명부와 게시판에 이 이름으로 표시됩니다. 비워 두면 계정 이름을 사용합니다.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                     Text(I18n.t("소개")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                     TextField(I18n.t("어떤 배를 얼마나 탔는지, 무엇을 잘하는지"), text: $intro, axis: .vertical).lineLimit(3...10)
-                        .font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                        .font(.system(size: 16)).textFieldStyle(.oldBox)
                         .onChange(of: intro) { v in if v.count > 200 { intro = String(v.prefix(200)) } }
                     Text(I18n.t("자주 타는 바다")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                    TextField(I18n.t("여수 · 남해"), text: $seas).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                    TextField(I18n.t("여수 · 남해"), text: $seas).font(.system(size: 16)).textFieldStyle(.oldBox)
                         .onChange(of: seas) { v in if v.count > 60 { seas = String(v.prefix(60)) } }
                     Text(I18n.t("가고 싶은 곳")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                    TextField(I18n.t("제주 · 대마도"), text: $want).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                    TextField(I18n.t("제주 · 대마도"), text: $want).font(.system(size: 16)).textFieldStyle(.oldBox)
                         .onChange(of: want) { v in if v.count > 60 { want = String(v.prefix(60)) } }
                     // 공개 범위 — 눌러서 고른다
                     PickField(label: "공개 범위", opts: Prof.LEVELS.map { GOpt(v: $0.k, name: $0.name, sub: $0.sub) }, cur: lv) { lv = $0 }
@@ -431,7 +431,7 @@ private struct BpComment: View {
                     Text(I18n.t("해 보셨거나 가 보셨다면 경험을 남겨 주세요")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                     Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                     TextField("", text: $text, axis: .vertical).lineLimit(4...12)
-                        .font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                        .font(.system(size: 16)).textFieldStyle(.oldBox)
                     if !err.isEmpty { Text(err).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
                 }.padding(16)
             }

@@ -475,7 +475,7 @@ private struct MarketWriteView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(I18n.t("가격")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                         HStack {
-                            TextField(I18n.t("숫자만"), text: (free || offer) ? .constant("") : $price).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                            TextField(I18n.t("숫자만"), text: (free || offer) ? .constant("") : $price).font(.system(size: 16)).textFieldStyle(.oldBox)
                                 .keyboardType(.decimalPad).disabled(free || offer)
                             Text(Gear.curNow())
                         }
@@ -498,14 +498,14 @@ private struct MarketWriteView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(I18n.t("연식")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                             HStack {
-                                TextField(I18n.t("예: 2015"), text: $year).font(.system(size: 16)).textFieldStyle(.roundedBorder).keyboardType(.numberPad)
+                                TextField(I18n.t("예: 2015"), text: $year).font(.system(size: 16)).textFieldStyle(.oldBox).keyboardType(.numberPad)
                                 Text(I18n.t("년"))
                             }
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             Text(I18n.t("사용 시간")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                             HStack {
-                                TextField(I18n.t("예: 450"), text: $hours).font(.system(size: 16)).textFieldStyle(.roundedBorder).keyboardType(.decimalPad)
+                                TextField(I18n.t("예: 450"), text: $hours).font(.system(size: 16)).textFieldStyle(.oldBox).keyboardType(.decimalPad)
                                 Text("h")
                             }
                         }
@@ -516,7 +516,7 @@ private struct MarketWriteView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(I18n.t("설명")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                         TextField(I18n.t("상태·수리 이력·구성품 등을 입력해 주세요"), text: $note, axis: .vertical).lineLimit(5...12)
-                            .font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                            .font(.system(size: 16)).textFieldStyle(.oldBox)
                     }
                     Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(.bordered)
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
@@ -562,7 +562,7 @@ private struct MarketWriteView: View {
     private func field(_ label: String, _ ph: String, _ v: Binding<String>, err: String = "") -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(I18n.t(label)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t(ph), text: v).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+            TextField(I18n.t(ph), text: v).font(.system(size: 16)).textFieldStyle(.oldBox)
             if !err.isEmpty { Text(err).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
         }
     }

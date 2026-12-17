@@ -632,7 +632,7 @@ private struct GearTie: View {
             GHead(title: "다른 기록에서 찾아 연결", n: find.count, arrow: findOpen ? "▾" : "▸") { findOpen.toggle() }
             if findOpen {
                 HStack(spacing: 8) {
-                    TextField(I18n.t("제목으로 검색 (부품은 검색어를 입력해야 표시됩니다)"), text: $q).font(.system(size: 17)).textFieldStyle(.roundedBorder)
+                    TextField(I18n.t("제목으로 검색 (부품은 검색어를 입력해야 표시됩니다)"), text: $q).font(.system(size: 17)).textFieldStyle(.oldBox)
                     Text(String(list.count)).foregroundStyle(Sem.cur.muted)
                 }
                 ForEach(list, id: \.key) { c in tieRow(c) }

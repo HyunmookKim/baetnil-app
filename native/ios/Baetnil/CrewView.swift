@@ -350,7 +350,7 @@ private struct RankEdit: View {
             } else {
                 Text(I18n.t("등급 이름")).font(.footnote).foregroundStyle(Sem.cur.muted)
                 HStack {
-                    TextField("", text: $name).font(.system(size: 17)).textFieldStyle(.roundedBorder)
+                    TextField("", text: $name).font(.system(size: 17)).textFieldStyle(.oldBox)
                     if changed {
                         Button(I18n.t("저장")) {
                             Task {

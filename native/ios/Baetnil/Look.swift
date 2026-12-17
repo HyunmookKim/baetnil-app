@@ -195,3 +195,18 @@ struct LockStyle: ButtonStyle {
             .opacity(c.isPressed ? 0.7 : 1)
     }
 }
+
+// ★ 2026-12-17 — 옛 앱 #mrPanel input · #panel input (창 안 입력칸): 바탕 rgba(0,0,0,.28) · 테두리 1px var(--bd) · 모서리 10 · 높이 44 이상 · 글자 16
+//   .roundedBorder 는 어두운 테마(노을 · 검정)에서 시스템 검은 상자가 되어 옛 앱과 달랐다 (#98 사진 대조의 찾기 칸과 같은 까닭)
+struct OldFieldStyle: TextFieldStyle {
+    func _body(configuration: TextField<Self._Label>) -> some View {
+        let s = Sem.cur
+        return configuration
+            .font(.system(size: 16))
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .background(RoundedRectangle(cornerRadius: 10).fill(s.dark ? Color.black.opacity(0.28) : Color(hex: 0xFAFAFA).opacity(0.28)))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(s.line, lineWidth: 1))
+    }
+}
+extension TextFieldStyle where Self == OldFieldStyle { static var oldBox: OldFieldStyle { OldFieldStyle() } }

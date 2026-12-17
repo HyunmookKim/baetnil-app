@@ -39,8 +39,8 @@ struct WelcomeView: View {
                 Text(I18n.t("또는")).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity)
                 Button { email.toggle() } label: { Text(I18n.t("이메일로 시작하기")).frame(maxWidth: .infinity) }.buttonStyle(MiniStyle(big: true)).modifier(MrRow())
                 if email {
-                    TextField(I18n.t("이메일"), text: $em).textInputAutocapitalization(.never).keyboardType(.emailAddress).textFieldStyle(.roundedBorder)
-                    SecureField(I18n.t("비밀번호"), text: $pw).textFieldStyle(.roundedBorder)
+                    TextField(I18n.t("이메일"), text: $em).textInputAutocapitalization(.never).keyboardType(.emailAddress).textFieldStyle(.oldBox)
+                    SecureField(I18n.t("비밀번호"), text: $pw).textFieldStyle(.oldBox)
                     HStack {
                         Button(I18n.t("로그인")) { go { try await Login.emailIn(em.trimmingCharacters(in: .whitespaces), pw) } }.buttonStyle(.ok)
                         Button(I18n.t("가입")) { go { try await Login.emailUp(em.trimmingCharacters(in: .whitespaces), pw) } }.buttonStyle(.bordered)

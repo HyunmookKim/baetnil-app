@@ -563,7 +563,7 @@ private struct TalkWriteView: View {
                     PickField(label: "지역", opts: Talk.REGIONS.map { GOpt(v: $0, name: $0) }, cur: region) { region = $0 }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(I18n.t("제목")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                        TextField(I18n.t("제목"), text: $title).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                        TextField(I18n.t("제목"), text: $title).font(.system(size: 16)).textFieldStyle(.oldBox)
                         if !errTitle.isEmpty { Text(errTitle).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
                     }
                     Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)

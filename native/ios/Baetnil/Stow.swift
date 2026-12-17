@@ -42,7 +42,7 @@ struct StowView: View {
                 Menu { ForEach(SORT_MODES, id: \.0) { k, v in Button(I18n.t(v)) { sort = k } } }
                     label: { Text(I18n.t(SORT_MODES.first { $0.0 == sort }!.1) + " ▾") }.buttonStyle(.bordered)
             }
-            TextField(I18n.t("물품 검색 (이름 또는 비고로 위치 찾기)"), text: $q).textFieldStyle(.roundedBorder)
+            TextField(I18n.t("물품 검색 (이름 또는 비고로 위치 찾기)"), text: $q).textFieldStyle(.oldBox)
             if q.isEmpty && view == "map" {
                 ScrollView { StowPlan(lockers: lks, items: its, locked: st.locked) }
             } else {

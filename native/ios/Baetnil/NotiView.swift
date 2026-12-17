@@ -308,7 +308,7 @@ struct HmField: View {
                 .keyboardType(.numberPad)
                 .font(.system(size: 16))
                 .frame(width: 90)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.oldBox)
                 .focused($focus)
                 .onChange(of: txt) { v in
                     let x = Hm.type(v)

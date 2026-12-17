@@ -644,7 +644,7 @@ private struct BerthCmtForm: View {
                     Text(I18n.t("수심 · 바닥 · 접안 상태처럼 다음 사람에게 도움이 될 내용을 남겨 주세요")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
                     Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                     TextField(I18n.t("언제 다녀오셨는지도 함께 입력해 주시면 좋습니다"), text: $text, axis: .vertical).lineLimit(4...12)
-                        .font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                        .font(.system(size: 16)).textFieldStyle(.oldBox)
                     if !err.isEmpty { Text(err).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
                     Text(I18n.t("사진")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                     ForEach(Array(shots.enumerated()), id: \.offset) { it in
@@ -921,7 +921,7 @@ private struct BerthWriteView: View {
                     }
                     Text(I18n.t("수심과 바닥")).fontWeight(.bold).padding(.top, 8)
                     HStack(spacing: 8) {
-                        TextField(I18n.t("수심"), text: $depth).font(.system(size: 16)).textFieldStyle(.roundedBorder).keyboardType(.decimalPad).frame(width: 110)
+                        TextField(I18n.t("수심"), text: $depth).font(.system(size: 16)).textFieldStyle(.oldBox).keyboardType(.decimalPad).frame(width: 110)
                         Text("m")
                         Button(I18n.t("저조위 기준")) { lowTide.toggle() }.buttonStyle(.bordered).tint(lowTide ? Color.accentColor : Color.gray)
                     }
@@ -951,12 +951,12 @@ private struct BerthWriteView: View {
                     field("요금", "예: 하루 3만원 / 무료", $fee)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(I18n.t("연락처")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                        TextField(I18n.t("예: 061-000-0000"), text: $tel).font(.system(size: 16)).textFieldStyle(.roundedBorder).keyboardType(.phonePad)
+                        TextField(I18n.t("예: 061-000-0000"), text: $tel).font(.system(size: 16)).textFieldStyle(.oldBox).keyboardType(.phonePad)
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(I18n.t("한마디")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                         TextField(I18n.t("다녀와서 알게 된 것을 입력해 주세요"), text: $note, axis: .vertical).lineLimit(4...12)
-                            .font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                            .font(.system(size: 16)).textFieldStyle(.oldBox)
                     }
                     if Berth.canPhoto(s) {
                         ForEach(Array(photos.enumerated()), id: \.offset) { it in
@@ -1015,7 +1015,7 @@ private struct BerthWriteView: View {
     private func field(_ label: String, _ ph: String, _ v: Binding<String>, err: String = "") -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(I18n.t(label)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t(ph), text: v).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+            TextField(I18n.t(ph), text: v).font(.system(size: 16)).textFieldStyle(.oldBox)
             if !err.isEmpty { Text(err).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
         }
     }

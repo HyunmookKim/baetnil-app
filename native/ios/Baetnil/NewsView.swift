@@ -347,7 +347,7 @@ private struct SeriesApply: View {
                     }.padding(6).overlay(RoundedRectangle(cornerRadius: 8).stroke(err ? Sem.cur.red : Color.gray.opacity(0.5), lineWidth: 1))
                     if err { Text(I18n.t("어떤 글인지 입력해 주세요")).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
                     Text(I18n.t("그동안 쓰신 글 (선택)")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
-                    TextField("https://…", text: $link).font(.system(size: 17)).textFieldStyle(.roundedBorder)
+                    TextField("https://…", text: $link).font(.system(size: 17)).textFieldStyle(.oldBox)
                         .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 }.padding(16)
             }

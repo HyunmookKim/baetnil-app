@@ -257,7 +257,7 @@ private struct SetupField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(I18n.t(label)).font(.caption).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t(ph), text: $text).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+            TextField(I18n.t(ph), text: $text).font(.system(size: 16)).textFieldStyle(.oldBox)
         }
     }
 }

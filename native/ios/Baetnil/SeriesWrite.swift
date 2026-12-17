@@ -140,7 +140,7 @@ private struct SWField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(I18n.t(label)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t(ph), text: $v).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+            TextField(I18n.t(ph), text: $v).font(.system(size: 16)).textFieldStyle(.oldBox)
                 .keyboardType(num ? .decimalPad : .default)
             if let err { Text(err).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
         }

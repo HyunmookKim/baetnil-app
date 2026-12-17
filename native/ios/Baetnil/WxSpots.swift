@@ -136,7 +136,7 @@ struct SpotPick: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(spacing: 10) {
                             Text(I18n.t("이름")).font(.system(size: 16))
-                            TextField(I18n.t("예: 안도항"), text: $name).font(.system(size: 17)).textFieldStyle(.roundedBorder)
+                            TextField(I18n.t("예: 안도항"), text: $name).font(.system(size: 17)).textFieldStyle(.oldBox)
                                 .autocorrectionDisabled().onChange(of: name) { _ in nameErr = nil }
                         }
                         if let e = nameErr { Text(e).foregroundStyle(Sem.cur.red) }
