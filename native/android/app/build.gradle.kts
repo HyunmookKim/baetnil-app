@@ -48,6 +48,9 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.13.0")
+    // ★ 2026-12-17 스토어용 빌드 lintVitalRelease 오류 — 다른 라이브러리(구글 플레이 서비스)가 끌고 오는 옛 fragment(1.3.0 아래)는
+    //   registerForActivityResult(권한 창) 결과를 잃을 수 있다. 1.3.0 이상으로 올려 둔다.
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("androidx.navigation:navigation-compose:2.10.2")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
