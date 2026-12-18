@@ -1,8 +1,8 @@
-워크플로: 안드로이드 전체 기능 에뮬레이터 검사 (android-e2e) #159
+워크플로: 안드로이드 전체 기능 에뮬레이터 검사 (android-e2e) #160
 결과: success
 커밋: fe4fa25 안드로이드 전체 기능 에뮬레이터 검사
-시작: 2026-12-18T23:05:36Z · 끝: 2026-12-18T23:21:42Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50407284859
+시작: 2026-12-18T23:05:51Z · 끝: 2026-12-18T23:23:15Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50407321585
 
 ── 작업: e2e → success
   1. Set up job → success
