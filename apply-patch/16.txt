@@ -1,0 +1,12 @@
+워크플로: 패치 붙이기 (apply-patch) #16
+결과: success
+커밋: 5a64dfc 검사 5.69 — 자동검사 글쓰기 칸을 번호 대신 이름으로 찾음 (국가 칸이 생겨 제목 ff2→ff3)
+시작: 2026-12-18T16:10:48Z · 끝: 2026-12-18T16:11:24Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50334894990
+
+── 작업: apply → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아직 안 붙인 패치를 붙인다 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
