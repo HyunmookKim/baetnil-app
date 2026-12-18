@@ -17005,9 +17005,11 @@ let lastUid = null;
 window.__onAuth = async u => {
   // ★ 5.5 — 누구인지 정해졌다. 이 전에는 권유 카드를 그리지 않는다(위 authSeen 참조).
   const 방금정해짐 = authSeenNow();
+  const 임시였음 = !!(me && me._prov);              // ★ 5.68 — 켤 때 지난번 계정으로 그려 두었다
   me = u;
   // ★★★ 5.0 — 다른 것을 읽기 **전에** 옮긴다. 늦으면 앞사람 칸을 한 번 읽고 만다.
   try{ if(u) pMigrate(); }catch(_){}
+  lastUserSave(u);                                   // ★ 5.68 — 다음에 켤 때 이 계정으로 바로 그린다
   // ★ 5.6 — 지점도 계정 칸이다. 누구인지 정해진 지금 그 계정의 것으로 다시 읽는다.
   //   (앱을 켠 순간에는 아직 계정을 모르므로 접미사 없는 칸을 읽고 있었다.)
   try{ if(typeof wxReload === 'function') wxReload(); }catch(_){}
@@ -17024,7 +17026,8 @@ window.__onAuth = async u => {
           try{ pWipeDevice(); }catch(_){}     // ★ 5.0 — 개인 칸도 같이 내린다
           lastUid = null;
           // ★ 5.5 — 로그인 안 한 것이 **정해진** 순간이다. 이제 그려야 한다.
-          if(방금정해짐){ try{ renderCurrent(); }catch(_){} } }
+          // ★ 5.68 — 지난번 계정으로 그려 두었는데 서버가 로그아웃이라고 하면 다시 그린다
+          if(방금정해짐 || 임시였음){ try{ renderCurrent(); }catch(_){} } }
   if(u) lastUid = u.uid;
   // ★ 5.31 — 처음 켜서 로그인부터 한 분은 이어서 말·나라를 고른다
   try{ if(u) afterWelcome(); }catch(_){}
@@ -17153,6 +17156,37 @@ function authSeenNow(){
   return true;               // 「방금 처음 정해졌다」
 }
 setTimeout(()=>{ if(authSeenNow()){ try{ renderCurrent(); }catch(_){} } }, 5000);
+
+// ══════════════════════════════════════════════════════════════════════
+// ★★★ 5.68 — 켜자마자 폰에 있는 것으로 그린다 (사장님: 「폰에 있는거 먼저 올리고 뒤에 받아오는건 나중에」)
+//   파이어베이스는 켤 때 저장된 로그인을 서버에 한 번 확인한 뒤에야 「누구인지」 를 알려 준다.
+//   인터넷이 느리면(러시아·바다) 그 사이 몇 초~수십 초 동안 머리줄이 「로그인」·「오프라인 · 로컬」 이고
+//   내 지점·설정도 안 보여, 로그인이 풀린 것처럼 보였다(2026-12-11 실험: 9초 넘게).
+//   안드로이드 공식 지침(오프라인 우선)대로 — 지난번에 들어와 있던 계정(번호·이름만, 메일은 안 담음)을
+//   폰에 적어 두었다가, 켜자마자 그 계정으로 화면을 그린다. 서버 일(올리기·받기·글쓰기)은 지금처럼
+//   진짜 로그인(window.__user)이 정해진 뒤에만 한다 — 임시 계정으로는 서버에 아무것도 하지 않는다.
+//   서버가 「로그인 안 됨」 이라고 답하면 그때 로그아웃 상태로 바꿔 그린다.
+// ══════════════════════════════════════════════════════════════════════
+const LAST_USER_KEY = 'bt_lastUser';
+function lastUserSave(u){
+  try{
+    if(u && u.uid) localStorage.setItem(LAST_USER_KEY, JSON.stringify({ uid:String(u.uid), name:String(u.name || '') }));
+    else localStorage.removeItem(LAST_USER_KEY);
+  }catch(_){}
+}
+(function lastUserBoot(){
+  try{
+    if(me) return;
+    const raw = localStorage.getItem(LAST_USER_KEY);
+    if(!raw) return;
+    const x = JSON.parse(raw);
+    if(!x || !x.uid) return;
+    me = { uid:String(x.uid), email:'', name:String(x.name || ''), _prov:true };
+    authSeen = true;                 // 누구인지 아는 셈 — 권유 카드를 기다리지 않는다
+    try{ applyAccount(); }catch(_){}
+    try{ setSync('연결 중…'); }catch(_){}
+  }catch(_){}
+})();
 
 // ★★★ 5.6 — 날씨·물때 지점도 계정에 붙인다 (사장님 지적)
 //   지점은 「내가 자주 보는 바다」 다. 기기 한 칸에 담아 두면
@@ -18276,6 +18310,8 @@ async function locAsk(quiet){
 //   덕분에 「로그인 안 한 이용자의 개인위치정보」 라는 것이 이 앱에는 아예 없다.
 //   대신 홈포트·정박지·날씨 지점은 로그인 없이도 지도에서 직접 찍을 수 있다.
 function locSignedIn(){
+  // ★ 5.68 — 켤 때 서버 확인 전에도 지난번 계정이면 로그인한 것으로 본다(위치 동의는 그 계정 칸에서 읽는다)
+  if(typeof me !== 'undefined' && me && me._prov) return true;
   return !!(typeof window !== 'undefined' && window.__user);
 }
 // 위치를 받아도 되는가 — 로그인과 동의, 둘 다 있어야 한다.
@@ -26611,7 +26647,10 @@ let pushPending = false;
 let lastPullAt = 0;
 let storageReadyResolve; const storageReady = new Promise(r=>storageReadyResolve=r);
 // ★ 옮기기는 여기 한 곳에서 — 부르는 자리가 열두 곳이다.
-function setSync(msg){ const el=document.getElementById('syncState'); if(el) el.textContent = t(msg); }
+function setSync(msg){
+  // ★ 5.68 — 지난번 계정으로 켜 둔 동안(서버 확인 전)은 「오프라인 · 로컬」 이 아니라 「연결 중…」 이다
+  try{ if(msg === '오프라인 · 로컬' && me && me._prov && !(navigator && navigator.onLine === false)) msg = '연결 중…'; }catch(_){}
+  const el=document.getElementById('syncState'); if(el) el.textContent = t(msg); }
 // ★ 언어를 골랐는데 화면이 하나도 안 바뀌면 고장으로 보인다.
 //   사전이 찰 때까지는 고르기 자체를 감추고, 바닥 메뉴만 먼저 사전을 거치게 해 둔다.
 //   나중에 사전을 채우면 이 자리를 늘려 가면 된다.
@@ -27864,7 +27903,7 @@ function lkAdd(rect, zone, label){
 // 도형은 그림일 뿐이고, 물품은 수납칸에만 들어간다.
 // 앱 버전. 여기 한 곳만 고치면 화면 표시가 따라온다.
 // sw.js 의 캐시 이름(baetnil-x.y)과 같아야 한다 — 검사에서 확인한다.
-const APP_VER = '5.67';
+const APP_VER = '5.68';
 // 수납칸 모양. 좌표(x,y,w,h)는 그대로 두고 겉모습만 바꾼다 —
 // 옛 칸은 shape 가 없으므로 저절로 네모가 된다.
 const LK_SHAPES = [

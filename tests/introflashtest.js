@@ -51,7 +51,7 @@ T('파이어베이스가 안 떠도 끝내 그린다 (5초 안전장치)',
   }
   T('★★★ 인증이 정해지면 그 사실을 표시한다', /authSeenNow\(\)/.test(body));
   T('★★★ 로그인 안 한 것이 정해졌을 때도 화면을 다시 그린다',
-    /방금정해짐\)\{ try\{ renderCurrent/.test(body.replace(/\s+/g,' ')) || /if\(방금정해짐\)/.test(body));
+    /방금정해짐\)\{ try\{ renderCurrent/.test(body.replace(/\s+/g,' ')) || /if\(방금정해짐\)/.test(body) || /if\(방금정해짐 \|\| 임시였음\)\{ try\{ renderCurrent/.test(body.replace(/\s+/g,' ')));
 }
 
 // 진짜로 돌려 본다 — 정해지기 전 / 정해진 뒤

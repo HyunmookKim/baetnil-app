@@ -55,7 +55,7 @@ t('몇 개 골랐는지 줄에 보인다', (()=>{ const f = fn('openNoti');
 t('구독·관심 고르는 화면이 있다', !!fn('openNotiSubs') && !!fn('openNotiCats'));
 t('연재 목록 머리줄에 구독 단추가 붙는다', /\$\{notiSubBtn\(g\.name, 'news'\)\}/.test(h));
 t('연재 글 안에도 같은 단추가 붙는다', /\$\{notiSubBar\(seriesName\(x\), 'series:' \+ x\.id\)\}/.test(h));
-t('뉴스 화면에 관심 분야 고르는 단추가 있다', /openNotiCats\(\)/.test(fn('renderNews')));
+t('뉴스 화면에 관심 분야 고르는 단추가 있다', /openNotiCats\(('news')?\)/.test(fn('renderNews')));   // 5.67 — 뉴스에서 연 것은 뒤로 가면 닫힘
 t('구독 단추는 한 곳에서만 만든다', (()=>{
   // ★ 클래스 수를 세면 안 된다 — 같은 모양을 다른 단추가 써도 된다.
   //   「구독 / 구독 중」이라는 글자를 만드는 곳이 하나인가를 본다.

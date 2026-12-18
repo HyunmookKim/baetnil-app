@@ -56,7 +56,7 @@ const T=(n,c,w)=>{ if(c){ok++;console.log('통과: '+n);} else {bad++;console.lo
   T('★★ 한 번에 몇 개만 부른다 (목록에서 수십 개가 한꺼번에 나가지 않게)',
     /TR_PAR/.test(P) && /const TR_PAR = \d+/.test(src), (src.match(/const TR_PAR = \d+/)||[''])[0]);
   T('★ 인터넷이 없으면 안 부른다', /navigator\.onLine === false/.test(A));
-  T('★ 로그인 안 했으면 안 부른다 (서버가 안 받는다)', /meUid\(\)/.test(A));
+  T('★ 로그인 안 했으면 안 부른다 (서버가 안 받는다)', /meUid\(\)/.test(A) || /meUid\(\)/.test(P));   // 5.68 — 로그인 안 했으면 trPump 가 담아 둔 것만 읽는다
 }
 
 // ── ④ 제목이 처음부터 옮겨져 보인다
