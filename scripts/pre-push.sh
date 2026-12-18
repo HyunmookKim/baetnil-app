@@ -30,6 +30,10 @@ echo "$out" | grep -q "실패 0" || bad "check-names.py --swift"
 step "iOS 16 에 없는 Text 쓰임 (swift-api-check.py)"
 python3 scripts/swift-api-check.py $SW || bad "swift-api-check.py"
 
+step "스위프트 지역 var 를 db.q 블록 안에서 씀 (swift-captured-var-check.py)"
+python3 scripts/swift-captured-var-check.py $SW | tail -3 || true
+python3 scripts/swift-captured-var-check.py $SW >/dev/null || bad "swift-captured-var-check.py"
+
 step "괄호 짝 (brace-check.py)"
 python3 scripts/brace-check.py $KT $SW || bad "brace-check.py"
 
