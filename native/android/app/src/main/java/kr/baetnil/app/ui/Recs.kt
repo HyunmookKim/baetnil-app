@@ -169,7 +169,15 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
     val hasPhotos = k.kind in setOf("maint", "gear", "mlog", "review", "repair", "vdoc")
     val live = remember { booleanArrayOf(true, false) }      // [0] 창이 열려 있다 · [1] 저장하고 닫았다
     val startUrls = remember(start) { Photos.urlsOf(start) }
-    fun cancel() { live[0] = false; Photos.drop(Photos.urlsOf(o) - startUrls.toSet()); onClose() }
+    // ★ 출항 예정 알림 — 알림 칸은 고르는 그 자리에서 서버로 나간다(옛 planNotiSync). 창에서 바꾼 날짜 · 시각은 [저장] 해야 들어가니
+    //   저장하면 저장한 것으로 다시 맞추고, 취소하면 기록에 있는 것으로 되돌린다 (없는 기록이면 지운다). 남의 폰이 엉뚱한 때 울리지 않게.
+    fun planSave(x: JsonObject) { if (voy && PlanNoti.get(x).who.isNotEmpty()) Photos.scope.launch { PlanNoti.sync(Store.boatDoc(Store.cur.value ?: ""), x) } }
+    fun planBack() {
+        if (!voy || PlanNoti.get(o).who.isEmpty()) return
+        val bid = Store.cur.value ?: return; val vid = o.s("id") ?: return
+        Photos.scope.launch { val db = Store.getRec(bid, k.coll, vid); if (db == null) PlanNoti.drop(PlanNoti.id(bid, vid)) else PlanNoti.sync(Store.boatDoc(bid), db) }
+    }
+    fun cancel() { live[0] = false; Photos.drop(Photos.urlsOf(o) - startUrls.toSet()); planBack(); onClose() }
     BackHandler { cancel() } // 옛 앱처럼 뒤로 가기 = 취소
     fun addPhotos(slot: String, files: List<ByteArray>) {
         if (voy && Photos.slotGet(o, slot).size + files.size > Photos.VPH_MAX) {
@@ -205,15 +213,17 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         else Store.deleteRec(k.coll, k.kind, start); onClose() }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
                     if (!locked) TextButton({
                         live[0] = false; live[1] = true; Photos.drop(startUrls - Photos.urlsOf(o).toSet())
-                        if (voy) kr.baetnil.app.Trk.saveVoyage(o) else Store.put(k.coll, o); onClose() }) { Text(t("저장")) }
+                        if (voy) { kr.baetnil.app.Trk.saveVoyage(o); planSave(o) } else Store.put(k.coll, o); onClose() }) { Text(t("저장")) }
                 }
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     k.top?.invoke(o) { x -> o = x }
                     val fields = k.fieldsOf?.invoke(o) ?: k.fields
                     fields.forEach { f ->
                         // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
-                        if (voy && f.key == "crew") TrkBox(o)
+                        if (voy && f.key == "crew") { TrkBox(o); CrewPickRow(o, !locked) { x -> o = x } }
                         Field(f, o, !locked) { v -> set(f.key, v) }
+                        // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
+                        if (voy && f.key == "crew") PlanNotiBox(o) { x -> o = x }
                         // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
                         if (voy && (f.key == "timeOut" || f.key == "timeIn")) {
                             val slot = if (f.key == "timeOut") "out" else "in"

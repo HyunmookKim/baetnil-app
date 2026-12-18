@@ -1,0 +1,240 @@
+import SwiftUI
+
+// ===== 출항 예정 알림 · 탄 사람 고르기 (옛 앱 planNotiBox · crewPickRow · planWhoPaint — www/index.html 20824 · 35483 · 35618 · 안드로이드 PlanUi.kt)
+//   ★ 고르는 화면은 하나뿐이다 (옛 4.128). 「알릴 사람」 과 「동승자」 가 같은 화면을 쓰고, 다른 것은 제목과 넣는 곳뿐.
+
+@MainActor private func isPlan(_ o: J) -> Bool { o.b("plan") }
+
+// 고르는 중인 것 (옛 planPick) — what: "noti" | "crew"
+private struct Pick: Identifiable { let what: String; let who: [String]; var id: String { what } }
+
+// 예정의 알림 설정을 기록과 서버에 같이 넣는다 (옛 planNotiSet 의 saveMR + planNotiSync)
+//   ★ 창은 [저장] 을 눌러야 기록에 들어가지만, 알림은 남의 폰을 울리는 일이라 서버와 기록이 어긋나면 안 된다.
+//     그래서 알림 칸만은 옛 앱처럼 그 자리에서 기록에도 넣는다.
+@MainActor func planPersist(_ o: J) async -> String {
+    let st = Store.shared
+    guard let bid = st.boat?.id, !o.id.isEmpty else { return "login" }
+    if let db = st.getRec(bid, "voyage", o.id), let p = o.o["pnoti"] { st.putRec(bid, "voyage", db.with(["pnoti": p]), push: true) }
+    return await PlanNoti.sync(st.boatDoc(bid), o)
+}
+
+// ── 예정 항해에 붙는 줄 (옛 planNotiBox)
+struct PlanNotiBox: View {
+    let o: J
+    var set: (J) -> Void
+    @State private var pick: Pick?
+    var body: some View {
+        if isPlan(o) {
+            let grey = OldColor.of(0x7B8794, Store.shared.theme)
+            let d = PlanNoti.get(o)
+            let n = d.who.count
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Text(I18n.t("출항 예정 알림")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+                    Text(n > 0 ? I18n.tsub("{n}명에게 · {when}", ["n": String(n), "when": PlanNoti.beforeName(d.before)]) : I18n.t("선택한 사람이 없습니다"))
+                        .foregroundStyle(grey).frame(maxWidth: .infinity, alignment: .leading)
+                    Button(I18n.t("알릴 사람 선택")) { pick = Pick(what: "noti", who: d.who) }.buttonStyle(.bordered)
+                }
+                if n > 0 {
+                    HStack(alignment: .top, spacing: 6) {
+                        Text(I18n.t("출항 전에")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading).padding(.top, 8)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: 6)], alignment: .leading, spacing: 6) {
+                            ForEach(PlanNoti.BEFORE, id: \.self) { h in
+                                // 옛 planSetBefore
+                                let go: () -> Void = { let no = PlanNoti.with(o, before: h); set(no); Task { @MainActor in _ = await planPersist(no) } }
+                                if h == d.before { Button(PlanNoti.beforeName(h), action: go).buttonStyle(.ok) }
+                                else { Button(PlanNoti.beforeName(h), action: go).buttonStyle(.bordered) }
+                            }
+                        }
+                    }
+                    HStack {
+                        Spacer()
+                        // 옛 planNotiNow — 누를 때마다 새 표시를 남긴다. 서버는 그 표시가 바뀌었을 때만 보낸다.
+                        Button(I18n.t("지금 알리기")) {
+                            let cur = o
+                            Task { @MainActor in
+                                let c = PlanNoti.get(cur)
+                                if c.who.isEmpty { Say.tell(I18n.t("알릴 사람을 먼저 선택해 주세요.")); return }
+                                if !(await Say.ask(I18n.tsub("{n}명에게 지금 알릴까요?", ["n": String(c.who.count)]), ok: I18n.t("지금 알리기"))) { return }
+                                let no = PlanNoti.with(cur, now: PlanNoti.nowIso()); set(no)
+                                let why = await planPersist(no)
+                                if !why.isEmpty { Say.tell(I18n.t("알림을 보내지 못했습니다.") + "\n\n" + PlanNoti.whyText(why), kind: "bad"); return }
+                                Say.tell(I18n.t("알림을 보냈습니다."), kind: "good")
+                            }
+                        }.buttonStyle(.ok)
+                    }
+                }
+                Text(I18n.t("선택한 분의 휴대폰으로 전송됩니다. 받는 분이 설정에서 알림을 끄면 전송되지 않습니다."))
+                    .font(.system(size: 13)).foregroundStyle(grey)
+            }
+            .sheet(item: $pick) { p in
+                WhoPicker(o: o, start: p, onClose: { pick = nil }) { who in
+                    pick = nil
+                    // 옛 planWhoDone (noti)
+                    let no = PlanNoti.with(o, who: who); set(no)
+                    Task { @MainActor in
+                        let why = await planPersist(no)
+                        if !why.isEmpty { Say.tell(I18n.t("알림 예약을 저장하지 못했습니다.") + "\n\n" + PlanNoti.whyText(why), kind: "bad") }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ── 선장 · 동승자 줄 (옛 crewPickRow) — 보여 주기만 하고 고르는 일은 고르는 화면이 한다
+struct CrewPickRow: View {
+    let o: J
+    let edit: Bool
+    var set: (J) -> Void
+    @ObservedObject private var st = Store.shared
+    @State private var pick: Pick?
+    var body: some View {
+        let b = st.boat
+        let list = PlanNoti.crewList(b)
+        // 혼자 쓰는 배에는 이 줄을 안 낸다 — 고를 사람이 나뿐이면 묻는 것이 성가시다.
+        if list.count >= 2 {
+            let grey = OldColor.of(0x7B8794, st.theme)
+            let nameOf = { (u: String) in list.first { $0.uid == u }?.name ?? "" }
+            let rode = PlanNoti.crewIds(o).map(nameOf).filter { !$0.isEmpty }
+            let sk = PlanNoti.skipper(o, b)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Text(I18n.t("선장")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+                    if edit {
+                        Menu {
+                            ForEach(list) { m in Button(m.name) { set(o.with(["skipper": m.uid])) } }
+                        } label: { Text(nameOf(sk)).frame(maxWidth: .infinity, alignment: .leading) }
+                            .buttonStyle(.bordered)
+                    } else {
+                        Text(nameOf(sk).isEmpty ? "—" : nameOf(sk)).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                HStack(spacing: 6) {
+                    Text(I18n.t("동승자")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+                    if rode.isEmpty { Text(I18n.t("아직 선택하지 않았습니다")).foregroundStyle(grey).frame(maxWidth: .infinity, alignment: .leading) }
+                    else {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 70), spacing: 5)], alignment: .leading, spacing: 5) {
+                            ForEach(Array(rode.enumerated()), id: \.offset) { _, nm in
+                                Text(nm).font(.system(size: 14)).padding(.horizontal, 10).padding(.vertical, 4)
+                                    .background(RoundedRectangle(cornerRadius: 12).fill(MiniStyle.sf2(Sem.cur)))
+                            }
+                        }.frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    // ★ 보기 전용이면 고른 사람만 보인다. 단추도 안 낸다 (옛 .edt)
+                    if edit { Button(I18n.t("선택")) { pick = Pick(what: "crew", who: PlanNoti.crewIds(o)) }.buttonStyle(MiniStyle(blu: true)) }
+                }
+                if edit {
+                    Text(I18n.t("여기서 선택한 사람의 앱 「내 승선 이력」에 이 항해가 기록됩니다. 명부에 없는 손님은 아래 「동승」에 이름을 입력해 주세요."))
+                        .font(.system(size: 13)).foregroundStyle(grey)
+                }
+            }
+            // 옛 planWhoDone (crew) — 「탄 사람」 은 기록에 바로 넣는다. 알림 예약과는 상관이 없다.
+            .sheet(item: $pick) { p in
+                WhoPicker(o: o, start: p, onClose: { pick = nil }) { who in pick = nil; set(o.with(["crewIds": who])) }
+            }
+        }
+    }
+}
+
+// ── 고르는 화면 (옛 planWhoPaint)
+private struct WhoPicker: View {
+    let o: J
+    let start: Pick
+    var onClose: () -> Void
+    var onDone: ([String]) -> Void
+    @ObservedObject private var st = Store.shared
+    @State private var who: [String]
+    init(o: J, start: Pick, onClose: @escaping () -> Void, onDone: @escaping ([String]) -> Void) {
+        self.o = o; self.start = start; self.onClose = onClose; self.onDone = onDone
+        _who = State(initialValue: start.who)
+    }
+    private var crew: Bool { start.what == "crew" }
+    private func add(_ list: [String]) -> Int {
+        var n = 0
+        for u in list where !u.isEmpty && !who.contains(u) { who.append(u); n += 1 }
+        return n
+    }
+    var body: some View {
+        let boat = st.boat
+        let grey = OldColor.of(0x7B8794, st.theme)
+        let me = Me.uid()
+        // ★ 알림은 나에게 보낼 일이 없으니 나를 뺀다. 「탄 사람」 에는 내가 들어가야 한다 (옛 4.128).
+        let uids = ((boat?.o["members"] as? [String: Any])?.keys.map { $0 } ?? []).filter { crew || $0 != me }.sorted()
+        let sets = PlanNoti.sets(boat)
+        NavigationStack {
+            List {
+                Text(I18n.tsub("{n}명 선택됨", ["n": String(who.count)]) + (crew ? "\n" + I18n.t("선택한 분들의 앱 「내 승선 이력」에 이 항해가 기록됩니다.") : ""))
+                    .font(.system(size: 14)).foregroundStyle(grey)
+                if !(o.s("ridePost") ?? "").isEmpty {
+                    Section(I18n.t("같이 타기 신청한 분")) {
+                        HStack(spacing: 8) {
+                            Text(I18n.t("모집 글에 댓글을 남긴 분들입니다")).foregroundStyle(grey).frame(maxWidth: .infinity, alignment: .leading)
+                            // 옛 planWhoRide
+                            Button(I18n.t("한 번에 추가")) {
+                                Task { @MainActor in
+                                    let arr = await PlanNoti.ride(o)
+                                    if arr.isEmpty { Say.tell(I18n.t("같이 타기에 신청한 분이 없습니다.")); return }
+                                    let n = add(arr)
+                                    Say.tell(n > 0 ? I18n.tsub("{n}명을 추가했습니다.", ["n": String(n)]) : I18n.t("이미 모두 선택하셨습니다."), kind: "good")
+                                }
+                            }.buttonStyle(.bordered)
+                        }
+                    }
+                }
+                if !sets.isEmpty {
+                    Section(I18n.t("저장해 둔 그룹")) {
+                        ForEach(sets) { x in
+                            HStack(spacing: 8) {
+                                Text(x.name + "  · " + I18n.tsub("{n}명", ["n": String(x.who.count)])).frame(maxWidth: .infinity, alignment: .leading)
+                                Button(I18n.t("추가")) { _ = add(x.who) }.buttonStyle(.bordered)
+                                // 옛 planWhoDelSet
+                                if !st.locked {
+                                    Button(I18n.t("삭제")) {
+                                        Task { @MainActor in
+                                            if !(await Say.ask(I18n.tsub("묶음 '{name}' 을 지울까요?", ["name": x.name]), ok: I18n.t("삭제"), warn: true)) { return }
+                                            guard let b = Store.shared.boat, let nb = PlanNoti.setDel(b, x.id) else { return }
+                                            Store.shared.saveBoat(nb)
+                                        }
+                                    }.buttonStyle(.bordered).tint(Sem.cur.red)
+                                }
+                            }
+                        }
+                    }
+                }
+                Section(I18n.t("배 명부")) {
+                    if uids.isEmpty { Text(I18n.t("이 배에 다른 구성원이 없습니다.")).foregroundStyle(grey) }
+                    ForEach(uids, id: \.self) { u in
+                        Toggle(PlanNoti.whoName(boat, u), isOn: Binding(get: { who.contains(u) },
+                            set: { on in if on { if !who.contains(u) { who.append(u) } } else { who.removeAll { $0 == u } } }))
+                            .frame(minHeight: 44)
+                    }
+                }
+                HStack(spacing: 8) {
+                    Spacer()
+                    Button(I18n.t("선택 해제")) { who = [] }.buttonStyle(.bordered)
+                    // 옛 planWhoSaveSet
+                    Button(I18n.t("이대로 그룹으로 저장")) {
+                        if who.isEmpty { Say.tell(I18n.t("먼저 사람을 선택해 주세요.")); return }
+                        let w = who
+                        Task { @MainActor in
+                            guard let name = await Say.askText(I18n.t("그룹으로 저장"), I18n.t("그룹 이름"), ph: I18n.t("예: 주말 크루"), ok: I18n.t("저장"), warn: false) else { return }
+                            let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                            if n.isEmpty { Say.tell(I18n.t("그룹 이름을 입력해 주세요")); return }
+                            guard let b = Store.shared.boat, let nb = PlanNoti.setSave(b, n, w) else { return }
+                            Store.shared.saveBoat(nb)
+                            Say.tell(I18n.t("그룹으로 저장했습니다."), kind: "good")
+                        }
+                    }.buttonStyle(.bordered)
+                }
+            }
+            .navigationTitle(I18n.t(crew ? "동승자 선택" : "알릴 사람 선택"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                // 옛 앱 — 뒤로 가기는 고른 것을 넣지 않고 닫는다 ([완료] 만 넣는다)
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onClose() } }
+                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("완료")) { onDone(who) } }
+            }
+        }
+    }
+}

@@ -135,6 +135,20 @@ struct RecEditView: View {
     // ★ 사진 — 옛 앱 mrPickPhoto · vphFilePick: 고르면 바로 줄여서 창고로 보내고 주소를 붙인다(기다리지 않는다).
     //   창이 열려 있으면 창에, 저장하고 닫은 뒤에 올라온 것은 기록에 바로, 취소했으면 창고에서도 치운다.
     //   ✕ 로 뺀 사진은 저장할 때 창고에서 치운다 (옛 mrDelPhoto · vphDel 의 dropPhotos). 취소하면 그대로 둔다.
+    // ★ 출항 예정 알림 — 알림 칸은 고르는 그 자리에서 서버로 나간다(옛 planNotiSync). 창에서 바꾼 날짜 · 시각은 [저장] 해야 들어가니
+    //   저장하면 저장한 것으로 다시 맞추고, 취소하면 기록에 있는 것으로 되돌린다 (없는 기록이면 지운다). 남의 폰이 엉뚱한 때 울리지 않게.
+    private func planSave(_ x: J) {
+        guard voy, !PlanNoti.get(x).who.isEmpty, let bid = Store.shared.boat?.id else { return }
+        Task { @MainActor in _ = await PlanNoti.sync(Store.shared.boatDoc(bid), x) }
+    }
+    private func planBack() {
+        guard voy, !PlanNoti.get(o).who.isEmpty, let bid = Store.shared.boat?.id, !o.id.isEmpty else { return }
+        let vid = o.id, coll = k.coll
+        Task { @MainActor in
+            if let db = Store.shared.getRec(bid, coll, vid) { _ = await PlanNoti.sync(Store.shared.boatDoc(bid), db) }
+            else { await PlanNoti.drop(PlanNoti.id(bid, vid)) }
+        }
+    }
     private var hasPhotos: Bool { ["maint", "gear", "mlog", "review", "repair", "vdoc"].contains(k.kind) }
     private func cancel() {
         guard live.open else { return }
@@ -176,8 +190,10 @@ struct RecEditView: View {
                 let fields = k.fieldsOf?(o) ?? k.fields
                 ForEach(fields, id: \.key) { f in
                     // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
-                    if voy && f.key == "crew" { TrkBox(o: o) }
+                    if voy && f.key == "crew" { TrkBox(o: o); CrewPickRow(o: o, edit: !locked) { x in o = x } }
                     FieldView(f: f, o: o, edit: !locked) { v in o = k.onSet(o, f.key, v) }
+                    // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
+                    if voy && f.key == "crew" { PlanNotiBox(o: o) { x in o = x } }
                     // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
                     if voy && (f.key == "timeOut" || f.key == "timeIn") {
                         let slot = f.key == "timeOut" ? "out" : "in"
@@ -222,11 +238,11 @@ struct RecEditView: View {
             .navigationTitle(I18n.t(k.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { cancel(); onClose() } }
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { cancel(); planBack(); onClose() } }
                 if !locked { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) {
                     live.open = false; live.saved = true
                     let now = Set(Photos.urlsOf(o)); Photos.drop(Photos.urlsOf(start).filter { !now.contains($0) })
-                    if voy { Trk.saveVoyage(o) } else { Store.shared.put(k.coll, o) }
+                    if voy { Trk.saveVoyage(o); planSave(o) } else { Store.shared.put(k.coll, o) }
                     onClose() } } }
             }
             .onChange(of: tick.n) { _ in reread() }
