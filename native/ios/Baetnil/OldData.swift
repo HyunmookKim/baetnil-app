@@ -22,7 +22,7 @@ enum OldData {
     private static let SKIP_PRE = ["bt_spotpack_", "bt_trk"]
 
     // 옛 앱 migrate — 물품 한 줄을 지금 꼴로 (사진 한 장 photo → photos, 빈 칸 채우기)
-    private static func migrateItem(_ i: [String: Any]) -> [String: Any] {
+    static func migrateItem(_ i: [String: Any]) -> [String: Any] {
         if (i["gone"] as? Bool) == true { return i }
         var o: [String: Any] = ["box": false, "parentId": NSNull(), "unit": ""]
         for (k, v) in i { o[k] = v }

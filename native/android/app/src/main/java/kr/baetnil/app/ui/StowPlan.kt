@@ -85,6 +85,8 @@ object Dg {
     fun seedIds(c: Context): Set<String> =
         (data(c)["seedLockers"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }?.toSet() ?: emptySet()
     fun entry(c: Context, k: String): JsonObject? = data(c)[k] as? JsonObject
+    // 옛 앱 LOCKER_SEED 통째 (복원 때 칸 정보 없는 예전 백업이 쓴다)
+    fun lockerSeed(c: Context): List<JsonObject> = (data(c)["lockerSeed"] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
 }
 
 // 옛 앱 typeBase — 어선(fishery)은 낚시·유어선 그림을 쓴다

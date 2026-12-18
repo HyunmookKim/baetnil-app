@@ -60,6 +60,13 @@ object Spots {
     fun cur(): JsonObject? = curStored() ?: list().firstOrNull()
     private fun setList(l: List<JsonObject>) { write("bt_spots", JsonArray(l)); push() }
     private fun setCur(o: JsonObject?) = write("bt_wxcur", o)
+    // 옛 앱 restoreData 의 지점 되살리기 — 백업의 보던 곳(wxcur), 없으면 지금 보던 곳이 목록에 있으면 그대로, 아니면 첫 지점
+    fun restore(l: List<JsonObject>, cur: JsonObject?) {
+        setList(l)
+        val c = cur?.takeIf { it["id"] != null && it["id"] !is JsonNull }
+            ?: curStored()?.takeIf { s -> l.any { it.s("id") == s.s("id") } } ?: l.firstOrNull()
+        setCur(c)
+    }
 
     fun spot(id: String, name: String, lat: Double, lon: Double): JsonObject = buildJsonObject {
         put("id", id); put("name", name); put("lat", lat); put("lon", lon); put("region", nearestRegion(lat, lon))

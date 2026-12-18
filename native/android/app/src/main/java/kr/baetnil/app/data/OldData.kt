@@ -22,7 +22,7 @@ object OldData {
     private val SKIP_PRE = listOf("bt_spotpack_", "bt_trk")
 
     // 옛 앱 migrate — 물품 한 줄을 지금 꼴로 (사진 한 장 photo → photos, 빈 칸 채우기)
-    private fun migrateItem(i: JsonObject): JsonObject {
+    fun migrateItem(i: JsonObject): JsonObject {
         if ((i["gone"] as? JsonPrimitive)?.booleanOrNull == true) return i
         val o = LinkedHashMap<String, JsonElement>()
         o["box"] = JsonPrimitive(false); o["parentId"] = JsonNull; o["unit"] = JsonPrimitive("")

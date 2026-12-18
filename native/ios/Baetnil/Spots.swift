@@ -53,6 +53,13 @@ final class Spots: ObservableObject {
     func cur() -> [String: Any]? { curStored() ?? list().first }
     private func setList(_ l: [[String: Any]]) { write("bt_spots", l); push() }
     private func setCur(_ o: [String: Any]?) { write("bt_wxcur", o) }
+    // 옛 앱 restoreData 의 지점 되살리기 — 백업의 보던 곳(wxcur), 없으면 지금 보던 곳이 목록에 있으면 그대로, 아니면 첫 지점
+    func restore(_ l: [[String: Any]], _ cur: [String: Any]?) {
+        setList(l)
+        if let c = cur, let i = c["id"], !(i is NSNull) { setCur(c); return }
+        if let s = curStored(), l.contains(where: { Val.str($0["id"]) == Val.str(s["id"]) }) { setCur(s); return }
+        setCur(l.first)
+    }
 
     func spot(_ id: String, _ name: String, _ lat: Double, _ lon: Double) -> [String: Any] {
         ["id": id, "name": name, "lat": lat, "lon": lon, "region": Spots.nearestRegion(lat, lon)]

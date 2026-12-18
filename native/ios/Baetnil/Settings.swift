@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 // ★ ☰ 차림표 — 옛 앱 서랍(로그인 · 계류장 · 설정 · 고객센터)과 설정(화면 · 언어 · 국가 · 클라우드 · 휴지통)을 한 화면에. 안드로이드 Settings.kt 와 같다.
 //   「홈 화면에 추가」 · 「앱 업데이트」 는 웹 앱에만 있던 것이라 진짜 앱에는 없다(스토어가 업데이트한다).
@@ -17,6 +18,7 @@ struct SettingsView: View {
     @State private var info: String? = nil
     @State private var join = false
     @State private var wipe = false
+    @State private var pickFile = false
 
     // 옛 askDelBoat — 되돌릴 수 없으므로 무엇이 사라지는지 정확히 알린다. 그 뒤 배 이름을 그대로 적어야 지운다
     private func askDel(_ b: J) {
@@ -27,9 +29,16 @@ struct SettingsView: View {
             let isCur = b.id == st.cur
             let n = isCur ? st.allRecs(b.id, "items").count : 0
             let what = isCur ? I18n.tsub("물품 {n}개와 정비·수리·항해일지·도면", ["n": n]) : I18n.t("물품과 정비·수리·항해일지·도면")
-            if !(await Say.ask(I18n.tsub("'{name}' 을(를) 지울까요?", ["name": nm]) + "\n\n" +
-                    I18n.tsub("이 배의 {what} 기록이 모두 삭제됩니다.", ["what": what]) + "\n" +
-                    I18n.t("되돌릴 수 없습니다.") + "\n\n" + I18n.t("먼저 파일로 저장해 두시길 권합니다."), ok: I18n.t("삭제"), warn: true)) { return }
+            // ★ 검수 — 「먼저 파일로 저장해 두시길 권합니다」 라고만 하고 저장할 길이 없었다. 그 자리에서 이 배를 파일로 저장하게 한다.
+            while true {
+                let v = await Say.choose(I18n.tsub("'{name}' 을(를) 지울까요?", ["name": nm]),
+                    [Say.Btn(name: I18n.t("파일로 먼저 저장하기"), v: "save"), Say.Btn(name: I18n.t("삭제"), v: "del", warn: true), Say.Btn(name: I18n.t("닫기"), v: nil)],
+                    msg: I18n.tsub("이 배의 {what} 기록이 모두 삭제됩니다.", ["what": what]) + "\n" +
+                        I18n.t("되돌릴 수 없습니다.") + "\n\n" + I18n.t("먼저 파일로 저장해 두시길 권합니다."))
+                if v == "save" { backupData(b.id); continue }
+                if v != "del" { return }
+                break
+            }
             guard let v = await Say.askText(I18n.t("배 삭제 확인"), I18n.tsub("되돌릴 수 없습니다. 지우려면 '{name}' 을 그대로 적어 주세요.", ["name": nm]),
                                             ph: nm, ok: I18n.t("삭제")) else { return }
             if v.trimmingCharacters(in: .whitespacesAndNewlines) != nm.trimmingCharacters(in: .whitespacesAndNewlines) {
@@ -159,6 +168,21 @@ struct SettingsView: View {
                     Button(I18n.t("클라우드에서 가져오기")) { st.kick() }.disabled(Login.user == nil)
                     if Login.user == nil { Text(I18n.t("로그인한 상태에서만 클라우드를 사용합니다")).font(.caption) }
                 }
+                // ★ 옛 앱 — 클라우드와 파일은 하는 일이 다르다. 묶음을 갈라 놓는다 (「동기화」와 「백업」을 같은 층에 안 둔다)
+                Section(I18n.t("파일")) {
+                    Button { backupData() } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(I18n.t("파일로 저장"))
+                            Text(I18n.t("휴대폰의 Baetnil 폴더에 기록을 파일 하나로 저장합니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
+                        }
+                    }
+                    Button { pickFile = true } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(I18n.t("파일에서 불러오기"))
+                            Text(I18n.t("저장해 둔 파일로 이 기기의 기록을 대체합니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
+                        }
+                    }
+                }
                 Section {
                     NavigationLink(I18n.t("휴지통")) { TrashView() }
                 }
@@ -184,6 +208,10 @@ struct SettingsView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            // 옛 drawerRestore — 설정 안 일이라 보기 전용과 상관없이 바로 파일을 고른다
+            .fileImporter(isPresented: $pickFile, allowedContentTypes: [.json, .plainText, .data]) { r in
+                if case .success(let u) = r { Task { await restoreFrom(u) } }
+            }
             .navigationDestination(isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) { BoatInfo(boatId: info ?? "") }
             .navigationDestination(isPresented: $join) { JoinByCode { join = false } }
             .navigationDestination(isPresented: $wipe) { WipeView(onClose: { wipe = false }, onSignOut: { onClose(); onSignOut() }) }

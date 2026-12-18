@@ -64,6 +64,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
     var cc by remember(bNow) { mutableStateOf(Store.ccFor(bNow?.n("lat"), bNow?.n("lon"))) }
     val user = Auth.user()
     val scope = rememberCoroutineScope()
+    val restore = rememberRestore()
     var delName by remember { mutableStateOf<JsonObject?>(null) }
     // 옛 askDelBoat — 되돌릴 수 없으므로 무엇이 사라지는지 정확히 알린다. 그 뒤 배 이름을 그대로 적어야 지운다
     fun askDel(b: JsonObject) = scope.launch {
@@ -73,9 +74,16 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
         val mine = id == Store.cur.value
         val n = if (mine) Store.db.recs().count(id, "items") else 0L
         val what = if (mine) I18n.tsub("물품 {n}개와 정비·수리·항해일지·도면", mapOf("n" to n)) else t("물품과 정비·수리·항해일지·도면")
-        if (!Say.ask(I18n.tsub("'{name}' 을(를) 지울까요?", mapOf("name" to (b.s("name") ?: ""))) + "\n\n" +
-                I18n.tsub("이 배의 {what} 기록이 모두 삭제됩니다.", mapOf("what" to what)) + "\n" +
-                t("되돌릴 수 없습니다.") + "\n\n" + t("먼저 파일로 저장해 두시길 권합니다."), ok = t("삭제"), warn = true)) return@launch
+        // ★ 검수 — 「먼저 파일로 저장해 두시길 권합니다」 라고만 하고 저장할 길이 없었다. 그 자리에서 이 배를 파일로 저장하게 한다.
+        while (true) {
+            val v = Say.choose(I18n.tsub("'{name}' 을(를) 지울까요?", mapOf("name" to (b.s("name") ?: ""))),
+                listOf(Say.Btn(t("파일로 먼저 저장하기"), "save"), Say.Btn(t("삭제"), "del", warn = true), Say.Btn(t("닫기"), null)),
+                msg = I18n.tsub("이 배의 {what} 기록이 모두 삭제됩니다.", mapOf("what" to what)) + "\n" +
+                    t("되돌릴 수 없습니다.") + "\n\n" + t("먼저 파일로 저장해 두시길 권합니다."))
+            if (v == "save") { backupData(id); continue }
+            if (v != "del") return@launch
+            break
+        }
         delName = b
     }
     delName?.let { b ->
@@ -199,6 +207,17 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                     OutlinedButton({ Store.kick() }, enabled = user != null) { Text(t("클라우드에서 가져오기")) }
                 }
                 if (user == null) Text(t("로그인한 상태에서만 클라우드를 사용합니다"), fontSize = 12.sp)
+            }
+            // ★ 옛 앱 — 클라우드와 파일은 하는 일이 다르다. 묶음을 갈라 놓는다 (「동기화」와 「백업」을 같은 층에 안 둔다)
+            Sec(t("파일")) {
+                Column(Modifier.fillMaxWidth().clickable { scope.launch { backupData() } }.padding(vertical = 6.dp)) {
+                    Text(t("파일로 저장"), fontWeight = FontWeight.SemiBold)
+                    Text(t("휴대폰의 Baetnil 폴더에 기록을 파일 하나로 저장합니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Column(Modifier.fillMaxWidth().clickable { restore() }.padding(vertical = 6.dp)) {
+                    Text(t("파일에서 불러오기"), fontWeight = FontWeight.SemiBold)
+                    Text(t("저장해 둔 파일로 이 기기의 기록을 대체합니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             Sec(t("휴지통")) { OutlinedButton({ page = "trash" }) { Text(t("휴지통")) } }
             // ★ 이 기기 — 옛 앱 「이 기기에 저장한 사진」 (장수 · 쓰는 자리). 누르면 내 배 사진을 지금 챙긴다 (keepBoatPhotos)

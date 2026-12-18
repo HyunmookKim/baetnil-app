@@ -45,6 +45,9 @@ targets:
         NSCalendarsUsageDescription: 출항 예정을 폰 달력에 넣어 드리기 위해 달력을 사용합니다.
         NSCalendarsFullAccessUsageDescription: 출항 예정을 폰 달력에 넣고 읽기 위해 달력을 사용합니다.
         NSCalendarsWriteOnlyAccessUsageDescription: 출항 예정을 폰 달력에 넣어 드리기 위해 달력을 사용합니다.
+        # ★ 옛 5.19 — 파일 앱 공개. 이것이 없으면 백업(문서/Baetnil/backup)이 「파일 앱 › 나의 iPhone › 뱃일」 에 안 보인다
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: kr.baetnil.app   # 옛 앱과 같은 번호 — 스토어에서 같은 앱 업데이트

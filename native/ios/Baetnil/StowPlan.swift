@@ -29,6 +29,8 @@ enum Dg {
     }
     static func seedIds() -> Set<String> { Set((data()["seedLockers"] as? [Any] ?? []).map { Val.str($0) }) }
     static func entry(_ k: String) -> [String: Any]? { data()[k] as? [String: Any] }
+    // 옛 앱 LOCKER_SEED 통째 (복원 때 칸 정보 없는 예전 백업이 쓴다)
+    static func lockerSeed() -> [[String: Any]] { (data()["lockerSeed"] as? [Any] ?? []).compactMap { $0 as? [String: Any] } }
 }
 
 // 옛 앱 typeBase — 어선(fishery)은 낚시·유어선 그림을 쓴다
