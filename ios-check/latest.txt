@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #506
+워크플로: iOS build check (ios-check) #507
 결과: success
-커밋: 2367db6 커넥터로 작업 시작 (ci/run/*.json 을 올리면 검사·스토어 작업 시작 — 크롬 없이)
-시작: 2026-12-18T23:13:34Z · 끝: 2026-12-18T23:17:40Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50408443228
+커밋: d026289 커넥터로 작업 시작 — 시험 (플레이 읽기, 아무것도 안 바꿈)
+시작: 2026-12-18T23:13:57Z · 끝: 2026-12-18T23:19:30Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50408494743
 
 ── 작업: build → success
   1. Set up job → success
