@@ -1,0 +1,8 @@
+워크플로: 아이폰 전체 기능 시뮬레이터 검사 (ios-e2e) #60
+결과: failure
+커밋: 5979efa 아이폰 전체 기능 시뮬레이터 검사
+시작: 2026-12-18T15:47:55Z · 끝: 2026-12-18T16:02:58Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50330568391
+
+── 작업: e2e → cancelled
+
