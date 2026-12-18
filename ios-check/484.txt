@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #484
+결과: failure
+커밋: 968137c 항해별 항적 공개 두 앱 (옛 trkPubBox · trkPubToggle — 35299~35328)
+시작: 2026-12-18T09:51:44Z · 끝: 2026-12-18T10:06:46Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50270258127
+
+── 작업: build → cancelled
+
