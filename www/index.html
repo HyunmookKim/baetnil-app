@@ -2531,6 +2531,17 @@ img.imgbroken::after{content:attr(data-brokentxt);position:absolute;inset:0;
   display:flex;align-items:center;justify-content:center;
   background:var(--sf2,#26364a);color:var(--tm,#9fb3c8);
   font-size:11px;line-height:1.25;text-align:center;padding:3px;border-radius:inherit}
+/* ★★★ 5.69 — 컴퓨터 큰 화면에서 앱이 화면 끝까지 늘어나던 것 (피클 점검: 「/app/ 데스크톱 폭 제한 없음」)
+   인스타그램 웹(가운데 줄 630px)·X(600px)처럼 가운데 한 줄로 둔다. 폰·태블릿 세로(1000px 아래)는 그대로.
+   붙어 있는 띠(아래 탭 줄·+ 단추·오류 띠)도 그 줄 안으로 들인다. 덮개(inset:0)는 화면 전체 그대로. */
+@media (min-width:1000px){
+  :root{ --side: calc((100vw - 720px) / 2); }
+  body{ max-width:720px; margin-left:auto; margin-right:auto; }
+  #tabbar{ left:var(--side); right:var(--side); }
+  .fab{ right:calc(var(--side) + 16px); }
+  #errbar{ left:calc(var(--side) + 10px); right:calc(var(--side) + 10px); }
+  #drawer, #panel{ right:var(--side); }
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#122a44">
@@ -28212,7 +28223,7 @@ function lkAdd(rect, zone, label){
 // 도형은 그림일 뿐이고, 물품은 수납칸에만 들어간다.
 // 앱 버전. 여기 한 곳만 고치면 화면 표시가 따라온다.
 // sw.js 의 캐시 이름(baetnil-x.y)과 같아야 한다 — 검사에서 확인한다.
-const APP_VER = '5.69';
+const APP_VER = '5.70';
 // 수납칸 모양. 좌표(x,y,w,h)는 그대로 두고 겉모습만 바꾼다 —
 // 옛 칸은 shape 가 없으므로 저절로 네모가 된다.
 const LK_SHAPES = [
@@ -53604,7 +53615,7 @@ window.__boot = 'start';
             const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1');
             location.href = u.href; return;
           }
-          if(/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|NAVER\(inapp|DaumApps|everytimeApp|BAND\//i.test(ua))
+          if(/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Twitter|NAVER\(inapp|DaumApps|everytimeApp|BAND\//i.test(ua))
             throw new Error(t('이 앱 안의 브라우저에서는 구글 로그인이 막혀 있습니다.\n크롬이나 사파리에서 baetnil.com/app 을 열어 로그인해 주세요.'));
         }
         const p = new GoogleAuthProvider();
