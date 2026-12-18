@@ -37,10 +37,10 @@ const T = (n, c, w) => { if(c){ ok++; console.log('통과: ' + n); }
     });
     const 말 = 처음.find(x => x.lbl === '말머리'), 지 = 처음.find(x => x.lbl === '지역');
     T(theme + ' ① 말머리(6개)는 접혀 있고 고른 것(질문)만 보인다', 말 && 말.dd && 말.open === false && 말.face === '질문', 말);
-    T(theme + ' ② 지역(11개)도 접혀 있다', 지 && 지.dd && 지.open === false, 지);
+    T(theme + ' ② 지역(한국 10곳 — 5.69 부터 「그 밖」 은 나라로)도 접혀 있다', 지 && 지.dd && 지.open === false, 지);
     if(SHOT) await pg.screenshot({ path: path.join(SHOT, theme + '-1-shut.png') });
     // 손가락으로: 지역 단추를 누르면 바로 아래로 펼쳐진다
-    await pg.locator('#formBody .frow', { hasText:'지역' }).locator('.fdd').click();
+    await pg.locator('#formBody .frow').filter({ has: pg.locator('label', { hasText:/^지역$/ }) }).locator('.fdd').click();
     await pg.waitForTimeout(400);
     const 펼침 = await pg.evaluate(() => {
       const r = [...document.querySelectorAll('#formBody .frow')].find(x => (x.querySelector('label')||{}).textContent === '지역');
@@ -49,9 +49,9 @@ const T = (n, c, w) => { if(c){ ok++; console.log('통과: ' + n); }
       return { open: !l.hidden, below: lr.top >= btn.bottom - 1, n: l.querySelectorAll('.fopt').length,
                aria: r.querySelector('.fdd').getAttribute('aria-expanded') };
     });
-    T(theme + ' ③ 누르면 단추 바로 아래로 지역 11개가 펼쳐진다', 펼침.open && 펼침.below && 펼침.n === 11 && 펼침.aria === 'true', 펼침);
+    T(theme + ' ③ 누르면 단추 바로 아래로 지역 10개가 펼쳐진다', 펼침.open && 펼침.below && 펼침.n === 10 && 펼침.aria === 'true', 펼침);
     if(SHOT) await pg.screenshot({ path: path.join(SHOT, theme + '-2-open.png') });
-    await pg.locator('#formBody .frow', { hasText:'지역' }).locator('.fopt', { hasText:'제주' }).click();
+    await pg.locator('#formBody .frow').filter({ has: pg.locator('label', { hasText:/^지역$/ }) }).locator('.fopt', { hasText:'제주' }).click();
     await pg.waitForTimeout(300);
     const 고름 = await pg.evaluate(() => {
       const r = [...document.querySelectorAll('#formBody .frow')].find(x => (x.querySelector('label')||{}).textContent === '지역');

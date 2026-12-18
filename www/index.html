@@ -2531,7 +2531,7 @@ img.imgbroken::after{content:attr(data-brokentxt);position:absolute;inset:0;
   display:flex;align-items:center;justify-content:center;
   background:var(--sf2,#26364a);color:var(--tm,#9fb3c8);
   font-size:11px;line-height:1.25;text-align:center;padding:3px;border-radius:inherit}
-/* ★★★ 5.69 — 컴퓨터 큰 화면에서 앱이 화면 끝까지 늘어나던 것 (피클 점검: 「/app/ 데스크톱 폭 제한 없음」)
+/* ★★★ 5.70 — 컴퓨터 큰 화면에서 앱이 화면 끝까지 늘어나던 것 (피클 점검: 「/app/ 데스크톱 폭 제한 없음」)
    인스타그램 웹(가운데 줄 630px)·X(600px)처럼 가운데 한 줄로 둔다. 폰·태블릿 세로(1000px 아래)는 그대로.
    붙어 있는 띠(아래 탭 줄·+ 단추·오류 띠)도 그 줄 안으로 들인다. 덮개(inset:0)는 화면 전체 그대로. */
 @media (min-width:1000px){
@@ -2604,7 +2604,18 @@ img.imgbroken::after{content:attr(data-brokentxt);position:absolute;inset:0;
   }
   function black(r,g,b,a){
     const [L,A,B] = toOklab(r,g,b);
-    if(L > 0.42) return [r,g,b,a];
+    // ★★★ 5.71 — 검정 화면에서 밝은 글씨·아이콘이 노을의 푸른 회색(#8FB6D2·#9CC6E8 …) 그대로였다
+    //   (사장님 사진: 「검정인데 왜 하단 아이콘 푸르스름한걸로 노을이랑 같냐」). 검정 화면의 뜻은 「검은 바탕에 밝은 글씨」.
+    //   인스타그램·X(검정 화면)처럼 글씨·아이콘은 무채색(흰·회색)으로 — 푸른 기(색상 200~290°, 채도 0.1 아래)만 뺀다.
+    //   빨강·초록·노랑(경고·완료·주의 — 채도 0.1 넘음, 다른 색상)은 뜻이 있는 색이라 그대로 둔다.
+    if(L > 0.42){
+      const C0 = Math.hypot(A,B), deg = (Math.atan2(B,A) * 180 / Math.PI + 360) % 360;
+      if(C0 < 0.1 && deg >= 200 && deg <= 290){
+        const [R,G,Bb] = fromOklab(L, A*0.12, B*0.12);
+        return [R,G,Bb,a];
+      }
+      return [r,g,b,a];
+    }
     const C = Math.hypot(A,B), h = Math.atan2(B,A);
     if(a < 0.999 && L > 0.05){ const [R,G,Bb] = fromOklab(0.235, C*0.10*Math.cos(h), C*0.10*Math.sin(h)); return [R,G,Bb, Math.max(a, 0.92)]; }
     const L2 = Math.max(0, (L-0.12)*1.05), C2 = C*0.12;
@@ -28223,7 +28234,7 @@ function lkAdd(rect, zone, label){
 // 도형은 그림일 뿐이고, 물품은 수납칸에만 들어간다.
 // 앱 버전. 여기 한 곳만 고치면 화면 표시가 따라온다.
 // sw.js 의 캐시 이름(baetnil-x.y)과 같아야 한다 — 검사에서 확인한다.
-const APP_VER = '5.70';
+const APP_VER = '5.71';
 // 수납칸 모양. 좌표(x,y,w,h)는 그대로 두고 겉모습만 바꾼다 —
 // 옛 칸은 shape 가 없으므로 저절로 네모가 된다.
 const LK_SHAPES = [
