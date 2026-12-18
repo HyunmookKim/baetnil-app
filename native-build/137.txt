@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #137
+결과: success
+커밋: 1e5e1c8 아이폰 빌드 실패 고침 (dafe6ca · 0d0e72b 「새 앱 빌드」 ios): Store.swift 401 — 배 목록…
+시작: 2026-12-18T11:03:33Z · 끝: 2026-12-18T11:19:16Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50281859749
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
