@@ -1,0 +1,485 @@
+diff --git a/www/index.html b/www/index.html
+index 410384a..704ec08 100644
+--- a/www/index.html
++++ b/www/index.html
+@@ -4507,6 +4507,9 @@ const I18N = {
+     '기본':'Default',
+     '기상청 실시간 확인':'Check live at the Korea Meteorological Administration',
+     '대한민국 해역 밖이라 기상청 해상 특보가 제공되지 않습니다':'KMA marine warnings aren\'t available outside Korean waters',
++    '이 지역에서는 해상 특보를 사용할 수 없습니다':'Marine warnings aren\'t available in this area',
++    '다른 국가 또는 지역':'Other countries or regions',
++    '이 앱 안의 브라우저에서는 구글 로그인이 막혀 있습니다.\n크롬이나 사파리에서 baetnil.com/app 을 열어 로그인해 주세요.':'Google sign-in is blocked in this app\'s built-in browser.\nOpen baetnil.com/app in Chrome or Safari and sign in there.',
+     '해당 국가의 기상 기관에서 확인해 주세요':'Check with that country\'s weather service',
+     '기온':'Air temp',
+     '설정':'Settings',
+@@ -8182,6 +8185,9 @@ const I18N = {
+     '기본':'По умолчанию',
+     '기상청 실시간 확인':'Смотреть на сайте метеослужбы Кореи',
+     '대한민국 해역 밖이라 기상청 해상 특보가 제공되지 않습니다':'Район за пределами корейских вод — метеослужба Кореи не выпускает для него штормовые предупреждения',
++    '이 지역에서는 해상 특보를 사용할 수 없습니다':'Морские предупреждения в этом районе недоступны',
++    '다른 국가 또는 지역':'Другие страны или регионы',
++    '이 앱 안의 브라우저에서는 구글 로그인이 막혀 있습니다.\n크롬이나 사파리에서 baetnil.com/app 을 열어 로그인해 주세요.':'Во встроенном браузере этого приложения вход через Google заблокирован.\nОткройте baetnil.com/app в Chrome или Safari и войдите там.',
+     '해당 국가의 기상 기관에서 확인해 주세요':'Проверьте у метеослужбы этой страны',
+     '기온':'Темп. воздуха',
+     '설정':'Настройки',
+@@ -11901,6 +11907,9 @@ const I18N = {
+     '기본':'標準',
+     '기상청 실시간 확인':'韓国気象庁でリアルタイムに確認',
+     '대한민국 해역 밖이라 기상청 해상 특보가 제공되지 않습니다':'韓国の海域外のため、韓国気象庁の海上警報は発表されません',
++    '이 지역에서는 해상 특보를 사용할 수 없습니다':'この地域では海上警報を利用できません',
++    '다른 국가 또는 지역':'その他の国または地域',
++    '이 앱 안의 브라우저에서는 구글 로그인이 막혀 있습니다.\n크롬이나 사파리에서 baetnil.com/app 을 열어 로그인해 주세요.':'このアプリ内のブラウザでは、Googleでのログインがブロックされています。\nChromeまたはSafariで baetnil.com/app を開いてログインしてください。',
+     '해당 국가의 기상 기관에서 확인해 주세요':'その国の気象機関でご確認ください',
+     '기온':'気温',
+     '설정':'設定',
+@@ -16207,19 +16216,15 @@ function openForm(o){
+       //   ★ 칸이 이것 하나뿐인 창(계통·장비·담당 고르기처럼 「누르면 목록이 뜨는」 창)은 접지 않는다.
+       //     이미 눌러서 연 목록인데 또 누르게 하면 한 번 더 일을 시킨다 — 그 창이 곧 펼쳐진 목록이다.
+       const opts = f.options || [];
+-      if(opts.length >= 6 && (o.fields || []).length > 1){
++      // ★ 5.69 — 나라에 따라 목록이 바뀌는 칸(hideEmpty)은 늘 접는 모양으로 그린다. 목록이 비면 칸을 감춘다.
++      if((opts.length >= 6 || f.hideEmpty) && (o.fields || []).length > 1){
+         const cur = opts.find(op => String(op.v) === String(f.value));
+-        return `<div class="frow"><label>${esc(t(f.label||''))}</label>`
++        return `<div class="frow" id="frw${i}"${(f.hideEmpty && !opts.length) ? ' style="display:none"' : ''}><label>${esc(t(f.label||''))}</label>`
+           + `<button type="button" class="fdd" id="fd${i}" aria-expanded="false" onclick="formDdToggle(${i})">`
+           + `<span class="fddv">${formDdFace(cur)}</span><i class="fddi" aria-hidden="true"></i></button>`
+           + `<div class="fddl" id="fl${i}" hidden>`
+-          + (opts.length > 15 ? `<input type="text" class="fddq" placeholder="${esc(t('찾기'))}" oninput="formDdFind(${i},this.value)">` : '')
+-          + `<div class="fpick" id="fp${i}">`
+-          + opts.map(op=>
+-              `<button class="fopt${String(op.v)===String(f.value)?' on':''}" data-v="${esc(String(op.v))}"`
+-              + ` onclick="formPickSet('${jsq(f.key)}',${i},'${jsq(String(op.v))}')">`
+-              + `<b>${esc(t(op.name))}</b>${op.sub ? `<span>${esc(t(op.sub))}</span>` : ''}</button>`).join('')
+-          + `</div></div></div>`;
++          + formDdList(f, i, opts)
++          + `</div></div>`;
+       }
+       return `<div class="frow"><label>${esc(t(f.label||''))}</label><div class="fpick" id="fp${i}">`
+         + (f.options||[]).map(op=>
+@@ -16389,6 +16394,32 @@ function formPicksToggle(key, i, v){
+   if(!box) return;
+   [...box.children].forEach(b => b.classList.toggle('on', cur.indexOf(b.dataset.v) >= 0));
+ }
++// ★ 5.69 — 접힌 목록의 속(찾기 칸 + 단추들). 나라를 바꾸면 지역 목록을 이것으로 다시 그린다.
++function formDdList(f, i, opts){
++  return (opts.length > 15 ? `<input type="text" class="fddq" placeholder="${esc(t('찾기'))}" oninput="formDdFind(${i},this.value)">` : '')
++    + `<div class="fpick" id="fp${i}">`
++    + opts.map(op=>
++        `<button class="fopt${String(op.v)===String(f.value)?' on':''}" data-v="${esc(String(op.v))}"`
++        + ` onclick="formPickSet('${jsq(f.key)}',${i},'${jsq(String(op.v))}')">`
++        + `<b>${esc(t(op.name))}</b>${op.sub ? `<span>${esc(t(op.sub))}</span>` : ''}</button>`).join('')
++    + `</div>`;
++}
++// ★ 5.69 — 한 칸의 고를 것을 바꾼다 (나라를 바꾸면 지역 칸). 목록이 비면 칸을 감춘다.
++function formPickOptions(key, opts, v){
++  const o = formCtx; if(!o) return;
++  const i = (o.fields || []).findIndex(f => f.key === key);
++  if(i < 0) return;
++  const f = o.fields[i];
++  f.options = opts || []; f.value = v || '';
++  formPick[key] = f.value;
++  const l = document.getElementById('fl' + i);
++  if(l) l.innerHTML = formDdList(f, i, f.options);
++  const dd = document.getElementById('fd' + i);
++  const face = dd && dd.querySelector('.fddv');
++  if(face) face.innerHTML = formDdFace(f.options.find(op => String(op.v) === String(f.value)));
++  const row = document.getElementById('frw' + i);
++  if(row) row.style.display = (f.hideEmpty && !f.options.length) ? 'none' : '';
++}
+ function formPickSet(key, i, v){
+   formPick[key] = v;
+   const box = document.getElementById('fp' + i);
+@@ -16402,6 +16433,8 @@ function formPickSet(key, i, v){
+     const face = dd.querySelector('.fddv'); if(face) face.innerHTML = formDdFace(op);
+     formDdToggle(i, false);
+   }
++  const f2 = formCtx && (formCtx.fields || [])[i];
++  if(f2 && typeof f2.onPick === 'function'){ try{ f2.onPick(v); }catch(_){} }
+ }
+ // ★ 5.63 — 접힌 칸의 얼굴: 고른 것의 이름(과 설명). 아직 안 골랐으면 「선택」
+ function formDdFace(op){
+@@ -16923,6 +16956,46 @@ const DATA_BASE = (function(){
+   }catch(e){ return DATA_SITE; }
+ })();
+ 
++// ★★★ 5.69 — 자료를 baetnil.com 이 늦게 주면 깃허브 원본에서도 받는다 (피클 점검 · 러시아에서 느림)
++//   baetnil.com 은 Cloudflare 를 거친다. Cloudflare 공식 블로그(2025-06-26): 러시아 통신사들이
++//   Cloudflare 로 가는 연결을 약 16KB 뒤에 끊는다 — 사이트 쪽 우회책은 없다.
++//   같은 파일이 공개 저장소(HyunmookKim/baetnil, app/)에 그대로 있다 — raw.githubusercontent.com 은 Cloudflare 가 아니다.
++//   ★ 먼저 baetnil.com 에 묻고, DATA_HEDGE_MS 안에 다 못 받으면 깃허브에도 같이 묻는다. 먼저 다 온 것을 쓴다.
++//     (느린 쪽을 기다리지 않는 「hedged request」 — 처음부터 두 곳에 다 묻지 않는 것은 한국 사용자의 데이터를 아끼려고)
++const DATA_MIRROR = 'https://raw.githubusercontent.com/HyunmookKim/baetnil/main/app/';
++const DATA_HEDGE_MS = 5000;
++async function dataFetch(url, opts){
++  const u = String(url || '');
++  const tail = u.indexOf(DATA_SITE) === 0 ? u.slice(DATA_SITE.length)
++             : (DATA_BASE !== DATA_SITE && u.indexOf(DATA_BASE) === 0) ? u.slice(DATA_BASE.length) : null;
++  if(tail == null) return fetch(url, opts);
++  const whole = async (x, o) => {
++    const r = await fetch(x, o);
++    if(!r.ok) throw new Error('HTTP ' + r.status);
++    const body = await r.arrayBuffer();
++    return new Response(body, { status:200, headers:{ 'content-type': r.headers.get('content-type') || '' } });
++  };
++  const first = whole(url, opts);
++  let timer = null;
++  const second = new Promise((ok, no) => {
++    timer = setTimeout(() => {
++      // 깃허브 원본은 ?v= 를 안 받아도 된다 (5분 중간 저장). 원본 이름만 넘긴다.
++      whole(DATA_MIRROR + tail.split('?')[0], { cache:'no-store' }).then(ok, no);
++    }, DATA_HEDGE_MS);
++    first.catch(() => { clearTimeout(timer);
++      whole(DATA_MIRROR + tail.split('?')[0], { cache:'no-store' }).then(ok, no); });
++  });
++  try{
++    const r = await Promise.any([first, second]);
++    clearTimeout(timer);
++    return r;
++  }catch(e){
++    clearTimeout(timer);
++    // 둘 다 안 되면 예전처럼 원래 주소의 실패를 돌려준다 (부른 쪽이 r.ok 로 가른다)
++    try{ return await fetch(url, opts); }catch(_){ throw e; }
++  }
++}
++
+ // ===== 도움말 =====
+ // 개념 설명은 화면에 늘 띄우면 방해가 되고, 아예 없으면 처음 쓰는 사람이 막힌다.
+ // 그래서 필요한 자리에 작은 물음표를 두고 누를 때만 펼친다.
+@@ -21465,6 +21538,240 @@ function rideDeadline(date, close){
+ // 마감이 지났나
+ const rideOver = r => !!(r && r.until && r.until < today());
+ const REGIONS = ['경기·인천','충남','전북','전남','경남','부산','울산','경북','강원','제주','그 밖'];
++// ══════════════════════════════════════════════════════════════════════
++// ★★★ 5.69 — 지역은 나라를 먼저 고르고, 그 나라 안의 지역을 고른다 (사장님 2026-12-18)
++//   「이거 지역 한국바께 없는건 또 머냐」 · 「지역은 나라먼저 정하고 그다음 지역이 나오게해야지」
++//   여태 글·장터·같이 타기의 지역은 한국 열 곳 + 「그 밖」 뿐이었다. 일본·러시아 사람은 모두 「그 밖」.
++//
++//   ★ 나라 목록·나라 이름: 유니코드 CLDR 48 (안드로이드·아이폰이 나라 이름을 보일 때 쓰는 자료)
++//     — 네 말을 앱 안에 넣는다. 폰마다 Intl 지원이 달라 이름이 영어로 새는 일이 없게.
++//   ★ 나라 안 지역: ISO 3166-2 — 한국은 예전 목록(바닷가 시·도) 그대로(이미 올라간 글과 맞게),
++//     일본 47개 도도부현(앱에 이미 네 말로 있음), 러시아 연방 구성 주체.
++//     목록이 없는 나라는 나라만 고른다.
++//   ★ 나라별 화폐: CLDR supplemental currencyData (지금 쓰는 법정 화폐)
++//   ★ 띠(거르기)에는 실제 글이 있는 나라·지역만 올린다 — 정박지 나라 띠(4.74)와 같은 까닭.
++// ══════════════════════════════════════════════════════════════════════
++const CC_ALL = 'ad,ae,af,ag,ai,al,am,ao,aq,ar,as,at,au,aw,ax,az,ba,bb,bd,be,bf,bg,bh,bi,bj,bl,bm,bn,bo,bq,br,bs,bt,bv,bw,by,bz,ca,cc,cd,cf,cg,ch,ci,ck,cl,cm,cn,co,cr,cu,cv,cw,cx,cy,cz,de,dj,dk,dm,do,dz,ec,ee,eg,eh,er,es,et,fi,fj,fk,fm,fo,fr,ga,gb,gd,ge,gf,gg,gh,gi,gl,gm,gn,gp,gq,gr,gs,gt,gu,gw,gy,hk,hm,hn,hr,ht,hu,id,ie,il,im,in,io,iq,ir,is,it,je,jm,jo,jp,ke,kg,kh,ki,km,kn,kp,kr,kw,ky,kz,la,lb,lc,li,lk,lr,ls,lt,lu,lv,ly,ma,mc,md,me,mf,mg,mh,mk,ml,mm,mn,mo,mp,mq,mr,ms,mt,mu,mv,mw,mx,my,mz,na,nc,ne,nf,ng,ni,nl,no,np,nr,nu,nz,om,pa,pe,pf,pg,ph,pk,pl,pm,pn,pr,ps,pt,pw,py,qa,re,ro,rs,ru,rw,sa,sb,sc,sd,se,sg,sh,si,sj,sk,sl,sm,sn,so,sr,ss,st,sv,sx,sy,sz,tc,td,tf,tg,th,tj,tk,tl,tm,tn,to,tr,tt,tv,tw,tz,ua,ug,um,us,uy,uz,va,vc,ve,vg,vi,vn,vu,wf,ws,ye,yt,za,zm,zw'.split(',');
++const CC_NAME_SRC = {
++  ko: "안도라|아랍에미리트|아프가니스탄|앤티가 바부다|앵귈라|알바니아|아르메니아|앙골라|남극 대륙|아르헨티나|아메리칸 사모아|오스트리아|오스트레일리아|아루바|올란드 제도|아제르바이잔|보스니아 헤르체고비나|바베이도스|방글라데시|벨기에|부르키나파소|불가리아|바레인|부룬디|베냉|생바르텔레미|버뮤다|브루나이|볼리비아|네덜란드령 카리브|브라질|바하마|부탄|부베섬|보츠와나|벨라루스|벨리즈|캐나다|코코스 제도|콩고-킨샤사|중앙 아프리카 공화국|콩고-브라자빌|스위스|코트디부아르|쿡 제도|칠레|카메룬|중국|콜롬비아|코스타리카|쿠바|카보베르데|퀴라소|크리스마스섬|키프로스|체코|독일|지부티|덴마크|도미니카|도미니카 공화국|알제리|에콰도르|에스토니아|이집트|서사하라|에리트리아|스페인|에티오피아|핀란드|피지|포클랜드 제도|미크로네시아|페로 제도|프랑스|가봉|영국|그레나다|조지아|프랑스령 기아나|건지|가나|지브롤터|그린란드|감비아|기니|과들루프|적도 기니|그리스|사우스조지아 사우스샌드위치 제도|과테말라|괌|기니비사우|가이아나|홍콩(중국 특별행정구)|허드 맥도널드 제도|온두라스|크로아티아|아이티|헝가리|인도네시아|아일랜드|이스라엘|맨섬|인도|영국령 인도양 지역|이라크|이란|아이슬란드|이탈리아|저지|자메이카|요르단|일본|케냐|키르기스스탄|캄보디아|키리바시|코모로|세인트키츠 네비스|북한|대한민국|쿠웨이트|케이맨 제도|카자흐스탄|라오스|레바논|세인트루시아|리히텐슈타인|스리랑카|라이베리아|레소토|리투아니아|룩셈부르크|라트비아|리비아|모로코|모나코|몰도바|몬테네그로|생마르탱|마다가스카르|마셜 제도|북마케도니아|말리|미얀마|몽골|마카오(중국 특별행정구)|북마리아나제도|마르티니크|모리타니|몬트세라트|몰타|모리셔스|몰디브|말라위|멕시코|말레이시아|모잠비크|나미비아|뉴칼레도니아|니제르|노퍽섬|나이지리아|니카라과|네덜란드|노르웨이|네팔|나우루|니우에|뉴질랜드|오만|파나마|페루|프랑스령 폴리네시아|파푸아뉴기니|필리핀|파키스탄|폴란드|생피에르 미클롱|핏케언 제도|푸에르토리코|팔레스타인 지구|포르투갈|팔라우|파라과이|카타르|레위니옹|루마니아|세르비아|러시아|르완다|사우디아라비아|솔로몬 제도|세이셸|수단|스웨덴|싱가포르|세인트헬레나|슬로베니아|스발바르제도-얀마웬섬|슬로바키아|시에라리온|산마리노|세네갈|소말리아|수리남|남수단|상투메 프린시페|엘살바도르|신트마르턴|시리아|에스와티니|터크스 케이커스 제도|차드|프랑스령 남방 지역|토고|태국|타지키스탄|토켈라우|동티모르|투르크메니스탄|튀니지|통가|튀르키예|트리니다드 토바고|투발루|대만|탄자니아|우크라이나|우간다|미국령 해외 제도|미국|우루과이|우즈베키스탄|바티칸 시국|세인트빈센트그레나딘|베네수엘라|영국령 버진아일랜드|미국령 버진아일랜드|베트남|바누아투|왈리스-푸투나 제도|사모아|예멘|마요트|남아프리카|잠비아|짐바브웨",
++  en: "Andorra|United Arab Emirates|Afghanistan|Antigua & Barbuda|Anguilla|Albania|Armenia|Angola|Antarctica|Argentina|American Samoa|Austria|Australia|Aruba|Åland Islands|Azerbaijan|Bosnia & Herzegovina|Barbados|Bangladesh|Belgium|Burkina Faso|Bulgaria|Bahrain|Burundi|Benin|St. Barthélemy|Bermuda|Brunei|Bolivia|Caribbean Netherlands|Brazil|Bahamas|Bhutan|Bouvet Island|Botswana|Belarus|Belize|Canada|Cocos (Keeling) Islands|Congo - Kinshasa|Central African Republic|Congo - Brazzaville|Switzerland|Côte d’Ivoire|Cook Islands|Chile|Cameroon|China|Colombia|Costa Rica|Cuba|Cape Verde|Curaçao|Christmas Island|Cyprus|Czechia|Germany|Djibouti|Denmark|Dominica|Dominican Republic|Algeria|Ecuador|Estonia|Egypt|Western Sahara|Eritrea|Spain|Ethiopia|Finland|Fiji|Falkland Islands|Micronesia|Faroe Islands|France|Gabon|United Kingdom|Grenada|Georgia|French Guiana|Guernsey|Ghana|Gibraltar|Greenland|Gambia|Guinea|Guadeloupe|Equatorial Guinea|Greece|South Georgia & South Sandwich Islands|Guatemala|Guam|Guinea-Bissau|Guyana|Hong Kong SAR China|Heard & McDonald Islands|Honduras|Croatia|Haiti|Hungary|Indonesia|Ireland|Israel|Isle of Man|India|British Indian Ocean Territory|Iraq|Iran|Iceland|Italy|Jersey|Jamaica|Jordan|Japan|Kenya|Kyrgyzstan|Cambodia|Kiribati|Comoros|St. Kitts & Nevis|North Korea|South Korea|Kuwait|Cayman Islands|Kazakhstan|Laos|Lebanon|St. Lucia|Liechtenstein|Sri Lanka|Liberia|Lesotho|Lithuania|Luxembourg|Latvia|Libya|Morocco|Monaco|Moldova|Montenegro|St. Martin|Madagascar|Marshall Islands|North Macedonia|Mali|Myanmar (Burma)|Mongolia|Macao SAR China|Northern Mariana Islands|Martinique|Mauritania|Montserrat|Malta|Mauritius|Maldives|Malawi|Mexico|Malaysia|Mozambique|Namibia|New Caledonia|Niger|Norfolk Island|Nigeria|Nicaragua|Netherlands|Norway|Nepal|Nauru|Niue|New Zealand|Oman|Panama|Peru|French Polynesia|Papua New Guinea|Philippines|Pakistan|Poland|St. Pierre & Miquelon|Pitcairn Islands|Puerto Rico|Palestinian Territories|Portugal|Palau|Paraguay|Qatar|Réunion|Romania|Serbia|Russia|Rwanda|Saudi Arabia|Solomon Islands|Seychelles|Sudan|Sweden|Singapore|St. Helena|Slovenia|Svalbard & Jan Mayen|Slovakia|Sierra Leone|San Marino|Senegal|Somalia|Suriname|South Sudan|São Tomé & Príncipe|El Salvador|Sint Maarten|Syria|Eswatini|Turks & Caicos Islands|Chad|French Southern Territories|Togo|Thailand|Tajikistan|Tokelau|Timor-Leste|Turkmenistan|Tunisia|Tonga|Türkiye|Trinidad & Tobago|Tuvalu|Taiwan|Tanzania|Ukraine|Uganda|U.S. Outlying Islands|United States|Uruguay|Uzbekistan|Vatican City|St. Vincent & Grenadines|Venezuela|British Virgin Islands|U.S. Virgin Islands|Vietnam|Vanuatu|Wallis & Futuna|Samoa|Yemen|Mayotte|South Africa|Zambia|Zimbabwe",
++  ja: "アンドラ|アラブ首長国連邦|アフガニスタン|アンティグア・バーブーダ|アンギラ|アルバニア|アルメニア|アンゴラ|南極|アルゼンチン|米領サモア|オーストリア|オーストラリア|アルバ|オーランド諸島|アゼルバイジャン|ボスニア・ヘルツェゴビナ|バルバドス|バングラデシュ|ベルギー|ブルキナファソ|ブルガリア|バーレーン|ブルンジ|ベナン|サン・バルテルミー|バミューダ|ブルネイ|ボリビア|オランダ領カリブ|ブラジル|バハマ|ブータン|ブーベ島|ボツワナ|ベラルーシ|ベリーズ|カナダ|ココス(キーリング)諸島|コンゴ民主共和国(キンシャサ)|中央アフリカ共和国|コンゴ共和国(ブラザビル)|スイス|コートジボワール|クック諸島|チリ|カメルーン|中国|コロンビア|コスタリカ|キューバ|カーボベルデ|キュラソー|クリスマス島|キプロス|チェコ|ドイツ|ジブチ|デンマーク|ドミニカ国|ドミニカ共和国|アルジェリア|エクアドル|エストニア|エジプト|西サハラ|エリトリア|スペイン|エチオピア|フィンランド|フィジー|フォークランド諸島|ミクロネシア連邦|フェロー諸島|フランス|ガボン|イギリス|グレナダ|ジョージア|仏領ギアナ|ガーンジー|ガーナ|ジブラルタル|グリーンランド|ガンビア|ギニア|グアドループ|赤道ギニア|ギリシャ|サウスジョージア・サウスサンドウィッチ諸島|グアテマラ|グアム|ギニアビサウ|ガイアナ|中華人民共和国香港特別行政区|ハード島・マクドナルド諸島|ホンジュラス|クロアチア|ハイチ|ハンガリー|インドネシア|アイルランド|イスラエル|マン島|インド|英領インド洋地域|イラク|イラン|アイスランド|イタリア|ジャージー|ジャマイカ|ヨルダン|日本|ケニア|キルギス|カンボジア|キリバス|コモロ|セントクリストファー・ネーヴィス|北朝鮮|韓国|クウェート|ケイマン諸島|カザフスタン|ラオス|レバノン|セントルシア|リヒテンシュタイン|スリランカ|リベリア|レソト|リトアニア|ルクセンブルク|ラトビア|リビア|モロッコ|モナコ|モルドバ|モンテネグロ|サン・マルタン|マダガスカル|マーシャル諸島|北マケドニア|マリ|ミャンマー (ビルマ)|モンゴル|中華人民共和国マカオ特別行政区|北マリアナ諸島|マルティニーク|モーリタニア|モントセラト|マルタ|モーリシャス|モルディブ|マラウイ|メキシコ|マレーシア|モザンビーク|ナミビア|ニューカレドニア|ニジェール|ノーフォーク島|ナイジェリア|ニカラグア|オランダ|ノルウェー|ネパール|ナウル|ニウエ|ニュージーランド|オマーン|パナマ|ペルー|仏領ポリネシア|パプアニューギニア|フィリピン|パキスタン|ポーランド|サンピエール島・ミクロン島|ピトケアン諸島|プエルトリコ|パレスチナ自治区|ポルトガル|パラオ|パラグアイ|カタール|レユニオン|ルーマニア|セルビア|ロシア|ルワンダ|サウジアラビア|ソロモン諸島|セーシェル|スーダン|スウェーデン|シンガポール|セントヘレナ|スロベニア|スバールバル諸島・ヤンマイエン島|スロバキア|シエラレオネ|サンマリノ|セネガル|ソマリア|スリナム|南スーダン|サントメ・プリンシペ|エルサルバドル|シント・マールテン|シリア|エスワティニ|タークス・カイコス諸島|チャド|仏領極南諸島|トーゴ|タイ|タジキスタン|トケラウ|東ティモール|トルクメニスタン|チュニジア|トンガ|トルコ|トリニダード・トバゴ|ツバル|台湾|タンザニア|ウクライナ|ウガンダ|合衆国領有小離島|アメリカ合衆国|ウルグアイ|ウズベキスタン|バチカン市国|セントビンセント及びグレナディーン諸島|ベネズエラ|英領ヴァージン諸島|米領ヴァージン諸島|ベトナム|バヌアツ|ウォリス・フツナ|サモア|イエメン|マヨット|南アフリカ|ザンビア|ジンバブエ",
++  ru: "Андорра|ОАЭ|Афганистан|Антигуа и Барбуда|Ангилья|Албания|Армения|Ангола|Антарктида|Аргентина|Американское Самоа|Австрия|Австралия|Аруба|Аландские о-ва|Азербайджан|Босния и Герцеговина|Барбадос|Бангладеш|Бельгия|Буркина-Фасо|Болгария|Бахрейн|Бурунди|Бенин|Сен-Бартелеми|Бермудские о-ва|Бруней|Боливия|Бонэйр, Синт-Эстатиус и Саба|Бразилия|Багамы|Бутан|о-в Буве|Ботсвана|Беларусь|Белиз|Канада|Кокосовые о-ва|Конго - Киншаса|Центрально-Африканская Республика|Конго - Браззавиль|Швейцария|Кот-д’Ивуар|о-ва Кука|Чили|Камерун|Китай|Колумбия|Коста-Рика|Куба|Кабо-Верде|Кюрасао|о-в Рождества|Кипр|Чехия|Германия|Джибути|Дания|Доминика|Доминиканская Республика|Алжир|Эквадор|Эстония|Египет|Западная Сахара|Эритрея|Испания|Эфиопия|Финляндия|Фиджи|Фолклендские о-ва|Федеративные Штаты Микронезии|Фарерские о-ва|Франция|Габон|Великобритания|Гренада|Грузия|Французская Гвиана|Гернси|Гана|Гибралтар|Гренландия|Гамбия|Гвинея|Гваделупа|Экваториальная Гвинея|Греция|Южная Георгия и Южные Сандвичевы о-ва|Гватемала|Гуам|Гвинея-Бисау|Гайана|Гонконг (САР)|о-ва Херд и Макдональд|Гондурас|Хорватия|Гаити|Венгрия|Индонезия|Ирландия|Израиль|о-в Мэн|Индия|Британская территория в Индийском океане|Ирак|Иран|Исландия|Италия|Джерси|Ямайка|Иордания|Япония|Кения|Киргизия|Камбоджа|Кирибати|Коморы|Сент-Китс и Невис|КНДР|Республика Корея|Кувейт|о-ва Кайман|Казахстан|Лаос|Ливан|Сент-Люсия|Лихтенштейн|Шри-Ланка|Либерия|Лесото|Литва|Люксембург|Латвия|Ливия|Марокко|Монако|Молдова|Черногория|Сен-Мартен|Мадагаскар|Маршалловы о-ва|Северная Македония|Мали|Мьянма (Бирма)|Монголия|Макао (САР)|Северные Марианские о-ва|Мартиника|Мавритания|Монтсеррат|Мальта|Маврикий|Мальдивы|Малави|Мексика|Малайзия|Мозамбик|Намибия|Новая Каледония|Нигер|о-в Норфолк|Нигерия|Никарагуа|Нидерланды|Норвегия|Непал|Науру|Ниуэ|Новая Зеландия|Оман|Панама|Перу|Французская Полинезия|Папуа — Новая Гвинея|Филиппины|Пакистан|Польша|Сен-Пьер и Микелон|о-ва Питкэрн|Пуэрто-Рико|Палестинские территории|Португалия|Палау|Парагвай|Катар|Реюньон|Румыния|Сербия|Россия|Руанда|Саудовская Аравия|Соломоновы о-ва|Сейшельские о-ва|Судан|Швеция|Сингапур|о-в Св. Елены|Словения|Шпицберген и Ян-Майен|Словакия|Сьерра-Леоне|Сан-Марино|Сенегал|Сомали|Суринам|Южный Судан|Сан-Томе и Принсипи|Сальвадор|Синт-Мартен|Сирия|Эсватини|Тёркс и Кайкос|Чад|Французские Южные территории|Того|Таиланд|Таджикистан|Токелау|Восточный Тимор|Туркменистан|Тунис|Тонга|Турция|Тринидад и Тобаго|Тувалу|Тайвань|Танзания|Украина|Уганда|Внешние малые о-ва (США)|Соединенные Штаты|Уругвай|Узбекистан|Ватикан|Сент-Винсент и Гренадины|Венесуэла|Виргинские о-ва (Великобритания)|Виргинские о-ва (США)|Вьетнам|Вануату|Уоллис и Футуна|Самоа|Йемен|Майотта|Южно-Африканская Республика|Замбия|Зимбабве",
++};
++const CC_CUR = {"aw":"AWG","af":"AFN","ao":"AOA","ai":"XCD","ax":"EUR","al":"ALL","ad":"EUR","ae":"AED","ar":"ARS","am":"AMD","as":"USD","tf":"EUR","ag":"XCD","au":"AUD","at":"EUR","az":"AZN","bi":"BIF","be":"EUR","bj":"XOF","bq":"USD","bf":"XOF","bd":"BDT","bg":"EUR","bh":"BHD","bs":"BSD","ba":"BAM","bl":"EUR","by":"BYN","bz":"BZD","bm":"BMD","bo":"BOB","br":"BRL","bb":"BBD","bn":"BND","bt":"INR","bv":"NOK","bw":"BWP","cf":"XAF","ca":"CAD","cc":"AUD","ch":"CHF","cl":"CLP","cn":"CNY","ci":"XOF","cm":"XAF","cd":"CDF","cg":"XAF","ck":"NZD","co":"COP","km":"KMF","cv":"CVE","cr":"CRC","cu":"CUP","cw":"XCG","cx":"AUD","ky":"KYD","cy":"EUR","cz":"CZK","de":"EUR","dj":"DJF","dm":"XCD","dk":"DKK","do":"DOP","dz":"DZD","ec":"USD","eg":"EGP","er":"ERN","eh":"MAD","es":"EUR","ee":"EUR","et":"ETB","fi":"EUR","fj":"FJD","fk":"FKP","fr":"EUR","fo":"DKK","fm":"USD","ga":"XAF","gb":"GBP","ge":"GEL","gg":"GBP","gh":"GHS","gi":"GIP","gn":"GNF","gp":"EUR","gm":"GMD","gw":"XOF","gq":"XAF","gr":"EUR","gd":"XCD","gl":"DKK","gt":"GTQ","gf":"EUR","gu":"USD","gy":"GYD","hk":"HKD","hm":"AUD","hn":"HNL","hr":"EUR","ht":"USD","hu":"HUF","id":"IDR","im":"GBP","in":"INR","io":"USD","ie":"EUR","ir":"IRR","iq":"IQD","is":"ISK","il":"ILS","it":"EUR","jm":"JMD","je":"GBP","jo":"JOD","jp":"JPY","kz":"KZT","ke":"KES","kg":"KGS","kh":"KHR","ki":"AUD","kn":"XCD","kr":"KRW","kw":"KWD","la":"LAK","lb":"LBP","lr":"LRD","ly":"LYD","lc":"XCD","li":"CHF","lk":"LKR","ls":"LSL","lt":"EUR","lu":"EUR","lv":"EUR","mo":"MOP","mf":"EUR","ma":"MAD","mc":"EUR","md":"MDL","mg":"MGA","mv":"MVR","mx":"MXN","mh":"USD","mk":"MKD","ml":"XOF","mt":"EUR","mm":"MMK","me":"EUR","mn":"MNT","mp":"USD","mz":"MZN","mr":"MRU","ms":"XCD","mq":"EUR","mu":"MUR","mw":"MWK","my":"MYR","yt":"EUR","na":"ZAR","nc":"XPF","ne":"XOF","nf":"AUD","ng":"NGN","ni":"NIO","nu":"NZD","nl":"EUR","no":"NOK","np":"NPR","nr":"AUD","nz":"NZD","om":"OMR","pk":"PKR","pa":"USD","pn":"NZD","pe":"PEN","ph":"PHP","pw":"USD","pg":"PGK","pl":"PLN","pr":"USD","kp":"KPW","pt":"EUR","py":"PYG","ps":"JOD","pf":"XPF","qa":"QAR","re":"EUR","ro":"RON","ru":"RUB","rw":"RWF","sa":"SAR","sd":"SDG","sn":"XOF","sg":"SGD","gs":"GBP","sh":"SHP","sj":"NOK","sb":"SBD","sl":"SLE","sv":"USD","sm":"EUR","so":"SOS","pm":"EUR","rs":"RSD","ss":"SSP","st":"STN","sr":"SRD","sk":"EUR","si":"EUR","se":"SEK","sz":"SZL","sx":"XCG","sc":"SCR","sy":"SYP","tc":"USD","td":"XAF","tg":"XOF","th":"THB","tj":"TJS","tk":"NZD","tm":"TMT","tl":"USD","to":"TOP","tt":"TTD","tn":"TND","tr":"TRY","tv":"AUD","tw":"TWD","tz":"TZS","ug":"UGX","ua":"UAH","um":"USD","uy":"UYU","us":"USD","uz":"UZS","va":"EUR","vc":"XCD","ve":"VES","vg":"USD","vi":"USD","vn":"VND","vu":"VUV","wf":"XPF","ws":"WST","ye":"YER","za":"ZAR","zm":"ZMW","zw":"USD"};
++function ccLang(){ const v = (typeof langNow === 'function') ? langNow() : 'ko'; return CC_NAME_SRC[v] ? v : 'en'; }
++const CC_NAME_CACHE = {};
++function ccName(cc){
++  const k = String(cc || '').toLowerCase();
++  if(!k) return '';
++  const l = ccLang();
++  if(!CC_NAME_CACHE[l]){
++    const arr = CC_NAME_SRC[l].split('|'), m = {};
++    CC_ALL.forEach((c, i) => { m[c] = arr[i]; });
++    CC_NAME_CACHE[l] = m;
++  }
++  return CC_NAME_CACHE[l][k] || k.toUpperCase();
++}
++function ccValid(cc){ return CC_ALL.indexOf(String(cc || '').toLowerCase()) >= 0; }
++// 고르는 목록: 내 나라·한국·일본·러시아를 앞에, 나머지는 지금 말의 가나다(ABC) 순
++function ccOptions(){
++  const me = (typeof boatCc === 'function') ? boatCc() : '';
++  const top = [me, 'kr', 'jp', 'ru'].filter((c, i, a) => c && a.indexOf(c) === i);
++  const l = ccLang();
++  const rest = CC_ALL.filter(c => top.indexOf(c) < 0)
++    .sort((a, b) => ccName(a).localeCompare(ccName(b), l));
++  return top.concat(rest).map(c => ({ v:c, name:ccName(c) }));
++}
++// 러시아 연방 구성 주체 83 (ISO 3166-2:RU) — 러·영: 위키백과 ISO 3166-2:RU 표·CLDR, 한·일: 한국어·일본어 위키백과 문서 제목(위키데이터 연결로 대조, 2026-12-18)
++const RU_SUBJ = [
++  {"c":"RU-AD","ru":"Республика Адыгея","en":"Adygea","ko":"아디게야 공화국","ja":"アディゲ共和国"},
++  {"c":"RU-AL","ru":"Республика Алтай","en":"Altai","ko":"알타이 공화국","ja":"アルタイ共和国"},
++  {"c":"RU-ALT","ru":"Алтайский край","en":"Altai Krai","ko":"알타이 변경주","ja":"アルタイ地方"},
++  {"c":"RU-AMU","ru":"Амурская область","en":"Amur","ko":"아무르주","ja":"アムール州"},
++  {"c":"RU-ARK","ru":"Архангельская область","en":"Arkhangelsk","ko":"아르한겔스크주","ja":"アルハンゲリスク州"},
++  {"c":"RU-AST","ru":"Астраханская область","en":"Astrakhan","ko":"아스트라한주","ja":"アストラハン州"},
++  {"c":"RU-BA","ru":"Республика Башкортостан","en":"Bashkortostan","ko":"바시코르토스탄 공화국","ja":"バシコルトスタン共和国"},
++  {"c":"RU-BEL","ru":"Белгородская область","en":"Belgorod","ko":"벨고로드주","ja":"ベルゴロド州"},
++  {"c":"RU-BRY","ru":"Брянская область","en":"Bryansk","ko":"브랸스크주","ja":"ブリャンスク州"},
++  {"c":"RU-BU","ru":"Республика Бурятия","en":"Buryat","ko":"부랴티야 공화국","ja":"ブリヤート共和国"},
++  {"c":"RU-CE","ru":"Чеченская Республика","en":"Chechen","ko":"체첸 공화국","ja":"チェチェン共和国"},
++  {"c":"RU-CHE","ru":"Челябинская область","en":"Chelyabinsk","ko":"첼랴빈스크주","ja":"チェリャビンスク州"},
++  {"c":"RU-CHU","ru":"Чукотский автономный округ","en":"Chukotka Okrug","ko":"축치 자치구","ja":"チュクチ自治管区"},
++  {"c":"RU-CU","ru":"Чувашская Республика","en":"Chuvash","ko":"추바시야 공화국","ja":"チュヴァシ共和国"},
++  {"c":"RU-DA","ru":"Республика Дагестан","en":"Dagestan","ko":"다게스탄 공화국","ja":"ダゲスタン共和国"},
++  {"c":"RU-IN","ru":"Республика Ингушетия","en":"Ingushetia","ko":"인구셰티야 공화국","ja":"イングーシ共和国"},
++  {"c":"RU-IRK","ru":"Иркутская область","en":"Irkutsk","ko":"이르쿠츠크주","ja":"イルクーツク州"},
++  {"c":"RU-IVA","ru":"Ивановская область","en":"Ivanovo","ko":"이바노보주","ja":"イヴァノヴォ州"},
++  {"c":"RU-KB","ru":"Кабардино-Балкарская Республика","en":"Kabardino-Balkar","ko":"카바르디노발카리야 공화국","ja":"カバルダ・バルカル共和国"},
++  {"c":"RU-KGD","ru":"Калининградская область","en":"Kaliningrad","ko":"칼리닌그라드주","ja":"カリーニングラード州"},
++  {"c":"RU-KL","ru":"Республика Калмыкия","en":"Kalmykia","ko":"칼미키야 공화국","ja":"カルムイク共和国"},
++  {"c":"RU-KLU","ru":"Калужская область","en":"Kaluga","ko":"칼루가주","ja":"カルーガ州"},
++  {"c":"RU-KAM","ru":"Камчатский край","en":"Kamchatka Krai","ko":"캄차카 변경주","ja":"カムチャツカ地方"},
++  {"c":"RU-KC","ru":"Карачаево-Черкесская Республика","en":"Karachay-Cherkess","ko":"카라차예보체르케시야 공화국","ja":"カラチャイ・チェルケス共和国"},
++  {"c":"RU-KR","ru":"Республика Карелия","en":"Karelia","ko":"카렐리야 공화국","ja":"カレリア共和国"},
++  {"c":"RU-KEM","ru":"Кемеровская область","en":"Kemerovo","ko":"케메로보주","ja":"ケメロヴォ州"},
++  {"c":"RU-KHA","ru":"Хабаровский край","en":"Khabarovsk Krai","ko":"하바롭스크 변경주","ja":"ハバロフスク地方"},
++  {"c":"RU-KK","ru":"Республика Хакасия","en":"Khakassia","ko":"하카시야 공화국","ja":"ハカス共和国"},
++  {"c":"RU-KHM","ru":"Ханты-Мансийский автономный округ","en":"Khanty-Mansi","ko":"한티만시 자치구","ja":"ハンティ・マンシ自治管区・ユグラ"},
++  {"c":"RU-KIR","ru":"Кировская область","en":"Kirov","ko":"키로프주","ja":"キーロフ州"},
++  {"c":"RU-KO","ru":"Республика Коми","en":"Komi","ko":"코미 공화국","ja":"コミ共和国"},
++  {"c":"RU-KOS","ru":"Костромская область","en":"Kostroma","ko":"코스트로마주","ja":"コストロマ州"},
++  {"c":"RU-KDA","ru":"Краснодарский край","en":"Krasnodar Krai","ko":"크라스노다르 변경주","ja":"クラスノダール地方"},
++  {"c":"RU-KYA","ru":"Красноярский край","en":"Krasnoyarsk Krai","ko":"크라스노야르스크 변경주","ja":"クラスノヤルスク地方"},
++  {"c":"RU-KGN","ru":"Курганская область","en":"Kurgan","ko":"쿠르간주","ja":"クルガン州"},
++  {"c":"RU-KRS","ru":"Курская область","en":"Kursk","ko":"쿠르스크주","ja":"クルスク州"},
++  {"c":"RU-LEN","ru":"Ленинградская область","en":"Leningrad","ko":"레닌그라드주","ja":"レニングラード州"},
++  {"c":"RU-LIP","ru":"Липецкая область","en":"Lipetsk","ko":"리페츠크주","ja":"リペツク州"},
++  {"c":"RU-MAG","ru":"Магаданская область","en":"Magadan","ko":"마가단주","ja":"マガダン州"},
++  {"c":"RU-ME","ru":"Республика Марий Эл","en":"Mari El","ko":"마리옐 공화국","ja":"マリ・エル共和国"},
++  {"c":"RU-MO","ru":"Республика Мордовия","en":"Mordovia","ko":"모르도비야 공화국","ja":"モルドヴィア共和国"},
++  {"c":"RU-MOS","ru":"Московская область","en":"Moscow Province","ko":"모스크바주","ja":"モスクワ州"},
++  {"c":"RU-MOW","ru":"Москва","en":"Moscow","ko":"모스크바","ja":"モスクワ"},
++  {"c":"RU-MUR","ru":"Мурманская область","en":"Murmansk","ko":"무르만스크주","ja":"ムルマンスク州"},
++  {"c":"RU-NEN","ru":"Ненецкий автономный округ","en":"Nenets","ko":"네네츠 자치구","ja":"ネネツ自治管区"},
++  {"c":"RU-NIZ","ru":"Нижегородская область","en":"Nizhny Novgorod","ko":"니즈니노브고로드주","ja":"ニジニ・ノヴゴロド州"},
++  {"c":"RU-NGR","ru":"Новгородская область","en":"Novgorod","ko":"노브고로드주","ja":"ノヴゴロド州"},
++  {"c":"RU-NVS","ru":"Новосибирская область","en":"Novosibirsk","ko":"노보시비르스크주","ja":"ノヴォシビルスク州"},
++  {"c":"RU-OMS","ru":"Омская область","en":"Omsk","ko":"옴스크주","ja":"オムスク州"},
++  {"c":"RU-ORE","ru":"Оренбургская область","en":"Orenburg","ko":"오렌부르크주","ja":"オレンブルク州"},
++  {"c":"RU-ORL","ru":"Орловская область","en":"Oryol","ko":"오룔주","ja":"オリョール州"},
++  {"c":"RU-PNZ","ru":"Пензенская область","en":"Penza","ko":"펜자주","ja":"ペンザ州"},
++  {"c":"RU-PER","ru":"Пермский край","en":"Perm Krai","ko":"페름 변경주","ja":"ペルミ地方"},
++  {"c":"RU-PRI","ru":"Приморский край","en":"Primorsky Krai","ko":"프리모르스키 변경주","ja":"沿海地方"},
++  {"c":"RU-PSK","ru":"Псковская область","en":"Pskov","ko":"프스코프주","ja":"プスコフ州"},
++  {"c":"RU-ROS","ru":"Ростовская область","en":"Rostov","ko":"로스토프주","ja":"ロストフ州"},
++  {"c":"RU-RYA","ru":"Рязанская область","en":"Ryazan","ko":"랴잔주","ja":"リャザン州"},
++  {"c":"RU-SA","ru":"Республика Саха","en":"Sakha","ko":"사하 공화국","ja":"サハ共和国"},
++  {"c":"RU-SAK","ru":"Сахалинская область","en":"Sakhalin","ko":"사할린주","ja":"サハリン州"},
++  {"c":"RU-SAM","ru":"Самарская область","en":"Samara","ko":"사마라주","ja":"サマラ州"},
++  {"c":"RU-SPE","ru":"Санкт-Петербург","en":"Saint Petersburg","ko":"상트페테르부르크","ja":"サンクトペテルブルク"},
++  {"c":"RU-SAR","ru":"Саратовская область","en":"Saratov","ko":"사라토프주","ja":"サラトフ州"},
++  {"c":"RU-SE","ru":"Республика Северная Осетия","en":"North Ossetia-Alania","ko":"북오세티야-알라니야 공화국","ja":"北オセチア共和国"},
++  {"c":"RU-SMO","ru":"Смоленская область","en":"Smolensk","ko":"스몰렌스크주","ja":"スモレンスク州"},
++  {"c":"RU-STA","ru":"Ставропольский край","en":"Stavropol Krai","ko":"스타브로폴 변경주","ja":"スタヴロポリ地方"},
++  {"c":"RU-SVE","ru":"Свердловская область","en":"Sverdlovsk","ko":"스베르들롭스크주","ja":"スヴェルドロフスク州"},
++  {"c":"RU-TAM","ru":"Тамбовская область","en":"Tambov","ko":"탐보프주","ja":"タンボフ州"},
++  {"c":"RU-TA","ru":"Республика Татарстан","en":"Tatarstan","ko":"타타르스탄 공화국","ja":"タタールスタン共和国"},
++  {"c":"RU-TOM","ru":"Томская область","en":"Tomsk","ko":"톰스크주","ja":"トムスク州"},
++  {"c":"RU-TUL","ru":"Тульская область","en":"Tula","ko":"툴라주","ja":"トゥーラ州"},
++  {"c":"RU-TVE","ru":"Тверская область","en":"Tver","ko":"트베리주","ja":"トヴェリ州"},
++  {"c":"RU-TYU","ru":"Тюменская область","en":"Tyumen","ko":"튜멘주","ja":"チュメニ州"},
++  {"c":"RU-TY","ru":"Республика Тыва","en":"Tuva","ko":"투바 공화국","ja":"トゥヴァ共和国"},
++  {"c":"RU-UD","ru":"Удмуртская Республика","en":"Udmurt","ko":"우드무르티야 공화국","ja":"ウドムルト共和国"},
++  {"c":"RU-ULY","ru":"Ульяновская область","en":"Ulyanovsk","ko":"울리야놉스크주","ja":"ウリヤノフスク州"},
++  {"c":"RU-VLA","ru":"Владимирская область","en":"Vladimir","ko":"블라디미르주","ja":"ヴラジーミル州"},
++  {"c":"RU-VGG","ru":"Волгоградская область","en":"Volgograd","ko":"볼고그라드주","ja":"ヴォルゴグラード州"},
++  {"c":"RU-VLG","ru":"Вологодская область","en":"Vologda","ko":"볼로그다주","ja":"ヴォログダ州"},
++  {"c":"RU-VOR","ru":"Воронежская область","en":"Voronezh","ko":"보로네시주","ja":"ヴォロネジ州"},
++  {"c":"RU-YAN","ru":"Ямало-Ненецкий автономный округ","en":"Yamalo-Nenets Okrug","ko":"야말로네네츠 자치구","ja":"ヤマロ・ネネツ自治管区"},
++  {"c":"RU-YAR","ru":"Ярославская область","en":"Yaroslavl","ko":"야로슬라블주","ja":"ヤロスラヴリ州"},
++  {"c":"RU-YEV","ru":"Еврейская автономная область","en":"Jewish","ko":"유대인 자치주","ja":"ユダヤ自治州"},
++  {"c":"RU-ZAB","ru":"Забайкальский край","en":"Zabaykalsky Krai","ko":"자바이칼 변경주","ja":"ザバイカリエ地方"}
++];
++// 그 나라 안의 지역 목록 — 값(v)은 저장되는 글자, name 은 지금 말로 보일 이름
++function ccRegions(cc){
++  const k = String(cc || '').toLowerCase();
++  if(k === 'kr') return REGIONS.filter(r => r !== '그 밖').map(r => ({ v:r, name:t(r) }));
++  if(k === 'jp') return Object.keys(JP_PREF).map(j => ({ v:JP_PREF[j], name:t(JP_PREF[j]) }));
++  if(k === 'ru'){
++    const l = ccLang();
++    return RU_SUBJ.map(x => ({ v:x.c, name:(x[l] || x.en) }))
++      .sort((a, b) => a.name.localeCompare(b.name, l));
++  }
++  return [];
++}
++function regionLabel(cc, r){
++  const v = String(r || '');
++  if(!v || v === '그 밖') return '';
++  const k = String(cc || '').toLowerCase() || placeCcOfRegion(v);
++  const hit = ccRegions(k).find(x => x.v === v);
++  if(hit) return hit.name;
++  return (typeof spotRegionName === 'function') ? spotRegionName(v) : t(v);
++}
++// 지역 글자만 있고 나라가 안 적힌 옛 글 — 지역으로 나라를 안다
++function placeCcOfRegion(r){
++  const v = String(r || '');
++  if(!v || v === '그 밖') return '';
++  if(REGIONS.indexOf(v) >= 0) return 'kr';
++  try{ if(JP_PREF[v] || Object.values(JP_PREF).indexOf(v) >= 0) return 'jp'; }catch(_){}
++  if(/^RU-/.test(v)) return 'ru';
++  return '';
++}
++function placeCc(x){
++  if(!x) return '';
++  const c = String(x.cc || '').toLowerCase();
++  if(ccValid(c)) return c;
++  return placeCcOfRegion(x.region);
++}
++// 글에 보일 자리 이름 — 지역이 있으면 지역, 없으면 나라
++function placeText(x){
++  const cc = placeCc(x);
++  return regionLabel(cc, x && x.region) || (cc ? ccName(cc) : '');
++}
++// 처음 고를 나라 — 지난번 고른 것 → 배의 나라 → 화면 말의 나라
++function placeDefaultCc(){
++  const last = (typeof pGet === 'function') ? (pGet('bt_talkcc') || '') : '';
++  if(ccValid(last)) return last;
++  const b = (typeof boatCc === 'function') ? boatCc() : '';
++  if(ccValid(b)) return b;
++  const g = (typeof ccFromLang === 'function') ? ccFromLang(langNow()) : '';
++  return ccValid(g) ? g : '';
++}
++// 그 나라의 처음 지역 — 지난번 고른 것이 그 나라 것이면 그것, 한국이면 배 자리로
++function placeDefaultRegion(cc){
++  const last = (typeof pGet === 'function') ? (pGet('bt_talkreg') || '') : '';
++  const rs = ccRegions(cc);
++  if(last && rs.some(x => x.v === last)) return last;
++  if(cc === 'kr'){ const r = (typeof boatRegion === 'function') ? boatRegion() : ''; if(r) return r; }
++  return '';
++}
++// 띠에 올릴 나라·지역 — 실제 글이 있는 것만
++function placeCcsIn(rows){
++  const seen = [];
++  (rows || []).forEach(x => { const c = placeCc(x); if(c && seen.indexOf(c) < 0) seen.push(c); });
++  const order = ccOptions().map(o => o.v);
++  return seen.sort((a, b) => order.indexOf(a) - order.indexOf(b));
++}
++function placeRegionsIn(rows, cc){
++  const seen = new Set((rows || []).filter(x => placeCc(x) === cc).map(x => String(x.region || '')).filter(Boolean));
++  return ccRegions(cc).filter(x => seen.has(x.v));
++}
++// 나라 → 지역 두 줄 띠. onCc/onRg 는 부를 함수 이름
++function placeBar(rows, cc, rg, onCc, onRg){
++  const cs = placeCcsIn(rows);
++  if(!cs.length) return '';
++  let h = `<div class="tfilt">`
++    + `<button class="tchip${cc?'':' on'}" onclick="${onCc}('')">${esc(t('전체'))}</button>`
++    + cs.map(c => `<button class="tchip${cc===c?' on':''}" onclick="${onCc}('${c}')">${esc(ccName(c))}</button>`).join('')
++    + `</div>`;
++  const rs = cc ? placeRegionsIn(rows, cc) : [];
++  if(rs.length){
++    h += `<div class="tfilt">`
++      + `<button class="tchip${rg?'':' on'}" onclick="${onRg}('')">${esc(t('전 지역'))}</button>`
++      + rs.map(x => `<button class="tchip${rg===x.v?' on':''}" onclick="${onRg}('${jsq(x.v)}')">${esc(x.name)}</button>`).join('')
++      + `</div>`;
++  }
++  return h;
++}
++function placeMatch(x, cc, rg){
++  if(cc && placeCc(x) !== cc) return false;
++  if(rg && String(x.region || '') !== rg) return false;
++  return true;
++}
++// 지역 고르기 칸 — 나라를 바꾸면 그 나라 지역으로 바뀐다 (openForm 의 pick 두 칸)
++function placeFields(cc, rg){
++  return [
++    { key:'cc', label:'국가', type:'pick', value: cc || '', options: ccOptions(),
++      onPick: v => formPickOptions('region', ccRegions(v), placeDefaultRegion(v)) },
++    { key:'region', label:'지역', type:'pick', value: rg || '', options: ccRegions(cc), hideEmpty: true }
++  ];
++}
++// 저장할 때 — 나라에 없는 지역은 버린다
++function placeClean(cc, rg){
++  const c = ccValid(cc) ? String(cc).toLowerCase() : '';
++  const r = (c && ccRegions(c).some(x => x.v === rg)) ? rg : '';
++  return { cc: c, region: r };
++}
+ // 지역을 정하는 기준점. 배 홈포트에서 가장 가까운 곳을 그 배의 지역으로 본다.
+ // ★ 지역마다 여러 점을 둔다 — 한 점만 두면 긴 해안선에서 엉뚱한 곳으로 붙는다.
+ const REGION_POINTS = [
+@@ -21522,6 +21829,7 @@ const TALK_HIDE_AT = 3;
+ let talkList = [];
+ let talkKind = '';      // '' 는 전체
+ let talkRegion = '';    // '' 는 전체
++let talkCc = '';        // ★ 5.69 — 나라 ('' 는 전체). 지역은 나라를 고른 뒤에 고른다
+ let talkOpenId = null;
+ 
+ // ── 운영자
+@@ -21639,7 +21947,8 @@ function talkBody(v, blocks){
+     title: String(v.title || '').trim(),
+     blocks,
+     body: blocksText(blocks),
+-    region: REGIONS.includes(v.region) ? v.region : '그 밖',
++    // ★ 5.69 — 나라(cc) + 그 나라 안 지역. 지역이 없는 나라는 나라만.
++    ...placeClean(v.cc, v.region),
+     by: meUid() || '',
+     byName: meName(),
+     boatName: (b && b.name) || '',
+@@ -21744,10 +22053,8 @@ async function renderTalk(){
+     + `<button class="tchip${talkKind?'':' on'}" onclick="setTalkKind('')">${esc(t('전체'))}</button>`
+     + TALK_KINDS.map(k=>`<button class="tchip${talkKind===k.v?' on':''}" onclick="setTalkKind('${k.v}')">${k.name}</button>`).join('')
+     + `</div></div>`;
+-  const regs = `<div class="tfilt">`
+-    + `<button class="tchip${talkRegion?'':' on'}" onclick="setTalkRegion('')">${esc(t('전 지역'))}</button>`
+-    + REGIONS.map(r=>`<button class="tchip${talkRegion===r?' on':''}" onclick="setTalkRegion('${jsq(r)}')">${esc(t(r))}</button>`).join('')
+-    + `</div>`;
++  // ★ 5.69 — 나라 띠 → (나라를 고르면) 그 나라 지역 띠. 글이 있는 나라·지역만 올린다.
++  const regs = placeBar(filterMuted(talkList), talkCc, talkRegion, 'setTalkCc', 'setTalkRegion');
+ 
+   // 숨은 글은 목록에서 뺀다. 운영자에게는 표시해서 보여 준다.
+   // ★ 글 한 줄 — 목록과 찾은 결과가 같은 모양이어야 한다. 한 군데서 그린다.
+@@ -21767,13 +22074,13 @@ async function renderTalk(){
+           ${(Number(po.likeN)||0) > 0 ? `<span class="tnum good" title="${esc(t('도움됐어요'))}">${Number(po.likeN)}</span>` : ''}
+           ${po.hidden?`<span class="chip notice">${esc(t('숨김'))}</span>`:''}</div>
+           <div class="fsub">${po.by ? whoLink(po.by, po.byName, '', po.gone) : esc(whoName(po))}${po.boatName?' · '+esc(po.boatName):''}
+-            ${po.region?' · '+esc(t(po.region)):''} · ${esc(String(po.ts||'').slice(0,10))}</div>
++            ${placeText(po)?' · '+esc(placeText(po)):''} · ${esc(String(po.ts||'').slice(0,10))}</div>
+         </div></div>`;
+   }
+   const 보일것 = filterMuted(talkList)
+     .filter(po => !po.hidden || isAdmin('postDel'))
+     .filter(po => !talkKind || po.kind === talkKind)
+-    .filter(po => !talkRegion || po.region === talkRegion);
++    .filter(po => placeMatch(po, talkCc, talkRegion));
+   // ★ 4.79 — 목록도 옮긴다. 제목만 보고 뭘 열지 고르는 것이라 여기가 먼저다.
+   trListAuto('community', 보일것, po => (po.title || '') + ' ' + (po.text || ''));
+   const rows = 보일것.map(talkRow).join('');
+@@ -22433,6 +22740,7 @@ function setTalkSort(v){
+ }
+ function setTalkKind(v){ talkKind = v; renderTalk(); }
+ function setTalkRegion(v){ talkRegion = v; renderTalk(); }
++function setTalkCc(v){ talkCc = v || ''; talkRegion = ''; renderTalk(); }
+ 
+ // ★ 로그인해야 되는 일을 눌렀을 때 지나는 문. 하나뿐이다.
+ //   자리마다 따로 적으면 어떤 자리는 말만 하고 끝나 사람이 길을 못 찾는다.
+@@ -22450,7 +22758,9 @@ function writeTalk(id){
+   const po = id ? talkList.find(x=>String(x.id)===String(id)) : null;
+   if(id && !po) return;
+   const b = (typeof curBoat === 'function') ? curBoat() : null;
+-  const lastReg = (function(){ return pGet('bt_talkreg') || ''; })();
++  // ★ 5.69 — 나라 먼저, 그다음 그 나라 지역. 고친 글이면 그 글의 나라·지역 그대로.
++  const 처음나라 = po ? placeCc(po) : placeDefaultCc();
++  const 처음지역 = po ? (ccRegions(처음나라).some(x => x.v === po.region) ? po.region : '') : placeDefaultRegion(처음나라);
+   openForm({
+     title: po ? '글 수정' : '새 글',
+     // ★★★ 4.103 — 「올리면 누구나 본다」 를 **올리기 전에** 말한다.
+@@ -22463,9 +22773,7 @@ function writeTalk(id){
+       { key:'kind', label:'말머리', type:'pick', value: po ? po.kind : 'ask',
+         options: TALK_KINDS.map(k=>({ v:k.v, name:k.name, sub:k.sub })) },
+       // 지역은 배 홈포트에서 자동으로 잡는다. 사람이 지난번에 고른 것이 있으면 그것이 먼저다.
+-      { key:'region', label:'지역', type:'pick',
+-        value: po ? po.region : (lastReg || boatRegion() || '그 밖'),
+-        options: REGIONS.map(r=>({ v:r, name:r })) },
++      ...placeFields(처음나라, 처음지역),
+       { key:'title', label:'제목', value: po ? po.title : '', placeholder:'제목' },
+       { key:'doc', type:'rich', label:'내용',
+         value: po ? (po.blocks || []) : [], placeholder:'내용을 입력해 주세요',
+@@ -22482,7 +22790,8 @@ function writeTalk(id){
+       const blocks = Array.isArray(v.doc) ? v.doc : [];
+       const photos = blocks.filter(x=>x.t==='photo').map(x=>x.v);
+       if(!blocks.length) return formErr('doc', '내용을 입력해 주세요');
+-      pSet('bt_talkreg', v.region);
++      const 자리 = placeClean(v.cc, v.region);
++      pSet('bt_talkcc', 자리.cc); pSet('bt_talkreg', 자리.region);
+       // ★ 사진을 창고로 보내고 주소만 남긴다.
+       //   글 안의 사진 자리(blocks)와 사진 목록(photos)이 같은 것을 가리켜야 하므로
+       //   옛 주소 → 새 주소 짝을 만들어 둘 다 바꾼다. 한쪽만 바꾸면 사진이 사라진다.
+@@ -22492,7 +22801,7 @@ function writeTalk(id){
+         const blocks2 = st.fix(blocks);
+         try{
+           if(po){
+-            const patch = { kind:v.kind, region:v.region, title:v.title, blocks:blocks2,
++            const patch = { kind:v.kind, cc:자리.cc, region:자리.region, title:v.title, blocks:blocks2,
+                             photos: st.photos, thumbs: st.thumbs,
+                             body: blocksText(blocks2),
+                             kw: kwOf(String(v.title || ''), po.byName || meName()),
