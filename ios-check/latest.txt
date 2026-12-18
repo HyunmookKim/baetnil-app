@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #495
+워크플로: iOS build check (ios-check) #498
 결과: success
-커밋: 04650fc ☰ 오른쪽 서랍 (안드로이드): 옛 #drawer 그대로 — 머리 배 이름 · ✕, 로그인(앱 안 이름 · 계정) · 계류장…
-시작: 2026-12-18T10:44:20Z · 끝: 2026-12-18T11:10:56Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50278804379
+커밋: a8611aa 푸시 전 검사 추가: 스위프트 지역 var 를 db.q.write/read 블록 안에서 쓰면 막음 (1e5e1c8 에서 고친…
+시작: 2026-12-18T11:04:42Z · 끝: 2026-12-18T11:17:38Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50282046865
 
 ── 작업: build → success
   1. Set up job → success
