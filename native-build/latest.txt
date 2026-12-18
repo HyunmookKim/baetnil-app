@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #131
+워크플로: 새 앱 빌드 (native-build) #132
 결과: success
-커밋: 1493580 11 휴지통 화면을 옛 openTrash 그대로 (두 앱): 「복원」, 갈래 칩(전체 n · 갈래 n, 둘 이상일 때), 갈…
-시작: 2026-12-18T10:29:51Z · 끝: 2026-12-18T10:45:45Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50276463039
+커밋: 43eb9bf 새 앱 판 번호 6.00 (versionCode 6000) · 스토어 올리기 막음(confirm 「올려라」 없으면 실패, 푸…
+시작: 2026-12-18T10:34:11Z · 끝: 2026-12-18T10:56:56Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50277190332
 
 ── 작업: ios → success
   1. Set up job → success
