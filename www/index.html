@@ -22865,7 +22865,7 @@ async function openTalk(id){
   P.innerHTML = `<div class="mrhead"><b>${esc(trPick(tv,'title',po.title))}</b><span style="flex:1"></span>
       ${할일}</div>
     <div class="postmeta"><span class="chip">${esc(kn)}</span>
-      ${po.region?`<span class="chip">${esc(t(po.region))}</span>`:''}
+      ${placeText(po)?`<span class="chip">${esc(placeText(po))}</span>`:''}
       ${po.by ? whoLink(po.by, po.byName, 'talk:' + po.id, po.gone) : esc(whoName(po))}${po.boatName?' · '+esc(po.boatName):''}${po.boatType?' · '+esc(po.boatType):''}
       · ${esc(String(po.ts||'').slice(0,10))}
 </div>
@@ -26272,7 +26272,7 @@ async function loadCur(){
   if(curLoaded) return curCache;
   curLoaded = true;
   try{
-    const r = await fetch(DATA_BASE + 'current.json', DATA_REVALIDATE);
+    const r = await dataFetch(DATA_BASE + 'current.json', DATA_REVALIDATE);
     if(r.ok){ const j = await r.json();
       if(j && Array.isArray(j.spots)){ curCache = j; idbSet('curcache', j).catch(_=>{}); } }
   }catch(_){}
@@ -28212,7 +28212,7 @@ function lkAdd(rect, zone, label){
 // 도형은 그림일 뿐이고, 물품은 수납칸에만 들어간다.
 // 앱 버전. 여기 한 곳만 고치면 화면 표시가 따라온다.
 // sw.js 의 캐시 이름(baetnil-x.y)과 같아야 한다 — 검사에서 확인한다.
-const APP_VER = '5.68';
+const APP_VER = '5.69';
 // 수납칸 모양. 좌표(x,y,w,h)는 그대로 두고 겉모습만 바꾼다 —
 // 옛 칸은 shape 가 없으므로 저절로 네모가 된다.
 const LK_SHAPES = [
@@ -36131,7 +36131,7 @@ async function ridePush(it){
         ride: rideInfo(it), kw: kwOf(rideTitle(it), meName()) });
     }else{
       const post = talkBody({ kind:'ride', title: rideTitle(it),
-                              region: boatRegion() || '그 밖' }, blocks);
+                              cc: boatCc(), region: boatRegion() }, blocks);
       post.ride = rideInfo(it);
       await window.__talk.add(post);
       it.ridePost = post.id; saveMR();
@@ -37054,7 +37054,7 @@ async function newsLoadIf(){
   if(!krCache){ try{ await loadKr(false); }catch(_){} }
   if(!newsCache){
     try{
-      const r = await fetch(DATA_BASE + 'news.json?v=' + Date.now(), {cache:'no-store'});
+      const r = await dataFetch(DATA_BASE + 'news.json?v=' + Date.now(), {cache:'no-store'});
       newsCache = r.ok ? await r.json() : null;
     }catch(_){}
   }
@@ -37196,7 +37196,7 @@ function openSettings(){
     + row(t('화면'), lookSay(), 'openLook()')
     + (many ? row(t('언어 · Language'), langName, 'openLang()') : '')
     // ★ 4.102 — 나라는 말과 따로 고른다. 긴급 연락처·출항 전 점검표가 이것을 본다.
-    + row(t('국가'), (COUNTRIES.find(c=>c.k===boatCc()) ? t(countryName(boatCc())) : t('선택 안 함')),
+    + row(t('국가'), (boatCc() ? ccName(boatCc()) : t('선택 안 함')),
           'openCc()')
     // ★ 5.40 — 항적 기록 간격 (OsmAnd 「여행 레코딩 › 기록 간격」)
     + lbl(t('항적'))
@@ -37338,9 +37338,11 @@ function openSetup(){
           x.v===setupLang ? esc(t('선택됨')) : esc(t('선택'))}</button></div>`).join('')
     + `<div class="secl">${esc(t('어느 나라 바다에서 배를 타시나요?'))}</div>`
     + COUNTRIES.map(c=>`<div class="mrrow">
-        <span class="mrm" style="flex:1">${esc(t(c.name))}</span>
+        <span class="mrm" style="flex:1">${esc(ccName(c.k))}</span>
         <button class="minib ${c.k===setupCc?'grn':'blu'}" onclick="setupPick('cc','${c.k}')">${
           c.k===setupCc ? esc(t('선택됨')) : esc(t('선택'))}</button></div>`).join('')
+    + `<div class="mrrow"><span class="mrm" style="flex:1">${esc(t('다른 국가 또는 지역'))}</span>
+        <select style="flex:1;max-width:60%" onchange="setupPick('cc',this.value)">${ccOtherOpts(setupCc)}</select></div>`
     + `<div class="mrrow"><span class="mrm" style="flex:1">${esc(t('선택 안 함'))}</span>
         <button class="minib ${!setupCc?'grn':'blu'}" onclick="setupPick('cc','')">${
           !setupCc ? esc(t('선택됨')) : esc(t('선택'))}</button></div>`
@@ -37388,9 +37390,11 @@ function openCc(){
   const cur = boatCc();
   P.innerHTML = `<div class="mrhead" data-up="openSettings()"><b>${esc(t('국가'))}</b><span style="flex:1"></span></div>`
     + COUNTRIES.map(c=>`<div class="mrrow">
-        <span class="mrm" style="flex:1">${esc(t(c.name))}</span>
+        <span class="mrm" style="flex:1">${esc(ccName(c.k))}</span>
         <button class="minib ${c.k===cur?'grn':'blu'}" onclick="pickCc('${c.k}')">${
           c.k===cur ? esc(t('사용 중')) : esc(t('바꾸기'))}</button></div>`).join('')
+    + `<div class="mrrow"><span class="mrm" style="flex:1">${esc(t('다른 국가 또는 지역'))}</span>
+        <select style="flex:1;max-width:60%" onchange="pickCc(this.value)">${ccOtherOpts(cur)}</select></div>`
     + `<div class="mrrow"><span class="mrm" style="flex:1">${esc(t('선택 안 함'))}</span>
         <button class="minib ${!cur?'grn':'blu'}" onclick="pickCc('')">${
           !cur ? esc(t('사용 중')) : esc(t('바꾸기'))}</button></div>`
@@ -37407,6 +37411,14 @@ function openCc(){
   setHeadTitle(t('국가'));
 }
 function pickCc(v){ setCc(v); openCc(); }
+// ★ 5.69 — 한국·일본·러시아 밖의 나라 (CLDR 나라 이름, 지금 말의 순서로)
+function ccOtherOpts(cur){
+  const top = COUNTRIES.map(c => c.k);
+  const rest = ccOptions().filter(o => top.indexOf(o.v) < 0);
+  const on = cur && top.indexOf(cur) < 0;
+  return `<option value=""${on?'':' selected'} disabled>${esc(t('선택'))}</option>`
+    + rest.map(o => `<option value="${o.v}"${cur===o.v?' selected':''}>${esc(o.name)}</option>`).join('');
+}
 async function reseedCc(what){
   const 이름 = what === 'contacts' ? t('연락처') : t('출항 전 점검표');
   if(!await ask(tsub('{what}를 이 국가의 기본값으로 되돌릴까요?\n\n수정하신 내용은 사라집니다.', { what: 이름 }),
@@ -40122,6 +40134,7 @@ const MARKET_STATES = [
 const MARKET_HIDE_AT = 3;      // 신고가 이만큼 쌓이면 목록에서 내린다
 
 let marketList = [], marketQ = '', marketCat = '', marketOpenId = null, marketDraft = null;
+let marketCc = '', marketRegion = '';   // ★ 5.69 — 나라 → 지역 거르기
 
 function itemOf(id){ return marketList.find(x=>String(x.id)===String(id)) || null; }
 function catName(v){ return (MARKET_CATS.find(c=>c.v===v)||{}).name || t('그 밖'); }
@@ -40196,7 +40209,9 @@ async function renderMarket(){
   W.innerHTML = `<div class="pinbar"><div class="tfilt">`
       + `<button class="tchip${marketCat?'':' on'}" onclick="setMarketCat('')">${esc(t('전체'))}</button>`
       + MARKET_CATS.map(c=>`<button class="tchip${marketCat===c.v?' on':''}" onclick="setMarketCat('${c.v}')">${c.name}</button>`).join('')
-      + `</div></div>
+      + `</div></div>`
+    + placeBar(marketForList(), marketCc, marketRegion, 'setMarketCc', 'setMarketRegion')
+    + `
     <div class="qbox"><input id="mkQ" value="${esc(marketQ)}"
         placeholder="${esc(t('물건 이름 · 내용으로 찾기'))}"
         oninput="marketFilter(this.value)" autocomplete="off"></div>
@@ -40206,6 +40221,7 @@ function marketRowsHtml(){
   const 보일것 = marketForList()
     .filter(m => !m.hidden || isAdmin('postDel'))
     .filter(m => !marketCat || m.cat === marketCat)
+    .filter(m => placeMatch(m, marketCc, marketRegion))
     .filter(m => itemMatch(m, marketQ))
     // 판 물건은 뒤로 보낸다. 아직 살 수 있는 것이 먼저다.
     .sort((a,b)=>{
@@ -40228,7 +40244,7 @@ function marketRowsHtml(){
             ${m.state && m.state!=='sale'?`<span class="chip ${m.state==='done'?'late':'notice'}">${esc(stateName(m.state))}</span> `:''}
             ${esc(trRow('market', m.id, 'title', m.title) || t('제목 없음'))}</div>
           <div class="fsub"><b style="color:#dfe8f2">${esc(priceText(m) || t('가격 미정'))}</b>
-            · ${esc(catName(m.cat))}${m.region?' · '+esc(t(m.region)):''}
+            · ${esc(catName(m.cat))}${placeText(m)?' · '+esc(placeText(m)):''}
             · ${esc(String(m.ts||'').slice(0,10))}</div>
         </div></div>`;
     }).join('');
@@ -40278,10 +40294,12 @@ function marketForList(){
 function itemMatch(m, q){
   const t = String(q||'').trim().toLowerCase();
   if(!t) return true;
-  return [m.title, m.note, catName(m.cat), m.region]
+  return [m.title, m.note, catName(m.cat), m.region, placeText(m)]
     .some(v => String(v||'').toLowerCase().includes(t));
 }
 function setMarketCat(v){ marketCat = v; renderMarket(); }
+function setMarketCc(v){ marketCc = v || ''; marketRegion = ''; renderMarket(); }
+function setMarketRegion(v){ marketRegion = v || ''; renderMarket(); }
 function backToMarket(){
   comSub = 'market';
   try{ localStorage.setItem('bt_comsub','market'); }catch(_){}
@@ -40306,7 +40324,7 @@ async function openItem(id){
     <div class="postmeta">
       ${m.state && m.state!=='sale'?`<span class="chip ${m.state==='done'?'late':'notice'}">${esc(stateName(m.state))}</span>`:''}
       <span class="chip">${esc(catName(m.cat))}</span>
-      ${m.region?`<span class="chip">${esc(t(m.region))}</span>`:''}
+      ${placeText(m)?`<span class="chip">${esc(placeText(m))}</span>`:''}
       ${(isAdmin() && m.by)
         ? `<span class="whoa" onclick="openPerson('${jsq(m.by)}')">${esc(m.byName||'')}</span>`
         : esc(m.byName||'')}
@@ -40343,6 +40361,9 @@ function writeItem(id){
   if(m && !canEditItem(m)){ tell(t('작성자와 운영자만 수정할 수 있습니다')); return; }
   // ★ 4.102 — 올릴 때 그 사람 나라의 화폐 단위를 함께 담는다. 안 담으면 볼 때 알 길이 없다.
   marketDraft = m ? JSON.parse(JSON.stringify(m)) : { cat:'etc', state:'sale', cur: curNow() };
+  // ★ 5.69 — 나라 → 지역. 새 글은 배의 나라·지역, 옛 글은 그 글에 적힌 것(없으면 지역으로 나라를 안다)
+  if(!marketDraft.cc) marketDraft.cc = m ? placeCc(m) : placeDefaultCc();
+  if(!m && !marketDraft.region) marketDraft.region = placeDefaultRegion(marketDraft.cc);
   itemForm();
 }
 function itemForm(){
@@ -40357,9 +40378,17 @@ function itemForm(){
     <div class="fchips" style="padding:0 12px 8px">${
       MARKET_CATS.map(c=>`<button class="tchip${(d.cat||'etc')===c.v?' on':''}" onclick="itemSet('cat','${c.v}')">${c.name}</button>`).join('')}</div>
 
+    <div class="mrrow"><span class="mrlbl">${esc(t('국가'))}</span>
+      <select id="mkCc" style="flex:1" onchange="itemSetCc(this.value)">
+        <option value=""${d.cc?'':' selected'}>${esc(t('선택'))}</option>${
+        ccOptions().map(o=>`<option value="${o.v}"${d.cc===o.v?' selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
+    ${ccRegions(d.cc).length ? `<div class="mrrow"><span class="mrlbl">${esc(t('지역'))}</span>
+      <select id="mkRegion" style="flex:1" onchange="itemSet('region',this.value)">
+        <option value=""${d.region?'':' selected'}>${esc(t('선택'))}</option>${
+        ccRegions(d.cc).map(o=>`<option value="${esc(o.v)}"${d.region===o.v?' selected':''}>${esc(o.name)}</option>`).join('')}</select></div>` : ''}
     <div class="mrrow"><span class="mrlbl">${esc(t('가격'))}</span>
       <input id="mkPrice" type="number" inputmode="numeric" style="flex:1"
-        placeholder="${esc(t('숫자만'))}" value="${esc(String(d.price||''))}" ${(d.free||d.offer)?'disabled':''}> ${esc(curNow())}</div>
+        placeholder="${esc(t('숫자만'))}" value="${esc(String(d.price||''))}" ${(d.free||d.offer)?'disabled':''}> ${esc(d.cc ? curForCc(d.cc) : curNow())}</div>
     <div class="fchips" style="padding:0 12px 8px">
       <button class="tchip${d.free?' on':''}" onclick="itemSet('free',${d.free?'false':'true'})">${esc(t('무료 나눔'))}</button>
       <button class="tchip${d.offer?' on':''}" onclick="itemSet('offer',${d.offer?'false':'true'})">${esc(t('가격 제안 받기'))}</button></div>
@@ -40389,6 +40418,14 @@ function itemKeep(){
   const put = (k, id) => { const v = g(id); if(v !== undefined) d[k] = v; };
   put('title','mkTitle'); put('price','mkPrice'); put('year','mkYear');
   put('hours','mkHours'); put('place','mkPlace'); put('contact','mkContact'); put('note','mkNote');
+}
+// ★ 5.69 — 나라를 바꾸면 지역은 그 나라 것으로 새로 고른다. 돈 단위도 그 나라 것으로.
+function itemSetCc(v){
+  itemKeep();
+  const d = marketDraft = marketDraft || {};
+  d.cc = v || ''; d.region = placeDefaultRegion(d.cc);
+  d.cur = d.cc ? curForCc(d.cc) : curNow();
+  itemForm();
 }
 function itemSet(k, v){
   itemKeep();
@@ -40433,7 +40470,10 @@ async function itemSave(){
     year: String(d.year||'').trim(), hours: String(d.hours||'').trim(),
     place: String(d.place||'').trim(), contact: String(d.contact||'').trim(),
     note: String(d.note||'').trim(), photos: [], thumbs: [], likeN: old ? (old.likeN||0) : 0,
-    region: (typeof boatRegion === 'function' ? boatRegion() : '') || '',
+    // ★ 5.69 — 나라 + 그 나라 지역 (여태 한국 지역만, 한국 밖이면 빈 값)
+    ...placeClean(d.cc, d.region),
+    // ★ 5.69 — 돈 단위를 글에 담는다. 여태 초안에만 두고 글에 안 넣어서 어느 나라 글이든 「원」 으로 보였다.
+    cur: (typeof d.cur === 'string') ? d.cur : curNow(),
     by: old ? old.by : meUid(), byName: old ? old.byName : meName(),
     ts: old ? old.ts : new Date().toISOString(),
     reports: old ? (old.reports || {}) : {},
@@ -40441,7 +40481,7 @@ async function itemSave(){
     hidden: old ? !!old.hidden : false
   };
   // ★ 찾기용 조각. 이것이 없으면 서버에서 영영 안 찾힌다.
-  body.kw = kwOf(body.title, body.byName, body.region);
+  body.kw = kwOf(body.title, body.byName, placeText(body));
   // 사진은 창고로 보내고 주소만 문서에 남긴다
   const st = await storePhotos((d.photos||[]).slice(0,5));
   body.photos = st.photos; body.thumbs = st.thumbs;
@@ -40779,7 +40819,20 @@ const CUR_BY_CC = { kr:'원', jp:'円', ru:'₽' };
 // ★★★ 5.64 — 나라를 모르면 단위를 안 붙인다 (피클 점검 · 사장님: 「당연히 고쳐야지」)
 //   여태 나라를 모르면 「원」 을 붙였다. 모스크바·유럽 배의 기록에도 「원」 이 붙었다.
 //   위 boatCc 의 약속 그대로 — 모르면 **아무 나라 값도 들이밀지 않는다.** 숫자만 보인다.
-function curNow(){ return CUR_BY_CC[boatCc()] || ''; }
+function curNow(){ return curForCc(boatCc()); }
+// ★ 5.69 — 한국·일본·러시아 밖의 나라도 그 나라 돈 단위를 쓴다 (CLDR currencyData → 기호)
+//   모르는 나라는 여전히 빈 값 — 숫자만 보인다.
+function curForCc(cc){
+  const k = String(cc || '').toLowerCase();
+  if(CUR_BY_CC[k]) return CUR_BY_CC[k];
+  const code = (typeof CC_CUR !== 'undefined') ? CC_CUR[k] : '';
+  if(!code) return '';
+  try{
+    const p = new Intl.NumberFormat('en', { style:'currency', currency:code, currencyDisplay:'narrowSymbol' })
+      .formatToParts(1).find(x => x.type === 'currency');
+    return p ? p.value : code;
+  }catch(_){ return code; }
+}
 function curOf(x){
   if(x && typeof x.cur === 'string'){        // 적을 때 단위를 담아 둔 기록 — 빈 값이면 단위 없이
     return x.cur ? t(x.cur) : '';
@@ -40792,7 +40845,8 @@ function boatCc(){
   //   사장님 말씀: 「정보가 갑자기 바뀌어 버리니까 사용자가 혼란이 올 수도 있으니까」
   try{
     const v = localStorage.getItem('bt_cc');
-    if(v && COUNTRIES.some(c => c.k === v)) return v;
+    // ★ 5.69 — 한국·일본·러시아 밖 나라도 고를 수 있다 (긴급 연락처·점검표 기본값은 자료가 있는 나라만)
+    if(v && ccValid(v)) return v;
   }catch(_){}
   // ② 안 골랐으면 배가 매인 자리로 짐작한다
   try{
@@ -40810,7 +40864,7 @@ const CC_BY_LANG = { ko:'kr', ja:'jp', ru:'ru' };
 function ccFromLang(v){ return CC_BY_LANG[v] || ''; }
 // 사람이 나라를 고른다. **이미 깔린 기록은 안 건드린다** (사장님이 정하신 것 0).
 function setCc(v){
-  if(v && !COUNTRIES.some(c => c.k === v)) return;
+  if(v && !ccValid(v)) return;
   try{ if(v) localStorage.setItem('bt_cc', v); else localStorage.removeItem('bt_cc'); }catch(_){}
 }
 // 이 자리가 어느 나라인가. 모르면 빈 값 — 「전체」 에만 보인다.
@@ -40894,7 +40948,7 @@ async function spotPackGet(pk){
   if(!pk || spotPackTried[pk.k]) return;   // 앱을 켤 때 한 번만 받는다
   spotPackTried[pk.k] = true;
   try{
-    const r = await fetch(DATA_BASE + pk.file + '?v=' + Date.now(), { cache:'no-store' });
+    const r = await dataFetch(DATA_BASE + pk.file + '?v=' + Date.now(), { cache:'no-store' });
     if(!r.ok) return;                        // 아직 자료가 없는 나라 — 조용히 넘어간다
     const j = await r.json();
     if(!j || !Array.isArray(j.rows)) return;
@@ -41012,8 +41066,24 @@ let spotKind = (function(){
 })();
 // 지금 고른 나라 ('' 이면 전체)
 let spotCc = (()=>{ try{ return localStorage.getItem('bt_spotcc') || ''; }catch(_){ return ''; } })();
+// ★ 5.69 — 나라를 고르면 그 나라 안 지역 띠 (정박지 자료에 지역이 적힌 곳만)
+let spotRg = '';
+function setSpotRg(v){ spotRg = v || ''; renderSpots(); }
+function spotRgBar(){
+  if(!spotCc) { spotRg = ''; return ''; }
+  const seen = [];
+  spotsForList().forEach(s => { if(countryOf(s) === spotCc && s.region && seen.indexOf(s.region) < 0) seen.push(s.region); });
+  if(!seen.length){ spotRg = ''; return ''; }
+  const order = ccRegions(spotCc).map(x => x.v);
+  const key = r => { const i = order.indexOf(JP_PREF[r] || r); return i < 0 ? 999 : i; };
+  seen.sort((a, b) => key(a) - key(b) || spotRegionName(a).localeCompare(spotRegionName(b)));
+  return `<div class="tfilt">`
+    + `<button class="tchip${spotRg?'':' on'}" onclick="setSpotRg('')">${esc(t('전 지역'))}</button>`
+    + seen.map(r => `<button class="tchip${spotRg===r?' on':''}" onclick="setSpotRg('${jsq(r)}')">${esc(spotRegionName(r))}</button>`).join('')
+    + `</div>`;
+}
 function setSpotCc(v){
-  spotCc = v || '';
+  spotCc = v || ''; spotRg = '';
   try{ localStorage.setItem('bt_spotcc', spotCc); }catch(_){}
   renderSpots();
 }
@@ -41064,7 +41134,7 @@ function spotCcBar(){
   return `<div class="tfilt">`
     + `<button class="tchip${spotCc?'':' on'}" onclick="setSpotCc('')">${esc(t('전체'))}</button>`
     + cs.map(c=>`<button class="tchip${spotCc===c.k?' on':''}" onclick="setSpotCc('${c.k}')">${
-        esc(t(c.name))}</button>`).join('')
+        esc(ccName(c.k))}</button>`).join('')
     + `</div>`;
 }
 // ══════════════════════════════════════════════════════════════
@@ -41335,6 +41405,7 @@ async function renderSpots(){
       : '')
     // ★ 4.74 — 나라 띠 (사장님이 정하신 것). 자료가 두 나라 이상일 때만 뜬다.
     + spotCcBar()
+    + spotRgBar()
     + borderLine(spotCc)
     + `<div class="pinbar"><div class="tfilt">`
       + `<button class="tchip${spotKindNow()?'':' on'}" onclick="setSpotKind('')">${esc(t('전체'))}</button>`
@@ -41418,6 +41489,7 @@ function spotMapRows(){
   const rows = spotsForList()
     .filter(s => !s.hidden || isAdmin('postDel'))
     .filter(s => !spotCc || countryOf(s) === spotCc)
+    .filter(s => !spotRg || s.region === spotRg)
     .filter(s => !spotKindNow() || s.kind === spotKindNow())
     .filter(s => spotMatch(s, spotQ))
     .filter(s => s.lat != null && s.lon != null);
@@ -41431,6 +41503,7 @@ function spotMapFoot(){
   const all = spotsForList()
     .filter(s => !s.hidden || isAdmin('postDel'))
     .filter(s => !spotCc || countryOf(s) === spotCc)
+    .filter(s => !spotRg || s.region === spotRg)
     .filter(s => !spotKindNow() || s.kind === spotKindNow())
     .filter(s => spotMatch(s, spotQ))
     .filter(s => s.lat != null && s.lon != null).length;
@@ -41499,6 +41572,7 @@ function spotRowsHtml(){
   const rows = spotsForList()
     .filter(s => !s.hidden || isAdmin('postDel'))
     .filter(s => !spotCc || countryOf(s) === spotCc)      // ★ 4.74 — 나라
+    .filter(s => !spotRg || s.region === spotRg)          // ★ 5.69 — 그 나라 안 지역
     .filter(s => !spotKindNow() || s.kind === spotKindNow())
     .filter(s => spotMatch(s, spotQ))
     .sort((a,b)=>{
@@ -49279,7 +49353,7 @@ let krCache=null, krLoaded=false;
 async function loadKr(force){
   if(krLoaded && !force) return krCache;
   krLoaded = true;
-  try{ const r = await fetch(DATA_BASE+'kr.json?v='+Date.now(), {cache:'no-store'}); krCache = r.ok ? await r.json() : krCache; }catch(e){}
+  try{ const r = await dataFetch(DATA_BASE+'kr.json?v='+Date.now(), {cache:'no-store'}); krCache = r.ok ? await r.json() : krCache; }catch(e){}
   return krCache;
 }
 // ── ★ 해상 특보를 배 해역으로 고른다
@@ -49419,7 +49493,8 @@ function myWarnings(){
   //   여기 특보는 기상청이 한국 해역에 내는 것이다. 일본에 댄 배에 그것을 보여 주면
   //   「내 해역 특보」 로 읽힌다. 못 보여 주는 것은 못 보여 준다고 말한다.
   if(!re && (typeof boatOutsideKR === 'function') && boatOutsideKR())
-    return { active: [], region:'', summary: t('대한민국 해역 밖이라 기상청 해상 특보가 제공되지 않습니다'),
+    // ★ 5.69 — 「대한민국 해역 밖이라 기상청…」 은 한국 사람 눈으로 쓴 말이었다 (피클 점검). 나라와 상관없는 말로.
+    return { active: [], region:'', summary: t('이 지역에서는 해상 특보를 사용할 수 없습니다'),
              note: t('해당 국가의 기상 기관에서 확인해 주세요') };
   // ★ 배 자리를 모르면 전국을 보여 준다. 조용히 '특보 없음' 이라고 하면 안 된다.
   if(!re)
@@ -49497,7 +49572,7 @@ async function loadSeaJP(){
   if(seaJPTried) return seaJP;
   seaJPTried = true;
   try{
-    const r = await fetch(DATA_BASE + 'sea-jp.json', { cache:'default' });
+    const r = await dataFetch(DATA_BASE + 'sea-jp.json', { cache:'default' });
     if(r.ok) seaJP = await r.json();
   }catch(e){}
   return seaJP;
@@ -49507,7 +49582,7 @@ async function loadJW(force){
   if(jwTried && !force) return jwCache;
   jwTried = true;
   try{
-    const r = await fetch(DATA_BASE + 'warn-jp.json?v=' + Date.now(), { cache:'no-store' });
+    const r = await dataFetch(DATA_BASE + 'warn-jp.json?v=' + Date.now(), { cache:'no-store' });
     jwCache = r.ok ? await r.json() : { ok:false, why:'HTTP ' + r.status };
   }catch(e){ jwCache = { ok:false, why:String(e && e.message || e) }; }
   return jwCache;
@@ -50118,7 +50193,7 @@ async function loadMW(){
   if(mwTried) return mwCache;
   mwTried = true;
   try{
-    const r = await fetch(DATA_BASE + 'warn-metarea11.json?v=' + Date.now(), { cache:'no-store' });
+    const r = await dataFetch(DATA_BASE + 'warn-metarea11.json?v=' + Date.now(), { cache:'no-store' });
     mwCache = r.ok ? await r.json() : { ok:false };
     if(mwCache && mwCache.ok) idbSet('mwcache', mwCache).catch(_=>{});
   }catch(_){ mwCache = null; }
@@ -50304,7 +50379,7 @@ async function checkNewsBadge(){
       try{ await loadSeaJP(); if(seaMine()) await loadJW(true); }catch(_){}
     }
     try{
-      const r = await fetch(DATA_BASE+'kr.json?v='+Date.now(), {cache:'no-store'});
+      const r = await dataFetch(DATA_BASE+'kr.json?v='+Date.now(), {cache:'no-store'});
       if(r.ok){ const k = await r.json();
         if(k.updated && k.updated !== seen.kr) fresh = true;
         const key = wxKeyOf(k);
@@ -50312,7 +50387,7 @@ async function checkNewsBadge(){
       }
     }catch(e){}
     try{
-      const r = await fetch(DATA_BASE+'news.json?v='+Date.now(), {cache:'no-store'});
+      const r = await dataFetch(DATA_BASE+'news.json?v='+Date.now(), {cache:'no-store'});
       if(r.ok){ const n = await r.json();
         if(n.updated && n.updated !== seen.news) fresh = true; }
     }catch(e){}
@@ -50380,7 +50455,16 @@ function newsTitle(n){
   return (langNow() === 'ko' ? (n.t_ko || n.title) : (n.title || n.t_ko)) || '';
 }
 function newsSum(n){
-  return (langNow() === 'ko' ? (n.s_ko || n.summary) : (n.summary || n.s_ko)) || '';
+  if(langNow() === 'ko') return (n.s_ko || n.summary) || '';
+  if(n.summary) return n.summary;
+  // ★★★ 5.69 — 해외 기사 요약은 모아 올 때 한국어(s_ko)로만 만든다 (피클 점검: 「뉴스 요약 한국어만」).
+  //   영·일·러 화면에서 번역할 길이 없으면(로그인 전이고 옮겨 둔 것도 없으면) 한국어 요약을 내보이지 않는다 —
+  //   못 읽는 글을 보여 주느니 제목만(원문 제목은 그 나라 말이다) 보여 준다. 번역이 되면 요약도 나온다.
+  const k = String(n.s_ko || '');
+  if(!k) return '';
+  const got = TR_NEWS[langNow()] || {};
+  if((got[k] && got[k] !== k) || meUid()) return k;
+  return '';
 }
 // 화면에 낼 글자 — 옮겨서 보기를 켰고 옮긴 것이 있으면 그것을 쓴다
 function newsShow(v){
@@ -50814,7 +50898,7 @@ async function renderNews(force){
   if(!newsCache || !krCache || force){
     L.innerHTML = `<div class="mrnone">${esc(t('뉴스 불러오는 중…'))}</div>`;
     await loadKr(force);
-    try{ const r = await fetch(DATA_BASE+'news.json?v='+Date.now(), {cache:'no-store'}); newsCache = r.ok ? await r.json() : null; }catch(e){ newsCache = null; }
+    try{ const r = await dataFetch(DATA_BASE+'news.json?v='+Date.now(), {cache:'no-store'}); newsCache = r.ok ? await r.json() : null; }catch(e){ newsCache = null; }
   }
   const gov = (krCache && krCache.gov) || [];
   const 온것 = (newsCache && newsCache.items) || [];
@@ -51356,7 +51440,7 @@ async function loadTide(){
   try{ tideCache = await idbGet('tidecache'); }catch(e){}
   const 새로 = (async ()=>{
     try{
-      const r = await fetch(DATA_BASE+'tide.json', DATA_REVALIDATE);
+      const r = await dataFetch(DATA_BASE+'tide.json', DATA_REVALIDATE);
       if(r.ok){
         const j = await r.json();
         const 있었음 = !!tideCache;
@@ -51399,7 +51483,7 @@ async function tidePackGet(pk){
   if(!pk || !pk.tide || tidePackTried[pk.k]) return;
   tidePackTried[pk.k] = true;
   try{
-    const r = await fetch(DATA_BASE + pk.tide, DATA_REVALIDATE);
+    const r = await dataFetch(DATA_BASE + pk.tide, DATA_REVALIDATE);
     if(!r.ok) return;
     const j = await r.json();
     if(!j || !Array.isArray(j.spots) || !j.spots.length) return;
@@ -52255,7 +52339,7 @@ async function loadHcModel(){
   hcModelTried = true;
   let b64 = null;
   try{
-    const r = await fetch(DATA_BASE + 'hc-eot20.txt', DATA_REVALIDATE);
+    const r = await dataFetch(DATA_BASE + 'hc-eot20.txt', DATA_REVALIDATE);
     if(r.ok){ b64 = (await r.text()).trim(); if(b64) idbSet('hcmodel', b64).catch(_=>{}); }
   }catch(_){}
   if(!b64){ try{ b64 = await idbGet('hcmodel'); }catch(_){} }
@@ -52442,12 +52526,27 @@ function renderWxSel(){
 // 날씨 화면의 곁 자료 — 물때·한국 소식·조류·조석 모형·먼 바다 경보·그 나라 물때·일본 자료.
 // 지점마다 한 번만 받는다. 받는 동안 날씨는 먼저 그려져 있고, 다 받으면 한 번 더 그린다.
 const WX_AUX = {};
+function wxNeedKR(){
+  try{
+    const kr = (COUNTRIES.find(c => c.k === 'kr') || {}).boxes;
+    if(wxCur && wxCur.lat != null && wxCur.lon != null && inBoxes(kr, Number(wxCur.lat), Number(wxCur.lon))) return true;
+    if(typeof boatRegion === 'function' && boatRegion()) return true;      // 배가 한국 해역에 있다
+    const b = (typeof curBoat === 'function') ? curBoat() : null;
+    const 배자리앎 = !!(b && b.lat != null && b.lon != null);
+    if(!wxCur && !배자리앎) return true;                                    // 아무것도 모른다 — 예전처럼
+    return false;
+  }catch(_){ return true; }
+}
 function wxAuxRun(){
   const k = wxCur ? wxPtKey(wxCur.lat, wxCur.lon) : '-';
   if(WX_AUX[k]) return WX_AUX[k];
   const job = { finished:false, p:null };
   job.p = (async ()=>{
-    try{ await Promise.all([ loadTide(), loadKr(), loadCur(), loadHcModel() ]); }catch(_){}
+    // ★★★ 5.69 — 한국 물때(tide.json 압축 421KB)·한국 조류·한국 특보·소식은 **한국 바다일 때만** 받는다
+    //   (피클 점검 · 사장님 「다 고쳐라」). 러시아·일본·그 밖 사용자가 안 쓰는 한국 자료를 받느라 첫 화면이 늦었다.
+    //   일본 자료에 이미 있던 문(아래 boatOutsideKR · wxSpotInJP)과 같은 방식이다.
+    //   ★ 지점도 배 자리도 모르면 예전처럼 받는다 — 모르는 것을 「한국 아님」 으로 치지 않는다.
+    try{ await Promise.all(wxNeedKR() ? [ loadTide(), loadKr(), loadCur(), loadHcModel() ] : [ loadHcModel() ]); }catch(_){}
     try{ if(wxSpotFarSea()) await loadMW(); }catch(_){}
     // ★★★ 5.10 — 보고 있는 **날씨 지점**이 그 나라 물이면 그 나라 물때도 받는다 (그 지점을 골랐다 = 거기 갈 것)
     try{
@@ -52987,6 +53086,27 @@ const IMG_CACHES = ['baetnil-photos', 'baetnil-seen', 'baetnil-tiles'];
 //   ★ 이미 화면에 뜬 뒤에 담는다. 브라우저가 방금 받아 들고 있으므로
 //     force-cache 로 부르면 인터넷을 다시 쓰지 않는다.
 const TILE_CACHE = 'baetnil-tiles';
+// ★★★ 5.69 — OSM 타일 규칙을 지킨다 (피클 점검: 「오프라인 금지 위반 소지」)
+//   OSM 재단 Tile Usage Policy: 「Offline use is not permitted on tile.openstreetmap.org」 ·
+//   「Cache tiles locally according to HTTP caching headers (or at least 7 days if your cache cannot read them)」 ·
+//   만료된 타일은 다시 물어야 한다. 여태 앱·웹 모두 한 번 담은 타일을 **기한 없이** 인터넷 없을 때 꺼내 썼다.
+//   → 담은 때를 함께 적고, 서버가 준 기한(Cache-Control max-age·Expires)까지만 — 못 읽으면 7일까지만 꺼내 쓴다.
+//     OpenSeaMap(바다 표지) 타일은 이 규칙 밖이라 그대로 둔다.
+const TILE_FRESH_MS = 7 * 864e5;
+function tileOsm(url){ return /\/\/tile\.openstreetmap\.org\//.test(String(url || '')); }
+async function tileFresh(c, url, hit){
+  if(!tileOsm(url)) return true;
+  let at = 0;
+  try{ const m = await c.match(url + '#at'); if(m) at = Number(await m.text()) || 0; }catch(_){}
+  let until = at ? at + TILE_FRESH_MS : 0;
+  try{
+    const cc = hit.headers.get('cache-control') || '', d = Date.parse(hit.headers.get('date') || '');
+    const ma = /max-age=(\d+)/.exec(cc);
+    if(ma && isFinite(d)) until = d + Number(ma[1]) * 1000;
+    else { const ex = Date.parse(hit.headers.get('expires') || ''); if(isFinite(ex)) until = ex; }
+  }catch(_){}
+  return !!until && Date.now() < until;
+}
 const TILE_KEEP  = 3000;              // 한 장 20KB 남짓 — 60MB 쯤
 const tileSeen = new Set();           // 이번에 이미 챙긴 것 (같은 일을 두 번 안 한다)
 let tileBusy = false;
@@ -53001,6 +53121,7 @@ async function keepTile(url){
     const r = await fetch(url, { cache:'force-cache', mode:'cors', credentials:'omit' });
     if(!r || !r.ok) return;
     await c.put(url, r);
+    try{ await c.put(url + '#at', new Response(String(Date.now()))); }catch(_){}
     if(!tileBusy) trimTiles();
   }catch(_){}
 }
@@ -53013,6 +53134,11 @@ async function trimTiles(){
     const ks = await c.keys();
     if(ks.length > TILE_KEEP){
       for(const k of ks.slice(0, ks.length - TILE_KEEP)) await c.delete(k);
+    }
+    // ★ 5.69 — 기한 지난 OSM 타일은 지운다
+    for(const k of (await c.keys())){
+      const u = k.url; if(u.indexOf('#at') >= 0 || !tileOsm(u)) continue;
+      const hit = await c.match(k); if(hit && !(await tileFresh(c, u, hit))){ await c.delete(k); await c.delete(u + '#at'); }
     }
   }catch(_){}
   tileBusy = false;
@@ -53035,6 +53161,7 @@ async function imgFromCache(el, url){
       let c; try{ c = await caches.open(name); }catch(_){ continue; }
       const hit = await c.match(url, { ignoreVary:true });
       if(!hit) continue;
+      if(name === TILE_CACHE && !(await tileFresh(c, url, hit))) continue;   // ★ 5.69 — 기한 지난 OSM 타일은 안 꺼낸다
       const b = await hit.blob();
       if(!b || !b.size) continue;
       el.src = URL.createObjectURL(b);    // 담아 둔 것을 그대로 붙인다
@@ -53465,6 +53592,20 @@ window.__boot = 'start';
           if(!idt) throw new Error(t('구글 로그인을 완료하지 못했습니다.\n이메일로 로그인해 주세요.'));
           await signInWithCredential(fauth, GoogleAuthProvider.credential(idt));
           return;
+        }
+        // ★★★ 5.69 — 메신저 앱 안의 브라우저에서는 구글이 로그인을 막는다 (피클 점검)
+        //   구글: 앱 안 웹뷰의 OAuth 는 「403 disallowed_useragent」 로 거절. 카카오 개발자 포럼에서 카카오 직원이
+        //   「카카오톡 인웹뷰의 User-Agent를 구글에서 허용하지 않아」·「현재로서는 카카오 측 대응이 불가능」 (devtalk.kakao.com/t/30703 · /117012).
+        //   LINE 은 주소에 openExternalBrowser=1 을 붙이면 바깥 브라우저로 연다 (클래스메소드 2024-07-31, iOS·안드로이드 확인).
+        //   → LINE 이면 바깥 브라우저로 다시 열고, 그 밖의 앱 안 브라우저면 무엇을 하면 되는지 말한다(누르기 전에 막는다 — 403 화면을 보이지 않게).
+        {
+          const ua = navigator.userAgent || '';
+          if(/\bLine\//i.test(ua)){
+            const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1');
+            location.href = u.href; return;
+          }
+          if(/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|NAVER\(inapp|DaumApps|everytimeApp|BAND\//i.test(ua))
+            throw new Error(t('이 앱 안의 브라우저에서는 구글 로그인이 막혀 있습니다.\n크롬이나 사파리에서 baetnil.com/app 을 열어 로그인해 주세요.'));
         }
         const p = new GoogleAuthProvider();
         try{ await signInWithPopup(fauth, p); }

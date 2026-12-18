@@ -39,6 +39,9 @@ function blockRange(name){
 const SKIP = ['I18N', 'BAD_OK', 'BAD_WORDS', 'BAD_RU', 'BAD_EN', 'BAD_JA', 'SPOT_SEED', 'LANGS']
   .map(blockList).filter(Boolean)
   .concat(['SPOT_NM', 'SPOT_NOTE'].map(blockRange).filter(Boolean))   // 이 둘은 {} 표다
+  //   CC_NAME_SRC 5.69 — 나라 이름을 네 말로 적은 표(유니코드 CLDR). RU_SUBJ — 러시아 지역 이름을 네 말로 적은 표. 이 표 자체가 사전이다
+  .concat(['CC_NAME_SRC'].map(blockRange).filter(Boolean))
+  .concat(['RU_SUBJ'].map(blockList).filter(Boolean))
   //   KMA_*  5.46 — 기상청 특보 종류·구역 조각을 영·러·일로 적어 둔 표다(기상청 영어 누리집·気象庁·Росгидромет 말). 이 표 자체가 사전이다
   .concat(['KMA_KIND', 'KMA_LEVEL', 'KMA_SEA', 'KMA_PART', 'KMA_SIDE', 'KMA_IO', 'KMA_WATER', 'KMA_LAND', 'NEWS_CAT_KEY'].map(blockRange).filter(Boolean))
   //   KANA_어두·KANA_어중 — 가나를 한글로 **읽는** 표다. 사전이 아니라 소리 대조표라

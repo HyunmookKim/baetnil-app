@@ -1,4 +1,4 @@
-const CACHE = 'baetnil-5.68';
+const CACHE = 'baetnil-5.69';
 const TILES = 'baetnil-tiles';   // 지도 타일 전용 (앱 버전을 올려도 지우지 않는다)
 const PHOTOS = 'baetnil-photos'; // 창고 사진 전용 (앱 버전을 올려도 지우지 않는다)
 
@@ -169,7 +169,29 @@ self.addEventListener('fetch', e=>{
   let u;
   try{ u = new URL(e.request.url); }catch(err){ return; }
 
-  // 지도 타일: 저장분 우선. 한 번 본 구간은 인터넷이 없어도 남는다.
+  // ★★★ 5.69 — OSM 타일은 기한(7일)까지만 저장분을 쓴다 (OSM 재단 Tile Usage Policy — 오프라인 사용 금지,
+  //   HTTP 기한을 지키고 못 읽으면 적어도 7일). 그림 요청은 no-cors 라 서버 기한을 못 읽는다 → 담은 때부터 7일.
+  //   기한이 지나면 다시 받는다. 인터넷이 없으면 기한 지난 것은 내주지 않는다.
+  if(u.hostname === 'tile.openstreetmap.org'){
+    e.respondWith(caches.open(TILES).then(async c=>{
+      const hit = await c.match(e.request);
+      let at = 0; try{ const m = await c.match(e.request.url + '#at'); if(m) at = Number(await m.text()) || 0; }catch(_){}
+      if(hit && at && Date.now() - at < 7 * 864e5) return hit;
+      try{
+        const res = await fetch(e.request);
+        if(res && (res.ok || res.type === 'opaque')){
+          c.put(e.request, res.clone()).catch(()=>{});
+          c.put(e.request.url + '#at', new Response(String(Date.now()))).catch(()=>{});
+        }
+        return res;
+      }catch(_){
+        if(hit && at) await c.delete(e.request).catch(()=>{});
+        return new Response('', {status:504});
+      }
+    }));
+    return;
+  }
+  // 지도 타일: 저장분 우선. 한 번 본 구간은 인터넷이 없어도 남는다. (OpenSeaMap 바다 표지)
   if(TILE_HOSTS.includes(u.hostname)){
     e.respondWith(
       caches.match(e.request).then(hit=> hit || fetch(e.request).then(res=>{

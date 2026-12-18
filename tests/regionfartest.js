@@ -59,7 +59,7 @@ const 오키나와 = { lat:26.21, lon:127.68 };
   T('★★★ ' + nm + ' 에 한국 특보를 안 보여 준다 — ' + JSON.stringify((w||{}).active),
     w && Array.isArray(w.active) && w.active.length === 0, w);
   T('★★ ' + nm + ' 에 왜 못 보여 주는지 말해 준다',
-    !!(w && /대한민국 해역 밖/.test(w.summary || '')), (w||{}).summary);
+    !!(w && /이 지역에서는 해상 특보를 사용할 수 없습니다/.test(w.summary || '')), (w||{}).summary);   // 5.69 — 나라와 상관없는 말로
 });
 
 // ── 3. 자리를 아예 모르는 배는 다른 이야기다 (전국을 보여 준다 — 조용히 없다고 하지 않는다)

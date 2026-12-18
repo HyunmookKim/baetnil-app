@@ -128,9 +128,11 @@ const T = (n, c) => { if(c){ pass++; console.log('통과: ' + n); } else { fail+
     } else fail += 6;
   } else fail += 7;
   const w = grab(js, 'writeTalk') || '';
-  T('글쓰기가 그 지역을 기본값으로 쓴다', /boatRegion\(/.test(w));
+  // ★ 5.69 — 지역은 나라 먼저. 처음 지역은 placeDefaultRegion 이 정한다 (지난번 고른 것 → 한국이면 배 자리)
+  const pd = grab(js, 'placeDefaultRegion') || '';
+  T('글쓰기가 그 지역을 기본값으로 쓴다', /placeDefaultRegion\(/.test(w) && /boatRegion\(/.test(pd));
   // 지난번에 고른 지역이 있으면 그것을 먼저 (사람이 정한 것이 우선)
-  T('사람이 고른 지역이 있으면 그것을 먼저 쓴다', /lastReg/.test(w));
+  T('사람이 고른 지역이 있으면 그것을 먼저 쓴다', /bt_talkreg/.test(pd) && pd.indexOf('bt_talkreg') < pd.indexOf('boatRegion'));
 }
 
 // ── 5. 정비 글에 내 배 기록을 붙인다
