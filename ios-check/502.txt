@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #502
+결과: failure
+커밋: 72118d7 검사 5.69 — 나라 먼저 지역 (place569live.js)
+시작: 2026-12-18T15:42:29Z · 끝: 2026-12-18T15:57:31Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50329527978
+
+── 작업: build → cancelled
+
