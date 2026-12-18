@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #129
+워크플로: 새 앱 빌드 (native-build) #131
 결과: success
-커밋: a49769f 10 국가 화면: 옛 openCc·pickCc·reseedCc 두 앱 — 사용 중/바꾸기 · 선택 안 함 · 연락처/점검표 …
-시작: 2026-12-18T10:09:56Z · 끝: 2026-12-18T10:37:52Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50273223653
+커밋: 1493580 11 휴지통 화면을 옛 openTrash 그대로 (두 앱): 「복원」, 갈래 칩(전체 n · 갈래 n, 둘 이상일 때), 갈…
+시작: 2026-12-18T10:29:51Z · 끝: 2026-12-18T10:45:45Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50276463039
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
