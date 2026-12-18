@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #493
+워크플로: iOS build check (ios-check) #497
 결과: success
-커밋: dafe6ca 11 고객센터 보낼 때 덧붙이는 정보: 「온라인」 고정 대신 옛 supportInfo 처럼 인터넷 상태(온라인 · 오프라인)…
-시작: 2026-12-18T10:40:07Z · 끝: 2026-12-18T11:06:53Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50278128708
+커밋: 1e5e1c8 아이폰 빌드 실패 고침 (dafe6ca · 0d0e72b 「새 앱 빌드」 ios): Store.swift 401 — 배 목록…
+시작: 2026-12-18T11:03:33Z · 끝: 2026-12-18T11:07:40Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50281859799
 
 ── 작업: build → success
   1. Set up job → success
