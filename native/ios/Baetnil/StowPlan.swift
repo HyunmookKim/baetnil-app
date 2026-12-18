@@ -367,7 +367,11 @@ struct StowPlan: View {
     @StateObject private var dg = RecList()
     @State private var pic: Pic? = nil
     @State private var ready = false
-    @State private var openId: String? = nil
+    // 옛 selected — 열어 둔 칸. 목록의 [이동] · [+ 추가] 도 이 칸을 연다 (StowMv)
+    @ObservedObject private var mv = StowMv.shared
+    @State private var askBox: MvAsk? = nil
+    // 옛 zflash — 확대한 칸을 잠깐 반짝인다
+    @State private var flashId: String? = nil
     @State private var pick: String? = nil     // "builtin" · "lib"
     @State private var tell: String? = nil
     // 확대 상태 — 옛 앱 mapZ {s,x,y}, 원점은 도면 왼쪽 위
@@ -394,6 +398,17 @@ struct StowPlan: View {
         let ns = min(6, max(1, s * mul)); if ns == s { return }
         let k = ns / s; tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; s = ns; clamp(W, H)
     }
+    private func focusTo(_ f: MvFocus?, _ W: CGFloat, _ H: CGFloat) {
+        guard let f, W > 0, H > 0, let l = lockers.first(where: { $0.id == f.lid }) else { return }
+        let wP = CGFloat(max(2, l.n("w") ?? 0)), hP = CGFloat(max(2, l.n("h") ?? 0))
+        s = max(1.4, min(6, min(50 / wP, 50 / hP)))
+        let cx = CGFloat(l.n("x") ?? 0) + wP / 2, cy = CGFloat(l.n("y") ?? 0) + hP / 2
+        tx = W / 2 - (cx / 100) * W * s; ty = H / 2 - (cy / 100) * H * s
+        clamp(W, H)
+        mv.focus = nil
+        flashId = f.lid
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { if flashId == f.lid { flashId = nil } }
+    }
     // 칸 그리기 기능 → 도면 고르기는 편집 중일 때만 (옛 앱 lkCanEdit)
     private func canEdit() -> Bool {
         if locked { tell = I18n.t("지금은 보기 전용(편집 잠금)입니다.\n\n오른쪽 위 [보기 전용]을 눌러\n[편집 중]으로 바꾸시면 됩니다."); return false }
@@ -407,7 +422,29 @@ struct StowPlan: View {
         var counts: [String: Int] = [:]
         for it in items { if let l = it.s("lockerId") { counts[l, default: 0] += 1 } }
         let key = planKey
+        let openId = mv.open
+        let mvFrom = mv.pick.flatMap { p in items.first { $0.id == p } }.flatMap { $0.s("parentId") == nil ? $0.s("lockerId") : nil }
         return VStack(spacing: 0) {
+            // 옛 #mvBanner — 「<b>이름</b> — 넣을 칸을 도면에서 눌러 주세요」 [취소]
+            if let pid = mv.pick {
+                let it = items.first { $0.id == pid }
+                HStack(spacing: 8) {
+                    Group {
+                        if let it {
+                            let parts = I18n.t("<b>{name}</b> — 넣을 칸을 도면에서 눌러 주세요").components(separatedBy: "{name}")
+                            let pre = (parts.first ?? "").replacingOccurrences(of: "<b>", with: "").replacingOccurrences(of: "</b>", with: "")
+                            let post = (parts.count > 1 ? parts[1] : "").replacingOccurrences(of: "<b>", with: "").replacingOccurrences(of: "</b>", with: "")
+                            Text(pre) + Text(mv.nameOf(it)).bold().foregroundColor(OldColor.of(0xD8F5E6, look)) + Text(post)
+                        } else { Text(I18n.t("옮길 칸을 도면에서 눌러 주세요")) }
+                    }
+                    .font(.system(size: 14)).foregroundStyle(OldColor.of(0x8FE0B4, look)).multilineTextAlignment(.center)
+                    Button(I18n.t("취소")) { mv.cancel() }.buttonStyle(.bordered)
+                }
+                .frame(maxWidth: .infinity).padding(.horizontal, 12).padding(.vertical, 11)
+                .background(OldColor.of(0x122A1E, look), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(OldColor.of(0x2E6B4C, look), lineWidth: 1))
+                .padding(.horizontal, 14).padding(.top, 10)
+            }
             Color.clear.frame(height: 0).background(GeometryReader { g in
                 Color.clear.onAppear { availW = g.size.width }.onChange(of: g.size.width) { availW = $0 }
             })
@@ -464,7 +501,8 @@ struct StowPlan: View {
                         }
                         // 수납칸 (.box)
                         ForEach(lockers) { l in
-                            LockerBox(l: l, n: counts[l.id] ?? 0, sel: openId == l.id, look: look, mw: mw, mh: mh)
+                            LockerBox(l: l, n: counts[l.id] ?? 0, sel: openId == l.id, look: look, mw: mw, mh: mh,
+                                      mv: mv.pick != nil, from: mv.pick != nil && mvFrom == l.id, flash: flashId == l.id)
                         }
                         // 방위 표시 (.mark) — 도면이 없으면 숨긴다 (#map.nodg .mark)
                         if pic != nil { Marks(look: look, mw: mw, mh: mh) }
@@ -483,7 +521,11 @@ struct StowPlan: View {
                                       if let l = lockers.last(where: { l in
                                           let x = l.n("x") ?? 0, y = l.n("y") ?? 0
                                           return px >= x && px <= x + (l.n("w") ?? 0) && py >= y && py <= y + (l.n("h") ?? 0)
-                                      }) { openId = l.id }
+                                      }) {
+                                          // 옛 mvHit — 도면에서 넣을 칸을 고르는 중이면 칸 차림을 열지 않고 옮긴다
+                                          if mv.pick != nil { if let bx = mv.hit(l.id, items, lockers) { askBox = MvAsk(lid: l.id, boxes: bx) } }
+                                          else { mv.open = l.id }
+                                      }
                                   }
                               })
                         .frame(width: cw, height: mh)
@@ -498,6 +540,9 @@ struct StowPlan: View {
                 }
                 .frame(width: cw, height: mh, alignment: .topLeading)
                 .modifier(ClipIf(on: s > 1))
+                // 옛 mapFocusLocker — 칸이 화면 절반쯤 되게. 아주 작은 칸도 너무 크게 키우지 않는다
+                .onChange(of: mv.focus) { f in focusTo(f, mw, mh) }
+                .onAppear { focusTo(mv.focus, mw, mh) }
                 .padding(.leading, 16).padding(.trailing, 16).padding(.top, 10).padding(.bottom, 16)
                 // 옛 앱 #hint
                 let base = OldColor.of(0x9DB3C6, look)
@@ -531,11 +576,14 @@ struct StowPlan: View {
             pic = got; ready = true
             s = 1; tx = 0; ty = 0
         }
-        .sheet(isPresented: Binding(get: { openId != nil && lockers.contains { $0.id == openId } }, set: { if !$0 { openId = nil } })) {
-            if let l = lockers.first(where: { $0.id == openId }) {
-                LockerPanel(l: l, items: items, lockers: lockers, locked: locked) { openId = nil }
+        .sheet(isPresented: Binding(get: { mv.open != nil && lockers.contains { $0.id == mv.open } }, set: { if !$0 { mv.open = nil; mv.inBox = nil } })) {
+            if let l = lockers.first(where: { $0.id == mv.open }) {
+                LockerPanel(l: l, items: items, lockers: lockers, locked: locked) { mv.open = nil; mv.inBox = nil }
                     .modifier(LookRoot(theme: store.theme, size: store.size))
             }
+        }
+        .sheet(item: $askBox) { a in
+            MvAskBox(ask: a, items: items, lockers: lockers) { askBox = nil }.modifier(LookRoot(theme: store.theme, size: store.size))
         }
         .fullScreenCover(isPresented: Binding(get: { pick != nil }, set: { if !$0 { pick = nil } })) {
             DgPick(kind: pick ?? "builtin") { pick = nil }.modifier(LookRoot(theme: store.theme, size: store.size))
@@ -563,6 +611,8 @@ private func lkColors(_ deck2: Bool, _ wall: Bool, _ has: Bool, _ sel: Bool, _ l
 
 private struct LockerBox: View {
     let l: J, n: Int, sel: Bool, look: String, mw: CGFloat, mh: CGFloat
+    var mv = false, from = false, flash = false
+    @State private var flashOn = false
     var body: some View {
         let x = CGFloat(l.n("x") ?? 0), y = CGFloat(l.n("y") ?? 0), w = CGFloat(l.n("w") ?? 0), h = CGFloat(l.n("h") ?? 0)
         let shape = l.s("shape") == "circ" || l.s("shape") == "tri" ? l.s("shape")! : "rect"
@@ -590,9 +640,14 @@ private struct LockerBox: View {
                 c.stroke(outline(-b / 2), with: .color(border), style: StrokeStyle(lineWidth: b, dash: wall ? [b * 3, b * 3] : []))
                 if has { c.stroke(outline(-b - 0.5), with: .color(inset), lineWidth: 1) }
                 if sel { c.stroke(outline(2), with: .color(white), lineWidth: 2) }   // 흰 테두리 2px · 1px 띄워서
+                // 옛 #map.mvpick .box — 고를 수 있는 칸은 초록 점선, 지금 들어 있는 칸은 금빛 실선 + 옅은 금빛 바탕
+                if mv && from { c.fill(outline(0), with: .color(OldColor.of(0xD9AE63, 0x22 / 255.0, look))); c.stroke(outline(-1), with: .color(OldColor.of(0xD9AE63, look)), lineWidth: 2) }
+                else if mv { c.stroke(outline(-1), with: .color(OldColor.of(0x3E8F68, look)), style: StrokeStyle(lineWidth: 2, dash: [4, 3])) }
+                // 옛 .zflash — 안쪽 흰 테두리
+                if flash && flashOn { c.stroke(outline(-1.5), with: .color(white), lineWidth: 3) }
             }
-            Text((l.s("label") ?? "") + (n > 0 ? " (\(n))" : ""))
-                .font(.system(size: 6.4)).foregroundStyle(label).lineLimit(1).fixedSize()
+            Text((l.s("label") ?? "") + (n > 0 ? " (\(n))" : "") + (mv && from ? " ←" : ""))
+                .font(.system(size: 6.4)).foregroundStyle(mv && from ? OldColor.of(0xD9AE63, look) : label).lineLimit(1).fixedSize()
                 .shadow(color: .black, radius: 1.5, x: 0, y: 1)
                 .padding(.top, shape == "tri" ? bh * 0.4 : 1).padding(.horizontal, 1).padding(.bottom, 1)
                 .frame(width: bw, height: bh)
@@ -600,6 +655,10 @@ private struct LockerBox: View {
         .frame(width: bw, height: bh)
         .clipped()
         .offset(x: mw * x / 100, y: mh * y / 100)
+        .task(id: flash) {
+            guard flash else { flashOn = false; return }
+            for _ in 0..<3 { flashOn = true; try? await Task.sleep(nanoseconds: 350_000_000); flashOn = false; try? await Task.sleep(nanoseconds: 350_000_000) }
+        }
     }
 }
 
@@ -641,17 +700,13 @@ private struct LockerPanel: View {
     let l: J, items: [J], lockers: [J], locked: Bool
     let onClose: () -> Void
     @ObservedObject private var store = Store.shared
-    @State private var inBox: String? = nil
+    @ObservedObject private var mv = StowMv.shared
     @State private var open: String? = nil
     @State private var edit: J? = nil
     @State private var isNew = false
 
-    private func path(_ it: J, _ zl: String) -> String {
-        var p = zl
-        if let pid = it.s("parentId"), let b = items.first(where: { $0.id == pid }) { p += " › 📦 " + (b.s("name") ?? "") }
-        return p
-    }
     var body: some View {
+        let inBox = mv.inBox
         let look = store.theme
         let box = inBox.flatMap { b in items.first { $0.id == b } }
         let list = sortItems(box != nil ? items.filter { $0.s("parentId") == inBox } : items.filter { $0.s("lockerId") == l.id && $0.s("parentId") == nil }, "name")
@@ -659,7 +714,7 @@ private struct LockerPanel: View {
         let stray = items.filter { x in guard let k = x.s("lockerId") else { return true }; return !lockers.contains { $0.id == k } }.count
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                if box != nil { Button("‹") { inBox = nil; open = nil }.font(.title2) }
+                if box != nil { Button("‹") { mv.inBox = nil; open = nil }.font(.title2) }
                 VStack(alignment: .leading) {
                     Text(box != nil ? zl : I18n.t(l.s("zone") ?? "") + " · " + I18n.t(l.b("deck2") ? "2층" : "1층"))
                         .font(.system(size: 12)).foregroundStyle(OldColor.of(0x9DB3C6, look))
@@ -669,19 +724,21 @@ private struct LockerPanel: View {
                 Button("×", action: onClose).font(.title2)
             }.padding(.bottom, 8)
             Divider()
+            if mv.pickOn { Text(I18n.tsub("{n}개 선택", ["n": mv.pickSet.count])).bold().padding(.vertical, 6) }
             List {
                 if list.isEmpty {
                     Text(I18n.t("등록된 물품 없음")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x2A4A6A, look))
                         .frame(maxWidth: .infinity).padding(.top, 14).listRowBackground(Color.clear)
                 }
                 ForEach(list) { it in
-                    PanelRow(it: it, open: open == it.id, locked: locked, path: path(it, zl),
-                             tap: { if it.b("box") && box == nil { inBox = it.id; open = nil } else { open = open == it.id ? nil : it.id } },
-                             onEdit: { isNew = false; edit = it })
+                    ItemRow(it: it, child: false, opened: open == it.id, locked: locked, items: items, lockers: lockers,
+                            onTap: { if it.b("box") && box == nil { mv.inBox = it.id; open = nil } else { open = open == it.id ? nil : it.id } },
+                            onEdit: { isNew = false; edit = it })
                         .listRowBackground(Color.clear)
                 }
             }.listStyle(.plain)
-            if !locked {
+            PickBar(items: items, lockers: lockers, locked: locked)
+            if !locked && !mv.pickOn {
                 Button { add(box) } label: { Text("+ " + I18n.t("추가")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.ok)
             }
             Text(I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", ["a": items.count, "b": lockers.count])
@@ -691,39 +748,13 @@ private struct LockerPanel: View {
         .padding(16)
         .presentationDetents([.fraction(0.86)])
         .sheet(item: $edit) { e in ItemEditView(e: e, all: items, isNew: isNew) { edit = nil }.modifier(LookRoot(theme: store.theme, size: store.size)) }
-        .onChange(of: items.map(\.id)) { ids in if let b = inBox, !ids.contains(b) { inBox = nil } }
+        .onChange(of: items.map(\.id)) { ids in if let b = mv.inBox, !ids.contains(b) { mv.inBox = nil } }
     }
     private func add(_ box: J?) {
         isNew = true
         edit = J(o: ["id": Store.newNumId(), "lockerId": l.o["id"] ?? NSNull(), "locker": l.o["label"] ?? NSNull(), "zone": l.o["zone"] ?? NSNull(),
                      "name": "", "qty": "1", "unit": "", "note": "", "min": NSNull(), "gearId": "", "photos": [Any](), "box": false,
                      "parentId": box?.o["id"] ?? NSNull()])
-    }
-}
-
-// 물품 한 줄 — 적재표 목록 줄과 같다 (이름 · 비고 · − 수량 + · 눌러서 위치 · 수정)
-private struct PanelRow: View {
-    let it: J, open: Bool, locked: Bool, path: String
-    let tap: () -> Void, onEdit: () -> Void
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                VStack(alignment: .leading) {
-                    Text((it.b("box") ? "📦 " : "") + ((it.s("name") ?? "").isEmpty ? I18n.t("(이름 없음)") : it.s("name")!)).lineLimit(2)
-                    if let n = it.s("note"), !n.isEmpty { Text(n).font(.caption).foregroundStyle(.secondary) }
-                }
-                Spacer()
-                if !locked { Button("−") { qtyStep(it, -1) }.buttonStyle(.borderless) }
-                Text((it.s("qty") ?? "") + (it.s("unit") ?? ""))
-                if !locked { Button("+") { qtyStep(it, 1) }.buttonStyle(.borderless) }
-            }
-            if open {
-                Text(path).font(.caption)
-                if !locked { Button(I18n.t("수정"), action: onEdit).buttonStyle(.borderless) }
-            }
-        }
-        .contentShape(Rectangle())
-        .onTapGesture(perform: tap)
     }
 }
 

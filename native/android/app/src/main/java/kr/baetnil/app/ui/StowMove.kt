@@ -41,6 +41,7 @@ object StowMv {
     val pickOn = MutableStateFlow(false)             // 옛 pickOn — 선택 모드
     val pickSet = MutableStateFlow<List<String>>(emptyList())   // 고른 차례대로 (합치기는 맨 처음 것이 남는다)
     val focus = MutableStateFlow<Pair<String, Long>?>(null)    // 옛 mapFocusLocker — 확대할 칸
+    val hl = MutableStateFlow<String?>(null)          // 옛 hlId — 검색에서 고른 물품을 칸 차림에서 2.5초 노랗게
     private var seq = 0L
     // 옛 mvBack온자리 — 도면에서 고르기 전에 있던 자리 (뒤로 가면 그 자리로)
     private var backView: String? = null; private var backOpen: String? = null; private var backBox: String? = null
@@ -57,6 +58,18 @@ object StowMv {
         view.value = "map"; focusOn(lk)
     }
 
+    // 옛 goToItem — 검색 결과를 누르면: 결과를 닫고 도면으로, 그 칸(상자면 상자 속)을 열고 그 물품을 2.5초 표시
+    fun goToItem(it: JsonObject, items: List<JsonObject>) {
+        view.value = "map"
+        val p = it.s("parentId")?.let { pid -> find(items, pid) }
+        if (p != null) { inBox.value = p.s("id"); open.value = p.s("lockerId") } else { inBox.value = null; open.value = it.s("lockerId") }
+        val id = it.s("id"); hl.value = id
+        Photos.scope.launch { kotlinx.coroutines.delay(2500); if (hl.value == id) hl.value = null }
+    }
+    // 옛 toggleView — 목록으로 가면 도면이 없으니 고르기도 그만두고 칸 차림도 닫는다
+    fun toggleView() {
+        if (view.value == "map") { cancel(); open.value = null; inBox.value = null; view.value = "list" } else view.value = "map"
+    }
     // 옛 mvFromMap — 도면에서 고르기 시작
     fun fromMap(id: String, items: List<JsonObject>, lockers: List<JsonObject>) {
         if (find(items, id) == null) return
@@ -253,6 +266,7 @@ internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Bo
     val moveId by StowMv.moveId.collectAsState()
     val mergeId by StowMv.mergeId.collectAsState()
     val maint by Store.recs("maint").collectAsState(initial = emptyList())
+    val hl by StowMv.hl.collectAsState()
     val id = it.s("id") ?: return
     val picked = id in pickSet
     val photos = Photos.strs(it["photos"])
@@ -261,7 +275,9 @@ internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Bo
     val gear = it.s("gearId")?.takeIf { g -> g.isNotEmpty() }?.let { g -> maint.firstOrNull { m -> m.s("id") == g && m.s("typ") == "gear" } }
     val box = it.b("box")
     Column(Modifier.fillMaxWidth().padding(start = if (child) 24.dp else 0.dp, top = 3.dp, bottom = 3.dp)
-        .then(if (box) Modifier.background(OldColor.of(0xD9AE63, 0.10, look), RoundedCornerShape(10.dp)).border(1.dp, OldColor.of(0xD9AE63, 0.28, look), RoundedCornerShape(10.dp)) else Modifier)) {
+        .then(if (box) Modifier.background(OldColor.of(0xD9AE63, 0.10, look), RoundedCornerShape(10.dp)).border(1.dp, OldColor.of(0xD9AE63, 0.28, look), RoundedCornerShape(10.dp)) else Modifier)
+        // 옛 .it.hl — 검색에서 찾아온 물품 (노란 안쪽 테두리 1.5px)
+        .then(if (hl == id) Modifier.border(1.5.dp, OldColor.of(0xD9AE63, look), RoundedCornerShape(10.dp)) else Modifier)) {
         Row(Modifier.fillMaxWidth().clickable { if (pickOn) StowMv.pickToggle(id) else onTap() }.padding(start = 8.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (pickOn) Box(Modifier.size(24.dp).clip(CircleShape)
@@ -434,4 +450,33 @@ fun MvAskBox(lid: String, boxes: List<JsonObject>, items: List<JsonObject>, lock
         },
         confirmButton = { TextButton({ onClose(); StowMv.mvDo(v, lid, items, lockers) }) { Text(t("추가")) } },
         dismissButton = { TextButton(onClose) { Text(t("취소")) } })
+}
+
+// 옛 #searchResults — 검색창 밑에 뜨는 결과 (최대 40개): 사진 · 이름 · 위치 · ×수량. 누르면 goToItem
+@Composable
+fun SearchResults(q: String, items: List<JsonObject>, lockers: List<JsonObject>, onPick: (JsonObject) -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    fun norm(x: String?) = (x ?: "").trim().lowercase().replace(Regex("\\s+"), " ")
+    val nq = norm(q)
+    val hits = items.filter { norm(it.s("name")).contains(nq) || norm(it.s("note")).contains(nq) }.take(40)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp).heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.55f).dp)
+        .background(OldColor.of(0x0B1B2A, look), RoundedCornerShape(14.dp)).border(1.dp, OldColor.of(0xFFFFFF, 0.10, look), RoundedCornerShape(14.dp))
+        .verticalScroll(rememberScrollState())) {
+        if (hits.isEmpty()) Text(t("검색 결과 없음"), Modifier.fillMaxWidth().padding(11.dp), fontSize = 12.sp, color = OldColor.of(0x3A5A7A, look),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        hits.forEach { it ->
+            Row(Modifier.fillMaxWidth().clickable { onPick(it) }.padding(horizontal = 13.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Photos.strs(it["photos"]).firstOrNull()?.let { p0 ->
+                    PhotoImg(p0, Modifier.size(34.dp).clip(RoundedCornerShape(4.dp)).border(1.dp, OldColor.of(0x2A5A8A, look), RoundedCornerShape(4.dp)), 120)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text((if (it.b("box")) "📦 " else "") + (it.s("name") ?: ""), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0xC8DFF0, look))
+                    Text(locPath(it, items, lockers), fontSize = 11.sp, color = OldColor.of(0x5A9AC0, look))
+                }
+                Text("×" + (it.s("qty") ?: "") + (it.s("unit") ?: ""), fontSize = 12.sp, color = OldColor.of(0x7AEFAA, look))
+            }
+            HorizontalDivider(color = OldColor.of(0xFFFFFF, 0.06, look))
+        }
+    }
 }

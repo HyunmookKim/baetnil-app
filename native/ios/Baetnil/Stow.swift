@@ -22,116 +22,146 @@ func sortItems(_ l: [J], _ mode: String) -> [J] {
 
 struct StowView: View {
     @ObservedObject private var st = Store.shared
+    @ObservedObject private var mv = StowMv.shared
     @StateObject private var items = RecList()
     @StateObject private var lockers = RecList()
     @State private var q = ""
+    @State private var srShow = false     // 옛 sRes.style.display — 결과를 누르면 닫히고, 글을 고치면 다시 뜬다
     @State private var sort = "name"
-    @State private var open: String?
     @State private var edit: J?
     @State private var isNew = false
-    @State private var view = "map"      // 옛 앱 적재표 기본 = 도면 (#viewToggle)
+
+    private func watch() {
+        items.watch(st.boat?.id, "items"); lockers.watch(st.boat?.id, "lockers"); mv.maint.watch(st.boat?.id, "maint")
+    }
 
     var body: some View {
         let its = items.rows, lks = lockers.rows
         let lockerOf = Dictionary(lks.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let alive = Set(its.map(\.id))
+        // 옛 앱 view — 처음은 「도면」. 단추 글은 갈 곳(도면이면 「목록」, 목록이면 「도면」). 옮기기 · 도면 보기가 같은 것을 바꾼다
+        let view = mv.view
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                // 옛 앱 #viewToggle — 도면일 때 「목록」, 목록일 때 「도면」
-                Button(I18n.t(view == "map" ? "목록" : "도면")) { view = view == "map" ? "list" : "map" }.buttonStyle(.bordered)
+                Button(I18n.t(view == "map" ? "목록" : "도면")) {
+                    // 옛 toggleView — 목록으로 가면 도면이 없으니 고르기도 그만두고 칸 차림도 닫는다
+                    if view == "map" { mv.cancel(); mv.open = nil; mv.inBox = nil }
+                    mv.view = view == "map" ? "list" : "map"
+                }.buttonStyle(.bordered)
                 Menu { ForEach(SORT_MODES, id: \.0) { k, v in Button(I18n.t(v)) { sort = k } } }
                     label: { Text(I18n.t(SORT_MODES.first { $0.0 == sort }!.1) + " ▾") }.buttonStyle(.bordered)
             }
             TextField(I18n.t("물품 검색 (이름 또는 비고로 위치 찾기)"), text: $q).textFieldStyle(.oldBox)
-            if q.isEmpty && view == "map" {
+                .onChange(of: q) { _ in srShow = true }
+                .overlay(alignment: .top) {
+                    if srShow && !q.trimmingCharacters(in: .whitespaces).isEmpty {
+                        SearchResults(q: q, items: its, lockers: lks) { it in
+                            srShow = false
+                            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                            mv.goToItem(it, its)
+                        }
+                        .alignmentGuide(.top) { d in -46 }
+                    }
+                }
+                .zIndex(40)
+            if view == "map" {
                 ScrollView { StowPlan(lockers: lks, items: its, locked: st.locked) }
-            } else {
-            List {
-                if !q.isEmpty {
-                    let hit = its.filter { ($0.s("name") ?? "").localizedCaseInsensitiveContains(q) || ($0.s("note") ?? "").localizedCaseInsensitiveContains(q) }
-                    ForEach(sortItems(hit, sort)) { row($0, child: false, its, lockerOf) }
-                } else if lks.isEmpty && its.isEmpty {
+            } else if lks.isEmpty {
+                VStack(alignment: .leading) {
                     Text(I18n.t("아직 수납칸이 없습니다")).bold()
                     Text(I18n.t("이 배의 도면과 수납칸을 만들면 여기에 표시됩니다."))
-                } else {
-                    let zones = lks.compactMap { $0.s("zone") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-                    ForEach(zones, id: \.self) { z in
-                        let locs = lks.filter { $0.s("zone") == z }
-                        Section(I18n.t(z) + "  ·  " + I18n.t(locs.first?.b("deck2") == true ? "2층" : "1층")) {
-                            ForEach(locs) { l in
-                                HStack {
-                                    Text("▸ " + I18n.t(l.s("label") ?? ""))
-                                    Spacer()
-                                    if !st.locked { Button("+ " + I18n.t("추가")) { addTo(l) }.buttonStyle(.borderless) }
-                                }
-                                let top = sortItems(its.filter { $0.s("lockerId") == l.id && $0.s("parentId") == nil }, sort)
-                                if top.isEmpty { Text("—").foregroundStyle(.secondary) }
-                                ForEach(top) { it in
-                                    row(it, child: false, its, lockerOf)
-                                    if it.b("box") { ForEach(sortItems(its.filter { $0.s("parentId") == it.id }, sort)) { row($0, child: true, its, lockerOf) } }
-                                }
+                }.padding(.top, 24)
+                Spacer()
+            } else {
+            List {
+                let zones = lks.compactMap { $0.s("zone") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+                ForEach(zones, id: \.self) { z in
+                    let locs = lks.filter { $0.s("zone") == z }
+                    Section(I18n.t(z) + "  ·  " + I18n.t(locs.first?.b("deck2") == true ? "2층" : "1층")) {
+                        ForEach(locs) { l in
+                            HStack {
+                                Text("▸ " + I18n.t(l.s("label") ?? ""))
+                                Spacer()
+                                // 옛 renderList [+ 추가] — 도면으로 가서 그 칸을 연다
+                                Button("+ " + I18n.t("추가")) { mv.inBox = nil; mv.open = l.id; mv.view = "map" }.buttonStyle(.borderless)
+                            }
+                            let top = sortItems(its.filter { $0.s("lockerId") == l.id && $0.s("parentId") == nil }, sort)
+                            if top.isEmpty { Text("—").foregroundStyle(.secondary) }
+                            ForEach(top) { it in
+                                ListRow(it: it, child: false, locked: st.locked, items: its) { isNew = false; edit = it }
+                                if it.b("box") { ForEach(sortItems(its.filter { $0.s("parentId") == it.id }, sort)) { c in
+                                    ListRow(it: c, child: true, locked: st.locked, items: its) { isNew = false; edit = c }
+                                } }
                             }
                         }
                     }
-                    let stray = its.filter { x in
-                        guard let l = x.s("lockerId"), lockerOf[l] != nil else { return true }
-                        if let p = x.s("parentId"), !alive.contains(p) { return true }
-                        return false
-                    }
-                    if !stray.isEmpty {
-                        Section(I18n.t("미배치")) {
-                            Text("▸ " + I18n.t("수납칸을 찾지 못한 물품"))
-                            Text(I18n.t("기록은 그대로 있습니다. 도면에서 칸을 만든 뒤 [이동]으로 옮겨 주세요.")).font(.caption)
-                            ForEach(sortItems(stray, sort)) { row($0, child: false, its, lockerOf) }
-                        }
-                    }
-                    Text(I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", ["a": its.count, "b": lks.count])).font(.caption)
                 }
+                // ★ 4.135 — 부모 상자가 없어진 아이도 여기서는 윗줄로 본다. 안 그러면 또 사라진다
+                let stray = its.filter { x in guard let l = x.s("lockerId") else { return true }; return lockerOf[l] == nil }
+                let strayTop = stray.filter { x in guard let p = x.s("parentId") else { return true }; return !alive.contains(p) }
+                if !strayTop.isEmpty {
+                    Section {
+                        Text("▸ " + I18n.t("수납칸을 찾지 못한 물품"))
+                        Text(I18n.t("기록은 그대로 있습니다. 도면에서 칸을 만든 뒤 [이동]으로 옮겨 주세요.")).font(.caption)
+                        ForEach(sortItems(strayTop, sort)) { it in
+                            ListRow(it: it, child: false, locked: st.locked, items: its) { isNew = false; edit = it }
+                            if it.b("box") { ForEach(sortItems(its.filter { $0.s("parentId") == it.id }, sort)) { c in
+                                ListRow(it: c, child: true, locked: st.locked, items: its) { isNew = false; edit = c }
+                            } }
+                        }
+                    } header: {
+                        HStack { Text(I18n.t("미배치")).bold(); Spacer(); Text(I18n.tsub("{n}개", ["n": strayTop.count])).font(.caption) }
+                    }
+                }
+                Text(I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", ["a": its.count, "b": lks.count])).font(.caption)
             }.listStyle(.plain)
             }
         }
         .padding(.horizontal, 12)
-        .onAppear { items.watch(st.boat?.id, "items"); lockers.watch(st.boat?.id, "lockers") }
-        .onChange(of: st.cur) { _ in items.watch(st.boat?.id, "items"); lockers.watch(st.boat?.id, "lockers") }
+        .onAppear { watch() }
+        .onChange(of: st.cur) { _ in watch() }
         .sheet(item: $edit) { e in ItemEditView(e: e, all: its, isNew: isNew) { edit = nil } }
     }
+}
 
-    private func addTo(_ l: J) {
-        isNew = true
-        edit = J(o: ["id": Store.newNumId(), "lockerId": l.o["id"] ?? NSNull(), "locker": l.o["label"] ?? NSNull(), "zone": l.o["zone"] ?? NSNull(),
-                     "name": "", "qty": "1", "unit": "", "note": "", "min": NSNull(), "gearId": "", "photos": [Any](), "box": false, "parentId": NSNull()])
-    }
-
-    private func path(_ it: J, _ its: [J], _ lockerOf: [String: J]) -> String {
-        var p = lockerOf[it.s("lockerId") ?? ""].map { I18n.t($0.s("zone") ?? "") + " · " + I18n.t($0.s("label") ?? "") } ?? "?"
-        if let pid = it.s("parentId"), let b = its.first(where: { $0.id == pid }) { p += " › 📦 " + (b.s("name") ?? "") }
-        return p
-    }
-
-    @ViewBuilder private func row(_ it: J, child: Bool, _ its: [J], _ lockerOf: [String: J]) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                VStack(alignment: .leading) {
-                    Text((it.b("box") ? "📦 " : "") + ((it.s("name") ?? "").isEmpty ? I18n.t("(이름 없음)") : it.s("name")!)).lineLimit(2)
-                    if let n = it.s("note"), !n.isEmpty { Text(n).font(.caption).foregroundStyle(.secondary) }
-                }
-                Spacer()
-                if !st.locked { Button("−") { step(it, -1) }.buttonStyle(.borderless) }
-                Text((it.s("qty") ?? "") + (it.s("unit") ?? ""))
-                if !st.locked { Button("+") { step(it, 1) }.buttonStyle(.borderless) }
+// 옛 rowHTML — 목록 한 줄: 📷 · 이름(└ 상자 속 · 📦 상자) · ×수량(최소 밑이면 빨강·노랑) · 비고 · [이동][수정][✕]
+//   잠그면 [이동][수정][✕] 는 감춘다 (body.locked .pm .pe .pd)
+private struct ListRow: View {
+    let it: J, child: Bool, locked: Bool, items: [J]
+    let onEdit: () -> Void
+    @State private var view: ViewAt? = nil
+    var body: some View {
+        let look = Store.shared.theme
+        let photos = Photos.strs(it.o["photos"])
+        let low = Logic.stockLow([it]).first
+        let name = (it.s("name") ?? "").trimmingCharacters(in: .whitespaces).isEmpty ? I18n.t("(이름 없음)") : it.s("name")!
+        HStack(spacing: 4) {
+            if !photos.isEmpty {
+                Button("📷" + (photos.count > 1 ? "\(photos.count)" : "")) { view = ViewAt(id: 0) }.buttonStyle(.borderless)
             }
-            if open == it.id {
-                Text(path(it, its, lockerOf)).font(.caption)
-                if !st.locked { Button(I18n.t("수정")) { isNew = false; edit = it }.buttonStyle(.borderless) }
+            Text((child ? "└ " : "") + (it.b("box") ? "📦 " : "") + name).lineLimit(2)
+                .foregroundStyle(it.b("box") ? OldColor.of(0xE8C890, look) : child ? OldColor.of(0xA8C0D8, look) : OldColor.of(0xC0D8F0, look))
+            Text("×" + (it.s("qty") ?? "") + (it.s("unit") ?? "")).foregroundStyle(OldColor.of(0x7AEFAA, look)).padding(.horizontal, 4)
+            if let low {
+                Text(low.have == 0 ? I18n.t("없음") : I18n.tsub("최소 {n}", ["n": fmtN(low.need) + (it.s("unit") ?? "")]))
+                    .bold().foregroundStyle(OldColor.of(low.have == 0 ? 0xF05B52 : 0xE8B33C, look))
+            }
+            if let n = it.s("note"), !n.trimmingCharacters(in: .whitespaces).isEmpty {
+                Text(n).font(.system(size: 11)).foregroundStyle(OldColor.of(0x7A98B0, look)).lineLimit(2)
+            }
+            Spacer(minLength: 2)
+            if !locked {
+                Button(I18n.t("이동")) { StowMv.shared.listMove(it) }.font(.system(size: 12)).foregroundStyle(OldColor.of(0x7FD1AC, look)).buttonStyle(.borderless)
+                Button(I18n.t("수정"), action: onEdit).font(.system(size: 12)).foregroundStyle(OldColor.of(0x9CC6E8, look)).buttonStyle(.borderless)
+                // 옛 deleteItem — 묻지 않고 휴지통으로 (휴지통에서 되살린다)
+                Button("✕") { Store.shared.deleteItems([it.id], all: items) }.font(.system(size: 12)).foregroundStyle(OldColor.of(0xDD8078, look)).buttonStyle(.borderless)
             }
         }
-        .padding(.leading, child ? 20 : 0)
-        .contentShape(Rectangle())
-        .onTapGesture { open = open == it.id ? nil : it.id }
+        .padding(.leading, child ? 18 : 0)
+        .fullScreenCover(item: $view) { v in PhotoViewer(list: photos, start: v.id) { view = nil } }
     }
-
-    private func step(_ it: J, _ d: Double) { qtyStep(it, d) }
 }
+private func fmtN(_ d: Double) -> String { d == d.rounded() ? String(Int64(d)) : String(d) }
 
 struct ItemEditView: View {
     let e: J; let all: [J]; let isNew: Bool; var onClose: () -> Void

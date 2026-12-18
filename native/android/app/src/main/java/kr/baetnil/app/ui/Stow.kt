@@ -48,7 +48,6 @@ fun Stow() {
     var q by remember { mutableStateOf("") }
     var sort by remember { mutableStateOf("name") }
     var sortOpen by remember { mutableStateOf(false) }
-    var open by remember { mutableStateOf<String?>(null) }
     var edit by remember { mutableStateOf<JsonObject?>(null) }
     var addTo by remember { mutableStateOf<JsonObject?>(null) }
     // 옛 앱 view — 처음은 「도면」. 단추 글은 갈 곳(도면이면 「목록」, 목록이면 「도면」). 옮기기 · 도면 보기가 같은 것을 바꾼다
@@ -73,7 +72,7 @@ fun Stow() {
 
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton({ StowMv.view.value = if (view == "map") "list" else "map" }) { Text(t(if (view == "map") "목록" else "도면")) }
+            OutlinedButton({ StowMv.toggleView() }) { Text(t(if (view == "map") "목록" else "도면")) }
             Box {
                 OutlinedButton({ sortOpen = true }) { Text(t(SORT_MODES.first { it.first == sort }.second) + " ▾") }
                 DropdownMenu(sortOpen, { sortOpen = false }) {
@@ -81,20 +80,14 @@ fun Stow() {
                 }
             }
         }
-        OutlinedTextField(q, { q = it }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
+        var srShow by remember { mutableStateOf(false) }   // 옛 sRes.style.display — 결과를 누르면 닫히고, 글을 고치면 다시 뜬다
+        val focusMgr = androidx.compose.ui.platform.LocalFocusManager.current
+        OutlinedTextField(q, { q = it; srShow = true }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
             placeholder = { Text(t("물품 검색 (이름 또는 비고로 위치 찾기)")) }, singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
-
-        if (q.isNotBlank()) {
-            val hit = items.filter { (it.s("name") ?: "").contains(q, true) || (it.s("note") ?: "").contains(q, true) }
-            LazyColumn(Modifier.weight(1f)) {
-                items(sortItems(hit, sort), key = { it.s("id")!! }) { it ->
-                    ItemRow(it, false, open == it.s("id"), locked, items, lockers, { open = if (open == it.s("id")) null else it.s("id") }, { edit = it })
-                }
-            }
-            PickBar(items, lockers, locked)
-            return@Column
-        }
+        // 옛 #searchResults 는 도면 · 목록 위에 겹쳐 뜬다 (아래 화면은 그대로)
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Column(Modifier.fillMaxSize()) {
         if (view == "map") {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { StowPlan(lockers, items, locked) }
             return@Column
@@ -155,6 +148,11 @@ fun Stow() {
                 }
             }
             item { Spacer(Modifier.height(24.dp)); Text(t("전체 {a}개 물품 · {b}개 수납칸").replace("{a}", items.size.toString()).replace("{b}", lockers.size.toString()), fontSize = 12.sp) }
+        }
+    }
+        if (srShow && q.isNotBlank()) {
+            SearchResults(q, items, lockers) { it -> srShow = false; focusMgr.clearFocus(); StowMv.goToItem(it, items) }
+        }
         }
     }
 

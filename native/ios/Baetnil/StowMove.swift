@@ -17,6 +17,7 @@ final class StowMv: ObservableObject {
     @Published var pickOn = false               // 옛 pickOn — 선택 모드
     @Published var pickSet: [String] = []       // 고른 차례대로 (합치기는 맨 처음 것이 남는다)
     @Published var focus: MvFocus? = nil        // 옛 mapFocusLocker — 확대할 칸
+    @Published var hl: String? = nil            // 옛 hlId — 검색에서 고른 물품을 칸 차림에서 2.5초 노랗게
     let maint = RecList()                       // 물품 카드의 「장비」 줄
     private var seq = 0
     // 도면에서 고르기 전에 있던 자리 (취소하면 그 자리로)
@@ -33,6 +34,15 @@ final class StowMv: ObservableObject {
         guard let lk else { Say.tell(I18n.t("이 물품은 아직 수납칸에 넣지 않았습니다")); return }
         open = nil; inBox = nil
         view = "map"; focusOn(lk)
+    }
+    // 옛 goToItem — 검색 결과를 누르면: 결과를 닫고 도면으로, 그 칸(상자면 상자 속)을 열고 그 물품을 2.5초 표시
+    func goToItem(_ it: J, _ items: [J]) {
+        view = "map"
+        if let p = it.s("parentId"), let b = find(items, p) { inBox = p; open = b.s("lockerId") }
+        else { inBox = nil; open = it.s("lockerId") }
+        let id = it.id
+        hl = id
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { MainActor.assumeIsolated { if self.hl == id { self.hl = nil } } }
     }
     // 옛 mvFromMap — 도면에서 고르기 시작
     func fromMap(_ id: String, _ items: [J], _ lockers: [J]) {
@@ -311,6 +321,8 @@ struct ItemRow: View {
         .padding(.leading, child ? 24 : 0)
         .background(box ? RoundedRectangle(cornerRadius: 10).fill(OldColor.of(0xD9AE63, 0.10, look)) : nil)
         .overlay(box ? RoundedRectangle(cornerRadius: 10).stroke(OldColor.of(0xD9AE63, 0.28, look), lineWidth: 1) : nil)
+        // 옛 .it.hl — 검색에서 찾아온 물품 (노란 안쪽 테두리 1.5px)
+        .overlay(mv.hl == id ? RoundedRectangle(cornerRadius: 10).strokeBorder(OldColor.of(0xD9AE63, look), lineWidth: 1.5) : nil)
         .fullScreenCover(item: $view) { v in PhotoViewer(list: photos, start: v.id) { view = nil } }
     }
 }
@@ -443,5 +455,47 @@ struct MvAskBox: View {
             }
         }
         .presentationDetents([.medium])
+    }
+}
+
+// 옛 #searchResults — 검색창 밑에 뜨는 결과 (최대 40개): 사진 · 이름 · 위치 · ×수량. 누르면 goToItem
+struct SearchResults: View {
+    let q: String, items: [J], lockers: [J]
+    let onPick: (J) -> Void
+    var body: some View {
+        let look = Store.shared.theme
+        let nq = q.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+        let norm: (String?) -> String = { ($0 ?? "").trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression) }
+        let hits = Array(items.filter { norm($0.s("name")).contains(nq) || norm($0.s("note")).contains(nq) }.prefix(40))
+        ScrollView {
+            VStack(spacing: 0) {
+                if hits.isEmpty {
+                    Text(I18n.t("검색 결과 없음")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x3A5A7A, look)).frame(maxWidth: .infinity).padding(11)
+                }
+                ForEach(hits) { it in
+                    Button { onPick(it) } label: {
+                        HStack(spacing: 9) {
+                            if let p0 = Photos.strs(it.o["photos"]).first {
+                                PhotoImg(src: p0, want: 120).frame(width: 34, height: 34).clipShape(RoundedRectangle(cornerRadius: 4))
+                                    .overlay(RoundedRectangle(cornerRadius: 4).stroke(OldColor.of(0x2A5A8A, look), lineWidth: 1))
+                            }
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text((it.b("box") ? "📦 " : "") + (it.s("name") ?? "")).font(.system(size: 13, weight: .semibold)).foregroundStyle(OldColor.of(0xC8DFF0, look))
+                                Text(locPath(it, items, lockers)).font(.system(size: 11)).foregroundStyle(OldColor.of(0x5A9AC0, look))
+                            }
+                            Spacer(minLength: 4)
+                            Text("×" + (it.s("qty") ?? "") + (it.s("unit") ?? "")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x7AEFAA, look))
+                        }
+                        .padding(.horizontal, 13).padding(.vertical, 11).contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                    Divider().overlay(OldColor.of(0xFFFFFF, 0.06, look))
+                }
+            }
+        }
+        .frame(maxHeight: UIScreen.main.bounds.height * 0.55).fixedSize(horizontal: false, vertical: true)
+        .background(OldColor.of(0x0B1B2A, look), in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(OldColor.of(0xFFFFFF, 0.10, look), lineWidth: 1))
+        .shadow(color: .black.opacity(0.55), radius: 17, y: 14)
+        .padding(.horizontal, 8).padding(.top, 4)
     }
 }
