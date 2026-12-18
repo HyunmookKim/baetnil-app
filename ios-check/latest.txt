@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #501
+워크플로: iOS build check (ios-check) #500
 결과: success
-커밋: 37d8406 5.69 (2/2) — 장터 돈 단위·자료 우회·한국 자료 문·특보 문구·앱 안 브라우저 로그인·뉴스 요약·OSM 타일 기한…
-시작: 2026-12-18T15:42:26Z · 끝: 2026-12-18T15:51:26Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50329515466
+커밋: 2185ba5 5.69 (1/2) — 지역은 나라 먼저: 나라 249(CLDR)·지역(한국 10·일본 47·러시아 83), 글·장터·정박지
+시작: 2026-12-18T15:40:02Z · 끝: 2026-12-18T15:53:28Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50329043552
 
 ── 작업: build → success
   1. Set up job → success
