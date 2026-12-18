@@ -339,7 +339,7 @@ struct BoatSubView: View {
     private static let INNER: [String: [(String, String)]] = [
         "maint": [("mlog","정비수첩"),("repair","수리"),("fuel","연료")],
         "gear": [("gear","장비 목록"),("maint","정기점검"),("review","리뷰")],
-        "docs": [("docs","문서"),("contact","연락처")],
+        "docs": [("docs","문서"),("papers","이력"),("contact","연락처")],
     ]
     var body: some View {
         let opts = BoatSubView.INNER[sub]
@@ -355,6 +355,7 @@ struct BoatSubView: View {
             case "review": RecScreen(k: Kinds.review)
             case "voyage": RecScreen(k: Kinds.voyage)
             case "docs": RecScreen(k: Kinds.vdoc)
+            case "papers": PapersView()
             case "contact": RecScreen(k: Kinds.contact)
             default: EmptyView()
             }

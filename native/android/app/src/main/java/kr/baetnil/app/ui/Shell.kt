@@ -281,7 +281,7 @@ fun BoatSetup(onDone: () -> Unit) {
 private val INNER = mapOf(
     "maint" to listOf("mlog" to "정비수첩", "repair" to "수리", "fuel" to "연료"),
     "gear" to listOf("gear" to "장비 목록", "maint" to "정기점검", "review" to "리뷰"),
-    "docs" to listOf("docs" to "문서", "contact" to "연락처"),
+    "docs" to listOf("docs" to "문서", "papers" to "이력", "contact" to "연락처"),
 )
 
 @Composable
@@ -306,6 +306,7 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
             "review" -> RecScreen(Kinds.review)
             "voyage" -> RecScreen(Kinds.voyage)
             "docs" -> RecScreen(Kinds.vdoc)
+            "papers" -> PapersScreen()
             "contact" -> RecScreen(Kinds.contact)
         }
     }
