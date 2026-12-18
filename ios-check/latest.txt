@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #486
+워크플로: iOS build check (ios-check) #485
 결과: success
-커밋: 2844c6d 9 도움말: 옛 HELP·helpBtn·openHelp 두 앱 — 모델·주기·수리 상태·입항 안내(굵은 글·회색 근거)·제원…
-시작: 2026-12-18T10:07:04Z · 끝: 2026-12-18T10:17:01Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50272758754
+커밋: 5a6415c 3 파일로 저장 · 파일에서 불러오기 (두 앱, 옛 backupData · restoreData · saveHere 그대로)
+시작: 2026-12-18T10:00:05Z · 끝: 2026-12-18T10:18:03Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50271578145
 
 ── 작업: build → success
   1. Set up job → success
