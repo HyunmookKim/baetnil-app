@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #122
-결과: failure
-커밋: 392dfae 물품 옮기기 아이폰 — 도면 · 목록 · 칸 차림 연결 (옛 mvBanner/mvHit/mvAskBox/mapFocusLoc…
-시작: 2026-12-18T09:25:51Z · 끝: 2026-12-18T09:40:53Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50266089897
+워크플로: 새 앱 빌드 (native-build) #124
+결과: success
+커밋: 0260617 빌드 실패 고침: PlanNoti.kt Auth import 빠짐 · StowMove.swift 긴 글자 잇기(type-ch…
+시작: 2026-12-18T09:43:40Z · 끝: 2026-12-18T10:00:23Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50268955726
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,5 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → cancelled
-
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
