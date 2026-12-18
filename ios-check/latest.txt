@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #503
+워크플로: iOS build check (ios-check) #504
 결과: success
-커밋: 5a64dfc 검사 5.69 — 자동검사 글쓰기 칸을 번호 대신 이름으로 찾음 (국가 칸이 생겨 제목 ff2→ff3)
-시작: 2026-12-18T16:10:48Z · 끝: 2026-12-18T16:20:36Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50334894627
+커밋: 93e21d4 5.70 — 컴퓨터 큰 화면에서 가운데 한 줄(720px) · 앱 안 브라우저에 X(Twitter) 추가
+시작: 2026-12-18T16:19:24Z · 끝: 2026-12-18T16:24:12Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50336560114
 
 ── 작업: build → success
   1. Set up job → success
