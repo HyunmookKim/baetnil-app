@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #490
+워크플로: iOS build check (ios-check) #491
 결과: success
-커밋: 1493580 11 휴지통 화면을 옛 openTrash 그대로 (두 앱): 「복원」, 갈래 칩(전체 n · 갈래 n, 둘 이상일 때), 갈…
-시작: 2026-12-18T10:29:51Z · 끝: 2026-12-18T10:34:51Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50276463017
+커밋: 43eb9bf 새 앱 판 번호 6.00 (versionCode 6000) · 스토어 올리기 막음(confirm 「올려라」 없으면 실패, 푸…
+시작: 2026-12-18T10:34:10Z · 끝: 2026-12-18T10:44:26Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50277190149
 
 ── 작업: build → success
   1. Set up job → success
