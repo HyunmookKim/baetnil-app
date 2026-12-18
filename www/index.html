@@ -21174,7 +21174,7 @@ function openMuted(){
   const ids = hiddenPeople();
   const P = document.getElementById('mrPanel');
   if(!P) return;
-  P.innerHTML = `<div class="mrhead"><b>${esc(t('차단한 사람'))}</b><span style="flex:1"></span></div>`
+  P.innerHTML = `<div class="mrhead" data-up="openSettings()"><b>${esc(t('차단한 사람'))}</b><span style="flex:1"></span></div>`
     + (ids.length
         ? ids.map(id => `<div class="fleet"><div class="fmain">
             <div class="fname">${esc(mutedName(id) || t('(이름 없음)'))}</div>
@@ -23369,8 +23369,14 @@ function expRowsHtml(){
     rows.slice(0, 30).forEach(o => {
       const bid = o.b && o.b.id; if(!bid || seen[bid]) return;
       seen[bid] = 1;
-      trAuto('boatPublic', bid, pubBoatText(o.b));
+      trAuto('boatPublic', bid, pubBoatText(o.b), '', o.b);
     });
+    // ★ 5.67 — 옛 정비 기록(maint 배열) 제목과 장비 이름은 서버가 배째로 옮기지 않는다 → 글자 길(trText)로 옮긴다
+    if(kind === 'maint'){
+      const ws = [];
+      rows.slice(0, 30).forEach(o => { if(o.r._old && o.r.title) ws.push(o.r.title); if(o.r.gear) ws.push(o.r.gear); });
+      trWordsAuto(ws, () => { const W = document.getElementById('exploreRows'); if(W) W.innerHTML = exploreRowsHtml(); });
+    }
   }catch(_){}
   return rows.slice(0, 200).map(o => {
     const b = o.b, r = o.r;
@@ -23385,12 +23391,12 @@ function expRowsHtml(){
           <div class="fsub">${esc(sub)}</div>${by}</div></div>`;
     }
     if(kind === 'maint'){
-      const sub = [r.gear || [r.maker, r.model].filter(Boolean).join(' '),
+      const sub = [(r.gear ? trWord(r.gear) : '') || [r.maker, r.model].filter(Boolean).join(' '),
                    r.kind && t(r.kind), r.date,
                    r.work && tsub('소요 시간 {v}', { v: durText(r.work) || r.work })]
                   .filter(Boolean).join(' · ');
       return `<div class="fleet" onclick="expOpen('${jsq(b.id)}','maint','${jsq(String(r.id))}')">
-        <div class="fmain"><div class="fname">${esc(trIn(r._old ? 'maint' : 'mlog', r.id, 'title', r.title||'', b.id))}
+        <div class="fmain"><div class="fname">${esc(r._old ? trWord(r.title||'') : trIn('mlog', r.id, 'title', r.title||'', b.id))}
           <span class="chip">${esc(tsub('{n}단계', { n:(r.how||[]).length }))}</span>
           ${r.hard?`<span class="rvst">${esc(howHardText(r.hard))}</span>`:''}</div>
           <div class="fsub">${esc(sub)}</div>${by}</div></div>`;
@@ -23859,7 +23865,7 @@ function paintBoatPage(){
       ${할일}${탭줄}</div>
     <div class="postmeta"><span class="chip">${esc(t(x.typeName||''))}</span>
       ${x.biz?`<span class="chip notice">${esc(t('영업'))}</span>`:''}${esc(boatShowPort(x) || '')}</div>
-    ${(boatPageTab === 'intro' && (x.intro||[]).length)
+    ${(TR_DOC[trKey('boatPublic', x.id)] = x, '')}${(boatPageTab === 'intro' && (x.intro||[]).length)
       ? trBar('boatPublic', x.id, pubBoatText(x)) : ''}
     ${mine ? `<div class="mrnone">${esc(t('이미 이 배의 구성원입니다'))}</div>`
       : `<div class="mrrow" style="padding:12px 0">
@@ -23868,6 +23874,8 @@ function paintBoatPage(){
                   : `<div class="mrnone">${esc(t('아직 공개한 자료가 없습니다.'))}</div>`}
 `;
   showPanel(P);
+  // ★ 5.67 — 소개 탭이 아니거나 소개가 없는 배도 기록 제목을 옮긴다 (전에는 소개 탭의 번역 줄만 옮기기를 시작했다)
+  try{ trAuto('boatPublic', x.id, pubBoatText(x), '', x); }catch(_){}
   // 지도는 화면이 붙은 뒤에 켠다
   try{ requestAnimationFrame(()=> pubTrkPaint()); }catch(_){ pubTrkPaint(); }
 }
@@ -27856,7 +27864,7 @@ function lkAdd(rect, zone, label){
 // 도형은 그림일 뿐이고, 물품은 수납칸에만 들어간다.
 // 앱 버전. 여기 한 곳만 고치면 화면 표시가 따라온다.
 // sw.js 의 캐시 이름(baetnil-x.y)과 같아야 한다 — 검사에서 확인한다.
-const APP_VER = '5.65';
+const APP_VER = '5.67';
 // 수납칸 모양. 좌표(x,y,w,h)는 그대로 두고 겉모습만 바꾼다 —
 // 옛 칸은 shape 가 없으므로 저절로 네모가 된다.
 const LK_SHAPES = [
@@ -36704,10 +36712,12 @@ async function newsLoadIf(){
   }
 }
 // 관심 분야 고르기 — 한국 소식과 해외 소식을 한 화면에서
-async function openNotiCats(){
+async function openNotiCats(from){
+  // ★ 5.67 — 알림 설정에서 열면 뒤로 가기는 알림으로. 뉴스 화면에서 열면 예전처럼 창을 닫는다.
+  const upA = from === 'news' ? '' : ' data-up="openNoti()"';
   const P = document.getElementById('mrPanel');
   if(!P) return;
-  P.innerHTML = `<div class="mrhead"><b>${t('관심 분야')}</b><span style="flex:1"></span></div>`
+  P.innerHTML = `<div class="mrhead"${upA}><b>${t('관심 분야')}</b><span style="flex:1"></span></div>`
     + `<div class="mrnone">${esc(t('불러오는 중…'))}</div>`;
   showPanel(P);
   setHeadTitle('관심 분야');
@@ -36721,7 +36731,7 @@ async function openNotiCats(){
       + `</div>`;
   };
   const body = block('kr', newsHomeName()) + block('ww', t('세계 소식'));   // ★ 5.46 뉴스 탭 칸 이름과 같게
-  P.innerHTML = `<div class="mrhead"><b>${t('관심 분야')}</b><span style="flex:1"></span></div>`
+  P.innerHTML = `<div class="mrhead"${upA}><b>${t('관심 분야')}</b><span style="flex:1"></span></div>`
     + `<div class="mrnone" style="text-align:left">${esc(t('선택한 분야의 소식만 매일 아침 한 번에 알려 드립니다.'))}</div>`
     + (body || `<div class="mrnone">${esc(t('아직 수집된 소식이 없어 선택할 분야가 없습니다.'))}</div>`)
     + notiSoonHtml();
@@ -36730,7 +36740,7 @@ async function openNotiCats(){
 async function openNotiSubs(){
   const P = document.getElementById('mrPanel');
   if(!P) return;
-  P.innerHTML = `<div class="mrhead"><b>${t('구독한 연재')}</b><span style="flex:1"></span></div>`
+  P.innerHTML = `<div class="mrhead" data-up="openNoti()"><b>${t('구독한 연재')}</b><span style="flex:1"></span></div>`
     + `<div class="mrnone">${esc(t('불러오는 중…'))}</div>`;
   showPanel(P);
   setHeadTitle('구독한 연재');
@@ -36738,7 +36748,7 @@ async function openNotiSubs(){
   try{ await loadSeries(); names = seriesNames(); }catch(_){}
   // 없어진 연재라도 구독해 두었으면 보여 준다 — 끄지 못하면 갇힌다
   notiGet().series.forEach(n=>{ if(names.indexOf(n) < 0) names.push(n); });
-  P.innerHTML = `<div class="mrhead"><b>${t('구독한 연재')}</b><span style="flex:1"></span></div>`
+  P.innerHTML = `<div class="mrhead" data-up="openNoti()"><b>${t('구독한 연재')}</b><span style="flex:1"></span></div>`
     + (names.length
         ? names.map(n=>`<div class="mrrow notirow">
              <span class="mrv" style="flex:1;min-width:0">${esc(n)}</span>
@@ -36777,7 +36787,7 @@ function openNoti(){
   const lbl = s => `<div class="notilbl">${esc(s)}</div>`;
   const off = !d.on;
 
-  P.innerHTML = `<div class="mrhead"><b>${t('알림')}</b><span style="flex:1"></span></div>`
+  P.innerHTML = `<div class="mrhead" data-up="openSettings()"><b>${t('알림')}</b><span style="flex:1"></span></div>`
     + row(t('알림 받기'), t('이 설정을 끄면 아래 알림이 모두 꺼집니다'), d.on, 'notiToggleAll()')
     + `<div class="${off?'notioff':''}">`
       + lbl(t('나에게 오는 알림'))
@@ -36867,7 +36877,7 @@ function openSettings(){
     + lbl(t('커뮤니티'))
     + row(t('차단한 사람'), t('차단을 해제하면 그 사람의 글이 다시 보입니다'), 'openMuted()')
     + lbl(t('앱'))
-    + row(t('약관 · 개인정보'), t('이용약관 · 개인정보 처리방침'), "openLegal('terms')");
+    + row(t('약관 · 개인정보'), t('이용약관 · 개인정보 처리방침'), "legalNext='openSettings()';openLegal('terms')");
   showPanel(P);
   setHeadTitle('설정');
   try{ paintPhotoRow(); }catch(_){}
@@ -36889,7 +36899,7 @@ function lookSay(){
 function openLook(){
   const P = document.getElementById('mrPanel'); if(!P || !window.btLook) return;
   const th = window.btLook.theme(), fs = window.btLook.size();
-  P.innerHTML = `<div class="mrhead"><b>${esc(t('화면'))}</b><span style="flex:1"></span></div>
+  P.innerHTML = `<div class="mrhead" data-up="openSettings()"><b>${esc(t('화면'))}</b><span style="flex:1"></span></div>
     <div class="secl">${esc(t('테마'))}</div>`
     + LOOK_THEMES.map(x => `<div class="mrrow setrow" onclick="lookPick('theme','${x.k}')">
         <div style="flex:1;min-width:0"><b class="mrv" style="display:block">${esc(t(x.name))}</b>
@@ -36912,7 +36922,7 @@ function openLook(){
 function openTrkInt(){
   const P = document.getElementById('mrPanel'); if(!P) return;
   const cur = trkIntSec();
-  P.innerHTML = `<div class="mrhead"><b>${esc(t('기록 간격'))}</b><span style="flex:1"></span></div>`
+  P.innerHTML = `<div class="mrhead" data-up="openSettings()"><b>${esc(t('기록 간격'))}</b><span style="flex:1"></span></div>`
     + TRK_INT_OPTS.map(sec => `<div class="mrrow setrow" onclick="trkIntPick(${sec})">
         <div style="flex:1;min-width:0"><b class="mrv" style="display:block">${esc(trkIntLabel(sec))}</b></div>
         <button class="minib ${sec === cur ? 'grn' : 'blu'}">${esc(sec === cur ? t('선택됨') : t('선택'))}</button></div>`).join('');
@@ -37028,7 +37038,7 @@ function openCc(){
   const P = document.getElementById('mrPanel');
   if(!P) return;
   const cur = boatCc();
-  P.innerHTML = `<div class="mrhead"><b>${esc(t('국가'))}</b><span style="flex:1"></span></div>`
+  P.innerHTML = `<div class="mrhead" data-up="openSettings()"><b>${esc(t('국가'))}</b><span style="flex:1"></span></div>`
     + COUNTRIES.map(c=>`<div class="mrrow">
         <span class="mrm" style="flex:1">${esc(t(c.name))}</span>
         <button class="minib ${c.k===cur?'grn':'blu'}" onclick="pickCc('${c.k}')">${
@@ -37064,7 +37074,7 @@ function openLang(){
   const P = document.getElementById('mrPanel');
   if(!P) return;
   const cur = langNow();
-  P.innerHTML = `<div class="mrhead"><b>${t('언어')}</b><span style="flex:1"></span></div>`
+  P.innerHTML = `<div class="mrhead" data-up="openSettings()"><b>${t('언어')}</b><span style="flex:1"></span></div>`
     + langReady().map(x=>`<div class="mrrow">
         <span class="mrm" style="flex:1">${esc(x.name)}</span>
         <button class="minib ${x.v===cur?'grn':'blu'}" onclick="setLang('${x.v}')">${
@@ -37091,6 +37101,33 @@ function openLang(){
 const TR_ON   = {};   // 'community:ab12'      → 지금 옮긴 것을 보고 있다
 const TR_GOT  = {};   // 'community:ab12:en'   → 옮겨 온 것
 const TR_BUSY = {};   // 부르는 중 (두 번 누르면 두 번 부른다)
+// ★★★ 5.67 — 배 하나를 통째로 옮긴 것(boatPublic/{배}/tr/{말})이 한 번 생기면 함수를 다시 안 불렀다.
+//   서버는 한 번에 배열 글 12000자까지만 옮기고, 다시 부르면 빠진 칸만 마저 옮긴다(listNeed).
+//   그런데 앱이 담아 둔 것만 읽고 끝나서, 기록이 많은 배는 뒤쪽 제목이 영영 원문으로 남았다(사장님 신고 2026-12-17).
+//   이제 배 문서를 들고 있다가 빠진 칸이 있으면 함수를 다시 부른다 — 서버 listNeed 와 같은 셈.
+const TR_DOC = {};    // 'boatPublic:id' → 목록·배 페이지에서 받은 배 문서 (빠진 칸 세기에만 쓴다)
+window.TR_DOC = TR_DOC;
+const TR_LIST_F = { mlog:['title','note','used'], voyage:['title','note','from','to'],
+                    review:['title','text','bad','note','used'] };   // 서버 OK.boatPublic.list 와 같아야 한다
+function trMissing(d, kept){
+  let n = 0;
+  if(!d) return 0;
+  kept = kept || {};
+  ['name','port'].forEach(f => { if(kept[f] == null && String(d[f] || '').trim()) n++; });
+  try{ if(kept.intro == null && typeof blocksText === 'function' && String(blocksText(d.intro || []) || '').trim()) n++; }catch(_){}
+  const L = kept.L || {};
+  Object.keys(TR_LIST_F).forEach(arr => {
+    (Array.isArray(d[arr]) ? d[arr] : []).forEach(r => {
+      if(!r || r.id == null) return;
+      const cur = (L[arr] || {})[String(r.id)] || {};
+      TR_LIST_F[arr].forEach(f => { if(cur[f] == null && String(r[f] || '').trim()) n++; });
+      if(arr === 'mlog' && Array.isArray(r.how))
+        r.how.forEach((h, i) => { if(cur['h' + i] == null && String((h || {}).v || '').trim()) n++; });
+    });
+  });
+  return n;
+}
+window.trMissing = trMissing;
 
 function trKey(coll, id){ return String(coll) + ':' + String(id); }
 
@@ -37206,7 +37243,12 @@ function trBar(coll, id, src, cmt){
   // ★ (2026-11-03, 뉴스와 같은 꼴) 옮겨 둔 것이 있으면 인터넷·로그인이 없어도 「번역 보기」 로 돌아갈 수 있다.
   //   예전에는 아래 두 줄에 막혀, 바다에서(인터넷 없음) 「원문 보기」 를 누르면 돌아올 단추가 사라졌다.
   const 옮겨둠 = !!(TR_SKIP[key] && TR_GOT[key + ':' + langNow()]);
-  if(!옮겨둠 && !meUid()) return '';                                   // 함수가 로그인한 사람만 받는다
+  // ★ 5.67 — 로그인 안 했어도 남이 옮겨 둔 것은 읽어 보여 준다 (함수는 안 부른다). 단추는 안 낸다.
+  if(!옮겨둠 && !meUid()){
+    const c0 = String(cmt == null ? '' : cmt).trim();
+    if(!TR_SKIP[key] && !trMine(src, c0)) trAuto(coll, id, src, c0);
+    return '';
+  }
   if(!옮겨둠 && navigator && navigator.onLine === false) return '';     // 인터넷이 없으면 못 옮긴다
   // ★ 글과 댓글을 따로 견준다.
   //   둘 다 내 말이면 아무것도 안 낸다 — 한국어뿐인 글에 번역 줄이 붙으면 고장으로 보인다.
@@ -37269,9 +37311,10 @@ function trMine(src, cmt){
   const c = String(cmt == null ? '' : cmt).trim();
   return trSameLang(src, langNow()) && (!c || trSameLang(c, langNow()));
 }
-function trAuto(coll, id, src, cmt){
+function trAuto(coll, id, src, cmt, doc){
   try{
-    if(!window.__tr || !meUid()) return;
+    if(doc) TR_DOC[trKey(coll, id)] = doc;
+    if(!window.__tr) return;            // ★ 5.67 — 로그인 안 했어도 남이 옮겨 둔 것은 읽는다 (trPump 가 함수는 안 부른다)
     if(navigator && navigator.onLine === false) return;
     const key = trKey(coll, id), lang = langNow();
     if(TR_SKIP[key] || TR_ON[key] || TR_BUSY[key]) return;
@@ -37290,8 +37333,24 @@ function trPump(){
       const key = job.key, lang = langNow();
       TR_BUSY[key] = true;
       try{
-        const got = await window.__tr.get(job.coll, job.id, lang);
+        const 로그인 = !!meUid();
+        const got = await window.__tr.get(job.coll, job.id, lang, !로그인);
         if(got){ TR_GOT[key + ':' + lang] = got; TR_ON[key] = true; }
+        // ★ 5.67 — 배는 빠진 칸이 줄어드는 동안만 최대 4번 더 부른다. 안 줄면 멈춘다(하루 한도 · 옮길 수 없는 칸 — 맴돌지 않게).
+        const d = TR_DOC[key];
+        if(로그인 && job.coll === 'boatPublic' && d && got){
+          let left = trMissing(d, got), round = 0;
+          while(left > 0 && round < 4){
+            round++;
+            try{ trRepaint(job.coll, job.id); }catch(_){}      // 옮긴 만큼 먼저 보여 준다
+            const g2 = await window.__tr.call(job.coll, job.id, lang);
+            if(!g2) break;
+            TR_GOT[key + ':' + lang] = g2;
+            const left2 = trMissing(d, g2);
+            if(left2 >= left) break;
+            left = left2;
+          }
+        }
       }catch(_){ /* 조용히 넘어간다 — 못 옮겼다고 화면을 막지 않는다 */ }
       TR_BUSY[key] = false;
       trRun--;
@@ -37324,7 +37383,7 @@ function trListAuto(coll, rows, srcOf){
       let src = '';
       try{ src = String(srcOf ? (srcOf(r) || '') : ''); }catch(_){}
       if(!src.trim()) return;
-      trAuto(coll, r.id, src);
+      trAuto(coll, r.id, src, '', coll === 'boatPublic' ? r : null);
     });
   }catch(_){}
 }
@@ -39408,15 +39467,19 @@ async function lgToggleConsent(){
   openLegal('location');
 }
 
-function openLegal(k){
+// ★ 5.67 — 설정에서 연 약관은 뒤로 가면 설정으로 (가입 화면에서 연 것은 그대로 창을 닫는다)
+let legalUp = '', legalNext = '';
+function openLegal(k, keep){
+  if(!keep) legalUp = legalNext;
+  legalNext = '';
   const key = LEGAL_DOCS[k] ? k : 'terms';
   const P = document.getElementById('mrPanel');
   if(!P) return;
   const set = legalSet();
-  P.innerHTML = `<div class="mrhead"><b>${esc(t('약관 및 정책'))}</b><span style="flex:1"></span></div>
+  P.innerHTML = `<div class="mrhead"${legalUp ? ` data-up="${legalUp}"` : ''}><b>${esc(t('약관 및 정책'))}</b><span style="flex:1"></span></div>
     <div class="subrow" style="display:flex">${
       Object.keys(LEGAL_DOCS).map(kk=>
-        `<button class="tab${kk===key?' on':''}" onclick="openLegal('${kk}')">${
+        `<button class="tab${kk===key?' on':''}" onclick="openLegal('${kk}',1)">${
           esc((set[kk] || LEGAL_DOCS[kk]).title)}</button>`).join('')}</div>
     <div class="postbody" style="padding:12px;white-space:pre-wrap;line-height:1.65">${
       /* ★ 5.45 — 본문의 **굵게** 를 굵은 글씨로 (여태 별표가 글자 그대로 보였다) */
@@ -50428,7 +50491,7 @@ async function renderNews(force){
   const nCat = notiGet().krCats.length + notiGet().wwCats.length;
   // ★ 5.30 — 단추와 빈 화면 글이 화면 끝에 붙어 있었다. 다른 줄처럼 양옆 20px
   const catBar = `<div class="mrrow" style="justify-content:flex-end;padding:6px 20px">
-      <button class="mrbtn subbtn" onclick="openNotiCats()">${esc(t('관심 분야 선택'))}${
+      <button class="mrbtn subbtn" onclick="openNotiCats('news')">${esc(t('관심 분야 선택'))}${
         nCat ? ` <span class="chip">${esc(String(nCat))}</span>` : ''}</button></div>`;
   let html = tabs;
   if(newsSub === 'kr'){
@@ -53658,13 +53721,25 @@ window.__boot = 'start';
     //   담는 것은 함수만 한다 — 앱에는 쓰기 권한이 없다 (규칙에서 막았다).
     const ffn = getFunctions(fapp, 'asia-northeast3');
     window.__tr = {
-      async get(coll, id, lang){
-        try{
-          const d = await getDoc(doc(fdb, String(coll), String(id), 'tr', String(lang)));
-          if(d.exists()) return d.data();
-        }catch(_){}
+      // 함수만 부른다 (담아 둔 것을 거치지 않는다)
+      async call(coll, id, lang){
         const r = await httpsCallable(ffn, 'tr')({ coll:String(coll), id:String(id), lang:String(lang) });
         return (r && r.data) || null;
+      },
+      // ★ 5.67 — 담아 둔 것이 있어도 배 문서에 빠진 칸이 있으면 함수를 부른다(서버가 빠진 칸만 마저 옮긴다).
+      //   only 면 담아 둔 것만 읽는다 — 로그인 안 한 사람도 남이 옮겨 둔 것은 본다(읽기는 규칙에서 누구나).
+      async get(coll, id, lang, only){
+        let kept = null;
+        try{
+          const d = await getDoc(doc(fdb, String(coll), String(id), 'tr', String(lang)));
+          if(d.exists()) kept = d.data();
+        }catch(_){}
+        if(only) return kept;
+        if(kept){
+          const src = (String(coll) === 'boatPublic' && window.TR_DOC) ? window.TR_DOC[String(coll) + ':' + String(id)] : null;
+          if(!src || !window.trMissing || window.trMissing(src, kept) === 0) return kept;
+        }
+        return await this.call(coll, id, lang);
       },
       // 파이어스토어에 없는 글(뉴스)은 글자를 그대로 넘긴다.
       // ★ 같은 글 묶음은 서버가 해시로 한 번만 옮기고 담아 둔다 — 다음 사람은 값이 안 든다.
