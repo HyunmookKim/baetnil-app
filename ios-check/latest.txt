@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #478
+워크플로: iOS build check (ios-check) #479
 결과: success
-커밋: e44b23c 빌드 고침: 되돌리기 알림 단추 안에서 기다림 함수(itemNow) 부름 → 따로 돌림. 푸시 전 검사에 「코루틴 밖 sus…
-시작: 2026-12-17T23:52:51Z · 끝: 2026-12-17T23:58:27Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50187186177
+커밋: 90bc100 안드로이드 빌드: 메이븐 저장소 받기 제한(429)일 때만 1분 쉬고 두 번까지 다시 (e44b23c 실패 원인 — 코드 아님)
+시작: 2026-12-18T09:20:12Z · 끝: 2026-12-18T09:25:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50265168515
 
 ── 작업: build → success
   1. Set up job → success
