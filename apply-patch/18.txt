@@ -1,0 +1,12 @@
+워크플로: 패치 붙이기 (apply-patch) #18
+결과: success
+커밋: c8af7fd 5.71 — 검정 화면 글씨·아이콘 무채색 (푸른 회색 빼기, 빨강·초록·노랑은 그대로) · 검사 dd563live 지역 10곳
+시작: 2026-12-18T16:58:22Z · 끝: 2026-12-18T16:58:41Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50343994100
+
+── 작업: apply → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아직 안 붙인 패치를 붙인다 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
