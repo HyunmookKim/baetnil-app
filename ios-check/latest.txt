@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #481
+워크플로: iOS build check (ios-check) #482
 결과: success
-커밋: 084b1ab 출항 예정 알림 두 앱 (옛 planNotiBox · planNotiSync · planNotiNow · planSetBef…
-시작: 2026-12-18T09:32:51Z · 끝: 2026-12-18T09:38:09Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50267211790
+커밋: 0260617 빌드 실패 고침: PlanNoti.kt Auth import 빠짐 · StowMove.swift 긴 글자 잇기(type-ch…
+시작: 2026-12-18T09:43:40Z · 끝: 2026-12-18T09:48:49Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50268955712
 
 ── 작업: build → success
   1. Set up job → success
