@@ -442,6 +442,16 @@ enum Kinds {
         order: { $0.sorted { (($0.s("date") ?? "") + ($0.s("timeOut") ?? "")) > (($1.s("date") ?? "") + ($1.s("timeOut") ?? "")) } },
         emptyLines: ["기록된 항해가 없습니다. 오른쪽 아래 [+]를 눌러 시작해 보세요."],
         addLabel: "+", onSet: pubSet,
+        // ★ 옛 앱 — 예정 항해에는 「나간 뒤」 칸(도착·거리·시간·항적)을 안 보여 준다. 시각은 날짜 바로 밑 (4.132)
+        fieldsOf: { o in
+            if (o.o["plan"] as? Bool) != true { return nil }
+            return [F(key: "title", label: "제목", ph: "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다"),
+                    F(key: "date", label: "날짜", type: .date),
+                    F(key: "timeOut", label: "출항 시각", type: .time),
+                    F(key: "kind", label: "종류", ph: "선택하거나 직접 입력하세요"),
+                    F(key: "crew", label: "동승자"),
+                    F(key: "from", label: "출발지"),
+                    F(key: "to", label: "도착지(예정)")] },
         // 옛 앱 voyBody — 제목 밑에 공개 줄(pubLvRow 'voyage'), 종류 밑에 위치 공개 줄(posLvRow)
         after: voyAfter)
 

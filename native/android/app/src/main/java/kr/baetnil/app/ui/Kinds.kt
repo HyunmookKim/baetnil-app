@@ -355,6 +355,15 @@ object Kinds {
                 Text(I18n.tsub("출발항에서 {n}해리를 넘습니다. 원거리 수상레저활동 신고 대상입니다 (해양경찰서).", mapOf("n" to Pub.TRIP_FAR_NM.toString())),
                     fontSize = 13.sp, lineHeight = 20.sp, color = LocalSem.current.amber, modifier = Modifier.padding(bottom = 8.dp))
             PosLvRow(o, edit, set) } } },
+        // ★ 옛 앱 — 예정 항해에는 「나간 뒤」 칸(도착·거리·시간·항적)을 안 보여 준다. 시각은 날짜 바로 밑 (4.132)
+        fieldsOf = { o -> if (!Ride.isPlan(o)) null else listOf(
+            F("title", "제목", ph = "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다"),
+            F("date", "날짜", FT.Date),
+            F("timeOut", "출항 시각", FT.Time),
+            F("kind", "종류", ph = "선택하거나 직접 입력하세요"),
+            F("crew", "동승자"),
+            F("from", "출발지"),
+            F("to", "도착지(예정)")) },
         addLabel = "+", onSet = pubSet)
 
     val contact = Kind("contact", "contacts", "연락처",

@@ -11,7 +11,8 @@ enum Say {
         var title: String? = nil; var ph: String? = nil; var got: ((String?) -> Void)? = nil
         var btns: [Btn]? = nil }
     // 옛 tellShow({title, btns}) — 단추 여럿 중 하나. 닫으면 nil (안드로이드 Say.choose)
-    struct Btn { let name: String; let v: String?; var warn: Bool = false }
+    // ok = 옛 kind:'ok' (먼저 누를 단추) · choose 의 msg = 옛 tellShow 의 msg (제목 밑 글)
+    struct Btn { let name: String; let v: String?; var warn: Bool = false; var ok: Bool = false }
     private static var q: [Job] = []
     private static var showing = false
 
@@ -32,9 +33,9 @@ enum Say {
         }
     }
 
-    static func choose(_ title: String, _ btns: [Btn]) async -> String? {
+    static func choose(_ title: String, _ btns: [Btn], msg: String = "") async -> String? {
         await withCheckedContinuation { (c: CheckedContinuation<String?, Never>) in
-            q.append(Job(msg: "", ok: "", no: nil, warn: false, done: { _ in }, title: title, got: { c.resume(returning: $0) }, btns: btns)); next()
+            q.append(Job(msg: msg, ok: "", no: nil, warn: false, done: { _ in }, title: title, got: { c.resume(returning: $0) }, btns: btns)); next()
         }
     }
 
@@ -54,14 +55,16 @@ enum Say {
         }
         showing = true
         if let bs = j.btns {
-            let a = UIAlertController(title: j.title, message: nil, preferredStyle: .alert)
+            let a = UIAlertController(title: j.title, message: j.msg.isEmpty ? nil : j.msg, preferredStyle: .alert)
             var cancelUsed = false
             for b in bs {
                 let style: UIAlertAction.Style = b.warn ? .destructive : (b.v == nil && !cancelUsed) ? .cancel : .default
                 if b.v == nil { cancelUsed = true }
-                a.addAction(UIAlertAction(title: b.name, style: style) { _ in MainActor.assumeIsolated {
+                let act = UIAlertAction(title: b.name, style: style) { _ in MainActor.assumeIsolated {
                     q.removeFirst(); showing = false; j.got?(b.v); next()
-                } })
+                } }
+                a.addAction(act)
+                if b.ok { a.preferredAction = act }
             }
             vc.present(a, animated: true); return
         }

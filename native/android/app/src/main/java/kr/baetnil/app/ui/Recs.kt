@@ -220,12 +220,12 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                     val fields = k.fieldsOf?.invoke(o) ?: k.fields
                     fields.forEach { f ->
                         // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
-                        if (voy && f.key == "crew") { TrkBox(o); CrewPickRow(o, !locked) { x -> o = x } }
+                        if (voy && f.key == "crew") { TrkBox(o); RideBox(o, !locked) { x -> o = x }; CrewPickRow(o, !locked) { x -> o = x } }
                         Field(f, o, !locked) { v -> set(f.key, v) }
                         // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
                         if (voy && f.key == "crew") PlanNotiBox(o) { x -> o = x }
                         // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
-                        if (voy && (f.key == "timeOut" || f.key == "timeIn")) {
+                        if (voy && !Ride.isPlan(o) && (f.key == "timeOut" || f.key == "timeIn")) {
                             val slot = if (f.key == "timeOut") "out" else "in"
                             VoyPhotoBox(Photos.slotGet(o, slot), !locked, { addPhotos(slot, it) }, { delPhoto(slot, it) })
                         }

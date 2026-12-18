@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,11 +37,12 @@ object Say {
     // 옛 snack(글, {act:{name, fn}}) — 알림에 단추 하나 (되돌리기)
     fun snack(msg: String, kind: String, actName: String, act: () -> Unit) { snack.value = Snack(msg, kind, ++seq, actName, act) }
     // 옛 tellShow({title, btns}) — 단추 여럿 중 하나. 닫으면 null
-    class Btn(val name: String, val v: String?, val warn: Boolean = false)
-    class Choice(val title: String, val btns: List<Btn>, val res: CompletableDeferred<String?>)
+    // ok = 옛 kind:'ok' (초록 단추) · msg = 옛 tellShow 의 msg (제목 밑 글)
+    class Btn(val name: String, val v: String?, val warn: Boolean = false, val ok: Boolean = false)
+    class Choice(val title: String, val btns: List<Btn>, val res: CompletableDeferred<String?>, val msg: String = "")
     val choice = MutableStateFlow<Choice?>(null)
-    suspend fun choose(title: String, btns: List<Btn>): String? {
-        val c = Choice(title, btns, CompletableDeferred())
+    suspend fun choose(title: String, btns: List<Btn>, msg: String = ""): String? {
+        val c = Choice(title, btns, CompletableDeferred(), msg)
         choice.value = c
         return c.res.await()
     }
@@ -84,8 +86,10 @@ fun SayHost() {
         AlertDialog({ fin(null) }, title = { Text(c.title) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (c.msg.isNotEmpty()) Text(c.msg, Modifier.padding(bottom = 6.dp), lineHeight = 21.sp)
                     c.btns.forEach { b ->
-                        OutlinedButton({ fin(b.v) }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) {
+                        if (b.ok) OkButton({ fin(b.v) }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(b.name) }
+                        else OutlinedButton({ fin(b.v) }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) {
                             Text(b.name, color = if (b.warn) OldColor.of(0xE4756A, look) else MaterialTheme.colorScheme.onSurface)
                         }
                     }

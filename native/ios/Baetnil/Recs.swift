@@ -190,12 +190,12 @@ struct RecEditView: View {
                 let fields = k.fieldsOf?(o) ?? k.fields
                 ForEach(fields, id: \.key) { f in
                     // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
-                    if voy && f.key == "crew" { TrkBox(o: o); CrewPickRow(o: o, edit: !locked) { x in o = x } }
+                    if voy && f.key == "crew" { TrkBox(o: o); RideBox(o: o, edit: !locked) { x in o = x }; CrewPickRow(o: o, edit: !locked) { x in o = x } }
                     FieldView(f: f, o: o, edit: !locked) { v in o = k.onSet(o, f.key, v) }
                     // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
                     if voy && f.key == "crew" { PlanNotiBox(o: o) { x in o = x } }
                     // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
-                    if voy && (f.key == "timeOut" || f.key == "timeIn") {
+                    if voy && !Ride.isPlan(o) && (f.key == "timeOut" || f.key == "timeIn") {
                         let slot = f.key == "timeOut" ? "out" : "in"
                         if !locked || !Photos.slotGet(o, slot).isEmpty {
                             VoyPhotoBox(list: Photos.slotGet(o, slot), edit: !locked, onFiles: { addPhotos(slot, $0) }, onDel: { delPhoto(slot, $0) })
