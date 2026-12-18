@@ -44,8 +44,10 @@ struct ShellView: View {
     @State private var inner: [String: String] = [:]
     @State private var setup = false
     // 사진 찍기만 -bt_shot_open menu 로 ☰ 메뉴를 연 채 시작한다(옛 openDrawer 와 대조). 인자는 그 실행에만 있다.
-    @State private var settings = UserDefaults.standard.string(forKey: "bt_shot_open") == "menu"
+    @State private var settings = false
     @State private var tasks = false
+    @State private var drawer = UserDefaults.standard.string(forKey: "bt_shot_open") == "menu"      // 옛 앱 #drawerOv — ☰ 오른쪽 서랍
+    @State private var setStart = ""       // 서랍에서 연 자리 (계정 · 계류장 · 운영자 · 설정 첫 화면)
     @ObservedObject private var go = Go.shared
 
     // ★ 2026-12-17 #106 사진 대조 — 시스템 TabView 는 새 iOS 에서 떠 있는 유리 알약 탭줄이 되어 옛 앱 #tabbar 와 달랐다.
@@ -133,9 +135,19 @@ struct ShellView: View {
                 .modifier(LookRoot(theme: st.theme, size: st.size))
         }
         .fullScreenCover(isPresented: $settings) {
-            SettingsView(onClose: { settings = false }, onSignOut: onSignOut, onNewBoat: { settings = false; setup = true })
+            SettingsView(onClose: { settings = false }, onSignOut: onSignOut, onNewBoat: { settings = false; setup = true }, start: setStart)
                 .environment(\.toLogin, { settings = false; onSignOut() })
                 .modifier(LookRoot(theme: st.theme, size: st.size))
+        }
+        // 옛 앱 ☰ → openDrawer — 오른쪽 서랍 (로그인 · 계류장 · 내 승선 이력 · 운영자 | 설정 | 판 번호)
+        .overlay {
+            if drawer {
+                DrawerView(boatName: st.boat?.s("name"), onClose: { drawer = false }) { k in
+                    drawer = false
+                    if k == "crew" { main = .boat; sub[.boat] = "docs"; inner["docs"] = "papers" }
+                    else { setStart = k; settings = true }
+                }
+            }
         }
     }
 
@@ -237,7 +249,7 @@ struct ShellView: View {
             Spacer()
             Button(I18n.t(st.locked ? "보기 전용" : "편집 중")) { st.setLocked(!st.locked) }.buttonStyle(LockStyle(locked: st.locked))
             // 옛 앱 #menuBtn.tab.iconb — .mrbtn 과 같은 유리 바탕 · 테두리, 최소 44×40, 줄 셋 19px
-            Button { settings = true } label: { Image(systemName: "line.3.horizontal").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 40) }
+            Button { drawer = true } label: { Image(systemName: "line.3.horizontal").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 40) }
                 .buttonStyle(PlainStyle(tight: true)).accessibilityLabel(I18n.t("메뉴"))
         }.padding(.horizontal, 12).padding(.vertical, 6)
     }
@@ -360,6 +372,58 @@ struct BoatSubView: View {
             case "papers": PapersView()
             case "contact": RecScreen(k: Kinds.contact)
             default: EmptyView()
+            }
+        }
+    }
+}
+
+// ★ 옛 앱 #drawer (2974) · openDrawer · paintVer · paintAdminMenu · 계정 이름(acctBtn).
+//   #drawerOv 바탕 #000a, 서랍 오른쪽 min(290px, 82vw), .dhead 15px 800 · ✕, .ditem 14.5px 650 · 13/20, .ddiv 1px 8 위아래, .dver 11.5px.
+//   옛 앱의 「홈 화면에 추가」 · 「앱 업데이트」 는 앱(isNative)에서는 감춘다 — 그래서 여기도 없다.
+struct DrawerView: View {
+    let boatName: String?
+    let onClose: () -> Void
+    let onPick: (String) -> Void
+    @ObservedObject private var nw = News.shared
+    private func item(_ label: String, _ k: String) -> some View {
+        Button { onPick(k) } label: {
+            Text(label).font(.system(size: 14.5, weight: .semibold)).foregroundStyle(Sem.cur.text)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 13).contentShape(Rectangle())
+        }.buttonStyle(.plain)
+    }
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .trailing) {
+                Color.black.opacity(0.67).ignoresSafeArea().onTapGesture { onClose() }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        // .dhead — 배 이름(옛 updateHeader 가 서랍 머리에도 적는다), 배가 없으면 「뱃일」
+                        HStack {
+                            Text(boatName ?? I18n.t("뱃일")).font(.system(size: 15, weight: .heavy)).foregroundStyle(Sem.cur.text).lineLimit(1)
+                            Spacer()
+                            Button { onClose() } label: { Text("✕").font(.system(size: 14)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 8).padding(.vertical, 4) }
+                                .buttonStyle(.plain)
+                        }.padding(.leading, 20).padding(.trailing, 12).padding(.top, 6).padding(.bottom, 14)
+                        Divider().padding(.bottom, 6)
+                        // 옛 acctBtn — 로그인했으면 앱 안 이름(없으면 「계정」), 메일 주소는 띄우지 않는다
+                        if let u = Login.user {
+                            let nm = MyName.set().isEmpty ? (u.displayName ?? "").trimmingCharacters(in: .whitespaces) : MyName.set()
+                            item(nm.isEmpty ? I18n.t("계정") : nm, "acct")
+                        } else { item(I18n.t("로그인"), "acct") }
+                        item(I18n.t("계류장"), "berth")
+                        item(I18n.t("내 승선 이력"), "crew")
+                        if nw.admin != nil && nw.isAdmin(nil) && !nw.amSeriesOnly() { item(I18n.t("운영자"), "admin") }
+                        Divider().padding(.vertical, 8)
+                        item(I18n.t("설정"), "")
+                        Divider().padding(.vertical, 8)
+                        // .dver — 옛 paintVer: t('뱃일') + ' ' + APP_VER
+                        Text(I18n.t("뱃일") + " " + ((Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""))
+                            .font(.system(size: 11.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 16).padding(.vertical, 12)
+                    }.padding(.vertical, 14)
+                }
+                .frame(width: min(290, g.size.width * 0.82))
+                .frame(maxHeight: .infinity)
+                .background(Sem.cur.bg.ignoresSafeArea())
             }
         }
     }

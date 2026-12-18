@@ -12,6 +12,8 @@ struct SettingsView: View {
     var onClose: () -> Void
     var onSignOut: () -> Void
     var onNewBoat: () -> Void
+    // ★ 옛 앱 ☰ 서랍 — 계정 · 계류장 · 운영자는 설정 안이 아니라 서랍에서 바로 연다 ("" = 설정 첫 화면)
+    var start: String = ""
     @ObservedObject private var st = Store.shared
     @ObservedObject private var nw = News.shared
     @State private var lang = I18n.lang()
@@ -50,8 +52,19 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        if start == "admin" {
+            // 옛 서랍 「운영자」 (dAdmin → openAdmin)
+            NavigationStack {
+                AdminScreen().toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기"), action: onClose) } }
+            }
+        } else { page }
+    }
+
+    private var page: some View {
         NavigationStack {
             List {
+                // 계정 (옛 openAccount — 서랍 「로그인」)
+                if start == "acct" {
                 Section(I18n.t("계정")) {
                     if let u = Login.user {
                         Text(u.email ?? u.displayName ?? "")
@@ -74,6 +87,8 @@ struct SettingsView: View {
                         Button(I18n.t("로그인")) { onClose(); onSignOut() }
                     }
                 }
+                }
+                if start == "berth" {
                 Section(I18n.t("계류장")) {
                     ForEach(st.boats) { b in
                         HStack {
@@ -101,12 +116,9 @@ struct SettingsView: View {
                         }
                     }
                 }
-                // 운영자 — 운영자에게만 보인다. 연재자는 운영자가 아니다 (옛 앱 dAdmin)
-                if nw.admin != nil && nw.isAdmin(nil) && !nw.amSeriesOnly() {
-                    Section(I18n.t("운영자")) {
-                        NavigationLink { AdminScreen() } label: { Text(I18n.t("운영자")).fontWeight(.semibold).foregroundStyle(Sem.cur.text) }
-                    }
                 }
+                // 운영자는 옛 앱처럼 서랍에만 있다 (dAdmin)
+                if start == "" {
                 // 화면 — 옛 앱 LOOK_THEMES · LOOK_SIZES
                 Section(I18n.t("화면")) {
                     ForEach(THEMES, id: \.0) { k, n, sub in
@@ -209,6 +221,7 @@ struct SettingsView: View {
                         }
                     }
                 }
+                }
             }
             .scrollContentBackground(.hidden)
             // 옛 drawerRestore — 설정 안 일이라 보기 전용과 상관없이 바로 파일을 고른다
@@ -218,7 +231,7 @@ struct SettingsView: View {
             .navigationDestination(isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) { BoatInfo(boatId: info ?? "") }
             .navigationDestination(isPresented: $join) { JoinByCode { join = false } }
             .navigationDestination(isPresented: $wipe) { WipeView(onClose: { wipe = false }, onSignOut: { onClose(); onSignOut() }) }
-            .navigationTitle(I18n.t("설정"))
+            .navigationTitle(I18n.t(start == "acct" ? "계정" : start == "berth" ? "계류장" : "설정"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기"), action: onClose) } }
         }
     }
