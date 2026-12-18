@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #494
+결과: failure
+커밋: 6425511 5.67 패치: 남의 배 번역 — 빠진 칸 다시 부르기 · 로그인 안 해도 옮겨 둔 것 보기 · 옛 정비 제목 / 설정 하위…
+시작: 2026-12-18T10:42:18Z · 끝: 2026-12-18T11:05:55Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50278482559
+
+── 작업: build → cancelled
+
