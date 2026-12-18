@@ -33,6 +33,14 @@ python3 scripts/brace-check.py $KT $SW || bad "brace-check.py"
 step "화면 글자는 옛 사전에서만 (i18n-check.py)"
 python3 scripts/i18n-check.py $KT $SW || bad "i18n-check.py"
 
+# ★ 2026-12-18 — 한 줄에 글자 잇기(+)·??·삼항(? :)을 많이 섞으면 스위프트가 「unable to type-check … in reasonable time」으로
+#   빌드를 실패시킨다 (084b1ab StowMove.swift:385, 느린 맥에서만). 그런 줄은 let 으로 나누어 쓴다.
+#   이미 빌드가 통과한 줄은 scripts/swift-typecheck-allow.txt 에 (앞 공백 뺀 그대로) 적어 둔다.
+step "스위프트 긴 글자 잇기 (type-check 시간 초과)"
+tc=$(awk '!/^[ \t]*\/\//{ p=gsub(/ \+ /,"&"); q=gsub(/\?\?/,"&"); t=gsub(/ \? /,"&"); if(p>=4 && q>=2 && t>=1){ l=$0; sub(/^[ \t]+/,"",l); print FILENAME":"FNR"\t"l } }' $SW \
+     | awk -F'\t' 'NR==FNR{a[$0]=1;next} !($2 in a){print $1": "$2}' scripts/swift-typecheck-allow.txt -)
+if [ -n "$tc" ]; then echo "$tc" | head -10; bad "스위프트 긴 글자 잇기 — let 으로 나누기"; fi
+
 # 4) 코틀린 컴파일러가 있으면 문법 · 겹침 · 꼬리표 오류를 미리 봅니다.
 T=${KOTLINC_TOOLS:-/home/claude/tools}
 if [ -x "$T/kotlinc/bin/kotlinc" ]; then
@@ -45,6 +53,14 @@ if [ -x "$T/kotlinc/bin/kotlinc" ]; then
   hits=$(grep -iE "syntax|expecting|unexpected|unclosed|redeclaration|conflicting|ambiguity|unresolved label|no parameter with name" "$L" \
          | grep -v "component[12]()' is ambiguous")
   if [ -n "$hits" ]; then echo "$hits" | head -20; bad "kotlinc"; fi
+  # ★ 2026-12-18 — 다른 꾸러미(package)에 있는 우리 이름을 import 없이 쓴 실수 (084b1ab PlanNoti.kt 의 Auth).
+  #   여기 검사는 안드로이드 · Compose 가 없어 「Unresolved reference」가 많이 나오므로,
+  #   우리 소스에서 맨 위에 선언한 object 이름(Auth · Store · Say …)을 못 찾은 것만 실패로 친다.
+  own=$(grep -hoE "^(private |internal )?object +[A-Za-z_][A-Za-z0-9_]*" $A/*.kt $A/ui/*.kt $A/data/*.kt | awk '{print $NF}' | sort -u)
+  unr=$(grep -oE "[^/ ]+\.kt:[0-9]+:[0-9]+: error: [Uu]nresolved reference[: ]+'?[A-Za-z_][A-Za-z0-9_]*" "$L" \
+        | sed -E "s/error: [Uu]nresolved reference[: ]+'?/\t/" | sort -u)
+  miss=$(printf '%s\n' "$unr" | awk -F'\t' 'NR==FNR{o[$0]=1;next} ($2 in o){print}' <(printf '%s\n' "$own") - )
+  if [ -n "$miss" ]; then echo "우리 이름인데 못 찾음 (import 빠짐?):"; echo "$miss" | head -20; bad "kotlinc import"; fi
   # ★ 2026-12-18 — 기다림이 드는 함수(suspend)를 보통 블록(알림 단추 등)에서 부른 실수 (272c661 빌드 실패).
   #   여기 검사는 Compose 가 없어서 LaunchedEffect 안의 것도 걸린다 — 이미 있던 것은 scripts/suspend-allow.tsv 에
   #   「파일 · 함수」 짝으로 적어 두고, 거기 없는 새 것만 실패로 친다.

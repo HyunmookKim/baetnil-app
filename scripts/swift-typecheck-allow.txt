@@ -1,0 +1,3 @@
+return (f?.s("date") ?? "") + "\u{0}" + (t.isEmpty ? "" : Logic.hm(t)) + "\u{0}" + (f?.s("id") ?? "")
+let nm = (x.b("box") ? "📦 " : "") + ((x.s("name") ?? "").isEmpty ? I18n.t("(이름 없음)") : x.s("name")!) + " ×" + (x.s("qty") ?? "") + (x.s("unit") ?? "")
+sub: I18n.t("수리") + " · " + I18n.t(REP_LABEL[r.s("status") ?? ""] ?? "") + ((r.s("doneDate") ?? "").isEmpty ? "" : " · " + r.s("doneDate")!)

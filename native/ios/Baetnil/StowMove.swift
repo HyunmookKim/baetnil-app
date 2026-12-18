@@ -377,12 +377,15 @@ private struct MergePanel: View {
                  + Text(" " + I18n.t("합치기 (수량 합산·사진 통합)"))).font(.system(size: 12))
                 ForEach(same) { o in
                     let np = Photos.strs(o.o["photos"]).count
+                    let qty: String = (o.s("qty") ?? "") + (o.s("unit") ?? "")
+                    let pic: String = np > 0 ? " · 📷\(np)" : ""
+                    let line: String = locPath(o, items, lockers) + " · ×" + qty + pic
                     Button {
                         var s = sel; if s.contains(o.id) { s.remove(o.id) } else { s.insert(o.id) }; on = s
                     } label: {
                         HStack {
                             Image(systemName: sel.contains(o.id) ? "checkmark.square.fill" : "square")
-                            Text(locPath(o, items, lockers) + " · ×" + (o.s("qty") ?? "") + (o.s("unit") ?? "") + (np > 0 ? " · 📷\(np)" : ""))
+                            Text(line)
                                 .font(.system(size: 13)).multilineTextAlignment(.leading)
                         }
                     }.buttonStyle(.borderless)

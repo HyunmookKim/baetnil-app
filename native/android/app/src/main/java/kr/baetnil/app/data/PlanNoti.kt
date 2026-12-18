@@ -4,6 +4,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.json.*
+
+import kr.baetnil.app.Auth
 import kr.baetnil.app.I18n
 import kr.baetnil.app.t
 import java.text.SimpleDateFormat
