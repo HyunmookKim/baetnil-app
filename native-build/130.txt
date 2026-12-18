@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #130
+결과: failure
+커밋: 3339dfb 문서 › 이력 갈래: 배 이력서 · 내 승선 이력 (옛 cvData·cvHtml·crewVoys·crewSum·crewCvH…
+시작: 2026-12-18T10:18:46Z · 끝: 2026-12-18T10:33:48Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50274685175
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+

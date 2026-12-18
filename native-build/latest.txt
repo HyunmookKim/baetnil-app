@@ -1,10 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #128
+워크플로: 새 앱 빌드 (native-build) #130
 결과: failure
-커밋: 2844c6d 9 도움말: 옛 HELP·helpBtn·openHelp 두 앱 — 모델·주기·수리 상태·입항 안내(굵은 글·회색 근거)·제원…
-시작: 2026-12-18T10:07:04Z · 끝: 2026-12-18T10:25:01Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50272758778
-
-── 작업: ios → cancelled
+커밋: 3339dfb 문서 › 이력 갈래: 배 이력서 · 내 승선 이력 (옛 cvData·cvHtml·crewVoys·crewSum·crewCvH…
+시작: 2026-12-18T10:18:46Z · 끝: 2026-12-18T10:33:48Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50274685175
 
 ── 작업: android → success
   1. Set up job → success
@@ -16,3 +14,5 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → cancelled
+
