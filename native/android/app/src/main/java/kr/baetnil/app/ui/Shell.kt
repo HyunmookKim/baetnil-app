@@ -46,6 +46,8 @@ fun Shell(onSignOut: () -> Unit) {
     val boat by Store.boat.collectAsState(initial = null)
 
     var settings by remember { mutableStateOf(false) }
+    var setStart by remember { mutableStateOf("") }      // 서랍에서 연 자리 (계정 · 계류장 · 운영자 · 설정 첫 화면)
+    var drawer by remember { mutableStateOf(false) }     // 옛 앱 #drawerOv — ☰ 오른쪽 서랍
     // 다른 화면이 부탁한 자리로 (옛 앱 switchTab('check') · openMyTasks())
     var tasks by remember { mutableStateOf(false) }
     val go by Go.tab.collectAsState()
@@ -99,13 +101,13 @@ fun Shell(onSignOut: () -> Unit) {
         MyTasksScreen { tasks = false }
         return
     }
-    if (settings) { Settings(onClose = { settings = false }, onSignOut = onSignOut, onNewBoat = { settings = false; setup = true }); return }
+    if (settings) { Settings(onClose = { settings = false }, onSignOut = onSignOut, onNewBoat = { settings = false; setup = true }, start = setStart); return }
 
     // ★ 2026-12-17 #93 사진 — 바탕을 투명으로 두면 Scaffold 가 글자색을 못 정해 검정이 된다(검정·노을에서 머리줄 배 이름 · ☰ · 카드 제목이 안 보였다).
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             Column(Modifier.statusBarsPadding()) {
-                Header(boat?.s("name"), boats.map { (it.s("id") ?: "") to (it.s("name") ?: "") }, onNewBoat = { setup = true }, onMenu = { settings = true })
+                Header(boat?.s("name"), boats.map { (it.s("id") ?: "") to (it.s("name") ?: "") }, onNewBoat = { setup = true }, onMenu = { drawer = true })
                 if (main.subs.isNotEmpty()) {
                     val sel = subSel[main] ?: main.subs.first().first
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
@@ -174,6 +176,56 @@ fun Shell(onSignOut: () -> Unit) {
             }
             // 옛 앱 #fabHost — 화면이 알린 「+」 단추 (Fab.kt)
             OldFab()
+        }
+    }
+    // 옛 앱 ☰ → openDrawer — 오른쪽 서랍 (로그인 · 계류장 · 내 승선 이력 · 운영자 | 설정 · 고객센터 | 판 번호)
+    if (drawer) {
+        BackHandler { drawer = false }
+        Drawer(boat?.s("name"), onClose = { drawer = false }) { k ->
+            drawer = false
+            when (k) {
+                "crew" -> { main = Main.Boat; subSel[Main.Boat] = "docs"; innerSel["docs"] = "papers" }
+                else -> { setStart = k; settings = true }
+            }
+        }
+    }
+}
+
+// ★ 옛 앱 #drawer (2974) · openDrawer · paintVer · paintAdminMenu · 계정 이름(acctBtn).
+//   #drawerOv 바탕 #000a, 서랍 오른쪽 min(290px, 82vw), .dhead 15px 800 · ✕, .ditem 14.5px 650 · 13/20, .ddiv 1px 8 위아래, .dver 11.5px.
+//   옛 앱의 「홈 화면에 추가」 · 「앱 업데이트」 는 앱(isNative)에서는 감춘다 — 그래서 여기도 없다.
+@Composable
+private fun Drawer(boatName: String?, onClose: () -> Unit, onPick: (String) -> Unit) {
+    val adm by kr.baetnil.app.data.News.admin.collectAsState()
+    val user = kr.baetnil.app.Auth.user()
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    BoxWithConstraints(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xAA000000)).clickable(
+        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { onClose() }) {
+        val w = minOf(290.dp, maxWidth * 0.82f)
+        Column(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(w).background(MaterialTheme.colorScheme.surface)
+            .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {}
+            .statusBarsPadding().navigationBarsPadding().padding(vertical = 14.dp).verticalScroll(rememberScrollState())) {
+            // .dhead — 배 이름(옛 updateHeader 가 서랍 머리에도 적는다), 배가 없으면 「뱃일」
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 6.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(boatName ?: t("뱃일"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("✕", Modifier.clickable { onClose() }.padding(horizontal = 8.dp, vertical = 4.dp), fontSize = 14.sp, color = dim)
+            }
+            HorizontalDivider(Modifier.padding(bottom = 6.dp))
+            @Composable fun item(label: String, k: String) {
+                Text(label, Modifier.fillMaxWidth().clickable { onPick(k) }.padding(horizontal = 20.dp, vertical = 13.dp),
+                    fontSize = 14.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight(650))
+            }
+            // 옛 acctBtn — 로그인했으면 앱 안 이름(없으면 「계정」), 메일 주소는 띄우지 않는다 (옛 4.x 사장님 지적)
+            item(if (user != null) kr.baetnil.app.data.MyName.set().ifBlank { user.displayName?.trim().orEmpty() }.ifBlank { t("계정") } else t("로그인"), "acct")
+            item(t("계류장"), "berth")
+            item(t("내 승선 이력"), "crew")
+            if (adm != null && kr.baetnil.app.data.News.isAdmin(null) && !kr.baetnil.app.data.News.amSeriesOnly()) item(t("운영자"), "admin")
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            item(t("설정"), "")
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            // .dver — 옛 paintVer: t('뱃일') + ' ' + APP_VER
+            Text(t("뱃일") + " " + kr.baetnil.app.BuildConfig.VERSION_NAME, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), fontSize = 11.5.sp, color = dim)
         }
     }
 }

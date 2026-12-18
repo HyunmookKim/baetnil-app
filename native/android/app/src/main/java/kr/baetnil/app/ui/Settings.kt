@@ -38,28 +38,30 @@ private val LANG_NAMES = mapOf("ko" to "한국어", "en" to "English", "ru" to "
 private val COUNTRIES = listOf("kr" to "대한민국", "jp" to "일본", "ru" to "러시아")
 
 @Composable
-fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) {
-    var page by remember { mutableStateOf("") }
+fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, start: String = "") {
+    // ★ 옛 앱 ☰ 서랍 — 계정 · 계류장 · 운영자는 설정 안이 아니라 서랍에서 바로 연다 (start). 연 그 화면에서 뒤로 가면 닫힌다
+    var page by remember { mutableStateOf(start) }
+    val up: () -> Unit = { if (page == start) onClose() else page = start }
     // 2026-12-17 사장님 지적 — 하위 목록에서 뒤로 가면 설정이 통째로 닫혔다.
     // 하위 화면이 열려 있으면 설정 첫 화면으로만 돌아온다. (하위 화면 자신의 BackHandler 가 먼저 받는다)
-    BackHandler { if (page.isNotEmpty()) page = "" else onClose() }
-    if (page == "trash") { Trash { page = "" }; return }
-    if (page == "trkint") { TrkInt { page = "" }; return }
-    if (page == "cc") { CcScreen { page = "" }; return }
-    if (page == "muted") { MutedPeople { page = "" }; return }
+    BackHandler { up() }
+    if (page == "trash") { Trash { up() }; return }
+    if (page == "trkint") { TrkInt { up() }; return }
+    if (page == "cc") { CcScreen { up() }; return }
+    if (page == "muted") { MutedPeople { up() }; return }
     if (page == "noti") {
-        NotiScreen { page = "" }
+        NotiScreen { up() }
         return
     }
-    if (page == "admin") { AdminScreen { page = "" }; return }
-    if (page == "wipe") { WipeScreen({ page = "" }, onSignOut); return }
-    if (page == "legal") { LegalScreen("terms") { page = "" }; return }
+    if (page == "admin") { AdminScreen { up() }; return }
+    if (page == "wipe") { WipeScreen({ up() }, onSignOut); return }
+    if (page == "legal") { LegalScreen("terms") { up() }; return }
     // 옛 앱 계류장 [정보] → openBoatInfo — 그 배로 바꾼 뒤 배 정보를 연다
     if (page == "join") {
-        JoinByCode { page = "" }
+        JoinByCode { up() }
         return
     }
-    if (page.startsWith("info:")) { BoatInfo(page.removePrefix("info:")) { page = "" }; return }
+    if (page.startsWith("info:")) { BoatInfo(page.removePrefix("info:")) { up() }; return }
     val theme by Store.theme.collectAsState()
     val size by Store.size.collectAsState()
     val boats by Store.boats.collectAsState(initial = emptyList())
@@ -106,11 +108,11 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
-            Text(t("설정"), style = MaterialTheme.typography.titleLarge)
+            Text(t(when (page) { "acct" -> "계정"; "berth" -> "계류장"; else -> "설정" }), style = MaterialTheme.typography.titleLarge)
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            // 계정
-            Sec(t("계정")) {
+            // 계정 (옛 openAccount — 서랍 「로그인」)
+            if (page == "acct") Sec(t("계정")) {
                 if (user != null) {
                     Text(user.email ?: user.displayName ?: "")
                     // ★ 8d — 내 프로필 · 회원번호 (옛 앱 openAccount · profCard · copyMyUid)
@@ -131,7 +133,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                 } else OkButton(onSignOut) { Text(t("로그인")) }
             }
             // 계류장 — 내 배 목록
-            Sec(t("계류장")) {
+            if (page == "berth") Sec(t("계류장")) {
                 boats.forEach { b ->
                     Row(Modifier.fillMaxWidth().clickable { Store.pick(b.s("id")!!); onClose() }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(b.s("name") ?: "", Modifier.weight(1f), fontWeight = if (b.s("id") == cur) FontWeight.Bold else FontWeight.Normal)
@@ -153,13 +155,8 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                     }) { Text(t("참여 코드로 신청")) }
                 }
             }
-            // 운영자 — 운영자에게만 보인다. 연재자는 운영자가 아니다 (옛 앱 dAdmin)
-            val adm by kr.baetnil.app.data.News.admin.collectAsState()
-            if (adm != null && kr.baetnil.app.data.News.isAdmin(null) && !kr.baetnil.app.data.News.amSeriesOnly()) Sec(t("운영자")) {
-                Column(Modifier.fillMaxWidth().clickable { page = "admin" }.padding(vertical = 6.dp)) {
-                    Text(t("운영자"), fontWeight = FontWeight.SemiBold)
-                }
-            }
+            // 운영자는 옛 앱처럼 서랍에만 있다 (dAdmin)
+            if (page == "") {
             // 화면 — 옛 앱 LOOK_THEMES · LOOK_SIZES
             Sec(t("화면")) {
                 THEMES.forEach { (k, n) ->
@@ -252,6 +249,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                     Text(t("약관 · 개인정보"), fontWeight = FontWeight.SemiBold)
                     Text(t("이용약관 · 개인정보 처리방침"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+            }
             }
             Spacer(Modifier.height(40.dp))
         }
