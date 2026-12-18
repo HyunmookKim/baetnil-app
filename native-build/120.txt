@@ -1,0 +1,228 @@
+워크플로: 새 앱 빌드 (native-build) #120
+결과: failure
+커밋: e44b23c 빌드 고침: 되돌리기 알림 단추 안에서 기다림 함수(itemNow) 부름 → 따로 돌림. 푸시 전 검사에 「코루틴 밖 sus…
+시작: 2026-12-17T23:52:51Z · 끝: 2026-12-18T00:17:36Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50187186208
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → failure
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → failure
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+
+── 실패한 작업 154774871941 — 로그 끝 200줄
+(오류 줄만 먼저)
+2026-12-17T23:55:20.7391583Z > Task :app:kspDebugUnitTestKotlin FAILED
+2026-12-17T23:55:20.8446274Z BUILD FAILED in 1m 42s
+(로그 끝)
+2026-12-17T23:53:34.0907932Z STARNAME	androidx.room.util	CursorUtil
+2026-12-17T23:53:34.0908119Z STARNAME	androidx.room.util	DBUtil
+2026-12-17T23:53:34.0908291Z STARNAME	androidx.room.util	FileUtil
+2026-12-17T23:53:34.0908490Z STARNAME	androidx.room.util	ForeignKeyWithSequence
+2026-12-17T23:53:34.0908671Z STARNAME	androidx.room.util	FtsTableInfo
+2026-12-17T23:53:34.0908894Z STARNAME	androidx.room.util	KClassUtil
+2026-12-17T23:53:34.0909137Z STARNAME	androidx.room.util	MappedColumnsSQLiteStatementWrapper
+2026-12-17T23:53:34.0909322Z STARNAME	androidx.room.util	MigrationUtil
+2026-12-17T23:53:34.0909504Z STARNAME	androidx.room.util	RelationUtil
+2026-12-17T23:53:34.0909720Z STARNAME	androidx.room.util	SQLiteConnectionUtil
+2026-12-17T23:53:34.0909916Z STARNAME	androidx.room.util	SQLiteResultCode
+2026-12-17T23:53:34.0910118Z STARNAME	androidx.room.util	SQLiteStatementUtil
+2026-12-17T23:53:34.0910294Z STARNAME	androidx.room.util	StringUtil
+2026-12-17T23:53:34.0910470Z STARNAME	androidx.room.util	TableInfo
+2026-12-17T23:53:34.0910641Z STARNAME	androidx.room.util	UUIDUtil
+2026-12-17T23:53:34.0910813Z STARNAME	androidx.room.util	ViewInfo
+2026-12-17T23:53:34.0910993Z STARNAME	androidx.room.util	columnIndex
+2026-12-17T23:53:34.0911180Z STARNAME	androidx.room.util	columnIndexOf
+2026-12-17T23:53:34.0911376Z STARNAME	androidx.room.util	columnIndexOfCommon
+2026-12-17T23:53:34.0911572Z STARNAME	androidx.room.util	columnIndexOrThrow
+2026-12-17T23:53:34.0911760Z STARNAME	androidx.room.util	coroutineContext
+2026-12-17T23:53:34.0911970Z STARNAME	androidx.room.util	createCancellationSignal
+2026-12-17T23:53:34.0912166Z STARNAME	androidx.room.util	defaultValueEqualsCommon
+2026-12-17T23:53:34.0912356Z STARNAME	androidx.room.util	dropFtsSyncTriggers
+2026-12-17T23:53:34.0912531Z STARNAME	androidx.room.util	equalsCommon
+2026-12-17T23:53:34.0912718Z STARNAME	androidx.room.util	findAffinity
+2026-12-17T23:53:34.0912901Z STARNAME	androidx.room.util	foreignKeyCheck
+2026-12-17T23:53:34.0913075Z STARNAME	androidx.room.util	formatString
+2026-12-17T23:53:34.0913418Z STARNAME	androidx.room.util	hashCodeCommon
+2026-12-17T23:53:34.0913608Z STARNAME	androidx.room.util	internalPerform
+2026-12-17T23:53:34.0913790Z STARNAME	androidx.room.util	parseFtsOptions
+2026-12-17T23:53:34.0913970Z STARNAME	androidx.room.util	performBlocking
+2026-12-17T23:53:34.0914252Z STARNAME	androidx.room.util	performInTransactionSuspending
+2026-12-17T23:53:34.0914453Z STARNAME	androidx.room.util	performSuspending
+2026-12-17T23:53:34.0914628Z STARNAME	androidx.room.util	query
+2026-12-17T23:53:34.0914810Z STARNAME	androidx.room.util	readFtsColumns
+2026-12-17T23:53:34.0914993Z STARNAME	androidx.room.util	readFtsOptions
+2026-12-17T23:53:34.0915174Z STARNAME	androidx.room.util	readTableInfo
+2026-12-17T23:53:34.0915355Z STARNAME	androidx.room.util	readVersion
+2026-12-17T23:53:34.0915530Z STARNAME	androidx.room.util	readViewInfo
+2026-12-17T23:53:34.0915735Z STARNAME	androidx.room.util	recursiveFetchArrayMap
+2026-12-17T23:53:34.0915933Z STARNAME	androidx.room.util	recursiveFetchHashMap
+2026-12-17T23:53:34.0916163Z STARNAME	androidx.room.util	recursiveFetchLongSparseArray
+2026-12-17T23:53:34.0916348Z STARNAME	androidx.room.util	recursiveFetchMap
+2026-12-17T23:53:34.0916543Z STARNAME	androidx.room.util	toSQLiteConnection
+2026-12-17T23:53:34.0916726Z STARNAME	androidx.room.util	toStringCommon
+2026-12-17T23:53:34.0916923Z STARNAME	androidx.room.util	wrapMappedColumns
+2026-12-17T23:53:34.3115212Z 이름 겹침 검사: 실패 0 · 경고 0
+2026-12-17T23:53:37.1949671Z en 3497 줄
+2026-12-17T23:53:37.3163014Z ru 3497 줄
+2026-12-17T23:53:37.3215993Z ja 3497 줄
+2026-12-17T23:53:37.6394292Z seeds: MAINT_COMMON 16 · MAINT_BY_TYPE 4 · GRP_MAP 15 · CHECK_DEFAULTS 28 · CONTACT_COMMON 1 · CONTACT_BY_CC 3 · SPOT_SEED 152 · HAT_BUILTIN 7 · SPOT_NM 565 · SPOT_NOTE 482 · JP_PREF 47 · BORDER 3 · KANA_어두 122 · KANA_어중 15
+2026-12-17T23:53:37.6994968Z legal: ver 2.2 terms · privacy · location ko 4674/5725/3407 · en 10511/11945/7999 · ru 11010/12586/8164 · ja 4754/7065/3249
+2026-12-17T23:53:37.7481208Z dg: first45 png 104950 · sail svg 1113 · power svg 959 · fishing svg 878
+2026-12-17T23:53:38.0322854Z google-services.json 넣음
+2026-12-17T23:53:38.5388791Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-17T23:53:39.7374610Z Daemon will be stopped at the end of the build 
+2026-12-17T23:53:53.8380877Z > Task :app:preBuild UP-TO-DATE
+2026-12-17T23:53:53.8381559Z > Task :app:preDebugBuild UP-TO-DATE
+2026-12-17T23:53:53.8382344Z > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+2026-12-17T23:53:53.9372567Z > Task :app:generateDebugBuildConfig
+2026-12-17T23:53:53.9373433Z > Task :app:generateDebugResources
+2026-12-17T23:53:53.9374100Z > Task :app:processDebugGoogleServices
+2026-12-17T23:53:54.0385264Z > Task :app:packageDebugResources
+2026-12-17T23:53:54.5375024Z > Task :app:processDebugNavigationResources
+2026-12-17T23:53:58.0384936Z > Task :app:parseDebugLocalResources
+2026-12-17T23:53:58.0415213Z > Task :app:javaPreCompileDebug
+2026-12-17T23:53:58.0424911Z > Task :app:generateDebugAssets UP-TO-DATE
+2026-12-17T23:53:58.1385525Z > Task :app:generateDebugRFile
+2026-12-17T23:53:58.1388142Z > Task :app:mergeDebugAssets
+2026-12-17T23:53:58.8394401Z > Task :app:compressDebugAssets
+2026-12-17T23:54:01.2404704Z > Task :app:generateDebugGlobalSynthetics
+2026-12-17T23:54:01.4405087Z > Task :app:desugarDebugFileDependencies
+2026-12-17T23:54:01.5389879Z > Task :app:checkDebugDuplicateClasses
+2026-12-17T23:54:01.6399129Z > Task :app:checkDebugAarMetadata
+2026-12-17T23:54:01.8422155Z > Task :app:mapDebugSourceSetPaths
+2026-12-17T23:54:01.8484912Z > Task :app:mergeLibDexDebug
+2026-12-17T23:54:01.8544033Z > Task :app:compileDebugNavigationResources
+2026-12-17T23:54:04.0375893Z > Task :app:createDebugCompatibleScreenManifests
+2026-12-17T23:54:04.0394258Z > Task :app:extractDeepLinksDebug
+2026-12-17T23:54:05.1394502Z > Task :app:processDebugMainManifest
+2026-12-17T23:54:05.5394527Z > Task :app:processDebugManifest
+2026-12-17T23:54:05.9385519Z > Task :app:processDebugManifestForPackage
+2026-12-17T23:54:06.0375406Z > Task :app:mergeDebugJniLibFolders
+2026-12-17T23:54:06.5375941Z > Task :app:mergeDebugNativeLibs
+2026-12-17T23:54:06.6407612Z > Task :app:mergeDebugResources
+2026-12-17T23:54:06.7422008Z 
+2026-12-17T23:54:06.7434848Z > Task :app:stripDebugDebugSymbols
+2026-12-17T23:54:06.7464883Z Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+2026-12-17T23:54:07.8396803Z 
+2026-12-17T23:54:07.8414651Z > Task :app:processDebugResources
+2026-12-17T23:54:08.4380813Z > Task :app:validateSigningDebug
+2026-12-17T23:54:08.5394588Z > Task :app:writeDebugAppMetadata
+2026-12-17T23:54:08.5424426Z > Task :app:writeDebugSigningConfigVersions
+2026-12-17T23:54:08.5425471Z > Task :app:preDebugUnitTestBuild UP-TO-DATE
+2026-12-17T23:54:08.5454397Z > Task :app:javaPreCompileDebugUnitTest
+2026-12-17T23:54:14.5425619Z > Task :app:kspDebugKotlin
+2026-12-17T23:54:15.3373459Z > Task :app:mergeExtDexDebug
+2026-12-17T23:54:44.5384861Z > Task :app:compileDebugKotlin
+2026-12-17T23:55:01.2420673Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/Push.kt:78:49 'val token: Task<String!>' is deprecated. Deprecated in Java.
+2026-12-17T23:55:01.2475194Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/Push.kt:152:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+2026-12-17T23:55:01.2495597Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Cloud.kt:86:53 Unchecked cast of 'Any?' to 'Map<String, Any?>'.
+2026-12-17T23:55:01.2514590Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Logic.kt:140:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+2026-12-17T23:55:01.2516489Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Photos.kt:275:85 'val activeNetworkInfo: NetworkInfo?' is deprecated. Deprecated in Java.
+2026-12-17T23:55:01.2518716Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Photos.kt:275:104 'val isConnected: Boolean' is deprecated. Deprecated in Java.
+2026-12-17T23:55:01.2520253Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Pub.kt:434:122 No cast needed.
+2026-12-17T23:55:01.2521641Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/data/Seeds.kt:34:9 'when' is exhaustive so 'else' is redundant here.
+2026-12-17T23:55:01.2544054Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/BoatPage.kt:185:66 'val Icons.Outlined.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowBack.
+2026-12-17T23:55:01.2546307Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/FuelUi.kt:31:84 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+2026-12-17T23:55:01.2548415Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Legal.kt:72:55 'val Icons.Outlined.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowBack.
+2026-12-17T23:55:01.2556523Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/OthersUi.kt:72:38 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit *** ... *** or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow *** state.text ***.collect *** ... ***; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+2026-12-17T23:55:01.2605008Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/OthersUi.kt:272:62 'val Icons.Outlined.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowBack.
+2026-12-17T23:55:01.2607458Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Port.kt:195:117 'val Icons.Outlined.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowBack.
+2026-12-17T23:55:01.2609770Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Port.kt:213:55 'val Icons.Outlined.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowBack.
+2026-12-17T23:55:01.2611968Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/PubUi.kt:170:55 'val Icons.Outlined.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowBack.
+2026-12-17T23:55:01.2614516Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Settings.kt:94:55 'val Icons.Outlined.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowBack.
+2026-12-17T23:55:01.2617058Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Settings.kt:244:55 'val Icons.Outlined.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowBack.
+2026-12-17T23:55:01.2619204Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Settings.kt:301:55 'val Icons.Outlined.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowBack.
+2026-12-17T23:55:01.2621068Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Shell.kt:244:54 'val Icons.Outlined.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowBack.
+2026-12-17T23:55:01.2622645Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/TalkUi.kt:782:120 Redundant call of conversion method.
+2026-12-17T23:55:01.2625108Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Welcome.kt:29:8 'class PasswordVisualTransformation : VisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+2026-12-17T23:55:01.2628212Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Welcome.kt:138:32 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+2026-12-17T23:55:01.2631109Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/WipeUi.kt:82:55 'val Icons.Outlined.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowBack.
+2026-12-17T23:55:01.2663599Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/WxScreen.kt:128:49 Unnecessary safe call on a non-null receiver of type 'WxPlace'.
+2026-12-17T23:55:01.2665709Z w: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/WxSpots.kt:55:54 'val Icons.Outlined.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Outlined.ArrowBack.
+2026-12-17T23:55:04.0372020Z 
+2026-12-17T23:55:04.0373019Z > Task :app:compileDebugJavaWithJavac
+2026-12-17T23:55:04.0374241Z Note: /home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/BaetnilTrackService.java uses or overrides a deprecated API.
+2026-12-17T23:55:04.0375268Z Note: Recompile with -Xlint:deprecation for details.
+2026-12-17T23:55:04.0375617Z 
+2026-12-17T23:55:04.0375839Z > Task :app:compressDebugJavaRes
+2026-12-17T23:55:04.1373371Z > Task :app:mergeDebugJavaResource
+2026-12-17T23:55:17.3404832Z > Task :app:dexBuilderDebug
+2026-12-17T23:55:17.5395181Z > Task :app:bundleDebugClassesToRuntimeJar
+2026-12-17T23:55:17.5444342Z > Task :app:bundleDebugClassesToCompileJar
+2026-12-17T23:55:18.2372174Z > Task :app:mergeProjectDexDebug
+2026-12-17T23:55:20.7391583Z > Task :app:kspDebugUnitTestKotlin FAILED
+2026-12-17T23:55:20.8385268Z 
+2026-12-17T23:55:20.8386403Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797551621228.json
+2026-12-17T23:55:20.8393867Z 
+2026-12-17T23:55:20.8404942Z [Incubating*** Problems report is available at: file:///home/runner/work/baetnil-app/baetnil-app/native/android/build/reports/problems/problems-report.html
+2026-12-17T23:55:20.8422987Z FAILURE: Build failed with an exception.
+2026-12-17T23:55:20.8424480Z 42 actionable tasks: 42 executed
+2026-12-17T23:55:20.8425099Z 
+2026-12-17T23:55:20.8425416Z * What went wrong:
+2026-12-17T23:55:20.8426385Z Execution failed for task ':app:kspDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
+2026-12-17T23:55:20.8427597Z > Could not resolve all files for configuration ':app:debugUnitTestCompileClasspath'.
+2026-12-17T23:55:20.8429432Z    > Failed to transform junit-4.13.2.jar (junit:junit:4.13.2) to match attributes ***artifactType=android-classes-jar, org.gradle.category=library, org.gradle.libraryelements=jar, org.gradle.status=release, org.gradle.usage=java-api***.
+2026-12-17T23:55:20.8431019Z       > Could not download junit-4.13.2.jar (junit:junit:4.13.2)
+2026-12-17T23:55:20.8431992Z          > Could not get resource 'https://repo.maven.apache.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar'.
+2026-12-17T23:55:20.8433385Z             > Could not GET 'https://repo.maven.apache.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar'.
+2026-12-17T23:55:20.8434302Z                > Received status code 429 from server: Too Many Requests
+2026-12-17T23:55:20.8435711Z    > Failed to transform hamcrest-core-1.3.jar (org.hamcrest:hamcrest-core:1.3) to match attributes ***artifactType=android-classes-jar, org.gradle.category=library, org.gradle.libraryelements=jar, org.gradle.status=release, org.gradle.usage=java-api***.
+2026-12-17T23:55:20.8437363Z       > Could not download hamcrest-core-1.3.jar (org.hamcrest:hamcrest-core:1.3)
+2026-12-17T23:55:20.8438494Z          > Could not get resource 'https://repo.maven.apache.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar'.
+2026-12-17T23:55:20.8439752Z             > Could not GET 'https://repo.maven.apache.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar'.
+2026-12-17T23:55:20.8440797Z                > Received status code 429 from server: Too Many Requests
+2026-12-17T23:55:20.8441333Z 
+2026-12-17T23:55:20.8441629Z * Try:
+2026-12-17T23:55:20.8442527Z > Run with --stacktrace option to get the stack trace.
+2026-12-17T23:55:20.8443584Z > Run with --info or --debug option to get more log output.
+2026-12-17T23:55:20.8444600Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-12-17T23:55:20.8445477Z > Get more help at https://help.gradle.org.
+2026-12-17T23:55:20.8445956Z 
+2026-12-17T23:55:20.8446274Z BUILD FAILED in 1m 42s
+2026-12-17T23:55:21.2433719Z ##[error***Process completed with exit code 1.
+2026-12-17T23:55:21.2593640Z Post job cleanup.
+2026-12-17T23:55:21.4376880Z In post-action step
+2026-12-17T23:55:21.4385184Z ##[group***Stopping Gradle daemons
+2026-12-17T23:55:21.4385929Z Stopping Gradle daemons for /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.4
+2026-12-17T23:55:21.4396375Z [command***/home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.4/bin/gradle --stop
+2026-12-17T23:55:21.9154547Z No Gradle daemons are running.
+2026-12-17T23:55:21.9324256Z ##[endgroup***
+2026-12-17T23:55:21.9325250Z Not performing cache-cleanup due to build failure
+2026-12-17T23:55:21.9326081Z ##[group***Caching Gradle state
+2026-12-17T23:55:22.6787319Z [command***/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --files-from manifest.txt --use-compress-program zstdmt
+2026-12-17T23:55:24.1299587Z Sent 8804422 of 8804422 (100.0%), 8.4 MBs/sec
+2026-12-17T23:55:24.6432021Z Saved cache entry with key gradle-home-v1|Linux-X64|android[ba100222c7db15beeebe19a1254c3140***-e44b23cc3100025f1168ca3a3ad1d9f7fb23cdb6 from /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 1975ms
+2026-12-17T23:55:24.6433679Z ##[endgroup***
+2026-12-17T23:55:24.6438190Z Generating Job Summary
+2026-12-17T23:55:24.6447240Z Completed post-action step
+2026-12-17T23:55:24.6619833Z Post job cleanup.
+2026-12-17T23:55:24.7643851Z (node:3489) [DEP0040*** DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-17T23:55:24.7644935Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-17T23:55:24.7827983Z Post job cleanup.
+2026-12-17T23:55:24.8526378Z [command***/usr/bin/git version
+2026-12-17T23:55:24.8574172Z git version 2.56.1
+2026-12-17T23:55:24.8590690Z Temporarily overriding HOME='/home/runner/work/_temp/90f85a5d-710a-407e-986e-e7ca0851e516' before making global git config changes
+2026-12-17T23:55:24.8592089Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T23:55:24.8594749Z [command***/usr/bin/git config --global --add safe.directory /home/runner/work/baetnil-app/baetnil-app
+2026-12-17T23:55:24.8630016Z [command***/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T23:55:24.8666275Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-17T23:55:24.8885103Z [command***/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T23:55:24.8911165Z http.https://github.com/.extraheader
+2026-12-17T23:55:24.8921141Z [command***/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-17T23:55:24.8945271Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-17T23:55:24.9160270Z [command***/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T23:55:24.9185316Z [command***/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-17T23:55:24.9491146Z Cleaning up orphan processes
+2026-12-17T23:55:24.9747836Z ##[warning***Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
