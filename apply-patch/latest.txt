@@ -1,8 +1,8 @@
-워크플로: 패치 붙이기 (apply-patch) #12
+워크플로: 패치 붙이기 (apply-patch) #13
 결과: success
-커밋: c4e4bb4 5.68 켜자마자 마지막 로그인 사람으로 먼저 그리고 서버 확인은 뒤에 (bt_lastUser: uid·이름만)
-시작: 2026-12-18T11:23:38Z · 끝: 2026-12-18T11:23:59Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50285107770
+커밋: 2185ba5 5.69 (1/2) — 지역은 나라 먼저: 나라 249(CLDR)·지역(한국 10·일본 47·러시아 83), 글·장터·정박지
+시작: 2026-12-18T15:40:02Z · 끝: 2026-12-18T15:40:19Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50329043570
 
 ── 작업: apply → success
   1. Set up job → success
