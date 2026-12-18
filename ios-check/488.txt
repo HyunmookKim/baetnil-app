@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #488
+결과: failure
+커밋: 3339dfb 문서 › 이력 갈래: 배 이력서 · 내 승선 이력 (옛 cvData·cvHtml·crewVoys·crewSum·crewCvH…
+시작: 2026-12-18T10:18:46Z · 끝: 2026-12-18T10:33:48Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50274685238
+
+── 작업: build → cancelled
+
