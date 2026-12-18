@@ -52,8 +52,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: kr.baetnil.app   # 옛 앱과 같은 번호 — 스토어에서 같은 앱 업데이트
         PRODUCT_NAME: Baetnil       # 실행 파일 이름(영문) — 화면에 보이는 이름은 아래 CFBundleDisplayName 「뱃일」
-        MARKETING_VERSION: "6.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "6.00"   # ★ 2026-12-18 새 앱은 6.00부터, 옛 웹 앱은 5.x
+        CURRENT_PROJECT_VERSION: "6000"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: 뱃일
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

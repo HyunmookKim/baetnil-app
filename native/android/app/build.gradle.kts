@@ -16,7 +16,7 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = (System.getenv("BAETNIL_VERSION_CODE") ?: "6000").toInt()
-        versionName = System.getenv("BAETNIL_VERSION_NAME") ?: "6.0-dev"
+        versionName = System.getenv("BAETNIL_VERSION_NAME") ?: "6.00"   // ★ 2026-12-18 사장님: 새 앱은 6.00부터(앞자리 6). 옛 웹 앱(카패시터)은 5.x 그대로
     }
     // 스토어용 서명 — 열쇠는 빌드 기계(ci/native-release-android.sh)가 그때만 넘긴다. 저장소에는 없다.
     signingConfigs {

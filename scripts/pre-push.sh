@@ -18,6 +18,9 @@ fi
 KT=$(git ls-files 'native/android/*.kt')
 SW=$(git ls-files 'native/ios/*.swift')
 
+step "새 앱 스토어 올리기 막음 · 6.NN 판 번호 (release-guard-check.sh)"
+bash scripts/release-guard-check.sh || bad "release-guard-check.sh"
+
 step "이름 겹침 · @MainActor · return@ 꼬리표 (check-names.py)"
 out=$(python3 scripts/check-names.py 2>&1); echo "$out" | tail -3
 echo "$out" | grep -q "실패 0" || bad "check-names.py"

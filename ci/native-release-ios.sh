@@ -9,9 +9,12 @@ set -e
 R="$(cd "$(dirname "$0")/.." && pwd)"
 BUNDLE_ID=kr.baetnil.app
 
-# ── 판 번호 — 5.x 의 소수점 뒤만 올린다(HANDOFF 13번). 옛 앱 판(APP_VER)보다 커야 한다.
+# ── 판 번호 — 새 앱은 6.NN (2026-12-18 사장님 결정). 5.x 는 옛 웹 앱 몫.
 : "${VERSION:?판 번호가 없습니다}"
 bash "$R/ci/native-version-check.sh" "$VERSION"
+# ── 올리기 막음 — 사장님이 직접 써 본 뒤 「올려라」라고 해야만 올린다 (2026-12-18). 작업 파일의 guard 와 이중으로.
+if [ "${UPLOAD:-none}" != none ] && [ "${CONFIRM:-}" != "올려라" ]; then
+  echo "::error::스토어 올리기는 confirm 칸에 「올려라」가 있어야 합니다(사장님이 써 본 뒤). 올리지 않고 멈춥니다."; exit 1; fi
 
 # ── 옛 앱에서 뽑는 것들 · 빌드 전 검사 (native-ios.sh 와 같다)
 node "$R/ci/i18n-extract.js"     # 화면 말 사전(옛 앱 그대로)

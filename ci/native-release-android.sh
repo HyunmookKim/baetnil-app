@@ -17,7 +17,7 @@ cd "$(dirname "$0")/../native/android"
 : "${VERSION:?판 번호가 없습니다}"
 MAJ=${VERSION%%.*}; MIN=${VERSION#*.}
 export BAETNIL_VERSION_NAME="$VERSION"
-export BAETNIL_VERSION_CODE=$((MAJ * 1000 + 10#$MIN))   # 옛 앱과 같은 셈 (5.65 → 5065, 6.0 → 6000)
+export BAETNIL_VERSION_CODE=$((MAJ * 1000 + 10#$MIN))   # 옛 앱과 같은 셈 (6.00 → 6000, 6.01 → 6001)
 printf '%s' "$GOOGLE_SERVICES_JSON" > /tmp/gs.raw
 if head -c1 /tmp/gs.raw | grep -q '{'; then cp /tmp/gs.raw app/google-services.json; else base64 --decode /tmp/gs.raw > app/google-services.json; fi
 KSF="$RUNNER_TEMP/release.jks"
