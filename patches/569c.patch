@@ -1,0 +1,25 @@
+diff --git a/tests/e2e_runner.js b/tests/e2e_runner.js
+index 86c270a..ad0c0fc 100644
+--- a/tests/e2e_runner.js
++++ b/tests/e2e_runner.js
+@@ -592,11 +592,15 @@
+   step('커뮤니티 — 글쓰기(사진 포함)', async function(){
+     unlock(); switchTab('community'); setComSub('talk'); await sleep(800);
+     writeTalk(); await sleep(600);
+-    var o0 = $('#fp0 .fopt'); if(o0) o0.click();
+-    var o1 = $('#fp1 .fopt'); if(o1) o1.click();
+-    setv('ff2', '[자동검사] 지워질 글 ' + S.run);
+-    if(typeof QL !== 'undefined' && QL.ff3){ QL.ff3.setText('자동 검사가 올린 글입니다. 곧 지워집니다.'); }
+-    try{ richInsert('ff3', [{ t:'photo', v:dot() }]); }catch(_){}
++    // ★ 5.69 — 칸을 번호가 아니라 이름(key)으로 찾는다. 「국가」 칸이 생겨 제목이 ff2 → ff3 으로 밀렸다.
++    var fi = function(k){ return ((formCtx && formCtx.fields) || []).findIndex(function(f){ return f.key === k; }); };
++    var o0 = $('#fp' + fi('kind') + ' .fopt'); if(o0) o0.click();
++    var oc = $('#fp' + fi('cc') + ' .fopt'); if(oc) oc.click();
++    var o1 = $('#fp' + fi('region') + ' .fopt'); if(o1) o1.click();
++    var 제목 = 'ff' + fi('title'), 본문 = 'ff' + fi('doc');
++    setv(제목, '[자동검사] 지워질 글 ' + S.run);
++    if(typeof QL !== 'undefined' && QL[본문]){ QL[본문].setText('자동 검사가 올린 글입니다. 곧 지워집니다.'); }
++    try{ richInsert(본문, [{ t:'photo', v:dot() }]); }catch(_){}
+     formOk();
+     var po = await until(function(){ return (talkList || []).find(function(x){ return String(x.title || '').indexOf(S.run) >= 0; }); }, 30000, '글 올라감');
+     S.post = String(po.id); keep(S);
