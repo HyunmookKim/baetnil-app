@@ -58,7 +58,9 @@ object Store {
         if (k == "theme") { theme.value = v; prefs.edit().putString("bt_theme", v).apply() }
         if (k == "size") { size.value = v; prefs.edit().putString("bt_fs", v).apply() }
     }
-    fun setCc(v: String) { prefs.edit().putString("bt_cc", v).apply() }
+    // 옛 setCc — 「선택 안 함」('') 이면 지운다 (그때는 배가 매인 자리로 짐작한다)
+    fun setCc(v: String) { if (v.isNotEmpty() && Berth.COUNTRIES.none { it.k == v }) return
+        prefs.edit().apply { if (v.isEmpty()) remove("bt_cc") else putString("bt_cc", v) }.apply() }
 
     // ── 배 지우기 (옛 doDelBoat) — 확인은 화면이 받는다
     suspend fun delBoat(id: String) {

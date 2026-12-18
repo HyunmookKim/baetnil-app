@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material3.*
@@ -40,6 +41,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
     BackHandler { if (page.isNotEmpty()) page = "" else onClose() }
     if (page == "trash") { Trash { page = "" }; return }
     if (page == "trkint") { TrkInt { page = "" }; return }
+    if (page == "cc") { CcScreen { page = "" }; return }
     if (page == "muted") { MutedPeople { page = "" }; return }
     if (page == "noti") {
         NotiScreen { page = "" }
@@ -179,11 +181,11 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                 }
             }
             // 국가 — 옛 앱 COUNTRIES (긴급 연락처·법 안내·통화가 이것을 따른다)
+            //   ★ 4.102 — 나라는 말과 따로 고른다. 긴급 연락처·출항 전 점검표가 이것을 본다 (옛 앱 row(t('국가'), …, 'openCc()'))
             Sec(t("국가")) {
-                COUNTRIES.forEach { (k, n) ->
-                    Row(Modifier.fillMaxWidth().clickable { Store.setCc(k); cc = k }, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(cc == k, { Store.setCc(k); cc = k }); Text(t(n))
-                    }
+                Row(Modifier.fillMaxWidth().clickable { page = "cc" }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t("국가"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                    Text(COUNTRIES.firstOrNull { it.first == cc }?.let { t(it.second) } ?: t("선택 안 함"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             // 옛 앱 설정 「알림」 줄 (openNoti)
@@ -246,6 +248,62 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit) 
                     Text(t("약관 · 개인정보"), fontWeight = FontWeight.SemiBold)
                     Text(t("이용약관 · 개인정보 처리방침"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+            }
+            Spacer(Modifier.height(40.dp))
+        }
+    }
+}
+
+// ★★★ 4.102 — 나라를 바꾼다 (옛 앱 openCc · pickCc · reseedCc). **이미 있는 기록은 안 건드린다** (사장님이 정하신 것)
+//   사장님 말씀: 「나중에 언어를 바꿨다고 해서 기본 정보들이 따라서 다 바뀌게 만들면 안 된다.」
+//   ★ 그래서 나라를 바꿔도 연락처·점검표는 그대로다. 「되돌리기」 를 **눌렀을 때만** 바뀐다.
+@Composable
+private fun CcScreen(onClose: () -> Unit) {
+    BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
+    val boats by Store.boats.collectAsState(initial = emptyList())
+    val curId by Store.cur.collectAsState()
+    val bNow = boats.firstOrNull { it.s("id") == curId } ?: boats.firstOrNull()
+    var tick by remember { mutableStateOf(0) }
+    val cur = remember(bNow, tick) { Store.ccFor(bNow?.n("lat"), bNow?.n("lon")) }
+    val look = lookOf(Store.theme.collectAsState().value)
+    val scope = rememberCoroutineScope()
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    fun pick(v: String) { Store.setCc(v); tick++ }
+    // 옛 reseedCc — 지금 배의 연락처 · 출항 전 점검표를 이 나라 기본값으로 통째로 바꾼다
+    fun reseed(what: String) = scope.launch {
+        val name = if (what == "contacts") t("연락처") else t("출항 전 점검표")
+        if (!Say.ask(I18n.tsub("{what}를 이 국가의 기본값으로 되돌릴까요?\n\n수정하신 내용은 사라집니다.", mapOf("what" to name)),
+                ok = t("되돌리기"), warn = true)) return@launch
+        val b = Store.cur.value ?: return@launch
+        val c = Store.cc()
+        if (what == "contacts") kr.baetnil.app.data.Backup.replace(b, "contacts", Seeds.contacts(c))
+        else kr.baetnil.app.data.Backup.replace(b, "checkt", Seeds.checks(c))
+        Store.kick()
+        Say.tell(I18n.tsub("{what}를 기본값으로 되돌렸습니다.", mapOf("what" to name)), kind = "good")
+    }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
+            Text(t("국가"), style = MaterialTheme.typography.titleLarge)
+        }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            (COUNTRIES + ("" to "선택 안 함")).forEach { (k, n) ->
+                val on = k == cur
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t(n), Modifier.weight(1f))
+                    OutlinedButton({ pick(k) }) {
+                        Text(t(if (on) "사용 중" else "바꾸기"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, look))
+                    }
+                }
+                HorizontalDivider()
+            }
+            Text(t("이 국가의 긴급 연락처와 출항 전 점검표가 기본으로 입력됩니다.") + "\n" + t("국가를 바꿔도 이미 입력하신 내용은 그대로 유지됩니다."),
+                Modifier.padding(vertical = 12.dp), fontSize = 14.sp, color = muted)
+            Text(t("기본값으로 되돌리기"), Modifier.padding(top = 10.dp, bottom = 4.dp), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = muted)
+            Text(t("현재 내용을 이 국가의 기본값으로 되돌립니다. 수정하신 내용은 사라집니다."), fontSize = 14.sp, color = muted)
+            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton({ reseed("contacts") }, Modifier.weight(1f)) { Text(t("연락처를 기본값으로 되돌리기"), color = LocalSem.current.red, textAlign = TextAlign.Center) }
+                OutlinedButton({ reseed("check") }, Modifier.weight(1f)) { Text(t("점검표를 기본값으로 되돌리기"), color = LocalSem.current.red, textAlign = TextAlign.Center) }
             }
             Spacer(Modifier.height(40.dp))
         }

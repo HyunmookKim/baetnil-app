@@ -137,10 +137,13 @@ struct SettingsView: View {
                     }
                 }
                 // 국가 — 옛 앱 COUNTRIES (긴급 연락처·법 안내·통화가 이것을 따른다)
+                //   ★ 4.102 — 나라는 말과 따로 고른다. 긴급 연락처·출항 전 점검표가 이것을 본다 (옛 앱 row(t('국가'), …, 'openCc()'))
                 Section(I18n.t("국가")) {
-                    ForEach(COUNTRIES, id: \.0) { k, n in
-                        Button { st.setCc(k) } label: {
-                            HStack { Image(systemName: st.cc == k ? "largecircle.fill.circle" : "circle"); Text(I18n.t(n)).foregroundStyle(Sem.cur.text) }
+                    NavigationLink { CcView() } label: {
+                        HStack {
+                            Text(I18n.t("국가")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
+                            Spacer()
+                            Text(COUNTRIES.first { $0.0 == st.cc }.map { I18n.t($0.1) } ?? I18n.t("선택 안 함")).foregroundStyle(Sem.cur.muted)
                         }
                     }
                 }
@@ -222,6 +225,54 @@ struct SettingsView: View {
 }
 
 // ★★★ 5.40 — 기록 간격 고르기 (옛 앱 openTrkInt). 고르는 값은 OsmAnd 그대로. 글은 이름과 값뿐이다.
+// ★★★ 4.102 — 나라를 바꾼다 (옛 앱 openCc · pickCc · reseedCc). **이미 있는 기록은 안 건드린다** (사장님이 정하신 것)
+//   사장님 말씀: 「나중에 언어를 바꿨다고 해서 기본 정보들이 따라서 다 바뀌게 만들면 안 된다.」
+//   ★ 그래서 나라를 바꿔도 연락처·점검표는 그대로다. 「되돌리기」 를 **눌렀을 때만** 바뀐다.
+private struct CcView: View {
+    @ObservedObject private var st = Store.shared
+    var body: some View {
+        let cur = st.cc
+        List {
+            Section {
+                ForEach(COUNTRIES + [("", "선택 안 함")], id: \.0) { k, n in
+                    let on = k == cur
+                    HStack {
+                        Text(I18n.t(n)).foregroundStyle(Sem.cur.text)
+                        Spacer()
+                        Button { st.setCc(k) } label: {
+                            Text(I18n.t(on ? "사용 중" : "바꾸기")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
+                        }.buttonStyle(.bordered)
+                    }
+                }
+            } footer: {
+                Text(I18n.t("이 국가의 긴급 연락처와 출항 전 점검표가 기본으로 입력됩니다.") + "\n" + I18n.t("국가를 바꿔도 이미 입력하신 내용은 그대로 유지됩니다."))
+                    .font(.system(size: 14))
+            }
+            Section {
+                Button { Task { await reseed("contacts") } } label: { Text(I18n.t("연락처를 기본값으로 되돌리기")).foregroundStyle(Sem.cur.red) }
+                Button { Task { await reseed("check") } } label: { Text(I18n.t("점검표를 기본값으로 되돌리기")).foregroundStyle(Sem.cur.red) }
+            } header: {
+                Text(I18n.t("기본값으로 되돌리기"))
+            } footer: {
+                Text(I18n.t("현재 내용을 이 국가의 기본값으로 되돌립니다. 수정하신 내용은 사라집니다.")).font(.system(size: 14))
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle(I18n.t("국가"))
+    }
+    // 옛 reseedCc — 지금 배의 연락처 · 출항 전 점검표를 이 나라 기본값으로 통째로 바꾼다
+    private func reseed(_ what: String) async {
+        let name = what == "contacts" ? I18n.t("연락처") : I18n.t("출항 전 점검표")
+        guard await Say.ask(I18n.tsub("{what}를 이 국가의 기본값으로 되돌릴까요?\n\n수정하신 내용은 사라집니다.", ["what": name]),
+                            ok: I18n.t("되돌리기"), warn: true) else { return }
+        guard let b = st.cur else { return }
+        let c = st.cc
+        if what == "contacts" { Backup.replace(b, "contacts", Seeds.contacts(c)) } else { Backup.replace(b, "checkt", Seeds.checks(c)) }
+        st.kick()
+        Say.tell(I18n.tsub("{what}를 기본값으로 되돌렸습니다.", ["what": name]), kind: "good")
+    }
+}
+
 private struct TrkIntView: View {
     @ObservedObject private var st = Store.shared
     @State private var cur = Trk.intSec()

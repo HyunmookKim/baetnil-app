@@ -92,7 +92,7 @@ enum Backup {
     }
 
     // 한 칸을 통째로 갈아 끼운다 — 없어진 줄은 지운 것으로(서버에서도 지운다), 들어온 줄은 고친 것으로(서버로 올린다)
-    private static func replace(_ boat: String, _ coll: String, _ list: [[String: Any]]) {
+    static func replace(_ boat: String, _ coll: String, _ list: [[String: Any]]) {
         let ms = now()
         var ids0 = Set<String>()
         var rows0: [Rec] = []

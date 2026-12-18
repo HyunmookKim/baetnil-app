@@ -163,7 +163,12 @@ final class Store: ObservableObject {
     nonisolated(unsafe) static var boatLL: (Double?, Double?) = (nil, nil)
     nonisolated static func ccNow() -> String { ccFor(boatLL.0, boatLL.1) }
     private func llSync() { Store.boatLL = (boat?.n("lat"), boat?.n("lon")) }
-    func setCc(_ v: String) { UserDefaults.standard.set(v, forKey: "bt_cc"); objectWillChange.send() }
+    // 옛 setCc — 「선택 안 함」('') 이면 지운다 (그때는 배가 매인 자리로 짐작한다)
+    func setCc(_ v: String) {
+        if !v.isEmpty && !Berth.COUNTRIES.contains(where: { $0.k == v }) { return }
+        if v.isEmpty { UserDefaults.standard.removeObject(forKey: "bt_cc") } else { UserDefaults.standard.set(v, forKey: "bt_cc") }
+        objectWillChange.send()
+    }
     func setLook(_ k: String, _ v: String) {
         if k == "theme" { theme = v; UserDefaults.standard.set(v, forKey: "bt_theme") }
         if k == "size" { size = v; UserDefaults.standard.set(v, forKey: "bt_fs") }

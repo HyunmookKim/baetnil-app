@@ -124,7 +124,7 @@ object Backup {
     }
 
     // 한 칸을 통째로 갈아 끼운다 — 없어진 줄은 지운 것으로(서버에서도 지운다), 들어온 줄은 고친 것으로(서버로 올린다)
-    private suspend fun replace(boat: String, coll: String, list: List<JsonObject>) {
+    internal suspend fun replace(boat: String, coll: String, list: List<JsonObject>) {
         val now = System.currentTimeMillis()
         val ids = HashSet<String>()
         val rows = ArrayList<Rec>()
