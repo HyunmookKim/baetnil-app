@@ -1,8 +1,10 @@
-워크플로: 새 앱 빌드 (native-build) #124
-결과: success
-커밋: 0260617 빌드 실패 고침: PlanNoti.kt Auth import 빠짐 · StowMove.swift 긴 글자 잇기(type-ch…
-시작: 2026-12-18T09:43:40Z · 끝: 2026-12-18T10:00:23Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50268955726
+워크플로: 새 앱 빌드 (native-build) #126
+결과: failure
+커밋: 968137c 항해별 항적 공개 두 앱 (옛 trkPubBox · trkPubToggle — 35299~35328)
+시작: 2026-12-18T09:51:44Z · 끝: 2026-12-18T10:06:46Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50270258042
+
+── 작업: ios → cancelled
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,9 +16,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success

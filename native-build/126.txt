@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #126
+결과: failure
+커밋: 968137c 항해별 항적 공개 두 앱 (옛 trkPubBox · trkPubToggle — 35299~35328)
+시작: 2026-12-18T09:51:44Z · 끝: 2026-12-18T10:06:46Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50270258042
+
+── 작업: ios → cancelled
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
