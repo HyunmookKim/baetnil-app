@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #487
+워크플로: iOS build check (ios-check) #486
 결과: success
-커밋: a49769f 10 국가 화면: 옛 openCc·pickCc·reseedCc 두 앱 — 사용 중/바꾸기 · 선택 안 함 · 연락처/점검표 …
-시작: 2026-12-18T10:09:56Z · 끝: 2026-12-18T10:15:30Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50273223496
+커밋: 2844c6d 9 도움말: 옛 HELP·helpBtn·openHelp 두 앱 — 모델·주기·수리 상태·입항 안내(굵은 글·회색 근거)·제원…
+시작: 2026-12-18T10:07:04Z · 끝: 2026-12-18T10:17:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50272758754
 
 ── 작업: build → success
   1. Set up job → success
