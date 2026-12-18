@@ -1,0 +1,12 @@
+워크플로: 패치 붙이기 (apply-patch) #17
+결과: success
+커밋: 93e21d4 5.70 — 컴퓨터 큰 화면에서 가운데 한 줄(720px) · 앱 안 브라우저에 X(Twitter) 추가
+시작: 2026-12-18T16:19:24Z · 끝: 2026-12-18T16:19:42Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50336560166
+
+── 작업: apply → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아직 안 붙인 패치를 붙인다 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
