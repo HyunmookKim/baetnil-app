@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #482
+워크플로: iOS build check (ios-check) #483
 결과: success
-커밋: 0260617 빌드 실패 고침: PlanNoti.kt Auth import 빠짐 · StowMove.swift 긴 글자 잇기(type-ch…
-시작: 2026-12-18T09:43:40Z · 끝: 2026-12-18T09:48:49Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50268955712
+커밋: c547b6b 같이 타기(크루 모집) · 예정 항해 화면 · 출항했습니다 두 앱 (옛 rideBox · rideEdit · ridePush…
+시작: 2026-12-18T09:49:48Z · 끝: 2026-12-18T09:54:47Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50269944752
 
 ── 작업: build → success
   1. Set up job → success
