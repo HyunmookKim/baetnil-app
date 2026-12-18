@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #492
+워크플로: iOS build check (ios-check) #496
 결과: success
-커밋: 91bca81 11 동기화 글자를 옛 setSync 그대로 (두 앱): 「오프라인」 한 마디 대신 옛 cloudErrText(한도 초과 ·…
-시작: 2026-12-18T10:38:51Z · 끝: 2026-12-18T10:50:23Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50277931611
+커밋: 0d0e72b ☰ 오른쪽 서랍 (아이폰): 안드로이드 04650fc 와 같게 — 옛 #drawer 그대로, 계정 · 계류장 · 운영자는 설…
+시작: 2026-12-18T10:46:06Z · 끝: 2026-12-18T11:05:26Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50279094373
 
 ── 작업: build → success
   1. Set up job → success
