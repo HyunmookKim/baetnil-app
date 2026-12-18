@@ -152,6 +152,47 @@ struct PosLvRow: View {
     }
 }
 
+// ── 이 항해의 항적 공개 (옛 앱 trkPubBox · trkPubToggle — www/index.html 35299~35328 · 안드로이드 PubUi.kt TrkPubBox)
+//   ★ 공개 항해일지에 지나온 길을 보일지 항해마다 고른다. 출발·도착 근처는 가린다 (trkPublicLine).
+//   보기 전용이어도 스위치는 보인다 (옛 data-lkro) — 누르면 편집 모드로 바꿀지 묻는다 (옛 guardEdit).
+struct TrkPubBox: View {
+    let o: J; let set: (J) -> Void
+    @ObservedObject private var st = Store.shared
+    var body: some View {
+        let b = st.boat
+        let pts: Int = (o.o["trk"] as? [Any])?.count ?? 0
+        if !Ride.isPlan(o), let b, Pub.pubOn(b, "voyage"), pts >= 2 {
+            let grey = OldColor.of(0x7B8794, st.theme)
+            let on: Bool = (o.o["pubTrk"] as? Bool) == true
+            let nm: Double = Pub.trkHideNm(b)
+            let nmS: String = nm.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(nm)) : String(nm)
+            let kept: Int = on ? (Pub.trkPublicLine(o.o, nm)?.count ?? 0) : 0
+            let sub: String = on ? I18n.tsub("출발·도착 지점 반경 {n}해리를 가리고 {k}개 지점을 표시합니다", ["n": nmS, "k": String(kept)])
+                                 : I18n.t("공개 항해일지에 지나온 경로를 표시합니다")
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(I18n.t("항적 표시")).fontWeight(.bold)
+                        Text(sub).font(.system(size: 14)).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                    Toggle("", isOn: Binding(get: { on }, set: { _ in
+                        let cur = o
+                        Task { @MainActor in
+                            if !(await needEdit("항적 공개 여부를 변경합니다.")) { return }
+                            let x = cur.with(["pubTrk": !on])
+                            set(x); Trk.saveVoyage(x)      // 저장하면 공개 자료도 다시 올라간다 (옛 pushPublic)
+                        }
+                    })).labelsHidden()
+                }
+                if on {
+                    Text(I18n.t("배의 계류 위치는 공개되지 않습니다. 가림 반경은 메뉴 › 계류장 › 공개설정에서 변경할 수 있습니다."))
+                        .font(.system(size: 13)).lineSpacing(4).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+}
+
 // ── 배 정보의 공개 두 줄 (옛 앱 openBoat('info') — 배 둘러보기 · 영업용)
 struct BoatPubRows: View {
     let b: J; let onPublish: () -> Void

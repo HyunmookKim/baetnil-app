@@ -220,7 +220,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                     val fields = k.fieldsOf?.invoke(o) ?: k.fields
                     fields.forEach { f ->
                         // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
-                        if (voy && f.key == "crew") { TrkBox(o); RideBox(o, !locked) { x -> o = x }; CrewPickRow(o, !locked) { x -> o = x } }
+                        if (voy && f.key == "crew") { TrkBox(o); TrkPubBox(o) { x -> o = x }; RideBox(o, !locked) { x -> o = x }; CrewPickRow(o, !locked) { x -> o = x } }
                         Field(f, o, !locked) { v -> set(f.key, v) }
                         // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
                         if (voy && f.key == "crew") PlanNotiBox(o) { x -> o = x }

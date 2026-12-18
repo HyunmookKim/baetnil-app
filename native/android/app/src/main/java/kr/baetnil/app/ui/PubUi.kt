@@ -124,6 +124,38 @@ fun PosLvRow(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
         fontSize = 13.sp, lineHeight = 20.sp, color = greyColor())
 }
 
+// ── 이 항해의 항적 공개 (옛 앱 trkPubBox · trkPubToggle — www/index.html 35299~35328)
+//   ★ 공개 항해일지에 지나온 길을 보일지 항해마다 고른다. 출발·도착 근처는 가린다 (trkPublicLine).
+//   보기 전용이어도 스위치는 보인다 (옛 data-lkro) — 누르면 편집 모드로 바꿀지 묻는다 (옛 guardEdit).
+@Composable
+fun TrkPubBox(o: JsonObject, set: (JsonObject) -> Unit) {
+    val b by Store.boat.collectAsState(initial = null)
+    if (Ride.isPlan(o)) return
+    if (b == null || !Pub.pubOn(b, "voyage")) return
+    val pts = (o["trk"] as? JsonArray)?.size ?: 0
+    if (pts < 2) return                        // 그릴 항적이 없다
+    val on = (o["pubTrk"] as? JsonPrimitive)?.booleanOrNull == true
+    val nm = Pub.trkHideNm(b)
+    val nmS = if (nm % 1.0 == 0.0) nm.toLong().toString() else nm.toString()
+    val kept = if (on) Pub.trkPublicLine(o, nm)?.size ?: 0 else 0
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(t("항적 표시"), fontWeight = FontWeight.Bold)
+            Text(if (on) I18n.tsub("출발·도착 지점 반경 {n}해리를 가리고 {k}개 지점을 표시합니다", mapOf("n" to nmS, "k" to kept.toString()))
+                 else t("공개 항해일지에 지나온 경로를 표시합니다"), fontSize = 14.sp, color = greyColor())
+        }
+        Switch(on, {
+            ui.launch {
+                if (!needEdit("항적 공개 여부를 변경합니다.")) return@launch
+                val x = JsonObject(o + ("pubTrk" to JsonPrimitive(!on)))
+                set(x); kr.baetnil.app.Trk.saveVoyage(x)      // 저장하면 공개 자료도 다시 올라간다 (옛 pushPublic)
+            }
+        })
+    }
+    if (on) Text(t("배의 계류 위치는 공개되지 않습니다. 가림 반경은 메뉴 › 계류장 › 공개설정에서 변경할 수 있습니다."),
+        fontSize = 13.sp, lineHeight = 20.sp, color = greyColor())
+}
+
 // ── 배 정보의 공개 두 줄 (옛 앱 openBoat('info') — 배 둘러보기 · 영업용)
 @Composable
 fun BoatPubRows(b: JsonObject, onPublish: () -> Unit) {
