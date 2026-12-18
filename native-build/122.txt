@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #122
+결과: failure
+커밋: 392dfae 물품 옮기기 아이폰 — 도면 · 목록 · 칸 차림 연결 (옛 mvBanner/mvHit/mvAskBox/mapFocusLoc…
+시작: 2026-12-18T09:25:51Z · 끝: 2026-12-18T09:40:53Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50266089897
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+
