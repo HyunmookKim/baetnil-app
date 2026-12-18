@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #491
+워크플로: iOS build check (ios-check) #492
 결과: success
-커밋: 43eb9bf 새 앱 판 번호 6.00 (versionCode 6000) · 스토어 올리기 막음(confirm 「올려라」 없으면 실패, 푸…
-시작: 2026-12-18T10:34:10Z · 끝: 2026-12-18T10:44:26Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50277190149
+커밋: 91bca81 11 동기화 글자를 옛 setSync 그대로 (두 앱): 「오프라인」 한 마디 대신 옛 cloudErrText(한도 초과 ·…
+시작: 2026-12-18T10:38:51Z · 끝: 2026-12-18T10:50:23Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50277931611
 
 ── 작업: build → success
   1. Set up job → success
