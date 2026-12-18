@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #498
+워크플로: iOS build check (ios-check) #499
 결과: success
-커밋: a8611aa 푸시 전 검사 추가: 스위프트 지역 var 를 db.q.write/read 블록 안에서 쓰면 막음 (1e5e1c8 에서 고친…
-시작: 2026-12-18T11:04:42Z · 끝: 2026-12-18T11:17:38Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50282046865
+커밋: c4e4bb4 5.68 켜자마자 마지막 로그인 사람으로 먼저 그리고 서버 확인은 뒤에 (bt_lastUser: uid·이름만)
+시작: 2026-12-18T11:23:38Z · 끝: 2026-12-18T11:28:05Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50285107761
 
 ── 작업: build → success
   1. Set up job → success
