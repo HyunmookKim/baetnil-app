@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #485
+워크플로: iOS build check (ios-check) #489
 결과: success
-커밋: 5a6415c 3 파일로 저장 · 파일에서 불러오기 (두 앱, 옛 backupData · restoreData · saveHere 그대로)
-시작: 2026-12-18T10:00:05Z · 끝: 2026-12-18T10:18:03Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50271578145
+커밋: 5d607f7 docs: 옛 웹 앱에 옮길 수정 (사장님 신고 두 건 — 남의 배 기록 번역 · 설정 하위 화면 뒤로 가기), 어플제작6용
+시작: 2026-12-18T10:25:36Z · 끝: 2026-12-18T10:31:05Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50275800636
 
 ── 작업: build → success
   1. Set up job → success
