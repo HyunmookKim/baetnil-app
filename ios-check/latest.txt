@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #499
+워크플로: iOS build check (ios-check) #501
 결과: success
-커밋: c4e4bb4 5.68 켜자마자 마지막 로그인 사람으로 먼저 그리고 서버 확인은 뒤에 (bt_lastUser: uid·이름만)
-시작: 2026-12-18T11:23:38Z · 끝: 2026-12-18T11:28:05Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50285107761
+커밋: 37d8406 5.69 (2/2) — 장터 돈 단위·자료 우회·한국 자료 문·특보 문구·앱 안 브라우저 로그인·뉴스 요약·OSM 타일 기한…
+시작: 2026-12-18T15:42:26Z · 끝: 2026-12-18T15:51:26Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50329515466
 
 ── 작업: build → success
   1. Set up job → success
