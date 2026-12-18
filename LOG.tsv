@@ -325,3 +325,4 @@
 2026-12-18T12:17:34Z	success	android-release #58	905497f
 2026-12-18T12:34:35Z	success	ios-e2e #59	905497f
 2026-12-18T15:40:19Z	success	apply-patch #13	2185ba5
+2026-12-18T15:42:44Z	failure	apply-patch #14	37d8406
