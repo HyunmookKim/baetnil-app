@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #480
+워크플로: iOS build check (ios-check) #481
 결과: success
-커밋: 392dfae 물품 옮기기 아이폰 — 도면 · 목록 · 칸 차림 연결 (옛 mvBanner/mvHit/mvAskBox/mapFocusLoc…
-시작: 2026-12-18T09:25:51Z · 끝: 2026-12-18T09:35:51Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50266090013
+커밋: 084b1ab 출항 예정 알림 두 앱 (옛 planNotiBox · planNotiSync · planNotiNow · planSetBef…
+시작: 2026-12-18T09:32:51Z · 끝: 2026-12-18T09:38:09Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50267211790
 
 ── 작업: build → success
   1. Set up job → success
