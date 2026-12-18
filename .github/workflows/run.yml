@@ -1,0 +1,66 @@
+# 뱃일 — 커넥터로 작업 시작하기 (2026-12-18)
+#
+#   사장님: 「야 근데 이제 깃호부는 크롬옶이 바로하게 설정하지 않앗냐」 → 「ㅇㅇ」
+#   검사·스토어 올리기 작업은 「Run workflow」 단추로만 시작돼서 크롬이 필요했다.
+#   이제 ci/run/<아무 이름>.json 을 커넥터로 올리면, 이 작업이 그 파일에 적힌 작업을 대신 시작한다.
+#   다른 작업 파일은 하나도 안 바꿨다 (단추로 시작하던 길도 그대로 남는다).
+#
+#   요청 파일 꼴:
+#     {"workflow":"android-e2e.yml","inputs":{"api":"35","kind":"release"}}
+#   여러 개를 한 번에:
+#     {"runs":[{"workflow":"android-e2e.yml","inputs":{"api":"35","kind":"release"}},
+#              {"workflow":"ios-e2e.yml","inputs":{"devices":"all"}}]}
+#
+#   ★ 아래 ALLOW 에 적힌 작업만 시작한다.
+#   ★ GITHUB_TOKEN 으로 workflow_dispatch 를 부르는 것은 깃허브가 허용하는 예외다(다른 이벤트는 새 작업을 안 만든다).
+
+name: 커넥터로 작업 시작
+
+on:
+  push:
+    branches: [main]
+    paths: ['ci/run/*.json']
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: run-dispatch
+  cancel-in-progress: false
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 새로 올린 요청 파일마다 작업 시작
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -e
+          ALLOW=" android-e2e.yml ios-e2e.yml android-release.yml ios-release.yml android-perf.yml ios-perf.yml ios-check.yml native-build.yml native-release.yml play-read.yml ios-crash.yml "
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then BASE="$BEFORE"; else BASE="HEAD~1"; fi
+          files=$(git diff --name-only --diff-filter=AM "$BASE" HEAD -- 'ci/run/*.json')
+          [ -n "$files" ] || { echo "새 요청 파일 없음"; exit 0; }
+          n=0
+          for f in $files; do
+            echo "── $f"
+            jq -e . "$f" >/dev/null || { echo "::error::$f 가 JSON 이 아닙니다"; exit 1; }
+            cnt=$(jq '(.runs // [.]) | length' "$f")
+            i=0
+            while [ "$i" -lt "$cnt" ]; do
+              wf=$(jq -r "(.runs // [.])[$i].workflow" "$f")
+              case "$ALLOW" in *" $wf "*) ;; *) echo "::error::허용 안 된 작업: $wf"; exit 1;; esac
+              inp=$(jq -c "(.runs // [.])[$i].inputs // {} | map_values(tostring)" "$f")
+              echo "   시작: $wf $inp"
+              if [ "$inp" = "{}" ]; then gh workflow run "$wf" --ref main
+              else printf '%s' "$inp" | gh workflow run "$wf" --ref main --json; fi
+              n=$((n+1)); i=$((i+1))
+              sleep 2
+            done
+          done
+          echo "시작한 작업 $n 개"
