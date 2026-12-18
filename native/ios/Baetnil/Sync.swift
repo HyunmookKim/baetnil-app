@@ -21,7 +21,15 @@ final class Sync: @unchecked Sendable {
     let db: LocalDb; let cloud: Cloud
     init(db: LocalDb = .shared, cloud: Cloud = Cloud()) { self.db = db; self.cloud = cloud }
 
-    func boat(_ boatId: String) async throws { try await pull(boatId); await push(boatId) }
+    func boat(_ boatId: String) async throws { try await pull(boatId); _ = try await push(boatId) }
+
+    // 옛 COLL_NAME — 못 올린 자료 이름을 말해 줄 때 쓴다
+    static let COLL_NAME: [String: String] = ["items": "물품", "trash": "휴지통", "lockers": "수납칸", "shapes": "도형", "dgimgs": "도면 사진",
+        "maint": "정기점검", "repair": "수리목록", "mrtrash": "정비 휴지통", "voyage": "항해일지",
+        "fuel": "연료 기록", "runs": "엔진 가동", "contacts": "연락처", "vdocs": "문서",
+        "checkt": "출항 전 점검", "posts": "게시판", "reviews": "제품 리뷰", "scheds": "일정", "meta": "배 정보"]
+    // 옛 pushNow 의 throw new Error('차단된 자료: {what} — {why}') — 글은 화면 쪽(Store.errLine)에서 만든다
+    struct Blocked: Error { let colls: [String]; let why: String }
 
     func pull(_ boatId: String) async throws {
         let base = try await db.q.read { d in try SyncState.filter(Column("boatId") == boatId).fetchAll(d) }
@@ -87,13 +95,14 @@ final class Sync: @unchecked Sendable {
         return s
     }
 
-    func push(_ boatId: String) async {
+    // 옛 pushNow — 작성 권한이 없어 못 올린 칸은 돌려준다(「동기화됨 (권한 없는 것 제외)」). 다른 까닭으로 막힌 칸은 Blocked 로 알린다
+    func push(_ boatId: String) async throws -> Set<String> {
         guard let pend = try? await db.q.read({ d in
             try Rec.filter(Column("boatId") == boatId && (Column("dirty") == true || Column("deleted") == true)).fetchAll(d)
-        }), !pend.isEmpty else { return }
+        }), !pend.isEmpty else { return [] }
         var sets: [String: [String: [String: Any]]] = [:]; var dels: [String: [String]] = [:]
         for r in pend { if r.deleted { dels[r.coll, default: []].append(r.id) } else { sets[r.coll, default: [:]][r.id] = JSONText.obj(r.json) } }
-        let (ok, _) = await cloud.push(boatId, sets: sets, dels: dels)
+        let (ok, failed) = await cloud.push(boatId, sets: sets, dels: dels)
         // 올리는 사이에 또 고쳤으면(updatedAt 이 바뀜) 그대로 둔다 — 다음에 또 올린다
         try? await db.q.write { d in
             for r in pend where ok.contains(r.coll) {
@@ -102,5 +111,9 @@ final class Sync: @unchecked Sendable {
                 if r.deleted { try n.delete(d) } else { n.dirty = false; try n.save(d) }
             }
         }
+        let denied = Set(failed.filter { $0.value.hasPrefix("permission-denied") }.keys)
+        let bad = failed.filter { !denied.contains($0.key) }.sorted { $0.key < $1.key }
+        if let first = bad.first { throw Blocked(colls: bad.map { $0.key }, why: first.value) }
+        return denied
     }
 }

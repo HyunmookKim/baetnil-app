@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.clip
@@ -183,6 +184,7 @@ private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: 
     var menu by remember { mutableStateOf(false) }
     val status by Store.status.collectAsState()
     val locked by Store.locked.collectAsState()
+    val scope = rememberCoroutineScope()
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Box {
             Text((name ?: t("배 등록하기")) + if (name != null) " ▾" else " ▸", fontSize = 16.sp,
@@ -195,7 +197,15 @@ private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: 
         }
         Spacer(Modifier.width(8.dp))
         Text(if (status.isEmpty()) "" else t(status), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // 옛 #syncState onclick="syncTap()" — 실패 이유가 있으면 보여 주고 다시 시도, 없으면 바로 다시 맞춘다
+            modifier = Modifier.weight(1f).clickable {
+                val e = Store.lastErr
+                if (e == null) Store.kick()
+                else scope.launch {
+                    if (Say.ask(t("클라우드에 올리지 못했습니다.\n\n") + e + t("\n\n다시 시도할까요?"), ok = t("다시 시도"))) Store.kick()
+                }
+            })
         LockChip(locked) { Store.setLocked(!locked) }
         Spacer(Modifier.width(6.dp))
         // 옛 앱 #menuBtn.tab.iconb — .mrbtn 과 같은 유리 바탕 · 테두리, 최소 44×40, 줄 셋 19px

@@ -26,7 +26,9 @@ object Store {
         "fishery" to "어선", "other" to "기타")
 
     val cur = MutableStateFlow<String?>(null)
-    val status = MutableStateFlow("")       // 머리줄 동기화 글자 — 비어 있으면 아무것도 안 쓴다
+    val status = MutableStateFlow("")       // 머리줄 동기화 글자 — 비어 있으면 아무것도 안 쓴다 (옛 setSync · #syncState)
+    // 옛 lastPushErr — 머리줄 글자를 누르면 보여 줄 까닭 (옛 syncTap). 없으면 누르면 그냥 다시 맞춘다
+    @Volatile var lastErr: String? = null
     val locked = MutableStateFlow(false)    // 옛 앱 「편집 중」/「보기 전용」 (unlocked 반대)
     val theme = MutableStateFlow("sunset")  // 옛 앱 bt_theme — sunset · light · black
     val size = MutableStateFlow("normal")   // 옛 앱 bt_fs — normal · big · bigger
@@ -267,14 +269,45 @@ object Store {
     fun kick() {
         if (job?.isActive == true) { again = true; return }
         job = scope.launch {
-            do { again = false; runCatching { refresh() }.onFailure { status.value = "오프라인" } } while (again)
+            do { again = false
+                // ★ 옛 __initCloud — 받기가 안 되면 까닭을 정확히 말한다(옛 cloudErrText · cloudErrHelp).
+                //   「오프라인」 한 마디로 뭉개면 사람이 엉뚱한 곳을 고친다(옛 앱: 한도 초과를 오프라인이라 띄웠던 일).
+                runCatching { refresh() }.onFailure { e -> lastErr = kr.baetnil.app.I18n.t(cloudErrHelp(e)); status.value = cloudErrText(e) }
+            } while (again)
         }
     }
 
+    // 옛 cloudErrText · cloudErrHelp 그대로 — 파이어베이스 오류 이름(RESOURCE_EXHAUSTED …)을 옛 앱의 code(resource-exhausted …) 꼴로 맞춰 본다
+    private fun errCode(e: Throwable): String =
+        (((e as? com.google.firebase.firestore.FirebaseFirestoreException)?.code?.name ?: "") + " " + (e.message ?: "")).lowercase().replace('_', '-')
+    fun cloudErrText(e: Throwable): String {
+        val c = errCode(e)
+        if (Regex("resource-exhausted|429").containsMatchIn(c)) return "오늘 클라우드 한도 초과 · 눌러서 확인"
+        if (c.contains("permission-denied")) return "권한이 없습니다 · 눌러서 확인"
+        if (c.contains("unauthenticated")) return "로그아웃됨 · 눌러서 확인"
+        return "오프라인 · 로컬"
+    }
+    fun cloudErrHelp(e: Throwable): String {
+        val c = errCode(e)
+        if (Regex("resource-exhausted|429").containsMatchIn(c))
+            return "오늘의 클라우드 사용량을 모두 사용했습니다.\n\n· 기기에 저장된 기록은 그대로 있으며, 앱의 모든 기능을 계속 사용할 수 있습니다.\n· 다른 기기와의 동기화만 잠시 중지됩니다.\n· 매일 한 번(한국 시간 오후 4시쯤) 자동으로 초기화됩니다.\n\n이 문제가 반복되면 운영자에게 알려 주세요. 고객센터에서 보낼 수 있습니다."
+        if (c.contains("permission-denied"))
+            return "이 배의 자료를 볼 권한이 없습니다.\n\n선주에게 등급 확인을 요청해 주세요."
+        if (c.contains("unauthenticated"))
+            return "로그아웃되었습니다.\n\n메뉴 › 로그인에서 다시 로그인해 주세요."
+        return "인터넷에 연결하지 못했습니다.\n\n기기에 있는 기록으로 계속 사용하실 수 있습니다."
+    }
+    // 옛 lastPushErr = (e.code ? e.code + ' — ' : '') + e.message
+    private fun errLine(e: Throwable): String =
+        ((e as? com.google.firebase.firestore.FirebaseFirestoreException)?.code?.name?.lowercase()?.replace('_', '-')?.let { "$it — " } ?: "") +
+            (e.message ?: kr.baetnil.app.I18n.t("알 수 없는 오류"))
+
     suspend fun refresh() {
-        val c = cloud() ?: return
-        val me = uidSafe() ?: return
+        // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
+        val c = cloud() ?: run { status.value = "오프라인 · 로컬"; lastErr = null; return }
+        val me = uidSafe() ?: run { status.value = "오프라인 · 로컬"; lastErr = null; return }
         status.value = "연결 중…"
+        var warn: String? = null      // 받기는 됐는데 일부가 안 된 것 — 끝에 「동기화됨」 대신 이것을 남긴다
         // 옛 retryBoatDels — 전에 지우다 만 배부터 (클라우드에 주인 없는 배 문서가 남지 않게)
         BoatDel.retry()
         // ⓪ 로그인 전에 만든 배는 주인이 없다. 처음 로그인한 사람을 선주로 잡는다 (옛 앱 onAuth — 등급이 없으면 기본 등급을 깐다)
@@ -290,7 +323,10 @@ object Store {
         }
         // ① 내 배 목록 (옛 mergeCloudBoats — 구성원은 덮지 않고 합친다, 연료 설정은 나중에 고친 쪽)
         val mine = db.recs().boats().associateBy { it.id }
-        for (cb in c.myBoats(me)) {
+        // 옛 mergeCloudBoats — 목록을 못 받으면 「배 목록을 받지 못함 · 눌러서 확인」, 나머지는 계속한다
+        val cloudBoats = try { c.myBoats(me) } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            lastErr = errLine(e); warn = "배 목록을 받지 못함 · 눌러서 확인"; status.value = warn!!; emptyList() }
+        for (cb in cloudBoats) {
             val id = cb.s("id")!!
             val old = mine[id]
             if (old == null) { db.recs().putBoat(Boat(id, Json.str(cb), System.currentTimeMillis())); continue }
@@ -317,16 +353,27 @@ object Store {
                 FirebaseFirestore.getInstance().collection("boats").document(b.id).set(body, SetOptions.merge()).await()
                 db.recs().putBoat(b.copy(dirty = false))
                 BoatIdx.put(o)      // 운영자 목록 한 줄 (옛 __saveBoat → __boatIndex.put) — 안 돼도 배 저장은 된 것이다
+            }.onFailure { e ->     // 옛 saveBoat — 「배 정보 올리지 못함 · 눌러서 확인」 (기기에는 저장, 다음에 다시 올린다)
+                if (e is CancellationException) throw e
+                lastErr = errLine(e); warn = "배 정보 올리지 못함 · 눌러서 확인"; status.value = warn!!
             }
         }
         // 옛 ensureBoatIndex — 켤 때 한 번, 내가 선주인 배
         BoatIdx.ensure(db.recs().boats().map { Json.parse(it.json).jsonObject })
         if (cur.value == null) db.recs().boats().firstOrNull()?.let { cur.value = it.id; prefs.edit().putString("bt_curboat", it.id).apply() }
         // ③ 지금 배 기록 받기 → 올리기
-        cur.value?.let { Sync(db.recs(), c).boat(it) }
+        //    받기가 안 되면 위(kick)에서 옛 cloudErrText 로, 올리기가 안 되면 옛 pushNow 처럼 「동기화 실패 · 눌러서 확인」
+        cur.value?.let { id ->
+            val sy = Sync(db.recs(), c)
+            sy.pull(id)
+            var skipped = emptySet<String>()
+            try { skipped = sy.push(id) } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                lastErr = errLine(e); warn = "동기화 실패 · 눌러서 확인"; status.value = warn!! }
+            if (warn == null && skipped.isNotEmpty()) { lastErr = null; warn = "동기화됨 (권한 없는 것 제외)"; status.value = warn!! }
+        }
         // 배 사진을 폰에 챙겨 두고, 옛 사진이 아직 기록 안에 있으면 조금씩 창고로 옮긴다 (옛 앱 — 기다리지 않는다)
         cur.value?.let { Photos.afterSync(it) }
-        status.value = ""
+        if (warn == null) { lastErr = null; status.value = "동기화됨" }     // 옛 cloudPull 끝 setSync('동기화됨')
     }
 
     // 옛 앱 newId — 같은 밀리초에 겹치지 않게 일련번호를 붙인다

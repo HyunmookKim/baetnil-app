@@ -46,6 +46,8 @@ final class Store: ObservableObject {
     @Published var boats: [J] = [] { didSet { llSync() } }
     @Published var cur: String? = UserDefaults.standard.string(forKey: "bt_curboat") { didSet { llSync() } }
     @Published var status = ""
+    // 옛 lastPushErr — 머리줄 글자를 누르면 보여 줄 까닭 (옛 syncTap). 없으면 누르면 그냥 다시 맞춘다
+    var lastErr: String? = nil
     @Published var locked = UserDefaults.standard.bool(forKey: "bt_locked")
     @Published var theme = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"   // 옛 앱 bt_theme — sunset · light · black
     @Published var size = UserDefaults.standard.string(forKey: "bt_fs") ?? "normal"      // 옛 앱 bt_fs — normal · big · bigger
@@ -296,22 +298,71 @@ final class Store: ObservableObject {
     private var running = false
     private var again = false      // 도는 사이에 또 불렸다(배를 바꿨거나 또 고쳤다) — 끝나면 한 번 더
     func kick() {
-        guard let me = uid else { return }
+        // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
+        guard let me = uid else { status = "오프라인 · 로컬"; lastErr = nil; return }
         if running { again = true; return }
         claimSolo(me)
         running = true; again = false; status = "연결 중…"
         let cur = self.cur
         Task.detached { [db] in
-            let ok = await Store.refresh(db: db, me: me, cur: cur)
+            let out = await Store.refresh(db: db, me: me, cur: cur)
             await MainActor.run {
                 let s = Store.shared
-                s.running = false; s.status = ok ? "" : "오프라인"
+                s.running = false
+                // ★ 옛 __initCloud — 받기가 안 되면 까닭을 정확히 말한다(옛 cloudErrText · cloudErrHelp).
+                //   「오프라인」 한 마디로 뭉개면 사람이 엉뚱한 곳을 고친다(옛 앱: 한도 초과를 오프라인이라 띄웠던 일).
+                if !out.ok, let e = out.err { s.status = Store.cloudErrText(e); s.lastErr = I18n.t(Store.cloudErrHelp(e)) }
+                else { s.status = out.status; s.lastErr = out.err.map { Store.errLine($0) } }
                 // 배 사진을 폰에 챙겨 두고, 옛 사진이 아직 기록 안에 있으면 조금씩 창고로 옮긴다 (옛 앱 — 기다리지 않는다)
-                if ok, let b = s.boat?.id { Photos.afterSync(b) }
+                if out.ok, let b = s.boat?.id { Photos.afterSync(b) }
                 if s.again { s.kick() }
             }
         }
     }
+
+    // 옛 syncTap — 동기화 글자를 누르면 실패 이유를 보여주고 다시 시도한다
+    func syncTap() {
+        guard let e = lastErr else { kick(); return }
+        Task { if await Say.ask(I18n.t("클라우드에 올리지 못했습니다.\n\n") + e + I18n.t("\n\n다시 시도할까요?"), ok: I18n.t("다시 시도")) { kick() } }
+    }
+
+    // 옛 cloudErrText · cloudErrHelp 그대로 — 파이어베이스 오류 번호를 옛 앱의 code(resource-exhausted …) 꼴로 맞춰 본다
+    nonisolated static func fsCode(_ e: Error) -> String {
+        let n = e as NSError
+        guard n.domain == FirestoreErrorDomain else { return "" }
+        switch n.code {
+        case FirestoreErrorCode.resourceExhausted.rawValue: return "resource-exhausted"
+        case FirestoreErrorCode.permissionDenied.rawValue: return "permission-denied"
+        case FirestoreErrorCode.unauthenticated.rawValue: return "unauthenticated"
+        case FirestoreErrorCode.unavailable.rawValue: return "unavailable"
+        default: return ""
+        }
+    }
+    static func cloudErrText(_ e: Error) -> String {
+        let c = (fsCode(e) + " " + e.localizedDescription).lowercased()
+        if c.contains("resource-exhausted") || c.contains("429") { return "오늘 클라우드 한도 초과 · 눌러서 확인" }
+        if c.contains("permission-denied") { return "권한이 없습니다 · 눌러서 확인" }
+        if c.contains("unauthenticated") { return "로그아웃됨 · 눌러서 확인" }
+        return "오프라인 · 로컬"
+    }
+    static func cloudErrHelp(_ e: Error) -> String {
+        let c = (fsCode(e) + " " + e.localizedDescription).lowercased()
+        if c.contains("resource-exhausted") || c.contains("429") {
+            return "오늘의 클라우드 사용량을 모두 사용했습니다.\n\n· 기기에 저장된 기록은 그대로 있으며, 앱의 모든 기능을 계속 사용할 수 있습니다.\n· 다른 기기와의 동기화만 잠시 중지됩니다.\n· 매일 한 번(한국 시간 오후 4시쯤) 자동으로 초기화됩니다.\n\n이 문제가 반복되면 운영자에게 알려 주세요. 고객센터에서 보낼 수 있습니다."
+        }
+        if c.contains("permission-denied") { return "이 배의 자료를 볼 권한이 없습니다.\n\n선주에게 등급 확인을 요청해 주세요." }
+        if c.contains("unauthenticated") { return "로그아웃되었습니다.\n\n메뉴 › 로그인에서 다시 로그인해 주세요." }
+        return "인터넷에 연결하지 못했습니다.\n\n기기에 있는 기록으로 계속 사용하실 수 있습니다."
+    }
+    // 옛 lastPushErr = (e.code ? e.code + ' — ' : '') + e.message
+    static func errLine(_ e: Error) -> String {
+        if let b = e as? Sync.Blocked {
+            return I18n.tsub("차단된 자료: {what} — {why}", ["what": b.colls.map { I18n.t(Sync.COLL_NAME[$0] ?? $0) }.joined(separator: ", "), "why": b.why])
+        }
+        let c = fsCode(e)
+        return (c.isEmpty ? "" : c + " — ") + e.localizedDescription
+    }
+    struct SyncOut: Sendable { var ok = true; var status = "동기화됨"; var err: (any Error)? = nil }
 
     // ⓪ 로그인 전에 만든 배는 주인이 없다. 처음 로그인한 사람을 선주로 잡는다 (옛 앱 onAuth — 등급이 없으면 기본 등급을 깐다)
     private func claimSolo(_ me: String) {
@@ -335,13 +386,17 @@ final class Store: ObservableObject {
         }
     }
 
-    nonisolated private static func refresh(db: LocalDb, me: String, cur: String?) async -> Bool {
+    nonisolated private static func refresh(db: LocalDb, me: String, cur: String?) async -> SyncOut {
         let cloud = Cloud()
+        var out = SyncOut()
         // 옛 retryBoatDels — 전에 지우다 만 배부터 (클라우드에 주인 없는 배 문서가 남지 않게)
         await BoatDel.retry()
         do {
             // ① 내 배 목록 (옛 mergeCloudBoats — 구성원은 합친다, 연료 설정은 나중에 고친 쪽)
-            let list = try await cloud.myBoats(uid: me).map { JSONText.str($0) }
+            //    목록을 못 받으면 「배 목록을 받지 못함 · 눌러서 확인」, 나머지는 계속한다
+            var list: [String] = []
+            do { list = try await cloud.myBoats(uid: me).map { JSONText.str($0) } }
+            catch { out.status = "배 목록을 받지 못함 · 눌러서 확인"; out.err = error }
             try await db.q.write { d in
                 for cj in list {
                     let cb = JSONText.obj(cj); let id = Val.str(cb["id"])
@@ -373,16 +428,24 @@ final class Store: ObservableObject {
                     try await Firestore.firestore().collection("boats").document(b.id).setData(body, merge: true)
                     try await db.q.write { d in var r = b; r.dirty = false; try r.save(d) }
                     await BoatIdx.put(o)      // 운영자 목록 한 줄 (옛 __saveBoat → __boatIndex.put) — 안 돼도 배 저장은 된 것이다
-                } catch {}
+                } catch { out.status = "배 정보 올리지 못함 · 눌러서 확인"; out.err = error }   // 옛 saveBoat — 기기에는 저장, 다음에 다시 올린다
             }
             // 옛 ensureBoatIndex — 켤 때 한 번, 내가 선주인 배
             let allB = try await db.q.read { d in try BoatRow.fetchAll(d) }.map { JSONText.obj($0.json) }
             await BoatIdx.ensure(allB)
             // ③ 지금 배 기록 받기 → 올리기
             let id = try await db.q.read { d in try cur ?? BoatRow.fetchOne(d)?.id }
-            if let id { try await Sync(db: db, cloud: cloud).boat(id) }
-            return true
-        } catch { return false }
+            //    받기가 안 되면 아래 catch(옛 cloudErrText)로, 올리기가 안 되면 옛 pushNow 처럼 「동기화 실패 · 눌러서 확인」
+            if let id {
+                let sy = Sync(db: db, cloud: cloud)
+                try await sy.pull(id)
+                do {
+                    let skipped = try await sy.push(id)
+                    if out.err == nil, !skipped.isEmpty { out.status = "동기화됨 (권한 없는 것 제외)" }
+                } catch { out.status = "동기화 실패 · 눌러서 확인"; out.err = error }
+            }
+            return out
+        } catch { return SyncOut(ok: false, status: "", err: error) }
     }
 
     // 옛 앱 newId

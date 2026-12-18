@@ -73,13 +73,21 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
         return s
     }
 
-    suspend fun push(boatId: String) {
+    // 옛 COLL_NAME — 못 올린 자료 이름을 말해 줄 때 쓴다
+    private val COLL_NAME = mapOf("items" to "물품", "trash" to "휴지통", "lockers" to "수납칸", "shapes" to "도형", "dgimgs" to "도면 사진",
+        "maint" to "정기점검", "repair" to "수리목록", "mrtrash" to "정비 휴지통", "voyage" to "항해일지",
+        "fuel" to "연료 기록", "runs" to "엔진 가동", "contacts" to "연락처", "vdocs" to "문서",
+        "checkt" to "출항 전 점검", "posts" to "게시판", "reviews" to "제품 리뷰", "scheds" to "일정", "meta" to "배 정보")
+
+    // 옛 pushNow — 작성 권한이 없어 못 올린 칸은 돌려준다(「동기화됨 (권한 없는 것 제외)」).
+    //   다른 까닭으로 막힌 칸은 이름을 말해 준다: 「차단된 자료: {what} — {why}」 ('알 수 없는 오류' 는 아무 도움이 안 된다)
+    suspend fun push(boatId: String): Set<String> {
         val pend = dao.pending(boatId)
-        if (pend.isEmpty()) return
+        if (pend.isEmpty()) return emptySet()
         val sets = pend.filter { !it.deleted }.groupBy { it.coll }
             .mapValues { (_, v) -> v.associate { it.id to Json.parse(it.json).jsonObject } }
         val dels = pend.filter { it.deleted }.groupBy { it.coll }.mapValues { (_, v) -> v.map { it.id } }
-        val (ok, _) = cloud.push(boatId, sets, dels)
+        val (ok, failed) = cloud.push(boatId, sets, dels)
         // 올리는 사이에 또 고쳤으면(updatedAt 이 바뀜) 그대로 둔다 — 다음에 또 올린다
         val nowRows = pend.map { it.coll }.toSet().flatMap { dao.all(boatId, it) }.associateBy { it.coll + "/" + it.id }
         pend.filter { it.coll in ok }.forEach { r ->
@@ -87,5 +95,10 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
             if (n.updatedAt != r.updatedAt) return@forEach
             if (r.deleted) dao.drop(boatId, r.coll, r.id) else dao.put(n.copy(dirty = false))
         }
+        val denied = failed.filterValues { it.contains("PERMISSION_DENIED", true) || it.contains("permission-denied", true) }.keys
+        val bad = failed - denied
+        if (bad.isNotEmpty()) throw Exception(kr.baetnil.app.I18n.tsub("차단된 자료: {what} — {why}", mapOf(
+            "what" to bad.keys.joinToString(", ") { kr.baetnil.app.I18n.t(COLL_NAME[it] ?: it) }, "why" to bad.values.first())))
+        return denied
     }
 }

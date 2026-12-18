@@ -80,7 +80,11 @@ final class Cloud: @unchecked Sendable {
                     off += 200
                 }
                 ok.insert(coll)
-            } catch { failed[coll] = error.localizedDescription }
+            } catch {
+                // 권한 없는 칸은 따로 센다 (옛 앱 skipped — 「동기화됨 (권한 없는 것 제외)」)
+                let e = error as NSError
+                failed[coll] = (e.domain == FirestoreErrorDomain && e.code == FirestoreErrorCode.permissionDenied.rawValue ? "permission-denied — " : "") + error.localizedDescription
+            }
         }
         return (ok, failed)
     }

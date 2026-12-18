@@ -231,7 +231,9 @@ struct ShellView: View {
             } else {
                 Button(I18n.t("배 등록하기") + " ▸") { setup = true }.foregroundStyle(.primary)
             }
+            // 옛 #syncState onclick="syncTap()" — 실패 이유가 있으면 보여 주고 다시 시도, 없으면 바로 다시 맞춘다
             Text(st.status.isEmpty ? "" : I18n.t(st.status)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                .contentShape(Rectangle()).onTapGesture { st.syncTap() }
             Spacer()
             Button(I18n.t(st.locked ? "보기 전용" : "편집 중")) { st.setLocked(!st.locked) }.buttonStyle(LockStyle(locked: st.locked))
             // 옛 앱 #menuBtn.tab.iconb — .mrbtn 과 같은 유리 바탕 · 테두리, 최소 44×40, 줄 셋 19px
