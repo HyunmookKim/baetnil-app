@@ -85,6 +85,7 @@ News.kt	앞바다
 News.kt	앱 
 News.kt	예비
 News.kt	온라인
+News.kt	오프라인
 News.kt	인천·경기
 News.kt	제주도
 News.kt	주의보
@@ -143,6 +144,7 @@ News.swift	앞바다
 News.swift	앱 
 News.swift	예비
 News.swift	온라인
+News.swift	오프라인
 News.swift	인천·경기
 News.swift	제주도
 News.swift	주의보
@@ -219,14 +221,10 @@ Pub.swift	창녀
 Pub.swift	호로새끼
 Ride.kt	[0-9][0-9,.]*\\s*(원|만원|천원|만 원|천 원)
 Ride.swift	[0-9][0-9,.]*\\s*(원|만원|천원|만 원|천 원)
-Settings.kt	모두 비우기
 Settings.kt	한국어
-Settings.swift	모두 비우기
 Settings.swift	한국어
 Spots.kt	$it 홈포트
 Spots.swift	 홈포트
-Store.kt	오프라인
-Store.swift	오프라인
 Stow.kt	상자
 Stow.swift	상자
 Talk.kt	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\u3040-\\u30ff\\u4e00-\\u9fff\\u0400-\\u04ff]+

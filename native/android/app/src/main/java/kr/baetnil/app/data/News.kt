@@ -523,6 +523,12 @@ object News {
     fun seriesAsked(): String = prefs().getString("bt_seriesreq", "") ?: ""
     fun setSeriesAsked() = prefs().edit().putString("bt_seriesreq", isoNow()).apply()
 
+    // 옛 supportInfo 의 navigator.onLine ? '온라인' : '오프라인'
+    private fun netOn(): Boolean = runCatching {
+        @Suppress("DEPRECATION")
+        (app.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).activeNetworkInfo?.isConnected == true
+    }.getOrDefault(true)
+
     // ══ 고객센터로 보내기 (옛 앱 sendSupport · supportInfo) — 연재자 신청이 이 길을 쓴다 ══
     suspend fun sendSupport(kind: String, text: String, where: String): Boolean {
         val u = runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull() ?: return false
@@ -530,7 +536,7 @@ object News {
         val id = "sp" + java.lang.Long.toString(System.currentTimeMillis(), 36) + (1..4).map { "0123456789abcdefghijklmnopqrstuvwxyz".random() }.joinToString("")
         val dm = app.resources.displayMetrics
         val info = listOf("앱 " + BuildConfig.VERSION_NAME, "화면 " + Math.round(dm.widthPixels / dm.density) + "×" + Math.round(dm.heightPixels / dm.density),
-            "보던 곳 $where", "온라인", "Android " + android.os.Build.VERSION.RELEASE + " · " + android.os.Build.MODEL).joinToString(" · ")
+            "보던 곳 $where", if (netOn()) "온라인" else "오프라인", "Android " + android.os.Build.VERSION.RELEASE + " · " + android.os.Build.MODEL).joinToString(" · ")
         val doc = mapOf("id" to id, "kind" to kind, "text" to body, "info" to info, "by" to u.uid, "byName" to (u.displayName ?: ""),
             "email" to (u.email ?: ""), "ts" to isoNow(), "done" to false)
         return runCatching { FirebaseFirestore.getInstance().collection("support").document(id).set(doc).await(); true }.getOrDefault(false)

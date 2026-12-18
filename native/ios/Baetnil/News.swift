@@ -634,7 +634,7 @@ final class News: ObservableObject {
         let id = "sp" + String(Int64(Date().timeIntervalSince1970 * 1000), radix: 36) + String((0..<4).map { _ in chars.randomElement()! })
         let sz = UIScreen.main.bounds.size
         let ver = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""
-        let info = ["앱 " + ver, "화면 \(Int(sz.width.rounded()))×\(Int(sz.height.rounded()))", "보던 곳 " + wh, "온라인",
+        let info = ["앱 " + ver, "화면 \(Int(sz.width.rounded()))×\(Int(sz.height.rounded()))", "보던 곳 " + wh, Photos.isOnline ? "온라인" : "오프라인",
                     "iOS " + UIDevice.current.systemVersion + " · " + UIDevice.current.model].joined(separator: " · ")
         let doc: [String: Any] = ["id": id, "kind": kind, "text": body, "info": info, "by": u.uid, "byName": u.displayName ?? "",
                                   "email": u.email ?? "", "ts": News.isoNow(), "done": false]
