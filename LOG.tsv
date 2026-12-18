@@ -295,3 +295,4 @@
 2026-12-18T10:15:30Z	success	ios-check #487	a49769f
 2026-12-18T10:17:01Z	success	ios-check #486	2844c6d
 2026-12-18T10:18:03Z	success	ios-check #485	5a6415c
+2026-12-18T10:25:01Z	failure	native-build #128	2844c6d

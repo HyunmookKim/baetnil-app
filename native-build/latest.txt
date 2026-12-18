@@ -1,15 +1,11 @@
-워크플로: 새 앱 빌드 (native-build) #127
-결과: success
-커밋: 5a6415c 3 파일로 저장 · 파일에서 불러오기 (두 앱, 옛 backupData · restoreData · saveHere 그대로)
-시작: 2026-12-18T10:00:05Z · 끝: 2026-12-18T10:15:00Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50271578115
+워크플로: 새 앱 빌드 (native-build) #128
+결과: failure
+커밋: 2844c6d 9 도움말: 옛 HELP·helpBtn·openHelp 두 앱 — 모델·주기·수리 상태·입항 안내(굵은 글·회색 근거)·제원…
+시작: 2026-12-18T10:07:04Z · 끝: 2026-12-18T10:25:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50272758778
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
+── 작업: ios → cancelled
+
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
