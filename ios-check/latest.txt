@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #497
+워크플로: iOS build check (ios-check) #495
 결과: success
-커밋: 1e5e1c8 아이폰 빌드 실패 고침 (dafe6ca · 0d0e72b 「새 앱 빌드」 ios): Store.swift 401 — 배 목록…
-시작: 2026-12-18T11:03:33Z · 끝: 2026-12-18T11:07:40Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50281859799
+커밋: 04650fc ☰ 오른쪽 서랍 (안드로이드): 옛 #drawer 그대로 — 머리 배 이름 · ✕, 로그인(앱 안 이름 · 계정) · 계류장…
+시작: 2026-12-18T10:44:20Z · 끝: 2026-12-18T11:10:56Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50278804379
 
 ── 작업: build → success
   1. Set up job → success
