@@ -1,8 +1,8 @@
-워크플로: 안드로이드 전체 기능 에뮬레이터 검사 (android-e2e) #149
+워크플로: 안드로이드 전체 기능 에뮬레이터 검사 (android-e2e) #150
 결과: failure
 커밋: 5979efa 안드로이드 전체 기능 에뮬레이터 검사
-시작: 2026-12-18T15:47:05Z · 끝: 2026-12-18T16:03:41Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50330409388
+시작: 2026-12-18T15:47:27Z · 끝: 2026-12-18T16:04:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50330482280
 
 ── 작업: e2e → failure
   1. Set up job → success
@@ -24,208 +24,209 @@
   28. Post Run actions/checkout@v4 → success
   29. Complete job → success
 
-── 실패한 작업 155256269387 — 로그 끝 200줄
+── 실패한 작업 155256520281 — 로그 끝 200줄
 (오류 줄만 먼저)
-2026-12-18T15:47:22.9227697Z [36;1mgrep -q "const APP_VER = '" www/index.html || *** echo "::error::내보낸 파일에 APP_VER 줄이 없습니다"; exit 1; ***[0m
-2026-12-18T16:03:30.7123677Z [36;1mecho "::error::결과 가지에 8번 올리지 못했습니다"; exit 1[0m
+2026-12-18T15:47:45.3726587Z [36;1mgrep -q "const APP_VER = '" www/index.html || *** echo "::error::내보낸 파일에 APP_VER 줄이 없습니다"; exit 1; ***[0m
+2026-12-18T16:03:33.3598388Z [36;1mecho "::error::결과 가지에 8번 올리지 못했습니다"; exit 1[0m
+2026-12-18T16:03:39.9820324Z error: failed to push some refs to 'https://github.com/HyunmookKim/baetnil-app.git'
 (로그 끝)
-2026-12-18T15:55:53.3487652Z   TAP 206 482 2.625 412 915
-2026-12-18T15:56:00.0196918Z   → 누름 540,1264 (웹뷰 (0, 0, 1080, 2400))
-2026-12-18T15:56:00.5547302Z   INFO suPw2 — 누름이 다른 곳 에 잡힘, 칸을 앱 안에서 잡음
-2026-12-18T15:56:00.5558475Z   INFO 키보드(suPw2) — 눌린 칸=suPw2 키보드 높이=336 화면 높이=915/915 칸 아래끝=504 키보드 윗줄=579 탭 줄 아래끝=915→915
-2026-12-18T15:56:00.5560879Z   SHOT 03c-signup-keyboard
-2026-12-18T15:56:02.2356324Z   INFO 머리줄 위 여백 49px → 49px
-2026-12-18T15:56:02.2377770Z   TOPCHK 49 2.625 suPw2-키보드뜸
-2026-12-18T15:56:06.3420110Z   머리줄이 시계·배터리 줄을 비키는가 (suPw2-키보드뜸) — 웹뷰 위 0px + 머리줄 위 여백 49 → 49
-2026-12-18T15:56:07.1413562Z   INFO 키보드 내린 뒤 — 키보드 높이=0 덧붙인 여백=0px
-2026-12-18T15:56:07.1414475Z   TOPCHK 49 2.625 acPw-키보드전
-2026-12-18T15:56:11.2081961Z   머리줄이 시계·배터리 줄을 비키는가 (acPw-키보드전) — 웹뷰 위 0px + 머리줄 위 여백 49 → 49
-2026-12-18T15:56:11.5491351Z   TAP 206 770 2.625 412 915
-2026-12-18T15:56:18.0216932Z   → 누름 540,2019 (웹뷰 (0, 0, 1080, 2400))
-2026-12-18T15:56:18.5498287Z   INFO acPw 칸이 안 잡혀 한 번 더 누름
-2026-12-18T15:56:18.5498738Z   TAP 206 770 2.625 412 915
-2026-12-18T15:56:25.0628877Z   → 누름 540,2019 (웹뷰 (0, 0, 1080, 2400))
-2026-12-18T15:56:25.3867220Z   INFO acPw — 누름이 다른 곳 에 잡힘, 칸을 앱 안에서 잡음
-2026-12-18T15:56:25.3916646Z   INFO 키보드(acPw) — 눌린 칸=acPw 키보드 높이=336 화면 높이=915/915 칸 아래끝=563 키보드 윗줄=579 탭 줄 아래끝=915→915
-2026-12-18T15:56:25.3945809Z   SHOT 03d-login-keyboard
-2026-12-18T15:56:26.9589914Z   TOPCHK 49 2.625 acPw-키보드뜸
-2026-12-18T15:56:31.2701552Z   머리줄이 시계·배터리 줄을 비키는가 (acPw-키보드뜸) — 웹뷰 위 0px + 머리줄 위 여백 49 → 49
-2026-12-18T15:56:31.5705841Z   OK 회원가입·로그인 화면 — 키보드가 칸을 가리지 않는가
-2026-12-18T15:56:31.5706604Z   SHOT 04-signed-up
-2026-12-18T15:56:33.4412722Z   OK 메일로 회원가입 (A)
-2026-12-18T15:56:33.4413164Z   SHOT 05-signed-out
-2026-12-18T15:56:34.9853025Z   OK 로그아웃
-2026-12-18T15:56:35.4843469Z   OK 비밀번호 찾기 메일
-2026-12-18T15:56:35.4843884Z   SHOT 06-signed-in
-2026-12-18T15:56:38.5755549Z   OK 다시 로그인 (A)
-2026-12-18T15:56:43.0809464Z   SHOT 07-boat-setup
-2026-12-18T15:56:45.8394642Z   OK 배 등록
-2026-12-18T15:56:46.3412594Z   OK 배 이름 고치기
-2026-12-18T15:56:46.8416143Z   SHOT 08-stow
-2026-12-18T15:56:49.8811004Z   OK 적재표 — 칸 만들기
-2026-12-18T15:56:55.3905191Z   SHOT 09-item
-2026-12-18T15:56:58.1610245Z   OK 적재표 — 물품 넣기(사진 포함)
-2026-12-18T15:56:58.1611647Z   OK 적재표 — 물품 지우기·되살리기
-2026-12-18T15:56:59.1594687Z   SHOT 10-gear
-2026-12-18T15:57:01.7283607Z   OK 장비 넣기
-2026-12-18T15:57:02.2277369Z   SHOT 11-mlog
-2026-12-18T15:57:05.2891863Z   OK 정비수첩 쓰기
-2026-12-18T15:57:05.7922587Z   OK 수리 적기
-2026-12-18T15:57:06.2924660Z   SHOT 12-fuel
-2026-12-18T15:57:09.3687242Z   OK 연료 적기
-2026-12-18T15:57:10.8695631Z   SHOT 13-plan
-2026-12-18T15:57:13.4187589Z   OK 도면 열기
-2026-12-18T15:57:36.9361418Z   INFO 화면이 가려진 동안 기록 장치 파일에 쌓임 374바이트 (앱 그리기는 화면이 보일 때)
-2026-12-18T15:57:40.9599472Z   SHOT 14-track
-2026-12-18T15:57:40.9600277Z   OK 항해 — 기록 시작과 항적
-2026-12-18T15:57:40.9600681Z   BG 30
-2026-12-18T15:58:13.7416392Z 앱 켬: Starting: Intent *** cmp=kr.baetnil.app/.MainActivity ***Warning: Activity not started, its current task has been brought to the front
-2026-12-18T15:58:26.1143937Z   OK 항해 — 앱을 뒤로 보냈다가 돌아와도 항적이 이어지는가
-2026-12-18T15:58:26.1166369Z   INFO 거짓 위치 — 안드로이드 에뮬레이터로는 확인 불가 (아이폰 검사로 확인)
-2026-12-18T15:58:26.1167303Z   OK 항해 — 거짓 위치는 버리는가
-2026-12-18T15:58:26.1173807Z   INFO 앱 끄기 — 아이폰 시뮬레이터에서만 (안드로이드는 START_STICKY)
-2026-12-18T15:58:26.1174633Z   OK 항해 — 아이폰이 앱을 꺼도 기록 장치가 다시 켜지는가 (끔)
-2026-12-18T15:58:26.1175688Z   OK 항해 — 다시 켠 뒤 항적이 이어지는가
-2026-12-18T15:58:27.6199024Z   SHOT 15-voyage-done
-2026-12-18T15:58:30.7321573Z   OK 항해 — 입항하면 항적이 멈추고 남는가
-2026-12-18T15:58:32.2337174Z   INFO 출항했습니다 누름 (기록 없음)
-2026-12-18T15:58:40.7399558Z   INFO 출항 뒤 기록 장치 ***"running":true,"bytes":0,"still":false,"pauses":0,"pausedMs":0***
-2026-12-18T15:58:40.7400757Z   SHOT 15b-plan-start
-2026-12-18T15:58:43.3495151Z   OK 항해 — 예정에서 출항했습니다 (기록 중인 항해 없음)
-2026-12-18T15:58:44.8529323Z   INFO 출항했습니다 누름 (기록 중)
-2026-12-18T15:58:55.3619432Z   OK 항해 — 예정에서 출항했습니다 (다른 항해 기록 중)
-2026-12-18T15:58:56.8616941Z   SHOT 15c-plan-choice
-2026-12-18T15:59:02.4197422Z   OK 항해 — 지난 예정을 예정 시각으로 기록
-2026-12-18T15:59:03.4183505Z   SHOT 16-crewcv
-2026-12-18T15:59:06.5282918Z   OK 승선 이력 종이
-2026-12-18T15:59:07.0317053Z   SHOT 17-wx-yeosu
-2026-12-18T15:59:10.1355062Z   OK 날씨·물때 — 여수
-2026-12-18T15:59:10.6358160Z   INFO 도쿄 물때 관측소: 東京 3km
-2026-12-18T15:59:10.6362575Z   SHOT 18-wx-tokyo
-2026-12-18T15:59:13.2541659Z   OK 날씨·물때 — 도쿄
-2026-12-18T15:59:13.7586400Z   SHOT 19-wx-vlad
-2026-12-18T15:59:16.8629347Z   OK 날씨·물때 — 블라디보스토크(EOT20)
-2026-12-18T15:59:18.3584768Z   SHOT 20-bridge
-2026-12-18T15:59:21.4725032Z   OK 다리 통과높이
-2026-12-18T15:59:22.4730669Z   SHOT 21-check
-2026-12-18T15:59:25.0435833Z   OK 체크리스트
-2026-12-18T15:59:26.0441437Z   SHOT 22-cal
-2026-12-18T15:59:29.1157713Z   OK 달력
-2026-12-18T15:59:30.6158397Z   FAIL 커뮤니티 — 글쓰기(사진 포함) — #ff2 칸이 없음
-2026-12-18T15:59:30.6158858Z   SHOT fail-36
-2026-12-18T15:59:34.2082649Z   FAIL 커뮤니티 — 댓글 — #ff0 칸이 없음
-2026-12-18T15:59:34.2083096Z   SHOT fail-37
-2026-12-18T15:59:44.3117133Z   SHOT 24-market
-2026-12-18T15:59:47.4002336Z   OK 장터 — 물건 올리기(사진 포함)
-2026-12-18T15:59:50.4046511Z   OK 장터 — 표 확인 후 바로 지우기
-2026-12-18T15:59:50.4066058Z   OK 장터·정박지 사진 붙이기 함수(고친 것)
-2026-12-18T15:59:56.4118967Z   SHOT 25-spot
-2026-12-18T15:59:59.5976741Z   OK 정박지 올리기
-2026-12-18T16:00:00.5967851Z   OK 정박지 — 표 확인 후 바로 지우기
-2026-12-18T16:00:01.5970213Z   SHOT 26-others
-2026-12-18T16:00:04.6986681Z   OK 다른 배 보기
-2026-12-18T16:00:07.1984112Z   SHOT 27-news
-2026-12-18T16:00:10.3319907Z   OK 뉴스
-2026-12-18T16:00:11.8319168Z   OK 백업 파일 저장
-2026-12-18T16:00:15.8416957Z   OK 백업 되살리기
-2026-12-18T16:00:16.3389408Z   INFO 네이티브 부품: App.getInfo OK · Filesystem.writeFile OK · Filesystem.readFile OK · Filesystem.deleteFile OK · Filesystem.checkPermissions OK · Haptics.impact OK · LocalNotifications.checkPermissions OK · LocalNotifications.schedule OK · LocalNotifications.getPending OK · LocalNotifications.cancel OK · FirebaseMessaging.checkPermissions OK · FirebaseMessaging.isSupported OK · FirebaseAuthentication.getCurrentUser OK · CapacitorCalendar.checkAllPermissions OK · Share.canShare OK · InAppReview.requestReview 거절(Request review failed) · BackgroundGeolocation.checkPermissions OK · BaetnilWake.isHeld OK · BaetnilWake.batteryFree OK · BaetnilTrack.status OK · BaetnilBars.setStyle OK
-2026-12-18T16:00:16.3392670Z   OK 네이티브 부품 — 하나씩 불러 보기 (R8)
-2026-12-18T16:00:16.3393155Z   SHOT 28-settings
-2026-12-18T16:00:19.8956603Z   SHOT 29-terms
-2026-12-18T16:00:23.5084280Z   SHOT 30-noti
-2026-12-18T16:00:26.5937029Z   OK 설정·약관·알림 화면
-2026-12-18T16:00:26.5997521Z   OK 언어 바꾸기 — 영어(누름)
-2026-12-18T16:00:30.5932549Z   SHOT 31-english
-2026-12-18T16:00:33.5117225Z   OK 영어 화면 확인 후 한국어로
-2026-12-18T16:00:39.5138411Z   OK 다른 계정(B) 가입
-2026-12-18T16:00:43.0180258Z   SHOT 32-join
-2026-12-18T16:00:46.1049523Z   OK B — 참여 코드로 신청
-2026-12-18T16:00:58.1100392Z   INFO 글판 6개 · 찾는 글 undefined · 앞 3개 1796559871000-5,1791523557917-6,1791173734820-6
-2026-12-18T16:01:18.1201126Z   FAIL B — A 의 글 신고 — 기다려도 안 됨: A 글 보임 (새로 받은 뒤)
-2026-12-18T16:01:18.1201622Z   SHOT fail-53
-2026-12-18T16:01:21.7676761Z   SHOT 34-muted
-2026-12-18T16:01:24.8517149Z   OK B — A 차단
-2026-12-18T16:01:27.3526938Z   SHOT 35-wipe
-2026-12-18T16:01:38.4466038Z   OK B — 계정 삭제(누름)
-2026-12-18T16:01:49.9596862Z   OK B 가 지워졌는가 — 다시 로그인 안 됨
-2026-12-18T16:02:12.4736972Z   INFO A 글 바로 지우기 못함(계정 삭제 때 지워짐): 기다려도 안 됨: A 글 받아옴
-2026-12-18T16:02:17.9812618Z   INFO 클라우드 배 지우기 3초
-2026-12-18T16:02:17.9814112Z   OK A 다시 로그인 · 배 지우기
-2026-12-18T16:02:31.9932018Z   OK A 가 지워졌는가
-2026-12-18T16:02:32.9999325Z   NATIVE apple
-2026-12-18T16:02:41.5121472Z 앱 켬: Starting: Intent *** cmp=kr.baetnil.app/.MainActivity ***
-2026-12-18T16:02:48.0219169Z   NATIVE google
-2026-12-18T16:02:56.3950880Z 앱 켬: Starting: Intent *** cmp=kr.baetnil.app/.MainActivity ***
-2026-12-18T16:03:01.9096069Z   NATIVE share
-2026-12-18T16:03:10.3775002Z 앱 켬: Starting: Intent *** cmp=kr.baetnil.app/.MainActivity ***
-2026-12-18T16:03:15.8887951Z   NATIVE calendar
-2026-12-18T16:03:24.1577707Z 앱 켬: Starting: Intent *** cmp=kr.baetnil.app/.MainActivity ***
-2026-12-18T16:03:27.6668906Z   DONE 56/64 fail=3
-2026-12-18T16:03:27.6701566Z 통과 60 · 실패 3 · 끝=True
-2026-12-18T16:03:28.9681793Z ##[error***The process '/usr/bin/sh' failed with exit code 1
-2026-12-18T16:03:28.9683803Z ##[group***Terminate Emulator
-2026-12-18T16:03:28.9691412Z [command***/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 emu kill
-2026-12-18T16:03:28.9720141Z OK: killing emulator, bye bye
-2026-12-18T16:03:28.9720613Z OK
-2026-12-18T16:03:28.9724897Z INFO         | Wait for emulator (pid 3406) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
-2026-12-18T16:03:28.9726395Z 
-2026-12-18T16:03:28.9727173Z ##[endgroup***
-2026-12-18T16:03:28.9967144Z USER_INFO    | Snapshots have been disabled by the user, save request is ignored.
-2026-12-18T16:03:28.9968570Z INFO         | Saving snapshot 'default_boot' took 0 ms
-2026-12-18T16:03:29.6194821Z WARNING      | Emulator client has not yet been configured.. Call configure me first!
-2026-12-18T16:03:29.6322556Z INFO         | removeAll
-2026-12-18T16:03:29.6899963Z WARNING      | Netsim Wifi dns:///localhost:40309 is gone due to Stream removed (CANCELLED)
-2026-12-18T16:03:30.7109535Z ##[group***Run set -e
-2026-12-18T16:03:30.7109956Z [36;1mset -e[0m
-2026-12-18T16:03:30.7110344Z [36;1mmkdir -p "$RUNNER_TEMP/out"; cd "$RUNNER_TEMP/out"[0m
-2026-12-18T16:03:30.7110812Z [36;1mfor f in */logcat.txt; do [ -f "$f" *** && gzip -9 "$f"; done[0m
-2026-12-18T16:03:30.7111264Z [36;1m# ★ 옛 결과를 받아 온 다음 이번 결과를 그 위에 덮는다 (거꾸로 하면 옛것이 새것을 덮는다)[0m
-2026-12-18T16:03:30.7111732Z [36;1mrm -rf "$RUNNER_TEMP/new"; cp -r "$RUNNER_TEMP/out" "$RUNNER_TEMP/new"[0m
-2026-12-18T16:03:30.7112272Z [36;1m# ★ 2026-12-07 — 15·14·13 세 검사를 같이 돌리면 거의 같은 때 끝나서 결과를 올리다 부딪혔다(#143 실패).[0m
-2026-12-18T16:03:30.7112748Z [36;1m#   그리고 「받아 와서 덮고 강제로 올리기」 라, 먼저 올린 검사의 결과를 나중 것이 지울 수 있었다.[0m
-2026-12-18T16:03:30.7113202Z [36;1m#   받아 온 그 판 그대로일 때만 올리고(--force-with-lease), 그사이 다른 검사가 올렸으면 새로 받아 다시 한다.[0m
-2026-12-18T16:03:30.7113640Z [36;1mfor TRY in 1 2 3 4 5 6 7 8; do[0m
-2026-12-18T16:03:30.7114057Z [36;1m  W="$RUNNER_TEMP/push$TRY"; rm -rf "$W"; mkdir -p "$W"; cd "$W"[0m
-2026-12-18T16:03:30.7114549Z [36;1m  git init -q -b e2e-android-results[0m
-2026-12-18T16:03:30.7115122Z [36;1m  git config user.name "github-actions[bot***"; git config user.email "41898282+github-actions[bot***@users.noreply.github.com"[0m
-2026-12-18T16:03:30.7117744Z [36;1m  git remote add o "***github.com/HyunmookKim/baetnil-app.git"[0m
-2026-12-18T16:03:30.7118155Z [36;1m  BASE=""[0m
-2026-12-18T16:03:30.7118539Z [36;1m  if git fetch -q o e2e-android-results 2>/dev/null; then[0m
-2026-12-18T16:03:30.7118967Z [36;1m    BASE=$(git rev-parse FETCH_HEAD)[0m
-2026-12-18T16:03:30.7119554Z [36;1m    git checkout -q FETCH_HEAD -- . 2>/dev/null || true[0m
-2026-12-18T16:03:30.7119935Z [36;1m  fi[0m
-2026-12-18T16:03:30.7120277Z [36;1m  cp -r "$RUNNER_TEMP/new/." .[0m
-2026-12-18T16:03:30.7120770Z [36;1m  echo "android e2e run 149 · api 35 · release · 5979efa781f769054140426e6b03700add2fe194" > RUN.txt[0m
-2026-12-18T16:03:30.7121287Z [36;1m  git add -A && git commit -qm "android e2e 149"[0m
-2026-12-18T16:03:30.7121848Z [36;1m  if [ -n "$BASE" ***; then LEASE="--force-with-lease=e2e-android-results:$BASE"; else LEASE="--force"; fi[0m
-2026-12-18T16:03:30.7122448Z [36;1m  if git push -q $LEASE o HEAD:e2e-android-results; then echo "결과 올림 ($TRY 번째)"; exit 0; fi[0m
-2026-12-18T16:03:30.7122959Z [36;1m  echo "다른 검사가 먼저 올림 — 다시 받아서 올립니다 ($TRY)"; sleep $((5 + RANDOM % 20))[0m
-2026-12-18T16:03:30.7123328Z [36;1mdone[0m
-2026-12-18T16:03:30.7123677Z [36;1mecho "::error::결과 가지에 8번 올리지 못했습니다"; exit 1[0m
-2026-12-18T16:03:30.7158860Z shell: /usr/bin/bash -e ***0***
-2026-12-18T16:03:30.7159236Z env:
-2026-12-18T16:03:30.7159641Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
-2026-12-18T16:03:30.7160151Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
-2026-12-18T16:03:30.7160620Z   ANDROID_AVD_HOME: /home/runner/.android/avd
-2026-12-18T16:03:30.7160993Z ##[endgroup***
-2026-12-18T16:03:37.4955455Z 결과 올림 (1 번째)
-2026-12-18T16:03:37.5073930Z Post job cleanup.
-2026-12-18T16:03:37.6116276Z (node:5284) [DEP0040*** DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
-2026-12-18T16:03:37.6117075Z (Use `node --trace-deprecation ...` to show where the warning was created)
-2026-12-18T16:03:37.6313221Z Post job cleanup.
-2026-12-18T16:03:37.7016782Z [command***/usr/bin/git version
-2026-12-18T16:03:37.7071497Z git version 2.56.1
-2026-12-18T16:03:37.7105785Z Temporarily overriding HOME='/home/runner/work/_temp/750bd294-744e-4022-9b21-2bfe5ad9742f' before making global git config changes
-2026-12-18T16:03:37.7107150Z Adding repository directory to the temporary git global config as a safe directory
-2026-12-18T16:03:37.7113009Z [command***/usr/bin/git config --global --add safe.directory /home/runner/work/baetnil-app/baetnil-app
-2026-12-18T16:03:37.7166419Z [command***/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
-2026-12-18T16:03:37.7205903Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
-2026-12-18T16:03:37.7565897Z [command***/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
-2026-12-18T16:03:37.7603747Z http.https://github.com/.extraheader
-2026-12-18T16:03:37.7614654Z [command***/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
-2026-12-18T16:03:37.7652680Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-2026-12-18T16:03:37.7961793Z [command***/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-2026-12-18T16:03:37.7995138Z [command***/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-2026-12-18T16:03:37.8361927Z Cleaning up orphan processes
-2026-12-18T16:03:37.8598581Z Terminate orphan process: pid (3514) (adb)
-2026-12-18T16:03:37.8695851Z ##[warning***Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+2026-12-18T15:56:08.4365484Z   INFO 키보드(suPw2) — 눌린 칸=suPw2 키보드 높이=336 화면 높이=915/915 칸 아래끝=504 키보드 윗줄=579 탭 줄 아래끝=915→915
+2026-12-18T15:56:08.4395166Z   SHOT 03c-signup-keyboard
+2026-12-18T15:56:09.7546797Z   INFO 머리줄 위 여백 48.8px → 48.8px
+2026-12-18T15:56:09.7547363Z   TOPCHK 48.8 2.625 suPw2-키보드뜸
+2026-12-18T15:56:14.2242462Z   머리줄이 시계·배터리 줄을 비키는가 (suPw2-키보드뜸) — 웹뷰 위 0px + 머리줄 위 여백 49 → 49
+2026-12-18T15:56:15.0139675Z   INFO 키보드 내린 뒤 — 키보드 높이=0 덧붙인 여백=0px
+2026-12-18T15:56:15.0140365Z   TOPCHK 48.8 2.625 acPw-키보드전
+2026-12-18T15:56:19.0452756Z   머리줄이 시계·배터리 줄을 비키는가 (acPw-키보드전) — 웹뷰 위 0px + 머리줄 위 여백 49 → 49
+2026-12-18T15:56:19.3581596Z   TAP 206 770 2.625 412 915
+2026-12-18T15:56:25.6547793Z   → 누름 540,2019 (웹뷰 (0, 0, 1080, 2400))
+2026-12-18T15:56:26.1825278Z   INFO acPw 칸이 안 잡혀 한 번 더 누름
+2026-12-18T15:56:26.1825780Z   TAP 206 770 2.625 412 915
+2026-12-18T15:56:35.2614348Z   → 누름 540,2019 (웹뷰 (0, 0, 1080, 2400))
+2026-12-18T15:56:35.2852678Z   INFO acPw — 누름이 다른 곳 에 잡힘, 칸을 앱 안에서 잡음
+2026-12-18T15:56:35.2853398Z   INFO 키보드(acPw) — 눌린 칸=acPw 키보드 높이=336 화면 높이=915/915 칸 아래끝=563 키보드 윗줄=579 탭 줄 아래끝=915→915
+2026-12-18T15:56:35.2853930Z   SHOT 03d-login-keyboard
+2026-12-18T15:56:36.8475207Z   TOPCHK 48.8 2.625 acPw-키보드뜸
+2026-12-18T15:56:41.2247572Z   머리줄이 시계·배터리 줄을 비키는가 (acPw-키보드뜸) — 웹뷰 위 0px + 머리줄 위 여백 49 → 49
+2026-12-18T15:56:42.0498796Z   OK 회원가입·로그인 화면 — 키보드가 칸을 가리지 않는가
+2026-12-18T15:56:42.0525253Z   SHOT 04-signed-up
+2026-12-18T15:56:43.1248632Z   OK 메일로 회원가입 (A)
+2026-12-18T15:56:43.6251192Z   SHOT 05-signed-out
+2026-12-18T15:56:44.8853061Z   OK 로그아웃
+2026-12-18T15:56:44.8875299Z   OK 비밀번호 찾기 메일
+2026-12-18T15:56:44.8878189Z   SHOT 06-signed-in
+2026-12-18T15:56:46.4377067Z   OK 다시 로그인 (A)
+2026-12-18T15:56:49.9418368Z   SHOT 07-boat-setup
+2026-12-18T15:56:53.3026673Z   OK 배 등록
+2026-12-18T15:56:53.8035811Z   OK 배 이름 고치기
+2026-12-18T15:56:54.3045774Z   SHOT 08-stow
+2026-12-18T15:56:57.3655918Z   OK 적재표 — 칸 만들기
+2026-12-18T15:57:03.8705547Z   SHOT 09-item
+2026-12-18T15:57:06.5556231Z   OK 적재표 — 물품 넣기(사진 포함)
+2026-12-18T15:57:06.5566437Z   OK 적재표 — 물품 지우기·되살리기
+2026-12-18T15:57:07.5555640Z   SHOT 10-gear
+2026-12-18T15:57:10.1384774Z   OK 장비 넣기
+2026-12-18T15:57:10.6399366Z   SHOT 11-mlog
+2026-12-18T15:57:13.6900033Z   OK 정비수첩 쓰기
+2026-12-18T15:57:14.1905873Z   OK 수리 적기
+2026-12-18T15:57:14.6893726Z   SHOT 12-fuel
+2026-12-18T15:57:17.7507098Z   OK 연료 적기
+2026-12-18T15:57:18.7511199Z   SHOT 13-plan
+2026-12-18T15:57:21.7606138Z   OK 도면 열기
+2026-12-18T15:57:42.7800756Z   INFO 화면이 가려진 동안 기록 장치 파일에 쌓임 373바이트 (앱 그리기는 화면이 보일 때)
+2026-12-18T15:57:42.7801184Z   SHOT 14-track
+2026-12-18T15:57:46.8137717Z   OK 항해 — 기록 시작과 항적
+2026-12-18T15:57:46.8138135Z   BG 30
+2026-12-18T15:58:19.6403517Z 앱 켬: Starting: Intent *** cmp=kr.baetnil.app/.MainActivity ***Warning: Activity not started, its current task has been brought to the front
+2026-12-18T15:58:31.3997181Z   OK 항해 — 앱을 뒤로 보냈다가 돌아와도 항적이 이어지는가
+2026-12-18T15:58:31.3997867Z   INFO 거짓 위치 — 안드로이드 에뮬레이터로는 확인 불가 (아이폰 검사로 확인)
+2026-12-18T15:58:31.3998312Z   OK 항해 — 거짓 위치는 버리는가
+2026-12-18T15:58:31.3998754Z   INFO 앱 끄기 — 아이폰 시뮬레이터에서만 (안드로이드는 START_STICKY)
+2026-12-18T15:58:31.3999308Z   OK 항해 — 아이폰이 앱을 꺼도 기록 장치가 다시 켜지는가 (끔)
+2026-12-18T15:58:31.3999748Z   OK 항해 — 다시 켠 뒤 항적이 이어지는가
+2026-12-18T15:58:33.9035691Z   SHOT 15-voyage-done
+2026-12-18T15:58:36.5512003Z   OK 항해 — 입항하면 항적이 멈추고 남는가
+2026-12-18T15:58:37.5548663Z   INFO 출항했습니다 누름 (기록 없음)
+2026-12-18T15:58:46.0583353Z   INFO 출항 뒤 기록 장치 ***"running":true,"bytes":0,"still":false,"pauses":0,"pausedMs":0***
+2026-12-18T15:58:46.0583910Z   SHOT 15b-plan-start
+2026-12-18T15:58:49.1454089Z   OK 항해 — 예정에서 출항했습니다 (기록 중인 항해 없음)
+2026-12-18T15:58:50.6496662Z   INFO 출항했습니다 누름 (기록 중)
+2026-12-18T15:59:00.6586533Z   OK 항해 — 예정에서 출항했습니다 (다른 항해 기록 중)
+2026-12-18T15:59:01.6590577Z   SHOT 15c-plan-choice
+2026-12-18T15:59:07.6917681Z   OK 항해 — 지난 예정을 예정 시각으로 기록
+2026-12-18T15:59:08.6920683Z   SHOT 16-crewcv
+2026-12-18T15:59:11.7736343Z   OK 승선 이력 종이
+2026-12-18T15:59:12.2706655Z   SHOT 17-wx-yeosu
+2026-12-18T15:59:15.3686246Z   OK 날씨·물때 — 여수
+2026-12-18T15:59:16.3679180Z   INFO 도쿄 물때 관측소: 東京 3km
+2026-12-18T15:59:16.3695609Z   SHOT 18-wx-tokyo
+2026-12-18T15:59:18.9316120Z   OK 날씨·물때 — 도쿄
+2026-12-18T15:59:19.4296414Z   SHOT 19-wx-vlad
+2026-12-18T15:59:22.4966022Z   OK 날씨·물때 — 블라디보스토크(EOT20)
+2026-12-18T15:59:23.9956667Z   SHOT 20-bridge
+2026-12-18T15:59:26.5598198Z   OK 다리 통과높이
+2026-12-18T15:59:27.5583698Z   SHOT 21-check
+2026-12-18T15:59:30.6390912Z   OK 체크리스트
+2026-12-18T15:59:31.6382331Z   SHOT 22-cal
+2026-12-18T15:59:34.6826935Z   OK 달력
+2026-12-18T15:59:36.1833289Z   FAIL 커뮤니티 — 글쓰기(사진 포함) — #ff2 칸이 없음
+2026-12-18T15:59:36.1833720Z   SHOT fail-36
+2026-12-18T15:59:39.7482285Z   FAIL 커뮤니티 — 댓글 — #ff0 칸이 없음
+2026-12-18T15:59:39.7482715Z   SHOT fail-37
+2026-12-18T15:59:50.8180172Z   SHOT 24-market
+2026-12-18T15:59:53.8846789Z   OK 장터 — 물건 올리기(사진 포함)
+2026-12-18T15:59:56.8886063Z   OK 장터 — 표 확인 후 바로 지우기
+2026-12-18T15:59:56.8886885Z   OK 장터·정박지 사진 붙이기 함수(고친 것)
+2026-12-18T16:00:02.8906351Z   SHOT 25-spot
+2026-12-18T16:00:06.0438217Z   OK 정박지 올리기
+2026-12-18T16:00:06.5434280Z   OK 정박지 — 표 확인 후 바로 지우기
+2026-12-18T16:00:08.0483916Z   SHOT 26-others
+2026-12-18T16:00:11.1039809Z   OK 다른 배 보기
+2026-12-18T16:00:13.6050780Z   SHOT 27-news
+2026-12-18T16:00:16.6835623Z   OK 뉴스
+2026-12-18T16:00:18.1836463Z   OK 백업 파일 저장
+2026-12-18T16:00:22.1898008Z   OK 백업 되살리기
+2026-12-18T16:00:22.6919839Z   INFO 네이티브 부품: App.getInfo OK · Filesystem.writeFile OK · Filesystem.readFile OK · Filesystem.deleteFile OK · Filesystem.checkPermissions OK · Haptics.impact OK · LocalNotifications.checkPermissions OK · LocalNotifications.schedule OK · LocalNotifications.getPending OK · LocalNotifications.cancel OK · FirebaseMessaging.checkPermissions OK · FirebaseMessaging.isSupported OK · FirebaseAuthentication.getCurrentUser OK · CapacitorCalendar.checkAllPermissions OK · Share.canShare OK · InAppReview.requestReview 거절(Request review failed) · BackgroundGeolocation.checkPermissions OK · BaetnilWake.isHeld OK · BaetnilWake.batteryFree OK · BaetnilTrack.status OK · BaetnilBars.setStyle OK
+2026-12-18T16:00:22.6935061Z   OK 네이티브 부품 — 하나씩 불러 보기 (R8)
+2026-12-18T16:00:23.1911559Z   SHOT 28-settings
+2026-12-18T16:00:26.7296414Z   SHOT 29-terms
+2026-12-18T16:00:29.8604351Z   SHOT 30-noti
+2026-12-18T16:00:32.9454032Z   OK 설정·약관·알림 화면
+2026-12-18T16:00:32.9455114Z   OK 언어 바꾸기 — 영어(누름)
+2026-12-18T16:00:36.9485550Z   SHOT 31-english
+2026-12-18T16:00:39.9123197Z   OK 영어 화면 확인 후 한국어로
+2026-12-18T16:00:45.9199101Z   OK 다른 계정(B) 가입
+2026-12-18T16:00:49.4230585Z   SHOT 32-join
+2026-12-18T16:00:52.4835919Z   OK B — 참여 코드로 신청
+2026-12-18T16:01:04.4876343Z   INFO 글판 6개 · 찾는 글 undefined · 앞 3개 1796559871000-5,1791523557917-6,1791173734820-6
+2026-12-18T16:01:24.4983158Z   FAIL B — A 의 글 신고 — 기다려도 안 됨: A 글 보임 (새로 받은 뒤)
+2026-12-18T16:01:24.4984018Z   SHOT fail-53
+2026-12-18T16:01:28.5805538Z   SHOT 34-muted
+2026-12-18T16:01:31.6391827Z   OK B — A 차단
+2026-12-18T16:01:33.6444868Z   SHOT 35-wipe
+2026-12-18T16:01:54.7298007Z   OK B 가 지워졌는가 — 다시 로그인 안 됨
+2026-12-18T16:02:17.7480152Z   INFO A 글 바로 지우기 못함(계정 삭제 때 지워짐): 기다려도 안 됨: A 글 받아옴
+2026-12-18T16:02:22.2499177Z   INFO 클라우드 배 지우기 3초
+2026-12-18T16:02:22.2505095Z   OK A 다시 로그인 · 배 지우기
+2026-12-18T16:02:36.2627583Z   OK A 가 지워졌는가
+2026-12-18T16:02:37.2712523Z   NATIVE apple
+2026-12-18T16:02:45.7913853Z 앱 켬: Starting: Intent *** cmp=kr.baetnil.app/.MainActivity ***
+2026-12-18T16:02:52.3029153Z   NATIVE google
+2026-12-18T16:03:00.7683554Z 앱 켬: Starting: Intent *** cmp=kr.baetnil.app/.MainActivity ***
+2026-12-18T16:03:06.2806065Z   NATIVE share
+2026-12-18T16:03:14.8590364Z 앱 켬: Starting: Intent *** cmp=kr.baetnil.app/.MainActivity ***
+2026-12-18T16:03:19.8648504Z   NATIVE calendar
+2026-12-18T16:03:28.2246411Z 앱 켬: Starting: Intent *** cmp=kr.baetnil.app/.MainActivity ***
+2026-12-18T16:03:31.7325913Z   DONE 55/64 fail=3
+2026-12-18T16:03:31.7346174Z 통과 59 · 실패 3 · 끝=True
+2026-12-18T16:03:31.8712359Z ##[error***The process '/usr/bin/sh' failed with exit code 1
+2026-12-18T16:03:31.8714860Z ##[group***Terminate Emulator
+2026-12-18T16:03:31.8776060Z [command***/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 emu kill
+2026-12-18T16:03:31.8906069Z INFO         | Wait for emulator (pid 3397) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+2026-12-18T16:03:31.8907018Z 
+2026-12-18T16:03:31.8915826Z OK: killing emulator, bye bye
+2026-12-18T16:03:31.8916333Z OK
+2026-12-18T16:03:31.8920250Z ##[endgroup***
+2026-12-18T16:03:31.9206180Z USER_INFO    | Snapshots have been disabled by the user, save request is ignored.
+2026-12-18T16:03:31.9207939Z INFO         | Saving snapshot 'default_boot' took 0 ms
+2026-12-18T16:03:32.2790957Z WARNING      | Emulator client has not yet been configured.. Call configure me first!
+2026-12-18T16:03:32.2906891Z INFO         | removeAll
+2026-12-18T16:03:32.3397186Z WARNING      | Netsim Wifi dns:///localhost:41655 is gone due to Stream removed (CANCELLED)
+2026-12-18T16:03:33.3582178Z ##[group***Run set -e
+2026-12-18T16:03:33.3582659Z [36;1mset -e[0m
+2026-12-18T16:03:33.3583086Z [36;1mmkdir -p "$RUNNER_TEMP/out"; cd "$RUNNER_TEMP/out"[0m
+2026-12-18T16:03:33.3583645Z [36;1mfor f in */logcat.txt; do [ -f "$f" *** && gzip -9 "$f"; done[0m
+2026-12-18T16:03:33.3584172Z [36;1m# ★ 옛 결과를 받아 온 다음 이번 결과를 그 위에 덮는다 (거꾸로 하면 옛것이 새것을 덮는다)[0m
+2026-12-18T16:03:33.3585025Z [36;1mrm -rf "$RUNNER_TEMP/new"; cp -r "$RUNNER_TEMP/out" "$RUNNER_TEMP/new"[0m
+2026-12-18T16:03:33.3585645Z [36;1m# ★ 2026-12-07 — 15·14·13 세 검사를 같이 돌리면 거의 같은 때 끝나서 결과를 올리다 부딪혔다(#143 실패).[0m
+2026-12-18T16:03:33.3586172Z [36;1m#   그리고 「받아 와서 덮고 강제로 올리기」 라, 먼저 올린 검사의 결과를 나중 것이 지울 수 있었다.[0m
+2026-12-18T16:03:33.3586726Z [36;1m#   받아 온 그 판 그대로일 때만 올리고(--force-with-lease), 그사이 다른 검사가 올렸으면 새로 받아 다시 한다.[0m
+2026-12-18T16:03:33.3587216Z [36;1mfor TRY in 1 2 3 4 5 6 7 8; do[0m
+2026-12-18T16:03:33.3587696Z [36;1m  W="$RUNNER_TEMP/push$TRY"; rm -rf "$W"; mkdir -p "$W"; cd "$W"[0m
+2026-12-18T16:03:33.3588245Z [36;1m  git init -q -b e2e-android-results[0m
+2026-12-18T16:03:33.3588930Z [36;1m  git config user.name "github-actions[bot***"; git config user.email "41898282+github-actions[bot***@users.noreply.github.com"[0m
+2026-12-18T16:03:33.3591526Z [36;1m  git remote add o "***github.com/HyunmookKim/baetnil-app.git"[0m
+2026-12-18T16:03:33.3591982Z [36;1m  BASE=""[0m
+2026-12-18T16:03:33.3592407Z [36;1m  if git fetch -q o e2e-android-results 2>/dev/null; then[0m
+2026-12-18T16:03:33.3592868Z [36;1m    BASE=$(git rev-parse FETCH_HEAD)[0m
+2026-12-18T16:03:33.3593320Z [36;1m    git checkout -q FETCH_HEAD -- . 2>/dev/null || true[0m
+2026-12-18T16:03:33.3593736Z [36;1m  fi[0m
+2026-12-18T16:03:33.3594273Z [36;1m  cp -r "$RUNNER_TEMP/new/." .[0m
+2026-12-18T16:03:33.3595033Z [36;1m  echo "android e2e run 150 · api 34 · release · 5979efa781f769054140426e6b03700add2fe194" > RUN.txt[0m
+2026-12-18T16:03:33.3595625Z [36;1m  git add -A && git commit -qm "android e2e 150"[0m
+2026-12-18T16:03:33.3596260Z [36;1m  if [ -n "$BASE" ***; then LEASE="--force-with-lease=e2e-android-results:$BASE"; else LEASE="--force"; fi[0m
+2026-12-18T16:03:33.3596969Z [36;1m  if git push -q $LEASE o HEAD:e2e-android-results; then echo "결과 올림 ($TRY 번째)"; exit 0; fi[0m
+2026-12-18T16:03:33.3597574Z [36;1m  echo "다른 검사가 먼저 올림 — 다시 받아서 올립니다 ($TRY)"; sleep $((5 + RANDOM % 20))[0m
+2026-12-18T16:03:33.3598011Z [36;1mdone[0m
+2026-12-18T16:03:33.3598388Z [36;1mecho "::error::결과 가지에 8번 올리지 못했습니다"; exit 1[0m
+2026-12-18T16:03:33.3654599Z shell: /usr/bin/bash -e ***0***
+2026-12-18T16:03:33.3655028Z env:
+2026-12-18T16:03:33.3655467Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-18T16:03:33.3656063Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-18T16:03:33.3656576Z   ANDROID_AVD_HOME: /home/runner/.android/avd
+2026-12-18T16:03:33.3656986Z ##[endgroup***
+2026-12-18T16:03:39.9818362Z To https://github.com/HyunmookKim/baetnil-app.git
+2026-12-18T16:03:39.9819406Z  ! [remote rejected*** HEAD -> e2e-android-results (cannot lock ref 'refs/heads/e2e-android-results': is at edbeb17c44f8dbbf06748308c66786de0174fd71 but expected 33c360b8a3f6834ed5e134e79aab513af25d989e)
+2026-12-18T16:03:39.9820324Z error: failed to push some refs to 'https://github.com/HyunmookKim/baetnil-app.git'
+2026-12-18T16:03:39.9830797Z 다른 검사가 먼저 올림 — 다시 받아서 올립니다 (1)
+2026-12-18T16:04:05.7220958Z 결과 올림 (2 번째)
+2026-12-18T16:04:05.7339848Z Post job cleanup.
+2026-12-18T16:04:05.8411176Z (node:5408) [DEP0040*** DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-18T16:04:05.8411866Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-18T16:04:05.8578771Z Post job cleanup.
+2026-12-18T16:04:05.9202947Z [command***/usr/bin/git version
+2026-12-18T16:04:05.9229293Z git version 2.56.1
+2026-12-18T16:04:05.9275779Z Temporarily overriding HOME='/home/runner/work/_temp/037a8734-e5c8-4199-bc63-a5dec88ed0f8' before making global git config changes
+2026-12-18T16:04:05.9277004Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-18T16:04:05.9286218Z [command***/usr/bin/git config --global --add safe.directory /home/runner/work/baetnil-app/baetnil-app
+2026-12-18T16:04:05.9323486Z [command***/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-18T16:04:05.9360645Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-18T16:04:05.9599065Z [command***/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-18T16:04:05.9615518Z http.https://github.com/.extraheader
+2026-12-18T16:04:05.9623930Z [command***/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-18T16:04:05.9667707Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-18T16:04:05.9870811Z [command***/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-18T16:04:05.9896237Z [command***/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-18T16:04:06.0169343Z Cleaning up orphan processes
+2026-12-18T16:04:06.0392566Z Terminate orphan process: pid (3549) (adb)
+2026-12-18T16:04:06.0468129Z ##[warning***Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
