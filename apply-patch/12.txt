@@ -1,0 +1,12 @@
+워크플로: 패치 붙이기 (apply-patch) #12
+결과: success
+커밋: c4e4bb4 5.68 켜자마자 마지막 로그인 사람으로 먼저 그리고 서버 확인은 뒤에 (bt_lastUser: uid·이름만)
+시작: 2026-12-18T11:23:38Z · 끝: 2026-12-18T11:23:59Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50285107770
+
+── 작업: apply → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아직 안 붙인 패치를 붙인다 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
