@@ -394,9 +394,10 @@ final class Store: ObservableObject {
         do {
             // ① 내 배 목록 (옛 mergeCloudBoats — 구성원은 합친다, 연료 설정은 나중에 고친 쪽)
             //    목록을 못 받으면 「배 목록을 받지 못함 · 눌러서 확인」, 나머지는 계속한다
-            var list: [String] = []
+            // ★ let 으로 받는다 — var 를 db.q.write 안에서 쓰면 Swift 6 가 막는다 (dafe6ca 빌드 실패: captured var 'list')
+            let list: [String]
             do { list = try await cloud.myBoats(uid: me).map { JSONText.str($0) } }
-            catch { out.status = "배 목록을 받지 못함 · 눌러서 확인"; out.err = error }
+            catch { out.status = "배 목록을 받지 못함 · 눌러서 확인"; out.err = error; list = [] }
             try await db.q.write { d in
                 for cj in list {
                     let cb = JSONText.obj(cj); let id = Val.str(cb["id"])
