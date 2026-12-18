@@ -1,8 +1,8 @@
-워크플로: 패치 붙이기 (apply-patch) #10
+워크플로: 패치 붙이기 (apply-patch) #11
 결과: success
-커밋: 9406d02 패치 고침: 아이폰 설정 패치 — 날씨 화면 부분 앞뒤 줄을 잘못 옮겨 적어 안 붙었던 것
-시작: 2026-12-12T13:48:05Z · 끝: 2026-12-12T13:48:19Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/48981703748
+커밋: 6425511 5.67 패치: 남의 배 번역 — 빠진 칸 다시 부르기 · 로그인 안 해도 옮겨 둔 것 보기 · 옛 정비 제목 / 설정 하위…
+시작: 2026-12-18T10:42:18Z · 끝: 2026-12-18T10:42:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50278482463
 
 ── 작업: apply → success
   1. Set up job → success

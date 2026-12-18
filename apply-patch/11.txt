@@ -1,0 +1,12 @@
+워크플로: 패치 붙이기 (apply-patch) #11
+결과: success
+커밋: 6425511 5.67 패치: 남의 배 번역 — 빠진 칸 다시 부르기 · 로그인 안 해도 옮겨 둔 것 보기 · 옛 정비 제목 / 설정 하위…
+시작: 2026-12-18T10:42:18Z · 끝: 2026-12-18T10:42:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50278482463
+
+── 작업: apply → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아직 안 붙인 패치를 붙인다 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
