@@ -222,10 +222,11 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
             PosRow(b, locked) { pick = true }
             BoatText(b, "maker", "제조사", "예: Beneteau", locked) { field("maker", JsonPrimitive(it)) }
             val year = b.n("year")?.toInt()
-            if (locked) RoRow(t("모델"), (b.s("model")?.ifBlank { null } ?: "—") + (year?.let { " · " + t("{y}년").replace("{y}", it.toString()) } ?: ""))
+            if (locked) RoRow(t("모델"), (b.s("model")?.ifBlank { null } ?: "—") + (year?.let { " · " + t("{y}년").replace("{y}", it.toString()) } ?: ""), help = "model")
             else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BoatText(b, "model", "모델", "예: First 45f5", false, Modifier.weight(1f)) { field("model", JsonPrimitive(it)) }
                 YearPick(year, true, Modifier.width(110.dp)) { y -> field("year", y?.let { JsonPrimitive(it) } ?: JsonNull) }
+                HelpBtn("model")  // 옛 helpBtn('model')
             }
             // 옛 앱 openBoat('info') — 배 둘러보기 · 영업용 줄
             BoatPubRows(b) { pub = true }
@@ -237,8 +238,11 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
 }
 
 @Composable
-private fun RoRow(label: String, v: String) = Row(verticalAlignment = Alignment.CenterVertically) {
-    Text(label, Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant); Text(v.ifBlank { "—" }, fontWeight = FontWeight.Bold)
+private fun RoRow(label: String, v: String, help: String = "") = Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.width(80.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant); if (help.isNotEmpty()) HelpBtn(help)
+    }
+    Text(v.ifBlank { "—" }, fontWeight = FontWeight.Bold)
 }
 
 // 글 칸 — 옛 앱 onchange 처럼 치는 동안이 아니라 멈추면 저장한다

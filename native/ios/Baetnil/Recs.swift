@@ -6,6 +6,7 @@ enum FT { case text, multi, date, time, num, check, select, stars, yesNo, dur }
 struct F {
     let key: String; let label: String; var type: FT = .text; var opts: [(String, String)] = []
     var ph = ""; var unit = ""; var hint = ""; var int = false
+    var help = ""  // 옛 helpBtn(key) — 칸 이름 옆 「?」
 }
 
 struct Kind {
@@ -96,6 +97,8 @@ struct RecScreen: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
                             Text(k.name(o).isEmpty ? I18n.t("(이름 없음)") : k.name(o)).fontWeight(.semibold)
+                            // 옛 앱 정기점검 목록 — 이름 옆 「초안」 (seedb)
+                            if k.kind == "maint" && o.b("seed") { SeedBadge() }
                             if let cs = k.chip?(o, st.boat) {
                                 ForEach(Array(cs.enumerated()), id: \.offset) { _, c in OChip(s: c.0, kind: c.1) }
                             }
@@ -191,7 +194,10 @@ struct RecEditView: View {
                 ForEach(fields, id: \.key) { f in
                     // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
                     if voy && f.key == "crew" { TrkBox(o: o); TrkPubBox(o: o) { x in o = x }; RideBox(o: o, edit: !locked) { x in o = x }; CrewPickRow(o: o, edit: !locked) { x in o = x } }
-                    FieldView(f: f, o: o, edit: !locked) { v in o = k.onSet(o, f.key, v) }
+                    // 옛 앱 mrField — 칸을 하나라도 고치면 초안 표시(seed)가 사라진다 (it[k]=v; it.seed=false)
+                    FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint") { v in
+                        let n = k.onSet(o, f.key, v); o = n.b("seed") ? n.with(["seed": false]) : n
+                    }
                     // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
                     if voy && f.key == "crew" { PlanNotiBox(o: o) { x in o = x } }
                     // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
@@ -348,7 +354,7 @@ private struct VoyageMap: View {
 }
 
 private struct FieldView: View {
-    let f: F; let o: J; let edit: Bool; let set: (Any) -> Void
+    let f: F; let o: J; let edit: Bool; var seed = false; let set: (Any) -> Void
     @State private var hh = ""
     @State private var mm = ""
     var body: some View {
@@ -361,9 +367,12 @@ private struct FieldView: View {
                 if edit && !f.hint.isEmpty { Text(I18n.t(f.hint)).font(.caption).foregroundStyle(.secondary) }
             }
         case .select:
-            Picker(label, selection: Binding(get: { cur }, set: { v in set(f.int ? (Int(v) ?? 0) as Any : v as Any) })) {
-                ForEach(f.opts, id: \.0) { v, l in Text(I18n.t(l)).tag(v) }
-            }.disabled(!edit)
+            HStack(spacing: 0) {
+                Picker(label, selection: Binding(get: { cur }, set: { v in set(f.int ? (Int(v) ?? 0) as Any : v as Any) })) {
+                    ForEach(f.opts, id: \.0) { v, l in Text(I18n.t(l)).tag(v) }
+                }.disabled(!edit)
+                if !f.help.isEmpty { HelpBtn(key: f.help) }
+            }
         case .stars:
             HStack {
                 Text(label); Spacer()
@@ -392,7 +401,10 @@ private struct FieldView: View {
             }
         default:
             VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(.footnote).foregroundStyle(.secondary)
+                HStack(spacing: 0) {
+                    Text(label).font(.footnote).foregroundStyle(.secondary)
+                    if !f.help.isEmpty { HelpBtn(key: f.help) }
+                }
                 HStack {
                     if f.type == .multi {
                         TextField(I18n.t(f.ph), text: Binding(get: { cur }, set: { set($0) }), axis: .vertical).lineLimit(3...8)
@@ -405,6 +417,8 @@ private struct FieldView: View {
                     }
                     if !f.unit.isEmpty { Text(I18n.t(f.unit)) }
                 }.disabled(!edit)
+                // 옛 앱 openMR('maint') 이름 줄 — 초안이면 「초안」 + helpBtn('seed')
+                if seed && f.key == "name" && o.b("seed") { HStack(spacing: 0) { SeedBadge(); HelpBtn(key: "seed") } }
                 if !f.hint.isEmpty { Text(I18n.t(f.hint)).font(.caption).foregroundStyle(.secondary) }
             }
         }

@@ -213,11 +213,12 @@ struct BoatInfo: View {
                         let year = b.n("year").map { Int($0) }
                         if locked {
                             RoRow(label: I18n.t("모델"), v: ((b.s("model") ?? "").isEmpty ? "—" : b.s("model")!)
-                                  + (year.map { " · " + I18n.t("{y}년").replacingOccurrences(of: "{y}", with: String($0)) } ?? ""))
+                                  + (year.map { " · " + I18n.t("{y}년").replacingOccurrences(of: "{y}", with: String($0)) } ?? ""), help: "model")
                         } else {
                             HStack(spacing: 8) {
                                 BoatText(b: b, key: "model", label: "모델", ph: "예: First 45f5", locked: false) { field(b, "model", $0) }
                                 YearPick(year: year, enabled: true) { y in field(b, "year", y.map { $0 as Any } ?? NSNull()) }.frame(width: 110)
+                                HelpBtn(key: "model")  // 옛 helpBtn('model')
                             }
                         }
                         // 옛 앱 openBoat('info') — 배 둘러보기 · 영업용 두 줄
@@ -243,9 +244,13 @@ struct BoatInfo: View {
 
 private struct RoRow: View {
     let label: String, v: String
+    var help = ""
     var body: some View {
         HStack {
-            Text(label).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+            HStack(spacing: 0) {
+                Text(label).foregroundStyle(Sem.cur.muted)
+                if !help.isEmpty { HelpBtn(key: help) }
+            }.frame(width: 80, alignment: .leading)
             Text(v.isEmpty ? "—" : v).fontWeight(.bold)
         }
     }

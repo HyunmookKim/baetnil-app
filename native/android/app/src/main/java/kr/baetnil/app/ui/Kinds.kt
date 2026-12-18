@@ -72,7 +72,7 @@ object Kinds {
         sub = { o -> t(STATUS.firstOrNull { it.first == o.s("status") }?.second ?: "고장") + (o.s("created")?.let { " · $it" } ?: "") },
         fields = listOf(
             F("title", "내용", ph = "고장·수리 내용"),
-            F("status", "상태", FT.Select, STATUS),
+            F("status", "상태", FT.Select, STATUS, help = "status"),
             F("created", "발견", FT.Date),
             F("doneDate", "완료", FT.Date),
             F("grp", "계통"),
@@ -82,7 +82,7 @@ object Kinds {
         emptyTitle = "수리목록", emptyLines = listOf("고장 → 진행 중 → 완료", "사진과 도면 위치를 함께 남겨 두면 나중에 같은 문제가 생겼을 때 참고가 됩니다."),
         addLabel = "+ 고장",
         // 옛 앱 openMR('repair') — 완료 날짜는 완료일 때만
-        fieldsOf = { o -> listOf(F("title", "내용", ph = "고장·수리 내용"), F("status", "상태", FT.Select, STATUS), F("created", "발견", FT.Date)) +
+        fieldsOf = { o -> listOf(F("title", "내용", ph = "고장·수리 내용"), F("status", "상태", FT.Select, STATUS, help = "status"), F("created", "발견", FT.Date)) +
             (if (o.s("status") == "done") listOf(F("doneDate", "완료", FT.Date)) else emptyList()) +
             listOf(F("grp", "계통"), F("note", "메모", FT.Multi)) },
         // 옛 앱 — 계통 밑에 장비 줄 · 「이 수리의 정비수첩」 · 「+ 정비수첩에 수리 방법 기록」
@@ -252,7 +252,7 @@ object Kinds {
         fields = listOf(
             F("name", "이름", ph = "점검 항목 이름"),
             F("grp", "계통"),
-            F("months", "주기", FT.Num, int = true),
+            F("months", "주기", FT.Num, int = true, help = "cycle"),
             F("unit", "단위", FT.Select, listOf("d" to "일", "w" to "주", "m" to "개월")),
             F("hrs", "엔진", FT.Num, unit = "시간"),
             F("lastDate", "마지막", FT.Date),
@@ -262,7 +262,7 @@ object Kinds {
         fieldsOf = { o -> listOf(
             F("name", "이름", ph = "점검 항목 이름"),
             F("grp", "계통"),
-            F("months", "주기", FT.Num, int = true),
+            F("months", "주기", FT.Num, int = true, help = "cycle"),
             F("unit", "단위", FT.Select, listOf("d" to "일", "w" to "주", "m" to "개월")),
             F("hrs", "엔진", FT.Num, unit = "시간", hint = if (hrsOn(o) && !Logic.mHasMonths(o)) "" else if (hrsOn(o)) "달력과 엔진 시간 중 먼저 돌아오는 기한을 알려 드립니다."
                 else "엔진 시간 기준으로 하는 작업이면 「엔진」 칸에 시간을 입력하세요. 비워 두면 달력으로만 계산합니다."),

@@ -2,6 +2,7 @@ package kr.baetnil.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.drawBehind
@@ -34,7 +35,8 @@ import kr.baetnil.app.t
 enum class FT { Text, Multi, Date, Time, Num, Check, Select, Stars, YesNo, Dur }
 
 data class F(val key: String, val label: String, val type: FT = FT.Text, val opts: List<Pair<String, String>> = emptyList(),
-             val ph: String = "", val unit: String = "", val hint: String = "", val int: Boolean = false)
+             val ph: String = "", val unit: String = "", val hint: String = "", val int: Boolean = false,
+             val help: String = "")  // 옛 helpBtn(key) — 칸 이름 옆 「?」
 
 data class Kind(
     val kind: String, val coll: String, val title: String,
@@ -126,6 +128,8 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
                 Column(Modifier.fillMaxWidth().clickable { isNew = false; open = o }.padding(vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(k.name(o).ifBlank { t("(이름 없음)") }, Modifier.weight(1f, fill = false), fontWeight = FontWeight.SemiBold)
+                        // 옛 앱 정기점검 목록 — 이름 옆 「초안」 (seedb)
+                        if (k.kind == "maint" && o.b("seed")) { Spacer(Modifier.width(6.dp)); SeedBadge() }
                         k.chip?.invoke(o, boatNow)?.forEach { (c, ck) ->
                             Spacer(Modifier.width(6.dp))
                             OChip(c, ck)
@@ -149,7 +153,8 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
 fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose: () -> Unit) {
     var o by remember(start) { mutableStateOf(start) }
     val actScope = rememberCoroutineScope()
-    fun set(key: String, v: JsonElement) { o = k.onSet(o, key, v) }
+    // 옛 앱 mrField — 칸을 하나라도 고치면 초안 표시(seed)가 사라진다 (it[k]=v; it.seed=false)
+    fun set(key: String, v: JsonElement) { o = k.onSet(o, key, v).let { if (it.b("seed")) JsonObject(it + ("seed" to JsonPrimitive(false))) else it } }
     val voy = k.kind == "voyage"
     // ★ 항해일지 — 항적 칸(점 · 받은 수 · 화면 꺼짐 기록)은 기록 장치가 뒤에서 고친다. 창이 들고 있는 사본에 그것만 다시 읽어 온다
     //   (옛 앱은 창이 항해 그 자체를 보고 다시 그렸다 — renderVoyage · openMR)
@@ -221,7 +226,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                     fields.forEach { f ->
                         // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
                         if (voy && f.key == "crew") { TrkBox(o); TrkPubBox(o) { x -> o = x }; RideBox(o, !locked) { x -> o = x }; CrewPickRow(o, !locked) { x -> o = x } }
-                        Field(f, o, !locked) { v -> set(f.key, v) }
+                        Field(f, o, !locked, seed = k.kind == "maint") { v -> set(f.key, v) }
                         // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
                         if (voy && f.key == "crew") PlanNotiBox(o) { x -> o = x }
                         // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
@@ -258,7 +263,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
 }
 
 @Composable
-private fun Field(f: F, o: JsonObject, edit: Boolean, set: (JsonElement) -> Unit) {
+private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, set: (JsonElement) -> Unit) {
     val cur = o.s(f.key) ?: ""
     val label = t(f.label)
     when (f.type) {
@@ -271,7 +276,10 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, set: (JsonElement) -> Unit
         FT.Select -> {
             var open by remember { mutableStateOf(false) }
             Column {
-                Text(label, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(label, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (f.help.isNotEmpty()) HelpBtn(f.help)
+                }
                 Box {
                     OutlinedButton({ if (edit) open = true }, Modifier.fillMaxWidth()) {
                         Text(t(f.opts.firstOrNull { it.first == cur }?.second ?: f.opts.firstOrNull()?.second ?: ""))
@@ -316,19 +324,30 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, set: (JsonElement) -> Unit
                 }
             }
         }
-        else -> {
+        else -> Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(cur, { v ->
                 set(when (f.type) {
                     FT.Num -> if (v.isBlank()) JsonPrimitive("") else v.toDoubleOrNull()?.let { d -> if (f.int || d % 1.0 == 0.0) JsonPrimitive(d.toLong()) else JsonPrimitive(d) } ?: JsonPrimitive(v)
                     else -> JsonPrimitive(v)
                 })
-            }, Modifier.fillMaxWidth(), enabled = edit,
+            }, Modifier.weight(1f), enabled = edit,
                 label = { Text(label) }, placeholder = if (f.ph.isNotEmpty()) ({ Text(t(f.ph)) }) else null,
                 supportingText = if (f.hint.isNotEmpty()) ({ Text(t(f.hint)) }) else null,
                 suffix = if (f.unit.isNotEmpty()) ({ Text(t(f.unit)) }) else null,
                 singleLine = f.type != FT.Multi, minLines = if (f.type == FT.Multi) 3 else 1)
+            if (f.help.isNotEmpty()) HelpBtn(f.help)
+            // 옛 앱 openMR('maint') 이름 줄 — 초안이면 「초안」 + helpBtn('seed')
+            if (seed && f.key == "name" && o.b("seed")) { Spacer(Modifier.width(6.dp)); SeedBadge(); HelpBtn("seed") }
         }
     }
+}
+
+/** 옛 .seedb — 작은 「초안」 표 (노란 글자 · 테두리) */
+@Composable
+fun SeedBadge() {
+    val sem = LocalSem.current
+    Text(t("초안"), fontSize = 12.sp, color = sem.amber,
+        modifier = Modifier.border(1.dp, sem.amber.copy(alpha = 0.6f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp))
 }
 
 // ★ 항해일지 항적 — 옛 앱 openMR('voyage') 의 「항적」 줄 · 지도(44vh) · 끊긴 데 안내 · 해도 안내 · 출처.

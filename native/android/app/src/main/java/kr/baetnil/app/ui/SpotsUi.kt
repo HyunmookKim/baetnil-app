@@ -226,10 +226,10 @@ fun SpotScreen() {
                     ccs.forEach { c -> FilterChip(ccNow == c.k, { setCc(c.k) }, { Text(t(c.name)) }) }
                 }
                 // 다른 나라에서 배로 들어올 때 (옛 앱 borderLine · borderHelp)
-                Berth.borderHelp(ccNow)?.let { (title, body) ->
+                Berth.border(ccNow)?.let { _ ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(t("다른 국가에서 배로 입국할 때는 지정된 항구로만 입항할 수 있습니다."), color = sem.amber, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                        TextButton({ Say.tell(title + "\n\n" + body, big = true) }) { Text("?", fontWeight = FontWeight.Bold) }
+                        HelpBtn("border_$ccNow")  // 옛 borderLine — helpBtn('border_'+cc) → openHelp 상자
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {

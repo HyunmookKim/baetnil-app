@@ -67,7 +67,7 @@ enum Kinds {
     // 옛 앱 openMR('repair') — 완료 날짜는 완료일 때만
     nonisolated static func repairFields(_ o: J) -> [F]? {
         var l = [F(key: "title", label: "내용", ph: "고장·수리 내용"),
-                 F(key: "status", label: "상태", type: .select, opts: [("open","고장"),("progress","진행중"),("done","완료")]),
+                 F(key: "status", label: "상태", type: .select, opts: [("open","고장"),("progress","진행중"),("done","완료")], help: "status"),
                  F(key: "created", label: "발견", type: .date)]
         if o.s("status") == "done" { l.append(F(key: "doneDate", label: "완료", type: .date)) }
         l.append(F(key: "grp", label: "계통"))
@@ -86,7 +86,7 @@ enum Kinds {
         name: { $0.s("title") ?? "" },
         sub: { o in t(STATUS.first { $0.0 == o.s("status") }?.1 ?? "고장") + (o.s("created").map { " · " + $0 } ?? "") },
         fields: [F(key: "title", label: "내용", ph: "고장·수리 내용"),
-                 F(key: "status", label: "상태", type: .select, opts: STATUS),
+                 F(key: "status", label: "상태", type: .select, opts: STATUS, help: "status"),
                  F(key: "created", label: "발견", type: .date),
                  F(key: "doneDate", label: "완료", type: .date),
                  F(key: "grp", label: "계통"),
@@ -324,7 +324,7 @@ enum Kinds {
         sub: maintSub,
         fields: [F(key: "name", label: "이름", ph: "점검 항목 이름"),
                  F(key: "grp", label: "계통"),
-                 F(key: "months", label: "주기", type: .num, int: true),
+                 F(key: "months", label: "주기", type: .num, int: true, help: "cycle"),
                  F(key: "unit", label: "단위", type: .select, opts: [("d","일"),("w","주"),("m","개월")]),
                  F(key: "hrs", label: "엔진", type: .num, unit: "시간"),
                  F(key: "lastDate", label: "마지막", type: .date),
@@ -349,7 +349,7 @@ enum Kinds {
                 : "엔진 시간 기준으로 하는 작업이면 「엔진」 칸에 시간을 입력하세요. 비워 두면 달력으로만 계산합니다."
             var l = [F(key: "name", label: "이름", ph: "점검 항목 이름"),
                      F(key: "grp", label: "계통"),
-                     F(key: "months", label: "주기", type: .num, int: true),
+                     F(key: "months", label: "주기", type: .num, int: true, help: "cycle"),
                      F(key: "unit", label: "단위", type: .select, opts: [("d","일"),("w","주"),("m","개월")]),
                      F(key: "hrs", label: "엔진", type: .num, unit: "시간", hint: hint),
                      F(key: "lastDate", label: "마지막", type: .date)]

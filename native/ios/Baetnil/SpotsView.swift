@@ -171,11 +171,11 @@ struct SpotsView: View {
         // 지금 자료에 실제로 있는 나라만 띠에 올린다 — 한 나라뿐이면 띠를 안 보인다 (옛 앱 spotCcBar)
         if ccs.count >= 2 { Chips(list: [("", "전체")] + ccs.map { ($0.k, $0.name) }, sel: ccNow) { setCc($0) } }
         // 다른 나라에서 배로 들어올 때 (옛 앱 borderLine · borderHelp)
-        if let bh = Berth.borderHelp(ccNow) {
+        if Berth.border(ccNow) != nil {
             HStack {
                 Text(I18n.t("다른 국가에서 배로 입국할 때는 지정된 항구로만 입항할 수 있습니다.")).font(.system(size: 14)).foregroundStyle(Sem.cur.amber)
                 Spacer(minLength: 4)
-                Button("?") { Say.tell(bh.0 + "\n\n" + bh.1, big: true) }.fontWeight(.bold).buttonStyle(.bordered)
+                HelpBtn(key: "border_" + ccNow)  // 옛 borderLine — helpBtn('border_'+cc) → openHelp 상자
             }.padding(.horizontal, 14).padding(.vertical, 6)
         }
         HStack(spacing: 6) {
