@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #129
+결과: success
+커밋: a49769f 10 국가 화면: 옛 openCc·pickCc·reseedCc 두 앱 — 사용 중/바꾸기 · 선택 안 함 · 연락처/점검표 …
+시작: 2026-12-18T10:09:56Z · 끝: 2026-12-18T10:37:52Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50273223653
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success

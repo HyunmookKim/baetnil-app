@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #130
-결과: failure
-커밋: 3339dfb 문서 › 이력 갈래: 배 이력서 · 내 승선 이력 (옛 cvData·cvHtml·crewVoys·crewSum·crewCvH…
-시작: 2026-12-18T10:18:46Z · 끝: 2026-12-18T10:33:48Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50274685175
+워크플로: 새 앱 빌드 (native-build) #129
+결과: success
+커밋: a49769f 10 국가 화면: 옛 openCc·pickCc·reseedCc 두 앱 — 사용 중/바꾸기 · 선택 안 함 · 연락처/점검표 …
+시작: 2026-12-18T10:09:56Z · 끝: 2026-12-18T10:37:52Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50273223653
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,5 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → cancelled
-
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
