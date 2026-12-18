@@ -331,3 +331,4 @@
 2026-12-18T15:53:28Z	success	ios-check #500	2185ba5
 2026-12-18T15:57:31Z	failure	ios-check #502	72118d7
 2026-12-18T16:02:58Z	failure	ios-e2e #60	5979efa
+2026-12-18T16:03:41Z	failure	android-e2e #149	5979efa
