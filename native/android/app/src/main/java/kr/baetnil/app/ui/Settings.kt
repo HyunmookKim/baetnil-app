@@ -2,6 +2,10 @@ package kr.baetnil.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -358,47 +362,88 @@ fun Trash(onClose: () -> Unit) {
     val trash by Store.recs("trash").collectAsState(initial = emptyList())
     val mr by Store.recs("mrtrash").collectAsState(initial = emptyList())
     val items by Store.recs("items").collectAsState(initial = emptyList())
+    val lockers by Store.recs("lockers").collectAsState(initial = emptyList())
+    val look = lookOf(Store.theme.collectAsState().value)
     var ask by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
+    var sub by remember { mutableStateOf("all") }       // 옛 trashSub
     val tShown = trash.filter { !it.b("gone") }
     val mShown = mr.filter { !it.b("gone") }
-    data class Row2(val g: String, val tag: String, val name: String, val sub: String, val restore: () -> Unit, val purge: () -> Unit)
+    // 옛 trashRows 한 줄 — 이름 · 수량(초록) · 자리 · 사진 · 되살리기 · 완전삭제
+    data class Row2(val g: String, val tag: String, val name: String, val qty: String, val sub: String, val thumb: String,
+                    val restore: () -> Unit, val purge: () -> Unit, val purgeMsg: String)
     val rows = tShown.map { it ->
-        Row2("stow", "", (if (it.b("box")) "📦 " else "") + (it.s("name")?.ifBlank { null } ?: t("(이름 없음)")) + " ×" + (it.s("qty") ?: "") + (it.s("unit") ?: ""), "",
-            { Store.restoreItem(it, trash, items) }, { Store.purge("trash", listOf(it) + trash.filter { c -> c.s("parentId") == it.s("id") }) })
+        // 옛 path — 칸이 지워졌으면 「(삭제된 칸)」, 상자 안이면 › 📦 상자 이름 (상자는 휴지통 · 물품 어느 쪽이든)
+        val loc = lockers.firstOrNull { l -> l.s("id") == it.s("lockerId") }
+        var path = if (loc != null) t(loc.s("zone") ?: "") + " · " + t(loc.s("label") ?: "") else t("(삭제된 칸)")
+        it.s("parentId")?.takeIf { p -> p.isNotEmpty() }?.let { pid ->
+            (trash.firstOrNull { x -> x.s("id") == pid } ?: items.firstOrNull { x -> x.s("id") == pid })?.let { bx -> path += " › 📦 " + (bx.s("name") ?: "") }
+        }
+        val nm = (if (it.b("box")) "📦 " else "") + (it.s("name")?.ifBlank { null } ?: t("(이름 없음)"))
+        val th = Photos.strs(it["thumbs"]).firstOrNull()?.takeIf { x -> x.isNotEmpty() } ?: Photos.strs(it["photos"]).firstOrNull() ?: ""
+        Row2("stow", "", nm, "×" + (it.s("qty") ?: "") + (it.s("unit") ?: ""), path, th,
+            { Store.restoreItem(it, trash, items) }, { Store.purge("trash", listOf(it) + trash.filter { c -> c.s("parentId") == it.s("id") }) },
+            I18n.tsub("\"{name}\"을(를) 완전히 삭제합니다. 복구할 수 없습니다. 계속할까요?", mapOf("name" to (it.s("name") ?: ""))))
     } + mShown.reversed().map { e ->
         val d = e["data"] as? JsonObject ?: JsonObject(emptyMap())
         val nm = listOf("name", "title", "label").firstNotNullOfOrNull { d.s(it)?.ifBlank { null } }
             ?: if (e.s("kind") == "voyage") Kinds.voyName(d) else if (e.s("kind") == "gear") Kinds.gearName(d) else t("항목")
-        Row2(TRASH_GRP[e.s("kind")] ?: "docs", t(KIND_LABEL[e.s("kind")] ?: (e.s("kind") ?: "")), nm,
-            t("{date} 삭제").replace("{date}", (e.s("delAt") ?: "").take(10)), { Store.mrRestore(e) }, { Store.purge("mrtrash", listOf(e)) })
+        Row2(TRASH_GRP[e.s("kind")] ?: "docs", t(KIND_LABEL[e.s("kind")] ?: (e.s("kind") ?: "")), nm, "",
+            I18n.tsub("{date} 삭제", mapOf("date" to (e.s("delAt") ?: "").take(10))), "", { Store.mrRestore(e) }, { Store.purge("mrtrash", listOf(e)) },
+            I18n.tsub("\"{name}\" 항목을 완전히 삭제합니다. 복구할 수 없습니다. 계속할까요?", mapOf("name" to nm)))
     }
-    val ordered = rows.sortedBy { r -> TRASH_GRPS.indexOfFirst { it.first == r.g } }
+    val ordered = rows.withIndex().sortedWith(compareBy({ TRASH_GRPS.indexOfFirst { g -> g.first == it.value.g } }, { it.index })).map { it.value }
+    // ★ 든 것이 있는 갈래만 칩으로 — 빈 칸을 눌러 보게 하지 않는다 (옛 있는갈래)
+    val has = TRASH_GRPS.filter { g -> ordered.any { it.g == g.first } }
+    if (sub != "all" && has.none { it.first == sub }) sub = "all"
+    val shown = if (sub == "all") ordered else ordered.filter { it.g == sub }
+    val anyThumb = shown.any { it.thumb.isNotEmpty() }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
             Text(t("휴지통"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            if (ordered.isNotEmpty()) TextButton({
-                ask = t("휴지통의 {n}개 항목을 모두 삭제합니다. 복구할 수 없습니다. 계속할까요?").replace("{n}", ordered.size.toString()) to {
-                    Store.purge("trash", tShown); Store.purge("mrtrash", mShown)
-                }
-            }) { Text(t("모두 비우기"), color = MaterialTheme.colorScheme.error) }
         }
-        if (ordered.isEmpty()) { Text(t("휴지통이 비어 있습니다"), Modifier.padding(20.dp)); return@Column }
+        if (ordered.isEmpty()) {
+            Text(t("휴지통이 비어 있습니다"), Modifier.fillMaxWidth().padding(30.dp), textAlign = TextAlign.Center,
+                fontSize = 13.sp, color = OldColor.of(0x3A5A7A, look))
+            return@Column
+        }
+        if (has.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(sub == "all", { sub = "all" }, { Text(t("전체") + " " + ordered.size) })
+            has.forEach { g -> FilterChip(sub == g.first, { sub = g.first }, { Text(t(g.second) + " " + ordered.count { it.g == g.first }) }) }
+        }
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
             var last = ""
-            ordered.forEach { r ->
-                if (r.g != last) { last = r.g; item { Text(t(TRASH_GRPS.first { it.first == r.g }.second), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp)) } }
+            shown.forEach { r ->
+                // 갈래를 골라 놓은 때는 머리줄을 또 적지 않는다 — 칩이 이미 그 이름이다
+                if (sub == "all" && r.g != last) { last = r.g; item { Text(t(TRASH_GRPS.first { it.first == r.g }.second), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)) } }
                 item {
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (r.thumb.isNotEmpty()) PhotoImg(r.thumb, Modifier.padding(end = 8.dp).size(34.dp).clip(RoundedCornerShape(4.dp))
+                            .border(1.dp, OldColor.of(0x2A5A8A, look), RoundedCornerShape(4.dp)), want = 120)
+                        else if (anyThumb) Spacer(Modifier.padding(end = 8.dp).size(34.dp))     // 옛 5.30 — 사진 자리만큼 비워 줄을 맞춘다
                         Column(Modifier.weight(1f)) {
-                            Text((if (r.tag.isNotEmpty()) "[" + r.tag + "] " else "") + r.name)
-                            if (r.sub.isNotEmpty()) Text(r.sub, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (r.tag.isNotEmpty()) { OChip(r.tag); Spacer(Modifier.width(6.dp)) }
+                                Text(r.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
+                                if (r.qty.isNotEmpty()) Text(" " + r.qty, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x7AEFAA, look))
+                            }
+                            if (r.sub.isNotEmpty()) Text(r.sub, fontSize = 11.sp, color = OldColor.of(0x5A5F66, look))
                         }
-                        TextButton(r.restore) { Text(t("되돌리기")) }
-                        TextButton({ ask = t("\"{name}\" 항목을 완전히 삭제합니다. 복구할 수 없습니다. 계속할까요?").replace("{name}", r.name) to r.purge }) {
-                            Text(t("완전삭제"), color = MaterialTheme.colorScheme.error)
-                        }
+                        TextButton(r.restore) { Text(t("복원")) }
+                        TextButton({ ask = r.purgeMsg to r.purge }) { Text(t("완전삭제"), color = MaterialTheme.colorScheme.error) }
                     }
+                }
+            }
+            // 옛 앱 — 둘 이상일 때만 맨 아래 넓은 단추
+            if (ordered.size > 1) item {
+                OutlinedButton({
+                    ask = I18n.tsub("휴지통의 {n}개 항목을 모두 삭제합니다. 복구할 수 없습니다. 계속할까요?", mapOf("n" to ordered.size)) to {
+                        Store.purge("trash", tShown); Store.purge("mrtrash", mShown)
+                    }
+                }, Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 16.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, OldColor.of(0x7A3A3A, look))) {
+                    Text(t("휴지통 비우기 (전체 완전삭제)"), color = OldColor.of(0xC87A7A, look))
                 }
             }
         }

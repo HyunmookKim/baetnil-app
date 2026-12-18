@@ -304,26 +304,46 @@ private let KIND_LABEL = ["sched": "일정", "maint": "정기점검", "gear": "�
     "voyage": "항해일지", "fuel": "연료", "contact": "연락처", "vdoc": "문서", "check": "체크항목"]
 
 private struct TrashRow: Identifiable {
-    let id: String, g: String, tag: String, name: String, sub: String
+    let id: String, g: String, tag: String, name: String, qty: String, sub: String, thumb: String, purgeMsg: String
     let restore: () -> Void, purge: () -> Void
 }
 
+// 옛 앱 openTrash — 갈래 칩(둘 이상일 때) · 사진 34 · 수량은 초록 따로 · 「복원」 · 둘 이상이면 맨 아래 「휴지통 비우기 (전체 완전삭제)」
 struct TrashView: View {
     @ObservedObject private var st = Store.shared
     @StateObject private var trash = RecList()
     @StateObject private var mr = RecList()
     @StateObject private var items = RecList()
+    @StateObject private var lockers = RecList()
     @State private var ask: (String, () -> Void)?
     @State private var asking = false
+    @State private var sub = "all"      // 옛 trashSub
 
     private var tShown: [J] { trash.rows.filter { !$0.b("gone") } }
     private var mShown: [J] { mr.rows.filter { !$0.b("gone") } }
 
+    private func path(_ x: J) -> String {
+        // 옛 path — 칸이 지워졌으면 「(삭제된 칸)」, 상자 안이면 › 📦 상자 이름 (상자는 휴지통 · 물품 어느 쪽이든)
+        var p: String
+        if let l = lockers.rows.first(where: { $0.id == (x.s("lockerId") ?? "") }) {
+            p = I18n.t(l.s("zone") ?? "") + " · " + I18n.t(l.s("label") ?? "")
+        } else { p = I18n.t("(삭제된 칸)") }
+        if let pid = x.s("parentId"), !pid.isEmpty,
+           let bx = trash.rows.first(where: { $0.id == pid }) ?? items.rows.first(where: { $0.id == pid }) {
+            p += " › 📦 " + (bx.s("name") ?? "")
+        }
+        return p
+    }
+
     private var rows: [TrashRow] {
         let tr = trash.rows, it = items.rows
         let a: [TrashRow] = tShown.map { x in
-            let nm = (x.b("box") ? "📦 " : "") + ((x.s("name") ?? "").isEmpty ? I18n.t("(이름 없음)") : x.s("name")!) + " ×" + (x.s("qty") ?? "") + (x.s("unit") ?? "")
-            return TrashRow(id: "t" + x.id, g: "stow", tag: "", name: nm, sub: "",
+            let raw = x.s("name") ?? ""
+            let nm = (x.b("box") ? "📦 " : "") + (raw.isEmpty ? I18n.t("(이름 없음)") : raw)
+            let th = Photos.strs(x.o["thumbs"]).first { !$0.isEmpty } ?? Photos.strs(x.o["photos"]).first ?? ""
+            let q = "×" + (x.s("qty") ?? "") + (x.s("unit") ?? "")
+            return TrashRow(id: "t" + x.id, g: "stow", tag: "", name: nm, qty: q, sub: path(x), thumb: th,
+                            purgeMsg: I18n.tsub("\"{name}\"을(를) 완전히 삭제합니다. 복구할 수 없습니다. 계속할까요?", ["name": raw]),
                             restore: { Store.shared.restoreItem(x, trash: tr, items: it) },
                             purge: { Store.shared.purge("trash", [x] + tr.filter { $0.s("parentId") == x.id }) })
         }
@@ -332,59 +352,88 @@ struct TrashView: View {
             let k = e.s("kind") ?? ""
             let nm = ["name", "title", "label"].compactMap { d.s($0) }.first { !$0.isEmpty }
                 ?? (k == "voyage" ? Kinds.voyName(d) : k == "gear" ? Kinds.gearName(d) : I18n.t("항목"))
-            return TrashRow(id: "m" + e.id, g: TRASH_GRP[k] ?? "docs", tag: I18n.t(KIND_LABEL[k] ?? k), name: nm,
-                            sub: I18n.t("{date} 삭제").replacingOccurrences(of: "{date}", with: String((e.s("delAt") ?? "").prefix(10))),
+            return TrashRow(id: "m" + e.id, g: TRASH_GRP[k] ?? "docs", tag: I18n.t(KIND_LABEL[k] ?? k), name: nm, qty: "",
+                            sub: I18n.tsub("{date} 삭제", ["date": String((e.s("delAt") ?? "").prefix(10))]), thumb: "",
+                            purgeMsg: I18n.tsub("\"{name}\" 항목을 완전히 삭제합니다. 복구할 수 없습니다. 계속할까요?", ["name": nm]),
                             restore: { Store.shared.mrRestore(e) }, purge: { Store.shared.purge("mrtrash", [e]) })
         }
-        return (a + b).sorted { x, y in
-            (TRASH_GRPS.firstIndex { $0.0 == x.g } ?? 99) < (TRASH_GRPS.firstIndex { $0.0 == y.g } ?? 99)
+        let order = { (g: String) in TRASH_GRPS.firstIndex { $0.0 == g } ?? 99 }
+        return (a + b).enumerated().sorted { x, y in
+            order(x.element.g) != order(y.element.g) ? order(x.element.g) < order(y.element.g) : x.offset < y.offset
+        }.map { $0.element }
+    }
+
+    @ViewBuilder private func line(_ r: TrashRow, _ anyThumb: Bool) -> some View {
+        let look = st.theme
+        HStack(spacing: 8) {
+            if !r.thumb.isEmpty {
+                PhotoImg(src: r.thumb, want: 120).frame(width: 34, height: 34).clipShape(RoundedRectangle(cornerRadius: 4))
+                    .overlay(RoundedRectangle(cornerRadius: 4).stroke(OldColor.of(0x2A5A8A, look), lineWidth: 1))
+            } else if anyThumb { Color.clear.frame(width: 34, height: 34) }      // 옛 5.30 — 사진 자리만큼 비워 줄을 맞춘다
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    if !r.tag.isEmpty { OChip(s: r.tag) }
+                    (Text(r.name) + Text(r.qty.isEmpty ? "" : " " + r.qty).foregroundColor(OldColor.of(0x7AEFAA, look)))
+                        .font(.system(size: 13, weight: .semibold))
+                }
+                if !r.sub.isEmpty { Text(r.sub).font(.system(size: 11)).foregroundStyle(OldColor.of(0x5A5F66, look)) }
+            }
+            Spacer()
+            Button(I18n.t("복원"), action: r.restore).buttonStyle(.borderless)
+            Button(I18n.t("완전삭제")) { ask = (r.purgeMsg, r.purge); asking = true }
+                .buttonStyle(.borderless).foregroundStyle(Sem.cur.red)
         }
     }
 
     var body: some View {
         let all = rows
+        let has = TRASH_GRPS.filter { g in all.contains { $0.g == g.0 } }
+        let cur = (sub != "all" && !has.contains { $0.0 == sub }) ? "all" : sub
+        let shown = cur == "all" ? all : all.filter { $0.g == cur }
+        let anyThumb = shown.contains { !$0.thumb.isEmpty }
+        let look = st.theme
         List {
-            if all.isEmpty { Text(I18n.t("휴지통이 비어 있습니다")) }
-            ForEach(TRASH_GRPS, id: \.0) { g, label in
-                let rs = all.filter { $0.g == g }
-                if !rs.isEmpty {
-                    Section(I18n.t(label)) {
-                        ForEach(rs) { r in
-                            HStack {
-                                VStack(alignment: .leading) {
-                                    Text((r.tag.isEmpty ? "" : "[" + r.tag + "] ") + r.name)
-                                    if !r.sub.isEmpty { Text(r.sub).font(.caption).foregroundStyle(Sem.cur.muted) }
-                                }
-                                Spacer()
-                                Button(I18n.t("되돌리기"), action: r.restore).buttonStyle(.borderless)
-                                Button(I18n.t("완전삭제")) {
-                                    ask = (I18n.t("\"{name}\" 항목을 완전히 삭제합니다. 복구할 수 없습니다. 계속할까요?").replacingOccurrences(of: "{name}", with: r.name), r.purge)
-                                    asking = true
-                                }.buttonStyle(.borderless).foregroundStyle(Sem.cur.red)
-                            }
-                        }
+            if all.isEmpty {
+                Text(I18n.t("휴지통이 비어 있습니다")).font(.system(size: 13)).foregroundStyle(OldColor.of(0x3A5A7A, look))
+                    .frame(maxWidth: .infinity).padding(.vertical, 30).listRowBackground(Color.clear)
+            } else {
+                // ★ 든 것이 있는 갈래만 칩으로 — 빈 칸을 눌러 보게 하지 않는다 (옛 있는갈래)
+                if has.count > 1 {
+                    let chips = [("all", I18n.t("전체") + " " + String(all.count))]
+                        + has.map { g in (g.0, I18n.t(g.1) + " " + String(all.filter { $0.g == g.0 }.count)) }
+                    Chips(list: chips, sel: cur) { sub = $0 }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                }
+                if cur == "all" {
+                    ForEach(has, id: \.0) { g, label in
+                        Section(I18n.t(label)) { ForEach(shown.filter { $0.g == g }) { r in line(r, anyThumb) } }
                     }
+                } else {
+                    // 갈래를 골라 놓은 때는 머리줄을 또 적지 않는다 — 칩이 이미 그 이름이다
+                    Section { ForEach(shown) { r in line(r, anyThumb) } }
+                }
+                if all.count > 1 {
+                    Button {
+                        let t = tShown, m = mShown
+                        ask = (I18n.tsub("휴지통의 {n}개 항목을 모두 삭제합니다. 복구할 수 없습니다. 계속할까요?", ["n": all.count]),
+                               { Store.shared.purge("trash", t); Store.shared.purge("mrtrash", m) })
+                        asking = true
+                    } label: {
+                        Text(I18n.t("휴지통 비우기 (전체 완전삭제)")).foregroundStyle(OldColor.of(0xC87A7A, look))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(OldColor.of(0x7A3A3A, look), lineWidth: 1))
+                    }.buttonStyle(.borderless).listRowBackground(Color.clear)
                 }
             }
         }
         .scrollContentBackground(.hidden)
         .navigationTitle(I18n.t("휴지통"))
-        .toolbar {
-            if !all.isEmpty {
-                Button(I18n.t("모두 비우기")) {
-                    let t = tShown, m = mShown
-                    ask = (I18n.t("휴지통의 {n}개 항목을 모두 삭제합니다. 복구할 수 없습니다. 계속할까요?").replacingOccurrences(of: "{n}", with: String(all.count)),
-                           { Store.shared.purge("trash", t); Store.shared.purge("mrtrash", m) })
-                    asking = true
-                }.foregroundStyle(Sem.cur.red)
-            }
-        }
         .alert(ask?.0 ?? "", isPresented: $asking) {
             Button(I18n.t("완전삭제"), role: .destructive) { ask?.1(); ask = nil }
             Button(I18n.t("취소"), role: .cancel) { ask = nil }
         }
         .onAppear {
             trash.watch(st.boat?.id, "trash"); mr.watch(st.boat?.id, "mrtrash"); items.watch(st.boat?.id, "items")
+            lockers.watch(st.boat?.id, "lockers")
         }
     }
 }
