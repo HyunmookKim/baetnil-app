@@ -19,8 +19,18 @@ if [ -n "$GOOGLE_SERVICES_JSON" ]; then
   if head -c1 /tmp/gs.raw | grep -q '{'; then cp /tmp/gs.raw app/google-services.json; else base64 --decode /tmp/gs.raw > app/google-services.json; fi
   echo "google-services.json 넣음"
 fi
+# ★ 2026-12-18 — e44b23c 빌드가 코드가 아니라 메이븐 저장소의 「429 Too Many Requests」(받기 횟수 제한)로 실패했다.
+#   그런 때만 1분 쉬고 두 번까지 다시 한다. 코드 오류로 실패한 것은 다시 하지 않는다(로그에 429 가 없으면 바로 실패).
+gradle_retry() {
+  for n in 1 2 3; do
+    if gradle --no-daemon "$@" 2>&1 | tee /tmp/gradle.log; [ "${PIPESTATUS[0]}" -eq 0 ]; then return 0; fi
+    grep -qE "status code 429|Too Many Requests|Could not GET|Read timed out|Connection reset" /tmp/gradle.log || return 1
+    [ $n -lt 3 ] && { echo "::warning::저장소 받기 제한(429 등) — 60초 뒤 다시 ($n/2)"; sleep 60; }
+  done
+  return 1
+}
 case "${1:-build}" in
-  build) gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest; ls -la app/build/outputs/apk/debug/
+  build) gradle_retry :app:assembleDebug :app:testDebugUnitTest; ls -la app/build/outputs/apk/debug/
          grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml || true ;;
   shots)
     # ★ 2026-12-16 HANDOFF 12번 — 옛 앱 · 새 안드로이드 앱 화면을 세 테마로 찍어 기록 줄(SHOT 이름 base64)로 남긴다.
