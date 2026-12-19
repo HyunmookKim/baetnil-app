@@ -295,6 +295,8 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
                 }
             }
         }
+        // 옛 voyGaugeRow — 계기판 게이지를 보는 배: 출항 · 입항 때 눈금을 누른다 (한 번 누르면 끝)
+        if (!log) VoyGaugeRow(o, slot, edit)
         // 옛 wxLine — 날씨 한 줄 + [날씨 불러오기 / 새로고침] (시각이 있을 때만)
         val w = Leg.wxOf(o, slot) as? JsonObject
         val wt = Oth.wxText(Leg.wxOf(o, slot))
@@ -328,6 +330,44 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
         pick = false
         val x = JsonObject(Leg.putPos(cur.value, slot, buildJsonObject { put("lat", fix5(ll.lat)); put("lon", fix5(ll.lon)); put("acc", JsonNull); put("manual", true) }) + ("seed" to JsonPrimitive(false)))
         set(x); kr.baetnil.app.Trk.saveVoyage(x)
+    }
+}
+
+// ★ 옛 voyGaugeRow · voyGauge · voyGaugeRec — 출항 · 입항 칸의 게이지 눈금 줄. 게이지를 보는 배(연료 설정 how=gauge, 탱크 용량이 있을 때)에서만.
+//   누르면 그 때의 「잔량 확인」 이 연료 기록에 쌓인다(항해와 이어 둔다 — 다시 누르면 고친다). 새로 넣으면 그렇다고 말한다.
+@Composable
+private fun VoyGaugeRow(o: JsonObject, leg: String, edit: Boolean) {
+    val boat by Store.boat.collectAsState(initial = null)
+    val fuel by Store.recs("fuel").collectAsState(initial = emptyList())
+    val tank = Fuel.tank(boat)
+    if (Fuel.how(boat) != "gauge" || tank <= 0 || Ride.isPlan(o)) return
+    val vid = o.s("id") ?: return
+    val r = fuel.firstOrNull { it.s("kind") == "level" && it.s("vid") == vid && it.s("leg") == leg }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(t("연료 게이지"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (!edit) {
+            if (r != null) Text(Fuel.gaugeShow(r.s("gauge")).ifEmpty { Leg.numS(r.n("level") ?: 0.0) + " L" }, fontWeight = FontWeight.Bold)
+            else Text("—")
+            return@Row
+        }
+        Fuel.GAUGE.forEach { (g, fr) ->
+            val on = r?.s("gauge") == g
+            if (on) OkButton({}, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(Fuel.gaugeShow(g)) }
+            else OutlinedButton({
+                // 옛 voyGauge — 날짜 · 시각은 그 칸의 것(없으면 지금), 잔량 = 탱크 × 눈금
+                val day = if (leg == "in") (o.s("dateIn")?.take(10)?.ifBlank { null } ?: o.s("date")?.take(10)?.ifBlank { null } ?: today())
+                    else (o.s("date")?.take(10)?.ifBlank { null } ?: today())
+                val hmv = (if (leg == "in") o.s("timeIn") else o.s("timeOut"))?.trim()?.ifBlank { null } ?: Leg.nowHm()
+                val base = r ?: buildJsonObject {
+                    put("id", Store.newId()); put("kind", "level"); put("level", 0); put("gauge", ""); put("liters", ""); put("full", false)
+                    put("cost", ""); put("note", ""); put("vid", vid); put("leg", leg)
+                }
+                Store.put("fuel", JsonObject(base + mapOf("date" to JsonPrimitive(day), "time" to JsonPrimitive(hmv), "gauge" to JsonPrimitive(g),
+                    "level" to JsonPrimitive(Math.round(tank * fr)))))
+                // ★ 다른 기록(연료 기록)에 들어가는 것은 말 없이 넣지 않는다
+                if (r == null) Say.snack(t("연료 기록에 추가했습니다"), "good")
+            }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(Fuel.gaugeShow(g)) }
+        }
     }
 }
 

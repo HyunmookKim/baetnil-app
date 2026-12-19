@@ -304,6 +304,8 @@ struct LegBox: View {
                         .onSubmit { dateIn() }
                 }
             }
+            // 옛 voyGaugeRow — 계기판 게이지를 보는 배: 출항 · 입항 때 눈금을 누른다 (한 번 누르면 끝)
+            if !log { VoyGaugeRow(o: o, leg: slot, edit: edit) }
             // 옛 wxLine — 날씨 한 줄 + [날씨 불러오기 / 새로고침] (시각이 있을 때만)
             let w = Leg.wxOf(o, slot) as? [String: Any]
             let wt = Oth.wxText(Leg.wxOf(o, slot))
@@ -363,6 +365,47 @@ struct LegBox: View {
         if !d0.isEmpty && d < d0 { Say.tell(I18n.t("도착 날짜가 출발 날짜보다 앞입니다."), kind: "bad"); return }
         let x = Leg.withHours(o.with(["dateIn": d, "seed": false]))
         put(x); Trk.saveVoyage(x); wx(x)
+    }
+}
+
+// ★ 옛 voyGaugeRow · voyGauge · voyGaugeRec — 출항 · 입항 칸의 게이지 눈금 줄 (안드로이드 LegUi 와 같다).
+//   게이지를 보는 배(연료 설정 how=gauge, 탱크 용량이 있을 때)에서만. 누르면 그 때의 「잔량 확인」 이 연료 기록에 쌓인다(다시 누르면 고친다).
+private struct VoyGaugeRow: View {
+    let o: J; let leg: String; let edit: Bool
+    @ObservedObject private var st = Store.shared
+    @StateObject private var fuel = RecList()
+    var body: some View {
+        let tank = Fuel.tank(st.boat)
+        Group {
+            if Fuel.how(st.boat) == "gauge" && tank > 0 && !Ride.isPlan(o) && !o.id.isEmpty {
+                let r = fuel.rows.first { $0.s("kind") == "level" && $0.s("vid") == o.id && $0.s("leg") == leg }
+                HStack(spacing: 6) {
+                    Text(I18n.t("연료 게이지")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+                    if !edit {
+                        if let r { Text(Fuel.gaugeShow(r.s("gauge")).isEmpty ? Leg.numS(r.n("level") ?? 0) + " L" : Fuel.gaugeShow(r.s("gauge"))).fontWeight(.bold) }
+                        else { Text("—") }
+                    } else {
+                        ForEach(Fuel.GAUGE, id: \.0) { g, fr in
+                            if r?.s("gauge") == g { Button(Fuel.gaugeShow(g)) {}.buttonStyle(.ok) }
+                            else { Button(Fuel.gaugeShow(g)) { put(r, g, fr, tank) }.buttonStyle(.bordered) }
+                        }
+                    }
+                }
+            }
+        }
+        .onAppear { fuel.watch(st.boat?.id, "fuel") }
+        .onChange(of: st.cur) { _ in fuel.watch(st.boat?.id, "fuel") }
+    }
+    // 옛 voyGauge — 날짜 · 시각은 그 칸의 것(없으면 지금), 잔량 = 탱크 × 눈금
+    private func put(_ r: J?, _ g: String, _ fr: Double, _ tank: Double) {
+        let d0 = String((o.s("date") ?? "").prefix(10)), di = String((o.s("dateIn") ?? "").prefix(10))
+        let day = leg == "in" ? (!di.isEmpty ? di : !d0.isEmpty ? d0 : today()) : (!d0.isEmpty ? d0 : today())
+        let tm = ((leg == "in" ? o.s("timeIn") : o.s("timeOut")) ?? "").trimmingCharacters(in: .whitespaces)
+        let base = r ?? J(o: ["id": Store.newId(), "kind": "level", "level": 0, "gauge": "", "liters": "", "full": false,
+                              "cost": "", "note": "", "vid": o.id, "leg": leg])
+        st.put("fuel", base.with(["date": day, "time": tm.isEmpty ? Leg.nowHm() : tm, "gauge": g, "level": (tank * fr).rounded()]))
+        // ★ 다른 기록(연료 기록)에 들어가는 것은 말 없이 넣지 않는다
+        if r == nil { Say.snack(I18n.t("연료 기록에 추가했습니다"), "good") }
     }
 }
 
