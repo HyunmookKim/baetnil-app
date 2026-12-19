@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #536
+워크플로: iOS build check (ios-check) #538
 결과: success
-커밋: a0906ac 사전 글자 꼬리표의 색 (두 앱): 옛 앱이 innerHTML 로 넣던 사전 글자의 <b style="color:#…"> 를…
-시작: 2026-12-19T06:58:17Z · 끝: 2026-12-19T07:23:41Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50457173849
+커밋: 51fae38 도면 앱 창고 · 공개 🌐/🔒 (두 앱): 옛 uploadDg 의 dgStore · dgSetPublic 그대로 — 도면 사…
+시작: 2026-12-19T07:05:26Z · 끝: 2026-12-19T07:27:16Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50457839519
 
 ── 작업: build → success
   1. Set up job → success
