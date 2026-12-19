@@ -82,6 +82,23 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
     var open by remember { mutableStateOf<JsonObject?>(null) }
     var isNew by remember { mutableStateOf(false) }
     val rows = k.order(all.filter(k.match))
+    // ★ 옛 앱 정기점검 · 장비 · 수리 — 목록 / 도면 (옛 maintView · gearView2 · repairView · mrToggleView)
+    val pinKind = k.kind in setOf("gear", "maint", "repair")
+    val views by PinMv.view.collectAsState()
+    val onMap = pinKind && (views[k.kind] ?: "list") == "map"
+    // 핀을 찍고 나면 그 기록 창을 다시 연다 (옛 mrMapClick → openMR · mrOpenNew)
+    val pinOpen by PinMv.open.collectAsState()
+    var other by remember { mutableStateOf<JsonObject?>(null) }
+    LaunchedEffect(pinOpen, all) {
+        val po = pinOpen ?: return@LaunchedEffect
+        if (po.type != k.kind) {
+            // 정기점검 도면에는 장비가 찍혀 있다 — 장비 핀을 누르면 장비 창이 이 자리에서 열린다 (옛 openMR('gear', id))
+            if (pinKind && po.type == "gear") Gear.db.value.maint.firstOrNull { it.s("id") == po.id }?.let { other = it; PinMv.open.value = null }
+            return@LaunchedEffect
+        }
+        if (po.fresh != null) { isNew = true; open = po.fresh; PinMv.open.value = null; return@LaunchedEffect }
+        all.firstOrNull { it.s("id") == po.id }?.let { isNew = false; open = it; PinMv.open.value = null }
+    }
     // ★ 항해일지 [+] 는 「지금 나간다」 — 만들어 바로 저장하고, 열고, 항적을 켠다 (옛 앱 addVoyage → trkStartSay)
     fun add() {
         val v = k.fresh()
@@ -104,6 +121,8 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
     FabActs(when {
         locked || k.addLabel.isEmpty() -> emptyList()
         k.kind == "voyage" -> listOf("+ 기록" to { add() }, "+ 예정" to { addPlan() })
+        // 옛 repairAdd · gearAddBtn — 도면을 보고 있으면 자리부터 찍게 한다 (pinAddStart)
+        onMap -> listOf(k.addLabel to { PinMv.addStart(k.kind) })
         // 옛 앱 gearView === 'review' — 내 배 리뷰(brRows)가 아직 없으면 「+ 내 배 리뷰」 도 (옛 addBoatReview)
         k.kind == "review" && all.none { it.s("typ") == "boat" } -> listOf(k.addLabel to { add() }, "+ 내 배 리뷰" to {
             val b = boatNow
@@ -114,6 +133,21 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
         })
         else -> listOf(k.addLabel to { add() })
     })
+    // 옛 gearViewBtn · mntBar 도면쪽 — 「도면」/「목록」, 수리 도면이면 「완료된 수리」
+    if (pinKind) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Spacer(Modifier.weight(1f))
+        if (onMap && k.kind == "repair") {
+            val done by PinMv.showDone.collectAsState()
+            FilterChip(done, { PinMv.showDone.value = !done }, { Text(t("완료된 수리")) }, Modifier.padding(end = 8.dp))
+        }
+        OutlinedButton({ PinMv.toggleView(k.kind) }) { Text(t(if (onMap) "목록" else "도면")) }
+    }
+    if (onMap) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 96.dp)) { MrMap(k.kind) }
+        open?.let { o -> RecEdit(k, o, isNew, locked) { open = null } }
+        other?.let { o -> RecEdit(Kinds.gear, o, false, locked) { other = null } }
+        return
+    }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentPadding = PaddingValues(bottom = 96.dp)) {
             header?.let { h -> item { h() } }
@@ -206,6 +240,13 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
             }
         }
     }
+    // ★ 옛 pinBtns — 정기점검 · 장비 · 수리 창의 「도면」 줄. 핀을 찍으러 갈 때는 고친 것을 저장하고 창을 닫는다
+    //   (옛 앱 창은 고치는 그대로 저장됐다. 여기는 [저장] 이 있으니 그 일을 대신 한다)
+    val pinHere = k.kind in setOf("maint", "gear", "repair")
+    fun leave() {
+        live[0] = false; live[1] = true; Photos.drop(startUrls - Photos.urlsOf(o).toSet())
+        Store.put(k.coll, o); onClose()
+    }
     fun delPhoto(slot: String, i: Int) { val l = Photos.slotGet(o, slot); if (i in l.indices) o = Photos.slotSet(o, slot, l.filterIndexed { j, _ -> j != i }) }
     Dialog({ cancel() }, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
@@ -250,10 +291,16 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         }
                         // 옛 앱 기록 창 — 메모 밑 「사진」 줄 (정기점검 · 장비 · 정비수첩 · 리뷰 · 수리 · 문서)
                         k.after?.invoke(f, o, !locked) { x -> o = x }
-                        if (hasPhotos && f.key == "note") MrPhotoRow(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
+                        if (hasPhotos && f.key == "note") {
+                            MrPhotoRow(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
+                            if (pinHere) PinRow(k.kind, o, !locked, { x -> o = x }) { leave() }
+                        }
                     }
                     // 메모 칸이 없는 갈래라도 사진 줄은 있다
-                    if (hasPhotos && fields.none { it.key == "note" }) MrPhotoRow(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
+                    if (hasPhotos && fields.none { it.key == "note" }) {
+                        MrPhotoRow(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
+                        if (pinHere) PinRow(k.kind, o, !locked, { x -> o = x }) { leave() }
+                    }
                     if (!locked) k.acts(o).forEach { (label, fn) -> OutlinedButton({
                         val q = k.actAsk?.invoke(o, label)
                         if (q == null) o = fn(o) else actScope.launch { if (Say.ask(q, ok = t(label))) o = fn(o) }

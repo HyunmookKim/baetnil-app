@@ -222,13 +222,14 @@ object PicLoad {
         p
     }
 
-    // 기본 도면 하나
-    suspend fun seed(c: Context, key: String): Pic? {
+    // 기본 도면 하나 — side 면 측면도 (옛 dgSeedUrl(kind, key): kind==='side' ? side : plan)
+    suspend fun seed(c: Context, key: String, side: Boolean = false): Pic? {
         val e = Dg.entry(c, key) ?: return null
-        e.s("plan")?.let { return load(c, it) }
-        val s = e.s("planSvg") ?: return null
-        mem.get("seed:$key")?.let { return it }
-        return withContext(Dispatchers.Default) { svg(s)?.let { Pic.Vec(it) } }?.also { mem.put("seed:$key", it) }
+        val f = if (side) "side" else "plan"
+        e.s(f)?.let { return load(c, it) }
+        val s = e.s(f + "Svg") ?: return null
+        mem.get("seed:$f:$key")?.let { return it }
+        return withContext(Dispatchers.Default) { svg(s)?.let { Pic.Vec(it) } }?.also { mem.put("seed:$f:$key", it) }
     }
 
     // 공개 도면 그림 — dglibimg/<번호>.img. 한 번 받으면 기기에 남긴다 (옛 앱 dgCacheGet/Set)
@@ -242,14 +243,16 @@ object PicLoad {
         }.getOrNull()
     }
 
-    // 옛 앱 dgFromArr + dgShowSrc + dgFallback — 이 배 평면도 기록 → 그림
+    // 옛 앱 dgFromArr + dgShowSrc + dgFallback — 이 배 도면 기록(평면도 · 측면도 · 더 넣은 도면) → 그림
+    //   기본 도면 ref 는 그 기록의 자리(id)를 따른다 — 측면도면 측면도 그림 (옛 dgSeedUrl(d.id, …))
     suspend fun plan(c: Context, rec: JsonObject): Pic? {
         val small = rec.s("small")
+        val side = rec.s("id") == "side"
         val main: Pic? = when {
             !rec.s("url").isNullOrEmpty() -> load(c, rec.s("url")!!)
             !rec.s("img").isNullOrEmpty() -> load(c, rec.s("img")!!)
-            rec.s("ref") == "seed" -> seed(c, "first45")
-            rec.s("ref")?.startsWith("seed:") == true -> seed(c, rec.s("ref")!!.removePrefix("seed:"))
+            rec.s("ref") == "seed" -> seed(c, "first45", side)
+            rec.s("ref")?.startsWith("seed:") == true -> seed(c, rec.s("ref")!!.removePrefix("seed:"), side)
             rec.s("ref")?.startsWith("lib:") == true -> libSrc(c, rec.s("ref")!!.removePrefix("lib:").trim())?.let { load(c, it) }
             else -> null
         }
@@ -311,7 +314,7 @@ private val IntOffset0 = androidx.compose.ui.unit.IntOffset(0, 0)
 
 // 옛 앱 SHAPE_STYLES — 벽 · 칸막이 · 점선 · 주의 · 표시
 private data class ShSt(val color: Int, val w: Float, val dash: FloatArray?)
-private val SH_STYLES = mapOf(
+internal val SH_STYLES = mapOf(
     "wall" to ShSt(0xDFE8F2, 2.4f, null), "part" to ShSt(0x9FB3C8, 1.6f, null),
     "dash" to ShSt(0x8FA3B8, 1.4f, floatArrayOf(5f, 4f)), "warn" to ShSt(0xE0A94A, 2.0f, null), "note" to ShSt(0x4AD9FF, 1.8f, null))
 
@@ -476,28 +479,7 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
                             }
                         }
                         // 그려 둔 도형 (#shLayer) — 0~100 좌표, 선 굵기는 화면 px
-                        Canvas(Modifier.fillMaxSize()) {
-                            val kx = size.width / 100f; val ky = size.height / 100f
-                            plan.forEach { sh ->
-                                val st = SH_STYLES[sh.s("s")] ?: SH_STYLES["wall"]!!
-                                val x = (sh.n("x") ?: 0.0).toFloat(); val y = (sh.n("y") ?: 0.0).toFloat()
-                                val w = (sh.n("w") ?: 0.0).toFloat(); val h = (sh.n("h") ?: 0.0).toFloat()
-                                val stroke = Stroke(st.w * dn, pathEffect = st.dash?.let { d -> PathEffect.dashPathEffect(floatArrayOf(d[0] * dn, d[1] * dn)) })
-                                val col = OldColor.of(st.color, look)
-                                val fill = OldColor.of(0xFFFFFF, 0.045, look)
-                                val ax = minOf(x, x + w) * kx; val ay = minOf(y, y + h) * ky
-                                val aw = kotlin.math.abs(w) * kx; val ah = kotlin.math.abs(h) * ky
-                                when (sh.s("t")) {
-                                    "line" -> drawLine(col, Offset(x * kx, y * ky), Offset((x + w) * kx, (y + h) * ky), st.w * dn,
-                                        pathEffect = stroke.pathEffect)
-                                    "rect" -> { drawRect(fill, Offset(ax, ay), Size(aw, ah)); drawRect(col, Offset(ax, ay), Size(aw, ah), style = stroke) }
-                                    "tri" -> {
-                                        val p = Path().apply { moveTo(ax + aw / 2, ay); lineTo(ax + aw, ay + ah); lineTo(ax, ay + ah); close() }
-                                        drawPath(p, fill); drawPath(p, col, style = stroke)
-                                    }
-                                }
-                            }
-                        }
+                        Canvas(Modifier.fillMaxSize()) { drawShapeList(plan, look, dn) }
                         // 수납칸 (.box)
                         lockers.forEach { l ->
                             val id = l.s("id") ?: return@forEach
@@ -539,6 +521,31 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
     askBox?.let { (lid, bx) -> MvAskBox(lid, bx, items, lockers) { askBox = null } }
     pick?.let { k -> DgPick(k) { pick = null } }
     tell?.let { m -> AlertDialog({ tell = null }, confirmButton = { TextButton({ tell = null }) { Text(t("확인")) } }, text = { Text(m) }) }
+}
+
+
+// 옛 앱 shSvg — 그려 둔 도형 (0~100 좌표, 선 굵기는 화면 px). 적재표 · 정비 도면이 같이 쓴다
+internal fun DrawScope.drawShapeList(plan: List<JsonObject>, look: Look, dn: Float) {
+    val kx = size.width / 100f; val ky = size.height / 100f
+    plan.forEach { sh ->
+        val st = SH_STYLES[sh.s("s")] ?: SH_STYLES["wall"]!!
+        val x = (sh.n("x") ?: 0.0).toFloat(); val y = (sh.n("y") ?: 0.0).toFloat()
+        val w = (sh.n("w") ?: 0.0).toFloat(); val h = (sh.n("h") ?: 0.0).toFloat()
+        val stroke = Stroke(st.w * dn, pathEffect = st.dash?.let { d -> PathEffect.dashPathEffect(floatArrayOf(d[0] * dn, d[1] * dn)) })
+        val col = OldColor.of(st.color, look)
+        val fill = OldColor.of(0xFFFFFF, 0.045, look)
+        val ax = minOf(x, x + w) * kx; val ay = minOf(y, y + h) * ky
+        val aw = kotlin.math.abs(w) * kx; val ah = kotlin.math.abs(h) * ky
+        when (sh.s("t")) {
+            "line" -> drawLine(col, Offset(x * kx, y * ky), Offset((x + w) * kx, (y + h) * ky), st.w * dn,
+                pathEffect = stroke.pathEffect)
+            "rect" -> { drawRect(fill, Offset(ax, ay), Size(aw, ah)); drawRect(col, Offset(ax, ay), Size(aw, ah), style = stroke) }
+            "tri" -> {
+                val p = Path().apply { moveTo(ax + aw / 2, ay); lineTo(ax + aw, ay + ah); lineTo(ax, ay + ah); close() }
+                drawPath(p, fill); drawPath(p, col, style = stroke)
+            }
+        }
+    }
 }
 
 private fun lkColors(deck2: Boolean, wall: Boolean, has: Boolean, sel: Boolean, look: Look): Triple<Color, Color, Color> {
@@ -702,7 +709,7 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
 private class DgCard(val key: String, val name: String, val sub: String, val mine: Boolean, val libId: String?)
 
 @Composable
-private fun DgPick(kind: String, onClose: () -> Unit) {
+internal fun DgPick(kind: String, map: String = "plan", onClose: () -> Unit) {
     val c = LocalContext.current
     val look = lookOf(Store.theme.collectAsState().value)
     val boat by Store.boat.collectAsState(initial = null)
@@ -713,16 +720,18 @@ private fun DgPick(kind: String, onClose: () -> Unit) {
     val lib = kind == "lib"
     LaunchedEffect(kind) {
         if (!lib) {
-            cards = Dg.KEYS.filter { Dg.entry(c, it) != null }.map { k ->
+            // 옛 dgPickBuiltin — 그 자리(평면도·측면도) 그림이 있는 기본 도면만
+            val f = if (map == "side") "side" else "plan"
+            cards = Dg.KEYS.filter { k -> Dg.entry(c, k)?.let { e -> e.s(f) != null || e.s(f + "Svg") != null } == true }.map { k ->
                 val e = Dg.entry(c, k)!!; val ty = e.s("type") ?: ""
                 DgCard(k, e.s("name") ?: "", if (ty == my) t("내 배 선종") else t(Store.BOAT_TYPES[ty] ?: ""), ty == my, null)
             }.sortedByDescending { it.mine }
-            cards!!.forEach { d -> PicLoad.seed(c, d.key)?.let { pics[d.key] = it } }
+            cards!!.forEach { d -> PicLoad.seed(c, d.key, map == "side")?.let { pics[d.key] = it } }
         } else {
             if (Auth.user() == null) { err = t("공개 도면을 보려면 로그인이 필요합니다.\n계정 화면에서 로그인해 주세요."); return@LaunchedEffect }
             val got = runCatching {
                 com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("dglib")
-                    .whereEqualTo("kind", "plan").whereEqualTo("pub", true).get().await().documents
+                    .whereEqualTo("kind", map).whereEqualTo("pub", true).get().await().documents
                     .map { it.data ?: emptyMap() }.sortedByDescending { (it["ts"] as? String) ?: "" }
             }
             got.exceptionOrNull()?.let { e -> err = t("공개 도면 목록을 불러오지 못했습니다: ") + (e.message ?: e.toString()); return@LaunchedEffect }
@@ -738,15 +747,16 @@ private fun DgPick(kind: String, onClose: () -> Unit) {
     fun choose(d: DgCard) {
         if (d.libId != null && pics[d.key] == null) { err = t("이 도면의 이미지가 없습니다"); return }
         val ref = when { d.libId != null -> "lib:" + d.libId; d.key == "first45" -> "seed"; else -> "seed:" + d.key }
-        // 옛 앱 dgArr 모양 그대로 — { id:'plan', ref }
-        Store.put("dgimgs", buildJsonObject { put("id", "plan"); put("ref", ref) })
+        // 옛 앱 dgArr 모양 그대로 — { id, ref } (더 넣은 도면은 이름도 — 없으면 다음에 켤 때 이름을 잃는다)
+        val name = if (map != "plan" && map != "side") DgSt.names[map] else null
+        Store.put("dgimgs", buildJsonObject { put("id", map); put("ref", ref); name?.let { put("name", it) } })
         onClose()
     }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxSize().background(OldColor.of(0x050A10, look))) {
             Row(Modifier.fillMaxWidth().drawBehind { drawLine(OldColor.of(0x1E3A5A, look), Offset(0f, size.height), Offset(size.width, size.height), 1f * density) }
                 .padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(t(if (lib) "공개 평면도 선택" else "기본 평면도 선택"), Modifier.weight(1f), color = OldColor.of(0xC8DFF0, look),
+                Text(t(if (map == "side") (if (lib) "공개 측면도 선택" else "기본 측면도 선택") else (if (lib) "공개 평면도 선택" else "기본 평면도 선택")), Modifier.weight(1f), color = OldColor.of(0xC8DFF0, look),
                     fontSize = px(15f), fontWeight = FontWeight.Bold)
                 TextButton(onClose) { Text("×", fontSize = px(20f)) }
             }

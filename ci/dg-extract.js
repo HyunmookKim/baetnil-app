@@ -29,20 +29,24 @@ function grab(name){
 const ctx = { t: s => s, out: {} };
 vm.createContext(ctx);
 vm.runInContext('out.FLOORPLAN = ' + grab('FLOORPLAN') + ';', ctx);
+vm.runInContext('out.SIDEVIEW = ' + grab('SIDEVIEW') + ';', ctx);
 vm.runInContext('out.DG_BUILTIN = ' + grab('DG_BUILTIN') + ';', ctx);
 vm.runInContext('out.LOCKER_SEED = ' + grab('LOCKER_SEED') + ';', ctx);
 const B = ctx.out.DG_BUILTIN, o = {};
 for(const k of Object.keys(B)){
   const b = B[k];
   o[k] = { name: b.name, type: b.type };
-  if(k === 'first45') o[k].plan = ctx.out.FLOORPLAN;
+  if(k === 'first45'){ o[k].plan = ctx.out.FLOORPLAN; o[k].side = ctx.out.SIDEVIEW; }
   else if(b.planSvg) o[k].planSvg = b.planSvg;
+  // 옛 dgPickBuiltin('side') · seedDgIfNeeded — 측면도도 기본 도면이 있다 (퍼스트45 는 사진, 나머지는 선 그림)
+  if(k !== 'first45' && b.sideSvg) o[k].sideSvg = b.sideSvg;
 }
 // 옛 앱 seedDgIfNeeded — 칸이 전부 퍼스트45 기본 칸이면 기본 도면을 쓴다. 그 칸 번호들.
 o.seedLockers = ctx.out.LOCKER_SEED.map(l => String(l.id));
 // 옛 앱 restoreData — 칸 정보가 없는 예전 백업이 옛 기본 71칸과 맞아떨어지면 그 칸을 통째로 쓴다. 칸 전체.
 o.lockerSeed = ctx.out.LOCKER_SEED;
 if(!/^data:image\/png;base64,/.test(o.first45.plan || '')) throw new Error('퍼스트45 평면도를 못 찾음');
+if(!/^data:image\/png;base64,/.test(o.first45.side || '')) throw new Error('퍼스트45 측면도를 못 찾음');
 const json = JSON.stringify(o);
 for(const p of ['native/android/app/src/main/assets/i18n/dg.json', 'native/ios/Baetnil/i18n/dg.json']){
   fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true });

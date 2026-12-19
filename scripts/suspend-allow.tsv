@@ -49,7 +49,7 @@ StowPlan.kt	suspend fun delay(timeMillis: Long): Unit
 StowPlan.kt	suspend fun libSrc(c: <ERROR TYPE REF: Symbol not found for Context>, id: String): String?
 StowPlan.kt	suspend fun load(c: <ERROR TYPE REF: Symbol not found for Context>, src: String): Pic?
 StowPlan.kt	suspend fun plan(c: <ERROR TYPE REF: Symbol not found for Context>, rec: JsonObject): Pic?
-StowPlan.kt	suspend fun seed(c: <ERROR TYPE REF: Symbol not found for Context>, key: String): Pic?
+StowPlan.kt	suspend fun seed(c: <ERROR TYPE REF: Symbol not found for Context>, key: String, side: Boolean = ...): Pic?
 TalkUi.kt	suspend fun delay(timeMillis: Long): Unit
 TalkUi.kt	suspend fun find(grams: List<String>, n: Int = ...): List<JsonObject>
 TalkUi.kt	suspend fun list(coll: String, id: String): List<JsonObject>
@@ -62,3 +62,4 @@ WipeUi.kt	suspend fun minePosts(del: Boolean): Wipe.Cnt
 SpecUi.kt	suspend fun delay(timeMillis: Long): Unit
 Recs.kt	suspend fun delay(timeMillis: Long): Unit
 LegUi.kt	suspend fun delay(timeMillis: Long): Unit
+PinMap.kt	suspend fun plan(c: <ERROR TYPE REF: Symbol not found for Context>, rec: JsonObject): Pic?

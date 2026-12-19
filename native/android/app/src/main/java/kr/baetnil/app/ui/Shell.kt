@@ -61,6 +61,14 @@ fun Shell(onSignOut: () -> Unit) {
                 subSel[Main.Home] = "check"
             }
             "tasks" -> tasks = true
+            // 옛 pinGoMap — 그 갈래의 도면 화면으로 (장비 · 정기점검은 「장비」 통, 수리는 「정비」 통)
+            "pin:repair", "pin:gear", "pin:maint" -> {
+                settings = false; tasks = false
+                main = Main.Boat
+                val k = go!!.removePrefix("pin:")
+                if (k == "repair") { subSel[Main.Boat] = "maint"; innerSel["maint"] = "repair" }
+                else { subSel[Main.Boat] = "gear"; innerSel["gear"] = k }
+            }
         }
         if (go != null) Go.tab.value = null
     }
