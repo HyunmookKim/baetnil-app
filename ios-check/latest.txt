@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #513
+워크플로: iOS build check (ios-check) #515
 결과: success
-커밋: 043a3e4 배 제원 편집기 (안드로이드): 옛 계류장 › 제원(openBoat('spec')) 그대로 — 선종에 맞는 칸만, 칸마다 도…
-시작: 2026-12-19T05:44:09Z · 끝: 2026-12-19T05:48:18Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50450433361
+커밋: 3a035ab 예정 항해 「시각 직접 입력」 (두 앱): 옛 planLate('set') 그대로 — 항해일지로 바꾼 뒤 출발 시각 칸으로 …
+시작: 2026-12-19T05:50:57Z · 끝: 2026-12-19T05:55:50Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50451041863
 
 ── 작업: build → success
   1. Set up job → success
