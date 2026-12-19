@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #544
+워크플로: iOS build check (ios-check) #545
 결과: success
-커밋: 9ea565d 검사 review573test — 심사용 계정 것 안 보이기 (5.72 로는 4건 실패)
-시작: 2026-12-19T12:00:03Z · 끝: 2026-12-19T12:04:32Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50484659729
+커밋: c12d989 5.73 스토어용 검사 — 안드로이드 15·14·13(release) · 아이폰 전체
+시작: 2026-12-19T12:02:54Z · 끝: 2026-12-19T12:07:45Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50484953485
 
 ── 작업: build → success
   1. Set up job → success
