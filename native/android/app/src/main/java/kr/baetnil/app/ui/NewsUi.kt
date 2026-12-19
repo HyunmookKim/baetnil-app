@@ -259,7 +259,8 @@ private fun ApplyBox(asked: String, look: Look, onApply: () -> Unit) {
 // 연재자 신청 창 (옛 앱 applySeries — openForm: 글 종류 고르기 · 작성할 글 소개 · 그동안 쓰신 글)
 @Composable
 private fun SeriesApply(look: Look, onClose: () -> Unit, onSent: () -> Unit) {
-    val scope = rememberCoroutineScope()
+    // ★ 창을 먼저 닫고 보낸다 — 창의 범위는 닫히면 같이 끊긴다(보내기가 중간에 멈췄다). 앱 범위로 돌린다
+    val scope = remember { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main) }
     val ctx = LocalContext.current
     if (Auth.user() == null) { LaunchedEffect(Unit) { Say.tell(t("연재자 신청은 로그인 후 하실 수 있습니다.")); onClose() }; return }
     var mine by remember { mutableStateOf(true) }
@@ -280,10 +281,11 @@ private fun SeriesApply(look: Look, onClose: () -> Unit, onSent: () -> Unit) {
                             val lines = listOf(if (mine) "직접 쓴 글" else "옮긴 글 (허락 필요)", about.trim(), link.trim().takeIf { it.isNotEmpty() }?.let { "그동안 쓴 글: $it" } ?: "").filter { it.isNotEmpty() }
                             onClose()
                             val text = lines.joinToString("\n")
-                            if (News.sendSupport("series", text, "home/news")) {
+                            val r = News.supportSend("series", text, "home/news")
+                            if (r == null) {
                                 News.setSeriesAsked(); onSent()
                                 Say.tell(t("보내 주셔서 감사합니다.\n\n확인 후 수정하겠습니다."), kind = "good")
-                            } else if (Say.ask(t("보내지 못했습니다.\n\n") + t("\n\n메일로 보내시겠습니까?"), t("보내기"))) {
+                            } else if (Say.ask(t("보내지 못했습니다.\n\n") + r + t("\n\n메일로 보내시겠습니까?"), t("보내기"))) {
                                 // 옛 앱 supportMail — 제목에 [뱃일] 을 붙인다
                                 val body = text + "\n\n─────────────\n" + "앱 " + BuildConfig.VERSION_NAME + "\n" + (Auth.user()?.email?.let { "계정 $it" } ?: "로그인 안 함")
                                 val u = Uri.parse("mailto:help@baetnil.com?subject=" + Uri.encode("[뱃일] " + t("연재자 신청")) + "&body=" + Uri.encode(body))

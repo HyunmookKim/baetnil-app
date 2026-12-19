@@ -529,16 +529,39 @@ object News {
         (app.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).activeNetworkInfo?.isConnected == true
     }.getOrDefault(true)
 
-    // ══ 고객센터로 보내기 (옛 앱 sendSupport · supportInfo) — 연재자 신청이 이 길을 쓴다 ══
-    suspend fun sendSupport(kind: String, text: String, where: String): Boolean {
-        val u = runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull() ?: return false
-        val body = text.trim(); if (body.isEmpty()) return false
-        val id = "sp" + java.lang.Long.toString(System.currentTimeMillis(), 36) + (1..4).map { "0123456789abcdefghijklmnopqrstuvwxyz".random() }.joinToString("")
+    // ══ 고객센터로 보내기 (옛 앱 sendSupport · supportInfo) — 고객센터 화면(SupportUi)과 연재자 신청이 이 길을 쓴다 ══
+    // 옛 SUPPORT_KINDS — 고객센터 화면에서 고르는 것은 앞의 넷(SUPPORT_ASK). 연재 · 메일은 접수함에서 이름만 쓴다
+    val SUPPORT_KINDS = listOf(Talk.K("bug", "오류 신고", "앱이 이상하게 동작합니다"), Talk.K("idea", "건의", "이런 것이 있으면 좋겠습니다"),
+        Talk.K("ask", "질문하기", "사용법을 모르겠습니다"), Talk.K("etc", "그 밖", "기타"),
+        Talk.K("series", "연재자 신청", "연재하고 싶습니다"), Talk.K("mail", "메일", "메일로 온 이야기"))
+    val SUPPORT_ASK = SUPPORT_KINDS.filter { it.v != "series" && it.v != "mail" }
+    const val SUPPORT_MAIL = "help@baetnil.com"
+
+    // 옛 supportInfo — 기기 정보는 사람이 적게 하지 않고 앱이 붙인다
+    fun supportInfo(where: String): String {
         val dm = app.resources.displayMetrics
-        val info = listOf("앱 " + BuildConfig.VERSION_NAME, "화면 " + Math.round(dm.widthPixels / dm.density) + "×" + Math.round(dm.heightPixels / dm.density),
+        return listOf("앱 " + BuildConfig.VERSION_NAME, "화면 " + Math.round(dm.widthPixels / dm.density) + "×" + Math.round(dm.heightPixels / dm.density),
             "보던 곳 $where", if (netOn()) "온라인" else "오프라인", "Android " + android.os.Build.VERSION.RELEASE + " · " + android.os.Build.MODEL).joinToString(" · ")
-        val doc = mapOf("id" to id, "kind" to kind, "text" to body, "info" to info, "by" to u.uid, "byName" to (u.displayName ?: ""),
-            "email" to (u.email ?: ""), "ts" to isoNow(), "done" to false)
-        return runCatching { FirebaseFirestore.getInstance().collection("support").document(id).set(doc).await(); true }.getOrDefault(false)
+    }
+
+    // 옛 sendSupport — 보냈으면 null, 앱으로 보낼 수 없으면(로그인 전) "", 실패하면 그 까닭
+    suspend fun supportSend(kind: String, text: String, where: String): String? {
+        val u = runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull() ?: return ""
+        val body = text.trim(); if (body.isEmpty()) return ""
+        val id = "sp" + java.lang.Long.toString(System.currentTimeMillis(), 36) + (1..4).map { "0123456789abcdefghijklmnopqrstuvwxyz".random() }.joinToString("")
+        val doc = mapOf("id" to id, "kind" to kind.ifEmpty { "etc" }, "text" to body, "info" to supportInfo(where), "by" to u.uid,
+            "byName" to MyName.get(), "email" to (u.email ?: ""), "ts" to isoNow(), "done" to false)
+        return try { FirebaseFirestore.getInstance().collection("support").document(id).set(doc).await(); null }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) { e.message ?: e.toString() }
+    }
+    suspend fun sendSupport(kind: String, text: String, where: String): Boolean = supportSend(kind, text, where) == null
+
+    // 옛 supportMail — 제목에 [뱃일] 을 붙여 받는 쪽에서 자동으로 걸러 담을 수 있게 한다
+    fun supportMailUri(kind: String, text: String, where: String): android.net.Uri {
+        val k = SUPPORT_KINDS.firstOrNull { it.v == kind }?.name?.let { t(it) } ?: t("문의")
+        val em = runCatching { FirebaseAuth.getInstance().currentUser?.email }.getOrNull()
+        val body = listOf(text, "", "─────────────", supportInfo(where), if (!em.isNullOrEmpty()) "계정 $em" else "로그인 안 함").joinToString("\n")
+        return android.net.Uri.parse("mailto:" + SUPPORT_MAIL + "?subject=" + android.net.Uri.encode("[뱃일] " + k) + "&body=" + android.net.Uri.encode(body))
     }
 }

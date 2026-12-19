@@ -48,6 +48,7 @@ fun Shell(onSignOut: () -> Unit) {
     var settings by remember { mutableStateOf(false) }
     var setStart by remember { mutableStateOf("") }      // 서랍에서 연 자리 (계정 · 계류장 · 운영자 · 설정 첫 화면)
     var drawer by remember { mutableStateOf(false) }     // 옛 앱 #drawerOv — ☰ 오른쪽 서랍
+    var support by remember { mutableStateOf(false) }    // 옛 앱 openSupport — 서랍 「고객센터 · 건의하기」
     // 다른 화면이 부탁한 자리로 (옛 앱 switchTab('check') · openMyTasks())
     var tasks by remember { mutableStateOf(false) }
     val go by Go.tab.collectAsState()
@@ -178,6 +179,8 @@ fun Shell(onSignOut: () -> Unit) {
             OldFab()
         }
     }
+    // 옛 supportInfo 「보던 곳」 — curTab/sub (home · boat · others · community)
+    if (support) SupportScreen(main.name.lowercase() + "/" + (subSel[main] ?: main.subs.firstOrNull()?.first ?: "")) { support = false }
     // 옛 앱 ☰ → openDrawer — 오른쪽 서랍 (로그인 · 계류장 · 내 승선 이력 · 운영자 | 설정 · 고객센터 | 판 번호)
     if (drawer) {
         BackHandler { drawer = false }
@@ -185,13 +188,14 @@ fun Shell(onSignOut: () -> Unit) {
             drawer = false
             when (k) {
                 "crew" -> { main = Main.Boat; subSel[Main.Boat] = "docs"; innerSel["docs"] = "papers" }
+                "support" -> support = true
                 else -> { setStart = k; settings = true }
             }
         }
     }
 }
 
-// ★ 옛 앱 #drawer (2974) · openDrawer · paintVer · paintAdminMenu · 계정 이름(acctBtn).
+// ★ 옛 앱 #drawer (2974) · openDrawer · paintVer · paintAdminMenu · 계정 이름(acctBtn) · 고객센터(openSupport).
 //   #drawerOv 바탕 #000a, 서랍 오른쪽 min(290px, 82vw), .dhead 15px 800 · ✕, .ditem 14.5px 650 · 13/20, .ddiv 1px 8 위아래, .dver 11.5px.
 //   옛 앱의 「홈 화면에 추가」 · 「앱 업데이트」 는 앱(isNative)에서는 감춘다 — 그래서 여기도 없다.
 @Composable
@@ -223,6 +227,7 @@ private fun Drawer(boatName: String?, onClose: () -> Unit, onPick: (String) -> U
             if (adm != null && kr.baetnil.app.data.News.isAdmin(null) && !kr.baetnil.app.data.News.amSeriesOnly()) item(t("운영자"), "admin")
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             item(t("설정"), "")
+            item(t("고객센터 · 건의하기"), "support")
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             // .dver — 옛 paintVer: t('뱃일') + ' ' + APP_VER
             Text(t("뱃일") + " " + kr.baetnil.app.BuildConfig.VERSION_NAME, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), fontSize = 11.5.sp, color = dim)
