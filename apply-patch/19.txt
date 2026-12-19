@@ -1,0 +1,12 @@
+워크플로: 패치 붙이기 (apply-patch) #19
+결과: success
+커밋: 83d7222 5.72 — 처음 온 사람의 길: 내 배 첫 칸 정비 · 로그인 안 했으면 위쪽 띠 「로그인」(누르면 계정) · 시작하기 맨…
+시작: 2026-12-19T06:17:13Z · 끝: 2026-12-19T06:17:31Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50453432086
+
+── 작업: apply → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아직 안 붙인 패치를 붙인다 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
