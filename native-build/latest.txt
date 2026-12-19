@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #145
+워크플로: 새 앱 빌드 (native-build) #146
 결과: success
-커밋: b7ccf32 항해일지 출발 · 도착 칸 (안드로이드): 옛 legRow 그대로 — 「지금 출발 / 지금 도착 (시각·위치·날씨)」(시각이…
-시작: 2026-12-19T05:58:28Z · 끝: 2026-12-19T06:13:07Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50451682242
+커밋: 60c41a8 항해일지 출발 · 도착 칸 (아이폰): 안드로이드 b7ccf32 와 같게 — 옛 legRow · departNow · arr…
+시작: 2026-12-19T06:01:35Z · 끝: 2026-12-19T06:21:00Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50451980467
 
 ── 작업: ios → success
   1. Set up job → success
