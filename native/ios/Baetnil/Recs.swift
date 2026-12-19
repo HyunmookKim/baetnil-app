@@ -251,6 +251,8 @@ struct RecEditView: View {
                     // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
                     if voy && f.key == "crew" { TrkBox(o: o); TrkPubBox(o: o) { x in o = x }; RideBox(o: o, edit: !locked) { x in o = x }; CrewPickRow(o: o, edit: !locked) { x in o = x } }
                     // 옛 앱 mrField — 칸을 하나라도 고치면 초안 표시(seed)가 사라진다 (it[k]=v; it.seed=false)
+                    // 옛 앱 — 낚시배일 때만 출발 칸 위에 물때와 조과가 붙는다 (tideRow · catchBox). 요트 · 보트 항해일지는 그대로다
+                    if voy && !Ride.isPlan(o) && f.key == "from" && Fish.isFishing(Store.shared.boat) { TideRow(o: o, edit: !locked); CatchBox(o: o, edit: !locked) }
                     // 옛 앱 — 출발 칸과 도착 칸 사이에 중간 기록 (출발 → 중간 기록 → 도착 순서로 읽힌다)
                     if voy && !Ride.isPlan(o) && f.key == "to" { LogsBox(o: o, edit: !locked) { x in o = x } }
                     FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint") { v in

@@ -420,7 +420,7 @@ private struct VoyGaugeRow: View {
  * 옛 logRows — 출발과 도착 사이의 「중간 기록」 칸들 + 「+ 중간 기록 추가」 (안드로이드 LogsBox 와 같다)
  *   고칠 때: 머리(중간 기록 · 삭제) · 시각 · 종류 / 내용 / 엔진 켜짐 · 꺼짐 · 그대로, 날씨 · 좌표 줄, 지도에서 보기
  *   볼 때: 머리(시각 · 종류 · 엔진 켜짐/꺼짐) · 내용
- *   ※ 옛 앱의 낚시배 포인트(수심 · 수온 · 미끼 · 채비 · 조과)와 항적 선을 눌러 꽂기는 아직 없다.
+ *   낚시배의 「포인트」 에는 수심 · 수온 · 미끼 · 채비 · 조과 (FishView.swift). ※ 옛 앱의 항적 선을 눌러 꽂기는 아직 없다.
  */
 struct LogsBox: View {
     let o: J
@@ -535,6 +535,8 @@ struct LogsBox: View {
                     if let p = Leg.pos(o, slot) {
                         HStack { Spacer(); Button(I18n.t("지도에서 보기")) { VoyMapGo.shared.want = .init(key: slot, lat: p.0, lon: p.1) }.buttonStyle(.bordered) }
                     }
+                    // 낚시배의 포인트에는 수심 · 수온 · 미끼 · 채비 · 잡은 것이 따라붙는다 (옛 fishRows)
+                    if Fish.isFishing(store.boat) && g.s("kind") == "포인트" { FishRows(o: o, lid: id, edit: edit, set: set) }
                 }
                 .padding(.leading, 15).padding(.trailing, 10).padding(.top, 2).padding(.bottom, 8)
                 .background(OldColor.of(0x0C1E30, 0.55, look), in: RoundedRectangle(cornerRadius: 12))
