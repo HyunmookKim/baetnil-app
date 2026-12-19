@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #508
+워크플로: iOS build check (ios-check) #509
 결과: success
-커밋: 9faddea 5.71 스토어 올리기 — 안드로이드 정식(5071) · 아이폰 5.71 (검사 안드로이드 #158~160 · 아이폰 #63…
-시작: 2026-12-19T00:03:45Z · 끝: 2026-12-19T00:13:45Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50415140333
+커밋: 0fe5d77 아이폰 5.71 다시 올리기 (배포 인증서 한도 — 2027/10/31 만료분 CJ6VUP2FLN 폐기 뒤)
+시작: 2026-12-19T05:13:52Z · 끝: 2026-12-19T05:17:45Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50447669816
 
 ── 작업: build → success
   1. Set up job → success
