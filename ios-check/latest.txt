@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #541
+워크플로: iOS build check (ios-check) #542
 결과: success
-커밋: 03d05aa 정비 화면 「도면 그리기」 (아이폰): 안드로이드 284ec44 와 같게 — 도구 줄 ↶ ↷ · 선 사각형 삼각형 · 벽 칸…
-시작: 2026-12-19T07:15:54Z · 끝: 2026-12-19T07:48:05Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50458806447
+커밋: d63d487 5.72 스토어 올리기 — 안드로이드 정식(5072) · 아이폰 5.72 (검사 안드로이드 15 #161 · 14 #162 …
+시작: 2026-12-19T07:16:27Z · 끝: 2026-12-19T07:50:48Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50458856187
 
 ── 작업: build → success
   1. Set up job → success
