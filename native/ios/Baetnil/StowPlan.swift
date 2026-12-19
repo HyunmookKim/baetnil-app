@@ -335,6 +335,9 @@ struct PlanTouch: UIViewRepresentable {
     let onPinch: (CGFloat, CGPoint) -> Void
     let onPan: (CGSize) -> Void
     let onTap: (CGPoint) -> Void
+    // 정비 화면 「도면 그리기」 — 켜져 있으면 한 손가락 끌기는 그리기로 간다 (0 시작 · 1 움직임 · 2 끝 · 3 취소)
+    var drawing: () -> Bool = { false }
+    var onDraw: ((Int, CGPoint) -> Void)? = nil
     func makeCoordinator() -> Co { Co(self) }
     func makeUIView(context: Context) -> UIView {
         let v = UIView(); v.backgroundColor = .clear
@@ -351,15 +354,32 @@ struct PlanTouch: UIViewRepresentable {
         var me: PlanTouch
         init(_ me: PlanTouch) { self.me = me }
         @objc func pan(_ g: UIPanGestureRecognizer) {
+            if me.drawing(), let d = me.onDraw {
+                let q = g.location(in: g.view)
+                switch g.state {
+                case .began:
+                    // 끌기는 조금 움직인 뒤에 시작된다 — 처음 누른 자리로 되돌려 준다
+                    let t = g.translation(in: g.view)
+                    d(0, CGPoint(x: q.x - t.x, y: q.y - t.y)); d(1, q)
+                case .changed: d(1, q)
+                case .ended: d(2, q)
+                default: d(3, q)
+                }
+                return
+            }
             let t = g.translation(in: g.view); g.setTranslation(.zero, in: g.view)
             me.onPan(CGSize(width: t.x, height: t.y))
         }
         @objc func pinch(_ g: UIPinchGestureRecognizer) {
             if g.state == .changed { me.onPinch(g.scale, g.location(in: g.view)); g.scale = 1 }
         }
-        @objc func tap(_ g: UITapGestureRecognizer) { me.onTap(g.location(in: g.view)) }
+        @objc func tap(_ g: UITapGestureRecognizer) {
+            // 그리는 중에 그냥 누르면 — 움직이지 않은 끌기와 같다 (도형이면 지울지 묻는다)
+            if me.drawing(), let d = me.onDraw { let q = g.location(in: g.view); d(0, q); d(2, q); return }
+            me.onTap(g.location(in: g.view))
+        }
         func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-            if g is UIPanGestureRecognizer { return me.canPan() }
+            if g is UIPanGestureRecognizer { return me.drawing() || me.canPan() }
             return true
         }
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool { g.view === o.view }

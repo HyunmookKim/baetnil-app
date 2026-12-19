@@ -15,6 +15,67 @@ import PhotosUI
 // 옛 앱 dgNames — 더 넣은 도면 이름 (고르기 창이 이름을 잃지 않게 저장할 때 같이 넣는다)
 @MainActor enum DgSt { static var names: [String: String] = [:] }
 
+// ===== 정비 화면에서 도면 그리기 (옛 mrDraw · mrTool · shStyle · dgLocked · undoStack) =====
+// 측면도는 여기에만 있으므로, 측면도 도형은 이 화면에서 그린다.
+// 평면도도 여기서 그릴 수 있다 — 어느 쪽이 떠 있든 그 도면에 저장된다 (더 넣은 도면은 평면도 것으로, 옛 shMapOf).
+let SH_NAME = ["wall": "벽", "part": "칸막이", "dash": "점선", "warn": "주의", "note": "표시"]     // 옛 SHAPE_STYLES 이름
+struct ShDrag { var mode: String; var id: String?; var x0: Double; var y0: Double; var ow: Double; var oh: Double; var px: Double; var py: Double }
+@MainActor final class MrDraw: ObservableObject {
+    static let shared = MrDraw()
+    @Published var on = false
+    @Published var tool = "line"
+    @Published var style = "wall"      // 옛 shStyle
+    // 옛 dgLocked — 기기에 기억한다 (bt_dglock)
+    @Published var locked = UserDefaults.standard.string(forKey: "bt_dglock") == "1"
+    func setLock(_ v: Bool) { locked = v; UserDefaults.standard.set(v ? "1" : "0", forKey: "bt_dglock") }
+    // 옛 undoStack · redoStack — 도형을 통째로 찍어 둔다 (40장까지)
+    private let UNDO_MAX = 40
+    private var undoS: [[J]] = [], redoS: [[J]] = []
+    @Published var depth = (0, 0)
+    private func paint() { depth = (undoS.count, redoS.count) }
+    func push(_ now: [J]) { undoS.append(now); if undoS.count > UNDO_MAX { undoS.removeFirst() }; redoS = []; paint() }
+    func clear() { undoS = []; redoS = []; paint() }
+    // 옛 undoApply — 그 장으로 갈아 끼운다: 없어진 것은 지우고 있던 것은 되살린다
+    private func apply(_ now: [J], _ to: [J]) {
+        let keep = Set(to.map { $0.id })
+        let gone = now.filter { !keep.contains($0.id) }
+        if !gone.isEmpty { Store.shared.purge("shapes", gone) }
+        for x in to { Store.shared.put("shapes", x) }
+    }
+    func undo(_ now: [J]) { guard let x = undoS.popLast() else { return }; redoS.append(now); apply(now, x); paint() }
+    func redo(_ now: [J]) { guard let x = redoS.popLast() else { return }; undoS.append(now); apply(now, x); paint() }
+    static let TYPES = ["line", "rect", "tri"]
+    nonisolated static func r1(_ v: Double) -> Double { (v * 10).rounded() / 10 }      // 옛 lkRound
+    // 옛 lkRect — 어느 방향으로 끌어도 같은 사각형, 도면 밖은 잘라낸다
+    nonisolated static func rect(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double) -> (Double, Double, Double, Double) {
+        func cl(_ v: Double) -> Double { min(100, max(0, v)) }
+        let ax = cl(x0), ay = cl(y0), bx = cl(x1), by = cl(y1)
+        return (r1(min(ax, bx)), r1(min(ay, by)), r1(abs(bx - ax)), r1(abs(by - ay)))
+    }
+    // 옛 shBox — 선을 거꾸로 그어도(음수 w·h) 제자리 상자
+    nonisolated static func box(_ sh: J) -> (Double, Double, Double, Double) {
+        let x = sh.n("x") ?? 0, y = sh.n("y") ?? 0, w = sh.n("w") ?? 0, h = sh.n("h") ?? 0
+        return (r1(min(x, x + w)), r1(min(y, y + h)), r1(abs(w)), r1(abs(h)))
+    }
+    // 옛 shPreview · shMove · shResize 의 셈 — 옮기면 도면 밖으로 안 나가고, 크기는 방향을 지킨다
+    nonisolated static func moved(_ sh: J, _ dx: Double, _ dy: Double) -> J {
+        let b = box(sh)
+        let nbx = min(max(0, 100 - b.2), max(0, b.0 + dx)), nby = min(max(0, 100 - b.3), max(0, b.1 + dy))
+        return sh.with(["x": r1((sh.n("x") ?? 0) + (nbx - b.0)), "y": r1((sh.n("y") ?? 0) + (nby - b.1))])
+    }
+    nonisolated static func sized(_ sh: J, _ nw: Double, _ nh: Double) -> J? {
+        let x = sh.n("x") ?? 0, y = sh.n("y") ?? 0
+        let sx: Double = (sh.n("w") ?? 0) < 0 ? -1 : 1, sy: Double = (sh.n("h") ?? 0) < 0 ? -1 : 1
+        let mn: Double = sh.s("t") == "line" ? 0 : 1
+        let room = sx > 0 ? 100 - x : x, roomY = sy > 0 ? 100 - y : y
+        let aw = max(mn, min(room, abs(nw))), ah = max(mn, min(roomY, abs(nh)))
+        if sh.s("t") == "line" && aw < 1 && ah < 1 { return nil }      // 선이 점이 되지 않게
+        return sh.with(["w": r1(aw * sx), "h": r1(ah * sy)])
+    }
+    // 옛 shNewId — sh1, sh2 … 비어 있는 첫 번호
+    nonisolated static func newId(_ all: [J]) -> String { let used = Set(all.map { $0.id }); var n = 1; while used.contains("sh\(n)") { n += 1 }; return "sh\(n)" }
+}
+
 @MainActor final class PinMv: ObservableObject {
     static let shared = PinMv()
     // 옛 pinTarget {type, id, 새로, 온자리}
@@ -50,9 +111,9 @@ import PhotosUI
     // 옛 pinGoMap — 그 갈래의 도면 화면으로 데려간다
     func goMap(_ type: String) { setView(PinMv.subOf(type), "map"); Go.shared.tab = "pin:" + PinMv.subOf(type) }
     // 옛 pinStart — 연 기록의 핀을 찍으러 간다 (창은 닫는다. 그 전 고친 것은 창이 저장했다)
-    func start(_ type: String, _ id: String) { target = Target(type: type, id: id, fresh: false, back: viewOf(PinMv.subOf(type))); goMap(type) }
+    func start(_ type: String, _ id: String) { MrDraw.shared.on = false; target = Target(type: type, id: id, fresh: false, back: viewOf(PinMv.subOf(type))); goMap(type) }
     // 옛 pinAddStart — 도면에서 바로 새로 넣기: 자리부터
-    func addStart(_ type: String) { target = Target(type: type, id: nil, fresh: true, back: viewOf(PinMv.subOf(type))) }
+    func addStart(_ type: String) { MrDraw.shared.on = false; target = Target(type: type, id: nil, fresh: true, back: viewOf(PinMv.subOf(type))) }
     // 옛 pinCancel · pinViewBack — 그만두어도 원래 자리로
     func cancel() { if let t = target { setView(PinMv.subOf(t.type), t.back) }; target = nil }
     // 옛 pinShow — 그 핀을 이름표와 함께 도면에서 확대해서 보여 준다
@@ -148,6 +209,8 @@ struct MrMap: View {
     @State private var tx: CGFloat = 0
     @State private var ty: CGFloat = 0
     @State private var availW: CGFloat = 0
+    @ObservedObject private var drw = MrDraw.shared
+    @State private var drag: ShDrag? = nil
 
     private var cur: String { sub == "repair" ? "repair" : sub == "gear" ? "gear" : "maint" }
     private func canEdit(_ why: String = "보기 전용일 때는 도면을 수정할 수 없습니다.") -> Bool { if store.locked { Say.tell(I18n.t(why)); return false }; return true }
@@ -160,6 +223,101 @@ struct MrMap: View {
     private func zoomAt(_ mul: CGFloat, _ cx: CGFloat, _ cy: CGFloat, _ W: CGFloat, _ H: CGFloat) {
         let ns = min(6, max(1, s * mul)); if ns == s { return }
         let k = ns / s; tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; s = ns; clamp(W, H)
+    }
+    // 이 도면의 도형 — 표시가 없는 옛 도형 · 더 넣은 도면은 평면도로 본다 (옛 shMapOf · shOf)
+    private func planOf(_ kind: String) -> [J] { shapes.rows.filter { !$0.b("gone") && (kind == "side" ? $0.s("map") == "side" : $0.s("map") != "side") } }
+    // 옛 shCanEdit — 보기 전용이면 어디를 누르는지 알려 주고, 도형 잠금이면 그 자리에서 풀 수 있게 묻는다
+    private func shCanEdit() -> Bool {
+        if store.locked { Say.tell(I18n.t("지금은 보기 전용(편집 잠금)입니다.\n\n오른쪽 위 [보기 전용]을 눌러\n[편집 중]으로 바꾸시면 됩니다.")); return false }
+        if drw.locked {
+            Task { if await Say.ask(I18n.t("도면 도형이 잠겨 있습니다.\n\n지금 잠금을 해제할까요?\n해제한 뒤 다시 시도해 주세요.\n(도구 막대의 자물쇠 버튼으로도 잠그거나 해제할 수 있습니다)"), ok: I18n.t("잠금 해제")) { MrDraw.shared.setLock(false) } }
+            return false
+        }
+        return true
+    }
+    // 옛 shAdd — 선은 한쪽만 길어도 된다. 네모·세모는 양쪽 다 있어야 한다
+    private func shAdd(_ kind: String, _ x0: Double, _ y0: Double, _ w: Double, _ h: Double) {
+        if !shCanEdit() { return }
+        let type = drw.tool; if !MrDraw.TYPES.contains(type) { return }
+        if type == "line" { if abs(w) < 1 && abs(h) < 1 { return } } else { if abs(w) < 1 || abs(h) < 1 { return } }
+        let plan = planOf(kind)
+        drw.push(plan)
+        let o: [String: Any] = ["id": MrDraw.newId(shapes.rows.filter { !$0.b("gone") }), "t": type, "map": kind == "side" ? "side" : "plan",
+                                "s": SH_STYLES[drw.style] != nil ? drw.style : "wall",
+                                "x": MrDraw.r1(x0), "y": MrDraw.r1(y0), "w": MrDraw.r1(w), "h": MrDraw.r1(h)]
+        store.put("shapes", J(o: o))
+    }
+    // 옛 finish — 새로 그리기 · 옮기기 · 크기 바꾸기, 안 움직였으면 지울지 묻는다
+    private func shFinish(_ kind: String, _ dd: ShDrag) {
+        if dd.mode == "new" { shAdd(kind, dd.x0, dd.y0, dd.px - dd.x0, dd.py - dd.y0); return }
+        let plan = planOf(kind)
+        guard let sh = plan.first(where: { $0.id == dd.id }) else { return }
+        let mv = abs(dd.px - dd.x0) > 0.7 || abs(dd.py - dd.y0) > 0.7
+        if !mv {
+            Task {
+                if await Say.ask(I18n.t("이 도형을 삭제할까요?\n\n도형은 그림일 뿐이므로 물품이나 정비 기록에는 영향이 없습니다."), ok: I18n.t("삭제"), warn: true) {
+                    if !shCanEdit() { return }
+                    drw.push(planOf(kind)); store.purge("shapes", [sh])
+                }
+            }
+            return
+        }
+        if !shCanEdit() { return }
+        let nx: J? = dd.mode == "move" ? MrDraw.moved(sh, dd.px - dd.x0, dd.py - dd.y0) : MrDraw.sized(sh, dd.ow + (dd.px - dd.x0), dd.oh + (dd.py - dd.y0))
+        guard let nx else { return }
+        drw.push(plan); store.put("shapes", nx)
+    }
+    // 옛 mrDrawBind — 누른 자리에 도형이 있으면 잡고(오른쪽 아래 모서리면 크기), 없으면 새로 그린다
+    private func drawEv(_ ph: Int, _ q: CGPoint, _ kind: String, _ ox: CGFloat, _ mw: CGFloat, _ mh: CGFloat) {
+        if mw <= 0 || mh <= 0 { return }
+        let x = Double((q.x - ox - tx) / s / mw * 100), y = Double((q.y - ty) / s / mh * 100)
+        switch ph {
+        case 0:
+            let tol = Double(8 / s / mw * 100)
+            let hit = planOf(kind).reversed().first { sh in
+                if sh.s("t") == "line" {
+                    let ax = sh.n("x") ?? 0, ay = sh.n("y") ?? 0, ddx = sh.n("w") ?? 0, ddy = sh.n("h") ?? 0
+                    let l2 = ddx * ddx + ddy * ddy
+                    let u = l2 > 0 ? min(1, max(0, ((x - ax) * ddx + (y - ay) * ddy) / l2)) : 0
+                    return hypot(x - (ax + ddx * u), y - (ay + ddy * u)) <= tol
+                }
+                let b = MrDraw.box(sh); return x >= b.0 && x <= b.0 + b.2 && y >= b.1 && y <= b.1 + b.3
+            }
+            if let hit {
+                let b = MrDraw.box(hit); let near = x > b.0 + b.2 - 4 && y > b.1 + b.3 - 4
+                drag = ShDrag(mode: near ? "size" : "move", id: hit.id, x0: x, y0: y, ow: hit.n("w") ?? 0, oh: hit.n("h") ?? 0, px: x, py: y)
+            } else { drag = ShDrag(mode: "new", id: nil, x0: x, y0: y, ow: 0, oh: 0, px: x, py: y) }
+        case 1: drag?.px = x; drag?.py = y
+        case 2: guard var dd = drag else { return }; drag = nil; dd.px = x; dd.py = y; shFinish(kind, dd)
+        default: drag = nil
+        }
+    }
+    // 끄는 중이면 그 도형은 옮긴 · 늘린 모양으로 미리 보인다 (옛 shPreview — 저장은 손을 뗄 때)
+    private func shown(_ plan: [J]) -> [J] {
+        guard let dr = drag, dr.mode != "new" else { return plan }
+        return plan.map { sh in
+            if sh.id != dr.id { return sh }
+            return dr.mode == "move" ? MrDraw.moved(sh, dr.px - dr.x0, dr.py - dr.y0) : (MrDraw.sized(sh, dr.ow + (dr.px - dr.x0), dr.oh + (dr.py - dr.y0)) ?? sh)
+        }
+    }
+    // 옛 #mrDrawTools — ↶ ↷ · 선 사각형 삼각형 · 벽 칸막이 점선 주의 표시 · 도면 🔓
+    @ViewBuilder private func drawTools(_ kind: String, _ look: String) -> some View {
+        let plan = planOf(kind)
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                Button("↶") { if drw.locked { _ = shCanEdit() } else { drw.undo(plan) } }.buttonStyle(.bordered).disabled(drw.depth.0 == 0)
+                Button("↷") { if drw.locked { _ = shCanEdit() } else { drw.redo(plan) } }.buttonStyle(.bordered).disabled(drw.depth.1 == 0)
+                ForEach(["line", "rect", "tri"], id: \.self) { k in
+                    Button(I18n.t(k == "line" ? "선" : k == "rect" ? "사각형" : "삼각형")) { drw.tool = k }.buttonStyle(.bordered).tint(drw.tool == k ? Color.accentColor : Color.gray).disabled(drw.locked)
+                }
+                ForEach(["wall", "part", "dash", "warn", "note"], id: \.self) { id in
+                    let col = OldColor.of(SH_STYLES[id]?.color ?? 0xDFE8F2, look)
+                    Button(I18n.t(SH_NAME[id] ?? "")) { drw.style = id }.buttonStyle(.bordered).tint(drw.style == id ? Color.accentColor : Color.gray)
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(drw.style == id ? col : Color.clear, lineWidth: 1))
+                }
+                Button(I18n.t("도면") + " " + (drw.locked ? "🔒" : "🔓")) { drw.setLock(!drw.locked) }.buttonStyle(.bordered).tint(drw.locked ? Color.accentColor : Color.gray)
+            }.padding(.horizontal, 2)
+        }.padding(.bottom, 8)
     }
 
     var body: some View {
@@ -183,8 +341,16 @@ struct MrMap: View {
                         Button(dg.name(k)) { setKind(k) }.buttonStyle(.bordered).tint(k == kind ? Color.accentColor : Color.gray)
                     }
                     Button("+ " + I18n.t("도면")) { if canEdit() { Task { await addDg() } } }.buttonStyle(.bordered)
+                    // 옛 #mrDrawTab — 도면 그리기 / 그리기 완료
+                    Button(I18n.t(drw.on ? "그리기 완료" : "도면 그리기")) {
+                        if !drw.on && rec == nil { Say.tell(I18n.t("먼저 도면을 선택하거나 올려 주세요")); return }
+                        if !drw.on && pm.target != nil { pm.cancel() }     // 그리기를 켜면 핀 지정은 그만둔다
+                        if drw.on { drw.clear(); drag = nil }
+                        drw.on.toggle()
+                    }.buttonStyle(.bordered).tint(drw.on ? Color.accentColor : Color.gray)
                 }.padding(.horizontal, 2)
             }.padding(.bottom, 8)
+            if drw.on { drawTools(kind, look) }
             // 옛 #pinBanner
             if pm.target != nil {
                 HStack(spacing: 8) {
@@ -213,14 +379,25 @@ struct MrMap: View {
                 let mw = min(500, max(0, availW))
                 let mh: CGFloat = pic.map { mw * ($0.h / max(1, $0.w)) } ?? mw * 1.56
                 let ox = (availW - mw) / 2
-                let plan = shapes.rows.filter { kind == "side" ? $0.s("map") == "side" : $0.s("map") != "side" }
+                let plan = shown(planOf(kind))
+                let ghost = drag.flatMap { $0.mode == "new" ? MrDraw.rect($0.x0, $0.y0, $0.px, $0.py) : nil }
                 ZStack(alignment: .topLeading) {
                     ZStack(alignment: .topLeading) {
                         if let p = pic {
                             PicView(pic: p).clipShape(RoundedRectangle(cornerRadius: 12))
                                 .shadow(color: p.photo ? .black.opacity(0.6) : .clear, radius: p.photo ? 7.5 : 0, y: p.photo ? 4 : 0)
                         }
-                        Canvas { g, size in drawShapeList(g, size, plan, look) }
+                        Canvas { g, size in
+                            drawShapeList(g, size, plan, look)
+                            // 옛 #mrGhost — 새로 그리는 자리 (점선 테두리 · 옅은 바탕)
+                            if let r = ghost {
+                                let kx = size.width / 100, ky = size.height / 100
+                                let rr = CGRect(x: CGFloat(r.0) * kx, y: CGFloat(r.1) * ky, width: CGFloat(r.2) * kx, height: CGFloat(r.3) * ky)
+                                let gc = OldColor.of(0x4AD9FF, look)
+                                g.fill(Path(rr), with: .color(gc.opacity(0.13)))
+                                g.stroke(Path(rr), with: .color(gc), style: StrokeStyle(lineWidth: 2 / s, dash: [5 / s, 4 / s]))
+                            }
+                        }
                         // 옛 pinLayer
                         ForEach(Array(groups.enumerated()), id: \.offset) { gi, g in
                             if g.items.count > 1 && pm.clu != gi {
@@ -240,7 +417,10 @@ struct MrMap: View {
                     PlanTouch(canPan: { s > 1 },
                               onPinch: { k, m in zoomAt(k, m.x - ox, m.y, mw, mh) },
                               onPan: { dd in tx += dd.width; ty += dd.height; clamp(mw, mh) },
-                              onTap: { q in tap(q, groups, d, kind, ox, mw, mh) })
+                              onTap: { q in tap(q, groups, d, kind, ox, mw, mh) },
+                              // ★ 그리는 중에는 핀을 찍지 않는다 — 도면을 누르면 도형 (옛 mrDrawBind)
+                              drawing: { MrDraw.shared.on },
+                              onDraw: { ph, q in drawEv(ph, q, kind, ox, mw, mh) })
                         .frame(width: availW, height: mh)
                     // 옛 .mrzoom — + − ⤢ 🖼 ⛵ 📚 (더 넣은 도면은 ✎ 🗑)
                     VStack(spacing: 4) {
