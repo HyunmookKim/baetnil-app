@@ -190,19 +190,22 @@ enum Oth {
         return k
     }
     // 옛 앱 voyNm → voyNmNum — 적은 거리 → 항적 → 찍은 자리 차례
-    static func voyNmNum(_ v: J) -> Double {
+    // 옛 앱 voyNm — 적은 거리 → 항적 → 찍은 자리 차례. from: typed · track · marks, pts: 쓴 점 수
+    struct Nm { let nm: Double; let from: String; let pts: Int }
+    static func voyNm(_ v: J) -> Nm? {
         let typed = (v.s("nm") ?? "").trimmingCharacters(in: .whitespaces)
-        if !typed.isEmpty, let n = Double(typed.prefix { "0123456789.-".contains($0) }), n.isFinite, n > 0 { return n }
+        if !typed.isEmpty, let n = Double(typed.prefix { "0123456789.-".contains($0) }), n.isFinite, n > 0 { return Nm(nm: n, from: "typed", pts: 0) }
         let trk = v.arr("trk")
-        if trk.count >= 2 { let k = km(trk.map { ll($0) }); if k > 0 { return k / 1.852 } }
+        if trk.count >= 2 { let k = km(trk.map { ll($0) }); if k > 0 { return Nm(nm: k / 1.852, from: "track", pts: trk.count) } }
         var marks: [(Double, Double)?] = []
         if let p = ll(v.o["posOut"]) { marks.append(p) }
         let logs = v.arr("logs").compactMap { $0 as? [String: Any] }.sorted { Val.str($0["time"]) < Val.str($1["time"]) }
         for g in logs { if let p = ll(g["pos"]) { marks.append(p) } }
         if let p = ll(v.o["posIn"]) { marks.append(p) }
-        if marks.count >= 2 { let k = km(marks); if k > 0 { return k / 1.852 } }
-        return 0
+        if marks.count >= 2 { let k = km(marks); if k > 0 { return Nm(nm: k / 1.852, from: "marks", pts: marks.count) } }
+        return nil
     }
+    static func voyNmNum(_ v: J) -> Double { voyNm(v)?.nm ?? 0 }
     // ★ 5.46 — 러시아어 화면은 키릴 기호와 소수 쉼표 (옛 앱 uSym · decL · nU)
     static let UNIT_RU = ["kt": "уз", "m": "м", "cm": "см", "mm": "мм", "km": "км", "h": "ч", "ft": "фт", "L": "л", "L/h": "л/ч"]
     static func uSym(_ u: String) -> String { I18n.lang() == "ru" ? (UNIT_RU[u] ?? u) : u }

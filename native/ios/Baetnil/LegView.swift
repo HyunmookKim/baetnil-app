@@ -121,6 +121,24 @@ enum Leg {
         if on { total += end - last }
         return r1(max(0, min(end - a, total)))
     }
+    // 옛 navEngine — 엔진ON/OFF 표시(세일 올림 · 내림은 빼고)로 잰 엔진 시간. 도착도 없고 표시도 없으면 잴 수 없다
+    struct NavEng { let h: Double; let marks: Int }
+    static func navEngine(_ o: J) -> NavEng? {
+        guard let t0 = outMs(o) else { return nil }
+        let t1 = inMs(o), md = multiDay(o)
+        var marks: [(Double, Bool)] = []
+        for g in logs(o) where g.s("kind") == "엔진ON" || g.s("kind") == "엔진OFF" {
+            let ms: Double? = md ? logMs(o, g) : day(o.s("date")).flatMap { d in hm(g.s("time")).flatMap { Leg.ms(d, $0) } }
+            if let ms, ms >= t0 { marks.append((ms, g.s("kind") == "엔진ON")) }
+        }
+        marks.sort { $0.0 < $1.0 }
+        let end: Double? = (t1 != nil && t1! > t0) ? t1 : nil
+        if end == nil && marks.isEmpty { return nil }
+        var on = true, from = t0, ms = 0.0                      // 출발 = 엔진 ON
+        for (t, mOn) in marks { if on && !mOn { ms += t - from; on = false } else if !on && mOn { from = t; on = true } }
+        if on { guard let end else { return nil }; ms += end - from }   // 아직 항해 중 — 확정할 수 없다
+        return NavEng(h: ms / 3_600_000, marks: marks.count)
+    }
     static func withHours(_ o: J) -> J {
         var m: [String: Any] = [:]
         if let h = sailHours(o) { m["hours"] = h }
@@ -209,6 +227,12 @@ final class LegAuto: ObservableObject {
     static let shared = LegAuto()
     @Published var want: String? = nil
 }
+// 옛 trkempty 「현재 위치를 출발 위치로 설정」 — posHere('wxOut') (조용하지 않게). 출발 칸이 이 항해 번호를 보면 그 일을 한다
+@MainActor
+final class LegHere: ObservableObject {
+    static let shared = LegHere()
+    @Published var want: String? = nil
+}
 
 /// 출발(slot "out") · 도착("in") 칸에 딸린 것. 기록 창(Recs)이 시각 칸 바로 밑에 그린다
 struct LegBox: View {
@@ -223,6 +247,7 @@ struct LegBox: View {
     // 늦게 돌아오는 일(위치 · 날씨)이 그사이 고친 것을 덮지 않게 — 기록 창이 가진 지금 것을 들고 있는다
     @State private var ref = LegRef()
     @ObservedObject private var auto = LegAuto.shared
+    @ObservedObject private var hereReq = LegHere.shared
     private var cur: J { ref.o ?? o }
 
     private func put(_ x: J) { ref.o = x; set(x) }
@@ -343,6 +368,7 @@ struct LegBox: View {
         .loginAsk(gate)
         .onAppear { autoGo() }
         .onChange(of: auto.want) { _ in autoGo() }
+        .onChange(of: hereReq.want) { w in if slot == "out", let w, w == o.id { hereReq.want = nil; here(false) } }
         .fullScreenCover(isPresented: $pick) {
             LegPick(start: p0()) { ll in
                 pick = false

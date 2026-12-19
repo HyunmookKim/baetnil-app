@@ -255,14 +255,18 @@ struct RecEditView: View {
                     if voy && !Ride.isPlan(o) && f.key == "from" && Fish.isFishing(Store.shared.boat) { TideRow(o: o, edit: !locked); CatchBox(o: o, edit: !locked) }
                     // 옛 앱 — 출발 칸과 도착 칸 사이에 중간 기록 (출발 → 중간 기록 → 도착 순서로 읽힌다)
                     if voy && !Ride.isPlan(o) && f.key == "to" { LogsBox(o: o, edit: !locked) { x in o = x } }
+                    // ★ 옛 앱 4.99 — 항해 전체를 말하는 숫자들도 제 묶음 「이 항해」
+                    if voy && !Ride.isPlan(o) && f.key == "nm" { Text(I18n.t("이 항해")).fontWeight(.bold).foregroundStyle(Sem.cur.muted).padding(.top, 8) }
                     FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint") { v in
                         let n = k.onSet(o, f.key, v); o = n.b("seed") ? n.with(["seed": false]) : n
                     }
+                    if voy && !Ride.isPlan(o) && f.key == "nm" { VoyNmNote(o: o, edit: !locked) { v in o = o.with(["nm": v]) } }
                     // 옛 fillSailHours · fillEngineHours — 칸 옆 계산 단추
                     if voy && !locked && !Ride.isPlan(o) && (f.key == "hours" || f.key == "engineH") {
                         let eng = f.key == "engineH"
                         Button(I18n.t(eng ? "중간 기록으로 계산" : "출발·도착 시각으로 계산")) { calc(eng) }.buttonStyle(.borderless)
                     }
+                    if voy && !Ride.isPlan(o) && f.key == "engineH" { VoyEngNote(o: o, edit: !locked) { v in o = o.with(["engineH": v]) } }
                     // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
                     if voy && f.key == "crew" { PlanNotiBox(o: o) { x in o = x } }
                     // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
@@ -325,6 +329,49 @@ struct RecEditView: View {
             .environment(\.photoLive, live)
             // 고치는 중에는 쓸어서 닫지 않는다 — [취소]·[저장]으로 닫아야 올리던 사진이 어디로 갈지 정해진다
             .interactiveDismissDisabled(!locked)
+        }
+    }
+}
+
+// 옛 voyNm 설명 줄 · suggestRow(it, 'nm') — 거리를 어떻게 쟀는지, 비어 있으면 잰 값을 [적용]
+private struct VoyNmNote: View {
+    let o: J; let edit: Bool; let fill: (String) -> Void
+    var body: some View {
+        if let d = Oth.voyNm(o) {
+            VStack(alignment: .leading, spacing: 4) {
+                if d.from == "track" { Text(I18n.tsub("항적 {n}개로 측정한 거리입니다", ["n": d.pts])).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                if d.from == "marks" { Text(I18n.tsub("기록한 위치 {n}곳을 직선으로 연결한 거리입니다. 실제 항로보다 짧습니다.", ["n": d.pts])).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                if edit && (o.s("nm") ?? "").trimmingCharacters(in: .whitespaces).isEmpty && d.from != "typed" {
+                    let v = String(format: "%.1f", d.nm)
+                    HStack {
+                        Text(I18n.tsub(d.from == "track" ? "항적 {p}개로 측정한 {v} NM" : "위치 {p}개를 직선으로 이은 거리 {v} NM · 실제 항로보다 짧음", ["p": d.pts, "v": v]))
+                            .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                        Button(I18n.t("적용")) { fill(v) }.buttonStyle(.bordered)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 옛 앱 — 엔진 시간 밑 설명 (세일링 · 엔진을 끈 시간) · suggestRow(it, 'engineH') (navEngine 으로 잰 값을 [적용])
+private struct VoyEngNote: View {
+    let o: J; let edit: Bool; let fill: (String) -> Void
+    @ObservedObject private var st = Store.shared
+    var body: some View {
+        let a = Double(o.s("hours") ?? "") ?? 0, b = Double(o.s("engineH") ?? "") ?? 0
+        let h = (a > 0 && b >= 0 && a >= b) ? (Logic.durText(a - b).isEmpty ? I18n.t("0분") : Logic.durText(a - b)) : "—"
+        VStack(alignment: .leading, spacing: 4) {
+            Text(I18n.t("엔진 시간은 항해 시간 안에 들어 있습니다.") + " " + I18n.tsub(Fish.isFishing(st.boat) ? "엔진을 끈 시간은 {h}입니다." : "세일링 시간은 {h}입니다.", ["h": h]))
+                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            if edit && (o.s("engineH") ?? "").trimmingCharacters(in: .whitespaces).isEmpty, let e = Leg.navEngine(o) {
+                let v = String(format: "%.1f", e.h)
+                HStack {
+                    Text(I18n.tsub("출발~도착 기준 {v} 시간", ["v": v]) + " · " + (e.marks > 0 ? I18n.tsub("엔진 표시 {n}개 반영", ["n": e.marks]) : I18n.t("계속 켜 둔 것으로 처리")))
+                        .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                    Button(I18n.t("적용")) { fill(v) }.buttonStyle(.bordered)
+                }
+            }
         }
     }
 }
@@ -412,8 +459,13 @@ private struct VoyageMap: View {
                 Text(I18n.t("기록 확인용 지도입니다. 실제 항해에는 공식 해도를 사용해 주세요.") + "\n" +
                      I18n.t("지도 © OpenSeaMap (CC BY-SA) · © OpenStreetMap contributors (ODbL)")).foregroundStyle(Sem.cur.muted)
             } else {
-                // 옛 앱 .trkempty — 점선 틀 · 가운데 글
-                Text(I18n.t("위치를 기록하면 여기에 항적이 표시됩니다")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x9AA8B6, look))
+                // 옛 앱 .trkempty — 점선 틀 · 가운데 글 · 어디를 누르면 되는지 · 「현재 위치를 출발 위치로 설정」
+                VStack(spacing: 6) {
+                    Text(I18n.t("위치를 기록하면 여기에 항적이 표시됩니다")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x9AA8B6, look))
+                    Text(Rich.safe(I18n.t("출발·도착·중간 기록에서 <b style=\"color:#6FD9A0\">지금 여기</b> 또는 <b style=\"color:#8ab4d8\">지도에서</b>를 누르면 됩니다"), nil))
+                        .font(.system(size: 12)).foregroundStyle(OldColor.of(0x7B8794, look))
+                    if !store.locked { Button(I18n.t("현재 위치를 출발 위치로 설정")) { LegHere.shared.want = o.id }.buttonStyle(.bordered).padding(.top, 4) }
+                }
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 14).padding(.vertical, 20)
