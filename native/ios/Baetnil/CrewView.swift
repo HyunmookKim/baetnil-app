@@ -44,6 +44,7 @@ struct CrewDest: View {
         case "tasks": MyTasksScreen()
         case "joins": JoinReqsScreen(boatId: boatId)
         case "spec": SpecScreen(boatId: boatId)       // 옛 계류장 › 제원 (openBoat('spec'))
+        case "intro": IntroScreen(boatId: boatId)     // 옛 계류장 › 배 소개 (openBoat('intro'))
         default: PublishScreen(boatId: boatId)
         }
     }
