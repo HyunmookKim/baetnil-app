@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #156
+워크플로: 새 앱 빌드 (native-build) #158
 결과: success
-커밋: 36e9051 낚시배 항해일지 (안드로이드): 옛 tideRow · catchBox · fishRows · fishField · catch…
-시작: 2026-12-19T06:44:18Z · 끝: 2026-12-19T07:09:02Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50455953801
+커밋: e70cb9b 항해일지 「이 항해」 묶음 (안드로이드): 옛 voyNm · suggestRow · navEngine · navFill 그대…
+시작: 2026-12-19T06:49:49Z · 끝: 2026-12-19T07:23:11Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50456444074
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
