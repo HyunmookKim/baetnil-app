@@ -318,6 +318,7 @@ struct SeaMap: View {
     var onPick: (LL) -> Void = { _ in }
     var onFlag: (String) -> Void = { _ in }
     var onHidden: (Int) -> Void = { _ in }
+    var onTap: ((CGPoint) -> Void)? = nil   // 보는 지도를 눌렀다 — 화면 좌표. 옛 mapS.mode === 'view' 갈래 (항적 선 짚기)
     @ObservedObject private var store = Store.shared
     @ObservedObject private var tiles = Tiles.shared
     @StateObject private var gate = FixGate("지도에서 현재 위치 보기")
@@ -474,7 +475,7 @@ struct SeaMap: View {
             let gx = st.cx - st.w / 2 + Double(q.x), gy = st.cy - st.h / 2 + Double(q.y)
             let here = LL(lat: fix5(Merc.lat(gy, st.z)), lon: fix5(Merc.lon(gx, st.z)))
             st.pick = here; onPick(here)
-        }
+        } else { onTap?(q) }
     }
 
     private struct TilePos: Hashable { let x: Int; let y: Int }

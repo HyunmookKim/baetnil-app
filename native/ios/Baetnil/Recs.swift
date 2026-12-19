@@ -214,6 +214,22 @@ struct RecEditView: View {
         live.open = false
         let s0 = Set(Photos.urlsOf(start)); Photos.drop(Photos.urlsOf(o).filter { !s0.contains($0) })
     }
+    // 옛 logAddAt — 항적 선을 짚은 자리 · 시각으로 중간 기록을 꽂고, 그 자리 날씨도 받아 둔다. 실패해도 조용히 넘어간다
+    private func voyLogAt(_ la: Double, _ lo: Double, _ tm: String) -> String {
+        let id = Store.newId(), slot = "log:" + id
+        let g: [String: Any] = ["id": id, "time": tm, "kind": Fish.isFishing(Store.shared.boat) ? "포인트" : "세일", "text": "", "wx": NSNull(),
+                                "pos": ["lat": la, "lon": lo, "acc": NSNull(), "manual": true] as [String: Any]]
+        let x = o.with(["logs": o.arr("logs") + [g], "seed": false])
+        o = x; Trk.saveVoyage(x)
+        if !tm.isEmpty {
+            o = Leg.putWx(o, slot, ["text": I18n.t("불러오는 중…"), "at": "", "spot": ""] as [String: Any])
+            Task { @MainActor in
+                let w = await Leg.capture(o, slot)
+                let y = Leg.putWx(o, slot, w); o = y; Trk.saveVoyage(y)
+            }
+        }
+        return slot
+    }
     private func addPhotos(_ slot: String, _ files: [Data]) {
         if voy && Photos.slotGet(o, slot).count + files.count > Photos.VPH_MAX {
             Say.tell(I18n.tsub("사진은 한 곳에 최대 {n}장까지 추가할 수 있습니다.", ["n": Photos.VPH_MAX])); return
@@ -281,7 +297,8 @@ struct RecEditView: View {
                     // 항해일지 — 엔진 시간 다음에 항적 지도 (옛 앱 openVoyage 의 trkmap 자리)
                     //   기록 중이면 아직 저장 안 된 점까지 그린다 (옛 trkRaw)
                     if voy && f.key == "engineH" {
-                        VoyageMap(o: Trk.withLive(o))
+                        // 옛 logAddAt — 항적 선을 짚으면 그 자리 · 그 시각으로 중간 기록 하나 (종류: 낚시배는 포인트, 아니면 세일), 날씨도 받아 둔다
+                        VoyageMap(o: Trk.withLive(o), onLine: locked ? nil : { la, lo, tm in voyLogAt(la, lo, tm) })
                         // ★ 옛 앱 4.99 — 자리와 상관없는 사진은 지도 밑 「이 항해 사진」
                         VStack(alignment: .leading, spacing: 6) {
                             Text(I18n.t("이 항해 사진")).fontWeight(.bold).foregroundStyle(Sem.cur.muted)
@@ -433,6 +450,7 @@ private struct TrkBgRow: View {
 // ★ 항해 한 건의 항적 지도 — 옛 앱 openVoyage 의 지도 · 끊긴 곳 안내 · 출처 · 빈 틀(.trkempty) 그대로 (안드로이드 Recs.kt VoyageMap 과 같다)
 private struct VoyageMap: View {
     let o: J
+    var onLine: ((Double, Double, String) -> String)? = nil
     @ObservedObject private var store = Store.shared
     @StateObject private var st = SeaMapState()
     @ObservedObject private var go = VoyMapGo.shared
@@ -444,7 +462,10 @@ private struct VoyageMap: View {
                 Text(I18n.t("항적")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
                 Text(I18n.t(has ? "끌어서 이동 · 두 손가락으로 확대" : "저장된 위치가 없습니다")).foregroundStyle(OldColor.of(0x7B8794, look))
             }
-            SeaMap(st: st, pts: pts, line: line, track: true).frame(height: UIScreen.main.bounds.height * 0.44)
+            // ★ 항적 선 위를 누르면 그 자리에 중간 기록을 꽂는다 — 사람은 몇 시였는지 기억 못 한다. 어디쯤이었는지를 기억한다 (옛 trkNearOnLine → logAddAt)
+            SeaMap(st: st, pts: pts, line: line, track: true,
+                   onTap: onLine.map { add in { q in if let hit = trkNearOnLine(o, st, Double(q.x), Double(q.y)) { st.hot = add(hit.lat, hit.lon, hit.time) } } })
+                .frame(height: UIScreen.main.bounds.height * 0.44)
                 // 옛 logShowOnMap — 목록의 중간 기록에서 「지도에서 보기」 를 누르면 지도를 그 자리로 옮기고 깃발을 도드라지게
                 .onChange(of: go.want) { w in guard let w else { return }; st.go(w.lat, w.lon); st.hot = w.key; go.want = nil }
             if has {
@@ -572,4 +593,39 @@ private struct FieldView: View {
         if b >= 60 { a += b / 60; b %= 60; hh = String(a); mm = String(b) }
         set(a == 0 && b == 0 ? "" as Any : ((Double(a) + Double(b) / 60) * 100).rounded() / 100 as Any)
     }
+}
+
+// ── 항적 선 위의 한 점 찾기 (옛 trkNearOnLine 그대로)
+//   화면 좌표(x,y)에서 가장 가까운 선분 위 점을 찾는다. TRK_TAP 안에 없으면 nil.
+//   좌표는 두 점 사이를 그 비율로, 시각도 두 점 사이를 그 비율로 나눈다.
+private let TRK_TAP = 26.0   // 손가락 굵기. 이보다 작으면 배 위에서 못 누른다.
+@MainActor private func trkNearOnLine(_ o: J, _ st: SeaMapState, _ x: Double, _ y: Double) -> (lat: Double, lon: Double, time: String)? {
+    let raw = TrkView.raw(o)
+    if raw.count < 2 { return nil }
+    let left = st.cx - st.w / 2, top = st.cy - st.h / 2, z = st.z
+    func px(_ p: TrkView.Raw) -> Double { Merc.x(p.lo, z) - left }
+    func py(_ p: TrkView.Raw) -> Double { Merc.y(p.la, z) - top }
+    var bd = Double.greatestFiniteMagnitude, bi = -1, bu = 0.0
+    for i in 1..<raw.count {
+        let a = raw[i - 1], b = raw[i]
+        let ax = px(a), ay = py(a), bx = px(b), by = py(b)
+        let dx = bx - ax, dy = by - ay
+        let len2 = dx * dx + dy * dy
+        // 두 점이 같은 자리면 나눗셈이 터진다
+        let u = len2 > 0 ? max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / len2)) : 0
+        let qx = ax + dx * u, qy = ay + dy * u
+        let d = hypot(x - qx, y - qy)
+        if bi < 0 || d < bd { bd = d; bi = i; bu = u }
+    }
+    if bi < 0 || bd > TRK_TAP { return nil }
+    let a = raw[bi - 1], b = raw[bi]
+    let lat = a.la + (b.la - a.la) * bu
+    let lon = a.lo + (b.lo - a.lo) * bu
+    var time = ""
+    if let ta = Track.ms(a.t), let tb = Track.ms(b.t) {
+        let d = Date(timeIntervalSince1970: (Double(ta) + Double(tb - ta) * bu) / 1000)
+        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+        time = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+    }
+    return (fix5(lat), fix5(lon), time)
 }

@@ -268,6 +268,7 @@ fun px(v: Float): TextUnit = with(LocalDensity.current) { v.dp.toSp() }
 fun SeaMap(
     st: SeaMapState, modifier: Modifier, pts: List<MPt> = emptyList(), line: List<MPt>? = null, track: Boolean = false,
     pickMode: Boolean = false, onPick: (LL) -> Unit = {}, onFlag: (String) -> Unit = {}, onHidden: (Int) -> Unit = {},
+    onTap: ((Offset) -> Unit)? = null,   // 보는 지도를 눌렀다 — 화면 좌표(dp). 옛 mapS.mode === 'view' 갈래 (항적 선 짚기)
 ) {
     val c = LocalContext.current
     val look = lookOf(Store.theme.collectAsState().value)
@@ -302,6 +303,7 @@ fun SeaMap(
         val ovNow by rememberUpdatedState(ov)
         val pickNow by rememberUpdatedState(onPick)
         val flagNow by rememberUpdatedState(onFlag)
+        val tapNow by rememberUpdatedState(onTap)
         val LINE: List<MPt> = if (!track) emptyList() else if (line != null && line.size > 1) line else pts
 
         Canvas(Modifier.fillMaxSize().pointerInput(pickMode) {
@@ -351,7 +353,7 @@ fun SeaMap(
                     val gx = st.cx - st.w / 2 + q.x; val gy = st.cy - st.h / 2 + q.y
                     val here = LL(fix5(Merc.lat(gy, st.z)), fix5(Merc.lon(gx, st.z)))
                     st.pick = here; pickNow(here)
-                }
+                } else tapNow?.invoke(q)
             }
         }) {
             tick.hashCode()

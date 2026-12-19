@@ -307,7 +307,26 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         // 옛 앱 항해일지 — 엔진 시간 바로 밑에 항적 지도 (점이 하나도 없어도 지도는 늘 있다)
                         //   기록 중이면 아직 저장 안 된 점까지 그린다 (옛 trkRaw)
                         if (voy && f.key == "engineH") {
-                            VoyageMap(remember(o, tick) { kr.baetnil.app.Trk.withLive(o) })
+                            // 옛 logAddAt — 항적 선을 짚으면 그 자리 · 그 시각으로 중간 기록 하나 (종류: 낚시배는 포인트, 아니면 세일), 날씨도 받아 둔다
+                            VoyageMap(remember(o, tick) { kr.baetnil.app.Trk.withLive(o) }, if (locked) null else { la, lo, tm ->
+                                val g = buildJsonObject {
+                                    put("id", Store.newId()); put("time", tm); put("kind", if (Fish.isFishing(boatE)) "포인트" else "세일")
+                                    put("text", ""); put("wx", JsonNull)
+                                    put("pos", buildJsonObject { put("lat", la); put("lon", lo); put("acc", JsonNull); put("manual", true) })
+                                }
+                                val lid = g.s("id")!!; val slot = "log:$lid"
+                                val x = JsonObject(o + mapOf("logs" to JsonArray(o.arr("logs") + g), "seed" to JsonPrimitive(false)))
+                                o = x; kr.baetnil.app.Trk.saveVoyage(x)
+                                // 그 자리 날씨도 받아 둔다. 실패해도 조용히 넘어간다 (옛 try{ wxCapture('log:'+g.id, it.id) }catch(e){})
+                                if (tm.isNotBlank()) actScope.launch {
+                                    runCatching {
+                                        o = Leg.putWx(o, slot, buildJsonObject { put("text", t("불러오는 중…")); put("at", ""); put("spot", "") })
+                                        val w = Leg.capture(o, slot)
+                                        val y = Leg.putWx(o, slot, w); o = y; kr.baetnil.app.Trk.saveVoyage(y)
+                                    }
+                                }
+                                slot
+                            })
                             // ★ 옛 앱 4.99 — 자리와 상관없는 사진은 지도 밑 「이 항해 사진」
                             val look = lookOf(Store.theme.collectAsState().value)
                             Text(t("이 항해 사진"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -482,7 +501,7 @@ fun SeedBadge() {
 // ★ 항해일지 항적 — 옛 앱 openMR('voyage') 의 「항적」 줄 · 지도(44vh) · 끊긴 데 안내 · 해도 안내 · 출처.
 //   끊긴 데는 「기록이 N곳에서 끊겼습니다」 와 몇 시부터 몇 시까지인지 적는다 (4.116 · 4.124, OsmAnd).
 @Composable
-private fun VoyageMap(o: JsonObject) {
+private fun VoyageMap(o: JsonObject, onLine: ((Double, Double, String) -> String)? = null) {
     val look = lookOf(Store.theme.collectAsState().value)
     val h = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
     val vid = o.s("id") ?: ""
@@ -499,7 +518,9 @@ private fun VoyageMap(o: JsonObject) {
             Text(t("항적"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(t(if (has) "끌어서 이동 · 두 손가락으로 확대" else "저장된 위치가 없습니다"), color = OldColor.of(0x7B8794, look))
         }
-        SeaMap(st, Modifier.fillMaxWidth().height((h * 0.44f).dp), pts, line, track = true)
+        // ★ 항적 선 위를 누르면 그 자리에 중간 기록을 꽂는다 — 사람은 몇 시였는지 기억 못 한다. 어디쯤이었는지를 기억한다 (옛 mapS.mode==='view' → trkNearOnLine → logAddAt)
+        SeaMap(st, Modifier.fillMaxWidth().height((h * 0.44f).dp), pts, line, track = true,
+            onTap = onLine?.let { add -> { q -> trkNearOnLine(o, st, q.x.toDouble(), q.y.toDouble())?.let { hit -> st.hot = add(hit.first, hit.second, hit.third) } } })
         if (has) {
             val gaps = remember(o) { TrkView.gaps(o) }
             if (gaps.isNotEmpty()) Text(
@@ -529,6 +550,42 @@ private fun VoyageMap(o: JsonObject) {
     }
 }
 
+
+// ── 항적 선 위의 한 점 찾기 (옛 trkNearOnLine 그대로)
+//   화면 좌표(x,y · dp)에서 가장 가까운 선분 위 점을 찾는다. TRK_TAP 안에 없으면 null.
+//   좌표는 두 점 사이를 그 비율로, 시각도 두 점 사이를 그 비율로 나눈다.
+private const val TRK_TAP = 26.0   // 손가락 굵기. 이보다 작으면 배 위에서 못 누른다.
+private fun trkNearOnLine(o: JsonObject, st: SeaMapState, x: Double, y: Double): Triple<Double, Double, String>? {
+    val raw = TrkView.raw(o)
+    if (raw.size < 2) return null
+    val left = st.cx - st.w / 2; val top = st.cy - st.h / 2; val z = st.z
+    fun px(p: TrkView.Raw) = Merc.x(p.lo, z) - left
+    fun py(p: TrkView.Raw) = Merc.y(p.la, z) - top
+    var bd = Double.MAX_VALUE; var bi = -1; var bu = 0.0
+    for (i in 1 until raw.size) {
+        val a = raw[i - 1]; val b = raw[i]
+        val ax = px(a); val ay = py(a); val bx = px(b); val by = py(b)
+        val dx = bx - ax; val dy = by - ay
+        val len2 = dx * dx + dy * dy
+        // 두 점이 같은 자리면 나눗셈이 터진다
+        val u = if (len2 > 0) (((x - ax) * dx + (y - ay) * dy) / len2).coerceIn(0.0, 1.0) else 0.0
+        val qx = ax + dx * u; val qy = ay + dy * u
+        val d = kotlin.math.hypot(x - qx, y - qy)
+        if (bi < 0 || d < bd) { bd = d; bi = i; bu = u }
+    }
+    if (bi < 0 || bd > TRK_TAP) return null
+    val a = raw[bi - 1]; val b = raw[bi]
+    val lat = a.la + (b.la - a.la) * bu
+    val lon = a.lo + (b.lo - a.lo) * bu
+    val ta = runCatching { java.time.Instant.parse(a.t).toEpochMilli() }.getOrNull()
+    val tb = runCatching { java.time.Instant.parse(b.t).toEpochMilli() }.getOrNull()
+    var time = ""
+    if (ta != null && tb != null) {
+        val d = java.time.Instant.ofEpochMilli(ta + ((tb - ta) * bu).toLong()).atZone(java.time.ZoneId.systemDefault())
+        time = "%02d:%02d".format(d.hour, d.minute)
+    }
+    return Triple(fix5(lat), fix5(lon), time)
+}
 
 // ★ 항적 기록 줄 — 옛 앱 trkBox. 기록 중이면 「기록 중 · 점 수」 와 [새로고침] [중지],
 //   아직 안 켜진 항해(도착을 안 적은 것, 다른 항해를 기록하는 중이 아닌 것)에는 [항적 기록 시작].
