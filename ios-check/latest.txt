@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #535
+워크플로: iOS build check (ios-check) #536
 결과: success
-커밋: 6f33951 항해일지 항적 선 짚어 중간 기록 꽂기 (두 앱): 옛 trkNearOnLine · logAddAt 그대로 — 보는 지도에서…
-시작: 2026-12-19T06:56:14Z · 끝: 2026-12-19T07:18:44Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50457003976
+커밋: a0906ac 사전 글자 꼬리표의 색 (두 앱): 옛 앱이 innerHTML 로 넣던 사전 글자의 <b style="color:#…"> 를…
+시작: 2026-12-19T06:58:17Z · 끝: 2026-12-19T07:23:41Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50457173849
 
 ── 작업: build → success
   1. Set up job → success
