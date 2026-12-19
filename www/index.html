@@ -18116,7 +18116,7 @@ function openWelcome(){
   const P = document.getElementById('mrPanel');
   P.innerHTML = `<div class="mrhead"><b>${esc(t('뱃일'))}</b><span style="flex:1"></span></div>
     <div class="mrnone" style="text-align:left">${esc(t('배 한 척의 물품·정비·항해를 기록하고, 배 타는 사람들과 나누는 앱입니다.'))}<br><br>
-      <b>${esc(t('먼저 로그인해 주세요.'))}</b>${esc(t('로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다.'))}</div>
+      <b>${esc(t('먼저 로그인해 주세요.'))}</b> ${esc(t('로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다.'))}</div>
     ${loginBtns()}
     <div class="mrnone" style="text-align:left"><button class="minib blu" onclick="openLegal('terms')">${esc(t('이용약관'))}</button>
       · <button class="minib blu" onclick="openLegal('privacy')">${esc(t('개인정보처리방침'))}</button>${esc(t('· 만 14세 미만은 가입할 수 없습니다.'))}</div>
@@ -26981,6 +26981,9 @@ let storageReadyResolve; const storageReady = new Promise(r=>storageReadyResolve
 function setSync(msg){
   // ★ 5.68 — 지난번 계정으로 켜 둔 동안(서버 확인 전)은 「오프라인 · 로컬」 이 아니라 「연결 중…」 이다
   try{ if(msg === '오프라인 · 로컬' && me && me._prov && !(navigator && navigator.onLine === false)) msg = '연결 중…'; }catch(_){}
+  // ★★ 5.72 — 로그인 안 한 사람에게 인터넷이 멀쩡한데 「오프라인」 이라고 했다. 처음 온 사람에게는 고장처럼 보인다.
+  //   사실은 「로그인 안 함」 이다. 앱에 이미 있는 「로그인」 으로 바꾸고, 누르면 계정 화면이 열린다(syncTap).
+  try{ if(msg === '오프라인 · 로컬' && !window.__user && !(me && me._prov) && !(navigator && navigator.onLine === false)) msg = '로그인'; }catch(_){}
   const el=document.getElementById('syncState'); if(el) el.textContent = t(msg); }
 // ★ 언어를 골랐는데 화면이 하나도 안 바뀌면 고장으로 보인다.
 //   사전이 찰 때까지는 고르기 자체를 감추고, 바닥 메뉴만 먼저 사전을 거치게 해 둔다.
@@ -27691,6 +27694,8 @@ async function cloudSeedCheck(){
 }
 // 동기화 글자를 누르면 실패 이유를 보여주고 다시 시도한다
 async function syncTap(){
+  // ★ 5.72 — 로그인 안 한 사람이 누르면 계정 화면(로그인)으로
+  if(!window.__user && !(me && me._prov)){ try{ openAccount(); }catch(_){} return; }
   if(lastPushErr){
     if(await ask(t('클라우드에 올리지 못했습니다.\n\n') + lastPushErr + t('\n\n다시 시도할까요?'), { ok: t('다시 시도') })){
       pushErrShown = false; syncNow();
@@ -28234,7 +28239,7 @@ function lkAdd(rect, zone, label){
 // 도형은 그림일 뿐이고, 물품은 수납칸에만 들어간다.
 // 앱 버전. 여기 한 곳만 고치면 화면 표시가 따라온다.
 // sw.js 의 캐시 이름(baetnil-x.y)과 같아야 한다 — 검사에서 확인한다.
-const APP_VER = '5.71';
+const APP_VER = '5.72';
 // 수납칸 모양. 좌표(x,y,w,h)는 그대로 두고 겉모습만 바꾼다 —
 // 옛 칸은 shape 가 없으므로 저절로 네모가 된다.
 const LK_SHAPES = [
@@ -31582,7 +31587,11 @@ const HOMESUB_TITLES = {today:t('오늘'), cal:t('달력'), weather:t('날씨 ·
 //   ★ 항해일지는 안 묶는다 — 출항·입항 순간에 급하게 쓰는 것이라 한 번에 닿아야 한다.
 //   ★ 적재표와 장비도 안 묶는다. 좋은 이름이 안 나온다는 것은 대개 묶으면 안 된다는 뜻이다.
 //     SeaHub(같은 보트 정비 앱)도 Equipment 와 Inventory 를 안 묶는다.
-const BOATSUB_TITLES = {stow:t('적재표'), maint:t('정비'), gear:t('장비'),
+// ★★ 5.72 — 정비를 맨 앞에 둔다 (사장님 「가장 최적으로 고쳐서 올려라」, 2026-12-19).
+//   첫 화면 글은 「정비수첩이 중심입니다」 인데 「내 배」 를 누르면 적재표(「평면도가 아직 없습니다」)가 먼저였다.
+//   피클 점검: 「첫 기록을 남길 수 있는 건 정비수첩인데 적재표가 맨 앞이라 진입 장벽」.
+//   ★ 이미 쓰던 분은 마지막에 보던 칸(bt_boatsub)이 그대로 열린다. 처음 여는 분만 정비부터.
+const BOATSUB_TITLES = {maint:t('정비'), stow:t('적재표'), gear:t('장비'),
                         voyage:t('항해일지'), docs:t('문서')};
 
 // 「정비」 안의 네 갈래. 정비수첩이 먼저다 — 제일 자주 쓰고, 밖으로 나가는 것도 이것이다.
@@ -31661,7 +31670,7 @@ function mntDueTag(){
 //   날씨가 먼저 나온다. 앱을 켜는 첫 이유는 '오늘 나갈 수 있나' 이므로
 //   그 화면이 먼저여야 한다.
 let homeSub = 'today';
-let boatSubTab = (function(){ try{ return localStorage.getItem('bt_boatsub') || 'stow'; }catch(_){ return 'stow'; } })();
+let boatSubTab = (function(){ try{ return localStorage.getItem('bt_boatsub') || 'maint'; }catch(_){ return 'maint'; } })();   // ★ 5.72 — 처음은 정비
 // 제목 자리에 그 탭의 하위 화면들을 그린다.
 // 제목에 '적재표', 그 아래 줄에 또 '적재표' 를 쓰면 줄만 잡아먹고 헷갈린다.
 // 지금 고른 하위 탭이 곧 제목이다.
@@ -31721,7 +31730,7 @@ function setBoatSubTab(k){
   // ★ 옛 이름(수리·연료)으로 부르는 자리가 여럿 있다 — 「정비」 통 안으로 보낸다.
   if(k === 'repair' || k === 'fuel'){ mntSub = k; k = 'maint'; }
   else if(k === 'maint' && mntSub === 'mlog'){ /* 그대로 정비수첩 */ }
-  boatSubTab = BOATSUB_TITLES[k] ? k : 'stow';
+  boatSubTab = BOATSUB_TITLES[k] ? k : 'maint';
   try{ localStorage.setItem('bt_boatsub', boatSubTab); }catch(_){}
   switchTab('boat');
 }
@@ -32428,8 +32437,16 @@ function startCard(){
   const 단추 = (fn, 말) => `<button class="minib blu" onclick="${fn}">${esc(t(말))}</button>`;
   // ★ 다음에 할 것 **하나에만** 단추를 둔다. 넷 다 달아 두면 할 일 목록이 되어 버린다.
   const 다음 = !S.자리 ? 'port' : !S.점검 ? 'ck' : 'mlog';
+  // ★★ 5.72 — 로그인하지 않고 만든 배는 이 기기에만 있다(saveBoatCloud 가 로그인 뒤로 미룬다).
+  //   그래서 「남의 배」 에도 안 나오고, 게시판·장터에도 글을 못 쓴다. 새로 온 분들이 여기서 멈췄다.
+  //   맨 위에 로그인 한 줄을 둔다. 문장은 앱에 이미 있는 것(로그인 화면)만 쓴다.
+  let 로그인줄 = '';
+  try{ if(!window.__user && !(me && me._prov)) 로그인줄 =
+    `<div class="stprow"><span class="stpmk"></span>
+       <div class="stpb"><b>${esc(t('로그인'))}</b><span>${esc(t('로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다.'))}</span></div>
+       <button class="minib blu" onclick="openAccount()">${esc(t('로그인'))}</button></div>`; }catch(_){}
   return `<div class="hcard intro">
-      <div class="hct"><b>${esc(t('시작하기@@카드'))}</b><span class="gcnt">${S.n}/4</span></div>`
+      <div class="hct"><b>${esc(t('시작하기@@카드'))}</b><span class="gcnt">${S.n}/4</span></div>` + 로그인줄
     // ① 이미 끝나 있다. 그리고 **앱이 해 둔 일**을 여기서 알려 준다.
     + 줄(true, '배 등록',
         tsub('정기점검 {n}건과 출항 전 점검 {m}건이 함께 들어와 있습니다', { n:S.정기N, m:S.점검N }), '')
