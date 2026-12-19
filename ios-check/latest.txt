@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #527
+워크플로: iOS build check (ios-check) #528
 결과: success
-커밋: 70fae25 안드로이드 빌드 고침: StowPlan.kt 도형 꼴(ShSt)을 internal 로 — 046fb54 에서 SH_STYLE…
-시작: 2026-12-19T06:36:41Z · 끝: 2026-12-19T06:46:45Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50455261563
+커밋: 79ce322 계류장 › 배 소개 (아이폰): 안드로이드 b83b26f 와 같게 — IntroView.swift (조각마다 ↑ ↓ 삭제, …
+시작: 2026-12-19T06:39:23Z · 끝: 2026-12-19T06:49:55Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50455508710
 
 ── 작업: build → success
   1. Set up job → success
