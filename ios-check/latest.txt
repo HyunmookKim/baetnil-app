@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #532
+워크플로: iOS build check (ios-check) #531
 결과: success
-커밋: df64492 낚시배 항해일지 (아이폰): 안드로이드 36e9051 와 같게 — FishView.swift (물때 · 부르는 법 고르기, …
-시작: 2026-12-19T06:46:32Z · 끝: 2026-12-19T07:08:40Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50456156524
+커밋: 36e9051 낚시배 항해일지 (안드로이드): 옛 tideRow · catchBox · fishRows · fishField · catch…
+시작: 2026-12-19T06:44:18Z · 끝: 2026-12-19T07:09:10Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50455953806
 
 ── 작업: build → success
   1. Set up job → success
