@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #517
+워크플로: iOS build check (ios-check) #518
 결과: success
-커밋: b7ccf32 항해일지 출발 · 도착 칸 (안드로이드): 옛 legRow 그대로 — 「지금 출발 / 지금 도착 (시각·위치·날씨)」(시각이…
-시작: 2026-12-19T05:58:28Z · 끝: 2026-12-19T06:03:36Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50451682286
+커밋: 60c41a8 항해일지 출발 · 도착 칸 (아이폰): 안드로이드 b7ccf32 와 같게 — 옛 legRow · departNow · arr…
+시작: 2026-12-19T06:01:35Z · 끝: 2026-12-19T06:07:29Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50451980481
 
 ── 작업: build → success
   1. Set up job → success
