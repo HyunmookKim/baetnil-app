@@ -1,0 +1,12 @@
+워크플로: 패치 붙이기 (apply-patch) #21
+결과: success
+커밋: 9ea565d 패치 붙이기
+시작: 2026-12-19T12:01:44Z · 끝: 2026-12-19T12:02:07Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50484844653
+
+── 작업: apply → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아직 안 붙인 패치를 붙인다 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
