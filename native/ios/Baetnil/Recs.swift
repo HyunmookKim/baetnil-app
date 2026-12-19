@@ -203,6 +203,8 @@ struct RecEditView: View {
                     // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
                     if voy && !Ride.isPlan(o) && (f.key == "timeOut" || f.key == "timeIn") {
                         let slot = f.key == "timeOut" ? "out" : "in"
+                        // 옛 legRow — 지금 출발 / 도착 · 다시 시작 · 도착 날짜 · 날씨 · 좌표 (LegView.swift)
+                        LegBox(o: o, slot: slot, edit: !locked) { x in o = x }
                         if !locked || !Photos.slotGet(o, slot).isEmpty {
                             VoyPhotoBox(list: Photos.slotGet(o, slot), edit: !locked, onFiles: { addPhotos(slot, $0) }, onDel: { delPhoto(slot, $0) })
                         }

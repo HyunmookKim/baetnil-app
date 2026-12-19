@@ -36,6 +36,45 @@ final class Wx: ObservableObject {
         if let d = try? JSONSerialization.data(withJSONObject: o) { try? d.write(to: dir.appendingPathComponent("wx.json")) }
     }
 
+    // 옛 wxAtPoint — 한 자리 예보를 따로 받는다(날씨 화면의 지점은 건드리지 않는다). 항해일지 출발 · 도착 날씨가 쓴다.
+    //   받는 칸은 옛 wxFetch 와 같다. 보고 있는 날씨 지점과 같은 자리면 받아 둔 것을 쓴다. 한 번 받은 자리는 기억한다(옛 WX_PT). 안드로이드 Wx.atPoint 와 같다
+    private var pt: [String: [String: Any]] = [:]
+    func atPoint(_ lat: Double, _ lon: Double) async -> [String: Any]? {
+        let k = String(format: "%.2f,%.2f", lat, lon)
+        if let c = pt[k] { return c }
+        if let o = wx, o["w"] is [String: Any],
+           String(format: "%.2f,%.2f", (o["lat"] as? NSNumber)?.doubleValue ?? 999, (o["lon"] as? NSNumber)?.doubleValue ?? 999) == k { return o }
+        let ll = String(format: "latitude=%.4f&longitude=%.4f", lat, lon)
+        let base = "https://api.open-meteo.com/v1/forecast?\(ll)&hourly=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility&daily=sunrise,sunset&timezone=auto&forecast_days=5&wind_speed_unit=kn"
+        let mar = "https://marine-api.open-meteo.com/v1/marine?\(ll)&hourly=wave_height,wave_period,wave_direction,sea_level_height_msl&timezone=auto&forecast_days=5"
+        async let a = Wx.get(base); async let b = Wx.get(mar)
+        let (da, db) = await (a, b)
+        let ja = da.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
+        let jb = db.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
+        if ja == nil && jb == nil { return nil }
+        let o: [String: Any] = ["w": ja ?? NSNull(), "m": jb ?? NSNull()]
+        if pt.count >= 20, let f = pt.keys.first { pt.removeValue(forKey: f) }
+        pt[k] = o
+        return o
+    }
+    // 옛 wxHourIndex — 지정 시각(ms)에 가장 가까운 예보 시간 (90분 넘게 벌어지면 쓰지 않는다)
+    nonisolated static func hourIndex(_ part: [String: Any]?, _ ts: Double) -> Int {
+        guard let h = part?["hourly"] as? [String: Any], let times = h["time"] as? [String] else { return -1 }
+        let off = (part?["utc_offset_seconds"] as? NSNumber)?.intValue ?? 0
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd'T'HH:mm"; f.timeZone = TimeZone(secondsFromGMT: off)
+        var best = -1; var bd = Double.infinity
+        for (i, s) in times.enumerated() {
+            guard let d = f.date(from: s) else { continue }
+            let x = abs(d.timeIntervalSince1970 * 1000 - ts)
+            if x < bd { bd = x; best = i }
+        }
+        return bd <= 90 * 60_000 ? best : -1
+    }
+    nonisolated static func hourVal(_ part: [String: Any]?, _ k: String, _ i: Int) -> Double? {
+        guard let a = (part?["hourly"] as? [String: Any])?[k] as? [Any], i >= 0, i < a.count, let v = (a[i] as? NSNumber)?.doubleValue, v.isFinite else { return nil }
+        return v
+    }
+
     func loadTide() async {
         let f = dir.appendingPathComponent("tide.json")
         if tide != nil, let m = (try? FileManager.default.attributesOfItem(atPath: f.path))?[.modificationDate] as? Date, Date().timeIntervalSince(m) < 6 * 3600 { return }
