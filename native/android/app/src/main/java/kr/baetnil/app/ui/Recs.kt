@@ -192,6 +192,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
     // 옛 앱 mrField — 칸을 하나라도 고치면 초안 표시(seed)가 사라진다 (it[k]=v; it.seed=false)
     fun set(key: String, v: JsonElement) { o = k.onSet(o, key, v).let { if (it.b("seed")) JsonObject(it + ("seed" to JsonPrimitive(false))) else it } }
     val voy = k.kind == "voyage"
+    val boatE by Store.boat.collectAsState(initial = null)
     // ★ 항해일지 — 항적 칸(점 · 받은 수 · 화면 꺼짐 기록)은 기록 장치가 뒤에서 고친다. 창이 들고 있는 사본에 그것만 다시 읽어 온다
     //   (옛 앱은 창이 항해 그 자체를 보고 다시 그렸다 — renderVoyage · openMR)
     val tick by kr.baetnil.app.Trk.tick.collectAsState()
@@ -269,6 +270,8 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                     fields.forEach { f ->
                         // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
                         if (voy && f.key == "crew") { TrkBox(o); TrkPubBox(o) { x -> o = x }; RideBox(o, !locked) { x -> o = x }; CrewPickRow(o, !locked) { x -> o = x } }
+                        // 옛 앱 — 낚시배일 때만 출발 칸 위에 물때와 조과가 붙는다 (tideRow · catchBox). 요트 · 보트 항해일지는 그대로다
+                        if (voy && !Ride.isPlan(o) && f.key == "from" && Fish.isFishing(boatE)) { TideRow(o, !locked); CatchBox(o, !locked) }
                         // 옛 앱 — 출발 칸과 도착 칸 사이에 중간 기록 (출발 → 중간 기록 → 도착 순서로 읽힌다)
                         if (voy && !Ride.isPlan(o) && f.key == "to") LogsBox(o, !locked) { x -> o = x }
                         Field(f, o, !locked, seed = k.kind == "maint") { v -> set(f.key, v) }

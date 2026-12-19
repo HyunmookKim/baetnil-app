@@ -378,7 +378,7 @@ object VoyMapGo { val want = kotlinx.coroutines.flow.MutableStateFlow<Pair<Strin
  * 옛 logRows — 출발과 도착 사이의 「중간 기록」 칸들 + 「+ 중간 기록 추가」
  *   고칠 때: 머리(중간 기록 · 삭제) · 시각 · 종류 / 내용 / 엔진 켜짐 · 꺼짐 · 그대로, 날씨 · 좌표 줄, 지도에서 보기
  *   볼 때: 머리(시각 · 종류 · 엔진 켜짐/꺼짐) · 내용
- *   ※ 옛 앱의 낚시배 포인트(수심 · 수온 · 미끼 · 채비 · 조과)와 항적 선을 눌러 꽂기는 아직 없다.
+ *   낚시배의 「포인트」 에는 수심 · 수온 · 미끼 · 채비 · 조과 (FishUi.kt). ※ 옛 앱의 항적 선을 눌러 꽂기는 아직 없다.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -462,6 +462,8 @@ fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                 if (Leg.pos(o, slot) != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     OutlinedButton({ Leg.pos(o, slot)?.let { p -> VoyMapGo.want.value = slot to LL(p.n("lat")!!, p.n("lon")!!) } }) { Text(t("지도에서 보기")) }
                 }
+                // 낚시배의 포인트에는 수심 · 수온 · 미끼 · 채비 · 잡은 것이 따라붙는다 (옛 fishRows)
+                if (Fish.isFishing(boat) && g.s("kind") == "포인트") FishRows(o, id, edit, set)
             }
         }
         // 옛 .legadd — 출발과 도착 사이에, 크게 (사장님 지적: 「중간기록 버튼도 찾기어렵고」)
