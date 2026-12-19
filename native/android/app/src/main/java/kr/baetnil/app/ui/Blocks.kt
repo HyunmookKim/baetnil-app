@@ -103,6 +103,7 @@ fun Blocks(blocks: List<JsonObject>) {
     val th = OldColor.of(0xF1F7FC, look); val body = OldColor.of(0xDFE8F2, look); val bd = OldColor.of(0x1B2E3E, look); val sf2 = OldColor.of(0x0E1B26, look)
     val photos = remember(blocks) { blocks.filter { it.s("t") == "photo" }.mapNotNull { it.s("v") } }
     var view by remember { mutableStateOf<Int?>(null) }
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
     var np = 0
     Column {
         blocks.forEach { x ->
@@ -137,6 +138,10 @@ fun Blocks(blocks: List<JsonObject>) {
                             Text(Rich.safe((it as? JsonPrimitive)?.contentOrNull, th), fontSize = 14.5.sp, lineHeight = 24.sp, color = body)
                         }
                     }
+                }
+                // 옛 introInner — 유튜브 줄은 눌러서 여는 단추 하나 (앱 안에 띄우지 않는다)
+                "video" -> androidx.compose.material3.OutlinedButton({ runCatching { uri.openUri(x.s("v") ?: "") } }, Modifier.padding(vertical = 6.dp)) {
+                    Text(kr.baetnil.app.t("유튜브 열기"))
                 }
                 else -> Text(Rich.inl(x, th), Modifier.padding(14.dp), fontSize = 14.5.sp, lineHeight = 24.6.sp, color = body)
             }

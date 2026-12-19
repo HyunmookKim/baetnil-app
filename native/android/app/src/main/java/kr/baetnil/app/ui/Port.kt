@@ -204,6 +204,7 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
             "tasks" -> MyTasksScreen { crew = "" }
             "joins" -> JoinReqsScreen(boatId) { crew = "" }
             "spec" -> SpecScreen(boatId) { crew = "" }       // 옛 계류장 › 제원 (openBoat('spec'))
+            "intro" -> IntroScreen(boatId, { crew = ""; pub = true }) { crew = "" }   // 옛 계류장 › 배 소개 (openBoat('intro'))
             else -> PublishScreen(boatId) { crew = "" }
         }
         return
@@ -216,7 +217,10 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // 옛 boatHead — 기본정보 · 제원 · … (제원은 그 배의 칸 편집기, SpecUi.kt)
-            AssistChip({ crew = "spec" }, { Text(t("제원")) })
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip({ crew = "spec" }, { Text(t("제원")) })
+                AssistChip({ crew = "intro" }, { Text(t("배 소개")) })
+            }
             CrewTabs(b) { crew = it }
             BoatText(b, "name", "이름", "예: 여수 Sunshine", locked) { field("name", JsonPrimitive(it)) }
             if (locked) RoRow(t("종류"), t(Store.BOAT_TYPES[b.s("type")] ?: ""))
