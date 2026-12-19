@@ -313,7 +313,7 @@ private fun DrawScope.drawPic(pic: Pic, look: Look, alpha: Float = 1f) {
 private val IntOffset0 = androidx.compose.ui.unit.IntOffset(0, 0)
 
 // 옛 앱 SHAPE_STYLES — 벽 · 칸막이 · 점선 · 주의 · 표시
-private data class ShSt(val color: Int, val w: Float, val dash: FloatArray?)
+internal data class ShSt(val color: Int, val w: Float, val dash: FloatArray?)
 internal val SH_STYLES = mapOf(
     "wall" to ShSt(0xDFE8F2, 2.4f, null), "part" to ShSt(0x9FB3C8, 1.6f, null),
     "dash" to ShSt(0x8FA3B8, 1.4f, floatArrayOf(5f, 4f)), "warn" to ShSt(0xE0A94A, 2.0f, null), "note" to ShSt(0x4AD9FF, 1.8f, null))

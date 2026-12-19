@@ -18,6 +18,8 @@
  (6) 아이폰: @MainActor 아닌 타입의 static 저장값이 Swift 6 에서 안전하지 않으면 실패 — static var(저장), 또는
      Any · Formatter · NSRegularExpression · EKEventStore · JSONDecoder 같은 Sendable 아닌 형의 static let 인데
      nonisolated(unsafe) 가 없는 것. (2026-12-16 Legal.swift LegalDocs.raw: [String: Any] 로 빌드 #88 아이폰이 깨진 것이 이것)
+ (7) 안드로이드: 파일 안 private 클래스를 internal · public 최상위 선언(val · var · fun)의 형 자리에 쓰면 실패.
+     ('internal' property exposes its 'private-in-file' type — 2026-12-19 StowPlan.kt SH_STYLES 가 private ShSt 를 드러내 빌드가 깨진 것이 이것)
  (4) 아이폰: @MainActor 없는 함수가 메인 스레드 전용(@MainActor 타입의 static · @MainActor 최상위)을 await 없이 부르면 실패.
      (2026-12-12 TalkView likeN → Pub.num, 2026-12-16 AdminView fail → Say.tell 이 이것. --swift 로도 돈다)
 """
@@ -355,13 +357,35 @@ def kt_labels():
             ln = txt.count("\n", 0, at) + 1
             bad.append(f"[안드로이드] {rel}:{ln} return@{lab} — 앞에서 {lab}( 나 {lab} {{ 를 부른 곳이 없습니다 (이름을 바꾸고 표를 안 바꿨나요?)")
 
+def kt_exposes():
+    for f in kt_files():
+        txt = strip_comments(open(f, encoding="utf-8").read())
+        rel = os.path.relpath(f, ROOT)
+        priv = set(re.findall(r"(?m)^private\s+(?:data\s+|enum\s+|sealed\s+|abstract\s+|open\s+|inner\s+)*(?:class|interface|object)\s+(\w+)", txt))
+        if not priv: continue
+        # 줄 맨 앞(최상위)에서 private 아닌 val · var · fun — 그 줄의 이름 뒤 형 자리(: … = / { 앞까지)
+        for m in re.finditer(r"(?m)^(?:internal\s+|public\s+)?(?:(?:inline|suspend|operator|infix|tailrec|const|lateinit)\s+)*(val|var|fun)\b([^\n]*)", txt):
+            line = m.group(0)
+            if line.startswith("private"): continue
+            # 그 선언이 끝나는 곳(다음 최상위 줄)까지 — 여러 줄에 걸친 mapOf(…) 의 생성자 이름도 형이 된다.
+            #   fun 은 몸통({ … }) 안 지역 쓰임은 형이 아니므로 첫 줄(매개변수 · 돌려주는 형)만 본다
+            nxt = re.search(r"\n(?=\S)", txt[m.end():])
+            whole = txt[m.start(): m.end() + (nxt.start() if nxt else len(txt))]
+            sig = m.group(2) if m.group(1) == "fun" else whole
+            # fun: 괄호 안 매개변수 형 + 돌려주는 형 / val · var: 이름 뒤 : 형 또는 = 오른쪽의 mapOf<…>(…) 같은 것까지 본다 (= 뒤 생성자 이름도 형이 된다)
+            for p in priv:
+                if re.search(r"\b" + re.escape(p) + r"\b", sig):
+                    ln = txt.count("\n", 0, m.start()) + 1
+                    bad.append(f"[안드로이드] {rel}:{ln} private 클래스 {p} 를 private 아닌 최상위 {m.group(1)} 가 씁니다 — 클래스도 internal 로 하거나 그 선언을 private 으로 하세요")
+                    break
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--refresh":
         refresh(sys.argv[2:]); sys.exit(0)
     swift()
     swift_mainactor()
     swift_static()
-    if "--swift" not in sys.argv: kotlin(); kt_labels()
+    if "--swift" not in sys.argv: kotlin(); kt_labels(); kt_exposes()
     for w in warn: print("경고:", w)
     for b in bad: print("실패:", b)
     print(f"이름 겹침 검사: 실패 {len(bad)} · 경고 {len(warn)}")
