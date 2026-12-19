@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #514
+워크플로: iOS build check (ios-check) #516
 결과: success
-커밋: 4143cc4 배 제원 편집기 (아이폰): 안드로이드 043a3e4 와 같게 — 옛 계류장 › 제원 그대로. 배 정보에 「제원」 단추
-시작: 2026-12-19T05:46:34Z · 끝: 2026-12-19T05:55:57Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50450656182
+커밋: f0e5abf 같이 탈 사람 구하기 (두 앱): 옛 ridePush 처럼 게시판 길이 없으면(로그인 전) 「인터넷에 연결되면 게시판에 올라…
+시작: 2026-12-19T05:52:42Z · 끝: 2026-12-19T05:59:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50451196382
 
 ── 작업: build → success
   1. Set up job → success
