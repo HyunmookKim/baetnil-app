@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #543
+워크플로: iOS build check (ios-check) #544
 결과: success
-커밋: fa6e8ee 5.73 — 애플 심사용 계정(test@test.com)도 검사 계정처럼 다른 사람에게 안 보이게: 글·장터·정박지 e2e …
-시작: 2026-12-19T11:59:54Z · 끝: 2026-12-19T12:03:34Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50484644232
+커밋: 9ea565d 검사 review573test — 심사용 계정 것 안 보이기 (5.72 로는 4건 실패)
+시작: 2026-12-19T12:00:03Z · 끝: 2026-12-19T12:04:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50484659729
 
 ── 작업: build → success
   1. Set up job → success
