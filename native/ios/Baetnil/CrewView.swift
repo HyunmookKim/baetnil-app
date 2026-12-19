@@ -43,6 +43,7 @@ struct CrewDest: View {
         case "ranks": RanksScreen(boatId: boatId)
         case "tasks": MyTasksScreen()
         case "joins": JoinReqsScreen(boatId: boatId)
+        case "spec": SpecScreen(boatId: boatId)       // 옛 계류장 › 제원 (openBoat('spec'))
         default: PublishScreen(boatId: boatId)
         }
     }
