@@ -1,6 +1,9 @@
 package kr.baetnil.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -8,6 +11,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -26,7 +32,7 @@ import kr.baetnil.app.t
 //   칸 안 맨 위 「지금 출발 / 지금 도착 (시각·위치·날씨)」 — 이미 시각을 적었으면 안 내민다(덮어쓸 일이 없어야 한다).
 //   도착을 누른 뒤 오늘 도착한 것이면 「다시 시작」. 도착 시각이 있으면 도착 날짜 칸(며칠짜리 항해).
 //   날씨 한 줄 + [날씨 불러오기 / 새로고침], 좌표 한 줄 + [지금 여기 / 다시] · [지도에서] · [삭제].
-//   ※ 옛 앱은 중간 기록(log:)에도 같은 날씨 · 좌표를 붙인다. 새 앱에는 중간 기록 칸이 아직 없어 출발 · 도착만이다.
+//   중간 기록(log:<번호>)도 같은 날씨 · 좌표 줄을 쓴다 (옛 logRows · posOf · posPut · wxCapture 의 log: 갈래).
 object Leg {
     private fun hm(s: String?): java.time.LocalTime? =
         Regex("^(\\d{1,2}):(\\d{2})").find((s ?: "").trim())?.let { runCatching { java.time.LocalTime.of(it.groupValues[1].toInt(), it.groupValues[2].toInt()) }.getOrNull() }
@@ -52,8 +58,73 @@ object Leg {
         if (d < 0) d += 24
         return r1(d)
     }
-    // 옛 engineHoursFromLogs — 중간 기록(엔진 켜고 끔)이 없으면 출발부터 도착까지 켜 둔 것으로 본다
-    fun engineHours(o: JsonObject): Double? = sailHours(o)
+    // ── 중간 기록 (옛 LOG_KINDS_COMMON · LOG_KINDS_BY_TYPE · SAIL_ENGINE · logEngine · logKinds · isFishing)
+    private val LOG_COMMON = listOf("엔진ON", "엔진OFF", "기항", "묘박", "급유", "고장", "관측", "기타")
+    private val LOG_BY_TYPE = mapOf("sail" to listOf("세일 올림", "세일 내림", "리프"), "power" to emptyList(),
+        "fishing" to listOf("포인트", "투망", "양망", "어군탐지"), "other" to emptyList())
+    // 세일을 올리면 엔진을 끈 것으로, 내리면 켠 것으로 본다 (짐작일 뿐이라 기록마다 직접 켬/끔/그대로를 고를 수 있다)
+    val SAIL_ENGINE = mapOf("세일 올림" to "엔진OFF", "세일 내림" to "엔진ON")
+    fun logEngine(g: JsonObject?): String {
+        if (g == null) return "keep"
+        g.s("eng")?.let { if (it == "on" || it == "off" || it == "keep") return it }   // 직접 정한 값이 먼저
+        val k = g.s("kind")
+        if (k == "엔진ON") return "on"; if (k == "엔진OFF") return "off"
+        return when (SAIL_ENGINE[k]) { "엔진ON" -> "on"; "엔진OFF" -> "off"; else -> "keep" }
+    }
+    // 옛 boatType — 배 종류 (MAINT_BY_TYPE 에 없는 종류는 other)
+    fun boatType(b: JsonObject?): String = typeBase(b?.s("type")).let { if (it in setOf("sail", "power", "fishing")) it else "other" }
+    fun logKinds(b: JsonObject?) = (LOG_BY_TYPE[boatType(b)] ?: emptyList()) + LOG_COMMON
+    fun logs(o: JsonObject) = o.arr("logs").mapNotNull { it as? JsonObject }
+    fun logOf(o: JsonObject, id: String) = logs(o).firstOrNull { it.s("id") == id }
+    fun putLog(o: JsonObject, id: String, f: (JsonObject) -> JsonObject): JsonObject =
+        JsonObject(o + ("logs" to JsonArray(o.arr("logs").map { e -> val g = e as? JsonObject; if (g != null && g.s("id") == id) f(g) else e })))
+    fun isLog(slot: String) = slot.startsWith("log:")
+    private fun lid(slot: String) = slot.removePrefix("log:")
+    // 옛 voyLogMs — 중간 기록이 실제로 언제였나 (며칠짜리 항해). 기록을 만든 때(id 앞자리)에 가장 가까운 날을 고른다
+    fun logMs(o: JsonObject, g: JsonObject?, after: Long? = null): Long? {
+        val a = outMs(o) ?: return null; val b = inMs(o)
+        val tm = hm(g?.s("time")) ?: return null
+        val made = Regex("^(\\d{12,14})").find(g?.s("id") ?: "")?.groupValues?.get(1)?.toLongOrNull()
+        val d0 = java.time.Instant.ofEpochMilli(a).atZone(z).toLocalDate()
+        val days = Math.ceil(((b ?: a) - d0.atStartOfDay(z).toInstant().toEpochMilli()) / 86_400_000.0).toInt() + 1
+        var best: Long? = null
+        for (k in 0..days) {
+            val x = d0.plusDays(k.toLong()).atTime(tm).atZone(z).toInstant().toEpochMilli()
+            if (x < a || (b != null && x > b)) continue
+            if (made != null && made > 0) { if (best == null || Math.abs(x - made) < Math.abs(best - made)) best = x }
+            else if (after == null || x >= after) { best = x; break }
+        }
+        return best
+    }
+    // 옛 engineHoursFromLogs — 중간 기록의 엔진ON/OFF(세일 올림·내림 포함)로 켠 시간을 더한다. 아무 기록도 없으면 내내 켠 것으로 본다
+    fun engineHours(o: JsonObject): Double? {
+        if (multiDay(o)) {
+            // 옛 engineHoursMultiDay — 셈은 같고 시각 대신 진짜 때(ms)로 센다
+            val a = outMs(o) ?: return null; val b = inMs(o) ?: return null
+            if (b < a) return null
+            var prev = a
+            val evs = logs(o).map { it to logEngine(it) }.filter { it.second != "keep" }.mapNotNull { (g, e) ->
+                val ms = logMs(o, g, prev); if (ms != null) prev = ms
+                ms?.let { it to (e == "on") } }.sortedBy { it.first }
+            var on = true; var last = a; var total = 0L
+            evs.forEach { (tt, e) -> if (on) total += tt - last; on = e; last = tt }
+            if (on) total += b - last
+            return r1(maxOf(0.0, minOf((b - a).toDouble(), total.toDouble()) / 3_600_000.0))
+        }
+        val a = hm(o.s("timeOut"))?.toSecondOfDay()?.div(3600.0) ?: return null
+        val b0 = hm(o.s("timeIn"))?.toSecondOfDay()?.div(3600.0) ?: return null
+        val end = if (b0 < a) b0 + 24 else b0
+        val evs = logs(o).mapNotNull { g ->
+            val e = logEngine(g); if (e == "keep") return@mapNotNull null      // 엔진을 건드리지 않은 기록은 넘긴다
+            var tt = hm(g.s("time"))?.toSecondOfDay()?.div(3600.0) ?: return@mapNotNull null
+            if (tt < a) tt += 24                                                 // 자정 넘김
+            maxOf(a, minOf(end, tt)) to (e == "on")
+        }.sortedBy { it.first }
+        var on = true; var last = a; var total = 0.0                             // 출발 시점에는 켜 놓고 나간다
+        evs.forEach { (tt, e) -> if (on) total += tt - last; on = e; last = tt }
+        if (on) total += end - last
+        return r1(maxOf(0.0, minOf(end - a, total)))
+    }
     fun withHours(o: JsonObject): JsonObject {
         val m = o.toMutableMap()
         sailHours(o)?.let { m["hours"] = JsonPrimitive(it) }
@@ -64,7 +135,17 @@ object Leg {
     fun wxKey(slot: String) = if (slot == "out") "wxOut" else "wxIn"
     fun timeKey(slot: String) = if (slot == "out") "timeOut" else "timeIn"
     fun nowHm(): String = java.time.LocalTime.now().let { "%02d:%02d".format(it.hour, it.minute) }
-    fun pos(o: JsonObject, slot: String): JsonObject? = (o[posKey(slot)] as? JsonObject)?.takeIf { it.n("lat") != null && it.n("lon") != null }
+    // 자리마다 읽고 쓰는 문 하나 (옛 posOf · posPut) — 중간 기록이면 그 기록 안
+    fun timeOf(o: JsonObject, slot: String): String = (if (isLog(slot)) logOf(o, lid(slot))?.s("time") else o.s(timeKey(slot))) ?: ""
+    fun putTime(o: JsonObject, slot: String, v: String): JsonObject =
+        if (isLog(slot)) putLog(o, lid(slot)) { JsonObject(it + ("time" to JsonPrimitive(v))) } else JsonObject(o + (timeKey(slot) to JsonPrimitive(v)))
+    fun wxOf(o: JsonObject, slot: String): JsonElement? = if (isLog(slot)) logOf(o, lid(slot))?.get("wx") else o[wxKey(slot)]
+    fun putWx(o: JsonObject, slot: String, v: JsonElement): JsonObject =
+        if (isLog(slot)) putLog(o, lid(slot)) { JsonObject(it + ("wx" to v)) } else JsonObject(o + (wxKey(slot) to v))
+    fun putPos(o: JsonObject, slot: String, v: JsonElement): JsonObject =
+        if (isLog(slot)) putLog(o, lid(slot)) { JsonObject(it + ("pos" to v)) } else JsonObject(o + (posKey(slot) to v))
+    fun pos(o: JsonObject, slot: String): JsonObject? = (if (isLog(slot)) logOf(o, lid(slot))?.get("pos") else o[posKey(slot)])
+        .let { it as? JsonObject }?.takeIf { it.n("lat") != null && it.n("lon") != null }
     fun fmtWhen(ts: Long): String = java.time.Instant.ofEpochMilli(ts).atZone(z).toLocalDateTime().let {
         "%04d-%02d-%02d %02d:%02d".format(it.year, it.monthValue, it.dayOfMonth, it.hour, it.minute) }
     fun numS(v: Double) = if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()
@@ -76,9 +157,15 @@ object Leg {
         val src: Triple<Double, Double, Pair<String, Int>> = when {
             p != null -> Triple(p.n("lat")!!, p.n("lon")!!, "" to 1)
             cur?.n("lat") != null && cur.n("lon") != null -> Triple(cur.n("lat")!!, cur.n("lon")!!, (cur.s("name") ?: "") to 0)
-            else -> { Say.tell(t("날씨 지점이 설정되지 않았습니다. 날씨 탭에서 지점을 먼저 지정해 주세요.")); return o[wxKey(slot)] ?: JsonNull }
+            else -> { Say.tell(t("날씨 지점이 설정되지 않았습니다. 날씨 탭에서 지점을 먼저 지정해 주세요.")); return wxOf(o, slot) ?: JsonNull }
         }
-        val ts = if (slot == "in") inMs(o) else outMs(o)
+        // ★ 도착은 도착 날짜로, 며칠짜리 항해의 중간 기록은 그 기록의 날로 (옛 wxCapture 5.24)
+        val ts = when {
+            slot == "in" -> inMs(o)
+            isLog(slot) && multiDay(o) -> logMs(o, logOf(o, lid(slot)))
+            isLog(slot) -> { val d = day(o.s("date")); val tm = hm(logOf(o, lid(slot))?.s("time")); if (d == null || tm == null) null else d.atTime(tm).atZone(z).toInstant().toEpochMilli() }
+            else -> outMs(o)
+        }
         if (ts == null) return buildJsonObject { put("text", t("시각을 먼저 입력해 주세요")); put("at", ""); put("spot", "") }
         return try {
             val d = Wx.atPoint(src.first, src.second) ?: throw Exception(t("인터넷 확인"))
@@ -127,15 +214,15 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
     val scope = rememberCoroutineScope()
     val look = lookOf(Store.theme.collectAsState().value)
     val grey = OldColor.of(0x7B8794, look)
-    val fix = rememberFix(if (slot == "out") "항해일지 출발 위치" else "항해일지 도착 위치")
+    val log = Leg.isLog(slot)
+    val fix = rememberFix(if (log) "항해일지 중간 기록 위치" else if (slot == "out") "항해일지 출발 위치" else "항해일지 도착 위치")
     var pick by remember { mutableStateOf(false) }
-    val tk = Leg.timeKey(slot); val wk = Leg.wxKey(slot); val pk = Leg.posKey(slot)
     val cur = rememberUpdatedState(o)
     // 그 자리 날씨를 받아 넣는다 — 받는 동안 「불러오는 중…」
     fun wx(x: JsonObject) = scope.launch {
-        set(JsonObject(x + (wk to buildJsonObject { put("text", t("불러오는 중…")); put("at", ""); put("spot", "") })))
+        set(Leg.putWx(x, slot, buildJsonObject { put("text", t("불러오는 중…")); put("at", ""); put("spot", "") }))
         val w = Leg.capture(x, slot)
-        val y = JsonObject(cur.value + (wk to w)); set(y); kr.baetnil.app.Trk.saveVoyage(y)
+        val y = Leg.putWx(cur.value, slot, w); set(y); kr.baetnil.app.Trk.saveVoyage(y)
     }
     // 옛 posHere — quiet 는 앱이 스스로 부른 것(출항 · 입항 단추). 아니면 비어 있는 시각을 지금으로 넣고 날씨도 받는다
     fun here(x0: JsonObject, quiet: Boolean, after: ((JsonObject) -> Unit)? = null) {
@@ -147,26 +234,27 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
                 after?.invoke(x)
             } else {
                 val at = buildJsonObject { put("lat", fix5(ll.lat)); put("lon", fix5(ll.lon)); put("acc", JsonNull) }
-                var y = JsonObject(x + (pk to at) + ("seed" to JsonPrimitive(false)))
+                var y = JsonObject(Leg.putPos(x, slot, at) + ("seed" to JsonPrimitive(false)))
                 var stamped = ""
-                if (!quiet && (y.s(tk) ?: "").isBlank()) { stamped = Leg.nowHm(); y = Leg.withHours(JsonObject(y + (tk to JsonPrimitive(stamped)))) }
+                // 옛 posStampTime — 비어 있는 시각을 지금으로 (중간 기록이면 그 기록의 시각), 항해 · 엔진 시간도 다시
+                if (!quiet && Leg.timeOf(y, slot).isBlank()) { stamped = Leg.nowHm(); y = Leg.withHours(Leg.putTime(y, slot, stamped)) }
                 set(y); kr.baetnil.app.Trk.saveVoyage(y)
                 if (stamped.isNotEmpty()) {
                     wx(y)
-                    Say.tell(I18n.tsub("{what} 시각도 {t}로 함께 입력했습니다.", mapOf("what" to t(if (slot == "out") "출발" else "도착"), "t" to stamped)), kind = "good")
+                    Say.tell(I18n.tsub("{what} 시각도 {t}로 함께 입력했습니다.", mapOf("what" to t(if (log) "중간 기록" else if (slot == "out") "출발" else "도착"), "t" to stamped)), kind = "good")
                 }
                 after?.invoke(y)
             }
         }
     }
-    val time = (o.s(tk) ?: "").trim()
+    val time = Leg.timeOf(o, slot).trim()
     val auto by LegAuto.want.collectAsState()
     LaunchedEffect(auto) {
         if (slot == "out" && auto != null && auto == o.s("id")) { LegAuto.want.value = null; here(cur.value, true) { y -> wx(y) } }
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // 「한 번에」 단추 — 칸 안 맨 위. 이미 적어 둔 시각이 있으면 안 내민다
-        if (edit && time.isEmpty()) OkButton({
+        if (!log && edit && time.isEmpty()) OkButton({
             val now = Leg.nowHm()
             if (slot == "out") {
                 // 옛 departNow — 시각을 넣고, 위치를 잡고, 그 좌표로 날씨, 그리고 항적
@@ -209,8 +297,8 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
             }
         }
         // 옛 wxLine — 날씨 한 줄 + [날씨 불러오기 / 새로고침] (시각이 있을 때만)
-        val w = o[wk] as? JsonObject
-        val wt = Oth.wxText(o[wk])
+        val w = Leg.wxOf(o, slot) as? JsonObject
+        val wt = Oth.wxText(Leg.wxOf(o, slot))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (w == null || wt.isEmpty()) Text(t("날씨 —"), Modifier.weight(1f), color = grey)
             else {
@@ -233,14 +321,158 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
         if (edit) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedButton({ here(o, false) }) { Text(t(if (p != null) "다시" else "지금 여기")) }
             OutlinedButton({ pick = true }) { Text(t("지도에서")) }
-            if (p != null) OutlinedButton({ val x = JsonObject(o + (pk to JsonNull)); set(x); kr.baetnil.app.Trk.saveVoyage(x) }) { Text(t("삭제")) }
+            if (p != null) OutlinedButton({ val x = Leg.putPos(o, slot, JsonNull); set(x); kr.baetnil.app.Trk.saveVoyage(x) }) { Text(t("삭제")) }
         }
     }
     // 옛 posPick — 지도를 눌러 그 자리를 찍는다 (manual)
     if (pick) LegPick(Leg.pos(o, slot)?.let { LL(it.n("lat")!!, it.n("lon")!!) }, { pick = false }) { ll ->
         pick = false
-        val x = JsonObject(cur.value + (pk to buildJsonObject { put("lat", fix5(ll.lat)); put("lon", fix5(ll.lon)); put("acc", JsonNull); put("manual", true) }) + ("seed" to JsonPrimitive(false)))
+        val x = JsonObject(Leg.putPos(cur.value, slot, buildJsonObject { put("lat", fix5(ll.lat)); put("lon", fix5(ll.lon)); put("acc", JsonNull); put("manual", true) }) + ("seed" to JsonPrimitive(false)))
         set(x); kr.baetnil.app.Trk.saveVoyage(x)
+    }
+}
+
+// 옛 logShowOnMap — 목록의 한 줄에서 항적 지도를 그 자리로 옮긴다 (지도가 이것을 본다)
+object VoyMapGo { val want = kotlinx.coroutines.flow.MutableStateFlow<Pair<String, LL>?>(null) }
+
+/**
+ * 옛 logRows — 출발과 도착 사이의 「중간 기록」 칸들 + 「+ 중간 기록 추가」
+ *   고칠 때: 머리(중간 기록 · 삭제) · 시각 · 종류 / 내용 / 엔진 켜짐 · 꺼짐 · 그대로, 날씨 · 좌표 줄, 지도에서 보기
+ *   볼 때: 머리(시각 · 종류 · 엔진 켜짐/꺼짐) · 내용
+ *   ※ 옛 앱의 낚시배 포인트(수심 · 수온 · 미끼 · 채비 · 조과)와 항적 선을 눌러 꽂기는 아직 없다.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val boat by Store.boat.collectAsState(initial = null)
+    val grey = OldColor.of(0x7B8794, look)
+    val cur = rememberUpdatedState(o)
+    val fresh = remember { mutableStateOf<String?>(null) }   // 방금 더한 것 — 위치 · 날씨를 잡는다 (옛 logAdd → posHere(quiet) → wxCapture)
+    // 옛 logField — 종류 · 시각 · 엔진이 바뀌면 엔진 시간도 따라 바뀐다 (사람이 두 번 계산하게 두면 반드시 어긋난다)
+    fun field(id: String, k: String, v: JsonElement) {
+        var x = JsonObject(Leg.putLog(cur.value, id) { JsonObject(it + (k to v)) } + ("seed" to JsonPrimitive(false)))
+        if (k == "kind" || k == "time" || k == "eng") {
+            val m = x.toMutableMap()
+            Leg.engineHours(x)?.let { m["engineH"] = JsonPrimitive(it) }
+            Leg.sailHours(x)?.let { if ((x.s("hours") ?: "").isBlank()) m["hours"] = JsonPrimitive(it) }
+            x = JsonObject(m)
+        }
+        if (k == "time" && (v as? JsonPrimitive)?.content.isNullOrEmpty()) x = Leg.putWx(x, "log:$id", JsonNull)
+        set(x); kr.baetnil.app.Trk.saveVoyage(x)
+    }
+    val list = Leg.logs(o).sortedBy { it.s("time") ?: "" }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (list.isEmpty() && !edit) Text(t("기록 없음"), Modifier.padding(horizontal = 12.dp), color = grey, fontSize = 11.sp)
+        list.forEach { g ->
+            val id = g.s("id") ?: return@forEach
+            val slot = "log:$id"
+            val eng = Leg.logEngine(g)
+            // 옛 .legc.mid — 왼쪽 노란 띠 (지도의 중간 기록 깃발과 같은 색)
+            val yel = OldColor.of(0xFFD24A, look)
+            Column(Modifier.fillMaxWidth().background(OldColor.of(0x0C1E30, 0.55, look), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .border(1.dp, OldColor.of(0x1E4060, look), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .drawBehind { drawRect(yel, size = androidx.compose.ui.geometry.Size(5.dp.toPx(), size.height)) }
+                .padding(start = 15.dp, end = 10.dp, top = 2.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(Modifier.padding(top = 9.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.foundation.layout.Box(Modifier.size(11.dp).background(yel, androidx.compose.foundation.shape.CircleShape))
+                    if (edit) {
+                        Text(t("중간 기록"), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(0xDFE6EE, look))
+                        Spacer(Modifier.weight(1f))
+                        TextButton({ val x = JsonObject(cur.value + ("logs" to JsonArray(cur.value.arr("logs").filter { (it as? JsonObject)?.s("id") != id }))); set(x); kr.baetnil.app.Trk.saveVoyage(x) }) { Text(t("삭제")) }
+                    } else {
+                        Text(g.s("time")?.ifBlank { null } ?: t("시각 없음"), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(0xDFE6EE, look))
+                        Text(t(g.s("kind") ?: ""), fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0x9ED0F5, look))
+                        if (eng != "keep") Text(t("엔진") + " " + t(if (eng == "on") "켜짐" else "꺼짐"),
+                            Modifier.background(OldColor.of(if (eng == "on") 0x14304A else 0x2A1A1A, look), androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
+                            color = OldColor.of(if (eng == "on") 0x7AEFAA else 0xFF9A8A, look), fontSize = 12.sp)
+                    }
+                }
+                if (edit) {
+                    // ★ 고치는 칸은 한 줄에 몰아넣지 않는다 — 시각·종류 / 내용 / 엔진, 세 줄
+                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        HmField(g.s("time") ?: "") { v -> field(id, "time", JsonPrimitive(v)); fresh.value = "wx:$id" }
+                        var open by remember { mutableStateOf(false) }
+                        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                            OutlinedButton({ open = true }, Modifier.fillMaxWidth()) {
+                                val kinds = Leg.logKinds(boat)
+                                Text(t(if (g.s("kind") in kinds) g.s("kind")!! else kinds.first()))
+                            }
+                            DropdownMenu(open, { open = false }) {
+                                Leg.logKinds(boat).forEach { k -> DropdownMenuItem({ Text(t(k)) }, { open = false; field(id, "kind", JsonPrimitive(k)) }) }
+                            }
+                        }
+                    }
+                    var txt by remember(g.s("text")) { mutableStateOf(g.s("text") ?: "") }
+                    OutlinedTextField(txt, { txt = it }, Modifier.fillMaxWidth().onFocusChanged { f -> if (!f.isFocused && txt != (g.s("text") ?: "")) field(id, "text", JsonPrimitive(txt)) },
+                        placeholder = { Text(t("내용")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(t("엔진"), color = grey, fontSize = 12.sp)
+                        listOf("on" to "켜짐", "off" to "꺼짐", "keep" to "그대로").forEach { (v, l) ->
+                            val on = eng == v
+                            Text(t(l), Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(7.dp))
+                                .background(OldColor.of(if (on) 0x2A5A8A else 0x0C1E30, look))
+                                .border(1.dp, OldColor.of(if (on) 0x4AD9FF else 0x24486C, look), androidx.compose.foundation.shape.RoundedCornerShape(7.dp))
+                                .clickable { field(id, "eng", JsonPrimitive(v)) }.padding(horizontal = 9.dp, vertical = 5.dp),
+                                color = OldColor.of(if (on) 0xDFF2FF else 0x8AB4D8, look), fontSize = 11.5.sp)
+                        }
+                    }
+                } else if (!g.s("text").isNullOrBlank()) Text(g.s("text")!!, fontWeight = FontWeight.Bold)
+                // 날씨 · 좌표 줄 (옛 wxLine · posLine 의 log: 갈래)
+                LegBox(o, slot, edit, set)
+                if (Leg.pos(o, slot) != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    OutlinedButton({ Leg.pos(o, slot)?.let { p -> VoyMapGo.want.value = slot to LL(p.n("lat")!!, p.n("lon")!!) } }) { Text(t("지도에서 보기")) }
+                }
+            }
+        }
+        // 옛 .legadd — 출발과 도착 사이에, 크게 (사장님 지적: 「중간기록 버튼도 찾기어렵고」)
+        if (edit) Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .background(OldColor.of(0x14304A, 0.35, look))
+            .border(1.5.dp, OldColor.of(0x2A5A8A, look), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .clickable {
+                // 옛 logAdd — 지금 시각 · 종류(낚시배는 포인트, 아니면 세일)
+                val g = buildJsonObject {
+                    put("id", Store.newId()); put("time", Leg.nowHm()); put("kind", if (Leg.boatType(boat) == "fishing") "포인트" else "세일")
+                    put("text", ""); put("wx", JsonNull); put("pos", JsonNull)
+                }
+                val x = JsonObject(cur.value + mapOf("logs" to JsonArray(cur.value.arr("logs") + g), "seed" to JsonPrimitive(false)))
+                set(x); kr.baetnil.app.Trk.saveVoyage(x)
+                fresh.value = "pos:" + g.s("id")
+            }.padding(horizontal = 10.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(t("+ 중간 기록 추가"), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(0x9ED0F5, look))
+            Text(t("출발과 도착 사이에 있었던 일"), Modifier.padding(top = 4.dp), fontSize = 11.5.sp, color = grey)
+        }
+    }
+    // ★ 위치를 먼저 잡고 그 좌표로 날씨를 받는다 (중간 기록은 자리가 매번 다르다). 시각을 고치면 그 시각 날씨를 다시
+    val f = fresh.value
+    if (f != null) LogAuto(cur.value, f, edit, set) { fresh.value = null }
+}
+
+// 방금 더한 중간 기록의 위치 · 날씨를 한 번 잡는다 (옛 logAdd 의 posHere('log:'+lid, id, true, () => wxCapture(…)) · logField('time') 의 wxCapture)
+@Composable
+private fun LogAuto(o: JsonObject, job: String, edit: Boolean, set: (JsonObject) -> Unit, done: () -> Unit) {
+    val fix = rememberFix("항해일지 중간 기록 위치")
+    val cur = rememberUpdatedState(o)
+    LaunchedEffect(job) {
+        val id = job.substringAfter(":"); val slot = "log:$id"
+        suspend fun wx(x: JsonObject) {
+            if (Leg.timeOf(x, slot).isBlank()) return
+            set(Leg.putWx(x, slot, buildJsonObject { put("text", t("불러오는 중…")); put("at", ""); put("spot", "") }))
+            val w = Leg.capture(x, slot)
+            val y = Leg.putWx(cur.value, slot, w); set(y); kr.baetnil.app.Trk.saveVoyage(y)
+        }
+        if (job.startsWith("wx:")) { wx(cur.value); done(); return@LaunchedEffect }
+        if (!edit) { done(); return@LaunchedEffect }
+        val got = kotlinx.coroutines.CompletableDeferred<LL?>()
+        fix(true, 10_000L) { ll -> got.complete(ll) }
+        val ll = got.await()
+        var x = cur.value
+        if (ll != null) {
+            x = JsonObject(Leg.putPos(x, slot, buildJsonObject { put("lat", fix5(ll.lat)); put("lon", fix5(ll.lon)); put("acc", JsonNull) }) + ("seed" to JsonPrimitive(false)))
+            set(x); kr.baetnil.app.Trk.saveVoyage(x)
+        }
+        wx(x)
+        done()
     }
 }
 

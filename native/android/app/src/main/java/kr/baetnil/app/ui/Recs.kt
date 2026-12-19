@@ -269,7 +269,25 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                     fields.forEach { f ->
                         // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
                         if (voy && f.key == "crew") { TrkBox(o); TrkPubBox(o) { x -> o = x }; RideBox(o, !locked) { x -> o = x }; CrewPickRow(o, !locked) { x -> o = x } }
+                        // 옛 앱 — 출발 칸과 도착 칸 사이에 중간 기록 (출발 → 중간 기록 → 도착 순서로 읽힌다)
+                        if (voy && !Ride.isPlan(o) && f.key == "to") LogsBox(o, !locked) { x -> o = x }
                         Field(f, o, !locked, seed = k.kind == "maint") { v -> set(f.key, v) }
+                        // 옛 fillSailHours · fillEngineHours — 칸 옆 계산 단추
+                        if (voy && !locked && !Ride.isPlan(o) && (f.key == "hours" || f.key == "engineH")) {
+                            val eng = f.key == "engineH"
+                            TextButton({
+                                val h = if (eng) Leg.engineHours(o) else Leg.sailHours(o)
+                                if (h == null) { Say.tell(t("출발 시각과 도착 시각을 먼저 입력해 주세요")); return@TextButton }
+                                if (!eng) { set("hours", JsonPrimitive(h)); return@TextButton }
+                                val n = Leg.logs(o).count { Leg.SAIL_ENGINE.containsKey(it.s("kind")) || it.s("kind") == "엔진ON" || it.s("kind") == "엔진OFF" }
+                                if (n > 0) set("engineH", JsonPrimitive(h))
+                                else actScope.launch {
+                                    if (Say.ask(t("중간 기록에 엔진을 끄고 켠 기록이 없습니다.\n\n") +
+                                            kr.baetnil.app.I18n.tsub("항해 내내 엔진을 켠 것으로 간주하고 {h}시간으로 입력할까요?", mapOf("h" to Leg.numS(h))) + "\n" +
+                                            t("세일링을 하셨다면 중간 기록에 \"세일 올림\"을 먼저 추가해 주세요."), ok = t("추가"))) set("engineH", JsonPrimitive(h))
+                                }
+                            }) { Text(t(if (eng) "중간 기록으로 계산" else "출발·도착 시각으로 계산")) }
+                        }
                         // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
                         if (voy && f.key == "crew") PlanNotiBox(o) { x -> o = x }
                         // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
@@ -428,6 +446,9 @@ private fun VoyageMap(o: JsonObject) {
     val line = remember(o) { TrkView.line(o)?.map { MPt(it.lat, it.lon, brk = it.brk) } }
     val has = remember(o) { TrkView.has(o) { t(it) } }
     LaunchedEffect(vid) { st.fit() }
+    // 옛 logShowOnMap — 목록의 중간 기록에서 「지도에서 보기」 를 누르면 지도를 그 자리로 옮기고 깃발을 도드라지게
+    val go by VoyMapGo.want.collectAsState()
+    LaunchedEffect(go) { go?.let { (key, ll) -> st.go(ll.lat, ll.lon); st.hot = key; VoyMapGo.want.value = null } }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t("항적"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)

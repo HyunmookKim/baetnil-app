@@ -63,3 +63,5 @@ SpecUi.kt	suspend fun delay(timeMillis: Long): Unit
 Recs.kt	suspend fun delay(timeMillis: Long): Unit
 LegUi.kt	suspend fun delay(timeMillis: Long): Unit
 PinMap.kt	suspend fun plan(c: <ERROR TYPE REF: Symbol not found for Context>, rec: JsonObject): Pic?
+LegUi.kt	suspend fun await(): LL?
+LegUi.kt	suspend fun wx(x: JsonObject): Unit
