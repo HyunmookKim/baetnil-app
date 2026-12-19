@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #509
+워크플로: iOS build check (ios-check) #510
 결과: success
-커밋: 0fe5d77 아이폰 5.71 다시 올리기 (배포 인증서 한도 — 2027/10/31 만료분 CJ6VUP2FLN 폐기 뒤)
-시작: 2026-12-19T05:13:52Z · 끝: 2026-12-19T05:17:45Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50447669816
+커밋: f071e4e 고객센터 · 건의하기 (안드로이드): 옛 openSupport 그대로 — 문의 유형(오류 신고 · 건의 · 질문하기 · 그 …
+시작: 2026-12-19T05:35:29Z · 끝: 2026-12-19T05:40:05Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50449665231
 
 ── 작업: build → success
   1. Set up job → success
