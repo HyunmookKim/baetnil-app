@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #520
+워크플로: iOS build check (ios-check) #521
 결과: success
-커밋: 83d7222 5.72 — 처음 온 사람의 길: 내 배 첫 칸 정비 · 로그인 안 했으면 위쪽 띠 「로그인」(누르면 계정) · 시작하기 맨…
-시작: 2026-12-19T06:17:13Z · 끝: 2026-12-19T06:20:52Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50453432158
+커밋: 046fb54 정비 · 장비 · 수리 도면 핀 (안드로이드): 옛 #mrMapWrap 그대로 — 갈래마다 「도면」/「목록」, 도면 줄(평면…
+시작: 2026-12-19T06:18:32Z · 끝: 2026-12-19T06:22:48Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50453557053
 
 ── 작업: build → success
   1. Set up job → success
