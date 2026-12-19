@@ -28239,7 +28239,7 @@ function lkAdd(rect, zone, label){
 // 도형은 그림일 뿐이고, 물품은 수납칸에만 들어간다.
 // 앱 버전. 여기 한 곳만 고치면 화면 표시가 따라온다.
 // sw.js 의 캐시 이름(baetnil-x.y)과 같아야 한다 — 검사에서 확인한다.
-const APP_VER = '5.72';
+const APP_VER = '5.73';
 // 수납칸 모양. 좌표(x,y,w,h)는 그대로 두고 겉모습만 바꾼다 —
 // 옛 칸은 shape 가 없으므로 저절로 네모가 된다.
 const LK_SHAPES = [
@@ -53977,6 +53977,8 @@ window.__boot = 'start';
     };
     window.__pub = {
       async put(boatId, data){
+        // ★ 5.73 — 심사용 계정의 배는 밖에 내보내지 않는다. 이미 나가 있는 사본은 이 자리에서 거둔다.
+        if(amReview()){ try{ await deleteDoc(doc(fdb, 'boatPublic', String(boatId))); }catch(_){} bust('explore:0'); bust('explore:1'); return; }
         await setDoc(doc(fdb, 'boatPublic', String(boatId)),
           Object.assign({}, data, { owner: fauth.currentUser ? fauth.currentUser.uid : '' }));
         bust('explore:0'); bust('explore:1');
@@ -54076,7 +54078,13 @@ window.__boot = 'start';
     //   올릴 때 검사 계정이면 e2e 표를 달고, 목록·찾기에서 검사 계정이 아니면 그 표가 있는 것을 뺀다.
     //   검사 계정끼리는 서로 보인다(신고·차단 검사가 남의 글을 봐야 한다).
     const E2E_RE = /^e2e-[a-z0-9]+-[ab]@baetnil\.com$/i;
-    const amE2E = () => { try{ const u = fauth.currentUser; return !!(u && E2E_RE.test(String(u.email || ''))); }catch(_){ return false; } };
+    // ★★ 5.73 — 애플 심사용 계정(test@test.com)도 검사 계정과 똑같이 다른 사람에게 안 보이게 한다.
+    //   사장님 사진(2026-12-19): 배 둘러보기에 「심사용 배」 — 「심사용배는 갑자기 왜 튀어나왔냐」.
+    //   5.71 을 심사에 낸 날 심사용 계정의 배가 공개 사본(boatPublic)으로 올라왔다. 거르기는 자동검사 계정만 보고 있었다.
+    //   ★ 그 계정이 쓴 글·장터·정박지에는 e2e 표가 붙어 다른 사람 목록에서 빠지고, 그 계정끼리는 보인다(심사자가 자기 글을 본다).
+    const REVIEW_EMAIL = 'test@test.com';
+    const amReview = () => { try{ const u = fauth.currentUser; return !!(u && String(u.email || '').toLowerCase() === REVIEW_EMAIL); }catch(_){ return false; } };
+    const amE2E = () => { try{ const u = fauth.currentUser; return !!(u && (E2E_RE.test(String(u.email || '')) || amReview())); }catch(_){ return false; } };
     const e2eMark = body => { try{ if(body && amE2E()) body.e2e = true; }catch(_){} return body; };
     const e2eHide = rows => amE2E() ? rows : (rows || []).filter(x => !(x && x.e2e === true));
     // ★★★ 5.30 — 「검사 계정이든 글이든 다 … 진짜 어플에 안보이게 해라」 (사장님, 2026-10-01)
@@ -54085,7 +54093,7 @@ window.__boot = 'start';
     //   ① 검사 계정은 명부(users)에 e2e 표를 남긴다 — 운영자 화면이 그 표로 사람을 알아본다.
     //   ② 표가 생기기 전에 남은 것은 이름으로 알아본다 — 검사는 늘 「자동검사배」·「[자동검사]」 를 쓴다.
     //   ③ 검사 계정끼리는 서로 보인다(신고·차단 검사가 남의 것을 봐야 한다).
-    const E2E_NAME = /자동검사/;
+    const E2E_NAME = /자동검사|심사용/;   // ★ 5.73 — 「심사용 배」 처럼 표가 생기기 전에 남은 심사용 것도 이름으로
     const e2eNamed = x => { try{ return !!x && [x.name, x.title, x.boatName, x.byName, x.ownerName, x.snap && x.snap.title]
       .some(v => E2E_NAME.test(String(v || ''))); }catch(_){ return false; } };
     let e2eUidCache = null, e2eUidAt = 0;
