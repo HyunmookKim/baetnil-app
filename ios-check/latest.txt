@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #525
+워크플로: iOS build check (ios-check) #526
 결과: success
-커밋: 56fa33e 항해일지 중간 기록 (아이폰): 안드로이드 1bf76f3 와 같게 — LogsBox · Leg 중간 기록 셈(logEngin…
-시작: 2026-12-19T06:31:51Z · 끝: 2026-12-19T06:37:27Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50454816641
+커밋: b83b26f 계류장 › 배 소개 (안드로이드): 옛 openBoat('intro') · editIntro · addIntro('video…
+시작: 2026-12-19T06:34:45Z · 끝: 2026-12-19T06:45:02Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50455083263
 
 ── 작업: build → success
   1. Set up job → success
