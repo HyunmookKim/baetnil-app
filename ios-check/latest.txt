@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #522
+워크플로: iOS build check (ios-check) #523
 결과: success
-커밋: b2e31ec 5.72 스토어용 검사 — 안드로이드 15·14·13(release) · 아이폰 전체
-시작: 2026-12-19T06:19:23Z · 끝: 2026-12-19T06:25:07Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50453633287
+커밋: 67b6359 정비 · 장비 · 수리 도면 핀 (아이폰): 안드로이드 046fb54 와 같게 — 옛 #mrMapWrap · pinLayer…
+시작: 2026-12-19T06:23:48Z · 끝: 2026-12-19T06:28:25Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50454054018
 
 ── 작업: build → success
   1. Set up job → success
