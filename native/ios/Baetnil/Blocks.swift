@@ -25,9 +25,10 @@ enum Rich {
         return out.replacingOccurrences(of: "\u{00A0}", with: " ")
     }
 
-    private static func styled(_ txt: String, _ tags: [String], _ bold: Color?) -> AttributedString {
+    private static func styled(_ txt: String, _ tags: [String], _ bold: Color?, _ col: Color? = nil) -> AttributedString {
         var a = AttributedString(txt)   // 크기는 그리는 쪽이 정한다 — 굵기 · 기울임 · 밑줄 · 가운데줄만 쓴다
         if tags.contains("b") { a.inlinePresentationIntent = .stronglyEmphasized; if let bold { a.foregroundColor = bold } }
+        if let col { a.foregroundColor = col }
         if tags.contains("i") { a.inlinePresentationIntent = (a.inlinePresentationIntent ?? []).union(.emphasized) }
         if tags.contains("u") { a.underlineStyle = .single }
         if tags.contains("s") { a.strikethroughStyle = .single }
@@ -35,17 +36,20 @@ enum Rich {
     }
 
     /// 서식이 든 글자 (richSafe) — 허락한 꼬리표만 살리고 나머지는 알맹이 글자만
-    static func safe(_ html: String?, _ bold: Color? = nil) -> AttributedString {
+    //   ui = 앱이 쓴 사전 글자일 때만 — 꼬리표의 style="color:#…" 를 살린다 (옛 앱은 그런 글자를 innerHTML 로 넣었다.
+    //   사람이 쓴 글은 옛 richClean 처럼 색을 버린다). 색은 고른 모양에 맞춰 바꿔 준다 (OldColor).
+    static func safe(_ html: String?, _ bold: Color? = nil, ui: ((Int) -> Color)? = nil) -> AttributedString {
         let src = html ?? ""
         if !src.contains("<") { return AttributedString(unent(src)) }
         let map = ["b": "b", "strong": "b", "i": "i", "em": "i", "u": "u", "s": "s", "strike": "s", "del": "s"]
         var stack: [String] = []
+        var cols: [Color?] = []   // stack 과 같은 자리 — 그 꼬리표가 연 색
         var out = AttributedString()
         var i = src.startIndex
         while i < src.endIndex {
             let lt = src[i...].firstIndex(of: "<")
             let txt = String(src[i..<(lt ?? src.endIndex)])
-            if !txt.isEmpty { out += styled(unent(txt), stack, bold) }
+            if !txt.isEmpty { out += styled(unent(txt), stack, bold, cols.last(where: { $0 != nil }) ?? nil) }
             guard let lt else { break }
             guard let gt = src[lt...].firstIndex(of: ">") else { out += AttributedString(unent(String(src[lt...]))); break }
             let tag = src[src.index(after: lt)..<gt].trimmingCharacters(in: .whitespaces)
@@ -53,7 +57,14 @@ enum Rich {
             let name = String((close ? String(tag.dropFirst()) : tag).split(whereSeparator: { $0 == " " || $0 == "/" || $0 == "\t" || $0 == "\n" }).first ?? "").lowercased()
             if name == "br" { out += AttributedString("\n") }
             else if let k = map[name] {
-                if close { if let at = stack.lastIndex(of: k) { stack.remove(at: at) } } else { stack.append(k) }
+                if close { if let at = stack.lastIndex(of: k) { stack.remove(at: at); cols.remove(at: at) } }
+                else {
+                    stack.append(k)
+                    var c: Color? = nil
+                    if let ui, let r = tag.range(of: "color\\s*:\\s*#[0-9a-fA-F]{6}", options: .regularExpression),
+                       let v = Int(String(tag[r].suffix(6)), radix: 16) { c = ui(v) }
+                    cols.append(c)
+                }
             }
             i = src.index(after: gt)
         }

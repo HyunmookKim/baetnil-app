@@ -37,14 +37,17 @@ object Rich {
     }.replace(' ', ' ')
 
     /** 서식이 든 글자 (richSafe) — 허락한 꼬리표만 살리고 나머지는 알맹이 글자만 */
-    fun safe(html: String?, bold: androidx.compose.ui.graphics.Color? = null): AnnotatedString = buildAnnotatedString {
+    //   ui = 앱이 쓴 사전 글자일 때만 — 꼬리표의 style="color:#…" 를 살린다 (옛 앱은 그런 글자를 innerHTML 로 넣었다.
+    //   사람이 쓴 글은 옛 richClean 처럼 색을 버린다). 색은 고른 모양에 맞춰 바꿔 준다 (OldColor).
+    fun safe(html: String?, bold: androidx.compose.ui.graphics.Color? = null, ui: ((Int) -> androidx.compose.ui.graphics.Color)? = null): AnnotatedString = buildAnnotatedString {
         val src = html ?: ""
         if (!src.contains('<')) { append(unent(src)); return@buildAnnotatedString }
         val stack = ArrayList<String>()
+        val cols = ArrayList<androidx.compose.ui.graphics.Color?>()   // stack 과 같은 자리 — 그 꼬리표가 연 색
         var i = 0
         fun styleOf(tags: List<String>) = SpanStyle(
             fontWeight = if ("b" in tags) FontWeight.Bold else null,
-            color = if ("b" in tags && bold != null) bold else androidx.compose.ui.graphics.Color.Unspecified,
+            color = cols.lastOrNull { it != null } ?: if ("b" in tags && bold != null) bold else androidx.compose.ui.graphics.Color.Unspecified,
             fontStyle = if ("i" in tags) FontStyle.Italic else null,
             textDecoration = listOfNotNull(if ("u" in tags) TextDecoration.Underline else null, if ("s" in tags) TextDecoration.LineThrough else null)
                 .let { if (it.isEmpty()) null else TextDecoration.combine(it) })
@@ -59,7 +62,13 @@ object Rich {
             val close = tag.startsWith("/")
             val name = tag.removePrefix("/").split(Regex("[\\s/]"))[0].lowercase()
             if (name == "br") append("\n")
-            else map[name]?.let { k -> if (close) { val at = stack.lastIndexOf(k); if (at >= 0) stack.removeAt(at) } else stack.add(k) }
+            else map[name]?.let { k ->
+                if (close) { val at = stack.lastIndexOf(k); if (at >= 0) { stack.removeAt(at); cols.removeAt(at) } }
+                else {
+                    stack.add(k)
+                    cols.add(if (ui == null) null else Regex("color\\s*:\\s*#([0-9a-fA-F]{6})").find(tag)?.let { m -> ui(m.groupValues[1].toInt(16)) })
+                }
+            }
             i = gt + 1
         }
     }

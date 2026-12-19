@@ -541,7 +541,7 @@ private fun VoyageMap(o: JsonObject, onLine: ((Double, Double, String) -> String
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(t("위치를 기록하면 여기에 항적이 표시됩니다"), color = OldColor.of(0x9AA8B6, look), fontSize = px(12f), textAlign = TextAlign.Center)
                     // 옛 .trkempty — 어디를 누르면 되는지 · 「현재 위치를 출발 위치로 설정」
-                    Text(Rich.safe(t("출발·도착·중간 기록에서 <b style=\"color:#6FD9A0\">지금 여기</b> 또는 <b style=\"color:#8ab4d8\">지도에서</b>를 누르면 됩니다")),
+                    Text(Rich.safe(t("출발·도착·중간 기록에서 <b style=\"color:#6FD9A0\">지금 여기</b> 또는 <b style=\"color:#8ab4d8\">지도에서</b>를 누르면 됩니다"), ui = { OldColor.of(it, look) }),
                         color = OldColor.of(0x7B8794, look), fontSize = px(12f), textAlign = TextAlign.Center)
                     if (!Store.locked.collectAsState().value) OutlinedButton({ LegHere.want.value = vid }, Modifier.padding(top = 10.dp)) { Text(t("현재 위치를 출발 위치로 설정")) }
                 }

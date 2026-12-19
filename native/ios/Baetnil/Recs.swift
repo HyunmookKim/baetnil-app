@@ -483,7 +483,7 @@ private struct VoyageMap: View {
                 // 옛 앱 .trkempty — 점선 틀 · 가운데 글 · 어디를 누르면 되는지 · 「현재 위치를 출발 위치로 설정」
                 VStack(spacing: 6) {
                     Text(I18n.t("위치를 기록하면 여기에 항적이 표시됩니다")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x9AA8B6, look))
-                    Text(Rich.safe(I18n.t("출발·도착·중간 기록에서 <b style=\"color:#6FD9A0\">지금 여기</b> 또는 <b style=\"color:#8ab4d8\">지도에서</b>를 누르면 됩니다"), nil))
+                    Text(Rich.safe(I18n.t("출발·도착·중간 기록에서 <b style=\"color:#6FD9A0\">지금 여기</b> 또는 <b style=\"color:#8ab4d8\">지도에서</b>를 누르면 됩니다"), nil, ui: { OldColor.of($0, look) }))
                         .font(.system(size: 12)).foregroundStyle(OldColor.of(0x7B8794, look))
                     if !store.locked { Button(I18n.t("현재 위치를 출발 위치로 설정")) { LegHere.shared.want = o.id }.buttonStyle(.bordered).padding(.top, 4) }
                 }
