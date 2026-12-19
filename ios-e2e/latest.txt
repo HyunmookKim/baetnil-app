@@ -1,8 +1,8 @@
-워크플로: 아이폰 전체 기능 시뮬레이터 검사 (ios-e2e) #62
+워크플로: 아이폰 전체 기능 시뮬레이터 검사 (ios-e2e) #63
 결과: success
-커밋: 982a689 아이폰 전체 기능 시뮬레이터 검사
-시작: 2026-12-18T16:32:35Z · 끝: 2026-12-18T17:21:39Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50339140303
+커밋: fe4fa25 아이폰 전체 기능 시뮬레이터 검사
+시작: 2026-12-18T23:06:11Z · 끝: 2026-12-19T00:02:21Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50407367844
 
 ── 작업: e2e → success
   1. Set up job → success
