@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #507
+워크플로: iOS build check (ios-check) #508
 결과: success
-커밋: d026289 커넥터로 작업 시작 — 시험 (플레이 읽기, 아무것도 안 바꿈)
-시작: 2026-12-18T23:13:57Z · 끝: 2026-12-18T23:19:30Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50408494743
+커밋: 9faddea 5.71 스토어 올리기 — 안드로이드 정식(5071) · 아이폰 5.71 (검사 안드로이드 #158~160 · 아이폰 #63…
+시작: 2026-12-19T00:03:45Z · 끝: 2026-12-19T00:13:45Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50415140333
 
 ── 작업: build → success
   1. Set up job → success
