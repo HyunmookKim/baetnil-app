@@ -18,6 +18,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -262,6 +264,11 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
     }
 }
 
+// ★ 옛 planLate('set') — 「시각 직접 입력」 이면 출발 시각 칸으로 데려가 바로 고치게 한다 (Medisafe 「Set Time」).
+//   기록 창이 그 칸 열쇠를 보면 그 칸을 화면 가운데로 가져와 글자판을 띄운다.
+object RecFocus { val want = kotlinx.coroutines.flow.MutableStateFlow<String?>(null) }
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, set: (JsonElement) -> Unit) {
     val cur = o.s(f.key) ?: ""
@@ -325,12 +332,22 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, set
             }
         }
         else -> Row(verticalAlignment = Alignment.CenterVertically) {
+            val fr = remember { androidx.compose.ui.focus.FocusRequester() }
+            val biv = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+            val want by RecFocus.want.collectAsState()
+            LaunchedEffect(want) {
+                if (want == f.key && edit) {
+                    kotlinx.coroutines.delay(350)        // 옛 setTimeout 350 — 창이 다 그려진 뒤
+                    runCatching { biv.bringIntoView(); fr.requestFocus() }
+                    RecFocus.want.value = null
+                }
+            }
             OutlinedTextField(cur, { v ->
                 set(when (f.type) {
                     FT.Num -> if (v.isBlank()) JsonPrimitive("") else v.toDoubleOrNull()?.let { d -> if (f.int || d % 1.0 == 0.0) JsonPrimitive(d.toLong()) else JsonPrimitive(d) } ?: JsonPrimitive(v)
                     else -> JsonPrimitive(v)
                 })
-            }, Modifier.weight(1f), enabled = edit,
+            }, Modifier.weight(1f).focusRequester(fr).bringIntoViewRequester(biv), enabled = edit,
                 label = { Text(label) }, placeholder = if (f.ph.isNotEmpty()) ({ Text(t(f.ph)) }) else null,
                 supportingText = if (f.hint.isNotEmpty()) ({ Text(t(f.hint)) }) else null,
                 suffix = if (f.unit.isNotEmpty()) ({ Text(t(f.unit)) }) else null,

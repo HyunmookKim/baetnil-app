@@ -353,10 +353,28 @@ private struct VoyageMap: View {
     }
 }
 
+// ★ 옛 planLate('set') — 「시각 직접 입력」 이면 출발 시각 칸으로 데려가 바로 고치게 한다 (Medisafe 「Set Time」).
+//   기록 창이 그 칸 열쇠를 보면 그 칸에 글자판을 띄운다. 안드로이드 Recs.kt RecFocus 와 같다.
+@MainActor
+final class RecFocus: ObservableObject {
+    static let shared = RecFocus()
+    @Published var want: String? = nil
+}
+
 private struct FieldView: View {
     let f: F; let o: J; let edit: Bool; var seed = false; let set: (Any) -> Void
     @State private var hh = ""
     @State private var mm = ""
+    @ObservedObject private var rf = RecFocus.shared
+    @FocusState private var focused: Bool
+    private func takeFocus() {
+        guard rf.want == f.key, edit else { return }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 350_000_000)     // 옛 setTimeout 350 — 창이 다 그려진 뒤
+            focused = true
+            rf.want = nil
+        }
+    }
     var body: some View {
         let label = I18n.t(f.label)
         let cur = o.s(f.key) ?? ""
@@ -413,7 +431,7 @@ private struct FieldView: View {
                             if f.type == .num {
                                 if v.isEmpty { set("") } else if let d = Double(v) { set(f.int || d == d.rounded() ? Int64(d) as Any : d as Any) } else { set(v) }
                             } else { set(v) }
-                        })).keyboardType(f.type == .num ? .decimalPad : .default)
+                        })).keyboardType(f.type == .num ? .decimalPad : .default).focused($focused)
                     }
                     if !f.unit.isEmpty { Text(I18n.t(f.unit)) }
                 }.disabled(!edit)
@@ -421,6 +439,8 @@ private struct FieldView: View {
                 if seed && f.key == "name" && o.b("seed") { HStack(spacing: 0) { SeedBadge(); HelpBtn(key: "seed") } }
                 if !f.hint.isEmpty { Text(I18n.t(f.hint)).font(.caption).foregroundStyle(.secondary) }
             }
+            .onAppear { takeFocus() }
+            .onChange(of: rf.want) { _ in takeFocus() }
         }
     }
     private func push() {

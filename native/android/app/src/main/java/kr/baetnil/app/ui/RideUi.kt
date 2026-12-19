@@ -198,5 +198,7 @@ private suspend fun planStart(o: JsonObject, boat: JsonObject?, set: (JsonObject
     set(x); rideSave(x)
     if (rideWas) Ride.closePost(x, boat)
     // ★ 껍데기 앱이면 여기서부터 항적을 그린다 (옛 trkStartSay). 지난 항해로 적을 때는 켜지 않는다 (5.50)
+    // 옛 planLate('set') — 출발 시각 칸으로 데려가 바로 고치게 한다
+    if (how == "set") RecFocus.want.value = "timeOut"
     if (how == "now") kr.baetnil.app.Trk.startSay(x.s("id") ?: return)
 }

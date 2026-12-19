@@ -115,6 +115,8 @@ struct RideBox: View {
         if rideWas { x = x.with(["rideOn": false]) }      // 나갔으면 모집은 닫는다
         put(x)
         if rideWas { await Ride.closePost(x, boat) }
+        // 옛 planLate('set') — 출발 시각 칸으로 데려가 바로 고치게 한다
+        if how == "set" { RecFocus.shared.want = "timeOut" }
         // ★ 껍데기 앱이면 여기서부터 항적을 그린다 (옛 trkStartSay). 지난 항해로 적을 때는 켜지 않는다 (5.50)
         if how == "now" && !x.id.isEmpty { Trk.startSay(x.id) }
     }
