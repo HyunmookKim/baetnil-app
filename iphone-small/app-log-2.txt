@@ -1,0 +1,772 @@
+2026-12-19 12:30:50.288 App[51166:147056] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Library/Cookies/kr.baetnil.app.binarycookies
+⚡️  Loading app at capacitor://localhost...
+[ FirebaseAuthentication ]  <CapacitorFirebaseAuthentication.RuntimeError: 0x60000026a5e0>
+⚡️  To Native ->  App addListener 121121070
+⚡️  To Native ->  StatusBar setStyle 121121071
+⚡️  [log] - [baetnil-e2e] ACCOUNTS e2e-mxueblj7-a@baetnil.com e2e-mxueblj7-b@baetnil.com mode=full
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-app
+⚡️  TO JS {}
+⚡️  To Native ->  StatusBar setStyle 121121072
+⚡️  TO JS {}
+⚡️  WebView loaded
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-app
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-firestore
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-firestore
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-auth
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-auth
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-storage
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-storage
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-functions
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-functions
+⚡️  [log] - [baetnil-boot] 시작하기
+⚡️  [log] - [baetnil-boot] 자료방
+⚡️  [log] - [baetnil-boot] 로그인
+⚡️  [log] - [baetnil-boot] 사진창고
+⚡️  [log] - [baetnil-boot] 붙었습니다
+⚡️  To Native ->  BaetnilTrack status 121121073
+⚡️  TO JS {"running":false,"bytes":0,"relaunch":false,"still":false,"pauses":0}
+⚡️  [log] - [baetnil-e2e] OK 부팅 — 파이어베이스 붙기
+⚡️  To Native ->  Filesystem appendFile 121121074
+⚡️  TO JS undefined
+⚡️  To Native ->  LocalNotifications createChannel 121121075
+ERROR MESSAGE:  {"data":{},"code":"UNIMPLEMENTED","message":"not implemented","errorMessage":"not implemented"}
+⚡️  To Native ->  LocalNotifications createChannel 121121076
+⚡️  [error] - {"data":{},"code":"UNIMPLEMENTED","message":"not implemented","errorMessage":"not implemented"}
+ERROR MESSAGE:  {"errorMessage":"not implemented","code":"UNIMPLEMENTED","data":{},"message":"not implemented"}
+⚡️  [error] - {"errorMessage":"not implemented","code":"UNIMPLEMENTED","data":{},"message":"not implemented"}
+⚡️  To Native ->  LocalNotifications getPending 121121077
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  StatusBar setStyle 121121078
+⚡️  TO JS {}
+⚡️  [log] - [baetnil-e2e] SHOT 01-first-setup
+⚡️  To Native ->  Filesystem readFile 121121079
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  To Native ->  Filesystem appendFile 121121080
+⚡️  TO JS undefined
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121081
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121082
+ERROR MESSAGE:  {"message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121083
+ERROR MESSAGE:  {"code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121084
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121085
+ERROR MESSAGE:  {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121086
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121087
+ERROR MESSAGE:  {"message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121088
+ERROR MESSAGE:  {"message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121089
+ERROR MESSAGE:  {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121090
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121091
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121092
+ERROR MESSAGE:  {"message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121093
+ERROR MESSAGE:  {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121094
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121095
+ERROR MESSAGE:  {"message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121096
+ERROR MESSAGE:  {"message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121097
+ERROR MESSAGE:  {"message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121098
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121099
+ERROR MESSAGE:  {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121100
+ERROR MESSAGE:  {"message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121101
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121102
+ERROR MESSAGE:  {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121103
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121104
+ERROR MESSAGE:  {"message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121105
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121106
+ERROR MESSAGE:  {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121107
+ERROR MESSAGE:  {"code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121108
+ERROR MESSAGE:  {"message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121109
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121110
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121111
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121112
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121113
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121114
+ERROR MESSAGE:  {"message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121115
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121116
+ERROR MESSAGE:  {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-438
+⚡️  [error] - {"code":"OS-PLUG-FILE-0008","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist."}
+⚡️  To Native ->  Filesystem readFile 121121117
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121118
+ERROR MESSAGE:  {"message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121119
+ERROR MESSAGE:  {"errorMessage":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Documents\/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/F44E0745-27DF-4470-AF55-AD2ACEDB136E\/data\/Containers\/Data\/Application\/5B17B575-9F00-4382-9BB8-5CB4CBC94C84\/Docume
+⚡️  [error] - {"errorMessage":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","message":"'readFile' failed because file at 'file:///Users/runner/Library/Developer/CoreSimulator/Devices/F44E0745-27DF-4470-AF55-AD2ACEDB136E/data/Containers/Data/Application/5B17B575-9F00-4382-9BB8-5CB4CBC94C84/Documents/e2e_ack.txt'  does not exist.","code":"OS-PLUG-FILE-0008"}
+⚡️  To Native ->  Filesystem readFile 121121120
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  [log] - [baetnil-e2e] OK 첫 설정 화면
+⚡️  To Native ->  Filesystem appendFile 121121121
+⚡️  TO JS undefined
+⚡️  To Native ->  App addListener 68228420
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-app
+⚡️  To Native ->  StatusBar setStyle 68228421
+⚡️  TO JS {}
+⚡️  WebView loaded
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-app
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-firestore
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-firestore
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-auth
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-auth
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-storage
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-storage
+⚡️  [log] - [baetnil-boot] 불러오는 중: firebase-functions
+⚡️  [log] - [baetnil-boot] 불러옴: firebase-functions
+⚡️  [log] - [baetnil-boot] 시작하기
+⚡️  [log] - [baetnil-boot] 자료방
+⚡️  [log] - [baetnil-boot] 로그인
+⚡️  [log] - [baetnil-boot] 사진창고
+⚡️  [log] - [baetnil-boot] 붙었습니다
+⚡️  To Native ->  BaetnilTrack status 68228422
+⚡️  TO JS {"running":false,"relaunch":false,"bytes":0,"pauses":0,"still":false}
+⚡️  To Native ->  StatusBar setStyle 68228423
+⚡️  TO JS {}
+⚡️  To Native ->  LocalNotifications createChannel 68228424
+ERROR MESSAGE:  {"message":"not implemented","data":{},"code":"UNIMPLEMENTED","errorMessage":"not implemented"}
+⚡️  To Native ->  LocalNotifications createChannel 68228425
+⚡️  [error] - {"message":"not implemented","data":{},"code":"UNIMPLEMENTED","errorMessage":"not implemented"}
+ERROR MESSAGE:  {"message":"not implemented","errorMessage":"not implemented","data":{},"code":"UNIMPLEMENTED"}
+⚡️  [error] - {"message":"not implemented","errorMessage":"not implemented","data":{},"code":"UNIMPLEMENTED"}
+⚡️  To Native ->  LocalNotifications getPending 68228426
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  StatusBar setStyle 68228427
+⚡️  TO JS {}
+⚡️  [log] - [baetnil-e2e] OK 환영 화면 넘기기
+⚡️  To Native ->  Filesystem appendFile 68228428
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228429
+⚡️  [log] - [baetnil-e2e] SHOT 03-login
+⚡️  To Native ->  Filesystem appendFile 68228430
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228431
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228432
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228433
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228434
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228435
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228436
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228437
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228438
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228439
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228440
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228441
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228442
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228443
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228444
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228445
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228446
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228447
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228448
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228449
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228450
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228451
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228452
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228453
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228454
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228455
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228456
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228457
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228458
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228459
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228460
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228461
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228462
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228463
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228464
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228465
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228466
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228467
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228468
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228469
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228470
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228471
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228472
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228473
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228474
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228475
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228476
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228477
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228478
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228479
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228480
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228481
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228482
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228483
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228484
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228485
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228486
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228487
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228488
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228489
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228490
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228491
+⚡️  TO JS {"data":"01-first-setup"}
+⚡️  To Native ->  Filesystem readFile 68228492
+⚡️  TO JS {"data":"03-login"}
+⚡️  [log] - [baetnil-e2e] OK 로그인 화면 — 단추가 다 있는가
+⚡️  To Native ->  Filesystem appendFile 68228493
+⚡️  [log] - [baetnil-e2e] INFO 아래 탭 줄 — 안드로이드만
+⚡️  TO JS undefined
+⚡️  [log] - [baetnil-e2e] OK 아래 탭 줄이 내비게이션 줄을 비키는가
+⚡️  To Native ->  Filesystem appendFile 68228494
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem appendFile 68228495
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228496
+⚡️  [log] - [baetnil-e2e] SHOT 03b-signup
+⚡️  To Native ->  Filesystem appendFile 68228497
+⚡️  TO JS {"data":"03-login"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228498
+⚡️  TO JS {"data":"03-login"}
+⚡️  To Native ->  Filesystem readFile 68228499
+⚡️  TO JS {"data":"03-login"}
+⚡️  To Native ->  Filesystem readFile 68228500
+⚡️  TO JS {"data":"03-login"}
+⚡️  To Native ->  Filesystem readFile 68228501
+⚡️  TO JS {"data":"03-login"}
+⚡️  To Native ->  Filesystem readFile 68228502
+⚡️  TO JS {"data":"03-login"}
+⚡️  To Native ->  Filesystem readFile 68228503
+⚡️  TO JS {"data":"03-login"}
+⚡️  To Native ->  Filesystem readFile 68228504
+⚡️  TO JS {"data":"03-login"}
+⚡️  To Native ->  Filesystem readFile 68228505
+⚡️  TO JS {"data":"03b-signup"}
+⚡️  [log] - [baetnil-e2e] OK 회원가입·로그인 화면 — 키보드가 칸을 가리지 않는가
+⚡️  To Native ->  Filesystem appendFile 68228506
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228507
+⚡️  [log] - [baetnil-e2e] SHOT 04-signed-up
+⚡️  To Native ->  Filesystem appendFile 68228508
+⚡️  TO JS {"data":"03b-signup"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228509
+⚡️  TO JS {"data":"03b-signup"}
+⚡️  To Native ->  Filesystem readFile 68228510
+⚡️  TO JS {"data":"03b-signup"}
+⚡️  To Native ->  Filesystem readFile 68228511
+⚡️  TO JS {"data":"03b-signup"}
+⚡️  To Native ->  Filesystem readFile 68228512
+⚡️  TO JS {"data":"03b-signup"}
+⚡️  To Native ->  Filesystem readFile 68228513
+⚡️  TO JS {"data":"04-signed-up"}
+⚡️  [log] - [baetnil-e2e] OK 메일로 회원가입 (A)
+⚡️  To Native ->  Filesystem appendFile 68228514
+⚡️  TO JS undefined
+⚡️  [log] - [baetnil-e2e] SHOT 05-signed-out
+⚡️  To Native ->  Filesystem readFile 68228515
+⚡️  To Native ->  Filesystem appendFile 68228516
+⚡️  TO JS {"data":"04-signed-up"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228517
+⚡️  TO JS {"data":"04-signed-up"}
+⚡️  To Native ->  Filesystem readFile 68228518
+⚡️  TO JS {"data":"04-signed-up"}
+⚡️  To Native ->  Filesystem readFile 68228519
+⚡️  TO JS {"data":"04-signed-up"}
+⚡️  To Native ->  Filesystem readFile 68228520
+⚡️  TO JS {"data":"04-signed-up"}
+⚡️  To Native ->  Filesystem readFile 68228521
+⚡️  TO JS {"data":"05-signed-out"}
+⚡️  [log] - [baetnil-e2e] OK 로그아웃
+⚡️  To Native ->  Filesystem appendFile 68228522
+⚡️  TO JS undefined
+⚡️  [log] - [baetnil-e2e] OK 비밀번호 찾기 메일
+⚡️  To Native ->  Filesystem appendFile 68228523
+⚡️  TO JS undefined
+⚡️  [log] - [baetnil-e2e] SHOT 06-signed-in
+⚡️  To Native ->  Filesystem readFile 68228524
+⚡️  To Native ->  Filesystem appendFile 68228525
+⚡️  TO JS {"data":"05-signed-out"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228526
+⚡️  TO JS {"data":"05-signed-out"}
+⚡️  To Native ->  Filesystem readFile 68228527
+⚡️  TO JS {"data":"05-signed-out"}
+⚡️  To Native ->  Filesystem readFile 68228528
+⚡️  TO JS {"data":"05-signed-out"}
+⚡️  To Native ->  Filesystem readFile 68228529
+⚡️  TO JS {"data":"06-signed-in"}
+⚡️  [log] - [baetnil-e2e] OK 다시 로그인 (A)
+⚡️  To Native ->  Filesystem appendFile 68228530
+⚡️  TO JS undefined
+⚡️  To Native ->  BaetnilTrack once 68228531
+⚡️  TO JS {"t":1797683522992.7271,"lon":127.75213511927267,"lat":34.736782986754086,"spd":5,"acc":5,"sim":true,"hdg":125.70209977259685}
+⚡️  To Native ->  Filesystem readFile ⚡️  [log] - [baetnil-e2e] SHOT 07-boat-setup
+68228532
+⚡️  To Native ->  Filesystem appendFile 68228533
+⚡️  TO JS {"data":"06-signed-in"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228534
+⚡️  TO JS {"data":"06-signed-in"}
+⚡️  To Native ->  Filesystem readFile 68228535
+⚡️  TO JS {"data":"06-signed-in"}
+⚡️  To Native ->  Filesystem readFile 68228536
+⚡️  TO JS {"data":"06-signed-in"}
+⚡️  To Native ->  Filesystem readFile 68228537
+⚡️  TO JS {"data":"06-signed-in"}
+⚡️  To Native ->  Filesystem readFile 68228538
+⚡️  TO JS {"data":"06-signed-in"}
+⚡️  To Native ->  Filesystem readFile 68228539
+⚡️  TO JS {"data":"07-boat-setup"}
+⚡️  [log] - [baetnil-e2e] OK 배 등록
+⚡️  To Native ->  Filesystem appendFile 68228540
+⚡️  TO JS undefined
+⚡️  [log] - [baetnil-e2e] OK 배 이름 고치기
+⚡️  To Native ->  Filesystem appendFile 68228541
+⚡️  TO JS undefined
+⚡️  To Native ->  LocalNotifications createChannel 68228542
+ERROR MESSAGE:  {"data":{},"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented"}
+⚡️  [error] - {"data":{},"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented"}
+⚡️  To Native ->  LocalNotifications createChannel 68228543
+ERROR MESSAGE:  {"code":"UNIMPLEMENTED","errorMessage":"not implemented","data":{},"message":"not implemented"}
+⚡️  [error] - {"code":"UNIMPLEMENTED","errorMessage":"not implemented","data":{},"message":"not implemented"}
+⚡️  To Native ->  LocalNotifications getPending 68228544
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  [log] - [baetnil-e2e] SHOT 08-stow
+⚡️  To Native ->  Filesystem readFile 68228545
+⚡️  To Native ->  Filesystem appendFile 68228546
+⚡️  TO JS {"data":"07-boat-setup"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228547
+⚡️  TO JS {"data":"07-boat-setup"}
+⚡️  To Native ->  Filesystem readFile 68228548
+⚡️  TO JS {"data":"07-boat-setup"}
+⚡️  To Native ->  LocalNotifications createChannel 68228549
+ERROR MESSAGE:  {"data":{},"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented"}
+⚡️  To Native ->  LocalNotifications createChannel 68228550
+⚡️  [error] - {"data":{},"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented"}
+ERROR MESSAGE:  {"data":{},"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented"}
+⚡️  [error] - {"data":{},"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented"}
+⚡️  To Native ->  LocalNotifications getPending 68228551
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  Filesystem readFile 68228552
+⚡️  TO JS {"data":"07-boat-setup"}
+⚡️  To Native ->  Filesystem readFile 68228553
+⚡️  TO JS {"data":"08-stow"}
+⚡️  [log] - [baetnil-e2e] OK 적재표 — 칸 만들기
+⚡️  To Native ->  Filesystem appendFile 68228554
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228555
+⚡️  [log] - [baetnil-e2e] SHOT 09-item
+⚡️  To Native ->  Filesystem appendFile 68228556
+⚡️  TO JS {"data":"08-stow"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228557
+⚡️  TO JS {"data":"08-stow"}
+⚡️  To Native ->  Filesystem readFile 68228558
+⚡️  TO JS {"data":"08-stow"}
+⚡️  To Native ->  LocalNotifications createChannel 68228559
+ERROR MESSAGE:  {"data":{},"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented"}
+⚡️  [error] - {"data":{},"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented"}
+⚡️  To Native ->  LocalNotifications createChannel 68228560
+ERROR MESSAGE:  {"data":{},"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented"}
+⚡️  [error] - {"data":{},"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented"}
+⚡️  To Native ->  LocalNotifications getPending 68228561
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  Filesystem readFile 68228562
+⚡️  TO JS {"data":"08-stow"}
+⚡️  To Native ->  Filesystem readFile 68228563
+⚡️  TO JS {"data":"09-item"}
+⚡️  [log] - [baetnil-e2e] OK 적재표 — 물품 넣기(사진 포함)
+⚡️  To Native ->  Filesystem appendFile 68228564
+⚡️  TO JS undefined
+⚡️  [log] - [baetnil-e2e] OK 적재표 — 물품 지우기·되살리기
+⚡️  To Native ->  Filesystem appendFile 68228565
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228566
+⚡️  [log] - [baetnil-e2e] SHOT 10-gear
+⚡️  To Native ->  Filesystem appendFile 68228567
+⚡️  TO JS {"data":"09-item"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228568
+⚡️  TO JS {"data":"09-item"}
+⚡️  To Native ->  Filesystem readFile 68228569
+⚡️  TO JS {"data":"09-item"}
+⚡️  To Native ->  LocalNotifications createChannel 68228570
+ERROR MESSAGE:  {"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented","data":{}}
+⚡️  [error] - {"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented","data":{}}
+⚡️  To Native ->  LocalNotifications createChannel 68228571
+ERROR MESSAGE:  {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+⚡️  To Native ->  LocalNotifications getPending 68228572
+⚡️  [error] - {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+⚡️  To Native ->  Filesystem readFile 68228573
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  TO JS {"data":"09-item"}
+⚡️  To Native ->  Filesystem readFile 68228574
+⚡️  TO JS {"data":"10-gear"}
+⚡️  [log] - [baetnil-e2e] OK 장비 넣기
+⚡️  To Native ->  Filesystem appendFile 68228575
+⚡️  TO JS undefined
+⚡️  [log] - [baetnil-e2e] SHOT 11-mlog
+⚡️  To Native ->  Filesystem readFile 68228576
+⚡️  TO JS {"data":"10-gear"}
+⚡️  To Native ->  Filesystem appendFile 68228577
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228578
+⚡️  TO JS {"data":"10-gear"}
+⚡️  To Native ->  Filesystem readFile 68228579
+⚡️  TO JS {"data":"10-gear"}
+⚡️  To Native ->  LocalNotifications createChannel 68228580
+ERROR MESSAGE:  {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+⚡️  [error] - {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+⚡️  To Native ->  LocalNotifications createChannel 68228581
+ERROR MESSAGE:  {"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented","data":{}}
+⚡️  [error] - {"message":"not implemented","code":"UNIMPLEMENTED","errorMessage":"not implemented","data":{}}
+⚡️  To Native ->  LocalNotifications getPending 68228582
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  Filesystem readFile 68228583
+⚡️  TO JS {"data":"10-gear"}
+⚡️  To Native ->  Filesystem readFile 68228584
+⚡️  TO JS {"data":"11-mlog"}
+⚡️  [log] - [baetnil-e2e] OK 정비수첩 쓰기
+⚡️  To Native ->  Filesystem appendFile 68228585
+⚡️  TO JS undefined
+⚡️  [log] - [baetnil-e2e] OK 수리 적기
+⚡️  To Native ->  Filesystem appendFile 68228586
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228587
+⚡️  [log] - [baetnil-e2e] SHOT 12-fuel
+⚡️  To Native ->  Filesystem appendFile 68228588
+⚡️  TO JS {"data":"11-mlog"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228589
+⚡️  TO JS {"data":"11-mlog"}
+⚡️  To Native ->  Filesystem readFile 68228590
+⚡️  TO JS {"data":"11-mlog"}
+⚡️  To Native ->  LocalNotifications createChannel 68228591
+ERROR MESSAGE:  {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+⚡️  To Native ->  ⚡️  [error] - {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+LocalNotifications createChannel 68228592
+ERROR MESSAGE:  {"message":"not implemented","code":"UNIMPLEMENTED","data":{},"errorMessage":"not implemented"}
+⚡️  [error] - {"message":"not implemented","code":"UNIMPLEMENTED","data":{},"errorMessage":"not implemented"}
+⚡️  To Native ->  LocalNotifications getPending 68228593
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  Filesystem readFile 68228594
+⚡️  TO JS {"data":"11-mlog"}
+⚡️  To Native ->  Filesystem readFile 68228595
+⚡️  TO JS {"data":"11-mlog"}
+⚡️  To Native ->  Filesystem readFile 68228596
+⚡️  TO JS {"data":"12-fuel"}
+⚡️  [log] - [baetnil-e2e] OK 연료 적기
+⚡️  To Native ->  Filesystem appendFile 68228597
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228598
+⚡️  [log] - [baetnil-e2e] SHOT 13-plan
+⚡️  To Native ->  Filesystem appendFile 68228599
+⚡️  TO JS {"data":"12-fuel"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228600
+⚡️  TO JS {"data":"12-fuel"}
+⚡️  To Native ->  Filesystem readFile 68228601
+⚡️  TO JS {"data":"12-fuel"}
+⚡️  To Native ->  Filesystem readFile 68228602
+⚡️  TO JS {"data":"13-plan"}
+⚡️  [log] - [baetnil-e2e] OK 도면 열기
+⚡️  To Native ->  Filesystem appendFile 68228603
+⚡️  TO JS undefined
+⚡️  To Native ->  BaetnilTrack once 68228604
+⚡️  TO JS {"lon":127.75312222615041,"lat":34.736182270335412,"sim":true,"t":1797683544928.3682,"spd":5,"acc":5,"hdg":127.10072633652719}
+⚡️  To Native ->  BackgroundGeolocation addWatcher 68228605
+⚡️  To Native ->  BaetnilTrack start 68228606
+⚡️  TO JS {"pad":false,"started":true}
+⚡️  To Native ->  BackgroundGeolocation removeWatcher 68228607
+⚡️  TO JS undefined
+⚡️  To Native ->  BaetnilTrack drain 68228608
+⚡️  TO JS {"pts":[{"mk":1,"t":1797683466218,"ac":5,"sp":5,"la":34.738238043089346,"br":127.15635977137438,"lo":127.74969352072128,"pv":"ios"}],"bad":0}
+⚡️  To Native ->  LocalNotifications createChannel 68228609
+ERROR MESSAGE:  {"code":"UNIMPLEMENTED","message":"not implemented","errorMessage":"not implemented","data":{}}
+⚡️  To Native ->  LocalNotifications createChannel 68228610
+⚡️  [error] - {"code":"UNIMPLEMENTED","message":"not implemented","errorMessage":"not implemented","data":{}}
+ERROR MESSAGE:  {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+⚡️  To Native ->  LocalNotifications getPending 68228611
+⚡️  [error] - {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  BaetnilTrack drain 68228612
+⚡️  TO JS {"pts":[{"t":1797683545500,"mk":1,"lo":127.7531660486674,"la":34.736154838373338,"ac":5,"br":127.17373024008272,"pv":"ios","sp":5},{"lo":127.75320990668351,"ac":5,"t":1797683546509,"br":127.24810024221254,"pv":"ios","mk":1,"la":34.73612731010062,"sp":5},{"
+⚡️  To Native ->  LocalNotifications createChannel 68228613
+ERROR MESSAGE:  {"errorMessage":"not implemented","code":"UNIMPLEMENTED","data":{},"message":"not implemented"}
+⚡️  To Native ->  LocalNotifications createChannel 68228614
+⚡️  [error] - {"errorMessage":"not implemented","code":"UNIMPLEMENTED","data":{},"message":"not implemented"}
+ERROR MESSAGE:  {"data":{},"message":"not implemented","errorMessage":"not implemented","code":"UNIMPLEMENTED"}
+⚡️  [error] - {"data":{},"message":"not implemented","errorMessage":"not implemented","code":"UNIMPLEMENTED"}
+⚡️  To Native ->  LocalNotifications getPending 68228615
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  BaetnilTrack drain 68228616
+⚡️  TO JS {"pts":[{"ac":5,"lo":127.75338534929134,"pv":"ios","mk":1,"la":34.736016420738643,"t":1797683550558,"br":127.55886023626631,"sp":5},{"pv":"ios","ac":5,"br":127.63943851021391,"la":34.735988660695185,"t":1797683551566,"sp":5,"mk":1,"lo":127.75342895516572},
+⚡️  To Native ->  LocalNotifications createChannel 68228617
+ERROR MESSAGE:  {"message":"not implemented","code":"UNIMPLEMENTED","data":{},"errorMessage":"not implemented"}
+⚡️  [error] - {"message":"not implemented","code":"UNIMPLEMENTED","data":{},"errorMessage":"not implemented"}
+⚡️  To Native ->  LocalNotifications createChannel 68228618
+ERROR MESSAGE:  {"data":{},"message":"not implemented","errorMessage":"not implemented","code":"UNIMPLEMENTED"}
+⚡️  To Native ->  LocalNotifications getPending 68228619
+⚡️  [error] - {"data":{},"message":"not implemented","errorMessage":"not implemented","code":"UNIMPLEMENTED"}
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  BaetnilTrack drain 68228620
+⚡️  TO JS {"pts":[{"mk":1,"t":1797683555606,"ac":5,"sp":5,"la":34.735877059592603,"br":127.97534260991989,"lo":127.75360294773836,"pv":"ios"},{"sp":5,"mk":1,"pv":"ios","t":1797683556609,"ac":5,"lo":127.75364608539869,"la":34.735849174967456,"br":128.06342848493153},
+⚡️  To Native ->  LocalNotifications createChannel 68228621
+ERROR MESSAGE:  {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+⚡️  [error] - {"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED","data":{}}
+⚡️  To Native ->  LocalNotifications createChannel 68228622
+ERROR MESSAGE:  {"data":{},"message":"not implemented","errorMessage":"not implemented","code":"UNIMPLEMENTED"}
+⚡️  To Native ->  LocalNotifications getPending 68228623
+⚡️  [error] - {"data":{},"message":"not implemented","errorMessage":"not implemented","code":"UNIMPLEMENTED"}
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  [log] - [baetnil-e2e] SHOT 14-track
+⚡️  To Native ->  Filesystem readFile 68228624
+⚡️  To Native ->  Filesystem appendFile 68228625
+⚡️  TO JS {"data":"13-plan"}
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem readFile 68228626
+⚡️  TO JS {"data":"13-plan"}
+⚡️  To Native ->  Filesystem readFile 68228627
+⚡️  TO JS {"data":"13-plan"}
+⚡️  To Native ->  Filesystem readFile 68228628
+⚡️  TO JS {"data":"13-plan"}
+⚡️  To Native ->  Filesystem readFile 68228629
+⚡️  TO JS {"data":"13-plan"}
+⚡️  To Native ->  Filesystem readFile 68228630
+⚡️  TO JS {"data":"13-plan"}
+⚡️  To Native ->  Filesystem readFile 68228631
+⚡️  TO JS {"data":"13-plan"}
+⚡️  To Native ->  Filesystem readFile 68228632
+⚡️  TO JS {"data":"13-plan"}
+⚡️  To Native ->  Filesystem readFile 68228633
+⚡️  TO JS {"data":"14-track"}
+⚡️  [log] - [baetnil-e2e] OK 항해 — 기록 시작과 항적
+⚡️  To Native ->  Filesystem appendFile 68228634
+⚡️  [log] - [baetnil-e2e] BG 30
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem appendFile 68228635
+⚡️  TO JS undefined
+⚡️  To Native ->  BaetnilTrack drain 68228636
+⚡️  TO JS {"bad":0,"pts":[{"pv":"ios","ac":5,"br":128.42919570012941,"la":34.735736843902828,"t":1797683560636,"sp":5,"mk":1,"lo":127.75381845405019},{"ac":5,"lo":127.75386159981029,"pv":"ios","mk":1,"la":34.735708488082594,"t":1797683561646,"br":128.52514805738409,
+⚡️  To Native ->  LocalNotifications createChannel 68228637
+ERROR MESSAGE:  {"message":"not implemented","code":"UNIMPLEMENTED","data":{},"errorMessage":"not implemented"}
+⚡️  [error] - {"message":"not implemented","code":"UNIMPLEMENTED","data":{},"errorMessage":"not implemented"}
+⚡️  To Native ->  LocalNotifications createChannel 68228638
+ERROR MESSAGE:  {"data":{},"message":"not implemented","errorMessage":"not implemented","code":"UNIMPLEMENTED"}
+⚡️  To Native ->  LocalNotifications getPending 68228639
+⚡️  [error] - {"data":{},"message":"not implemented","errorMessage":"not implemented","code":"UNIMPLEMENTED"}
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  BaetnilTrack drain 68228640
+⚡️  TO JS {"pts":[{"ac":5,"lo":127.75403916729182,"pv":"ios","mk":1,"la":34.735590717468227,"t":1797683565845,"br":128.93726162057465,"sp":5},{"pv":"ios","ac":5,"br":129.05054998750026,"la":34.735562013021614,"t":1797683566857,"sp":5,"mk":1,"lo":127.75408203092746},
+⚡️  To Native ->  LocalNotifications createChannel 68228641
+ERROR MESSAGE:  {"data":{},"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED"}
+⚡️  [error] - {"data":{},"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED"}
+⚡️  To Native ->  LocalNotifications createChannel 68228642
+ERROR MESSAGE:  {"code":"UNIMPLEMENTED","errorMessage":"not implemented","data":{},"message":"not implemented"}
+⚡️  To Native ->  LocalNotifications getPending 68228643
+⚡️  [error] - {"code":"UNIMPLEMENTED","errorMessage":"not implemented","data":{},"message":"not implemented"}
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  BaetnilTrack drain 68228644
+⚡️  TO JS {"bad":0,"pts":[{"mk":1,"la":34.735445645007403,"lo":127.75425407339404,"pv":"ios","sp":5,"t":1797683570933,"br":129.49991907006674,"ac":5},{"pv":"ios","ac":5,"br":129.62510272291237,"la":34.735413667773976,"t":1797683572046,"sp":5,"mk":1,"lo":127.75430085
+⚡️  To Native ->  BaetnilTrack status 68228645
+⚡️  TO JS {"bytes":0,"relaunch":false,"still":false,"pauses":0,"running":true}
+⚡️  To Native ->  LocalNotifications createChannel 68228646
+ERROR MESSAGE:  {"data":{},"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED"}
+⚡️  To Native ->  LocalNotifications createChannel 68228647
+⚡️  [error] - {"data":{},"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED"}
+ERROR MESSAGE:  {"errorMessage":"not implemented","code":"UNIMPLEMENTED","data":{},"message":"not implemented"}
+⚡️  [error] - {"errorMessage":"not implemented","code":"UNIMPLEMENTED","data":{},"message":"not implemented"}
+⚡️  To Native ->  LocalNotifications getPending 68228648
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  BaetnilTrack drain 68228649
+⚡️  To Native ->  BaetnilTrack status 68228650
+⚡️  TO JS {"bad":0,"pts":[{"la":34.734465560008019,"sp":5,"lo":127.75556010907523,"t":1797683603285,"br":136.18328584072367,"pv":"ios","ac":5,"mk":1},{"mk":1,"lo":127.75559787159176,"br":136.62387189084708,"sp":5,"t":1797683604343,"pv":"ios","ac":5,"la":34.734432566
+⚡️  TO JS {"pauses":0,"still":false,"running":true,"bytes":0,"relaunch":false}
+⚡️  To Native ->  LocalNotifications createChannel 68228651
+ERROR MESSAGE:  {"errorMessage":"not implemented","code":"UNIMPLEMENTED","data":{},"message":"not implemented"}
+⚡️  To Native ->  ⚡️  [error] - {"errorMessage":"not implemented","code":"UNIMPLEMENTED","data":{},"message":"not implemented"}
+LocalNotifications createChannel 68228652
+ERROR MESSAGE:  {"code":"UNIMPLEMENTED","data":{},"message":"not implemented","errorMessage":"not implemented"}
+⚡️  [error] - {"code":"UNIMPLEMENTED","data":{},"message":"not implemented","errorMessage":"not implemented"}
+⚡️  To Native ->  LocalNotifications getPending 68228653
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  BaetnilTrack drain 68228654
+⚡️  TO JS {"bad":0,"pts":[{"sp":5,"br":137.59685833512839,"la":34.734365937657913,"pv":"ios","mk":1,"t":1797683606355,"lo":127.75567224102005,"ac":5},{"mk":1,"lo":127.75570891088884,"br":138.15018462112613,"sp":5,"t":1797683607362,"pv":"ios","ac":5,"la":34.734332139
+⚡️  [log] - [baetnil-e2e] OK 항해 — 앱을 뒤로 보냈다가 돌아와도 항적이 이어지는가
+⚡️  To Native ->  Filesystem appendFile 68228655
+⚡️  TO JS undefined
+⚡️  To Native ->  LocalNotifications createChannel 68228656
+ERROR MESSAGE:  {"code":"UNIMPLEMENTED","data":{},"message":"not implemented","errorMessage":"not implemented"}
+⚡️  To Native ->  LocalNotifications createChannel 68228657
+⚡️  [error] - {"code":"UNIMPLEMENTED","data":{},"message":"not implemented","errorMessage":"not implemented"}
+ERROR MESSAGE:  {"data":{},"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED"}
+⚡️  To Native ->  LocalNotifications getPending ⚡️  [error] - {"data":{},"errorMessage":"not implemented","message":"not implemented","code":"UNIMPLEMENTED"}
+68228658
+num of pending notifications 0
+[]
+⚡️  TO JS {"notifications":[]}
+⚡️  To Native ->  BaetnilTrack drain 68228659
+⚡️  TO JS {"pts":[{"mk":1,"la":34.734298150501168,"lo":127.7557449942327,"pv":"ios","sp":5,"t":1797683608364,"br":138.76845441769112,"ac":5},{"la":34.734263565196549,"pv":"ios","mk":1,"ac":5,"br":139.45989066303403,"lo":127.75578082629457,"sp":5,"t":1797683609374},{
+⚡️  To Native ->  Filesystem appendFile 68228660
+⚡️  [log] - [baetnil-e2e] INFO 거짓 위치 버린 수 5 · 그동안 늘어난 점 0
+⚡️  TO JS undefined
+⚡️  [log] - [baetnil-e2e] OK 항해 — 거짓 위치는 버리는가
+⚡️  [log] - [baetnil-e2e] KILL 150
+⚡️  To Native ->  Filesystem appendFile 68228661
+⚡️  TO JS undefined
+⚡️  To Native ->  Filesystem appendFile 68228662
+⚡️  TO JS undefined
