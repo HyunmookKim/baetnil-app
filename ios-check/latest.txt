@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #524
+워크플로: iOS build check (ios-check) #525
 결과: success
-커밋: 1bf76f3 항해일지 중간 기록 (안드로이드): 옛 logRows · logAdd · logField · logDel · logEngin…
-시작: 2026-12-19T06:28:31Z · 끝: 2026-12-19T06:32:59Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50454488533
+커밋: 56fa33e 항해일지 중간 기록 (아이폰): 안드로이드 1bf76f3 와 같게 — LogsBox · Leg 중간 기록 셈(logEngin…
+시작: 2026-12-19T06:31:51Z · 끝: 2026-12-19T06:37:27Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50454816641
 
 ── 작업: build → success
   1. Set up job → success
