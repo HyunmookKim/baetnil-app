@@ -61,3 +61,4 @@ Today.kt	suspend fun load(lat: Double, lon: Double): Any
 WipeUi.kt	suspend fun minePosts(del: Boolean): Wipe.Cnt
 SpecUi.kt	suspend fun delay(timeMillis: Long): Unit
 Recs.kt	suspend fun delay(timeMillis: Long): Unit
+LegUi.kt	suspend fun delay(timeMillis: Long): Unit

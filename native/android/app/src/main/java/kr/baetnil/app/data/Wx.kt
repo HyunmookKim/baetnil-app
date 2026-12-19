@@ -46,6 +46,39 @@ object Wx {
         runCatching { File(dir, "wx.json").writeText(Json.str(o)) }
     }
 
+    // 옛 wxAtPoint — 한 자리 예보를 따로 받는다(날씨 화면의 지점은 건드리지 않는다). 항해일지 출발 · 도착 날씨가 쓴다.
+    //   받는 칸은 옛 wxFetch 와 같다(날씨 화면과 같은 주소). 보고 있는 날씨 지점과 같은 자리면 받아 둔 것을 쓴다. 한 번 받은 자리는 기억한다(옛 WX_PT)
+    private val pt = java.util.concurrent.ConcurrentHashMap<String, JsonObject>()
+    suspend fun atPoint(lat: Double, lon: Double): JsonObject? = withContext(Dispatchers.IO) {
+        val k = "%.2f,%.2f".format(java.util.Locale.US, lat, lon)
+        pt[k]?.let { return@withContext it }
+        wx.value?.let { o -> if ("%.2f,%.2f".format(java.util.Locale.US, o.n("lat") ?: 999.0, o.n("lon") ?: 999.0) == k && o["w"] is JsonObject) return@withContext o }
+        val ll = "latitude=" + "%.4f".format(java.util.Locale.US, lat) + "&longitude=" + "%.4f".format(java.util.Locale.US, lon)
+        val a = get("https://api.open-meteo.com/v1/forecast?$ll" +
+            "&hourly=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility" +
+            "&daily=sunrise,sunset&timezone=auto&forecast_days=5&wind_speed_unit=kn")
+        val b = get("https://marine-api.open-meteo.com/v1/marine?$ll&hourly=wave_height,wave_period,wave_direction,sea_level_height_msl&timezone=auto&forecast_days=5")
+        if (a == null && b == null) return@withContext null
+        val o = buildJsonObject { put("w", a ?: JsonNull); put("m", b ?: JsonNull) }
+        if (pt.size >= 20) pt.keys.firstOrNull()?.let { pt.remove(it) }
+        pt[k] = o
+        o
+    }
+    // 옛 wxHourIndex — 지정 시각에 가장 가까운 예보 시간 (90분 넘게 벌어지면 쓰지 않는다)
+    fun hourIndex(part: JsonObject?, ts: Long): Int {
+        val h = part?.get("hourly") as? JsonObject ?: return -1
+        val times = (h["time"] as? JsonArray)?.map { it.jsonPrimitive.content } ?: return -1
+        val off = (part["utc_offset_seconds"] as? JsonPrimitive)?.intOrNull ?: 0
+        var best = -1; var bd = Long.MAX_VALUE
+        times.forEachIndexed { i, s ->
+            val tv = runCatching { LocalDateTime.parse(s).toEpochSecond(ZoneOffset.ofTotalSeconds(off)) * 1000 }.getOrNull() ?: return@forEachIndexed
+            val d = Math.abs(tv - ts); if (d < bd) { bd = d; best = i }
+        }
+        return if (bd <= 90 * 60_000L) best else -1
+    }
+    fun hourVal(part: JsonObject?, k: String, i: Int): Double? =
+        (((part?.get("hourly") as? JsonObject)?.get(k) as? JsonArray)?.getOrNull(i) as? JsonPrimitive)?.doubleOrNull?.takeIf { it.isFinite() }
+
     suspend fun loadTide() = withContext(Dispatchers.IO) {
         val f = File(dir, "tide.json")
         if (f.exists() && System.currentTimeMillis() - f.lastModified() < 6 * 3600_000L && tide.value != null) return@withContext

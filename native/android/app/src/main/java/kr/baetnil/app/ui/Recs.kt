@@ -234,6 +234,8 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
                         if (voy && !Ride.isPlan(o) && (f.key == "timeOut" || f.key == "timeIn")) {
                             val slot = if (f.key == "timeOut") "out" else "in"
+                            // 옛 legRow — 지금 출발 / 도착 · 다시 시작 · 도착 날짜 · 날씨 · 좌표 (LegUi.kt)
+                            LegBox(o, slot, !locked) { x -> o = x }
                             VoyPhotoBox(Photos.slotGet(o, slot), !locked, { addPhotos(slot, it) }, { delPhoto(slot, it) })
                         }
                         // 옛 앱 항해일지 — 엔진 시간 바로 밑에 항적 지도 (점이 하나도 없어도 지도는 늘 있다)
