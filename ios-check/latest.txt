@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #538
+워크플로: iOS build check (ios-check) #537
 결과: success
-커밋: 51fae38 도면 앱 창고 · 공개 🌐/🔒 (두 앱): 옛 uploadDg 의 dgStore · dgSetPublic 그대로 — 도면 사…
-시작: 2026-12-19T07:05:26Z · 끝: 2026-12-19T07:27:16Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50457839519
+커밋: c883795 아이폰 항해일지 출발 · 도착 · 중간 기록 위치를 위치정보 확인자료에 남김: LegBox FixGate 의 쓰는 까닭이 비…
+시작: 2026-12-19T06:59:27Z · 끝: 2026-12-19T07:28:16Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50457267995
 
 ── 작업: build → success
   1. Set up job → success
