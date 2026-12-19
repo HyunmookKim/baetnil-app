@@ -40,6 +40,15 @@ final class News: ObservableObject {
     // 새 소식 · 특보 표시 (옛 앱 badgeState)
     @Published var fresh = false
     @Published var wxOn = false
+    // ★★★ 옛 4.99 supNewN — 아직 확인 안 한 고객센터 글 수 (운영자만). ☰ 점 · 서랍 「운영자 (n)」 (옛 paintSupDot)
+    @Published var supNew = 0
+    // 옛 supBadgeCheck — 운영자가 아니면 셀 까닭이 없다. 못 세면 그냥 둔다(없는 수를 지어내지 않는다)
+    func supBadgeCheck() {
+        if admin == nil || !isAdmin("support") { supNew = 0; return }
+        Task { @MainActor in
+            if let rows = try? await Adm.support() { self.supNew = rows.filter { !$0.b("done") }.count }
+        }
+    }
     private let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
     private init() { try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) }
 

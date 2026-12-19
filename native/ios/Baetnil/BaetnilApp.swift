@@ -50,7 +50,7 @@ struct BaetnilApp: App {
             .onOpenURL { GIDSignIn.sharedInstance.handle($0) }   // 구글 로그인에서 돌아오는 주소
             // ★★★ 4.124 — 화면을 끈 동안 위치가 정말 들어왔는지 잰다 (옛 trkBgHide · trkBgShow)
             .onChange(of: phase) { p in
-                if p == .active { Trk.appVisible() } else if p == .background { Trk.appHidden() }
+                if p == .active { Trk.appVisible(); News.shared.supBadgeCheck() } else if p == .background { Trk.appHidden() }
             }
         }
     }

@@ -73,6 +73,7 @@ fun Shell(onSignOut: () -> Unit) {
     LaunchedEffect(kr.baetnil.app.Auth.user()?.uid) {
         kr.baetnil.app.data.Feat.load()
         kr.baetnil.app.data.News.loadAdmin()
+        kr.baetnil.app.data.News.supBadgeCheck()     // 옛 paintAdminMenu — 운영자가 된 그때 한 번 센다
     }
     // 정기점검의 엔진 시간 셈이 읽는 항해일지 · 엔진 가동 (배를 바꾸면 따라 바뀐다)
     LaunchedEffect(Unit) {
@@ -224,7 +225,10 @@ private fun Drawer(boatName: String?, onClose: () -> Unit, onPick: (String) -> U
             item(if (user != null) kr.baetnil.app.data.MyName.set().ifBlank { user.displayName?.trim().orEmpty() }.ifBlank { t("계정") } else t("로그인"), "acct")
             item(t("계류장"), "berth")
             item(t("내 승선 이력"), "crew")
-            if (adm != null && kr.baetnil.app.data.News.isAdmin(null) && !kr.baetnil.app.data.News.amSeriesOnly()) item(t("운영자"), "admin")
+            // 옛 paintSupDot — 「운영자 (n)」
+            val supN by kr.baetnil.app.data.News.supNew.collectAsState()
+            if (adm != null && kr.baetnil.app.data.News.isAdmin(null) && !kr.baetnil.app.data.News.amSeriesOnly())
+                item(t("운영자") + if (supN > 0) " ($supN)" else "", "admin")
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             item(t("설정"), "")
             item(t("고객센터 · 건의하기"), "support")
@@ -266,8 +270,16 @@ private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: 
         LockChip(locked) { Store.setLocked(!locked) }
         Spacer(Modifier.width(6.dp))
         // 옛 앱 #menuBtn.tab.iconb — .mrbtn 과 같은 유리 바탕 · 테두리, 최소 44×40, 줄 셋 19px
-        PlainButton(onMenu, Modifier.size(width = 44.dp, height = 40.dp), contentPadding = PaddingValues(0.dp)) {
-            Icon(Icons.Outlined.Menu, contentDescription = t("메뉴"), modifier = Modifier.size(19.dp))
+        // 옛 #menuDot (.bdot) — 새 소식 · 특보 · 운영자의 안 본 고객센터 글이 있으면 붉은 점 (#F05B52, 8px, 위 2 · 오른쪽 6)
+        val fresh by kr.baetnil.app.data.News.fresh.collectAsState()
+        val wxOn by kr.baetnil.app.data.News.wxOn.collectAsState()
+        val supN by kr.baetnil.app.data.News.supNew.collectAsState()
+        Box {
+            PlainButton(onMenu, Modifier.size(width = 44.dp, height = 40.dp), contentPadding = PaddingValues(0.dp)) {
+                Icon(Icons.Outlined.Menu, contentDescription = t("메뉴"), modifier = Modifier.size(19.dp))
+            }
+            if (fresh || wxOn || supN > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 6.dp).size(8.dp)
+                .background(androidx.compose.ui.graphics.Color(0xFFF05B52), androidx.compose.foundation.shape.CircleShape))
         }
     }
 }

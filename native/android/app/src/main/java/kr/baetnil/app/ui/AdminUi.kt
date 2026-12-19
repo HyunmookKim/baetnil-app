@@ -216,7 +216,7 @@ private fun SupRow(go: AGo, s: JsonObject) {
 }
 private fun supportDone(id: String, on: Boolean, go: AGo) {
     if (!News.isAdmin(null)) { Say.tell(t("운영자만 할 수 있습니다")); return }
-    adminScope.launch { runCatching { Adm.supportEdit(id, mapOf("done" to on)) }.onSuccess { go.reload() }.onFailure { fail("변경하지 못했습니다.\n\n", it) } }
+    adminScope.launch { runCatching { Adm.supportEdit(id, mapOf("done" to on)) }.onSuccess { kr.baetnil.app.data.News.supBadgeCheck(); go.reload() }.onFailure { fail("변경하지 못했습니다.\n\n", it) } }
 }
 
 // ── 신고된 글 (옛 앱 adminReports · adminReportBox)

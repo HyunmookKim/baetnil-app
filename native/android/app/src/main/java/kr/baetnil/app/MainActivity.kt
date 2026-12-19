@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
         }
     }
     // ★★★ 4.124 · 5.3 — 옛 앱 visibilitychange → appHidden · appVisible (화면을 끈 동안 위치가 들어왔는지 잰다)
-    override fun onStart() { super.onStart(); Trk.appVisible() }
+    override fun onStart() { super.onStart(); Trk.appVisible(); kr.baetnil.app.data.News.supBadgeCheck() }   // 옛 visibilitychange → supBadgeCheck
     override fun onStop() { Trk.appHidden(); super.onStop() }
     override fun onDestroy() { if (Say.permAsk != null && isFinishing) Say.permAsk = null; super.onDestroy() }
 }

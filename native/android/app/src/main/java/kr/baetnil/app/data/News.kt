@@ -7,6 +7,7 @@ import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
@@ -39,6 +40,13 @@ object News {
     // 새 소식 · 특보 표시 (옛 앱 badgeState)
     val fresh = MutableStateFlow(false)
     val wxOn = MutableStateFlow(false)
+    // ★★★ 옛 4.99 supNewN — 아직 확인 안 한 고객센터 글 수 (운영자만). ☰ 점 · 서랍 「운영자 (n)」 (옛 paintSupDot)
+    val supNew = MutableStateFlow(0)
+    // 옛 supBadgeCheck — 운영자가 아니면 셀 까닭이 없다. 못 세면 그냥 둔다(없는 수를 지어내지 않는다)
+    fun supBadgeCheck() {
+        if (admin.value == null || !isAdmin("support")) { supNew.value = 0; return }
+        Photos.scope.launch { runCatching { Adm.support().count { !it.b("done") } }.onSuccess { supNew.value = it } }
+    }
 
     fun init(c: Context) { app = c.applicationContext }
     private fun prefs() = app.getSharedPreferences("baetnil", Context.MODE_PRIVATE)

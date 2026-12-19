@@ -237,7 +237,7 @@ private struct SupRow: View {
 @MainActor private func supportDone(_ id: String, _ on: Bool, _ go: AGo) {
     if !News.shared.isAdmin(nil) { Say.tell(I18n.t("운영자만 할 수 있습니다")); return }
     Task { @MainActor in
-        do { try await Adm.supportEdit(id, ["done": on]); go.reload() } catch { fail("변경하지 못했습니다.\n\n", error) }
+        do { try await Adm.supportEdit(id, ["done": on]); News.shared.supBadgeCheck(); go.reload() } catch { fail("변경하지 못했습니다.\n\n", error) }
     }
 }
 

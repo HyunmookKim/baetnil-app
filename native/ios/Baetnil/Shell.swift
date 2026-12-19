@@ -112,6 +112,7 @@ struct ShellView: View {
         .task(id: "feat|" + (Login.user?.uid ?? "")) {
             await feat.load()
             await nw.loadAdmin()
+            nw.supBadgeCheck()     // 옛 paintAdminMenu — 운영자가 된 그때 한 번 센다
         }
         .sheet(isPresented: $setup) {
             BoatSetupView { setup = false }
@@ -256,7 +257,11 @@ struct ShellView: View {
             Spacer()
             Button(I18n.t(st.locked ? "보기 전용" : "편집 중")) { st.setLocked(!st.locked) }.buttonStyle(LockStyle(locked: st.locked))
             // 옛 앱 #menuBtn.tab.iconb — .mrbtn 과 같은 유리 바탕 · 테두리, 최소 44×40, 줄 셋 19px
-            Button { drawer = true } label: { Image(systemName: "line.3.horizontal").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 40) }
+            Button { drawer = true } label: { Image(systemName: "line.3.horizontal").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 40)
+                // 옛 #menuDot (.bdot) — 새 소식 · 특보 · 운영자의 안 본 고객센터 글이 있으면 붉은 점 (#F05B52, 8px, 위 2 · 오른쪽 6)
+                .overlay(alignment: .topTrailing) {
+                    if nw.fresh || nw.wxOn || nw.supNew > 0 { Circle().fill(Color(hex: 0xF05B52)).frame(width: 8, height: 8).padding(.top, 2).padding(.trailing, 6) }
+                } }
                 .buttonStyle(PlainStyle(tight: true)).accessibilityLabel(I18n.t("메뉴"))
         }.padding(.horizontal, 12).padding(.vertical, 6)
     }
@@ -419,7 +424,8 @@ struct DrawerView: View {
                         } else { item(I18n.t("로그인"), "acct") }
                         item(I18n.t("계류장"), "berth")
                         item(I18n.t("내 승선 이력"), "crew")
-                        if nw.admin != nil && nw.isAdmin(nil) && !nw.amSeriesOnly() { item(I18n.t("운영자"), "admin") }
+                        // 옛 paintSupDot — 「운영자 (n)」
+                        if nw.admin != nil && nw.isAdmin(nil) && !nw.amSeriesOnly() { item(I18n.t("운영자") + (nw.supNew > 0 ? " (\(nw.supNew))" : ""), "admin") }
                         Divider().padding(.vertical, 8)
                         item(I18n.t("설정"), "")
                         item(I18n.t("고객센터 · 건의하기"), "support")
