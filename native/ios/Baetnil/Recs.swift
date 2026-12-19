@@ -190,6 +190,15 @@ struct RecEditView: View {
             else { await PlanNoti.drop(PlanNoti.id(bid, vid)) }
         }
     }
+    private func calc(_ eng: Bool) {
+        guard let h = eng ? Leg.engineHours(o) : Leg.sailHours(o) else { Say.tell(I18n.t("출발 시각과 도착 시각을 먼저 입력해 주세요")); return }
+        if !eng { o = o.with(["hours": h]); return }
+        let n = Leg.logs(o).filter { Leg.SAIL_ENGINE[$0.s("kind") ?? ""] != nil || $0.s("kind") == "엔진ON" || $0.s("kind") == "엔진OFF" }.count
+        if n > 0 { o = o.with(["engineH": h]); return }
+        let q = I18n.t("중간 기록에 엔진을 끄고 켠 기록이 없습니다.\n\n") + I18n.tsub("항해 내내 엔진을 켠 것으로 간주하고 {h}시간으로 입력할까요?", ["h": Leg.numS(h)]) + "\n"
+            + I18n.t("세일링을 하셨다면 중간 기록에 \"세일 올림\"을 먼저 추가해 주세요.")
+        Task { @MainActor in if await Say.ask(q, ok: I18n.t("추가")) { o = o.with(["engineH": h]) } }
+    }
     private var hasPhotos: Bool { ["maint", "gear", "mlog", "review", "repair", "vdoc"].contains(k.kind) }
     // ★ 옛 pinBtns — 정기점검 · 장비 · 수리 창의 「도면」 줄. 핀을 찍으러 갈 때는 고친 것을 저장하고 창을 닫는다
     //   (옛 앱 창은 고치는 그대로 저장됐다. 여기는 [저장] 이 있으니 그 일을 대신 한다)
@@ -242,8 +251,15 @@ struct RecEditView: View {
                     // 옛 앱 항해일지 — 위치 공개 바로 밑, 동승자 위에 항적 기록 줄 (trkBox)
                     if voy && f.key == "crew" { TrkBox(o: o); TrkPubBox(o: o) { x in o = x }; RideBox(o: o, edit: !locked) { x in o = x }; CrewPickRow(o: o, edit: !locked) { x in o = x } }
                     // 옛 앱 mrField — 칸을 하나라도 고치면 초안 표시(seed)가 사라진다 (it[k]=v; it.seed=false)
+                    // 옛 앱 — 출발 칸과 도착 칸 사이에 중간 기록 (출발 → 중간 기록 → 도착 순서로 읽힌다)
+                    if voy && !Ride.isPlan(o) && f.key == "to" { LogsBox(o: o, edit: !locked) { x in o = x } }
                     FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint") { v in
                         let n = k.onSet(o, f.key, v); o = n.b("seed") ? n.with(["seed": false]) : n
+                    }
+                    // 옛 fillSailHours · fillEngineHours — 칸 옆 계산 단추
+                    if voy && !locked && !Ride.isPlan(o) && (f.key == "hours" || f.key == "engineH") {
+                        let eng = f.key == "engineH"
+                        Button(I18n.t(eng ? "중간 기록으로 계산" : "출발·도착 시각으로 계산")) { calc(eng) }.buttonStyle(.borderless)
                     }
                     // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
                     if voy && f.key == "crew" { PlanNotiBox(o: o) { x in o = x } }
@@ -370,6 +386,7 @@ private struct VoyageMap: View {
     let o: J
     @ObservedObject private var store = Store.shared
     @StateObject private var st = SeaMapState()
+    @ObservedObject private var go = VoyMapGo.shared
     var body: some View {
         let look = store.theme
         let pts = TrkView.points(o), line = TrkView.line(o), has = TrkView.has(o)
@@ -379,6 +396,8 @@ private struct VoyageMap: View {
                 Text(I18n.t(has ? "끌어서 이동 · 두 손가락으로 확대" : "저장된 위치가 없습니다")).foregroundStyle(OldColor.of(0x7B8794, look))
             }
             SeaMap(st: st, pts: pts, line: line, track: true).frame(height: UIScreen.main.bounds.height * 0.44)
+                // 옛 logShowOnMap — 목록의 중간 기록에서 「지도에서 보기」 를 누르면 지도를 그 자리로 옮기고 깃발을 도드라지게
+                .onChange(of: go.want) { w in guard let w else { return }; st.go(w.lat, w.lon); st.hot = w.key; go.want = nil }
             if has {
                 let gaps = TrkView.gaps(o)
                 if !gaps.isEmpty {

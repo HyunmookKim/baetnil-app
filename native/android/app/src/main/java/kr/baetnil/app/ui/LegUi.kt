@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -403,9 +402,9 @@ fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                             }
                         }
                     }
-                    var txt by remember(g.s("text")) { mutableStateOf(g.s("text") ?: "") }
-                    OutlinedTextField(txt, { txt = it }, Modifier.fillMaxWidth().onFocusChanged { f -> if (!f.isFocused && txt != (g.s("text") ?: "")) field(id, "text", JsonPrimitive(txt)) },
-                        placeholder = { Text(t("내용")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                    // 친 그대로 창의 기록에 넣는다 ([저장] 이 그대로 담는다)
+                    OutlinedTextField(g.s("text") ?: "", { v -> set(JsonObject(Leg.putLog(cur.value, id) { JsonObject(it + ("text" to JsonPrimitive(v))) } + ("seed" to JsonPrimitive(false)))) },
+                        Modifier.fillMaxWidth(), placeholder = { Text(t("내용")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(t("엔진"), color = grey, fontSize = 12.sp)
                         listOf("on" to "켜짐", "off" to "꺼짐", "keep" to "그대로").forEach { (v, l) ->
@@ -426,9 +425,14 @@ fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
             }
         }
         // 옛 .legadd — 출발과 도착 사이에, 크게 (사장님 지적: 「중간기록 버튼도 찾기어렵고」)
+        val dash = OldColor.of(0x2A5A8A, look)
         if (edit) Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
             .background(OldColor.of(0x14304A, 0.35, look))
-            .border(1.5.dp, OldColor.of(0x2A5A8A, look), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .drawBehind {   // 옛 .legadd — 1.5px 점선 테두리
+                drawRoundRect(dash, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx(),
+                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()))
+            }
             .clickable {
                 // 옛 logAdd — 지금 시각 · 종류(낚시배는 포인트, 아니면 세일)
                 val g = buildJsonObject {

@@ -2,7 +2,7 @@ import SwiftUI
 
 // ★ 옛 앱 항해일지 출발 · 도착 칸 (legRow 43297 · departNow · arriveNow · voyResume · voyDateIn ·
 //   wxLine · wxCapture · posLine · posHere · posStampTime · posPick · posClear · sailHours · engineHoursFromLogs) 그대로.
-//   안드로이드 LegUi.kt 와 같다. ※ 옛 앱은 중간 기록(log:)에도 같은 날씨 · 좌표를 붙인다. 새 앱에는 중간 기록 칸이 아직 없어 출발 · 도착만이다.
+//   안드로이드 LegUi.kt 와 같다. 중간 기록(log:<번호>)도 같은 날씨 · 좌표 줄을 쓴다 (옛 logRows · posOf · posPut · wxCapture 의 log: 갈래).
 @MainActor
 enum Leg {
     private static func hm(_ s: String?) -> (Int, Int)? {
@@ -45,8 +45,82 @@ enum Leg {
         if d < 0 { d += 24 }
         return r1(d)
     }
-    // 옛 engineHoursFromLogs — 중간 기록(엔진 켜고 끔)이 없으면 출발부터 도착까지 켜 둔 것으로 본다
-    static func engineHours(_ o: J) -> Double? { sailHours(o) }
+    // ── 중간 기록 (옛 LOG_KINDS_COMMON · LOG_KINDS_BY_TYPE · SAIL_ENGINE · logEngine · logKinds · isFishing)
+    private static let LOG_COMMON = ["엔진ON", "엔진OFF", "기항", "묘박", "급유", "고장", "관측", "기타"]
+    private static let LOG_BY_TYPE: [String: [String]] = ["sail": ["세일 올림", "세일 내림", "리프"], "power": [], "fishing": ["포인트", "투망", "양망", "어군탐지"], "other": []]
+    // 세일을 올리면 엔진을 끈 것으로, 내리면 켠 것으로 본다 (짐작일 뿐이라 기록마다 직접 켬/끔/그대로를 고를 수 있다)
+    static let SAIL_ENGINE: [String: String] = ["세일 올림": "엔진OFF", "세일 내림": "엔진ON"]
+    static func logEngine(_ g: J?) -> String {
+        guard let g else { return "keep" }
+        if let e = g.s("eng"), ["on", "off", "keep"].contains(e) { return e }   // 직접 정한 값이 먼저
+        let k = g.s("kind") ?? ""
+        if k == "엔진ON" { return "on" }; if k == "엔진OFF" { return "off" }
+        switch SAIL_ENGINE[k] { case "엔진ON": return "on"; case "엔진OFF": return "off"; default: return "keep" }
+    }
+    // 옛 boatType — 배 종류 (MAINT_BY_TYPE 에 없는 종류는 other)
+    static func boatType(_ b: J?) -> String { let t = typeBase(b?.s("type")); return ["sail", "power", "fishing"].contains(t) ? t : "other" }
+    static func logKinds(_ b: J?) -> [String] { (LOG_BY_TYPE[boatType(b)] ?? []) + LOG_COMMON }
+    static func logs(_ o: J) -> [J] { o.arr("logs").compactMap { ($0 as? [String: Any]).map { J(o: $0) } } }
+    static func logOf(_ o: J, _ id: String) -> J? { logs(o).first { $0.id == id } }
+    static func putLog(_ o: J, _ id: String, _ f: (J) -> J) -> J {
+        o.with(["logs": o.arr("logs").map { e -> Any in if let g = e as? [String: Any], Val.str(g["id"]) == id { return f(J(o: g)).o }; return e }])
+    }
+    static func isLog(_ slot: String) -> Bool { slot.hasPrefix("log:") }
+    private static func lid(_ slot: String) -> String { String(slot.dropFirst(4)) }
+    // 옛 voyLogMs — 중간 기록이 실제로 언제였나 (며칠짜리 항해). 기록을 만든 때(id 앞자리)에 가장 가까운 날을 고른다
+    static func logMs(_ o: J, _ g: J?, _ after: Double? = nil) -> Double? {
+        guard let a = outMs(o), let tm = hm(g?.s("time")) else { return nil }
+        let b = inMs(o)
+        let idS = g?.id ?? ""
+        let made: Double? = idS.range(of: "^\\d{12,14}", options: .regularExpression).flatMap { Double(idS[$0]) }
+        let cal = Calendar.current
+        let d0 = cal.startOfDay(for: Date(timeIntervalSince1970: a / 1000))
+        let days = Int(ceil(((b ?? a) - d0.timeIntervalSince1970 * 1000) / 86_400_000)) + 1
+        var best: Double? = nil
+        for k in 0...max(0, days) {
+            guard let dk = cal.date(byAdding: .day, value: k, to: d0) else { continue }
+            let c = cal.dateComponents([.year, .month, .day], from: dk)
+            guard let x = ms(c, tm) else { continue }
+            if x < a || (b != nil && x > b!) { continue }
+            if let made, made > 0 { if best == nil || abs(x - made) < abs(best! - made) { best = x } }
+            else if after == nil || x >= after! { best = x; break }
+        }
+        return best
+    }
+    // 옛 engineHoursFromLogs — 중간 기록의 엔진ON/OFF(세일 올림·내림 포함)로 켠 시간을 더한다. 아무 기록도 없으면 내내 켠 것으로 본다
+    static func engineHours(_ o: J) -> Double? {
+        if multiDay(o) {
+            // 옛 engineHoursMultiDay — 셈은 같고 시각 대신 진짜 때(ms)로 센다
+            guard let a = outMs(o), let b = inMs(o), b >= a else { return nil }
+            var prev = a
+            var evs: [(Double, Bool)] = []
+            for g in logs(o) {
+                let e = logEngine(g); if e == "keep" { continue }
+                if let m = logMs(o, g, prev) { prev = m; evs.append((m, e == "on")) }
+            }
+            evs.sort { $0.0 < $1.0 }
+            var on = true, last = a, total = 0.0
+            for (t, e) in evs { if on { total += t - last }; on = e; last = t }
+            if on { total += b - last }
+            return r1(max(0, min(b - a, total) / 3_600_000))
+        }
+        guard let ta = hm(o.s("timeOut")), let tb = hm(o.s("timeIn")) else { return nil }
+        let a = Double(ta.0) + Double(ta.1) / 60, b0 = Double(tb.0) + Double(tb.1) / 60
+        let end = b0 < a ? b0 + 24 : b0
+        var evs: [(Double, Bool)] = []
+        for g in logs(o) {
+            let e = logEngine(g); if e == "keep" { continue }        // 엔진을 건드리지 않은 기록은 넘긴다
+            guard let tg = hm(g.s("time")) else { continue }
+            var t = Double(tg.0) + Double(tg.1) / 60
+            if t < a { t += 24 }                                      // 자정 넘김
+            evs.append((max(a, min(end, t)), e == "on"))
+        }
+        evs.sort { $0.0 < $1.0 }
+        var on = true, last = a, total = 0.0                          // 출발 시점에는 켜 놓고 나간다
+        for (t, e) in evs { if on { total += t - last }; on = e; last = t }
+        if on { total += end - last }
+        return r1(max(0, min(end - a, total)))
+    }
     static func withHours(_ o: J) -> J {
         var m: [String: Any] = [:]
         if let h = sailHours(o) { m["hours"] = h }
@@ -58,8 +132,14 @@ enum Leg {
     static func timeKey(_ s: String) -> String { s == "out" ? "timeOut" : "timeIn" }
     static func nowHm() -> String { let c = Calendar.current.dateComponents([.hour, .minute], from: Date()); return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0) }
     static func todayS() -> String { let c = Calendar.current.dateComponents([.year, .month, .day], from: Date()); return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0) }
+    // 자리마다 읽고 쓰는 문 하나 (옛 posOf · posPut) — 중간 기록이면 그 기록 안
+    static func timeOf(_ o: J, _ slot: String) -> String { (isLog(slot) ? logOf(o, lid(slot))?.s("time") : o.s(timeKey(slot))) ?? "" }
+    static func putTime(_ o: J, _ slot: String, _ v: String) -> J { isLog(slot) ? putLog(o, lid(slot)) { $0.with(["time": v]) } : o.with([timeKey(slot): v]) }
+    static func wxOf(_ o: J, _ slot: String) -> Any? { isLog(slot) ? logOf(o, lid(slot))?.o["wx"] : o.o[wxKey(slot)] }
+    static func putWx(_ o: J, _ slot: String, _ v: Any) -> J { isLog(slot) ? putLog(o, lid(slot)) { $0.with(["wx": v]) } : o.with([wxKey(slot): v]) }
+    static func putPos(_ o: J, _ slot: String, _ v: Any) -> J { isLog(slot) ? putLog(o, lid(slot)) { $0.with(["pos": v]) } : o.with([posKey(slot): v]) }
     static func pos(_ o: J, _ s: String) -> (Double, Double, Double?)? {
-        guard let p = o.o[posKey(s)] as? [String: Any], let la = (p["lat"] as? NSNumber)?.doubleValue, let lo = (p["lon"] as? NSNumber)?.doubleValue else { return nil }
+        guard let p = (isLog(s) ? logOf(o, lid(s))?.o["pos"] : o.o[posKey(s)]) as? [String: Any], let la = (p["lat"] as? NSNumber)?.doubleValue, let lo = (p["lon"] as? NSNumber)?.doubleValue else { return nil }
         return (la, lo, (p["acc"] as? NSNumber)?.doubleValue)
     }
     static func fmtWhen(_ ts: Double) -> String {
@@ -78,8 +158,14 @@ enum Leg {
         var lat = 0.0, lon = 0.0, name = "", isPos = 0
         if let p = pos(o, slot) { lat = p.0; lon = p.1; isPos = 1 }
         else if let c = cur, let la = (c["lat"] as? NSNumber)?.doubleValue, let lo = (c["lon"] as? NSNumber)?.doubleValue { lat = la; lon = lo; name = c["name"] as? String ?? "" }
-        else { Say.tell(I18n.t("날씨 지점이 설정되지 않았습니다. 날씨 탭에서 지점을 먼저 지정해 주세요.")); return o.o[wxKey(slot)] ?? NSNull() }
-        guard let ts = slot == "in" ? inMs(o) : outMs(o) else { return ["text": I18n.t("시각을 먼저 입력해 주세요"), "at": "", "spot": ""] as [String: Any] }
+        else { Say.tell(I18n.t("날씨 지점이 설정되지 않았습니다. 날씨 탭에서 지점을 먼저 지정해 주세요.")); return wxOf(o, slot) ?? NSNull() }
+        // ★ 도착은 도착 날짜로, 며칠짜리 항해의 중간 기록은 그 기록의 날로 (옛 wxCapture 5.24)
+        let tsv: Double?
+        if slot == "in" { tsv = inMs(o) }
+        else if isLog(slot) && multiDay(o) { tsv = logMs(o, logOf(o, lid(slot))) }
+        else if isLog(slot) { tsv = day(o.s("date")).flatMap { d in hm(logOf(o, lid(slot))?.s("time")).flatMap { ms(d, $0) } } }
+        else { tsv = outMs(o) }
+        guard let ts = tsv else { return ["text": I18n.t("시각을 먼저 입력해 주세요"), "at": "", "spot": ""] as [String: Any] }
         guard let d = await Wx.shared.atPoint(lat, lon) else {
             return ["text": I18n.tsub("불러오지 못함: {why}", ["why": I18n.t("인터넷 확인")]), "at": "", "spot": ""] as [String: Any]
         }
@@ -131,23 +217,21 @@ struct LegBox: View {
     let edit: Bool
     let set: (J) -> Void
     @StateObject private var gate = FixGate("")
+    private var log: Bool { Leg.isLog(slot) }
     @State private var pick = false
     @State private var dt = ""
     // 늦게 돌아오는 일(위치 · 날씨)이 그사이 고친 것을 덮지 않게 — 기록 창이 가진 지금 것을 들고 있는다
     @State private var ref = LegRef()
     @ObservedObject private var auto = LegAuto.shared
-    private var tk: String { Leg.timeKey(slot) }
-    private var wk: String { Leg.wxKey(slot) }
-    private var pk: String { Leg.posKey(slot) }
     private var cur: J { ref.o ?? o }
 
     private func put(_ x: J) { ref.o = x; set(x) }
     // 그 자리 날씨를 받아 넣는다 — 받는 동안 「불러오는 중…」
     private func wx(_ x: J) {
-        put(x.with([wk: ["text": I18n.t("불러오는 중…"), "at": "", "spot": ""]]))
+        put(Leg.putWx(x, slot, ["text": I18n.t("불러오는 중…"), "at": "", "spot": ""] as [String: Any]))
         Task { @MainActor in
             let w = await Leg.capture(x, slot)
-            let y = cur.with([wk: w]); put(y); Trk.saveVoyage(y)
+            let y = Leg.putWx(cur, slot, w); put(y); Trk.saveVoyage(y)
         }
     }
     // 옛 posHere — quiet 는 앱이 스스로 부른 것(출항 · 입항 단추). 아니면 비어 있는 시각을 지금으로 넣고 날씨도 받는다
@@ -159,13 +243,14 @@ struct LegBox: View {
                 if !quiet { Say.tell(I18n.t("위치를 가져오지 못했습니다.\n설정에서 위치 권한을 허용해 주세요."), kind: "bad") }
                 after?(x); return
             }
-            var y = x.with([pk: ["lat": fix5(ll.lat), "lon": fix5(ll.lon), "acc": NSNull()] as [String: Any], "seed": false])
+            var y = Leg.putPos(x, slot, ["lat": fix5(ll.lat), "lon": fix5(ll.lon), "acc": NSNull()] as [String: Any]).with(["seed": false])
             var stamped = ""
-            if !quiet && (y.s(tk) ?? "").trimmingCharacters(in: .whitespaces).isEmpty { stamped = Leg.nowHm(); y = Leg.withHours(y.with([tk: stamped])) }
+            // 옛 posStampTime — 비어 있는 시각을 지금으로 (중간 기록이면 그 기록의 시각), 항해 · 엔진 시간도 다시
+            if !quiet && Leg.timeOf(y, slot).trimmingCharacters(in: .whitespaces).isEmpty { stamped = Leg.nowHm(); y = Leg.withHours(Leg.putTime(y, slot, stamped)) }
             put(y); Trk.saveVoyage(y)
             if !stamped.isEmpty {
                 wx(y)
-                Say.tell(I18n.tsub("{what} 시각도 {t}로 함께 입력했습니다.", ["what": I18n.t(slot == "out" ? "출발" : "도착"), "t": stamped]), kind: "good")
+                Say.tell(I18n.tsub("{what} 시각도 {t}로 함께 입력했습니다.", ["what": I18n.t(log ? "중간 기록" : slot == "out" ? "출발" : "도착"), "t": stamped]), kind: "good")
             }
             after?(y)
         }
@@ -196,11 +281,11 @@ struct LegBox: View {
 
     var body: some View {
         let _ = { ref.o = o }()
-        let time = (o.s(tk) ?? "").trimmingCharacters(in: .whitespaces)
+        let time = Leg.timeOf(o, slot).trimmingCharacters(in: .whitespaces)
         let grey = Sem.cur.muted
         VStack(alignment: .leading, spacing: 6) {
             // 「한 번에」 단추 — 칸 안 맨 위. 이미 적어 둔 시각이 있으면 안 내민다
-            if edit && time.isEmpty {
+            if !log && edit && time.isEmpty {
                 Button { slot == "out" ? departNow() : arriveNow() } label: {
                     Text(I18n.t(slot == "out" ? "지금 출발 (시각·위치·날씨)" : "지금 도착 (시각·위치·날씨)")).frame(maxWidth: .infinity, minHeight: 44)
                 }.buttonStyle(.borderedProminent)
@@ -220,8 +305,8 @@ struct LegBox: View {
                 }
             }
             // 옛 wxLine — 날씨 한 줄 + [날씨 불러오기 / 새로고침] (시각이 있을 때만)
-            let w = o.o[wk] as? [String: Any]
-            let wt = Oth.wxText(o.o[wk])
+            let w = Leg.wxOf(o, slot) as? [String: Any]
+            let wt = Oth.wxText(Leg.wxOf(o, slot))
             HStack {
                 if w == nil || wt.isEmpty { Text(I18n.t("날씨 —")).foregroundStyle(grey) }
                 else {
@@ -249,7 +334,7 @@ struct LegBox: View {
                 HStack(spacing: 6) {
                     Button(I18n.t(p != nil ? "다시" : "지금 여기")) { here(false) }.buttonStyle(.bordered)
                     Button(I18n.t("지도에서")) { pick = true }.buttonStyle(.bordered)
-                    if p != nil { Button(I18n.t("삭제")) { let x = o.with([pk: NSNull()]); put(x); Trk.saveVoyage(x) }.buttonStyle(.bordered) }
+                    if p != nil { Button(I18n.t("삭제")) { let x = Leg.putPos(o, slot, NSNull()); put(x); Trk.saveVoyage(x) }.buttonStyle(.bordered) }
                 }
             }
         }
@@ -260,7 +345,7 @@ struct LegBox: View {
             LegPick(start: p0()) { ll in
                 pick = false
                 guard let ll else { return }
-                let x = cur.with([pk: ["lat": fix5(ll.lat), "lon": fix5(ll.lon), "acc": NSNull(), "manual": true] as [String: Any], "seed": false])
+                let x = Leg.putPos(cur, slot, ["lat": fix5(ll.lat), "lon": fix5(ll.lon), "acc": NSNull(), "manual": true] as [String: Any]).with(["seed": false])
                 put(x); Trk.saveVoyage(x)
             }
         }
@@ -278,6 +363,156 @@ struct LegBox: View {
         if !d0.isEmpty && d < d0 { Say.tell(I18n.t("도착 날짜가 출발 날짜보다 앞입니다."), kind: "bad"); return }
         let x = Leg.withHours(o.with(["dateIn": d, "seed": false]))
         put(x); Trk.saveVoyage(x); wx(x)
+    }
+}
+
+// 옛 logShowOnMap — 목록의 한 줄에서 항적 지도를 그 자리로 옮긴다 (지도가 이것을 본다)
+@MainActor final class VoyMapGo: ObservableObject {
+    static let shared = VoyMapGo()
+    struct Want: Equatable { let key: String; let lat: Double; let lon: Double }
+    @Published var want: Want? = nil
+}
+
+/**
+ * 옛 logRows — 출발과 도착 사이의 「중간 기록」 칸들 + 「+ 중간 기록 추가」 (안드로이드 LogsBox 와 같다)
+ *   고칠 때: 머리(중간 기록 · 삭제) · 시각 · 종류 / 내용 / 엔진 켜짐 · 꺼짐 · 그대로, 날씨 · 좌표 줄, 지도에서 보기
+ *   볼 때: 머리(시각 · 종류 · 엔진 켜짐/꺼짐) · 내용
+ *   ※ 옛 앱의 낚시배 포인트(수심 · 수온 · 미끼 · 채비 · 조과)와 항적 선을 눌러 꽂기는 아직 없다.
+ */
+struct LogsBox: View {
+    let o: J
+    let edit: Bool
+    let set: (J) -> Void
+    @ObservedObject private var store = Store.shared
+    @StateObject private var gate = FixGate("항해일지 중간 기록 위치")
+    @State private var ref = LegRef()
+    private var cur: J { ref.o ?? o }
+    private func put(_ x: J) { ref.o = x; set(x) }
+
+    // 옛 logField — 종류 · 시각 · 엔진이 바뀌면 엔진 시간도 따라 바뀐다 (사람이 두 번 계산하게 두면 반드시 어긋난다)
+    private func field(_ id: String, _ k: String, _ v: Any) {
+        var x = Leg.putLog(cur, id) { $0.with([k: v]) }.with(["seed": false])
+        if k == "kind" || k == "time" || k == "eng" {
+            var m: [String: Any] = [:]
+            if let eh = Leg.engineHours(x) { m["engineH"] = eh }
+            if let sh = Leg.sailHours(x), (x.s("hours") ?? "").isEmpty { m["hours"] = sh }
+            x = x.with(m)
+        }
+        if k == "time" && Val.str(v).isEmpty { x = Leg.putWx(x, "log:" + id, NSNull()) }
+        put(x); Trk.saveVoyage(x)
+        if k == "time" && !Val.str(v).isEmpty { wx(x, "log:" + id) }
+    }
+    private func wx(_ x: J, _ slot: String) {
+        guard !Leg.timeOf(x, slot).isEmpty else { return }
+        put(Leg.putWx(x, slot, ["text": I18n.t("불러오는 중…"), "at": "", "spot": ""] as [String: Any]))
+        Task { @MainActor in
+            let w = await Leg.capture(x, slot)
+            let y = Leg.putWx(cur, slot, w); put(y); Trk.saveVoyage(y)
+        }
+    }
+    // 옛 logAdd — 지금 시각 · 종류(낚시배는 포인트, 아니면 세일). 위치를 먼저 잡고 그 좌표로 날씨 (중간 기록은 자리가 매번 다르다)
+    private func add() {
+        let id = Store.newId(), slot = "log:" + id
+        let g: [String: Any] = ["id": id, "time": Leg.nowHm(), "kind": Leg.boatType(store.boat) == "fishing" ? "포인트" : "세일",
+                                "text": "", "wx": NSNull(), "pos": NSNull()]
+        let x = cur.with(["logs": cur.arr("logs") + [g], "seed": false])
+        put(x); Trk.saveVoyage(x)
+        gate.fix(true, 10_000) { ll in
+            var y = cur
+            if let ll {
+                y = Leg.putPos(y, slot, ["lat": fix5(ll.lat), "lon": fix5(ll.lon), "acc": NSNull()] as [String: Any]).with(["seed": false])
+                put(y); Trk.saveVoyage(y)
+            }
+            wx(y, slot)
+        }
+    }
+    private func del(_ id: String) {
+        let x = cur.with(["logs": cur.arr("logs").filter { Val.str(($0 as? [String: Any])?["id"]) != id }])
+        put(x); Trk.saveVoyage(x)
+    }
+
+    var body: some View {
+        let _ = { ref.o = o }()
+        let look = store.theme
+        let grey = OldColor.of(0x7B8794, look)
+        let yel = OldColor.of(0xFFD24A, look)
+        let list = Leg.logs(o).sorted { ($0.s("time") ?? "") < ($1.s("time") ?? "") }
+        VStack(alignment: .leading, spacing: 12) {
+            if list.isEmpty && !edit { Text(I18n.t("기록 없음")).font(.system(size: 11)).foregroundStyle(grey).padding(.horizontal, 12) }
+            ForEach(list) { g in
+                let id = g.id, slot = "log:" + g.id
+                let eng = Leg.logEngine(g)
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(spacing: 8) {
+                        Circle().fill(yel).frame(width: 11, height: 11)
+                        if edit {
+                            Text(I18n.t("중간 기록")).font(.system(size: 16, weight: .heavy)).foregroundStyle(OldColor.of(0xDFE6EE, look))
+                            Spacer()
+                            Button(I18n.t("삭제")) { del(id) }.buttonStyle(.borderless)
+                        } else {
+                            Text((g.s("time") ?? "").isEmpty ? I18n.t("시각 없음") : (g.s("time") ?? "")).font(.system(size: 16, weight: .heavy)).foregroundStyle(OldColor.of(0xDFE6EE, look))
+                            Text(I18n.t(g.s("kind") ?? "")).font(.system(size: 13.5, weight: .bold)).foregroundStyle(OldColor.of(0x9ED0F5, look))
+                            if eng != "keep" {
+                                Text(I18n.t("엔진") + " " + I18n.t(eng == "on" ? "켜짐" : "꺼짐")).font(.system(size: 12))
+                                    .foregroundStyle(OldColor.of(eng == "on" ? 0x7AEFAA : 0xFF9A8A, look))
+                                    .padding(.horizontal, 8).padding(.vertical, 2)
+                                    .background(OldColor.of(eng == "on" ? 0x14304A : 0x2A1A1A, look), in: RoundedRectangle(cornerRadius: 10))
+                            }
+                        }
+                    }.padding(.top, 9).padding(.bottom, 6)
+                    if edit {
+                        // ★ 고치는 칸은 한 줄에 몰아넣지 않는다 — 시각·종류 / 내용 / 엔진, 세 줄
+                        HStack(alignment: .top, spacing: 6) {
+                            HmField(value: g.s("time") ?? "") { v in field(id, "time", v) }
+                            let kinds = Leg.logKinds(store.boat)
+                            Menu {
+                                ForEach(kinds, id: \.self) { k in Button(I18n.t(k)) { field(id, "kind", k) } }
+                            } label: {
+                                Text(I18n.t(kinds.contains(g.s("kind") ?? "") ? (g.s("kind") ?? "") : kinds[0])).frame(maxWidth: .infinity)
+                            }.buttonStyle(.bordered)
+                        }
+                        // 친 그대로 창의 기록에 넣는다 ([저장] 이 그대로 담는다)
+                        TextField(I18n.t("내용"), text: Binding(get: { g.s("text") ?? "" }, set: { v in put(Leg.putLog(cur, id) { $0.with(["text": v]) }.with(["seed": false])) }))
+                            .font(.system(size: 16)).textFieldStyle(.oldBox)
+                        HStack(spacing: 4) {
+                            Text(I18n.t("엔진")).font(.system(size: 12)).foregroundStyle(grey)
+                            ForEach([("on", "켜짐"), ("off", "꺼짐"), ("keep", "그대로")], id: \.0) { v, l in
+                                let on = eng == v
+                                Button { field(id, "eng", v) } label: {
+                                    Text(I18n.t(l)).font(.system(size: 11.5)).foregroundStyle(OldColor.of(on ? 0xDFF2FF : 0x8AB4D8, look))
+                                        .padding(.horizontal, 9).padding(.vertical, 5)
+                                        .background(OldColor.of(on ? 0x2A5A8A : 0x0C1E30, look), in: RoundedRectangle(cornerRadius: 7))
+                                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(OldColor.of(on ? 0x4AD9FF : 0x24486C, look), lineWidth: 1))
+                                }.buttonStyle(.plain)
+                            }
+                        }
+                    } else if !(g.s("text") ?? "").isEmpty { Text(g.s("text") ?? "").fontWeight(.bold) }
+                    // 날씨 · 좌표 줄 (옛 wxLine · posLine 의 log: 갈래)
+                    LegBox(o: o, slot: slot, edit: edit, set: set)
+                    if let p = Leg.pos(o, slot) {
+                        HStack { Spacer(); Button(I18n.t("지도에서 보기")) { VoyMapGo.shared.want = .init(key: slot, lat: p.0, lon: p.1) }.buttonStyle(.bordered) }
+                    }
+                }
+                .padding(.leading, 15).padding(.trailing, 10).padding(.top, 2).padding(.bottom, 8)
+                .background(OldColor.of(0x0C1E30, 0.55, look), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(alignment: .leading) { Rectangle().fill(yel).frame(width: 5) }
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(OldColor.of(0x1E4060, look), lineWidth: 1))
+            }
+            // 옛 .legadd — 출발과 도착 사이에, 크게 (사장님 지적: 「중간기록 버튼도 찾기어렵고」)
+            if edit {
+                Button { add() } label: {
+                    VStack(spacing: 4) {
+                        Text(I18n.t("+ 중간 기록 추가")).font(.system(size: 15, weight: .heavy)).foregroundStyle(OldColor.of(0x9ED0F5, look))
+                        Text(I18n.t("출발과 도착 사이에 있었던 일")).font(.system(size: 11.5)).foregroundStyle(grey)
+                    }
+                    .frame(maxWidth: .infinity).padding(.horizontal, 10).padding(.vertical, 14)
+                    .background(OldColor.of(0x14304A, 0.35, look), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(OldColor.of(0x2A5A8A, look), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+                }.buttonStyle(.plain)
+            }
+        }
+        .loginAsk(gate)
     }
 }
 
