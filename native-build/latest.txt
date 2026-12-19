@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #163
+워크플로: 새 앱 빌드 (native-build) #164
 결과: success
-커밋: 51fae38 도면 앱 창고 · 공개 🌐/🔒 (두 앱): 옛 uploadDg 의 dgStore · dgSetPublic 그대로 — 도면 사…
-시작: 2026-12-19T07:05:26Z · 끝: 2026-12-19T07:46:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50457839506
+커밋: 36a2233 설명 글만: 도면 공개 · 항적 선 짚기가 생겼으니 「아직 없는 것」 글을 고침
+시작: 2026-12-19T07:07:07Z · 끝: 2026-12-19T07:52:46Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50457994573
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
