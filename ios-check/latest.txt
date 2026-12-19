@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #537
+워크플로: iOS build check (ios-check) #539
 결과: success
-커밋: c883795 아이폰 항해일지 출발 · 도착 · 중간 기록 위치를 위치정보 확인자료에 남김: LegBox FixGate 의 쓰는 까닭이 비…
-시작: 2026-12-19T06:59:27Z · 끝: 2026-12-19T07:28:16Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50457267995
+커밋: 36a2233 설명 글만: 도면 공개 · 항적 선 짚기가 생겼으니 「아직 없는 것」 글을 고침
+시작: 2026-12-19T07:07:07Z · 끝: 2026-12-19T07:31:58Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50457994581
 
 ── 작업: build → success
   1. Set up job → success
