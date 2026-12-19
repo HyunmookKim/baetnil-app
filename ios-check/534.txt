@@ -1,0 +1,21 @@
+워크플로: iOS build check (ios-check) #534
+결과: success
+커밋: 334ea13 항해일지 「이 항해」 묶음 (아이폰): 안드로이드 e70cb9b 와 같게 — 거리 설명 · 잰 거리 · 엔진 시간 [적용](…
+시작: 2026-12-19T06:51:33Z · 끝: 2026-12-19T07:13:36Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50456601115
+
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success

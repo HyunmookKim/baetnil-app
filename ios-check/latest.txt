@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #533
+워크플로: iOS build check (ios-check) #534
 결과: success
-커밋: e70cb9b 항해일지 「이 항해」 묶음 (안드로이드): 옛 voyNm · suggestRow · navEngine · navFill 그대…
-시작: 2026-12-19T06:49:49Z · 끝: 2026-12-19T07:11:25Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50456443985
+커밋: 334ea13 항해일지 「이 항해」 묶음 (아이폰): 안드로이드 e70cb9b 와 같게 — 거리 설명 · 잰 거리 · 엔진 시간 [적용](…
+시작: 2026-12-19T06:51:33Z · 끝: 2026-12-19T07:13:36Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50456601115
 
 ── 작업: build → success
   1. Set up job → success
