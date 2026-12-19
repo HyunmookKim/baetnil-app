@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #138
+워크플로: 새 앱 빌드 (native-build) #139
 결과: success
-커밋: f071e4e 고객센터 · 건의하기 (안드로이드): 옛 openSupport 그대로 — 문의 유형(오류 신고 · 건의 · 질문하기 · 그 …
-시작: 2026-12-19T05:35:29Z · 끝: 2026-12-19T05:51:14Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50449665230
+커밋: da12b4c 고객센터 · 건의하기 (아이폰): 안드로이드 f071e4e 와 같게 — 옛 openSupport · sendSupport ·…
+시작: 2026-12-19T05:37:33Z · 끝: 2026-12-19T05:51:35Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50449848316
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
