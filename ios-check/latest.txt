@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #521
+워크플로: iOS build check (ios-check) #522
 결과: success
-커밋: 046fb54 정비 · 장비 · 수리 도면 핀 (안드로이드): 옛 #mrMapWrap 그대로 — 갈래마다 「도면」/「목록」, 도면 줄(평면…
-시작: 2026-12-19T06:18:32Z · 끝: 2026-12-19T06:22:48Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50453557053
+커밋: b2e31ec 5.72 스토어용 검사 — 안드로이드 15·14·13(release) · 아이폰 전체
+시작: 2026-12-19T06:19:23Z · 끝: 2026-12-19T06:25:07Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50453633287
 
 ── 작업: build → success
   1. Set up job → success
