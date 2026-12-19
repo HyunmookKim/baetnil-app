@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #153
+결과: success
+커밋: 70fae25 안드로이드 빌드 고침: StowPlan.kt 도형 꼴(ShSt)을 internal 로 — 046fb54 에서 SH_STYLE…
+시작: 2026-12-19T06:36:41Z · 끝: 2026-12-19T07:00:48Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50455261593
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
