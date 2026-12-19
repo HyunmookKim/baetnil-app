@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #141
+워크플로: 새 앱 빌드 (native-build) #142
 결과: success
-커밋: 043a3e4 배 제원 편집기 (안드로이드): 옛 계류장 › 제원(openBoat('spec')) 그대로 — 선종에 맞는 칸만, 칸마다 도…
-시작: 2026-12-19T05:44:09Z · 끝: 2026-12-19T05:58:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50450433402
+커밋: 4143cc4 배 제원 편집기 (아이폰): 안드로이드 043a3e4 와 같게 — 옛 계류장 › 제원 그대로. 배 정보에 「제원」 단추
+시작: 2026-12-19T05:46:34Z · 끝: 2026-12-19T06:03:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50450656170
 
 ── 작업: ios → success
   1. Set up job → success
