@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #516
+워크플로: iOS build check (ios-check) #517
 결과: success
-커밋: f0e5abf 같이 탈 사람 구하기 (두 앱): 옛 ridePush 처럼 게시판 길이 없으면(로그인 전) 「인터넷에 연결되면 게시판에 올라…
-시작: 2026-12-19T05:52:42Z · 끝: 2026-12-19T05:59:37Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50451196382
+커밋: b7ccf32 항해일지 출발 · 도착 칸 (안드로이드): 옛 legRow 그대로 — 「지금 출발 / 지금 도착 (시각·위치·날씨)」(시각이…
+시작: 2026-12-19T05:58:28Z · 끝: 2026-12-19T06:03:36Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50451682286
 
 ── 작업: build → success
   1. Set up job → success
