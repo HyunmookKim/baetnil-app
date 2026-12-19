@@ -397,7 +397,7 @@ fun MrMap(sub: String) {
                                 if (on) {
                                     val st = if (ty2 == "repair") RP_LABEL[i.s("status")]?.let { t(it) } ?: "" else ""
                                     val nm = (i.s("name")?.ifEmpty { null } ?: i.s("title")?.ifEmpty { null }) ?: t("(이름 없음)")
-                                    Row(Modifier.at(px, py, 6 * dn + (if (on) 17 * dn else 13 * dn)).background(Color(0xDB0B1017), RoundedCornerShape(20.dp))
+                                    Row(Modifier.at(px, py, 6 * dn).background(Color(0xDB0B1017), RoundedCornerShape(20.dp))
                                         .border(1.dp, Color.White.copy(alpha = .18f), RoundedCornerShape(20.dp)).padding(horizontal = 9.dp, vertical = 3.dp)) {
                                         Text(nm, color = Color.White, fontSize = px(11f), maxLines = 1)
                                         if (st.isNotEmpty()) Text(st, Modifier.padding(start = 5.dp), color = Color(0xFF9AA8B6), fontSize = px(11f), maxLines = 1)

@@ -46,6 +46,22 @@ struct RecScreen: View {
     @ObservedObject private var gh = GearHub.shared     // 장비·정비수첩 줄이 서로를 찾는다 (옛 앱 gearState · mlogTitle)
     @State private var open: J?
     @State private var isNew = false
+    // ★ 옛 앱 정기점검 · 장비 · 수리 — 목록 / 도면 (옛 maintView · gearView2 · repairView · mrToggleView)
+    @ObservedObject private var pm = PinMv.shared
+    @State private var other: J?        // 정기점검 도면에서 누른 장비 핀 (옛 openMR('gear', id))
+    private var pinKind: Bool { ["gear", "maint", "repair"].contains(k.kind) }
+    private var onMap: Bool { pinKind && pm.viewOf(k.kind) == "map" }
+    // 핀을 찍고 나면 그 기록 창을 다시 연다 (옛 mrMapClick → openMR · mrOpenNew)
+    private func pinOpen() {
+        guard let po = pm.open else { return }
+        if po.type != k.kind {
+            // 정기점검 도면에는 장비가 찍혀 있다 — 장비 핀을 누르면 장비 창이 이 자리에서 열린다
+            if pinKind && po.type == "gear", let g = GearHub.shared.db.maint.first(where: { $0.id == po.id }) { other = g; pm.open = nil }
+            return
+        }
+        if let f = po.fresh { isNew = true; open = f; pm.open = nil; return }
+        if let o = list.rows.first(where: { $0.id == po.id }) { isNew = false; open = o; pm.open = nil }
+    }
 
     // ★ 항해일지 [+] 는 「지금 나간다」 — 만들어 바로 저장하고, 열고, 항적을 켠다 (옛 앱 addVoyage → trkStartSay)
     private func add() {
@@ -70,6 +86,8 @@ struct RecScreen: View {
     private var fab: [FabAct] {
         if st.locked || k.addLabel.isEmpty { return [] }
         if k.kind == "voyage" { return [FabAct(label: "+ 기록") { add() }, FabAct(label: "+ 예정") { addPlan() }] }
+        // 옛 repairAdd · gearAddBtn — 도면을 보고 있으면 자리부터 찍게 한다 (pinAddStart)
+        if onMap { let kk = k.kind; return [FabAct(label: k.addLabel) { PinMv.shared.addStart(kk) }] }
         // 옛 앱 gearView === 'review' — 내 배 리뷰(brRows)가 아직 없으면 「+ 내 배 리뷰」 도 (옛 addBoatReview)
         if k.kind == "review" && !list.rows.contains(where: { $0.s("typ") == "boat" }) {
             return [FabAct(label: k.addLabel) { add() }, FabAct(label: "+ 내 배 리뷰") {
@@ -84,6 +102,21 @@ struct RecScreen: View {
 
     var body: some View {
         let rows = k.order(list.rows.filter(k.match))
+        VStack(spacing: 0) {
+        // 옛 gearViewBtn · mntBar 도면쪽 — 「도면」/「목록」, 수리 도면이면 「완료된 수리」
+        if pinKind {
+            HStack(spacing: 8) {
+                Spacer()
+                if onMap && k.kind == "repair" {
+                    Button(I18n.t("완료된 수리")) { pm.showDone.toggle() }.buttonStyle(.bordered).tint(pm.showDone ? Color.accentColor : Color.gray)
+                }
+                Button(I18n.t(onMap ? "목록" : "도면")) { pm.toggleView(k.kind) }.buttonStyle(.bordered)
+            }.padding(.horizontal, 12)
+        }
+        if onMap {
+            ScrollView { MrMap(sub: k.kind) }
+                .safeAreaInset(edge: .bottom) { Color.clear.frame(height: fab.isEmpty ? 0 : 88) }
+        } else {
         ZStack(alignment: .bottomTrailing) {
             List {
                 if rows.isEmpty {
@@ -118,10 +151,15 @@ struct RecScreen: View {
             // 옛 body.hasfab — 「+」 가 맨 아래 줄을 가리지 않게
             .safeAreaInset(edge: .bottom) { Color.clear.frame(height: fab.isEmpty ? 0 : 88) }
         }
+        }
+        }
         .fabActs(fab)
-        .onAppear { list.watch(st.boat?.id, k.coll) }
+        .onAppear { list.watch(st.boat?.id, k.coll); pinOpen() }
         .onChange(of: st.cur) { _ in list.watch(st.boat?.id, k.coll) }
+        .onChange(of: pm.open) { _ in pinOpen() }
+        .onChange(of: list.rows.count) { _ in pinOpen() }
         .sheet(item: $open) { o in RecEditView(k: k, start: o, isNew: isNew, locked: st.locked) { open = nil } }
+        .sheet(item: $other) { o in RecEditView(k: Kinds.gear, start: o, isNew: false, locked: st.locked) { other = nil } }
     }
 }
 
@@ -153,6 +191,15 @@ struct RecEditView: View {
         }
     }
     private var hasPhotos: Bool { ["maint", "gear", "mlog", "review", "repair", "vdoc"].contains(k.kind) }
+    // ★ 옛 pinBtns — 정기점검 · 장비 · 수리 창의 「도면」 줄. 핀을 찍으러 갈 때는 고친 것을 저장하고 창을 닫는다
+    //   (옛 앱 창은 고치는 그대로 저장됐다. 여기는 [저장] 이 있으니 그 일을 대신 한다)
+    private var pinHere: Bool { ["maint", "gear", "repair"].contains(k.kind) }
+    private func leave() {
+        live.open = false; live.saved = true
+        let now = Set(Photos.urlsOf(o)); Photos.drop(Photos.urlsOf(start).filter { !now.contains($0) })
+        Store.shared.put(k.coll, o)
+        onClose()
+    }
     private func cancel() {
         guard live.open else { return }
         live.open = false
@@ -224,10 +271,12 @@ struct RecEditView: View {
                     // 옛 앱 기록 창 — 메모 밑 「사진」 줄 (정기점검 · 장비 · 정비수첩 · 리뷰 · 수리 · 문서)
                     if hasPhotos && f.key == "note" {
                         MrPhotoRow(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
+                        if pinHere { PinRow(type: k.kind, o: o, edit: !locked, set: { x in o = x }) { leave() } }
                     }
                 }
                 if hasPhotos && !fields.contains(where: { $0.key == "note" }) {
                     MrPhotoRow(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
+                    if pinHere { PinRow(type: k.kind, o: o, edit: !locked, set: { x in o = x }) { leave() } }
                 }
                 if !locked { ForEach(Array(k.acts(o).enumerated()), id: \.offset) { _, a in Button(I18n.t(a.0)) {
                     if let q = k.actAsk?(o, a.0) {

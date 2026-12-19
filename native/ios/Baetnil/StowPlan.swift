@@ -230,15 +230,17 @@ enum PicLoad {
         return p
     }
 
-    // 기본 도면 하나
-    static func seed(_ key: String) async -> Pic? {
+    // 기본 도면 하나 — side 면 측면도 (옛 dgSeedUrl(kind, key): kind==='side' ? side : plan)
+    static func seed(_ key: String, side: Bool = false) async -> Pic? {
         guard let e = Dg.entry(key) else { return nil }
-        if let plan = e["plan"] as? String, !plan.isEmpty { return await load(plan) }
-        guard let s = e["planSvg"] as? String else { return nil }
-        if let p = mem.object(forKey: ("seed:" + key) as NSString) { return p.p }
+        let f = side ? "side" : "plan"
+        if let plan = e[f] as? String, !plan.isEmpty { return await load(plan) }
+        guard let s = e[f + "Svg"] as? String else { return nil }
+        let mk = "seed:" + f + ":" + key
+        if let p = mem.object(forKey: mk as NSString) { return p.p }
         guard let d = svg(s) else { return nil }
         let p = Pic.vec(d)
-        mem.setObject(PicBox(p), forKey: ("seed:" + key) as NSString)
+        mem.setObject(PicBox(p), forKey: mk as NSString)
         return p
     }
 
@@ -256,14 +258,16 @@ enum PicLoad {
         return img
     }
 
-    // 옛 앱 dgFromArr + dgShowSrc + dgFallback — 이 배 평면도 기록 → 그림
+    // 옛 앱 dgFromArr + dgShowSrc + dgFallback — 이 배 도면 기록(평면도 · 측면도 · 더 넣은 도면) → 그림
+    //   기본 도면 ref 는 그 기록의 자리(id)를 따른다 — 측면도면 측면도 그림 (옛 dgSeedUrl(d.id, …))
     static func plan(_ rec: J) async -> Pic? {
         let small = rec.s("small"), ref = rec.s("ref") ?? ""
+        let side = rec.id == "side"
         var main: Pic? = nil
         if let u = rec.s("url"), !u.isEmpty { main = await load(u) }
         else if let i = rec.s("img"), !i.isEmpty { main = await load(i) }
-        else if ref == "seed" { main = await seed("first45") }
-        else if ref.hasPrefix("seed:") { main = await seed(String(ref.dropFirst(5))) }
+        else if ref == "seed" { main = await seed("first45", side: side) }
+        else if ref.hasPrefix("seed:") { main = await seed(String(ref.dropFirst(5)), side: side) }
         else if ref.hasPrefix("lib:") { if let s = await libSrc(String(ref.dropFirst(4)).trimmingCharacters(in: .whitespaces)) { main = await load(s) } }
         if let main { return main }
         if let s = small, !s.isEmpty { return await load(s) }
@@ -312,13 +316,13 @@ struct PicView: View {
 }
 
 // 옛 앱 SHAPE_STYLES — 벽 · 칸막이 · 점선 · 주의 · 표시
-private struct ShSt { let color: Int; let w: CGFloat; let dash: [CGFloat]? }
-private let SH_STYLES: [String: ShSt] = [
+struct ShSt { let color: Int; let w: CGFloat; let dash: [CGFloat]? }
+let SH_STYLES: [String: ShSt] = [
     "wall": ShSt(color: 0xDFE8F2, w: 2.4, dash: nil), "part": ShSt(color: 0x9FB3C8, w: 1.6, dash: nil),
     "dash": ShSt(color: 0x8FA3B8, w: 1.4, dash: [5, 4]), "warn": ShSt(color: 0xE0A94A, w: 2.0, dash: nil), "note": ShSt(color: 0x4AD9FF, w: 1.8, dash: nil)]
 
 // ── 도면 손가락 — 두 손가락 확대 · 확대했을 때만 끌기 · 누름 (확대 전에는 끌면 화면이 넘어간다)
-private struct PlanTouch: UIViewRepresentable {
+struct PlanTouch: UIViewRepresentable {
     let canPan: () -> Bool
     let onPinch: (CGFloat, CGPoint) -> Void
     let onPan: (CGSize) -> Void
@@ -479,28 +483,7 @@ struct StowPlan: View {
                                 .shadow(color: p.photo ? .black.opacity(0.6) : .clear, radius: p.photo ? 7.5 : 0, y: p.photo ? 4 : 0)
                         }
                         // 그려 둔 도형 (#shLayer) — 0~100 좌표, 선 굵기는 화면 px
-                        Canvas { g, size in
-                            let kx = size.width / 100, ky = size.height / 100
-                            for sh in plan {
-                                let st = SH_STYLES[sh.s("s") ?? ""] ?? SH_STYLES["wall"]!
-                                let x = CGFloat(sh.n("x") ?? 0), y = CGFloat(sh.n("y") ?? 0), w = CGFloat(sh.n("w") ?? 0), h = CGFloat(sh.n("h") ?? 0)
-                                let style = StrokeStyle(lineWidth: st.w, dash: st.dash ?? [])
-                                let col = OldColor.of(st.color, look), fill = OldColor.of(0xFFFFFF, 0.045, look)
-                                let r = CGRect(x: min(x, x + w) * kx, y: min(y, y + h) * ky, width: abs(w) * kx, height: abs(h) * ky)
-                                switch sh.s("t") {
-                                case "line":
-                                    var p = Path(); p.move(to: CGPoint(x: x * kx, y: y * ky)); p.addLine(to: CGPoint(x: (x + w) * kx, y: (y + h) * ky))
-                                    g.stroke(p, with: .color(col), style: style)
-                                case "rect":
-                                    g.fill(Path(r), with: .color(fill)); g.stroke(Path(r), with: .color(col), style: style)
-                                case "tri":
-                                    var p = Path(); p.move(to: CGPoint(x: r.midX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
-                                    p.addLine(to: CGPoint(x: r.minX, y: r.maxY)); p.closeSubpath()
-                                    g.fill(p, with: .color(fill)); g.stroke(p, with: .color(col), style: style)
-                                default: break
-                                }
-                            }
-                        }
+                        Canvas { g, size in drawShapeList(g, size, plan, look) }
                         // 수납칸 (.box)
                         ForEach(lockers) { l in
                             LockerBox(l: l, n: counts[l.id] ?? 0, sel: openId == l.id, look: look, mw: mw, mh: mh,
@@ -596,8 +579,33 @@ struct StowPlan: View {
     }
 }
 
+
+// 옛 앱 shSvg — 그려 둔 도형 (0~100 좌표, 선 굵기는 화면 px). 적재표 · 정비 도면이 같이 쓴다
+func drawShapeList(_ g: GraphicsContext, _ size: CGSize, _ plan: [J], _ look: String) {
+    let kx = size.width / 100, ky = size.height / 100
+    for sh in plan {
+        let st = SH_STYLES[sh.s("s") ?? ""] ?? SH_STYLES["wall"]!
+        let x = CGFloat(sh.n("x") ?? 0), y = CGFloat(sh.n("y") ?? 0), w = CGFloat(sh.n("w") ?? 0), h = CGFloat(sh.n("h") ?? 0)
+        let style = StrokeStyle(lineWidth: st.w, dash: st.dash ?? [])
+        let col = OldColor.of(st.color, look), fill = OldColor.of(0xFFFFFF, 0.045, look)
+        let r = CGRect(x: min(x, x + w) * kx, y: min(y, y + h) * ky, width: abs(w) * kx, height: abs(h) * ky)
+        switch sh.s("t") {
+        case "line":
+            var p = Path(); p.move(to: CGPoint(x: x * kx, y: y * ky)); p.addLine(to: CGPoint(x: (x + w) * kx, y: (y + h) * ky))
+            g.stroke(p, with: .color(col), style: style)
+        case "rect":
+            g.fill(Path(r), with: .color(fill)); g.stroke(Path(r), with: .color(col), style: style)
+        case "tri":
+            var p = Path(); p.move(to: CGPoint(x: r.midX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+            p.addLine(to: CGPoint(x: r.minX, y: r.maxY)); p.closeSubpath()
+            g.fill(p, with: .color(fill)); g.stroke(p, with: .color(col), style: style)
+        default: break
+        }
+    }
+}
+
 // 확대했을 때만 테두리 밖을 자른다 (옛 앱 #mapWrap overflow)
-private struct ClipIf: ViewModifier {
+struct ClipIf: ViewModifier {
     let on: Bool
     func body(content: Content) -> some View { if on { content.clipped() } else { content } }
 }
@@ -764,8 +772,9 @@ private struct LockerPanel: View {
 private struct DgCard: Identifiable { let key: String; let name: String; let sub: String; let mine: Bool; let libId: String?; var id: String { key } }
 private struct Docs: @unchecked Sendable { let v: [[String: Any]] }
 
-private struct DgPick: View {
+struct DgPick: View {
     let kind: String
+    var map: String = "plan"
     let onClose: () -> Void
     @ObservedObject private var store = Store.shared
     @State private var cards: [DgCard]? = nil
@@ -773,8 +782,8 @@ private struct DgPick: View {
     @State private var pics: [String: Pic] = [:]
     private var lib: Bool { kind == "lib" }
 
-    private static func libList() async throws -> Docs {
-        let q = try await Firestore.firestore().collection("dglib").whereField("kind", isEqualTo: "plan").whereField("pub", isEqualTo: true).getDocuments()
+    private static func libList(_ map: String) async throws -> Docs {
+        let q = try await Firestore.firestore().collection("dglib").whereField("kind", isEqualTo: map).whereField("pub", isEqualTo: true).getDocuments()
         return Docs(v: q.documents.map { $0.data() })
     }
 
@@ -782,7 +791,7 @@ private struct DgPick: View {
         let look = store.theme
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(I18n.t(lib ? "공개 평면도 선택" : "기본 평면도 선택")).font(.system(size: 15, weight: .bold)).foregroundStyle(OldColor.of(0xC8DFF0, look))
+                Text(I18n.t(map == "side" ? (lib ? "공개 측면도 선택" : "기본 측면도 선택") : (lib ? "공개 평면도 선택" : "기본 평면도 선택"))).font(.system(size: 15, weight: .bold)).foregroundStyle(OldColor.of(0xC8DFF0, look))
                 Spacer()
                 Button(action: onClose) { Text("×").font(.system(size: 20)) }
             }
@@ -831,19 +840,21 @@ private struct DgPick: View {
     private func loadCards() async {
         let my = typeBase(store.boat?.s("type"))
         if !lib {
+            // 옛 dgPickBuiltin — 그 자리(평면도·측면도) 그림이 있는 기본 도면만
+            let f = map == "side" ? "side" : "plan"
             let list = Dg.KEYS.compactMap { k -> DgCard? in
-                guard let e = Dg.entry(k) else { return nil }
+                guard let e = Dg.entry(k), e[f] != nil || e[f + "Svg"] != nil else { return nil }
                 let ty = Val.str(e["type"])
                 return DgCard(key: k, name: Val.str(e["name"]), sub: ty == my ? I18n.t("내 배 선종") : I18n.t(Store.BOAT_TYPES.first { $0.0 == ty }?.1 ?? ""),
                               mine: ty == my, libId: nil)
             }
             let sorted = list.filter { $0.mine } + list.filter { !$0.mine }
             cards = sorted
-            for d in sorted { if let p = await PicLoad.seed(d.key) { pics[d.key] = p } }
+            for d in sorted { if let p = await PicLoad.seed(d.key, side: map == "side") { pics[d.key] = p } }
         } else {
             if Login.user == nil { err = I18n.t("공개 도면을 보려면 로그인이 필요합니다.\n계정 화면에서 로그인해 주세요."); return }
             let docs: [[String: Any]]
-            do { docs = try await DgPick.libList().v.sorted { Val.str($0["ts"]) > Val.str($1["ts"]) } }
+            do { docs = try await DgPick.libList(map).v.sorted { Val.str($0["ts"]) > Val.str($1["ts"]) } }
             catch { err = I18n.t("공개 도면 목록을 불러오지 못했습니다: ") + error.localizedDescription; return }
             let list = docs.map { d -> DgCard in
                 let id = Val.str(d["id"])
@@ -860,8 +871,10 @@ private struct DgPick: View {
     private func choose(_ d: DgCard) {
         if d.libId != nil && pics[d.key] == nil { err = I18n.t("이 도면의 이미지가 없습니다"); return }
         let ref = d.libId != nil ? "lib:" + d.libId! : d.key == "first45" ? "seed" : "seed:" + d.key
-        // 옛 앱 dgArr 모양 그대로 — { id:'plan', ref }
-        Store.shared.put("dgimgs", J(o: ["id": "plan", "ref": ref]))
+        // 옛 앱 dgArr 모양 그대로 — { id, ref } (더 넣은 도면은 이름도 — 없으면 다음에 켤 때 이름을 잃는다)
+        var o: [String: Any] = ["id": map, "ref": ref]
+        if map != "plan" && map != "side", let nm = DgSt.names[map] { o["name"] = nm }
+        Store.shared.put("dgimgs", J(o: o))
         onClose()
     }
 }

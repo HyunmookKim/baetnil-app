@@ -129,6 +129,12 @@ struct ShellView: View {
                 sub[.home] = "check"
             } else if v == "tasks" {
                 tasks = true
+            } else if v.hasPrefix("pin:") {
+                // 옛 pinGoMap — 그 갈래의 도면 화면으로 (장비 · 정기점검은 「장비」 통, 수리는 「정비」 통)
+                settings = false; tasks = false
+                main = .boat
+                let k = String(v.dropFirst(4))
+                if k == "repair" { sub[.boat] = "maint"; inner["maint"] = "repair" } else { sub[.boat] = "gear"; inner["gear"] = k }
             }
             go.tab = nil
         }
