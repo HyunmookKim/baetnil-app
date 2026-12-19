@@ -244,6 +244,14 @@ enum PicLoad {
         return p
     }
 
+    // 옛 dgCacheSet — 앱 창고에 올린 도면을 기기에 복사해 둔다 (오프라인에서도 보이게)
+    static func libSet(_ id: String, _ url: String) {
+        if id.isEmpty || url.isEmpty { return }
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("dglib")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try? url.write(to: dir.appendingPathComponent(sha(id)), atomically: true, encoding: .utf8)
+    }
+
     // 공개 도면 그림 — dglibimg/<번호>.img. 한 번 받으면 기기에 남긴다 (옛 앱 dgCacheGet/Set)
     static func libSrc(_ id: String) async -> String? {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("dglib")
@@ -876,5 +884,36 @@ struct DgPick: View {
         if map != "plan" && map != "side", let nm = DgSt.names[map] { o["name"] = nm }
         Store.shared.put("dgimgs", J(o: o))
         onClose()
+    }
+}
+
+// ===== 공개 도면 라이브러리 (옛 window.__dglib · dgCanPublish · dgLibId · dgLibRec · dgStore) =====
+// 사용자가 올린 도면을 다른 사람도 쓸 수 있게 공개한다.
+// 공개되는 것은 도면 그림과 배 종류뿐이다 — 물품·정비·항해 기록은 절대 올리지 않는다.
+@MainActor enum DgLib {
+    static func can() -> Bool { Login.user != nil }
+    private static func newId() -> String {
+        "dg" + String(Int64(Date().timeIntervalSince1970 * 1000), radix: 36) + String(String(Int.random(in: 0..<1_679_616), radix: 36).suffix(4))
+    }
+    // 도면을 앱 창고에 올린다. ★ 목록(dglib)을 먼저 만든다 — 그림이 먼저면 규칙이 '누구 것인지' 알 수가 없다.
+    //   공개 목록에 올라가는 정보. 배 이름은 넣지 않는다 (남에게 알릴 이유가 없다).
+    static func store(_ k: String, _ url: String, _ title: String, _ pub: Bool, _ b: J?) async throws -> String {
+        guard let u = Login.user else { throw NSError(domain: "dglib", code: 1, userInfo: [NSLocalizedDescriptionKey: "login"]) }
+        let id = newId()
+        let rec: [String: Any] = ["id": id, "kind": k, "title": title.trimmingCharacters(in: .whitespaces),
+                                  "maker": b?.s("maker") ?? "", "model": b?.s("model") ?? "",
+                                  "owner": u.uid, "ownerName": u.displayName ?? "",
+                                  "ts": ISO8601DateFormatter().string(from: Date()), "pub": pub]
+        try await fsSet("dglib", id, JSONText.str(rec), false)
+        try await fsSet("dglibimg", id, JSONText.str(["img": url]), false)
+        PicLoad.libSet(id, url)        // 오프라인에서도 보이게 기기에 복사해 둔다
+        return id
+    }
+    static func setPublic(_ id: String, _ on: Bool) async throws {
+        try await fsSet("dglib", id, JSONText.str(["pub": on]), true)
+    }
+    // 글자로 넘긴다 — 사전([String: Any])은 액터를 건너 보낼 수 없다 (Admin.fsSet 와 같은 방법)
+    nonisolated private static func fsSet(_ coll: String, _ id: String, _ txt: String, _ merge: Bool) async throws {
+        try await Firestore.firestore().collection(coll).document(id).setData(JSONText.obj(txt), merge: merge)
     }
 }

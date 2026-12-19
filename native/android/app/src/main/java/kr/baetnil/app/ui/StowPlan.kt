@@ -232,6 +232,12 @@ object PicLoad {
         return withContext(Dispatchers.Default) { svg(s)?.let { Pic.Vec(it) } }?.also { mem.put("seed:$f:$key", it) }
     }
 
+    // 옛 dgCacheSet — 앱 창고에 올린 도면을 기기에 복사해 둔다 (오프라인에서도 보이게)
+    fun libSet(c: Context, id: String, url: String) {
+        if (id.isEmpty() || url.isEmpty()) return
+        runCatching { File(File(c.filesDir, "dglib").apply { mkdirs() }, sha(id)).writeText(url) }
+    }
+
     // 공개 도면 그림 — dglibimg/<번호>.img. 한 번 받으면 기기에 남긴다 (옛 앱 dgCacheGet/Set)
     suspend fun libSrc(c: Context, id: String): String? {
         val f = File(File(c.filesDir, "dglib").apply { mkdirs() }, sha(id))

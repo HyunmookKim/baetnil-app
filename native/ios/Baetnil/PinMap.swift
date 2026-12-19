@@ -250,6 +250,12 @@ struct MrMap: View {
                         MrZoomBtn(label: "🖼", desc: I18n.t("도면 사진 변경")) { if canEdit("잠금 상태에서는 도면을 바꿀 수 없습니다") { album = true } }
                         if !store.locked { MrZoomBtn(label: "⛵", desc: I18n.t("기본 도면에서 선택")) { pick = "builtin" } }
                         MrZoomBtn(label: "📚", desc: I18n.t("공개 도면에서 선택")) { if canEdit() { pick = "lib" } }
+                        // 옛 dgPub[k] ? 🌐(비공개로) : dgRef[k] ? 🔒(공개하기) : 없음
+                        if dg.recs[kind]?.b("pub") == true {
+                            MrZoomBtn(label: "🌐", desc: I18n.t("비공개로 전환 (현재 공개 중)")) { Task { await setPublic(dg, kind, false) } }
+                        } else if (dg.recs[kind]?.s("ref") ?? "").hasPrefix("lib:") {
+                            MrZoomBtn(label: "🔒", desc: I18n.t("이 도면 공개하기")) { Task { await setPublic(dg, kind, true) } }
+                        }
                         if !dg.fixed(kind) {
                             MrZoomBtn(label: "✎", desc: I18n.t("도면 이름 변경")) { if canEdit() { Task { await renameDg(dg, kind) } } }
                             MrZoomBtn(label: "🗑", desc: I18n.t("이 도면 삭제")) { if canEdit() { Task { await dropDg(d, dg, kind) } } }
@@ -369,7 +375,48 @@ struct MrMap: View {
         if st.hasPrefix("http") { o["url"] = st } else { o["img"] = st }
         if let small { o["small"] = small }
         if let name { o["name"] = name }
+        // 앱 도면 창고 번호는 아직 없다 · 공개 안 함 (옛 dgRef[key]=null · dgPub[key]=false)
         store.put("dgimgs", J(o: o))
+        // 도면은 앱 창고에 올린다. 그래야 백업이 번호만 갖고도 되살아난다.
+        // 공개(남에게 보이기)는 따로 묻는다 — 기본은 '공개 안 함'이다.
+        if DgLib.can() {
+            let pub = await Say.ask(I18n.t("이 도면을 다른 사람도 사용할 수 있게 공개할까요?\n\n") +
+                I18n.t("공개되는 것: 도면 그림, 제조사·모델, 내가 정한 도면 이름\n") +
+                I18n.t("공개되지 않는 것: 배 이름, 물품 목록, 정비·항해·연락처 등 모든 기록\n\n") +
+                I18n.t("\"취소\"를 눌러도 도면은 내 배에 그대로 적용됩니다.\n") +
+                I18n.t("언제든 공개하거나 비공개로 전환할 수 있습니다."), ok: I18n.t("공개하기"))
+            let bt = store.boat
+            let def = [bt?.s("maker") ?? "", bt?.s("model") ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+            do {
+                let id = try await DgLib.store(key, main, def.isEmpty ? "도면" : def, pub, bt)
+                // 옛 dgArr — 창고 번호가 생기면 그림 대신 번호(ref:'lib:…')와 작은 사본만 남는다
+                var r: [String: Any] = ["id": key, "ref": "lib:" + id]
+                if let small { r["small"] = small }
+                if pub { r["pub"] = true }
+                if let name { r["name"] = name }
+                store.put("dgimgs", J(o: r))
+            } catch {
+                // 못 올려도 그림은 이미 기기에 있다 — 다음에 다시 시도한다
+                Say.tell(I18n.t("도면은 이 기기에 저장했습니다.\n클라우드에 올리지 못했습니다: ") + error.localizedDescription, kind: "bad")
+            }
+        }
+    }
+    // 옛 dgSetPublic — 공개 목록에 띄울지 여부만 바꾼다 (창고에서 빼는 것이 아니다)
+    private func setPublic(_ dg: DgList, _ k: String, _ on: Bool) async {
+        let r = dg.recs[k]
+        let ref = r?.s("ref") ?? ""
+        let id = ref.hasPrefix("lib:") ? String(ref.dropFirst(4)).trimmingCharacters(in: .whitespaces) : ""
+        if id.isEmpty { Say.tell(I18n.t("아직 클라우드에 올라가지 않은 도면입니다")); return }
+        if !DgLib.can() { Say.tell(I18n.t("로그인한 상태에서만 바꿀 수 있습니다")); return }
+        do {
+            try await DgLib.setPublic(id, on)
+            var o = r?.o ?? ["id": k]
+            o["pub"] = nil
+            if on { o["pub"] = true }
+            store.put("dgimgs", J(o: o))
+            Say.tell(on ? I18n.t("공개했습니다. 다른 사용자가 \"공개 도면에서 선택\"으로 사용할 수 있습니다.")
+                : I18n.t("비공개로 전환했습니다.\n이미 가져간 사용자의 도면은 그대로 남습니다."), kind: "good")
+        } catch { Say.tell(I18n.t("변경하지 못했습니다: ") + error.localizedDescription, kind: "bad") }
     }
     // 옛 dgAdd — 이름부터. 열쇠는 겹치면 안 된다 — 시각+난수 (옛 dgNewKey)
     private func addDg() async {

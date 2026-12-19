@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.json.*
 import kr.baetnil.app.I18n
 import kr.baetnil.app.data.*
@@ -143,6 +144,34 @@ private fun pinGroups(d: Gear.Db, pins: List<JsonObject>): List<PinGroup> {
     return gs
 }
 
+// ===== 공개 도면 라이브러리 (옛 window.__dglib · dgCanPublish · dgLibId · dgLibRec · dgStore) =====
+// 사용자가 올린 도면을 다른 사람도 쓸 수 있게 공개한다.
+// 공개되는 것은 도면 그림과 배 종류뿐이다 — 물품·정비·항해 기록은 절대 올리지 않는다.
+object DgLib {
+    fun can() = kr.baetnil.app.Auth.user() != null
+    private fun newId() = "dg" + System.currentTimeMillis().toString(36) + (Math.random() * 1679616).toLong().toString(36).padStart(4, '0').take(4)
+    // 도면을 앱 창고에 올린다. ★ 목록(dglib)을 먼저 만든다 — 그림이 먼저면 규칙이 '누구 것인지' 알 수가 없다.
+    //   공개 목록에 올라가는 정보. 배 이름은 넣지 않는다 (남에게 알릴 이유가 없다).
+    suspend fun store(c: android.content.Context, k: String, url: String, title: String, pub: Boolean, b: JsonObject?): String {
+        val u = kr.baetnil.app.Auth.user() ?: throw IllegalStateException("login")
+        val id = newId()
+        val rec = hashMapOf<String, Any>(
+            "id" to id, "kind" to k, "title" to title.trim(),
+            "maker" to (b?.s("maker") ?: ""), "model" to (b?.s("model") ?: ""),
+            "owner" to u.uid, "ownerName" to (u.displayName ?: ""),
+            "ts" to java.time.Instant.now().toString(), "pub" to pub)
+        val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+        db.collection("dglib").document(id).set(rec).await()
+        db.collection("dglibimg").document(id).set(hashMapOf("img" to url)).await()
+        PicLoad.libSet(c, id, url)        // 오프라인에서도 보이게 기기에 복사해 둔다
+        return id
+    }
+    suspend fun setPublic(id: String, on: Boolean) {
+        com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("dglib").document(id)
+            .set(hashMapOf("pub" to on), com.google.firebase.firestore.SetOptions.merge()).await()
+    }
+}
+
 // 이 배의 도면들 (옛 dgKeys · dgName · dgShowSrc · seedDgIfNeeded)
 class DgList(val keys: List<String>, val names: Map<String, String>, private val recs: Map<String, JsonObject>, private val seeded: Boolean) {
     fun name(k: String) = when (k) { "plan" -> t("평면도"); "side" -> t("측면도"); else -> names[k] ?: t("도면") }
@@ -215,6 +244,8 @@ fun MrMap(sub: String) {
     fun setKind(k: String, keep: Boolean = false) { PinMv.kind.value = k; if (!keep) { PinMv.sel.value = null; PinMv.clu.value = null } }
 
     // 옛 uploadDg — 큰 도면은 창고로, 작은 사본(760)은 같이 남긴다 (인터넷이 없을 때 · 핀 그림)
+    val ctx = LocalContext.current
+    val boatNow by Store.boat.collectAsState(initial = null)
     val up = rememberPicker(false) { files ->
         val b = files.firstOrNull() ?: return@rememberPicker
         val key = kind
@@ -223,13 +254,51 @@ fun MrMap(sub: String) {
             if (main == null) { Say.tell(t("사진을 읽지 못했습니다"), kind = "bad"); return@launch }
             val small = Photos.resize(b, 760)
             val st = Photos.store(listOf(main)).photos.firstOrNull() ?: main
+            // 앱 도면 창고 번호는 아직 없다 · 공개 안 함 (옛 dgRef[key]=null · dgPub[key]=false)
             Store.put("dgimgs", buildJsonObject {
                 put("id", key)
                 if (st.startsWith("http")) put("url", st) else put("img", st)
                 small?.let { put("small", it) }
                 if (key != "plan" && key != "side") put("name", dg.name(key))
             })
+            // 도면은 앱 창고에 올린다. 그래야 백업이 번호만 갖고도 되살아난다.
+            // 공개(남에게 보이기)는 따로 묻는다 — 기본은 '공개 안 함'이다.
+            if (DgLib.can()) {
+                val pub = Say.ask(t("이 도면을 다른 사람도 사용할 수 있게 공개할까요?\n\n") +
+                    t("공개되는 것: 도면 그림, 제조사·모델, 내가 정한 도면 이름\n") +
+                    t("공개되지 않는 것: 배 이름, 물품 목록, 정비·항해·연락처 등 모든 기록\n\n") +
+                    t("\"취소\"를 눌러도 도면은 내 배에 그대로 적용됩니다.\n") +
+                    t("언제든 공개하거나 비공개로 전환할 수 있습니다."), ok = t("공개하기"))
+                val bt = boatNow
+                val def = listOfNotNull(bt?.s("maker")?.ifEmpty { null }, bt?.s("model")?.ifEmpty { null }).joinToString(" ")
+                try {
+                    val id = DgLib.store(ctx, key, main, def.ifEmpty { "도면" }, pub, bt)
+                    // 옛 dgArr — 창고 번호가 생기면 그림 대신 번호(ref:'lib:…')와 작은 사본만 남는다
+                    Store.put("dgimgs", buildJsonObject {
+                        put("id", key); put("ref", "lib:$id")
+                        small?.let { put("small", it) }
+                        if (pub) put("pub", true)
+                        if (key != "plan" && key != "side") put("name", dg.name(key))
+                    })
+                } catch (e: Exception) {
+                    // 못 올려도 그림은 이미 기기에 있다 — 다음에 다시 시도한다
+                    Say.tell(t("도면은 이 기기에 저장했습니다.\n클라우드에 올리지 못했습니다: ") + (e.message ?: e.toString()), kind = "bad")
+                }
+            }
         }
+    }
+    // 옛 dgSetPublic — 공개 목록에 띄울지 여부만 바꾼다 (창고에서 빼는 것이 아니다)
+    fun setPublic(k: String, on: Boolean) = scope.launch {
+        val r = dg.raw(k)
+        val id = r?.s("ref")?.takeIf { it.startsWith("lib:") }?.removePrefix("lib:")?.trim()?.ifEmpty { null }
+        if (id == null) { Say.tell(t("아직 클라우드에 올라가지 않은 도면입니다")); return@launch }
+        if (!DgLib.can()) { Say.tell(t("로그인한 상태에서만 바꿀 수 있습니다")); return@launch }
+        try {
+            DgLib.setPublic(id, on)
+            Store.put("dgimgs", JsonObject(r - "pub" + (if (on) mapOf("pub" to JsonPrimitive(true)) else emptyMap())))
+            Say.tell(if (on) t("공개했습니다. 다른 사용자가 \"공개 도면에서 선택\"으로 사용할 수 있습니다.")
+                else t("비공개로 전환했습니다.\n이미 가져간 사용자의 도면은 그대로 남습니다."), kind = "good")
+        } catch (e: Exception) { Say.tell(t("변경하지 못했습니다: ") + (e.message ?: e.toString()), kind = "bad") }
     }
     fun canEdit(why: String = "보기 전용일 때는 도면을 수정할 수 없습니다."): Boolean { if (locked) { Say.tell(t(why)); return false }; return true }
 
@@ -415,6 +484,10 @@ fun MrMap(sub: String) {
                     MrZoomBtn("🖼", t("도면 사진 변경")) { if (canEdit("잠금 상태에서는 도면을 바꿀 수 없습니다")) up.album() }
                     if (!locked) MrZoomBtn("⛵", t("기본 도면에서 선택")) { pick = "builtin" }
                     MrZoomBtn("📚", t("공개 도면에서 선택")) { if (canEdit()) pick = "lib" }
+                    // 옛 dgPub[k] ? 🌐(비공개로) : dgRef[k] ? 🔒(공개하기) : 없음
+                    val rr = dg.raw(kind)
+                    if (rr?.b("pub") == true) MrZoomBtn("🌐", t("비공개로 전환 (현재 공개 중)")) { setPublic(kind, false) }
+                    else if (rr?.s("ref")?.startsWith("lib:") == true) MrZoomBtn("🔒", t("이 도면 공개하기")) { setPublic(kind, true) }
                     if (!dg.fixed(kind)) {
                         MrZoomBtn("✎", t("도면 이름 변경")) { if (canEdit()) naming = kind }
                         MrZoomBtn("🗑", t("이 도면 삭제")) { if (canEdit()) scope.launch { dgDrop(d, dg, kind) } }
