@@ -44,9 +44,10 @@ const T = (n, c) => { if(c){ pass++; console.log('통과: ' + n); } else { fail+
   T('★★ 항해일지는 통에 안 들어간다 (급하게 쓰는 것이라 한 번에 닿아야 한다)',
     /voyage\s*:\s*t\('항해일지'\)/.test((js.match(/const BOATSUB_TITLES = \{[\s\S]*?\};/)||[''])[0])
     && !/k:'voyage'/.test((js.match(/const MNT_SUBS = \[[\s\S]*?\];/)||[''])[0]));
-  T('★★ 정비가 적재표 다음이다',
+  // ★ 5.72 — 정비가 맨 앞이다 (사장님 「가장 최적으로 고쳐서 올려라」 · 피클 점검: 첫 칸이 적재표라 진입 장벽)
+  T('★★ 정비가 맨 앞, 그다음 적재표·장비',
     (()=>{const m=(js.match(/const BOATSUB_TITLES = \{[\s\S]*?\};/)||[''])[0];
-      return m.indexOf("stow:") < m.indexOf("maint:") && m.indexOf("maint:") < m.indexOf("gear:");})());
+      return m.indexOf("maint:") >= 0 && m.indexOf("maint:") < m.indexOf("stow:") && m.indexOf("stow:") < m.indexOf("gear:");})());
   T('적재표는 더 이상 첫 탭이 아니다', btns[0] === 'home');
   T('첫 탭이 오늘 화면을 연다', /id="tabHome"[^>]*switchTab\('home'\)/.test(nav));
 }
