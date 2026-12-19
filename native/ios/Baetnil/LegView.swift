@@ -240,7 +240,12 @@ struct LegBox: View {
     let slot: String
     let edit: Bool
     let set: (J) -> Void
-    @StateObject private var gate = FixGate("")
+    // 무엇에 쓰려고 — 위치정보 확인자료에 그대로 남는다 (안드로이드 LegBox 의 rememberFix 와 같은 글)
+    @StateObject private var gate: FixGate
+    init(o: J, slot: String, edit: Bool, set: @escaping (J) -> Void) {
+        self.o = o; self.slot = slot; self.edit = edit; self.set = set
+        _gate = StateObject(wrappedValue: FixGate(slot.hasPrefix("log:") ? "항해일지 중간 기록 위치" : slot == "out" ? "항해일지 출발 위치" : "항해일지 도착 위치"))
+    }
     private var log: Bool { Leg.isLog(slot) }
     @State private var pick = false
     @State private var dt = ""
