@@ -84,7 +84,8 @@ struct RideBox: View {
                 RideForm(o: o, boat: st.boat, onClose: { form = false }) { x in
                     form = false
                     put(x)
-                    // 옛 ridePush
+                    // 옛 ridePush — 게시판 길이 없으면(로그인 전) 저장만 했다고 말한다
+                    if Login.user == nil { Say.tell(I18n.t("인터넷에 연결되면 게시판에 올라갑니다.\n\n모집 내용은 저장했습니다."), kind: "good"); return }
                     let boat = st.boat
                     Task { @MainActor in
                         let (y, why) = await Ride.push(x, boat)
