@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #140
+워크플로: 새 앱 빌드 (native-build) #141
 결과: success
-커밋: 310fe72 ☰ 붉은 점 (두 앱): 옛 #menuDot 그대로 — 새 소식 · 특보 · 운영자의 안 본 고객센터 글(옛 supBadge…
-시작: 2026-12-19T05:39:31Z · 끝: 2026-12-19T05:55:20Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50450015123
+커밋: 043a3e4 배 제원 편집기 (안드로이드): 옛 계류장 › 제원(openBoat('spec')) 그대로 — 선종에 맞는 칸만, 칸마다 도…
+시작: 2026-12-19T05:44:09Z · 끝: 2026-12-19T05:58:50Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50450433402
 
 ── 작업: ios → success
   1. Set up job → success
