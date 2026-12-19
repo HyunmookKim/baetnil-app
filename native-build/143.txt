@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #143
+결과: success
+커밋: 3a035ab 예정 항해 「시각 직접 입력」 (두 앱): 옛 planLate('set') 그대로 — 항해일지로 바꾼 뒤 출발 시각 칸으로 …
+시작: 2026-12-19T05:50:57Z · 끝: 2026-12-19T06:11:00Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50451041866
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
