@@ -1,0 +1,185 @@
+package kr.baetnil.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.*
+import kr.baetnil.app.I18n
+import kr.baetnil.app.data.*
+import kr.baetnil.app.t
+
+// ★ 옛 앱 계류장 › 제원 (openBoat('spec') 25954~25985) 그대로.
+//   BOAT_SPEC 의 칸 — 선종에 맞는 것만(only), 이름 옆 도움말(helpBtn('spec_'+k)), 숫자 칸 / 엔진은 글 칸.
+//   맨 위 공개 줄(specPubRow), 편집 중이면 [저장] · [날씨 한계값 다시 계산], 덮어써지는 칸(WX_AUTO_KEYS) 표시.
+//   값 검사는 옛 specNumOk · SPEC_MAX, 길이를 처음 넣으면 비어 있는 날씨 한계값을 채운다(setBoatSpecUI → applyWxLimits).
+object SpecDef {
+    // 옛 BOAT_SPEC 의 only
+    val ONLY = mapOf("reef1" to "sail", "reef2" to "sail", "reef3" to "sail", "jibDown" to "sail", "sailArea" to "sail", "mastH" to "sail",
+        "cruiseKt" to "power", "burnLph" to "power", "planeKt" to "power",
+        "maxPax" to "fishing", "fishDepth" to "fishing", "anchorRope" to "fishing", "liveTank" to "fishing")
+    val DEF = mapOf("margin" to "1.0")                  // 옛 def
+    val TEXT = setOf("engine")                           // 옛 text:true
+    val WX_AUTO = listOf("maxWind", "maxGust", "maxWave", "maxPeriod", "minVis", "maxCurrent", "reef1", "reef2", "reef3", "jibDown")
+    val MAX = mapOf("loa" to 200.0, "draft" to 20.0, "airDraft" to 100.0, "margin" to 20.0, "fuelTank" to 100000.0,
+        "maxWind" to 100.0, "maxGust" to 150.0, "maxWave" to 30.0, "maxPeriod" to 60.0, "minVis" to 100.0,
+        "maxCurrent" to 20.0, "reef1" to 100.0, "reef2" to 100.0, "reef3" to 100.0, "jibDown" to 100.0,
+        "sailArea" to 2000.0, "mastH" to 120.0, "waterTank" to 100000.0, "cruiseKt" to 100.0, "burnLph" to 2000.0, "planeKt" to 100.0)
+    // 옛 specNumOk — 문제가 없으면 null
+    fun numOk(k: String, n: Double?): String? {
+        if (n == null || !n.isFinite()) return t("숫자를 입력해 주세요.")
+        if (n < 0) return t("0보다 작은 값은 입력할 수 없습니다.")
+        val mx = MAX[k]
+        if (mx != null && n > mx) return I18n.tsub("{n}까지 입력할 수 있습니다.", mapOf("n" to (if (mx % 1.0 == 0.0) mx.toLong().toString() else mx.toString())))
+        return null
+    }
+    fun rows(b: JsonObject): List<Oth.Spec> { val bt = typeBase(b.s("type")).ifEmpty { "other" }; return Oth.SPEC.filter { ONLY[it.k] == null || ONLY[it.k] == bt } }
+    fun raw(sp: JsonObject?, k: String): String = (sp?.get(k) as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content ?: ""
+}
+
+@Composable
+fun SpecScreen(boatId: String, onClose: () -> Unit) {
+    BackHandler { onClose() }
+    val boats by Store.boats.collectAsState(initial = emptyList())
+    val locked by Store.locked.collectAsState()
+    val b = boats.firstOrNull { it.s("id") == boatId } ?: return
+    val look = lookOf(Store.theme.collectAsState().value)
+    val grey = OldColor.of(0x7B8794, look)
+    val scope = rememberCoroutineScope()
+    val sp = b["spec"] as? JsonObject
+    // 칸마다 지금 적힌 글 (배를 다시 그려도 사람이 치던 것은 그대로)
+    val vals = remember(boatId) { mutableStateMapOf<String, String>().apply { SpecDef.rows(b).forEach { put(it.k, SpecDef.raw(sp, it.k)) } } }
+    val errs = remember(boatId) { mutableStateMapOf<String, String>() }
+    val bt = typeBase(b.s("type")).ifEmpty { "other" }
+    val edit = !locked
+    // 옛 setBoatSpec — 비우면 지우고, 글 칸은 그대로, 숫자는 검사해서 맞을 때만. 저장했으면 true
+    fun put(cur: JsonObject, k: String, v: String): JsonObject? {
+        val m = ((cur["spec"] as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
+        val raw = v.trim()
+        if (raw.isEmpty()) m.remove(k)
+        else if (k in SpecDef.TEXT) m[k] = JsonPrimitive(raw)
+        else {
+            val n = raw.replace(',', '.').toDoubleOrNull()
+            val bad = SpecDef.numOk(k, n)
+            if (bad != null) { errs[k] = t(Oth.SPEC.firstOrNull { it.k == k }?.label ?: k) + " — " + bad; return null }
+            m[k] = JsonPrimitive(n!!)
+        }
+        errs.remove(k)
+        return JsonObject(cur + ("spec" to JsonObject(m)))
+    }
+    // 옛 setBoatSpecUI — 길이를 처음 넣으면 아직 비어 있는 날씨 한계값을 채워 준다(applyWxLimits, 덮어쓰지 않음)
+    fun fillWx(o: JsonObject, overwrite: Boolean): Pair<JsonObject, Int> {
+        val m = ((o["spec"] as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
+        val loa = SpecDef.raw(o["spec"] as? JsonObject, "loa").toDoubleOrNull()
+        var n = 0
+        Wx.suggest(o.s("type") ?: "other", loa).forEach { (k, v) ->
+            val have = (m[k] as? JsonPrimitive)?.doubleOrNull ?: 0.0
+            if (overwrite || have <= 0) { m[k] = JsonPrimitive(v); n++ }
+        }
+        return JsonObject(o + ("spec" to JsonObject(m))) to n
+    }
+    fun one(k: String) {
+        if (!edit) return
+        val o = put(b, k, vals[k] ?: "") ?: return
+        if (k == "loa") {
+            val (o2, n) = fillWx(o, false)
+            if (n > 0) { Store.saveBoat(o2); SpecDef.WX_AUTO.forEach { kk -> vals[kk] = SpecDef.raw(o2["spec"] as? JsonObject, kk) }; return }
+        }
+        Store.saveBoat(o)
+    }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
+            Text(t("제원"), style = MaterialTheme.typography.titleLarge)
+        }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // 옛 specPubRow — 공개 줄은 맨 위 (4.73 사장님: 「공개하고 안하고 버튼 없네」)
+            val may = Perm.can(b, "publish", "write")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(t("공개"), Modifier.width(110.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (!(may && edit)) Text(t(Pub.specLvOne(b).name), fontWeight = FontWeight.Bold)
+            }
+            if (may && edit) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Pub.SPEC_LEVELS.forEach { x ->
+                    val on = Pub.specLv(b) == x.k
+                    val go = { Store.saveBoat(Pub.setPub(b, "spec", when (x.k) { "none" -> JsonPrimitive(false); "full" -> JsonPrimitive("full"); else -> JsonPrimitive(true) })!!); Unit }
+                    if (on) OkButton(go) { Text(t(x.name), fontSize = 13.sp) } else OutlinedButton(go) { Text(t(x.name), fontSize = 13.sp) }
+                }
+            }
+            Text(t(Pub.specLvOne(b).sub), fontSize = 13.sp, color = grey)
+            HorizontalDivider()
+            SpecDef.rows(b).forEach { d ->
+                val auto = d.k in SpecDef.WX_AUTO
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // 옛 .wxauto — 다시 계산하면 덮어써지는 칸은 이름 앞에 점
+                    Row(Modifier.width(150.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (auto) Text("● ", fontSize = 9.sp, color = OldColor.of(0xE8A33A, look))
+                        Text(t(d.label), Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        HelpBtn("spec_" + d.k)
+                    }
+                    val unit = if (d.unit.isEmpty()) "" else Oth.uSym(t(d.unit))
+                    if (!edit) {
+                        val v = SpecDef.raw(sp, d.k)
+                        Text(if (v.isNotEmpty()) Oth.decL(v) + (if (unit.isEmpty()) "" else " $unit") else "—", fontWeight = FontWeight.Bold)
+                    } else if (d.k in SpecDef.TEXT) {
+                        OutlinedTextField(vals[d.k] ?: "", { vals[d.k] = it }, Modifier.weight(1f), singleLine = true,
+                            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), placeholder = { Text(t("예: Yanmar 4JH4E"), fontSize = 16.sp) })
+                        LaunchedEffect(vals[d.k]) { if ((vals[d.k] ?: "") != SpecDef.raw(sp, d.k)) { kotlinx.coroutines.delay(700); one(d.k) } }
+                    } else {
+                        OutlinedTextField(vals[d.k] ?: "", { vals[d.k] = it; errs.remove(d.k) }, Modifier.width(110.dp), singleLine = true,
+                            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            placeholder = { Text(SpecDef.DEF[d.k] ?: "", fontSize = 16.sp) })
+                        if (unit.isNotEmpty()) Text(" $unit")
+                        LaunchedEffect(vals[d.k]) { if ((vals[d.k] ?: "") != SpecDef.raw(sp, d.k)) { kotlinx.coroutines.delay(900); one(d.k) } }
+                    }
+                }
+                errs[d.k]?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
+            }
+            if (edit) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                    // 옛 saveSpecNow — 칸을 모두 한 번에 저장
+                    OkButton({
+                        var o = b; var n = 0
+                        SpecDef.rows(b).forEach { d -> put(o, d.k, vals[d.k] ?: "")?.let { o = it }; n++ }
+                        Store.saveBoat(o)
+                        Say.tell(I18n.tsub("제원 {n}개 항목을 저장했습니다.", mapOf("n" to n)), kind = "good")
+                    }) { Text(t("저장")) }
+                    // 옛 refillWxLimits — 배 길이 · 선종으로 다시 계산 (직접 고친 값도 덮어쓴다)
+                    OutlinedButton({
+                        scope.launch {
+                            val loa = SpecDef.raw(sp, "loa").toDoubleOrNull()
+                            val d = Wx.suggest(b.s("type") ?: "other", loa)
+                            val list = d.entries.joinToString("\n") { (k, v) ->
+                                val s = Oth.SPEC.firstOrNull { it.k == k } ?: return@joinToString ""
+                                t(s.label) + " " + Oth.decL(if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()) + Oth.uSym(t(s.unit))
+                            }
+                            if (!Say.ask(t("배 길이와 선종으로 다시 계산합니다.\n\n") + list + t("\n\n직접 수정하신 값도 이 값으로 덮어씁니다. 계속할까요?"), t("다시 계산"))) return@launch
+                            val (o2, _) = fillWx(b, true)
+                            Store.saveBoat(o2)
+                            SpecDef.WX_AUTO.forEach { kk -> vals[kk] = SpecDef.raw(o2["spec"] as? JsonObject, kk) }
+                        }
+                    }) { Text(t("날씨 한계값 다시 계산")) }
+                }
+                Text(Rich.safe("● " + t("표시된 칸은 <b>[날씨 한계값 다시 계산]</b> 을 누르면 배 길이·선종으로 <b>덮어써지는</b> 값입니다. 직접 입력하신 값도 바뀝니다.")),
+                    fontSize = 13.sp, lineHeight = 20.sp, color = grey)
+            }
+            Text(Rich.safe(t(if (bt == "sail") "풍속·파고 한계와 리프 풍속은 배 길이와 선종으로 <b>자동 입력된 값</b>입니다." else "풍속·파고 한계는 배 길이와 선종으로 <b>자동 입력된 값</b>입니다.")
+                + " " + t("실제 배와 다를 수 있으니 직접 타 보시고 수정해 주세요.") + "<br>"
+                + t("앱이 계산에 사용하는 것은 <b>연료 탱크</b>(잔량 추정) · <b>공기흘수</b>와 <b>교량 안전여유</b>(교량 통과) · <b>날씨 한계값</b>(출항 경고)입니다. 비워 두면 그 계산만 하지 않습니다. 나머지 제원은 <b>배 이력서</b>와 배 소개에 그대로 표시됩니다.")),
+                fontSize = 13.sp, lineHeight = 20.sp, color = grey)
+            Spacer(Modifier.height(40.dp))
+        }
+    }
+}
