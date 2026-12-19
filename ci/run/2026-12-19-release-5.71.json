@@ -1,0 +1,1 @@
+{"runs":[{"workflow":"android-release.yml","inputs":{"track":"production","upload":true}},{"workflow":"ios-release.yml","inputs":{"marketing_version":"5.71","upload":true}}]}
