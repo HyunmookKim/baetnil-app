@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #511
+워크플로: iOS build check (ios-check) #512
 결과: success
-커밋: da12b4c 고객센터 · 건의하기 (아이폰): 안드로이드 f071e4e 와 같게 — 옛 openSupport · sendSupport ·…
-시작: 2026-12-19T05:37:33Z · 끝: 2026-12-19T05:41:21Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50449848337
+커밋: 310fe72 ☰ 붉은 점 (두 앱): 옛 #menuDot 그대로 — 새 소식 · 특보 · 운영자의 안 본 고객센터 글(옛 supBadge…
+시작: 2026-12-19T05:39:31Z · 끝: 2026-12-19T05:44:09Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50450015139
 
 ── 작업: build → success
   1. Set up job → success
