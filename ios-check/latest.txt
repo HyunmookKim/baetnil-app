@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #515
+워크플로: iOS build check (ios-check) #514
 결과: success
-커밋: 3a035ab 예정 항해 「시각 직접 입력」 (두 앱): 옛 planLate('set') 그대로 — 항해일지로 바꾼 뒤 출발 시각 칸으로 …
-시작: 2026-12-19T05:50:57Z · 끝: 2026-12-19T05:55:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50451041863
+커밋: 4143cc4 배 제원 편집기 (아이폰): 안드로이드 043a3e4 와 같게 — 옛 계류장 › 제원 그대로. 배 정보에 「제원」 단추
+시작: 2026-12-19T05:46:34Z · 끝: 2026-12-19T05:55:57Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50450656182
 
 ── 작업: build → success
   1. Set up job → success
