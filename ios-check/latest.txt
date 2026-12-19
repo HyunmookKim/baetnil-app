@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #534
+워크플로: iOS build check (ios-check) #535
 결과: success
-커밋: 334ea13 항해일지 「이 항해」 묶음 (아이폰): 안드로이드 e70cb9b 와 같게 — 거리 설명 · 잰 거리 · 엔진 시간 [적용](…
-시작: 2026-12-19T06:51:33Z · 끝: 2026-12-19T07:13:36Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50456601115
+커밋: 6f33951 항해일지 항적 선 짚어 중간 기록 꽂기 (두 앱): 옛 trkNearOnLine · logAddAt 그대로 — 보는 지도에서…
+시작: 2026-12-19T06:56:14Z · 끝: 2026-12-19T07:18:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50457003976
 
 ── 작업: build → success
   1. Set up job → success
