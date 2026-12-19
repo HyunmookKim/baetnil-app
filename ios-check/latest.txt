@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #523
+워크플로: iOS build check (ios-check) #524
 결과: success
-커밋: 67b6359 정비 · 장비 · 수리 도면 핀 (아이폰): 안드로이드 046fb54 와 같게 — 옛 #mrMapWrap · pinLayer…
-시작: 2026-12-19T06:23:48Z · 끝: 2026-12-19T06:28:25Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50454054018
+커밋: 1bf76f3 항해일지 중간 기록 (안드로이드): 옛 logRows · logAdd · logField · logDel · logEngin…
+시작: 2026-12-19T06:28:31Z · 끝: 2026-12-19T06:32:59Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50454488533
 
 ── 작업: build → success
   1. Set up job → success
