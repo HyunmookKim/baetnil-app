@@ -124,6 +124,22 @@ object Leg {
         if (on) total += end - last
         return r1(maxOf(0.0, minOf(end - a, total)))
     }
+    // 옛 navEngine — 엔진ON/OFF 표시(세일 올림 · 내림은 빼고)로 잰 엔진 시간. 도착도 없고 표시도 없으면 잴 수 없다
+    data class NavEng(val h: Double, val marks: Int)
+    fun navEngine(o: JsonObject): NavEng? {
+        val t0 = outMs(o) ?: return null; val t1 = inMs(o)
+        val md = multiDay(o)
+        val marks = logs(o).filter { it.s("kind") == "엔진ON" || it.s("kind") == "엔진OFF" }.mapNotNull { g ->
+            val ms = if (md) logMs(o, g) else { val d = day(o.s("date")); val tm = hm(g.s("time")); if (d == null || tm == null) null else d.atTime(tm).atZone(z).toInstant().toEpochMilli() }
+            ms?.takeIf { it >= t0 }?.let { it to (g.s("kind") == "엔진ON") }
+        }.sortedBy { it.first }
+        val end = t1?.takeIf { it > t0 }
+        if (end == null && marks.isEmpty()) return null
+        var on = true; var from = t0; var ms = 0L                // 출발 = 엔진 ON
+        marks.forEach { (tt, mOn) -> if (on && !mOn) { ms += tt - from; on = false } else if (!on && mOn) { from = tt; on = true } }
+        if (on) { if (end == null) return null; ms += end - from }   // 아직 항해 중 — 확정할 수 없다
+        return NavEng(ms / 3_600_000.0, marks.size)
+    }
     fun withHours(o: JsonObject): JsonObject {
         val m = o.toMutableMap()
         sailHours(o)?.let { m["hours"] = JsonPrimitive(it) }
@@ -200,6 +216,8 @@ object Leg {
 //   그 좌표로 출항 시각 날씨를 받는다: posHere('wxOut', id, true, () => wxCapture('wxOut', id)).
 //   기록 창의 출발 칸(LegBox)이 이 항해 번호를 보면 그 일을 한다.
 object LegAuto { val want = kotlinx.coroutines.flow.MutableStateFlow<String?>(null) }
+// 옛 trkempty 「현재 위치를 출발 위치로 설정」 — posHere('wxOut') (조용하지 않게: 비어 있으면 출발 시각도, 날씨도). 출발 칸이 이 항해 번호를 보면 그 일을 한다
+object LegHere { val want = kotlinx.coroutines.flow.MutableStateFlow<String?>(null) }
 
 // 옛 fmtDeg — N 34°44.123'
 private fun fmtDeg(v: Double, ns: Pair<String, String>): String {
@@ -250,6 +268,10 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
     val auto by LegAuto.want.collectAsState()
     LaunchedEffect(auto) {
         if (slot == "out" && auto != null && auto == o.s("id")) { LegAuto.want.value = null; here(cur.value, true) { y -> wx(y) } }
+    }
+    val hereWant by LegHere.want.collectAsState()
+    LaunchedEffect(hereWant) {
+        if (slot == "out" && hereWant != null && hereWant == o.s("id")) { LegHere.want.value = null; here(cur.value, false) }
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // 「한 번에」 단추 — 칸 안 맨 위. 이미 적어 둔 시각이 있으면 안 내민다

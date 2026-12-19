@@ -204,19 +204,21 @@ object Oth {
         for (i in 1 until a.size) { val p = a[i - 1]; val q = a[i]; if (p != null && q != null) k += hav(p.first, p.second, q.first, q.second) }
         return k
     }
-    // 옛 앱 voyNm → voyNmNum — 적은 거리 → 항적 → 찍은 자리 차례
-    fun voyNmNum(v: JsonObject): Double {
+    // 옛 앱 voyNm — 적은 거리 → 항적 → 찍은 자리 차례. from: typed · track · marks, pts: 쓴 점 수
+    data class Nm(val nm: Double, val from: String, val pts: Int)
+    fun voyNm(v: JsonObject): Nm? {
         val typed = (v.s("nm") ?: "").trim()
-        if (typed.isNotEmpty()) { val n = typed.takeWhile { it in "0123456789.-" }.toDoubleOrNull(); if (n != null && n.isFinite() && n > 0) return n }
+        if (typed.isNotEmpty()) { val n = typed.takeWhile { it in "0123456789.-" }.toDoubleOrNull(); if (n != null && n.isFinite() && n > 0) return Nm(n, "typed", 0) }
         val trk = v.arr("trk")
-        if (trk.size >= 2) { val k = km(trk.map { ll(it) }); if (k > 0) return k / 1.852 }
+        if (trk.size >= 2) { val k = km(trk.map { ll(it) }); if (k > 0) return Nm(k / 1.852, "track", trk.size) }
         val marks = mutableListOf<Pair<Double, Double>?>()
         ll(v["posOut"])?.let { marks.add(it) }
         objsOf(v["logs"]).sortedBy { strOf(it["time"]) }.forEach { g -> ll(g["pos"])?.let { marks.add(it) } }
         ll(v["posIn"])?.let { marks.add(it) }
-        if (marks.size >= 2) { val k = km(marks); if (k > 0) return k / 1.852 }
-        return 0.0
+        if (marks.size >= 2) { val k = km(marks); if (k > 0) return Nm(k / 1.852, "marks", marks.size) }
+        return null
     }
+    fun voyNmNum(v: JsonObject): Double = voyNm(v)?.nm ?: 0.0
     // ★ 5.46 — 러시아어 화면은 키릴 기호와 소수 쉼표 (옛 앱 uSym · decL · nU)
     val UNIT_RU = mapOf("kt" to "уз", "m" to "м", "cm" to "см", "mm" to "мм", "km" to "км", "h" to "ч", "ft" to "фт", "L" to "л", "L/h" to "л/ч")
     fun uSym(u: String) = if (I18n.lang() == "ru") UNIT_RU[u] ?: u else u

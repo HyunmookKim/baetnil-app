@@ -274,7 +274,10 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         if (voy && !Ride.isPlan(o) && f.key == "from" && Fish.isFishing(boatE)) { TideRow(o, !locked); CatchBox(o, !locked) }
                         // 옛 앱 — 출발 칸과 도착 칸 사이에 중간 기록 (출발 → 중간 기록 → 도착 순서로 읽힌다)
                         if (voy && !Ride.isPlan(o) && f.key == "to") LogsBox(o, !locked) { x -> o = x }
+                        // ★ 옛 앱 4.99 — 항해 전체를 말하는 숫자들도 제 묶음 「이 항해」 (출발·도착 칸 바로 밑에 이름표 없이 붙으면 「도착의 거리」 로 읽힌다)
+                        if (voy && !Ride.isPlan(o) && f.key == "nm") Text(t("이 항해"), Modifier.padding(top = 8.dp), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Field(f, o, !locked, seed = k.kind == "maint") { v -> set(f.key, v) }
+                        if (voy && !Ride.isPlan(o) && f.key == "nm") VoyNmNote(o, !locked) { v -> set("nm", JsonPrimitive(v)) }
                         // 옛 fillSailHours · fillEngineHours — 칸 옆 계산 단추
                         if (voy && !locked && !Ride.isPlan(o) && (f.key == "hours" || f.key == "engineH")) {
                             val eng = f.key == "engineH"
@@ -291,6 +294,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                                 }
                             }) { Text(t(if (eng) "중간 기록으로 계산" else "출발·도착 시각으로 계산")) }
                         }
+                        if (voy && !Ride.isPlan(o) && f.key == "engineH") VoyEngNote(o, !locked) { v -> set("engineH", JsonPrimitive(v)) }
                         // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
                         if (voy && f.key == "crew") PlanNotiBox(o) { x -> o = x }
                         // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
@@ -331,6 +335,44 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                 }
             }
         }
+    }
+}
+
+// 옛 voyNm 설명 줄 · suggestRow(it, 'nm') — 거리를 어떻게 쟀는지, 비어 있으면 잰 값을 [적용]
+@Composable
+private fun VoyNmNote(o: JsonObject, edit: Boolean, fill: (String) -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val d = remember(o) { Oth.voyNm(o) } ?: return
+    when (d.from) {
+        "track" -> Text(kr.baetnil.app.I18n.tsub("항적 {n}개로 측정한 거리입니다", mapOf("n" to d.pts)), fontSize = 13.sp, color = muted)
+        "marks" -> Text(kr.baetnil.app.I18n.tsub("기록한 위치 {n}곳을 직선으로 연결한 거리입니다. 실제 항로보다 짧습니다.", mapOf("n" to d.pts)), fontSize = 13.sp, color = muted)
+    }
+    if (!edit || (o.s("nm") ?: "").isNotBlank() || d.from == "typed") return
+    val v = "%.1f".format(java.util.Locale.US, d.nm)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(kr.baetnil.app.I18n.tsub(if (d.from == "track") "항적 {p}개로 측정한 {v} NM" else "위치 {p}개를 직선으로 이은 거리 {v} NM · 실제 항로보다 짧음",
+            mapOf("p" to d.pts, "v" to v)), Modifier.weight(1f), fontSize = 13.sp, color = muted)
+        OutlinedButton({ fill(v) }) { Text(t("적용")) }
+    }
+}
+
+// 옛 앱 — 엔진 시간 밑 설명 (세일링 · 엔진을 끈 시간) · suggestRow(it, 'engineH') (navEngine 으로 잰 값을 [적용])
+@Composable
+private fun VoyEngNote(o: JsonObject, edit: Boolean, fill: (String) -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val boat by Store.boat.collectAsState(initial = null)
+    val a = o.s("hours")?.toDoubleOrNull() ?: 0.0; val b = o.s("engineH")?.toDoubleOrNull() ?: 0.0
+    val h = if (a > 0 && b >= 0 && a >= b) Logic.durText(a - b).ifEmpty { t("0분") } else "—"
+    Text(t("엔진 시간은 항해 시간 안에 들어 있습니다.") + " " +
+        kr.baetnil.app.I18n.tsub(if (Fish.isFishing(boat)) "엔진을 끈 시간은 {h}입니다." else "세일링 시간은 {h}입니다.", mapOf("h" to h)), fontSize = 13.sp, color = muted)
+    if (!edit || (o.s("engineH") ?: "").isNotBlank()) return
+    val e = remember(o) { Leg.navEngine(o) } ?: return
+    val v = "%.1f".format(java.util.Locale.US, e.h)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(kr.baetnil.app.I18n.tsub("출발~도착 기준 {v} 시간", mapOf("v" to v)) + " · " +
+            (if (e.marks > 0) kr.baetnil.app.I18n.tsub("엔진 표시 {n}개 반영", mapOf("n" to e.marks)) else t("계속 켜 둔 것으로 처리")),
+            Modifier.weight(1f), fontSize = 13.sp, color = muted)
+        OutlinedButton({ fill(v) }) { Text(t("적용")) }
     }
 }
 
@@ -475,7 +517,13 @@ private fun VoyageMap(o: JsonObject) {
                 .drawBehind { drawRoundRect(bd, style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
                     cornerRadius = CornerRadius(10.dp.toPx())) }
                 .padding(horizontal = 14.dp, vertical = 20.dp), contentAlignment = Alignment.Center) {
-                Text(t("위치를 기록하면 여기에 항적이 표시됩니다"), color = OldColor.of(0x9AA8B6, look), fontSize = px(12f), textAlign = TextAlign.Center)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(t("위치를 기록하면 여기에 항적이 표시됩니다"), color = OldColor.of(0x9AA8B6, look), fontSize = px(12f), textAlign = TextAlign.Center)
+                    // 옛 .trkempty — 어디를 누르면 되는지 · 「현재 위치를 출발 위치로 설정」
+                    Text(Rich.safe(t("출발·도착·중간 기록에서 <b style=\"color:#6FD9A0\">지금 여기</b> 또는 <b style=\"color:#8ab4d8\">지도에서</b>를 누르면 됩니다")),
+                        color = OldColor.of(0x7B8794, look), fontSize = px(12f), textAlign = TextAlign.Center)
+                    if (!Store.locked.collectAsState().value) OutlinedButton({ LegHere.want.value = vid }, Modifier.padding(top = 10.dp)) { Text(t("현재 위치를 출발 위치로 설정")) }
+                }
             }
         }
     }
