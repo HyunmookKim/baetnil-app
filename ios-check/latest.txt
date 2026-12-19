@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #529
+워크플로: iOS build check (ios-check) #530
 결과: success
-커밋: 5e9fe40 5.72 안드로이드 13 검사 다시 (#163 은 Maven Central 내려받기 실패 — 앱과 무관)
-시작: 2026-12-19T06:40:08Z · 끝: 2026-12-19T06:53:44Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50455578581
+커밋: 60e5943 항해일지 출발 · 도착 칸 연료 게이지 줄 (두 앱): 옛 voyGaugeRow · voyGauge · voyGaugeRec…
+시작: 2026-12-19T06:41:48Z · 끝: 2026-12-19T07:04:40Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50455733189
 
 ── 작업: build → success
   1. Set up job → success
