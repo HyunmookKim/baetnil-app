@@ -110,6 +110,11 @@ object Leg {
     }
 }
 
+// ★ 옛 addVoyage · planStart — 「+ 기록」(지금 나간다)이나 「출항했습니다」 를 누르면 출발 위치를 먼저 잡고(실패해도 조용히),
+//   그 좌표로 출항 시각 날씨를 받는다: posHere('wxOut', id, true, () => wxCapture('wxOut', id)).
+//   기록 창의 출발 칸(LegBox)이 이 항해 번호를 보면 그 일을 한다.
+object LegAuto { val want = kotlinx.coroutines.flow.MutableStateFlow<String?>(null) }
+
 // 옛 fmtDeg — N 34°44.123'
 private fun fmtDeg(v: Double, ns: Pair<String, String>): String {
     val d = Math.floor(Math.abs(v)).toInt(); val m = (Math.abs(v) - d) * 60
@@ -155,6 +160,10 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
         }
     }
     val time = (o.s(tk) ?: "").trim()
+    val auto by LegAuto.want.collectAsState()
+    LaunchedEffect(auto) {
+        if (slot == "out" && auto != null && auto == o.s("id")) { LegAuto.want.value = null; here(cur.value, true) { y -> wx(y) } }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // 「한 번에」 단추 — 칸 안 맨 위. 이미 적어 둔 시각이 있으면 안 내민다
         if (edit && time.isEmpty()) OkButton({

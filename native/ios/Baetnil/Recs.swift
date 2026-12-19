@@ -50,7 +50,7 @@ struct RecScreen: View {
     // ★ 항해일지 [+] 는 「지금 나간다」 — 만들어 바로 저장하고, 열고, 항적을 켠다 (옛 앱 addVoyage → trkStartSay)
     private func add() {
         let v = k.fresh()
-        if k.kind == "voyage" { Trk.addVoyage(v); isNew = false; open = v }
+        if k.kind == "voyage" { Trk.addVoyage(v); isNew = false; open = v; LegAuto.shared.want = v.id }   // 옛 addVoyage — 출발 위치 · 날씨
         else { isNew = true; open = v }
     }
     // 옛 앱 addPlan — 예정 항해. 기본 날짜는 이레 뒤, 시각·위치·날씨는 비워 둔다

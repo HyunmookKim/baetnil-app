@@ -85,7 +85,7 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
     // ★ 항해일지 [+] 는 「지금 나간다」 — 만들어 바로 저장하고, 열고, 항적을 켠다 (옛 앱 addVoyage → trkStartSay)
     fun add() {
         val v = k.fresh()
-        if (k.kind == "voyage") { kr.baetnil.app.Trk.addVoyage(v); isNew = false; open = v }
+        if (k.kind == "voyage") { kr.baetnil.app.Trk.addVoyage(v); isNew = false; open = v; LegAuto.want.value = v.s("id") }   // 옛 addVoyage — 출발 위치 · 날씨
         else { isNew = true; open = v }
     }
     // 옛 앱 addPlan — 예정 항해. 기본 날짜는 이레 뒤, 시각·위치·날씨는 비워 둔다

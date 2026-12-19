@@ -201,5 +201,7 @@ private suspend fun planStart(o: JsonObject, boat: JsonObject?, set: (JsonObject
     // ★ 껍데기 앱이면 여기서부터 항적을 그린다 (옛 trkStartSay). 지난 항해로 적을 때는 켜지 않는다 (5.50)
     // 옛 planLate('set') — 출발 시각 칸으로 데려가 바로 고치게 한다
     if (how == "set") RecFocus.want.value = "timeOut"
+    // 옛 planStart — 위치를 먼저 잡고, 그 좌표로 날씨를 받는다 (지금 출항일 때만. 지난 항해로 적을 때는 받지 않는다 5.50)
+    if (how == "now") LegAuto.want.value = x.s("id")
     if (how == "now") kr.baetnil.app.Trk.startSay(x.s("id") ?: return)
 }

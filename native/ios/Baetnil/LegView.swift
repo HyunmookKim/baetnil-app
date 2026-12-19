@@ -116,6 +116,14 @@ enum Leg {
 
 @MainActor final class LegRef { var o: J? = nil }
 
+// ★ 옛 addVoyage · planStart — 「+ 기록」(지금 나간다)이나 「출항했습니다」 를 누르면 출발 위치를 먼저 잡고(실패해도 조용히),
+//   그 좌표로 출항 시각 날씨를 받는다. 기록 창의 출발 칸(LegBox)이 이 항해 번호를 보면 그 일을 한다. 안드로이드 LegAuto 와 같다
+@MainActor
+final class LegAuto: ObservableObject {
+    static let shared = LegAuto()
+    @Published var want: String? = nil
+}
+
 /// 출발(slot "out") · 도착("in") 칸에 딸린 것. 기록 창(Recs)이 시각 칸 바로 밑에 그린다
 struct LegBox: View {
     let o: J
@@ -127,6 +135,7 @@ struct LegBox: View {
     @State private var dt = ""
     // 늦게 돌아오는 일(위치 · 날씨)이 그사이 고친 것을 덮지 않게 — 기록 창이 가진 지금 것을 들고 있는다
     @State private var ref = LegRef()
+    @ObservedObject private var auto = LegAuto.shared
     private var tk: String { Leg.timeKey(slot) }
     private var wk: String { Leg.wxKey(slot) }
     private var pk: String { Leg.posKey(slot) }
@@ -245,6 +254,8 @@ struct LegBox: View {
             }
         }
         .loginAsk(gate)
+        .onAppear { autoGo() }
+        .onChange(of: auto.want) { _ in autoGo() }
         .fullScreenCover(isPresented: $pick) {
             LegPick(start: p0()) { ll in
                 pick = false
@@ -253,6 +264,11 @@ struct LegBox: View {
                 put(x); Trk.saveVoyage(x)
             }
         }
+    }
+    private func autoGo() {
+        guard slot == "out", let w = auto.want, w == o.id else { return }
+        auto.want = nil
+        here(true) { y in wx(y) }
     }
     private func p0() -> LL? { Leg.pos(o, slot).map { LL(lat: $0.0, lon: $0.1) } }
     private func dateIn() {
