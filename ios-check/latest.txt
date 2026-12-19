@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #519
+워크플로: iOS build check (ios-check) #520
 결과: success
-커밋: 2fefd0d 「+ 기록」(지금 나간다) · 「출항했습니다」(지금 출항) 때 출발 위치 · 날씨 잡기 (두 앱): 옛 addVoyage ·…
-시작: 2026-12-19T06:03:40Z · 끝: 2026-12-19T06:11:30Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50452175070
+커밋: 83d7222 5.72 — 처음 온 사람의 길: 내 배 첫 칸 정비 · 로그인 안 했으면 위쪽 띠 「로그인」(누르면 계정) · 시작하기 맨…
+시작: 2026-12-19T06:17:13Z · 끝: 2026-12-19T06:20:52Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50453432158
 
 ── 작업: build → success
   1. Set up job → success
