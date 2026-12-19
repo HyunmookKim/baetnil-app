@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #528
+워크플로: iOS build check (ios-check) #529
 결과: success
-커밋: 79ce322 계류장 › 배 소개 (아이폰): 안드로이드 b83b26f 와 같게 — IntroView.swift (조각마다 ↑ ↓ 삭제, …
-시작: 2026-12-19T06:39:23Z · 끝: 2026-12-19T06:49:55Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50455508710
+커밋: 5e9fe40 5.72 안드로이드 13 검사 다시 (#163 은 Maven Central 내려받기 실패 — 앱과 무관)
+시작: 2026-12-19T06:40:08Z · 끝: 2026-12-19T06:53:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50455578581
 
 ── 작업: build → success
   1. Set up job → success
