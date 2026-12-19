@@ -451,7 +451,7 @@ private struct VoyGaugeRow: View {
  * 옛 logRows — 출발과 도착 사이의 「중간 기록」 칸들 + 「+ 중간 기록 추가」 (안드로이드 LogsBox 와 같다)
  *   고칠 때: 머리(중간 기록 · 삭제) · 시각 · 종류 / 내용 / 엔진 켜짐 · 꺼짐 · 그대로, 날씨 · 좌표 줄, 지도에서 보기
  *   볼 때: 머리(시각 · 종류 · 엔진 켜짐/꺼짐) · 내용
- *   낚시배의 「포인트」 에는 수심 · 수온 · 미끼 · 채비 · 조과 (FishView.swift). ※ 옛 앱의 항적 선을 눌러 꽂기는 아직 없다.
+ *   낚시배의 「포인트」 에는 수심 · 수온 · 미끼 · 채비 · 조과 (FishView.swift). 항적 선을 눌러 꽂기는 VoyageMap(Recs.swift).
  */
 struct LogsBox: View {
     let o: J
