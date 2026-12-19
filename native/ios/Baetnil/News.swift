@@ -621,23 +621,48 @@ final class News: ObservableObject {
     func seriesAsked() -> String { ud.string(forKey: "bt_seriesreq") ?? "" }
     func setSeriesAsked() { ud.set(News.isoNow(), forKey: "bt_seriesreq") }
 
-    // ══ 고객센터로 보내기 (옛 앱 sendSupport · supportInfo) — 연재자 신청이 이 길을 쓴다 ══
-    nonisolated private static func putSupport(_ id: String, _ txt: String) async -> Bool {
+    // ══ 고객센터로 보내기 (옛 앱 sendSupport · supportInfo) — 고객센터 화면(SupportView)과 연재자 신청이 이 길을 쓴다 ══
+    // 옛 SUPPORT_KINDS — 고객센터 화면에서 고르는 것은 앞의 넷(SUPPORT_ASK). 연재 · 메일은 접수함에서 이름만 쓴다
+    static let SUPPORT_KINDS: [Talk.K] = [Talk.K(v: "bug", name: "오류 신고", sub: "앱이 이상하게 동작합니다"),
+        Talk.K(v: "idea", name: "건의", sub: "이런 것이 있으면 좋겠습니다"), Talk.K(v: "ask", name: "질문하기", sub: "사용법을 모르겠습니다"),
+        Talk.K(v: "etc", name: "그 밖", sub: "기타"), Talk.K(v: "series", name: "연재자 신청", sub: "연재하고 싶습니다"),
+        Talk.K(v: "mail", name: "메일", sub: "메일로 온 이야기")]
+    static var SUPPORT_ASK: [Talk.K] { SUPPORT_KINDS.filter { $0.v != "series" && $0.v != "mail" } }
+    static let SUPPORT_MAIL = "help@baetnil.com"
+
+    nonisolated private static func putSupport(_ id: String, _ txt: String) async -> String? {
         let doc = JSONText.obj(txt)
-        do { try await Firestore.firestore().collection("support").document(id).setData(doc); return true } catch { return false }
+        do { try await Firestore.firestore().collection("support").document(id).setData(doc); return nil } catch { return error.localizedDescription }
     }
-    func sendSupport(kind: String, text: String, where wh: String) async -> Bool {
-        guard let u = Login.user else { return false }
-        let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if body.isEmpty { return false }
-        let chars = Array("0123456789abcdefghijklmnopqrstuvwxyz")
-        let id = "sp" + String(Int64(Date().timeIntervalSince1970 * 1000), radix: 36) + String((0..<4).map { _ in chars.randomElement()! })
+    // 옛 supportInfo — 기기 정보는 사람이 적게 하지 않고 앱이 붙인다
+    func supportInfo(_ wh: String) -> String {
         let sz = UIScreen.main.bounds.size
         let ver = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""
-        let info = ["앱 " + ver, "화면 \(Int(sz.width.rounded()))×\(Int(sz.height.rounded()))", "보던 곳 " + wh, Photos.isOnline ? "온라인" : "오프라인",
-                    "iOS " + UIDevice.current.systemVersion + " · " + UIDevice.current.model].joined(separator: " · ")
-        let doc: [String: Any] = ["id": id, "kind": kind, "text": body, "info": info, "by": u.uid, "byName": u.displayName ?? "",
+        return ["앱 " + ver, "화면 \(Int(sz.width.rounded()))×\(Int(sz.height.rounded()))", "보던 곳 " + wh, Photos.isOnline ? "온라인" : "오프라인",
+                "iOS " + UIDevice.current.systemVersion + " · " + UIDevice.current.model].joined(separator: " · ")
+    }
+    // 옛 sendSupport — 보냈으면 nil, 앱으로 보낼 수 없으면(로그인 전) "", 실패하면 그 까닭
+    func supportSend(kind: String, text: String, where wh: String) async -> String? {
+        guard let u = Login.user else { return "" }
+        let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if body.isEmpty { return "" }
+        let chars = Array("0123456789abcdefghijklmnopqrstuvwxyz")
+        let id = "sp" + String(Int64(Date().timeIntervalSince1970 * 1000), radix: 36) + String((0..<4).map { _ in chars.randomElement()! })
+        let doc: [String: Any] = ["id": id, "kind": kind.isEmpty ? "etc" : kind, "text": body, "info": supportInfo(wh), "by": u.uid, "byName": MyName.get(),
                                   "email": u.email ?? "", "ts": News.isoNow(), "done": false]
         return await News.putSupport(id, JSONText.str(doc))
+    }
+    func sendSupport(kind: String, text: String, where wh: String) async -> Bool { await supportSend(kind: kind, text: text, where: wh) == nil }
+    // 옛 supportMail — 제목에 [뱃일] 을 붙여 받는 쪽에서 자동으로 걸러 담을 수 있게 한다
+    func supportMail(kind: String, text: String, where wh: String) {
+        let k = News.SUPPORT_KINDS.first(where: { $0.v == kind }).map { I18n.t($0.name) } ?? I18n.t("문의")
+        let who = Login.user?.email.map { "계정 " + $0 } ?? "로그인 안 함"
+        let body = [text, "", "─────────────", supportInfo(wh), who].joined(separator: "\n")
+        var q = URLComponents()
+        q.scheme = "mailto"
+        q.path = News.SUPPORT_MAIL
+        q.queryItems = [URLQueryItem(name: "subject", value: "[뱃일] " + k), URLQueryItem(name: "body", value: body)]
+        if let u = q.url, UIApplication.shared.canOpenURL(u) { UIApplication.shared.open(u, options: [:], completionHandler: nil) }
+        else { Say.tell(I18n.t("메일 앱을 열지 못했습니다.") + "\n\n" + I18n.tsub("{addr}으로 보내 주세요.", ["addr": News.SUPPORT_MAIL]), kind: "bad") }
     }
 }

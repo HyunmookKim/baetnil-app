@@ -48,6 +48,7 @@ struct ShellView: View {
     @State private var tasks = false
     @State private var drawer = UserDefaults.standard.string(forKey: "bt_shot_open") == "menu"      // 옛 앱 #drawerOv — ☰ 오른쪽 서랍
     @State private var setStart = ""       // 서랍에서 연 자리 (계정 · 계류장 · 운영자 · 설정 첫 화면)
+    @State private var support = false     // 옛 앱 openSupport — 서랍 「고객센터 · 건의하기」
     @ObservedObject private var go = Go.shared
 
     // ★ 2026-12-17 #106 사진 대조 — 시스템 TabView 는 새 iOS 에서 떠 있는 유리 알약 탭줄이 되어 옛 앱 #tabbar 와 달랐다.
@@ -139,12 +140,18 @@ struct ShellView: View {
                 .environment(\.toLogin, { settings = false; onSignOut() })
                 .modifier(LookRoot(theme: st.theme, size: st.size))
         }
+        // 옛 supportInfo 「보던 곳」 — curTab/sub (home · boat · others · community)
+        .fullScreenCover(isPresented: $support) {
+            SupportView(wh: String(describing: main) + "/" + (sub[main] ?? main.subs.first?.0 ?? "")) { support = false }
+                .modifier(LookRoot(theme: st.theme, size: st.size))
+        }
         // 옛 앱 ☰ → openDrawer — 오른쪽 서랍 (로그인 · 계류장 · 내 승선 이력 · 운영자 | 설정 | 판 번호)
         .overlay {
             if drawer {
                 DrawerView(boatName: st.boat?.s("name"), onClose: { drawer = false }) { k in
                     drawer = false
                     if k == "crew" { main = .boat; sub[.boat] = "docs"; inner["docs"] = "papers" }
+                    else if k == "support" { support = true }
                     else { setStart = k; settings = true }
                 }
             }
@@ -415,6 +422,7 @@ struct DrawerView: View {
                         if nw.admin != nil && nw.isAdmin(nil) && !nw.amSeriesOnly() { item(I18n.t("운영자"), "admin") }
                         Divider().padding(.vertical, 8)
                         item(I18n.t("설정"), "")
+                        item(I18n.t("고객센터 · 건의하기"), "support")
                         Divider().padding(.vertical, 8)
                         // .dver — 옛 paintVer: t('뱃일') + ' ' + APP_VER
                         Text(I18n.t("뱃일") + " " + ((Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""))

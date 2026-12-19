@@ -372,11 +372,12 @@ private struct SeriesApply: View {
             if !isMine, !(await Say.ask(I18n.t("옮긴 글은 저자·매체·원문 링크가 모두 있어야 등록됩니다.\n") + I18n.t("저작권자의 허락도 미리 받으셔야 합니다.\n\n확인하셨으면 신청하시겠습니까?"), ok: I18n.t("신청하기"))) { return }
             let text = [isMine ? "직접 쓴 글" : "옮긴 글 (허락 필요)", ab, lk.isEmpty ? "" : "그동안 쓴 글: " + lk].filter { !$0.isEmpty }.joined(separator: "\n")
             close()
-            if await News.shared.sendSupport(kind: "series", text: text, where: "home/news") {
+            let r = await News.shared.supportSend(kind: "series", text: text, where: "home/news")
+            if r == nil {
                 News.shared.setSeriesAsked()
                 sent()
                 Say.tell(I18n.t("보내 주셔서 감사합니다.\n\n확인 후 수정하겠습니다."), kind: "good")
-            } else if await Say.ask(I18n.t("보내지 못했습니다.\n\n") + I18n.t("\n\n메일로 보내시겠습니까?"), ok: I18n.t("보내기")) {
+            } else if await Say.ask(I18n.t("보내지 못했습니다.\n\n") + (r ?? "") + I18n.t("\n\n메일로 보내시겠습니까?"), ok: I18n.t("보내기")) {
                 // 옛 앱 supportMail — 제목에 [뱃일] 을 붙인다
                 let ver = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""
                 let who = Login.user?.email.map { "계정 " + $0 } ?? "로그인 안 함"
