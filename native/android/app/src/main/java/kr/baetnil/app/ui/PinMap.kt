@@ -94,11 +94,12 @@ object PinMv {
     }
     // 옛 pinStart — 연 기록의 핀을 찍으러 간다 (창은 닫는다. 그 전 고친 것은 창이 저장했다)
     fun start(type: String, id: String) {
+        MrDraw.on.value = false                      // 옛 mrDrawOff — 그리기가 켜진 채면 핀 누름이 도형으로 간다
         target.value = Target(type, id, false, viewOf(subOf(type)))
         goMap(type)
     }
     // 옛 pinAddStart — 도면에서 바로 새로 넣기: 자리부터
-    fun addStart(type: String) { target.value = Target(type, null, true, viewOf(subOf(type))) }
+    fun addStart(type: String) { MrDraw.on.value = false; target.value = Target(type, null, true, viewOf(subOf(type))) }
     // 옛 pinCancel · pinViewBack — 그만두어도 원래 자리로
     fun cancel() {
         target.value?.let { setView(subOf(it.type), it.back) }
@@ -172,6 +173,68 @@ object DgLib {
     }
 }
 
+// ===== 정비 화면에서 도면 그리기 (옛 mrDraw · mrTool · shStyle · dgLocked · undoStack) =====
+// 측면도는 여기에만 있으므로, 측면도 도형은 이 화면에서 그린다.
+// 평면도도 여기서 그릴 수 있다 — 어느 쪽이 떠 있든 그 도면에 저장된다 (더 넣은 도면은 평면도 것으로, 옛 shMapOf).
+data class ShDrag(val mode: String, val id: String?, val x0: Double, val y0: Double, val ow: Double, val oh: Double, val px: Double, val py: Double)
+object MrDraw {
+    val on = MutableStateFlow(false)
+    val tool = MutableStateFlow("line")
+    val style = MutableStateFlow("wall")      // 옛 shStyle
+    val locked = MutableStateFlow<Boolean?>(null)   // 옛 dgLocked — 기기에 기억한다 (bt_dglock)
+    // 옛 undoStack · redoStack — 도형을 통째로 찍어 둔다 (40장까지)
+    private const val UNDO_MAX = 40
+    private val undo = ArrayList<List<JsonObject>>(); private val redo = ArrayList<List<JsonObject>>()
+    val depth = MutableStateFlow(0 to 0)
+    private fun paint() { depth.value = undo.size to redo.size }
+    fun push(now: List<JsonObject>) { undo.add(now); if (undo.size > UNDO_MAX) undo.removeAt(0); redo.clear(); paint() }
+    fun clear() { undo.clear(); redo.clear(); paint() }
+    // 옛 undoApply — 그 장으로 갈아 끼운다: 없어진 것은 지우고 있던 것은 되살린다
+    private fun apply(now: List<JsonObject>, to: List<JsonObject>) {
+        val keep = to.mapNotNull { it.s("id") }.toSet()
+        val gone = now.filter { it.s("id") !in keep }
+        if (gone.isNotEmpty()) Store.purge("shapes", gone)
+        to.forEach { Store.put("shapes", it) }
+    }
+    fun undo(now: List<JsonObject>): Boolean { if (undo.isEmpty()) return false; redo.add(now); apply(now, undo.removeAt(undo.size - 1)); paint(); return true }
+    fun redo(now: List<JsonObject>): Boolean { if (redo.isEmpty()) return false; undo.add(now); apply(now, redo.removeAt(redo.size - 1)); paint(); return true }
+    fun lockOf(c: android.content.Context): Boolean =
+        locked.value ?: (c.getSharedPreferences("baetnil", 0).getString("bt_dglock", "0") == "1").also { locked.value = it }
+    fun setLock(c: android.content.Context, v: Boolean) {
+        locked.value = v; runCatching { c.getSharedPreferences("baetnil", 0).edit().putString("bt_dglock", if (v) "1" else "0").apply() }
+    }
+    val TYPES = listOf("line", "rect", "tri")
+    fun r1(v: Double) = Math.round(v * 10) / 10.0          // 옛 lkRound
+    // 옛 lkRect — 어느 방향으로 끌어도 같은 사각형, 도면 밖은 잘라낸다
+    fun rect(x0: Double, y0: Double, x1: Double, y1: Double): DoubleArray {
+        fun cl(v: Double) = v.coerceIn(0.0, 100.0)
+        val ax = cl(x0); val ay = cl(y0); val bx = cl(x1); val by = cl(y1)
+        return doubleArrayOf(r1(minOf(ax, bx)), r1(minOf(ay, by)), r1(Math.abs(bx - ax)), r1(Math.abs(by - ay)))
+    }
+    // 옛 shBox — 선을 거꾸로 그어도(음수 w·h) 제자리 상자
+    fun box(sh: JsonObject): DoubleArray {
+        val x = sh.n("x") ?: 0.0; val y = sh.n("y") ?: 0.0; val w = sh.n("w") ?: 0.0; val h = sh.n("h") ?: 0.0
+        return doubleArrayOf(r1(minOf(x, x + w)), r1(minOf(y, y + h)), r1(Math.abs(w)), r1(Math.abs(h)))
+    }
+    // 옛 shPreview · shMove · shResize 의 셈 — 옮기면 도면 밖으로 안 나가고, 크기는 방향을 지킨다
+    fun moved(sh: JsonObject, dx: Double, dy: Double): JsonObject {
+        val b = box(sh)
+        val nbx = (b[0] + dx).coerceIn(0.0, maxOf(0.0, 100 - b[2])); val nby = (b[1] + dy).coerceIn(0.0, maxOf(0.0, 100 - b[3]))
+        return JsonObject(sh + mapOf("x" to JsonPrimitive(r1((sh.n("x") ?: 0.0) + (nbx - b[0]))), "y" to JsonPrimitive(r1((sh.n("y") ?: 0.0) + (nby - b[1])))))
+    }
+    fun sized(sh: JsonObject, nw: Double, nh: Double): JsonObject? {
+        val x = sh.n("x") ?: 0.0; val y = sh.n("y") ?: 0.0
+        val sx = if ((sh.n("w") ?: 0.0) < 0) -1 else 1; val sy = if ((sh.n("h") ?: 0.0) < 0) -1 else 1
+        val min = if (sh.s("t") == "line") 0.0 else 1.0
+        val room = if (sx > 0) 100 - x else x; val roomY = if (sy > 0) 100 - y else y
+        val aw = maxOf(min, minOf(room, Math.abs(nw))); val ah = maxOf(min, minOf(roomY, Math.abs(nh)))
+        if (sh.s("t") == "line" && aw < 1 && ah < 1) return null      // 선이 점이 되지 않게
+        return JsonObject(sh + mapOf("w" to JsonPrimitive(r1(aw * sx)), "h" to JsonPrimitive(r1(ah * sy))))
+    }
+    // 옛 shNewId — sh1, sh2 … 비어 있는 첫 번호
+    fun newId(all: List<JsonObject>): String { val used = all.mapNotNull { it.s("id") }.toSet(); var n = 1; while ("sh$n" in used) n++; return "sh$n" }
+}
+
 // 이 배의 도면들 (옛 dgKeys · dgName · dgShowSrc · seedDgIfNeeded)
 class DgList(val keys: List<String>, val names: Map<String, String>, private val recs: Map<String, JsonObject>, private val seeded: Boolean) {
     fun name(k: String) = when (k) { "plan" -> t("평면도"); "side" -> t("측면도"); else -> names[k] ?: t("도면") }
@@ -234,6 +297,17 @@ fun MrMap(sub: String) {
     val clu by PinMv.clu.collectAsState()
     val showDone by PinMv.showDone.collectAsState()
     val cur = if (sub == "repair") "repair" else if (sub == "gear") "gear" else "maint"
+    // 도면 그리기 (옛 mrDraw · mrTool · shStyle · dgLocked)
+    val drawOn by MrDraw.on.collectAsState()
+    val toolNow by MrDraw.tool.collectAsState()
+    val styleNow by MrDraw.style.collectAsState()
+    val dgLockS by MrDraw.locked.collectAsState()
+    val dgLock = dgLockS ?: MrDraw.lockOf(c)
+    val undoN by MrDraw.depth.collectAsState()
+    var drag by remember { mutableStateOf<ShDrag?>(null) }
+    // 이 도면의 도형 — 표시가 없는 옛 도형 · 더 넣은 도면은 평면도로 본다 (옛 shMapOf · shOf)
+    val plan = shapes.filter { !it.b("gone") && (if (kind == "side") it.s("map") == "side" else it.s("map") != "side") }
+    val allSh = shapes.filter { !it.b("gone") }
     // ★ 장비 통은 장비만, 수리는 수리만 (옛 mrPinRows). 도면에는 아직 안 고친 수리만 (「완료된 수리」를 켜면 다)
     val rows = if (cur == "repair") d.repair else Gear.gearRows(d)
     val pins = rows.filter { i -> val pp = PinMv.pinAt(d, i)
@@ -301,12 +375,77 @@ fun MrMap(sub: String) {
         } catch (e: Exception) { Say.tell(t("변경하지 못했습니다: ") + (e.message ?: e.toString()), kind = "bad") }
     }
     fun canEdit(why: String = "보기 전용일 때는 도면을 수정할 수 없습니다."): Boolean { if (locked) { Say.tell(t(why)); return false }; return true }
+    // 옛 shCanEdit — 보기 전용이면 어디를 누르는지 알려 주고, 도형 잠금이면 그 자리에서 풀 수 있게 묻는다
+    fun shCanEdit(): Boolean {
+        if (locked) { Say.tell(t("지금은 보기 전용(편집 잠금)입니다.\n\n오른쪽 위 [보기 전용]을 눌러\n[편집 중]으로 바꾸시면 됩니다.")); return false }
+        if (dgLock) {
+            scope.launch { if (Say.ask(t("도면 도형이 잠겨 있습니다.\n\n지금 잠금을 해제할까요?\n해제한 뒤 다시 시도해 주세요.\n(도구 막대의 자물쇠 버튼으로도 잠그거나 해제할 수 있습니다)"), ok = t("잠금 해제"))) MrDraw.setLock(c, false) }
+            return false
+        }
+        return true
+    }
+    // 옛 shAdd — 선은 한쪽만 길어도 된다. 네모·세모는 양쪽 다 있어야 한다
+    fun shAdd(x0: Double, y0: Double, w: Double, h: Double) {
+        if (!shCanEdit()) return
+        val type = toolNow.takeIf { it in MrDraw.TYPES } ?: return
+        if (type == "line") { if (Math.abs(w) < 1 && Math.abs(h) < 1) return } else { if (Math.abs(w) < 1 || Math.abs(h) < 1) return }
+        MrDraw.push(plan)
+        Store.put("shapes", buildJsonObject {
+            put("id", MrDraw.newId(allSh)); put("t", type); put("map", if (kind == "side") "side" else "plan")
+            put("s", if (styleNow in SH_STYLES) styleNow else "wall")
+            put("x", MrDraw.r1(x0)); put("y", MrDraw.r1(y0)); put("w", MrDraw.r1(w)); put("h", MrDraw.r1(h))
+        })
+    }
+    // 옛 finish — 새로 그리기 · 옮기기 · 크기 바꾸기, 안 움직였으면 지울지 묻는다
+    fun shFinish(dd: ShDrag) {
+        if (dd.mode == "new") {
+            // 옛 shAdd(mrTool, { x:d.x0, y:d.y0, w:p.x - d.x0, h:p.y - d.y0 }) — 끈 방향 그대로 (선은 방향이 있다)
+            shAdd(dd.x0, dd.y0, dd.px - dd.x0, dd.py - dd.y0); return
+        }
+        val sh = plan.firstOrNull { it.s("id") == dd.id } ?: return
+        val mv = Math.abs(dd.px - dd.x0) > 0.7 || Math.abs(dd.py - dd.y0) > 0.7
+        if (!mv) {
+            scope.launch {
+                if (Say.ask(t("이 도형을 삭제할까요?\n\n도형은 그림일 뿐이므로 물품이나 정비 기록에는 영향이 없습니다."), ok = t("삭제"), warn = true)) {
+                    if (!shCanEdit()) return@launch
+                    MrDraw.push(plan); Store.purge("shapes", listOf(sh))
+                }
+            }
+            return
+        }
+        if (!shCanEdit()) return
+        val nx = if (dd.mode == "move") MrDraw.moved(sh, dd.px - dd.x0, dd.py - dd.y0)
+            else MrDraw.sized(sh, dd.ow + (dd.px - dd.x0), dd.oh + (dd.py - dd.y0)) ?: return
+        MrDraw.push(plan); Store.put("shapes", nx)
+    }
 
     Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 10.dp)) {
         // 옛 #dgTabs — 도면 고르는 줄 + 「+ 도면」
         FlowRow(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
             dg.keys.forEach { k -> FilterChip(k == kind, { setKind(k) }, { Text(dg.name(k)) }) }
             OutlinedButton({ if (canEdit()) naming = "" }) { Text("+ " + t("도면")) }
+            // 옛 #mrDrawTab — 도면 그리기 / 그리기 완료
+            FilterChip(drawOn, {
+                if (!drawOn && dg.rec(kind) == null) { Say.tell(t("먼저 도면을 선택하거나 올려 주세요")); return@FilterChip }
+                if (!drawOn && target != null) PinMv.cancel()    // 그리기를 켜면 핀 지정은 그만둔다
+                if (drawOn) { MrDraw.clear(); drag = null }
+                MrDraw.on.value = !drawOn
+            }, { Text(t(if (drawOn) "그리기 완료" else "도면 그리기")) })
+        }
+        // 옛 #mrDrawTools — ↶ ↷ · 선 사각형 삼각형 · 벽 칸막이 점선 주의 표시 · 도면 🔓
+        if (drawOn) FlowRow(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedButton({ if (dgLock) shCanEdit() else MrDraw.undo(plan) }, enabled = undoN.first > 0) { Text("↶") }
+            OutlinedButton({ if (dgLock) shCanEdit() else MrDraw.redo(plan) }, enabled = undoN.second > 0) { Text("↷") }
+            listOf("line" to "선", "rect" to "사각형", "tri" to "삼각형").forEach { (k, l) ->
+                FilterChip(toolNow == k, { MrDraw.tool.value = k }, { Text(t(l)) }, enabled = !dgLock)
+            }
+            listOf("wall" to "벽", "part" to "칸막이", "dash" to "점선", "warn" to "주의", "note" to "표시").forEach { (id, l) ->
+                val col = OldColor.of(SH_STYLES[id]!!.color, look)
+                FilterChip(styleNow == id, { MrDraw.style.value = id }, { Text(t(l)) },
+                    border = if (styleNow == id) androidx.compose.foundation.BorderStroke(1.dp, col) else null)
+            }
+            FilterChip(dgLock, { MrDraw.setLock(c, !dgLock) }, { Text(t("도면") + " " + if (dgLock) "🔒" else "🔓") })
         }
         // 옛 #pinBanner
         if (target != null) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp)
@@ -353,7 +492,6 @@ fun MrMap(sub: String) {
                 s = 2.6f; tx = W / 2 - (fx / 100).toFloat() * W * s; ty = H / 2 - (fy / 100).toFloat() * H * s; clamp()
                 PinMv.focus.value = null
             }
-            val plan = shapes.filter { if (kind == "side") it.s("map") == "side" else it.s("map") != "side" }
             BoxWithConstraints(Modifier.fillMaxWidth().then(if (s > 1f) Modifier.clipToBounds() else Modifier)) {
                 val mw: Dp = minOf(500.dp, maxWidth)
                 val mh: Dp = pic?.let { mw * (it.h / it.w) } ?: (mw * 1.56f)
@@ -365,9 +503,55 @@ fun MrMap(sub: String) {
                     val a = k.toDouble() / n * Math.PI * 2; return Math.cos(a) * 4.5 to Math.sin(a) * 4.5
                 }
                 Box(Modifier.fillMaxWidth().height(mh)
-                    .pointerInput(groups, clu, sel, target, kind, ox) {
+                    .pointerInput(groups, clu, sel, target, kind, ox, drawOn, plan, toolNow, styleNow, dgLock, locked) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
+                            // ★ 그리는 중에는 핀을 찍지 않는다 — 도면을 누르면 도형 (옛 mrDrawBind)
+                            if (drawOn) {
+                                val W = mapPx.width.toFloat(); val H = mapPx.height.toFloat()
+                                if (W <= 0 || H <= 0) return@awaitEachGesture
+                                fun pct(o: androidx.compose.ui.geometry.Offset) =
+                                    ((o.x - ox - tx) / s / W * 100).toDouble() to ((o.y - ty) / s / H * 100).toDouble()
+                                val (x0, y0) = pct(down.position)
+                                // 이미 그린 도형을 잡았는가? 오른쪽 아래 모서리 근처면 크기, 아니면 옮기기
+                                val tol = 8 * dn / s / W * 100
+                                val hit = plan.reversed().firstOrNull { sh ->
+                                    if (sh.s("t") == "line") {
+                                        val ax = sh.n("x") ?: 0.0; val ay = sh.n("y") ?: 0.0
+                                        val bx = ax + (sh.n("w") ?: 0.0); val by = ay + (sh.n("h") ?: 0.0)
+                                        val ddx = bx - ax; val ddy = by - ay; val l2 = ddx * ddx + ddy * ddy
+                                        val u = if (l2 > 0) (((x0 - ax) * ddx + (y0 - ay) * ddy) / l2).coerceIn(0.0, 1.0) else 0.0
+                                        Math.hypot(x0 - (ax + ddx * u), y0 - (ay + ddy * u)) <= tol
+                                    } else { val b = MrDraw.box(sh); x0 >= b[0] && x0 <= b[0] + b[2] && y0 >= b[1] && y0 <= b[1] + b[3] }
+                                }
+                                drag = if (hit != null) {
+                                    val b = MrDraw.box(hit)
+                                    val near = x0 > b[0] + b[2] - 4 && y0 > b[1] + b[3] - 4
+                                    ShDrag(if (near) "size" else "move", hit.s("id"), x0, y0, hit.n("w") ?: 0.0, hit.n("h") ?: 0.0, x0, y0)
+                                } else ShDrag("new", null, x0, y0, 0.0, 0.0, x0, y0)
+                                down.consume()
+                                var pinchD = false; var prev = 0f
+                                while (true) {
+                                    val ev = awaitPointerEvent()
+                                    val on = ev.changes.filter { it.pressed }
+                                    if (on.isEmpty()) break
+                                    if (on.size >= 2) {
+                                        val a = on[0].position; val b = on[1].position
+                                        val dd = (a - b).getDistance(); val m = (a + b) / 2f
+                                        if (prev > 0f && dd > 0f) zoomAt(dd / prev, m.x - ox, m.y)
+                                        prev = dd; pinchD = true; drag = null
+                                        ev.changes.forEach { it.consume() }
+                                        continue
+                                    }
+                                    val (px1, py1) = pct(on[0].position)
+                                    drag = drag?.copy(px = px1, py = py1)
+                                    on[0].consume()
+                                }
+                                val dd = drag; drag = null
+                                if (pinchD || dd == null) return@awaitEachGesture
+                                shFinish(dd)
+                                return@awaitEachGesture
+                            }
                             var moved = 0f; var pinched = false; var prevD = 0f
                             while (true) {
                                 val ev = awaitPointerEvent()
@@ -439,7 +623,27 @@ fun MrMap(sub: String) {
                             Box(Modifier.fillMaxSize().then(if (photo) Modifier.shadow(15.dp, RoundedCornerShape(12.dp), ambientColor = Color.Black, spotColor = Color.Black) else Modifier)
                                 .clip(RoundedCornerShape(12.dp))) { PicView(p, Modifier.fillMaxSize()) }
                         }
-                        Canvas(Modifier.fillMaxSize()) { drawShapeList(plan, look, dn) }
+                        // 끄는 중이면 그 도형은 옮긴 · 늘린 모양으로 미리 보인다 (옛 shPreview — 저장은 손을 뗄 때)
+                        val dr = drag
+                        val shown = if (dr == null || dr.mode == "new") plan else plan.map { sh ->
+                            if (sh.s("id") != dr.id) sh
+                            else if (dr.mode == "move") MrDraw.moved(sh, dr.px - dr.x0, dr.py - dr.y0)
+                            else MrDraw.sized(sh, dr.ow + (dr.px - dr.x0), dr.oh + (dr.py - dr.y0)) ?: sh
+                        }
+                        val ghostC = OldColor.of(0x4AD9FF, look)
+                        Canvas(Modifier.fillMaxSize()) {
+                            drawShapeList(shown, look, dn)
+                            // 옛 #mrGhost — 새로 그리는 자리 (점선 테두리 · 옅은 바탕)
+                            if (dr != null && dr.mode == "new") {
+                                val r = MrDraw.rect(dr.x0, dr.y0, dr.px, dr.py)
+                                val kx = size.width / 100f; val ky = size.height / 100f
+                                val tl = androidx.compose.ui.geometry.Offset((r[0] * kx).toFloat(), (r[1] * ky).toFloat())
+                                val sz = androidx.compose.ui.geometry.Size((r[2] * kx).toFloat(), (r[3] * ky).toFloat())
+                                drawRect(ghostC.copy(alpha = 0.13f), tl, sz)
+                                drawRect(ghostC, tl, sz, style = androidx.compose.ui.graphics.drawscope.Stroke(2 * dn / s,
+                                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(5 * dn / s, 4 * dn / s))))
+                            }
+                        }
                         // 옛 pinLayer
                         val W = mapPx.width.toFloat(); val H = mapPx.height.toFloat()
                         if (W > 0 && H > 0) groups.forEachIndexed { gi, g ->
