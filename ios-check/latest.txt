@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #531
+워크플로: iOS build check (ios-check) #533
 결과: success
-커밋: 36e9051 낚시배 항해일지 (안드로이드): 옛 tideRow · catchBox · fishRows · fishField · catch…
-시작: 2026-12-19T06:44:18Z · 끝: 2026-12-19T07:09:10Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50455953806
+커밋: e70cb9b 항해일지 「이 항해」 묶음 (안드로이드): 옛 voyNm · suggestRow · navEngine · navFill 그대…
+시작: 2026-12-19T06:49:49Z · 끝: 2026-12-19T07:11:25Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50456443985
 
 ── 작업: build → success
   1. Set up job → success
