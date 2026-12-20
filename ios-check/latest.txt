@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #573
+워크플로: iOS build check (ios-check) #574
 결과: success
-커밋: 1af4f46 안드로이드: 정박지 수심 환산 — 관 물때표가 없으면 조화상수 물때(가까운 관측소만, 모형 여유 더함) (옛 tideAtPl…
-시작: 2026-12-20T13:44:16Z · 끝: 2026-12-20T13:48:42Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50632916260
+커밋: 7c192cf 아이폰: 정박지 수심 환산 — 관 물때표가 없으면 조화상수 물때(가까운 관측소만, 모형 여유 더함) (옛 tideAtPlac…
+시작: 2026-12-20T13:46:02Z · 끝: 2026-12-20T13:50:45Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50633103853
 
 ── 작업: build → success
   1. Set up job → success
