@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #560
+워크플로: iOS build check (ios-check) #561
 결과: success
-커밋: dffb58d iOS: 칸 그리기 · 로그인 화면의 긴 식을 미리 나눔 (빌드 시간 초과 예방)
-시작: 2026-12-20T12:02:50Z · 끝: 2026-12-20T12:07:08Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50622530312
+커밋: ecf170f 안드로이드: 날씨 배 기준 카드 (옛 boatWxCard · wxMissing · wxMissWhy · reefStage) …
+시작: 2026-12-20T12:06:45Z · 끝: 2026-12-20T12:10:50Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50622922098
 
 ── 작업: build → success
   1. Set up job → success
