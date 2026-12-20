@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #554
+워크플로: iOS build check (ios-check) #555
 결과: success
-커밋: 5fe52c8 iOS: 수납칸 그리기 (옛 lkEdit — 칸 · 도형 그리기, 옮기기, 크기, 메뉴, 되돌리기)
-시작: 2026-12-20T11:24:27Z · 끝: 2026-12-20T11:28:55Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50618831907
+커밋: e3834bd 두 앱: 클라우드에 올리기 · 가져오기 (옛 syncUp · syncDown 그대로)
+시작: 2026-12-20T11:28:08Z · 끝: 2026-12-20T11:32:30Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50619183984
 
 ── 작업: build → success
   1. Set up job → success
