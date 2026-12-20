@@ -225,7 +225,7 @@ final class Wx: ObservableObject {
         guard let x = v, x.isFinite, x > 0 else { return 0 }
         return x
     }
-    static func warnings(_ spec: [String: Any]?, _ n: Now) -> [Warn] {
+    static func warnings(_ spec: [String: Any]?, _ n: Now, _ cur: Double? = nil) -> [Warn] {
         var out: [Warn] = []
         func chk(_ key: String, _ v: Double?, _ over: Bool, _ text: String, _ high: Bool) {
             // ★ Release 빌드(Swift 6)는 「??」 뒤 클로저가 spec 을 잡는 것을 데이터 경합으로 막는다 → 클로저 없이 푼다
@@ -240,7 +240,7 @@ final class Wx: ObservableObject {
         chk("maxWave", n.wave, true, "파고가 설정한 한계를 넘었습니다", true)
         chk("maxPeriod", n.period, false, "파주기가 짧아 배가 심하게 흔들립니다", false)
         chk("minVis", n.vis, false, "시정이 설정한 기준보다 나쁩니다", false)
-        chk("maxCurrent", nil, true, "조류가 설정한 한계를 넘었습니다", false)     // 새 앱은 아직 조류 예보를 받지 않는다
+        chk("maxCurrent", cur, true, "조류가 설정한 한계를 넘었습니다", false)     // 옛 krCurrentKt — 10km 안 조류예보 (Cur)
         return out
     }
 
@@ -260,20 +260,20 @@ final class Wx: ObservableObject {
         default: return nil
         }
     }
-    static func missing(_ spec: [String: Any]?, _ n: Now) -> [Miss] {
+    static func missing(_ spec: [String: Any]?, _ n: Now, _ cur: Double? = nil, _ curNear: Bool = false) -> [Miss] {
         var out: [Miss] = []
         for k in LIMIT_KEYS {
             if lim(spec, k) <= 0 { continue }
-            if let x = nowVal(n, k), x.isFinite { continue }
-            out.append(Miss(key: k, label: LIMIT_LABEL[k] ?? k, why: missWhy(k)))
+            let x: Double? = k == "maxCurrent" ? cur : nowVal(n, k)
+            if let x, x.isFinite { continue }
+            out.append(Miss(key: k, label: LIMIT_LABEL[k] ?? k, why: missWhy(k, curNear)))
         }
         return out
     }
     // ★★★ 옛 wxMissWhy (5.10) — 왜 없는지 하나씩 밝힌다. 자료를 지어내지는 않는다
-    static func missWhy(_ key: String) -> String {
+    static func missWhy(_ key: String, _ curNear: Bool = false) -> String {
         let m = Wx.shared.wx?["m"] as? [String: Any]
-        // 조류 예보 지점(옛 curNear)을 아직 받지 않는다 — 옛 앱에서 가까운 지점이 없을 때와 같은 말
-        if key == "maxCurrent" { return "10km 안에 조류예보 지점이 없어 조류를 알 수 없습니다" }
+        if key == "maxCurrent" { return curNear ? "이 시각의 조류 예보가 아직 없습니다" : "10km 안에 조류예보 지점이 없어 조류를 알 수 없습니다" }
         if key == "maxWave" || key == "maxPeriod" {
             if (m?["_noSea"] as? Bool) == true { return "바다에서 떨어진 위치(육지·강 안쪽)라 파도 예보가 없습니다" }
             return "이 시각의 파도 예보가 없습니다"

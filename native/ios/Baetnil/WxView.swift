@@ -21,6 +21,7 @@ struct WxView: View {
     @State private var specOpen = false      // 옛 airDraftEdit · marginEdit → openBoat('spec')
     @ObservedObject private var br = Bridge.shared
     @ObservedObject private var hcj = HcJs.shared
+    @ObservedObject private var cur = Cur.shared
 
     private var place: WxPlace? { _ = sp.ver; return wxPlace(st.boat) }
 
@@ -46,7 +47,7 @@ struct WxView: View {
         }
         .loginAsk(gate)
         .task(id: place) {
-            if let p = place { await w.load(p.lat, p.lon); await w.loadTide() }
+            if let p = place { await w.load(p.lat, p.lon); await w.loadTide(); await cur.load(p.lat, p.lon) }
             else if !wxGeoTried { wxGeoTried = true; tried = true; useGps() }
         }
     }
@@ -133,9 +134,18 @@ struct WxView: View {
                 Button("▶") { sel = min(hours.count - 1, i + 1) }.buttonStyle(.bordered)
             }.padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
             // ★ 옛 boatWxCard — 배 기준 경고 카드 (고른 시각으로 판단한다). 기준을 하나도 안 넣었으면 넣으라고 한 번 알려 준다
-            if let b = st.boat { BoatWxCard(boat: b, n: n, comp: comp, onSpec: { specOpen = true }) }
+            // 옛 krCurrentKt — 조류예보(시계열)가 10km 안에 있으면 그것을 쓴다
+            let cn: Cur.Near? = curNear()
+            let curs: [Cur.At?] = hours.map { Cur.at($0.0, cn) }
+            let curOn: Bool = curs.contains { $0 != nil }
+            if let b = st.boat { BoatWxCard(boat: b, n: n, comp: comp, cur: Cur.at(ts, cn)?.kt, curNear: cn != nil, onSpec: { specOpen = true }) }
             HStack(alignment: .top, spacing: 0) {
-                VStack(spacing: 0) { ForEach(["시각","바람","풍속 kt","돌풍","파고 m","기온","비 mm","조위 cm"], id: \.self) { cell(I18n.t($0), bold: true) } }.frame(width: 58)
+                VStack(spacing: 0) {
+                    ForEach(["시각","바람","풍속 kt","돌풍","파고 m","기온","비 mm"], id: \.self) { cell(I18n.t($0), bold: true) }
+                    // ── 조류 (5.10): 10km 안에 조류예보 지점이 있고, 값이 하나라도 있을 때만
+                    if curOn { cell(I18n.t("조류"), bold: true); cell(Oth.uSym("kt"), bold: true) }
+                    cell(I18n.t("조위 cm"), bold: true)
+                }.frame(width: 58)
                 ScrollViewReader { pr in
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 0) {
@@ -149,6 +159,7 @@ struct WxView: View {
                                     cell(h.wave.map { String(format: "%.1f", $0) } ?? "—", h.wave.map { waveColor($0) })
                                     cell(h.temp.map { "\(Int($0.rounded()))°" } ?? "—")
                                     cell((h.rain ?? 0) > 0 ? String(format: "%.1f", h.rain!) : "·")
+                                    if curOn { curCells(curs[k]) }
                                     cell(Wx.tideAt(x.0, tp).map { "\(Int(($0 * 100).rounded()))" } ?? "—")
                                 }
                                 .frame(width: 54)
@@ -177,10 +188,35 @@ struct WxView: View {
                     }
                 }
             if let src { HcNote(src: src) }
+            // 옛 wxfoot — 조류 출처 (공공누리 제1유형)
+            if curOn, let cn { Text(curFoot(cn)).font(.caption2).foregroundStyle(.secondary) }
             Text("Open-Meteo").font(.caption2).foregroundStyle(.secondary)
         }
     }
 
+    private func curNear() -> Cur.Near? {
+        _ = cur.data
+        guard let p = place else { return nil }
+        return cur.nearAt(p.lat, p.lon)
+    }
+    @ViewBuilder private func curCells(_ c: Cur.At?) -> some View {
+        let teal = Color(hex: 0x7FC8C2)
+        if let d = c?.dir {
+            Text("➤").font(.system(size: 11)).rotationEffect(.degrees(d - 90)).foregroundStyle(teal).frame(height: 28)
+        } else {
+            cell("·")
+        }
+        if let c {
+            cell(Oth.decL(String(format: "%.1f", c.kt)), teal)
+        } else {
+            cell("·")
+        }
+    }
+    private func curFoot(_ cn: Cur.Near) -> String {
+        let nm: String = Names.nameFor(cn.s["n"] as? String)
+        let km: String = String(format: "%.1f", (cn.dist * 10).rounded() / 10)
+        return I18n.tsub("조류 — {spot} 조류예보 지점({km}km) · 해양수산부 국립해양조사원 조류예보", ["spot": nm, "km": km])
+    }
     // ★ 줄을 나눈다 — 한 식에 길게 이으면 맥의 셈틀이 시간 안에 못 푼다 (e1eb5a0 빌드 실패)
     private func spotOf(_ src: Bridge.Src?) -> ([String: Any], Double)? {
         guard let src, !src.manual, !src.hc, let p = place else { return nil }
@@ -216,6 +252,8 @@ private struct BoatWxCard: View {
     let boat: J
     let n: Wx.Now
     let comp: DateComponents
+    var cur: Double? = nil
+    var curNear = false
     let onSpec: () -> Void
     private var spec: [String: Any]? { boat.o["spec"] as? [String: Any] }
     private var type: String {
@@ -223,7 +261,7 @@ private struct BoatWxCard: View {
         return t0 == "fishery" ? "fishing" : t0
     }
     var body: some View {
-        let ws = Wx.warnings(spec, n)
+        let ws = Wx.warnings(spec, n, cur)
         let rf = Wx.reef(type, spec, n.wind)
         let anyLimit = Wx.LIMIT_KEYS.contains { Wx.lim(spec, $0) > 0 }
         if ws.isEmpty && rf == nil && !anyLimit {
@@ -236,7 +274,7 @@ private struct BoatWxCard: View {
         }
     }
     private func card(_ ws: [Wx.Warn], _ rf: Int?) -> some View {
-        let ms = Wx.missing(spec, n)
+        let ms = Wx.missing(spec, n, cur, curNear)
         let bad = ws.contains { $0.high }
         let okAll = ws.isEmpty && rf == nil && ms.isEmpty
         let bd: Color = bad ? Color(hex: 0x7A3A30) : Color(hex: 0x24486C)
