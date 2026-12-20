@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #192
+결과: success
+커밋: ddda27b 두 앱: 오늘 화면 출항 가능 여부 — 아이폰도 어느 시각 자료인지 · 리프 · 넘은 것 줄 · 조류, 두 앱 조류예보 받기
+시작: 2026-12-20T13:22:26Z · 끝: 2026-12-20T13:41:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50630680568
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
