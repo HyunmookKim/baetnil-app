@@ -56,16 +56,25 @@ struct TodayView: View {
                             .buttonStyle(MiniStyle(big: true)).padding(.top, 6)
                     } else if let n = wx.now() {
                         // 옛 앱 — 한계를 넘으면 「출항하지 마세요」, 주의만 있으면 「조심하세요」, 없으면 「출항해도 좋습니다」
-                        let warns = Wx.warnings(st.boat?.o["spec"] as? [String: Any], n)
+                        // ★ 옛 wxAt — 조류(10km 안 조류예보)도 함께 본다
+                        let spec = st.boat?.o["spec"] as? [String: Any]
+                        let hts: Double? = homeTs()
+                        let warns = Wx.warnings(spec, n, homeCur(place, hts))
                         let bad = warns.contains { $0.high }
                         Text(I18n.t(bad ? "출항하지 마세요" : warns.isEmpty ? "출항해도 좋습니다" : "조심하세요")).bold()
                             .foregroundStyle(bad ? RED : warns.isEmpty ? Sem.cur.green : AMBER)
                         Text(wxLine(n))
+                        // 옛 wxWhenText · wxAgeText — 어느 시각 자료인지 (이것이 없어서 아침 값이 '지금' 인 줄 알았다)
+                        if let wl = homeWhen(hts) { Text(wl).font(.footnote).foregroundStyle(.secondary) }
+                        // 옛 reefText — 리프 단수
+                        if let rl = homeReef(spec, n.wind) { Text(rl).font(.footnote).foregroundStyle(.secondary) }
+                        // 옛 .hwarn — 넘은 것을 한 줄씩
+                        if !warns.isEmpty { Text(warns.map { I18n.t($0.text) }.joined(separator: "\n")).font(.footnote).foregroundStyle(bad ? RED : AMBER) }
                     } else {
                         Text(I18n.t(wx.err ? "날씨 정보를 불러오지 못했습니다" : "날씨 정보를 불러오는 중입니다…")).foregroundStyle(.secondary)
                     }
                 }
-                .task(id: wxPlace(st.boat)) { if let p = wxPlace(st.boat) { await wx.load(p.lat, p.lon) } }
+                .task(id: wxPlace(st.boat)) { if let p = wxPlace(st.boat) { await wx.load(p.lat, p.lon); await Cur.shared.load(p.lat, p.lon) } }
                 if st.boat != nil {
                     let lists = Logic.ckLists(checkt.rows)
                     if let cur = lists.first {
@@ -133,6 +142,44 @@ struct TodayView: View {
         items.watch(b, "items"); checkt.watch(b, "checkt"); vdocs.watch(b, "vdocs"); maint.watch(b, "maint"); repair.watch(b, "repair"); voyages.watch(b, "voyage")
     }
     // 바람 · 돌풍 · 파고 한 줄 (식을 나눠 둔다 — 한 줄로 쓰면 스위프트 컴파일러가 못 푼다)
+    private func homeTs() -> Double? {
+        let now: Double = Date().timeIntervalSince1970 * 1000
+        let hs = wx.hours()
+        return hs.last(where: { $0.0 <= now })?.0 ?? hs.first?.0
+    }
+    private func homeCur(_ p: WxPlace?, _ ts: Double?) -> Double? {
+        guard let p, let ts else { return nil }
+        let cn = Cur.shared.nearAt(p.lat, p.lon)
+        return Cur.at(ts, cn)?.kt
+    }
+    private func homeReef(_ spec: [String: Any]?, _ wind: Double?) -> String? {
+        let t0: String = st.boat?.s("type") ?? ""
+        let ty: String = t0 == "fishery" ? "fishing" : t0
+        guard let rf = Wx.reef(ty, spec, wind) else { return nil }
+        if rf == 0 { return I18n.t("리프 없이 갈 수 있는 바람입니다") }
+        return I18n.tsub("메인세일 {n}단 리프", ["n": rf])
+    }
+    // 옛 weekDay — 요일 일곱 자를 한 덩이로 옮긴다 (말에 따라 띄어 쓴 것은 낱말로)
+    private func weekDay(_ i: Int) -> String {
+        let w: String = I18n.t("일월화수목금토")
+        let a: [String] = w.contains(" ") ? w.split(separator: " ").map(String.init) : w.map { String($0) }
+        return i >= 0 && i < a.count ? a[i] : ""
+    }
+    // 옛 wxWhenText + wxAgeText — 「{m}/{d}({w}) {h}시 기준 · {n}시간 전 예보」 (자료에 적힌 그 자리 시각)
+    private func homeWhen(_ ts: Double?) -> String? {
+        guard let ts else { return nil }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: wx.offset) ?? .current
+        let c = cal.dateComponents([.month, .day, .hour, .weekday], from: Date(timeIntervalSince1970: ts / 1000))
+        let wd: String = weekDay((c.weekday ?? 1) - 1)
+        let hh: String = String(format: "%02d", c.hour ?? 0)
+        var s: String = I18n.tsub("{m}/{d}({w}) {h}시 기준", ["m": c.month ?? 0, "d": c.day ?? 0, "w": wd, "h": hh])
+        if let at = (wx.wx?["at"] as? NSNumber)?.doubleValue {
+            let h: Int = Int((Date().timeIntervalSince1970 * 1000 - at) / 3_600_000)
+            if h >= 1 { s += " · " + I18n.tsub("{n}시간 전 예보", ["n": h]) }
+        }
+        return s
+    }
     private func wxLine(_ n: Wx.Now) -> String {
         let wind: String = n.wind.map { "\(Int($0.rounded()))kt" } ?? "—"
         let gust: String = n.gust.map { "\(Int($0.rounded()))kt" } ?? "—"
