@@ -20,6 +20,7 @@ struct WxView: View {
     @State private var tried = false
     @State private var specOpen = false      // 옛 airDraftEdit · marginEdit → openBoat('spec')
     @ObservedObject private var br = Bridge.shared
+    @ObservedObject private var hcj = HcJs.shared
 
     private var place: WxPlace? { _ = sp.ver; return wxPlace(st.boat) }
 
@@ -110,7 +111,7 @@ struct WxView: View {
             Text(I18n.t(w.err ? "날씨 정보를 불러오지 못했습니다" : "날씨 정보를 불러오는 중입니다…"))
         } else {
             // ★ 옛 tideSource — 관 물때표는 가까운 관측소(150km 안)만, 없으면 손으로 넣은 오늘 물때. 먼 관측소 물때를 이 자리 것으로 보이면 안 된다
-            let src = { () -> Bridge.Src? in _ = br.tick; return br.source(place!.lat, place!.lon) }()
+            let src = { () -> Bridge.Src? in _ = br.tick; _ = hcj.ver; return br.source(place!.lat, place!.lon) }()
             let spot = (src != nil && src?.manual == false) ? w.nearestSpot(place!.lat, place!.lon) : nil
             let tp = src?.pts ?? []
             let nowIdx = max(0, (hours.lastIndex { $0.0 <= Date().timeIntervalSince1970 * 1000 } ?? 0))
@@ -179,6 +180,9 @@ struct WxView: View {
             }
             // 옛 bridgeCard — 표 밑 「다리 통과높이」 (기본 시각은 고른 시각)
             BridgeCard(place: place!, src: src, defTs: ts, boat: st.boat, locked: st.locked) { specOpen = true }
+                // 관 물때표도 손입력도 없으면 조화상수 셈을 부탁한다 (옛 tideSource 의 셋째 갈래)
+                .task(id: "\(place!.lat),\(place!.lon),\(src == nil)") { if src == nil, let p = place, !hcj.tried(p.lat, p.lon) { await hcj.want(p.lat, p.lon) } }
+            if let src { HcNote(src: src) }
                 .sheet(isPresented: $specOpen) {
                     if let bid = st.boat?.id {
                         NavigationStack { SpecScreen(boatId: bid).toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기")) { specOpen = false } } } }

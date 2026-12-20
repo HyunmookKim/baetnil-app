@@ -19,7 +19,10 @@ import SwiftUI
     }
 
     // ── 물때 (옛 tideSource)
-    struct Src { let pts: [Wx.TP]; let name: String; let dist: Double?; let manual: Bool }
+    struct Src {
+        let pts: [Wx.TP]; let name: String; let dist: Double?; let manual: Bool
+        var hc = false; var safe = true; var model = false; var pad = 0.0; var hat: Double? = nil
+    }
     static func today() -> String { let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.dateFormat = "yyyy-MM-dd"; return f.string(from: Date()) }
     // 옛 tidePoints — 손으로 넣은 오늘 물때 (bt_tide {date, rows:[{time, cm}]}). 오늘 것이 아니면 안 쓴다
     func manualRows() -> [String: Any]? { get("bt_tide") as? [String: Any] }
@@ -49,6 +52,11 @@ import SwiftUI
             let p = Wx.tidePts(ns.0); if p.count >= 2 { return Src(pts: p, name: Val.str(ns.0["name"]), dist: ns.1, manual: false) }
         }
         if let m = manualPts(), m.count >= 2 { return Src(pts: m, name: "직접 입력", dist: nil, manual: true) }
+        // ★ 옛 5.2 — 관 물때표도 손입력도 없으면 조화상수로 직접 셈한다 (가까운 관측소 150km 안 · 위성 조석 모형 점)
+        //   셈이 끝나면 HcJs.ver 가 바뀐다 — 화면이 want 를 부른다
+        if let h = HcJs.shared.cached(lat, lon), h.pts.count >= 4 {
+            return Src(pts: h.pts, name: h.name, dist: h.dist, manual: false, hc: true, safe: h.safe, model: h.model, pad: h.pad, hat: h.hat)
+        }
         return nil
     }
     // 옛 tideInput 의 글 — 한 줄에 하나씩 · 시각,높이cm
@@ -147,7 +155,9 @@ struct BridgeCard: View {
     var body: some View {
         let look = Store.shared.theme
         _ = br.tick; _ = w.tide
-        let cur = br.current(place.lat, place.lon)
+        // ★ 옛 5.2 — 조화상수 관측소는 그 자리의 약최고고조위(HAT)를 스스로 안다. 조위와 기준면이 같은 자료여야 다리 셈이 맞는다
+        let cur: (Bridge.Hat, Bool)? = (src?.hc == true && src?.safe == true && src?.hat != nil)
+            ? (Bridge.Hat(name: src!.name, hat: src!.hat!, lat: nil, lon: nil, cc: "", builtin: true), true) : br.current(place.lat, place.lon)
         let ad = Bridge.spec(boat, "airDraft"), mg = Bridge.spec(boat, "margin", 1.0)
         let bt = bridgeT ?? Date(timeIntervalSince1970: defTs / 1000)
         let quickClr = Double(quick.replacingOccurrences(of: ",", with: ".")).flatMap { $0 > 0 ? $0 : nil }
@@ -185,6 +195,13 @@ struct BridgeCard: View {
                     Text(I18n.t("직접 입력한 만조·간조 사용 중")).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                     if !locked { Button(I18n.t("수정")) { tideOpen = true }.font(.footnote) }
                 }
+            } else if let s = src, s.hc {
+                HStack {
+                    Text(I18n.tsub(s.model ? "위성 조석 모형(EOT20)의 {spot} 부근({km}km) 조화상수로 계산한 물때입니다." : "{spot} 조위관측소({km}km)의 조화상수로 계산한 물때입니다.",
+                                   ["spot": Names.nameFor(s.name), "km": String(Int((s.dist ?? 0).rounded()))]))
+                        .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                    if !locked { Button(I18n.t("직접 입력")) { tideOpen = true }.font(.footnote) }
+                }
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
@@ -197,16 +214,25 @@ struct BridgeCard: View {
         if quickClr != nil && !(ad > 0) {
             Text(Rich.safe(I18n.t("배 높이(공기흘수)를 먼저 입력해 주세요. 아래 <b>변경</b>에서 안테나 끝까지의 실측값을 입력합니다."), nil)).font(.footnote).foregroundStyle(warn)
             Text(I18n.t("입력하지 않으면 통과 여부를 계산할 수 없습니다.")).font(.footnote).foregroundStyle(warn)
+        } else if quickClr != nil, let src, src.hc, !src.safe {
+            // ★ 5.2 — 조화상수 물때에는 기준면이 있지만, 관측소가 멀면 그 기준면도 이 자리 것이 아니다
+            Text(src.model ? I18n.t("조석 모형으로 계산한 물때라 다리 통과를 계산하지 않습니다.")
+                 : I18n.tsub("가장 가까운 조위관측소가 {km}km 떨어져 있어 다리 통과를 계산하지 않습니다.", ["km": String(Int((src.dist ?? 0).rounded()))]))
+                .font(.footnote).foregroundStyle(warn)
+            Text(I18n.t(src.model ? "만조·간조를 직접 입력하시면 계산해 드립니다." : "참고용 물때에는 기본수준면이 없습니다. 만조·간조를 직접 입력하시면 계산해 드립니다.")).font(.footnote).foregroundStyle(warn)
         } else if let q = quickClr, let src, let cur {
             if let tv = Wx.tideAt(bt.timeIntervalSince1970 * 1000, src.pts) {
-                let clr = q + (cur.0.hat - tv)
+                // ★ 5.10 — 조석 모형 값이면 통과 높이를 여유(pad)만큼 낮게 잡는다 (안전한 쪽)
+                let pad = src.pad
+                let clr = q + (cur.0.hat - tv) - pad
                 let m = clr - ad
                 let col = m >= mg ? good : m >= 0 ? warn : bad
                 let verdict = I18n.t(m >= mg ? "통과 가능" : m >= 0 ? "여유 부족 · 위험" : "통과 불가")
                 HStack(alignment: .lastTextBaseline, spacing: 2) { Text(f2(clr)).font(.system(size: 30, weight: .bold)).foregroundStyle(col); Text("m").foregroundStyle(col) }
                 Text(I18n.tsub("해당 시각 조위 {t}cm · 배 높이 {h}m", ["t": String(Int((tv * 100).rounded())), "h": f2(ad)]) + " · " + I18n.t("여유") + " " + f2(m) + "m — " + verdict)
                     .font(.footnote).foregroundStyle(col)
-                Text(String(format: "%.1f", q) + " + (" + f2(cur.0.hat) + " − " + f2(tv) + ") = " + f2(clr)).font(.caption).foregroundStyle(.secondary)
+                Text(String(format: "%.1f", q) + " + (" + f2(cur.0.hat) + " − " + f2(tv) + ")" + (pad > 0 ? " − " + String(format: "%.1f", pad) : "") + " = " + f2(clr)).font(.caption).foregroundStyle(.secondary)
+                if pad > 0 { Text(I18n.tsub("조석 모형 값이라 {m}m 더 낮게 잡았습니다", ["m": String(format: "%.1f", pad)])).font(.caption).foregroundStyle(.secondary) }
             } else {
                 Text(I18n.t("해당 시각의 조위 자료가 없습니다 (물때 제공 범위를 벗어남)")).font(.footnote)
             }
@@ -355,6 +381,21 @@ private struct TideInputSheet: View {
             if let cur = Bridge.shared.manualRows(), Val.str(cur["date"]) == Bridge.today() {
                 txt = ((cur["rows"] as? [[String: Any]]) ?? []).map { Val.str($0["time"]) + "," + String(Int(bnum($0["cm"]) ?? 0)) }.joined(separator: "\n")
             }
+        }
+    }
+}
+
+// 옛 wxwarn · wxfoot 의 조화상수 갈래 — 안내와 출처. ★ 출처는 지우지 마십시오 — 면허(CC BY 4.0) 조건입니다.
+struct HcNote: View {
+    let src: Bridge.Src
+    var body: some View {
+        let km = String(Int((src.dist ?? 0).rounded()))
+        VStack(alignment: .leading, spacing: 4) {
+            Text(Rich.safe(I18n.tsub(src.model ? "이 물때는 위성 조석 모형 <b>EOT20</b>에서 추출한 <b>{spot}</b> 부근({km}km)의 <b>조화상수</b>로 계산한 것입니다. 높이는 <b>최저천문조위(LAT)</b> 위 높이입니다. 다리 밑을 지나기 전에는 <b>해도와 VTS로 확인해 주세요.</b>"
+                : "이 물때는 <b>{spot}</b> 조위관측소({km}km)의 <b>조화상수</b>로 계산한 것입니다. 각국 수로 기관이 조석표를 만들 때와 같은 방식입니다. 높이는 그 관측소의 <b>기본수준면</b> 위 높이입니다. 다리 밑을 지나기 전에는 <b>해도와 VTS로 확인해 주세요.</b>",
+                ["spot": Names.nameFor(src.name), "km": km]), nil)).font(.caption).foregroundStyle(.secondary)
+            Text(src.model ? I18n.t("조석 모형") + " — EOT20 (Hart-Davis et al. 2021 · DGFI-TUM · SEANOE, CC BY 4.0)"
+                 : I18n.t("조위 조화상수") + " — Neaps tide database (NOAA · TICON-4, CC BY 4.0)").font(.caption2).foregroundStyle(.secondary)
         }
     }
 }
