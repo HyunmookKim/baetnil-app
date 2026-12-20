@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #557
+워크플로: iOS build check (ios-check) #558
 결과: success
-커밋: 27bca09 안드로이드: 약관 동의 · 로그인 · 회원가입 화면 (옛 drawAgree · openAccount · drawSignup …
-시작: 2026-12-20T11:37:11Z · 끝: 2026-12-20T11:43:35Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50620057547
+커밋: f1c456e 아이폰: 약관 동의 · 로그인 · 회원가입 화면 (옛 drawAgree · openAccount · drawSignup · …
+시작: 2026-12-20T11:40:40Z · 끝: 2026-12-20T11:44:48Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50620388627
 
 ── 작업: build → success
   1. Set up job → success
