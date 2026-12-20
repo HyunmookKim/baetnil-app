@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #565
+워크플로: iOS build check (ios-check) #566
 결과: success
-커밋: 0d4580e 아이폰: 조류 예보 (옛 loadCur · curNearAt · curAt — 10km 안 지점, 표 조류 줄 · 한계 조류…
-시작: 2026-12-20T12:25:20Z · 끝: 2026-12-20T12:29:34Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50624847463
+커밋: 531c861 안드로이드: 출항 점검 항목 — 바로가기 · 링크 · 담당자 · 목록 옮기기 (옛 renderCheck · addCheckI…
+시작: 2026-12-20T12:28:22Z · 끝: 2026-12-20T12:32:17Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50625144291
 
 ── 작업: build → success
   1. Set up job → success
