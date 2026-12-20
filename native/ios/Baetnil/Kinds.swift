@@ -398,7 +398,30 @@ enum Kinds {
         addLabel: "+ 제품 리뷰", onSet: pubSet,
         fieldsOf: boatRvFields,
         // 옛 앱 rvBody — 맨 위에 공개 줄 (pubLvRow 'review')
-        top: reviewTop)
+        top: reviewTop,
+        // 옛 rvFullBar — 「얼마나 채웠나」 띠. 야단치지 않는다 — 무엇을 더 쓰면 좋은지만 말한다
+        foot: reviewFoot)
+
+    static func reviewFoot(_ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
+        AnyView(Text(rvFullLine(o)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted))
+    }
+    // 옛 rvFull — 별점 · 얼마나 써 봤나 · 써 보니(20자 이상) · 아쉬운 점 · 사진, 0~5
+    static func rvFullLine(_ o: J) -> String {
+        let isB = o.s("typ") == "boat"
+        var miss: [String] = []
+        if (o.n("stars") ?? 0) < 1 { miss.append(t("별점")) }
+        if (o.s("used") ?? "").isEmpty { miss.append(t(isB ? "승선 기간" : "사용 기간")) }
+        let txt: String = (o.s("text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if txt.count < 20 { miss.append(t(isB ? "승선 후기" : "사용 후기")) }
+        let bad: String = (o.s("bad") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if bad.isEmpty { miss.append(t("아쉬운 점")) }
+        if ((o.o["photos"] as? [Any]) ?? []).isEmpty { miss.append(t("사진")) }
+        var s: String = I18n.tsub("완성도 {n}/5", ["n": 5 - miss.count])
+        s += " · "
+        if miss.isEmpty { s += t("모두 입력하셨습니다.") }
+        else { s += I18n.tsub("추가하면 좋은 항목: {what}", ["what": miss.joined(separator: " · ")]) }
+        return s
+    }
 
     // ★ 옛 rvBody 의 isB — 배 리뷰는 계통 · 종류 대신 「이 배 자체에 대한 리뷰」, 연식 · 승선 기간 · 승선 후기 · 구입 가격(배)
     nonisolated static func boatRvFields(_ o: J) -> [F]? {

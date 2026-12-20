@@ -1,6 +1,7 @@
 package kr.baetnil.app.ui
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
@@ -336,7 +337,22 @@ object Kinds {
             "gearId" to "", "itemId" to "", "pubPrice" to false, "date" to today()) },
         order = { l -> l.sortedByDescending { it.s("date") ?: "" } },
         emptyTitle = "리뷰", emptyLines = listOf("사용해 본 제품", "장비를 열고 「+ 제품 리뷰」를 누르면 제조사·모델이 자동으로 입력됩니다."),
-        addLabel = "+ 제품 리뷰", onSet = pubSet)
+        addLabel = "+ 제품 리뷰", onSet = pubSet,
+        // 옛 rvFullBar — 「얼마나 채웠나」 띠. 야단치지 않는다 — 무엇을 더 쓰면 좋은지만 말한다
+        foot = { o, _, _ -> Text(rvFullLine(o), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) })
+
+    // 옛 rvFull — 별점 · 얼마나 써 봤나 · 써 보니(20자 이상) · 아쉬운 점 · 사진, 0~5
+    fun rvFullLine(o: JsonObject): String {
+        val isB = o.s("typ") == "boat"
+        val miss = ArrayList<String>()
+        if ((o.n("stars") ?: 0.0) < 1) miss.add(t("별점"))
+        if (o.s("used").isNullOrEmpty()) miss.add(t(if (isB) "승선 기간" else "사용 기간"))
+        if ((o.s("text") ?: "").trim().length < 20) miss.add(t(if (isB) "승선 후기" else "사용 후기"))
+        if ((o.s("bad") ?: "").isBlank()) miss.add(t("아쉬운 점"))
+        if ((o["photos"] as? JsonArray).isNullOrEmpty()) miss.add(t("사진"))
+        val head = kr.baetnil.app.I18n.tsub("완성도 {n}/5", mapOf("n" to 5 - miss.size))
+        return head + " · " + (if (miss.isNotEmpty()) kr.baetnil.app.I18n.tsub("추가하면 좋은 항목: {what}", mapOf("what" to miss.joinToString(" · "))) else t("모두 입력하셨습니다."))
+    }
 
     // 옛 앱 voyName — 제목이 없으면 「출발 → 도착」
     fun voyName(o: JsonObject) = o.s("title")?.ifBlank { null } ?: listOfNotNull(o.s("from")?.ifBlank { null }, o.s("to")?.ifBlank { null }).joinToString(" → ")
