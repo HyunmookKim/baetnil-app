@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #556
+워크플로: iOS build check (ios-check) #557
 결과: success
-커밋: 51c825e iOS: 날씨 물때 줄 type-check 시간 초과 고침 + 검사 규칙 넓힘
-시작: 2026-12-20T11:30:07Z · 끝: 2026-12-20T11:35:48Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50619354405
+커밋: 27bca09 안드로이드: 약관 동의 · 로그인 · 회원가입 화면 (옛 drawAgree · openAccount · drawSignup …
+시작: 2026-12-20T11:37:11Z · 끝: 2026-12-20T11:43:35Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50620057547
 
 ── 작업: build → success
   1. Set up job → success
