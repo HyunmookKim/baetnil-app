@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #547
+워크플로: iOS build check (ios-check) #548
 결과: success
-커밋: 1770f40 날씨 「다리 통과높이」 (안드로이드): 옛 bridgeCard · hatList · hatCurrent · hatPanel …
-시작: 2026-12-20T10:58:06Z · 끝: 2026-12-20T11:01:10Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50616260437
+커밋: c4167aa 날씨 「다리 통과높이」 (아이폰): 안드로이드 1770f40 과 같게 — BridgeView.swift (통과 높이 계산 ·…
+시작: 2026-12-20T11:01:03Z · 끝: 2026-12-20T11:04:56Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50616555083
 
 ── 작업: build → success
   1. Set up job → success
