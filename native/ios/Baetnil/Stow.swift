@@ -25,6 +25,8 @@ struct StowView: View {
     @ObservedObject private var mv = StowMv.shared
     @StateObject private var items = RecList()
     @StateObject private var lockers = RecList()
+    @StateObject private var lkShapes = RecList()      // 칸 그리기 되돌리기에 도형도 함께 담는다
+    @ObservedObject private var lkOn = LkEdit.shared
     @State private var q = ""
     @State private var srShow = false     // 옛 sRes.style.display — 결과를 누르면 닫히고, 글을 고치면 다시 뜬다
     @State private var sort = "name"
@@ -32,7 +34,17 @@ struct StowView: View {
     @State private var isNew = false
 
     private func watch() {
-        items.watch(st.boat?.id, "items"); lockers.watch(st.boat?.id, "lockers"); mv.maint.watch(st.boat?.id, "maint")
+        items.watch(st.boat?.id, "items"); lockers.watch(st.boat?.id, "lockers"); lkShapes.watch(st.boat?.id, "shapes"); mv.maint.watch(st.boat?.id, "maint")
+    }
+
+    // 옛 #lkEditTab — 「칸 그리기」 ↔ 「그리기 완료」. 그리기를 켜면 옮기기 고르기는 그만둔다
+    private func lkTab() -> some View {
+        let on = lkOn.on
+        let tc: Color? = on ? OldColor.of(0x4AD9FF, st.theme) : nil
+        return Button(I18n.t(on ? "그리기 완료" : "칸 그리기")) {
+            if !on { mv.cancel() } else { LkEdit.shared.clear() }
+            LkEdit.shared.on = !on
+        }.buttonStyle(.bordered).tint(tc)
     }
 
     var body: some View {
@@ -50,7 +62,11 @@ struct StowView: View {
                 }.buttonStyle(.bordered)
                 Menu { ForEach(SORT_MODES, id: \.0) { k, v in Button(I18n.t(v)) { sort = k } } }
                     label: { Text(I18n.t(SORT_MODES.first { $0.0 == sort }!.1) + " ▾") }.buttonStyle(.bordered)
+                // 옛 #pickTab · #lkEditTab — 편집 중일 때만 (.edt)
+                if !st.locked { Button(I18n.t("선택")) { mv.pickStart(nil) }.buttonStyle(.bordered) }
+                if !st.locked && view == "map" { lkTab() }
             }
+            if lkOn.on && !st.locked && view == "map" { LkToolsView(lockers: lks, shapes: lkShapes.rows.filter { !$0.b("gone") }) }
             TextField(I18n.t("물품 검색 (이름 또는 비고로 위치 찾기)"), text: $q).textFieldStyle(.oldBox)
                 .onChange(of: q) { _ in srShow = true }
                 .overlay(alignment: .top) {

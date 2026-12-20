@@ -413,6 +413,13 @@ struct StowPlan: View {
     @State private var tx: CGFloat = 0
     @State private var ty: CGFloat = 0
     @State private var availW: CGFloat = 0
+    // 옛 lkEdit — 칸 그리기 (LkEditView.swift)
+    @ObservedObject private var lk = LkEdit.shared
+    @ObservedObject private var drw = MrDraw.shared
+    @State private var lkDrag: LkDrag? = nil
+    @State private var lkNew: LkBox? = nil          // 새 수납칸 자리 — 이름 · 구역을 묻는다
+    @State private var lkMenuId: LkId? = nil        // 옛 lkMenu
+    @State private var shMenuId: LkId? = nil        // 옛 shMenu
 
     // 이 배 평면도 그림을 고른다 — 기록이 없고 칸이 전부 기본 칸이면 퍼스트45 (옛 앱 seedDgIfNeeded)
     private var planKey: String {
@@ -448,10 +455,188 @@ struct StowPlan: View {
         if locked { tell = I18n.t("지금은 보기 전용(편집 잠금)입니다.\n\n오른쪽 위 [보기 전용]을 눌러\n[편집 중]으로 바꾸시면 됩니다."); return false }
         return true
     }
+    // 옛 lkCanEdit — 열어만 주고 이번 동작은 하지 않는다 (잠금은 흔들리는 배에서 잘못 건드리는 것을 막는 장치다)
+    private func lkCanEdit() -> Bool {
+        if !canEdit() { return false }
+        if lk.lkLocked {
+            Task { if await Say.ask(I18n.t("수납칸이 잠겨 있습니다.\n\n지금 잠금을 해제할까요?\n해제한 후 다시 시도해 주세요.\n(도구 모음의 자물쇠로도 잠그거나 해제할 수 있습니다)"), ok: I18n.t("잠금 해제")) { LkEdit.shared.setLock(false) } }
+            return false
+        }
+        return true
+    }
+    private func shCanEdit() -> Bool {
+        if !canEdit() { return false }
+        if drw.locked {
+            Task { if await Say.ask(I18n.t("도면 도형이 잠겨 있습니다.\n\n지금 잠금을 해제할까요?\n해제한 뒤 다시 시도해 주세요.\n(도구 막대의 자물쇠 버튼으로도 잠그거나 해제할 수 있습니다)"), ok: I18n.t("잠금 해제")) { MrDraw.shared.setLock(false) } }
+            return false
+        }
+        return true
+    }
+    private var planNow: [J] { shapes.rows.filter { !$0.b("gone") && $0.s("map") != "side" } }
+    private var allSh: [J] { shapes.rows.filter { !$0.b("gone") } }
+    // 옛 map pointerdown · pointermove · pointerup — 빈 곳을 끌면 새 수납칸(도형), 칸을 끌면 이동, 오른쪽 아래 모서리는 크기
+    private func lkEv(_ ph: Int, _ q: CGPoint, _ ox: CGFloat, _ mw: CGFloat, _ mh: CGFloat) {
+        if mw <= 0 || mh <= 0 { return }
+        let x = Double((q.x - ox - tx) / s / mw * 100), y = Double((q.y - ty) / s / mh * 100)
+        if ph == 1 { lkDrag?.px = x; lkDrag?.py = y; return }
+        if ph == 2 { guard var d = lkDrag else { return }; lkDrag = nil; d.px = x; d.py = y; lkFinish(d); return }
+        if ph != 0 { lkDrag = nil; return }
+        lkDrag = lkStart(x, y, mw, mh)
+    }
+    private func lkStart(_ x: Double, _ y: Double, _ mw: CGFloat, _ mh: CGFloat) -> LkDrag {
+        let tol = Double(8 / s / mw * 100)
+        // 그려 둔 도형을 눌렀는가? (도형 도구일 때만)
+        if lk.tool != "locker", let sh = planNow.reversed().first(where: { shHit($0, x, y, tol) }) {
+            let b = MrDraw.box(sh)
+            let near = x > b.0 + b.2 - 4 && y > b.1 + b.3 - 4
+            return LkDrag(mode: near ? "shSize" : "shMove", id: sh.id, x0: x, y0: y, ox: 0, oy: 0, ow: sh.n("w") ?? 0, oh: sh.n("h") ?? 0, px: x, py: y)
+        }
+        // ★ 수납칸을 먼저 본다. 도구가 선 · 네모 · 세모여도 마찬가지다
+        if let l = lockers.last(where: { l in let b = LkEdit.box(l); return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3] }) {
+            let b = LkEdit.box(l)
+            let cw = Double(22 / s / mw * 100), ch = Double(22 / s / mh * 100)
+            let nc = x > b[0] + b[2] - cw && y > b[1] + b[3] - ch
+            return LkDrag(mode: nc ? "size" : "move", id: l.id, x0: x, y0: y, ox: b[0], oy: b[1], ow: b[2], oh: b[3], px: x, py: y)
+        }
+        return LkDrag(mode: lk.tool != "locker" ? "shape" : "new", id: nil, x0: x, y0: y, ox: 0, oy: 0, ow: 0, oh: 0, px: x, py: y)
+    }
+    private func shHit(_ sh: J, _ x: Double, _ y: Double, _ tol: Double) -> Bool {
+        if sh.s("t") == "line" {
+            let ax = sh.n("x") ?? 0, ay = sh.n("y") ?? 0, dx = sh.n("w") ?? 0, dy = sh.n("h") ?? 0
+            let l2 = dx * dx + dy * dy
+            let u = l2 > 0 ? min(1, max(0, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0
+            return hypot(x - (ax + dx * u), y - (ay + dy * u)) <= tol
+        }
+        let b = MrDraw.box(sh)
+        return x >= b.0 && x <= b.0 + b.2 && y >= b.1 && y <= b.1 + b.3
+    }
+    private func lkFinish(_ d: LkDrag) {
+        let moved = abs(d.px - d.x0) > 0.7 || abs(d.py - d.y0) > 0.7
+        switch d.mode {
+        case "shMove", "shSize":
+            guard let sh = planNow.first(where: { $0.id == d.id }) else { return }
+            if !moved { shMenuId = LkId(id: sh.id); return }      // ★ 톡 누르면 고치는 창
+            if !shCanEdit() { return }
+            let nx: J? = d.mode == "shMove" ? MrDraw.moved(sh, d.px - d.x0, d.py - d.y0) : MrDraw.sized(sh, d.ow + (d.px - d.x0), d.oh + (d.py - d.y0))
+            guard let nx else { return }
+            lk.push(lockers, allSh); store.put("shapes", nx)
+        case "shape": shapeAdd(d)
+        case "move", "size": lockerMove(d, moved)
+        default:
+            let r = MrDraw.rect(d.x0, d.y0, d.px, d.py)
+            if r.2 < 1 || r.3 < 1 { return }      // 너무 작으면 실수로 본다
+            lkNew = LkBox(r: [r.0, r.1, r.2, r.3])
+        }
+    }
+    // 옛 shAdd(lkTool, …, 'plan', shStyle) — 선은 한쪽만 길어도 된다. 네모 · 세모는 양쪽 다
+    private func shapeAdd(_ d: LkDrag) {
+        if !shCanEdit() { return }
+        let w = d.px - d.x0, h = d.py - d.y0
+        if lk.tool == "line" { if abs(w) < 1 && abs(h) < 1 { return } } else { if abs(w) < 1 || abs(h) < 1 { return } }
+        lk.push(lockers, allSh)
+        let o: [String: Any] = ["id": MrDraw.newId(allSh), "t": lk.tool, "map": "plan", "s": SH_STYLES[drw.style] != nil ? drw.style : "wall",
+                                "x": LkEdit.r1(d.x0), "y": LkEdit.r1(d.y0), "w": LkEdit.r1(w), "h": LkEdit.r1(h)]
+        store.put("shapes", J(o: o))
+    }
+    private func lockerMove(_ d: LkDrag, _ moved: Bool) {
+        if !moved { lkMenuId = d.id.map { LkId(id: $0) }; return }      // 거의 안 움직였으면 누른 것 — 칸 메뉴
+        if !lkCanEdit() { return }
+        guard let l = lockers.first(where: { $0.id == d.id }) else { return }
+        let fin: [Double]
+        if d.mode == "move" {
+            let r = LkEdit.snap([d.ox + (d.px - d.x0), d.oy + (d.py - d.y0), d.ow, d.oh], d.id, "move", lockers)
+            fin = [r[0], r[1], d.ow, d.oh]
+        } else {
+            let r = LkEdit.snap([d.ox, d.oy, d.ow + (d.px - d.x0), d.oh + (d.py - d.y0)], d.id, "size", lockers)
+            fin = [d.ox, d.oy, r[2], r[3]]
+        }
+        let lks = lockers, sh = allSh
+        Task {
+            if !(await LkEdit.overlapOk(fin, d.id, lks)) { return }
+            LkEdit.shared.push(lks, sh); Store.shared.put("lockers", LkEdit.withBox(l, fin))
+        }
+    }
+    // 끄는 중이면 그 도형 · 칸은 옮긴 · 늘린 모양으로 미리 보인다 (저장은 손을 뗄 때)
+    private func lkShapes(_ plan: [J]) -> [J] {
+        guard let d = lkDrag, d.mode == "shMove" || d.mode == "shSize" else { return plan }
+        return plan.map { sh in
+            if sh.id != d.id { return sh }
+            if d.mode == "shMove" { return MrDraw.moved(sh, d.px - d.x0, d.py - d.y0) }
+            return MrDraw.sized(sh, d.ow + (d.px - d.x0), d.oh + (d.py - d.y0)) ?? sh
+        }
+    }
+    private func lkBoxes() -> [J] {
+        guard let d = lkDrag, d.mode == "move" || d.mode == "size" else { return lockers }
+        return lockers.map { l in
+            if l.id != d.id { return l }
+            if d.mode == "move" {
+                let nx = min(max(0, d.ox + (d.px - d.x0)), 100 - d.ow), ny = min(max(0, d.oy + (d.py - d.y0)), 100 - d.oh)
+                return LkEdit.withBox(l, [nx, ny, d.ow, d.oh])
+            }
+            let nw = min(max(1, d.ow + (d.px - d.x0)), 100 - d.ox), nh = min(max(1, d.oh + (d.py - d.y0)), 100 - d.oy)
+            return LkEdit.withBox(l, [d.ox, d.oy, nw, nh])
+        }
+    }
+    // 옛 #lkGhost — 새로 그리는 자리 (점선 테두리 · 옅은 바탕)
+    private func lkGhost(_ g: GraphicsContext, _ size: CGSize, _ look: String) {
+        guard let d = lkDrag, d.mode == "new" || d.mode == "shape" else { return }
+        let r = MrDraw.rect(d.x0, d.y0, d.px, d.py)
+        let kx = size.width / 100, ky = size.height / 100
+        let rr = CGRect(x: CGFloat(r.0) * kx, y: CGFloat(r.1) * ky, width: CGFloat(r.2) * kx, height: CGFloat(r.3) * ky)
+        let gc = OldColor.of(0x4AD9FF, look)
+        g.fill(Path(rr), with: .color(gc.opacity(0.13)))
+        g.stroke(Path(rr), with: .color(gc), style: StrokeStyle(lineWidth: 2 / s, dash: [5 / s, 4 / s]))
+    }
+    // 옛 lkAdd — 가까운 칸 · 가장자리에 붙이고, 겹치면 묻는다
+    private func lockerAdd(_ r0: [Double], _ v: [String: String]) {
+        if !lkCanEdit() { return }
+        let r = LkEdit.snap(r0, nil, "new", lockers)
+        let lks = lockers, sh = allSh
+        Task {
+            if !(await LkEdit.overlapOk(r, nil, lks)) { return }
+            LkEdit.shared.push(lks, sh)
+            let o: [String: Any] = ["id": LkEdit.newId(lks), "zone": v["zone"] ?? "", "label": v["label"] ?? "", "x": r[0], "y": r[1], "w": r[2], "h": r[3]]
+            Store.shared.put("lockers", J(o: o))
+        }
+    }
+    // 옛 lkMenu 의 저장 — 이름 · 구역 · 모양 · 층 · 종류 · 크기
+    private func lockerEdit(_ l: J, _ v: [String: String]) {
+        if !lkCanEdit() { return }
+        var m = l.o
+        m["label"] = v["label"]; m["zone"] = v["zone"]; m["shape"] = v["shape"]
+        m["deck2"] = v["deck"] == "2" ? true : nil
+        m["wall"] = v["kind"] == "wall" ? true : nil
+        let k = Double(v["size"] ?? "1") ?? 1
+        let lks = lockers, sh = allSh
+        Task {
+            var x = J(o: m)
+            if k != 1 {
+                if let r = LkEdit.scaled(l, k), await LkEdit.overlapOk(r, l.id, lks) { x = LkEdit.withBox(x, r) }
+                else { Say.tell(I18n.t("크기를 바꾸지 못했습니다.\n\n옆 칸과 겹치거나 도면 밖으로 나갑니다."), kind: "bad") }
+            }
+            LkEdit.shared.push(lks, sh); Store.shared.put("lockers", x)
+        }
+    }
+    // 옛 lkDelete — 안에 든 물품은 절대 지우지 않는다 (미배치로 남는다)
+    private func lockerDel(_ l: J, _ n: Int) {
+        if !lkCanEdit() { return }
+        let nm = I18n.t(l.s("label") ?? "")
+        var msg: String = I18n.tsub("'{name}' 칸을 지울까요?", ["name": nm])
+        if n > 0 {
+            msg += "\n\n" + I18n.tsub("안에 든 물품 {n}개는 지워지지 않고 '미배치'로 남습니다.", ["n": n])
+            msg += "\n" + I18n.t("나중에 '이동'으로 다른 칸에 옮기시면 됩니다.")
+        }
+        let lks = lockers, sh = allSh
+        Task {
+            if !(await Say.ask(msg, ok: I18n.t("삭제"), warn: true)) { return }
+            LkEdit.shared.push(lks, sh); Store.shared.purge("lockers", [l])
+            if StowMv.shared.open == l.id { StowMv.shared.open = nil }
+        }
+    }
 
     var body: some View {
         let look = store.theme
-        let plan = shapes.rows.filter { $0.s("map") != "side" }
+        let plan = shapes.rows.filter { !$0.b("gone") && $0.s("map") != "side" }
         let drawn = !lockers.isEmpty || !plan.isEmpty
         var counts: [String: Int] = [:]
         for it in items { if let l = it.s("lockerId") { counts[l, default: 0] += 1 } }
@@ -511,9 +696,9 @@ struct StowPlan: View {
                                 .shadow(color: p.photo ? .black.opacity(0.6) : .clear, radius: p.photo ? 7.5 : 0, y: p.photo ? 4 : 0)
                         }
                         // 그려 둔 도형 (#shLayer) — 0~100 좌표, 선 굵기는 화면 px
-                        Canvas { g, size in drawShapeList(g, size, plan, look) }
+                        Canvas { g, size in drawShapeList(g, size, lkShapes(plan), look); lkGhost(g, size, look) }
                         // 수납칸 (.box)
-                        ForEach(lockers) { l in
+                        ForEach(lkBoxes()) { l in
                             LockerBox(l: l, n: counts[l.id] ?? 0, sel: openId == l.id, look: look, mw: mw, mh: mh,
                                       mv: mv.pick != nil, from: mv.pick != nil && mvFrom == l.id, flash: flashId == l.id)
                         }
@@ -540,7 +725,10 @@ struct StowPlan: View {
                                           else { mv.open = l.id }
                                       }
                                   }
-                              })
+                              },
+                              // ★ 칸 그리기 중 — 끌기 · 누르기는 그리기로 간다
+                              drawing: { LkEdit.shared.on },
+                              onDraw: { ph, q in lkEv(ph, q, ox, mw, mh) })
                         .frame(width: cw, height: mh)
                     // [+][−][⤢] — 옛 앱 .mapzoom 오른쪽 위 (42×42)
                     VStack(spacing: 5) {
@@ -560,11 +748,13 @@ struct StowPlan: View {
                 // 옛 앱 #hint
                 let base = OldColor.of(0x9DB3C6, look)
                 VStack(spacing: 0) {
+                    if lk.on { LkHint(look: look) } else {
                     (Text(I18n.t("칸 누르기") + " · ").foregroundColor(base)
                      + Text(I18n.t("청록색 칸 = 물품 있음")).foregroundColor(OldColor.of(0xA8ECD1, look)) + Text(" · ").foregroundColor(base)
                      + Text(I18n.t("점선=벽면·선반")).foregroundColor(OldColor.of(0xC6DEEE, look)) + Text(" · ").foregroundColor(base)
                      + Text(I18n.t("연보라=2층(갑판)")).foregroundColor(OldColor.of(0xDAD6F5, look)))
                         .font(.system(size: 11)).lineSpacing(11 * 0.7).multilineTextAlignment(.center)
+                    }
                     // 평면도 없이 칸만 그려 둔 배 — 도면 고르는 길을 한 줄로 남긴다 (옛 앱 fpNoneSync)
                     if ready && pic == nil {
                         HStack {
@@ -593,6 +783,22 @@ struct StowPlan: View {
             if let l = lockers.first(where: { $0.id == mv.open }) {
                 LockerPanel(l: l, items: items, lockers: lockers, locked: locked) { mv.open = nil; mv.inBox = nil }
                     .modifier(LookRoot(theme: store.theme, size: store.size))
+            }
+        }
+        .sheet(item: $lkNew) { b in
+            LkFormSheet(edit: nil, n: 0, zones: LkEdit.zoneOrder(lockers), onDel: {}) { v in if let v { lockerAdd(b.r, v) } }
+        }
+        .sheet(item: $lkMenuId) { b in
+            if let l = lockers.first(where: { $0.id == b.id }) {
+                let n = items.filter { $0.s("lockerId") == l.id }.count
+                LkFormSheet(edit: l, n: n, zones: LkEdit.zoneOrder(lockers), onDel: { lockerDel(l, n) }) { v in if let v { lockerEdit(l, v) } }
+            }
+        }
+        .sheet(item: $shMenuId) { b in
+            if let sh = planNow.first(where: { $0.id == b.id }) {
+                ShFormSheet(sh: sh, onDel: { if shCanEdit() { lk.push(lockers, allSh); store.purge("shapes", [sh]) } }) { st in
+                    if let st, st != sh.s("s"), shCanEdit() { lk.push(lockers, allSh); store.put("shapes", sh.with(["s": st])) }
+                }
             }
         }
         .sheet(item: $askBox) { a in
@@ -937,3 +1143,6 @@ struct DgPick: View {
         try await Firestore.firestore().collection(coll).document(id).setData(JSONText.obj(txt), merge: merge)
     }
 }
+
+struct LkBox: Identifiable { let r: [Double]; let id = UUID() }
+struct LkId: Identifiable { let id: String }
