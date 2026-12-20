@@ -478,16 +478,20 @@ final class Berth: ObservableObject {
 
     // ══ 수심 환산 (옛 앱 tideAtPlace · lowTideDepth) — 저조위 기준 = 잰 수심 − 그 시각 조위
     //   ★ 관 물때표(가까운 조위관측소, 150km 안)만 쓴다. 옛 앱 5.2 조화상수(HC) 셈은 새 앱에 아직 없다 — 그때는 「환산할 수 없습니다」.
-    struct TA: Sendable { let v: Double; let spot: String; let dist: Double }
+    struct TA: Sendable { let v: Double; let spot: String; let dist: Double; var hc = false; var pad: Double = 0 }
     static let HC_NEAR_KM = 150.0
     static func tideAtPlace(_ lat: Double, _ lon: Double, _ ts: Double) -> TA? {
-        guard let ns = Wx.shared.nearestSpot(lat, lon), ns.1 <= HC_NEAR_KM else { return nil }
-        let sp = ns.0
-        let dist = ns.1
-        let pts = Wx.tidePts(sp)
-        if pts.count < 2 { return nil }
-        guard let v = Wx.tideAt(ts, pts) else { return nil }
-        return TA(v: v, spot: Val.str(sp["name"]), dist: dist)
+        if let ns = Wx.shared.nearestSpot(lat, lon), ns.1 <= HC_NEAR_KM {
+            let pts = Wx.tidePts(ns.0)
+            // 관 물때표가 언제나 이긴다
+            if pts.count >= 2, let v = Wx.tideAt(ts, pts) { return TA(v: v, spot: Val.str(ns.0["name"]), dist: ns.1) }
+        }
+        // ★ 옛 5.2 — 관 물때표가 없는 바다에서는 조화상수로 셈한다 (기본수준면 위 값이라 「잰 값 − 조위」 가 그대로 맞는다).
+        //   ★ 얹히면 배가 부서지는 셈이다. 관측소가 가까울 때(safe)만 쓴다. 멀면 빈손 — 화면이 「환산할 수 없습니다」 라고 적는다.
+        //   ★ 5.10 — 모형 값이면 조위를 여유(pad)만큼 높게 잡는다 → 환산 수심이 그만큼 얕게 나온다 (안전한 쪽)
+        guard let h = HcJs.shared.cached(lat, lon), h.safe else { return nil }
+        guard let v = Wx.tideAt(ts, h.pts) else { return nil }
+        return TA(v: v + h.pad, spot: h.name, dist: h.dist, hc: true, pad: h.pad)
     }
     static func lowTideDepth(_ raw: Double?, _ tide: Double?) -> Double? {
         guard let raw, let tide, raw.isFinite, tide.isFinite else { return nil }

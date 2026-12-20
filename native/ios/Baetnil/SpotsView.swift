@@ -1163,6 +1163,7 @@ private struct BerthDepthView: View {
     let onCancel: () -> Void
     let onApply: (String, [String: Any]) -> Void
     @ObservedObject private var wx = Wx.shared
+    @ObservedObject private var hcj = HcJs.shared
     @State private var raw: Double
     @State private var ts = Date().timeIntervalSince1970 * 1000
     @State private var loading = true
@@ -1177,6 +1178,7 @@ private struct BerthDepthView: View {
     private func nowMs() -> Double { Date().timeIntervalSince1970 * 1000 }
     var body: some View {
         let _ = wx.tide
+        let _ = hcj.ver
         let ta = Berth.tideAtPlace(lat, lon, ts)
         let low = ta.flatMap { Berth.lowTideDepth(raw, $0.v) }
         let col: Color = low == nil ? Sem.cur.muted : (low! < 1 ? Sem.cur.red : (low! < 2 ? Sem.cur.amber : Sem.cur.green))
@@ -1250,6 +1252,8 @@ private struct BerthDepthView: View {
         .task {
             if wx.tide == nil { await wx.loadTide() }
             loading = false
+            // 관 물때표가 없으면 조화상수 셈을 부탁한다 (옛 tideAtPlace 의 둘째 갈래)
+            if !hcj.tried(lat, lon) { await hcj.want(lat, lon) }
         }
     }
     private func stepBtn(_ label: String, _ f: @escaping () -> Void) -> some View {
