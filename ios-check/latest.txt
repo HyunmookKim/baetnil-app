@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #553
+워크플로: iOS build check (ios-check) #554
 결과: success
-커밋: cafb9e7 아이폰 빌드 고침: WxView.swift:172 셈틀이 시간 안에 못 품(e1eb5a0 실패) — 물때 지점 줄을 함수로 …
-시작: 2026-12-20T11:18:48Z · 끝: 2026-12-20T11:23:05Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50618300225
+커밋: 5fe52c8 iOS: 수납칸 그리기 (옛 lkEdit — 칸 · 도형 그리기, 옮기기, 크기, 메뉴, 되돌리기)
+시작: 2026-12-20T11:24:27Z · 끝: 2026-12-20T11:28:55Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50618831907
 
 ── 작업: build → success
   1. Set up job → success
