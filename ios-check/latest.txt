@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #563
+워크플로: iOS build check (ios-check) #564
 결과: success
-커밋: ef7f665 안드로이드: 조류 예보 (옛 loadCur · curNearAt · curAt — 10km 안 지점, 표 조류 줄 · 한계 …
-시작: 2026-12-20T12:12:20Z · 끝: 2026-12-20T12:16:34Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50623498339
+커밋: 26f7ffa 안드로이드: 날씨 배 기준 카드 — 위임 속성 boat 를 let 으로 받음 (ecf170f 빌드 실패) + 검사 추가
+시작: 2026-12-20T12:14:16Z · 끝: 2026-12-20T12:24:50Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50623687236
 
 ── 작업: build → success
   1. Set up job → success
