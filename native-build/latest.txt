@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #186
+워크플로: 새 앱 빌드 (native-build) #187
 결과: success
-커밋: 531c861 안드로이드: 출항 점검 항목 — 바로가기 · 링크 · 담당자 · 목록 옮기기 (옛 renderCheck · addCheckI…
-시작: 2026-12-20T12:28:22Z · 끝: 2026-12-20T12:49:53Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50625144274
+커밋: bc8f701 아이폰: 출항 점검 항목 — 바로가기 · 링크 · 담당자 · 목록 옮기기 (옛 renderCheck · addCheckIte…
+시작: 2026-12-20T12:41:05Z · 끝: 2026-12-20T12:58:35Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50626466748
 
 ── 작업: android → success
   1. Set up job → success
