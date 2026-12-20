@@ -403,7 +403,10 @@ enum Kinds {
         foot: reviewFoot)
 
     static func reviewFoot(_ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
-        AnyView(Text(rvFullLine(o)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted))
+        AnyView(VStack(alignment: .leading, spacing: 6) {
+            RvMates(o: o)
+            Text(rvFullLine(o)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+        })
     }
     // 옛 rvFull — 별점 · 얼마나 써 봤나 · 써 보니(20자 이상) · 아쉬운 점 · 사진, 0~5
     static func rvFullLine(_ o: J) -> String {
@@ -525,4 +528,24 @@ enum Kinds {
         fresh: { J(o: ["id": Store.newId(), "title": "", "date": today(), "time": "", "rep": "", "note": ""]) },
         order: { $0.sorted { (($0.s("date") ?? "") + ($0.s("time") ?? "")) < (($1.s("date") ?? "") + ($1.s("time") ?? "")) } },
         addLabel: "+ 일정")
+}
+
+// 옛 rvBody — 같은 제품(제조사 · 모델) 리뷰가 몇 건 더 있나 (옛 rvForProd — 제품 리뷰끼리)
+private struct RvMates: View {
+    let o: J
+    @ObservedObject private var st = Store.shared
+    @StateObject private var all = RecList()
+    private func line(_ key: String) -> String {
+        let isB = o.s("typ") == "boat"
+        let n: Int = all.rows.filter { $0.s("typ") != "boat" && $0.id != o.id && Pub.prodKey($0.s("maker"), $0.s("model")) == key }.count
+        if n > 0 { return I18n.tsub(isB ? "이 배 리뷰가 {n}건 더 있습니다." : "이 제품 리뷰가 {n}건 더 있습니다.", ["n": n]) }
+        return I18n.t(isB ? "이 배의 첫 리뷰입니다." : "이 제품의 첫 리뷰입니다.")
+    }
+    var body: some View {
+        let key = Pub.prodKey(o.s("maker"), o.s("model"))
+        Group {
+            if !key.isEmpty { Text(line(key)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+        }
+        .onAppear { all.watch(st.boat?.id, "reviews") }
+    }
 }

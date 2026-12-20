@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -339,7 +340,19 @@ object Kinds {
         emptyTitle = "리뷰", emptyLines = listOf("사용해 본 제품", "장비를 열고 「+ 제품 리뷰」를 누르면 제조사·모델이 자동으로 입력됩니다."),
         addLabel = "+ 제품 리뷰", onSet = pubSet,
         // 옛 rvFullBar — 「얼마나 채웠나」 띠. 야단치지 않는다 — 무엇을 더 쓰면 좋은지만 말한다
-        foot = { o, _, _ -> Text(rvFullLine(o), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) })
+        foot = { o, _, _ ->
+            // 옛 rvBody — 같은 제품(제조사 · 모델) 리뷰가 몇 건 더 있나 (옛 rvForProd — 제품 리뷰끼리)
+            val key = Pub.prodKey(o.s("maker"), o.s("model"))
+            if (key.isNotEmpty()) {
+                val rf = androidx.compose.runtime.remember { Store.recs("reviews") }
+                val all by rf.collectAsState(initial = emptyList())
+                val isB = o.s("typ") == "boat"
+                val mates = all.count { it.s("typ") != "boat" && it.s("id") != o.s("id") && Pub.prodKey(it.s("maker"), it.s("model")) == key }
+                Text(if (mates > 0) I18n.tsub(if (isB) "이 배 리뷰가 {n}건 더 있습니다." else "이 제품 리뷰가 {n}건 더 있습니다.", mapOf("n" to mates))
+                     else t(if (isB) "이 배의 첫 리뷰입니다." else "이 제품의 첫 리뷰입니다."), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(rvFullLine(o), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        })
 
     // 옛 rvFull — 별점 · 얼마나 써 봤나 · 써 보니(20자 이상) · 아쉬운 점 · 사진, 0~5
     fun rvFullLine(o: JsonObject): String {
