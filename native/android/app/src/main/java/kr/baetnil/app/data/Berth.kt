@@ -494,15 +494,22 @@ object Berth {
 
     // ══ 수심 환산 (옛 앱 tideAtPlace · lowTideDepth) — 저조위 기준 = 잰 수심 − 그 시각 조위
     //   ★ 관 물때표(가까운 조위관측소, 150km 안)만 쓴다. 옛 앱 5.2 조화상수(HC) 셈은 새 앱에 아직 없다 — 그때는 「환산할 수 없습니다」.
-    data class TA(val v: Double, val spot: String, val dist: Double)
+    data class TA(val v: Double, val spot: String, val dist: Double, val hc: Boolean = false, val pad: Double = 0.0)
     const val HC_NEAR_KM = 150.0
     fun tideAtPlace(lat: Double, lon: Double, ts: Long): TA? {
-        val (sp, dist) = Wx.nearestSpot(lat, lon) ?: return null
-        if (dist > HC_NEAR_KM) return null
-        val pts = Wx.tidePts(sp)
-        if (pts.size < 2) return null
-        val v = kr.baetnil.app.ui.tideAt(ts, pts) ?: return null
-        return TA(v, sp.s("name") ?: "", dist)
+        Wx.nearestSpot(lat, lon)?.let { (sp, dist) ->
+            if (dist <= HC_NEAR_KM) {
+                val pts = Wx.tidePts(sp)
+                if (pts.size >= 2) kr.baetnil.app.ui.tideAt(ts, pts)?.let { v -> return TA(v, sp.s("name") ?: "", dist) }   // 관 물때표가 언제나 이긴다
+            }
+        }
+        // ★ 옛 5.2 — 관 물때표가 없는 바다에서는 조화상수로 셈한다 (기본수준면 위 값이라 「잰 값 − 조위」 가 그대로 맞는다).
+        //   ★ 얹히면 배가 부서지는 셈이다. 관측소가 가까울 때(safe)만 쓴다. 멀면 빈손 — 화면이 「환산할 수 없습니다」 라고 적는다.
+        //   ★ 5.10 — 모형 값이면 조위를 여유(pad)만큼 높게 잡는다 → 환산 수심이 그만큼 얕게 나온다 (안전한 쪽)
+        val h = HcJs.cached(lat, lon) ?: return null
+        if (!h.safe) return null
+        val v = kr.baetnil.app.ui.tideAt(ts, h.pts) ?: return null
+        return TA(v + h.pad, h.name, h.dist, hc = true, pad = h.pad)
     }
     fun lowTideDepth(raw: Double?, tide: Double?): Double? {
         if (raw == null || tide == null || !raw.isFinite() || !tide.isFinite()) return null

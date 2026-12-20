@@ -1050,11 +1050,15 @@ private fun SpotDepthCalc(lat: Double, lon: Double, cur: Double?, onCancel: () -
     var raw by remember { mutableStateOf(if (cur != null && cur.isFinite() && cur > 0) cur else 3.0) }
     var ts by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var loading by remember { mutableStateOf(tide == null) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val hcv by HcJs.ver.collectAsState()
     LaunchedEffect(Unit) {
         if (Wx.tide.value == null) runCatching { Wx.loadTide() }
         loading = false
+        // 관 물때표가 없으면 조화상수 셈을 부탁한다 (옛 tideAtPlace 의 둘째 갈래)
+        if (!HcJs.tried(lat, lon)) runCatching { HcJs.want(ctx, lat, lon) }
     }
-    val ta = remember(tide, ts, raw) { Berth.tideAtPlace(lat, lon, ts) }
+    val ta = remember(tide, ts, raw, hcv) { Berth.tideAtPlace(lat, lon, ts) }
     val low = ta?.let { Berth.lowTideDepth(raw, it.v) }
     val col = when {
         low == null -> sem.muted

@@ -66,3 +66,4 @@ PinMap.kt	suspend fun plan(c: <ERROR TYPE REF: Symbol not found for Context>, re
 LegUi.kt	suspend fun await(): LL?
 LegUi.kt	suspend fun wx(x: JsonObject): Unit
 WxScreen.kt	suspend fun want(c: <ERROR TYPE REF: Symbol not found for Context>, lat: Double, lon: Double): Unit
+SpotsUi.kt	suspend fun want(c: <ERROR TYPE REF: Symbol not found for Context>, lat: Double, lon: Double): Unit
