@@ -79,12 +79,26 @@ fun Today(onNewBoat: () -> Unit = {}, go: (main: Main, sub: String, inner: Strin
                     n == null -> Text(t(if (wxErr) "날씨 정보를 불러오지 못했습니다" else "날씨 정보를 불러오는 중입니다…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else -> {
                         // 옛 앱 — 한계를 넘은 것이 있으면 「출항하지 마세요」, 주의만 있으면 「조심하세요」, 없으면 「출항해도 좋습니다」
-                        val warns = Wx.warnings(boat?.get("spec") as? JsonObject, n)
+                        // ★ 옛 wxAt — 조류(10km 안 조류예보)도 함께 본다
+                        val hr = Wx.hours().let { h -> h.lastOrNull { it.first <= System.currentTimeMillis() } ?: h.firstOrNull() }
+                        val cn = place?.let { Cur.nearAt(it.lat, it.lon) }
+                        val spec = boat?.get("spec") as? JsonObject
+                        val warns = Wx.warnings(spec, n, hr?.let { Cur.at(it.first, cn)?.kt })
                         val bad = warns.any { it.high }
                         Text(t(if (bad) "출항하지 마세요" else if (warns.isNotEmpty()) "조심하세요" else "출항해도 좋습니다"), fontWeight = FontWeight.Bold,
                             color = if (bad) RED else if (warns.isNotEmpty()) AMBER else sem.green)
                         Text(t("바람") + " " + (n.wind?.let { Math.round(it).toString() + "kt" } ?: "—") + " · " + t("돌풍") + " " + (n.gust?.let { Math.round(it).toString() + "kt" } ?: "—") +
                             " · " + t("파고") + " " + (n.wave?.let { "%.1f".format(it) + "m" } ?: "—"))
+                        // 옛 wxWhenText · wxAgeText — 어느 시각 자료인지 (이것이 없어서 아침 값이 '지금' 인 줄 알았다)
+                        val mute = MaterialTheme.colorScheme.onSurfaceVariant
+                        homeWhen(hr?.first)?.let { Text(it, fontSize = 13.sp, color = mute) }
+                        // 옛 reefText — 리프 단수
+                        val bt = (boat?.s("type") ?: "").let { if (it == "fishery") "fishing" else it }
+                        Wx.reef(bt, spec, n.wind)?.let { rf ->
+                            Text(if (rf == 0) t("리프 없이 갈 수 있는 바람입니다") else kr.baetnil.app.I18n.tsub("메인세일 {n}단 리프", mapOf("n" to rf)), fontSize = 13.sp, color = mute)
+                        }
+                        // 옛 .hwarn — 넘은 것을 한 줄씩
+                        if (warns.isNotEmpty()) Text(warns.joinToString("\n") { t(it.text) }, fontSize = 13.sp, color = if (bad) RED else AMBER)
                     }
                 }
             }
@@ -225,4 +239,25 @@ private fun HomeCard(title: String, btn: String, onClick: () -> Unit, body: @Com
             body()
         }
     }
+}
+
+// 옛 weekDay — 요일 일곱 자를 한 덩이로 옮긴다 (말에 따라 띄어 쓴 것은 낱말로)
+private fun weekDay(i: Int): String {
+    val w = t("일월화수목금토")
+    val a = if (w.any { it.isWhitespace() }) w.trim().split(Regex("\\s+")) else w.map { it.toString() }
+    return a.getOrNull(i) ?: ""
+}
+// 옛 wxWhenText + wxAgeText — 「{m}/{d}({w}) {h}시 기준 · {n}시간 전 예보」 (자료에 적힌 그 자리 시각)
+private fun homeWhen(ts: Long?): String? {
+    if (ts == null) return null
+    val o = Wx.wx.value
+    val off = (((o?.get("w") as? JsonObject) ?: (o?.get("m") as? JsonObject))?.get("utc_offset_seconds") as? JsonPrimitive)?.intOrNull ?: 0
+    val d = java.time.LocalDateTime.ofEpochSecond(ts / 1000, 0, java.time.ZoneOffset.ofTotalSeconds(off))
+    var s = kr.baetnil.app.I18n.tsub("{m}/{d}({w}) {h}시 기준", mapOf("m" to d.monthValue, "d" to d.dayOfMonth, "w" to weekDay(d.dayOfWeek.value % 7), "h" to "%02d".format(d.hour)))
+    val at = o?.n("at")
+    if (at != null) {
+        val h = ((System.currentTimeMillis() - at.toLong()) / 3_600_000L).toInt()
+        if (h >= 1) s += " · " + kr.baetnil.app.I18n.tsub("{n}시간 전 예보", mapOf("n" to h))
+    }
+    return s
 }
