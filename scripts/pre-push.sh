@@ -26,6 +26,9 @@ out=$(python3 scripts/check-names.py 2>&1); echo "$out" | tail -3
 echo "$out" | grep -q "실패 0" || bad "check-names.py"
 out=$(python3 scripts/check-names.py --swift 2>&1); echo "$out" | tail -3
 echo "$out" | grep -q "실패 0" || bad "check-names.py --swift"
+step "코틀린 위임 속성(by)을 if (x != null) 뒤에 그대로 넘김 (kt-delegated-smartcast.py)"
+out=$(python3 scripts/kt-delegated-smartcast.py 2>&1); echo "$out" | tail -4
+echo "$out" | grep -q "실패 0" || bad "kt-delegated-smartcast.py"
 
 step "iOS 16 에 없는 Text 쓰임 (swift-api-check.py)"
 python3 scripts/swift-api-check.py $SW || bad "swift-api-check.py"

@@ -161,7 +161,7 @@ fun WxScreen(onLogin: () -> Unit) {
         // 옛 krCurrentKt — 조류예보(시계열)가 10km 안에 있으면 그것을 쓴다
         val curData by Cur.data.collectAsState()
         val cn = remember(place, curData) { Cur.nearAt(place.lat, place.lon) }
-        if (boat != null) BoatWxCard(boat, n, ts, d, Cur.at(ts, cn)?.kt, cn != null) { specOpen = true }
+        boat?.let { b -> BoatWxCard(b, n, ts, d, Cur.at(ts, cn)?.kt, cn != null) { specOpen = true } }
         // ── 조류 (5.10): 10km 안에 조류예보 지점이 있고, 값이 하나라도 있을 때만
         val curs = remember(hours, cn) { hours.map { Cur.at(it.first, cn) } }
         val curOn = curs.any { it != null }
