@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #561
+워크플로: iOS build check (ios-check) #562
 결과: success
-커밋: ecf170f 안드로이드: 날씨 배 기준 카드 (옛 boatWxCard · wxMissing · wxMissWhy · reefStage) …
-시작: 2026-12-20T12:06:45Z · 끝: 2026-12-20T12:10:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50622922098
+커밋: 8d8d0d0 아이폰: 날씨 배 기준 카드 (옛 boatWxCard · wxMissing · wxMissWhy · reefStage) + …
+시작: 2026-12-20T12:09:30Z · 끝: 2026-12-20T12:12:34Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50623200691
 
 ── 작업: build → success
   1. Set up job → success
