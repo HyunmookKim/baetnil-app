@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #558
+워크플로: iOS build check (ios-check) #559
 결과: success
-커밋: f1c456e 아이폰: 약관 동의 · 로그인 · 회원가입 화면 (옛 drawAgree · openAccount · drawSignup · …
-시작: 2026-12-20T11:40:40Z · 끝: 2026-12-20T11:44:48Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50620388627
+커밋: abca2bf iOS: 날씨 화면 배 제원 창을 if 문이 아닌 다리 카드에 붙임 + 검사 추가
+시작: 2026-12-20T11:44:25Z · 끝: 2026-12-20T11:48:46Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50620748639
 
 ── 작업: build → success
   1. Set up job → success
