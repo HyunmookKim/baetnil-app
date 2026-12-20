@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #545
+워크플로: iOS build check (ios-check) #547
 결과: success
-커밋: c12d989 5.73 스토어용 검사 — 안드로이드 15·14·13(release) · 아이폰 전체
-시작: 2026-12-19T12:02:54Z · 끝: 2026-12-19T12:07:45Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50484953485
+커밋: 1770f40 날씨 「다리 통과높이」 (안드로이드): 옛 bridgeCard · hatList · hatCurrent · hatPanel …
+시작: 2026-12-20T10:58:06Z · 끝: 2026-12-20T11:01:10Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50616260437
 
 ── 작업: build → success
   1. Set up job → success
