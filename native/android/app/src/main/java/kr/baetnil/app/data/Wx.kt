@@ -38,12 +38,56 @@ object Wx {
             "&hourly=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility" +
             "&daily=sunrise,sunset&timezone=auto&forecast_days=5&wind_speed_unit=kn"
         val mar = "https://marine-api.open-meteo.com/v1/marine?$ll&hourly=wave_height,wave_period,wave_direction,sea_level_height_msl&timezone=auto&forecast_days=5"
-        val a = get(base); val b = get(mar)
+        val a = get(base); var b = get(mar)
         if (a == null && b == null) { err.value = true; return@withContext }
         err.value = false
+        // ★ 옛 wxFetch — 그 자리에 물결 칸이 비어 오면 둘레에서 가장 가까운 바다 칸을 쓴다 (옛 wxMarineNear)
+        if (!hasWave(b)) runCatching { marineNear(lat, lon) }.getOrNull()?.let { b = it }
+        // ★ 5.10 — 22km 안에 바다 칸이 없었다 = 뭍·강 안쪽. 화면에서 까닭을 밝힐 때 쓴다
+        if (!hasWave(b)) {
+            val m0 = (b as? JsonObject) ?: buildJsonObject { put("hourly", buildJsonObject { }) }
+            b = JsonObject(m0 + ("_noSea" to JsonPrimitive(true)))
+        }
         val o = buildJsonObject { put("w", a ?: JsonNull); put("m", b ?: JsonNull); put("lat", lat); put("lon", lon); put("at", System.currentTimeMillis()) }
         wx.value = o
         runCatching { File(dir, "wx.json").writeText(Json.str(o)) }
+    }
+
+    // ★ 옛 WX_RING_R · wxRingPts · wxHasWave · wxMarineNear — 도(°) 대략 4·9·14·22km 둘레, 30° 마다
+    private val RING_R = listOf(0.04, 0.08, 0.13, 0.20)
+    private fun r4(v: Double) = Math.round(v * 1e4) / 1e4
+    private fun ringPts(lat: Double, lon: Double): List<Pair<Double, Double>> {
+        val out = ArrayList<Pair<Double, Double>>()
+        val kx = maxOf(0.2, Math.cos(lat * Math.PI / 180))
+        RING_R.forEach { r ->
+            var a = 0
+            while (a < 360) { val rad = a * Math.PI / 180; out.add(r4(lat + r * Math.cos(rad)) to r4(lon + r * Math.sin(rad) / kx)); a += 30 }
+        }
+        return out
+    }
+    fun hasWave(m: JsonElement?): Boolean {
+        val h = (m as? JsonObject)?.get("hourly") as? JsonObject ?: return false
+        fun any(k: String) = (h[k] as? JsonArray)?.any { it !is JsonNull } == true
+        return any("wave_height") || any("wave_period")
+    }
+    // ★ 5.10 — 첫 번째가 아니라 가장 가까운 값을 쓴다. 거리는 Open-Meteo 가 실제로 쓴 칸으로 잰다
+    private fun marineNear(lat: Double, lon: Double): JsonObject? {
+        val pts = ringPts(lat, lon)
+        val u = "https://marine-api.open-meteo.com/v1/marine?latitude=" + pts.joinToString(",") { Oth.jsNum(it.first) } +
+            "&longitude=" + pts.joinToString(",") { Oth.jsNum(it.second) } +
+            "&hourly=wave_height,wave_period,wave_direction,sea_level_height_msl&timezone=auto&forecast_days=5"
+        val j = get(u)
+        val arr: List<JsonElement> = (j as? JsonArray)?.toList() ?: listOfNotNull(j)
+        var best: JsonObject? = null; var bd = 1e9
+        arr.forEachIndexed { i, e ->
+            val o = e as? JsonObject ?: return@forEachIndexed
+            if (!hasWave(o)) return@forEachIndexed
+            val la = o.n("latitude") ?: pts.getOrNull(i)?.first ?: return@forEachIndexed
+            val lo = o.n("longitude") ?: pts.getOrNull(i)?.second ?: return@forEachIndexed
+            val d = hav(lat, lon, la, lo)
+            if (d < bd) { bd = d; best = JsonObject(o + ("_near" to buildJsonObject { put("lat", la); put("lon", lo); put("km", Math.round(d)) })) }
+        }
+        return best
     }
 
     // 옛 wxAtPoint — 한 자리 예보를 따로 받는다(날씨 화면의 지점은 건드리지 않는다). 항해일지 출발 · 도착 날씨가 쓴다.
@@ -131,20 +175,60 @@ object Wx {
     }
 
     // ── 출항 가능 여부 (옛 앱 wxWarnings) — 배에 정해 둔 한계만 본다. 자료가 없으면 아무 말도 안 한다.
-    data class Warn(val key: String, val text: String, val high: Boolean)
+    data class Warn(val key: String, val text: String, val high: Boolean, val value: Double = 0.0, val limit: Double = 0.0)
+    // 옛 boatSpec — 넣어 둔 기준 (없거나 0 이하면 0 — 판단하지 않는다)
+    fun lim(spec: JsonObject?, key: String): Double = (spec?.n(key) ?: spec?.s(key)?.toDoubleOrNull())?.takeIf { it.isFinite() && it > 0 } ?: 0.0
     fun warnings(spec: JsonObject?, n: Now): List<Warn> {
         val out = ArrayList<Warn>()
         fun chk(key: String, v: Double?, over: Boolean, text: String, high: Boolean) {
-            val lim = spec?.n(key) ?: spec?.s(key)?.toDoubleOrNull() ?: return
-            if (lim <= 0 || v == null) return
-            if (if (over) v > lim else v < lim) out.add(Warn(key, text, high))
+            val lim = lim(spec, key)
+            if (lim <= 0 || v == null || !v.isFinite()) return
+            if (if (over) v > lim else v < lim) out.add(Warn(key, text, high, v, lim))
         }
         chk("maxWind", n.wind, true, "풍속이 설정한 한계를 넘었습니다", true)
         chk("maxGust", n.gust, true, "돌풍이 설정한 한계를 넘었습니다", true)
         chk("maxWave", n.wave, true, "파고가 설정한 한계를 넘었습니다", true)
         chk("maxPeriod", n.period, false, "파주기가 짧아 배가 심하게 흔들립니다", false)
         chk("minVis", n.vis, false, "시정이 설정한 기준보다 나쁩니다", false)
+        chk("maxCurrent", null, true, "조류가 설정한 한계를 넘었습니다", false)     // 새 앱은 아직 조류 예보를 받지 않는다
         return out
+    }
+
+    // ★★★ 옛 wxMissing — 기준은 넣어 두셨는데 값이 안 들어온 칸. 값이 없을 때 조용히 넘어가면
+    //   카드에 「정해 둔 기준 안에 있습니다」 가 그대로 뜬다. 자료가 없으면 없다고 말한다.
+    data class Miss(val key: String, val label: String, val why: String)
+    val LIMIT_LABEL = linkedMapOf("maxWind" to "출항 한계 풍속", "maxGust" to "한계 돌풍", "maxWave" to "출항 한계 파고",
+        "maxPeriod" to "주의 파주기", "minVis" to "최소 시정", "maxCurrent" to "한계 조류")
+    fun missing(spec: JsonObject?, n: Now): List<Miss> {
+        val v = mapOf("maxWind" to n.wind, "maxGust" to n.gust, "maxWave" to n.wave, "maxPeriod" to n.period, "minVis" to n.vis, "maxCurrent" to null)
+        return LIMIT_LABEL.mapNotNull { (k, lb) ->
+            val x = v[k]
+            if (lim(spec, k) <= 0 || (x != null && x.isFinite())) null else Miss(k, lb, missWhy(k))
+        }
+    }
+    // ★★★ 옛 wxMissWhy (5.10) — 왜 없는지 하나씩 밝힌다. 자료를 지어내지는 않는다
+    fun missWhy(key: String): String {
+        val m = wx.value?.get("m") as? JsonObject
+        // 조류 예보 지점(옛 curNear)을 아직 받지 않는다 — 옛 앱에서 가까운 지점이 없을 때와 같은 말
+        if (key == "maxCurrent") return "10km 안에 조류예보 지점이 없어 조류를 알 수 없습니다"
+        if (key == "maxWave" || key == "maxPeriod") {
+            if ((m?.get("_noSea") as? JsonPrimitive)?.booleanOrNull == true) return "바다에서 떨어진 위치(육지·강 안쪽)라 파도 예보가 없습니다"
+            return "이 시각의 파도 예보가 없습니다"
+        }
+        if (key == "minVis") return "이 시각의 시정 예보가 없습니다"
+        return "이 시각의 예보가 없습니다"
+    }
+    // 파도 값을 둘레의 바다 칸에서 가져왔으면 그 거리 (옛 wxData.m._near.km)
+    fun nearKm(): Long? = (((wx.value?.get("m") as? JsonObject)?.get("_near") as? JsonObject)?.n("km"))?.let { Math.round(it) }?.takeIf { it > 0 }
+    // 옛 reefStage — 세일 배만. 1단 리프 풍속이 없으면 말하지 않는다
+    fun reef(type: String?, spec: JsonObject?, wind: Double?): Int? {
+        if (type != "sail") return null
+        val r1 = lim(spec, "reef1"); val r2 = lim(spec, "reef2"); val r3 = lim(spec, "reef3")
+        if (r1 <= 0 || wind == null || !wind.isFinite()) return null
+        if (r3 > 0 && wind >= r3) return 3
+        if (r2 > 0 && wind >= r2) return 2
+        if (wind >= r1) return 1
+        return 0
     }
 
     // 옛 앱 suggestWxLimits — 새 배에 한계값을 채워 둔다(applyWxLimits)

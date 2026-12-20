@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
 import kr.baetnil.app.Auth
 import kr.baetnil.app.data.*
+import kr.baetnil.app.I18n
 import kr.baetnil.app.t
 import java.time.*
 import java.time.format.DateTimeFormatter
@@ -156,15 +157,8 @@ fun WxScreen(onLogin: () -> Unit) {
             }
             OutlinedButton({ if (sel < hours.size - 1) sel++ }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(44.dp)) { Text("▶") }
         } }
-        // 출항 가능 여부 (배에 한계를 정해 둔 것만)
-        val spec = boat?.get("spec") as? JsonObject
-        val warns = Wx.warnings(spec, n)
-        if (boat != null && spec != null) Card { Column(Modifier.padding(14.dp)) {
-            val bad = warns.any { it.high }
-            Text(t(if (bad) "출항하지 마세요" else if (warns.isNotEmpty()) "조심하세요" else "출항해도 좋습니다"), fontWeight = FontWeight.Bold,
-                color = Color(if (bad) 0xFFF05B52 else if (warns.isNotEmpty()) 0xFFE8B33C else 0xFF46B87C))
-            warns.forEach { Text(t(it.text), fontSize = 13.sp) }
-        } }
+        // ★ 옛 boatWxCard — 배 기준 경고 카드 (고른 시각으로 판단한다 — 지금이 아니라 내가 나갈 시각). 기준을 하나도 안 넣었으면 넣으라고 한 번 알려 준다
+        if (boat != null) BoatWxCard(boat, n, ts, d) { specOpen = true }
         // 시각별 가로 표
         val hs = rememberScrollState()
         LaunchedEffect(wx) { hs.scrollTo((nowIdx * 54 * c.resources.displayMetrics.density).toInt()) }
@@ -229,4 +223,78 @@ private fun sun(wx: JsonObject?, day: LocalDate): Pair<String, String>? {
     val i = days.indexOf(day.toString()); if (i < 0) return null
     fun hm(k: String) = ((d[k] as? JsonArray)?.getOrNull(i) as? JsonPrimitive)?.content?.substringAfter("T")?.take(5)
     return (hm("sunrise") ?: return null) to (hm("sunset") ?: return null)
+}
+
+// ★ 옛 boatWxCard 그대로 — 넘은 것 · 리프 · 자료가 없어 판단하지 못한 칸. 아무것도 없으면 「정해 둔 기준 안에 있습니다」
+@Composable
+private fun BoatWxCard(boat: JsonObject, n: Wx.Now, ts: Long, d: LocalDateTime, onSpec: () -> Unit) {
+    val sem = LocalSem.current
+    val spec = boat["spec"] as? JsonObject
+    val ws = Wx.warnings(spec, n)
+    val type = (boat.s("type") ?: "").let { if (it == "fishery") "fishing" else it }
+    val rf = Wx.reef(type, spec, n.wind)
+    val anyLimit = Wx.LIMIT_LABEL.keys.any { Wx.lim(spec, it) > 0 }
+    if (ws.isEmpty() && rf == null && !anyLimit) {
+        // 옛 mrnone — 「배 길이를 입력해 두시면 …」 + [배 길이 입력]
+        val raw = t("배 길이를 입력해 두시면 그에 맞는 <b>출항 한계 풍속·파고</b>를 자동으로 설정하고, 기준을 넘으면 알려 드립니다.")
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(boldB(raw), color = sem.muted, lineHeight = 22.sp)
+            MiniBtn(t("배 길이 입력"), blu = true, onClick = onSpec)
+        }
+        return
+    }
+    // 옛 wxNum · wxUnit · wxNU — 파고 · 조류는 한 자리, 나머지는 정수
+    fun num(v: Double, key: String) = if (key == "maxWave" || key == "maxCurrent") Oth.jsNum(Math.round(v * 10) / 10.0) else Math.round(v).toString()
+    fun unit(key: String) = when (key) { "maxWave" -> "m"; "maxPeriod" -> t("초"); "minVis" -> "km"; else -> "kt" }
+    fun nu(v: Double, key: String) = Oth.nU(num(v, key), unit(key))
+    val ms = Wx.missing(spec, n)
+    val near = Wx.nearKm()
+    val bad = ws.any { it.high }
+    val okAll = ws.isEmpty() && rf == null && ms.isEmpty()
+    val bd = if (bad) Color(0xFF7A3A30) else Color(0xFF24486C)
+    Column(Modifier.fillMaxWidth().border(1.dp, bd, RoundedCornerShape(10.dp))) {
+        // 옛 .bwwhen — 「{when} 기준」 (고른 시각)
+        Text(I18n.tsub("{when} 기준", mapOf("when" to mdW(d) + " " + I18n.tsub("{h}시", mapOf("h" to "%02d".format(d.hour))))),
+            Modifier.padding(start = 13.dp, end = 13.dp, top = 8.dp), color = Color(0xFF93AABD), fontSize = 11.5.sp)
+        if (near != null) Text(I18n.tsub("파도 값은 {km}km 떨어진 먼바다 지점의 값입니다", mapOf("km" to near)),
+            Modifier.padding(start = 13.dp, end = 13.dp, top = 8.dp), color = Color(0xFF93AABD), fontSize = 11.5.sp)
+        if (okAll) {
+            BwRow(t("정해 둔 기준 안에 있습니다"), I18n.tsub("바람 {n}kt", mapOf("n" to Math.round(n.wind ?: 0.0))), sem.green)
+            return@Column
+        }
+        if (rf != null) BwRow(if (rf == 0) t("리프 없이 갈 수 있는 바람입니다") else I18n.tsub("메인세일 {n}단 리프", mapOf("n" to rf)),
+            I18n.tsub("바람 {n}kt", mapOf("n" to Math.round(n.wind ?: 0.0))), if (rf >= 2) sem.amber else sem.green)
+        ws.forEach { w -> BwRow(t(w.text), nu(w.value, w.key) + " · " + I18n.tsub("기준 {v}", mapOf("v" to nu(w.limit, w.key))), if (w.high) sem.red else sem.amber) }
+        // ★ 값이 안 들어온 칸은 「못 쟀다」고 그대로 적는다. 조용히 넘기지 않는다
+        ms.forEach { m -> BwRow(I18n.tsub("{what}: 자료가 없어 판단하지 못했습니다", mapOf("what" to t(m.label))), t(m.why), sem.muted) }
+    }
+}
+
+@Composable
+private fun BwRow(head: String, sub: String, c: Color) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(head, color = c, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Text(sub, color = LocalSem.current.muted, fontSize = 12.sp)
+    }
+}
+
+// 옛 fmtMD — 러시아어는 일.월 (요일), 영어는 월/일 (요일), 한국어는 월/일(요일)
+private fun mdW(d: LocalDateTime): String {
+    val w = t(WD[d.dayOfWeek.value - 1])
+    return when (I18n.lang()) {
+        "ru" -> "${d.dayOfMonth}.${d.monthValue} ($w)"
+        "en" -> "${d.monthValue}/${d.dayOfMonth} ($w)"
+        else -> "${d.monthValue}/${d.dayOfMonth}($w)"
+    }
+}
+
+// <b>…</b> 는 굵게
+private fun boldB(s: String) = androidx.compose.ui.text.buildAnnotatedString {
+    var at = 0
+    Regex("<b>(.*?)</b>").findAll(s).forEach { m ->
+        append(s.substring(at, m.range.first))
+        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(m.groupValues[1]); pop()
+        at = m.range.last + 1
+    }
+    append(s.substring(at))
 }
