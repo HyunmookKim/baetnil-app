@@ -10,7 +10,9 @@ let nm = (x.b("box") ? "📦 " : "") + ((x.s("name") ?? "").isEmpty ? I18n.t("(�
 let specSec = specBody.isEmpty ? "" : "<h2>" + e(t("제원")) + "</h2><table class=\"k\">" + specBody + "</table>"
 maintBody += "<tr>\n      <td>" + e(keyShow(s(m, "grp").isEmpty ? "기타" : s(m, "grp"))) + "</td><td><b>" + e(s(m, "name")) + "</b></td><td>"
 maintBody += e(cyc.isEmpty ? "—" : cyc) + "</td>\n      <td>" + day(s(m, "lastDate")) + "</td><td>" + hrs(pf(m, "lastH")) + "</td>\n      <td>"
+out.append(nm + " · " + I18n.tsub("{until}까지 부재", ["until": r.s("awayTo") ?? ""]) + (note.isEmpty ? "" : " (\(note))"))
 return ([head] + part + [side, (io.isEmpty ? "" : io + " ") + water]).filter { !$0.isEmpty }.joined(separator: ", ")
 return (f?.s("date") ?? "") + "\u{0}" + (t.isEmpty ? "" : Logic.hm(t)) + "\u{0}" + (f?.s("id") ?? "")
 return (v < 0 ? ns.1 : ns.0) + " " + String(d) + "°" + String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), m) + "'"
+return (v < 0 ? ns.1 : ns.0) + " \(d)°" + String(format: "%.3f", m) + "'"
 sub: I18n.t("수리") + " · " + I18n.t(REP_LABEL[r.s("status") ?? ""] ?? "") + ((r.s("doneDate") ?? "").isEmpty ? "" : " · " + r.s("doneDate")!)

@@ -170,11 +170,7 @@ struct WxView: View {
             if let spot {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(spotTitle(spot)).bold()
-                    let now = Date().timeIntervalSince1970 * 1000
-                    let f = { () -> DateFormatter in let f = DateFormatter(); f.dateFormat = "M/d HH:mm"; f.timeZone = TimeZone(secondsFromGMT: 9 * 3600); return f }()
-                    ForEach(Array(tp.filter { $0.t >= now - 3 * 3600_000 }.prefix(8).enumerated()), id: \.offset) { _, p in
-                        Text(f.string(from: Date(timeIntervalSince1970: p.t / 1000)) + "  " + I18n.t(p.hi ? "만조" : "간조") + "  \(Int((p.v * 100).rounded()))cm")
-                    }
+                    ForEach(Array(tideNext(tp).enumerated()), id: \.offset) { _, p in Text(tideLine(p)) }
                     if let s = w.tide?["source"] as? String { Text(s).font(.caption2).foregroundStyle(.secondary) }
                 }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
             }
@@ -196,6 +192,20 @@ struct WxView: View {
     private func spotOf(_ src: Bridge.Src?) -> ([String: Any], Double)? {
         guard let src, !src.manual, !src.hc, let p = place else { return nil }
         return w.nearestSpot(p.lat, p.lon)
+    }
+    // 관 물때표 — 세 시간 전부터 여덟 개
+    private func tideNext(_ tp: [Wx.TP]) -> [Wx.TP] {
+        let now: Double = Date().timeIntervalSince1970 * 1000
+        let from: Double = now - 3 * 3600_000
+        return Array(tp.filter { $0.t >= from }.prefix(8))
+    }
+    private func tideLine(_ p: Wx.TP) -> String {
+        let f = DateFormatter(); f.dateFormat = "M/d HH:mm"; f.timeZone = TimeZone(secondsFromGMT: 9 * 3600)
+        let hl: String = p.hi ? "만조" : "간조"
+        let cm: Int = Int((p.v * 100).rounded())
+        var s: String = f.string(from: Date(timeIntervalSince1970: p.t / 1000))
+        s += "  "; s += I18n.t(hl); s += "  \(cm)cm"
+        return s
     }
     private func spotTitle(_ spot: ([String: Any], Double)) -> String {
         var s: String = I18n.t("물때")
