@@ -43,8 +43,9 @@ python3 scripts/i18n-check.py $KT $SW || bad "i18n-check.py"
 # ★ 2026-12-18 — 한 줄에 글자 잇기(+)·??·삼항(? :)을 많이 섞으면 스위프트가 「unable to type-check … in reasonable time」으로
 #   빌드를 실패시킨다 (084b1ab StowMove.swift:385, 느린 맥에서만). 그런 줄은 let 으로 나누어 쓴다.
 #   이미 빌드가 통과한 줄은 scripts/swift-typecheck-allow.txt 에 (앞 공백 뺀 그대로) 적어 둔다.
+# ★ 2026-12-20 — ?? 가 없어도 걸린다 (c4167aa BridgeView.swift:158 — + 다섯 개 · 삼항 하나). 그래서 ?? 조건을 뺐다.
 step "스위프트 긴 글자 잇기 (type-check 시간 초과)"
-tc=$(awk '!/^[ \t]*\/\//{ p=gsub(/ \+ /,"&"); q=gsub(/\?\?/,"&"); t=gsub(/ \? /,"&"); if(p>=4 && q>=2 && t>=1){ l=$0; sub(/^[ \t]+/,"",l); print FILENAME":"FNR"\t"l } }' $SW \
+tc=$(awk '!/^[ \t]*\/\//{ p=gsub(/ \+ /,"&"); q=gsub(/\?\?/,"&"); t=gsub(/ \? /,"&"); if(p>=4 && t>=1){ l=$0; sub(/^[ \t]+/,"",l); print FILENAME":"FNR"\t"l } }' $SW \
      | awk -F'\t' 'NR==FNR{a[$0]=1;next} !($2 in a){print $1": "$2}' scripts/swift-typecheck-allow.txt -)
 if [ -n "$tc" ]; then echo "$tc" | head -10; bad "스위프트 긴 글자 잇기 — let 으로 나누기"; fi
 

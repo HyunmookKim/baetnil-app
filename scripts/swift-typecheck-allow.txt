@@ -1,3 +1,16 @@
-return (f?.s("date") ?? "") + "\u{0}" + (t.isEmpty ? "" : Logic.hm(t)) + "\u{0}" + (f?.s("id") ?? "")
++ (Fish.cmOf(c) > 0 ? " · " + I18n.t("최대") + " " + Leg.numS(Fish.cmOf(c)) + "cm" : "") }) { OChip(s: $0) }
++ Text(" · " + Market.catName(m.s("cat")) + ((m.s("region") ?? "").isEmpty ? "" : " · " + I18n.t(m.s("region")!)) + " · " + mDay10(m)))
+ChipGrid(items: tot.map { x in I18n.t(x.sp) + " " + I18n.tsub("{n}마리", ["n": x.n]) + (x.cm > 0 ? " · " + I18n.t("최대") + " " + Leg.numS(x.cm) + "cm" : "") }) { OChip(s: $0) }
+URLQueryItem(name: "dates", value: d1 + "/" + d2), URLQueryItem(name: "details", value: "뱃일" + (boatName.isEmpty ? "" : " · " + boatName)),
+foot(I18n.tsub(here.byWx ? "날씨 지점 {r}" : "내 배 위치 {r}", ["r": haeyeok]) + " · " + I18n.t("읽음") + " " + whenS, look, link: jlink, url: jurl)
+if o[2] > 0 { rep = String(o[2]) + (o[3] > 0 ? " (" + t("미해결") + " " + String(o[3]) + ")" : "") }
+l.append(I18n.t("도면 위치") + ": " + (Val.str(pin["map"]) == "side" ? I18n.t("측면도") : I18n.t("평면도")) + " " + I18n.t("(아래 그림)"))
+l.append(I18n.t("발견") + ": " + ((it.s("created") ?? "").isEmpty ? "—" : it.s("created")!) + (dd.isEmpty ? "" : " · " + I18n.t("완료") + ": " + dd))
 let nm = (x.b("box") ? "📦 " : "") + ((x.s("name") ?? "").isEmpty ? I18n.t("(이름 없음)") : x.s("name")!) + " ×" + (x.s("qty") ?? "") + (x.s("unit") ?? "")
+let specSec = specBody.isEmpty ? "" : "<h2>" + e(t("제원")) + "</h2><table class=\"k\">" + specBody + "</table>"
+maintBody += "<tr>\n      <td>" + e(keyShow(s(m, "grp").isEmpty ? "기타" : s(m, "grp"))) + "</td><td><b>" + e(s(m, "name")) + "</b></td><td>"
+maintBody += e(cyc.isEmpty ? "—" : cyc) + "</td>\n      <td>" + day(s(m, "lastDate")) + "</td><td>" + hrs(pf(m, "lastH")) + "</td>\n      <td>"
+return ([head] + part + [side, (io.isEmpty ? "" : io + " ") + water]).filter { !$0.isEmpty }.joined(separator: ", ")
+return (f?.s("date") ?? "") + "\u{0}" + (t.isEmpty ? "" : Logic.hm(t)) + "\u{0}" + (f?.s("id") ?? "")
+return (v < 0 ? ns.1 : ns.0) + " " + String(d) + "°" + String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), m) + "'"
 sub: I18n.t("수리") + " · " + I18n.t(REP_LABEL[r.s("status") ?? ""] ?? "") + ((r.s("doneDate") ?? "").isEmpty ? "" : " · " + r.s("doneDate")!)

@@ -165,7 +165,7 @@ struct BridgeCard: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(I18n.t("다리 통과높이")).bold().frame(maxWidth: .infinity, alignment: .leading)
-                if let cur { Text(I18n.t("기준") + " " + cur.0.name + " " + f2(cur.0.hat) + (cur.1 ? I18n.t("(자동)") : "")).font(.footnote).foregroundStyle(.secondary) }
+                if let cur { Text(curLine(cur)).font(.footnote).foregroundStyle(.secondary) }
                 Button(I18n.t("지역")) { hatOpen = true }.buttonStyle(.bordered)
             }
             HStack(spacing: 8) {
@@ -209,6 +209,29 @@ struct BridgeCard: View {
         .sheet(isPresented: $tideOpen) { TideInputSheet() }
     }
 
+    // ★ 글자 잇기는 줄마다 나눈다 — 한 줄에 길게 이으면 맥의 셈틀이 시간 안에 못 푼다 (c4167aa 빌드 실패)
+    private func curLine(_ cur: (Bridge.Hat, Bool)) -> String {
+        var s: String = I18n.t("기준")
+        s += " " + cur.0.name
+        s += " " + f2(cur.0.hat)
+        if cur.1 { s += I18n.t("(자동)") }
+        return s
+    }
+    private func resLine(_ tv: Double, _ ad: Double, _ m: Double, _ verdict: String) -> String {
+        var s: String = I18n.tsub("해당 시각 조위 {t}cm · 배 높이 {h}m", ["t": String(Int((tv * 100).rounded())), "h": f2(ad)])
+        s += " · " + I18n.t("여유")
+        s += " " + f2(m) + "m"
+        s += " — " + verdict
+        return s
+    }
+    private func sumLine(_ q: Double, _ hat: Double, _ tv: Double, _ pad: Double, _ clr: Double) -> String {
+        var s: String = String(format: "%.1f", q)
+        s += " + (" + f2(hat)
+        s += " − " + f2(tv) + ")"
+        if pad > 0 { s += " − " + String(format: "%.1f", pad) }
+        s += " = " + f2(clr)
+        return s
+    }
     // 옛 bridgeResult
     @ViewBuilder private func result(_ quickClr: Double?, _ cur: (Bridge.Hat, Bool)?, _ ad: Double, _ mg: Double, _ bt: Date, _ good: Color, _ warn: Color, _ bad: Color) -> some View {
         if quickClr != nil && !(ad > 0) {
@@ -229,9 +252,9 @@ struct BridgeCard: View {
                 let col = m >= mg ? good : m >= 0 ? warn : bad
                 let verdict = I18n.t(m >= mg ? "통과 가능" : m >= 0 ? "여유 부족 · 위험" : "통과 불가")
                 HStack(alignment: .lastTextBaseline, spacing: 2) { Text(f2(clr)).font(.system(size: 30, weight: .bold)).foregroundStyle(col); Text("m").foregroundStyle(col) }
-                Text(I18n.tsub("해당 시각 조위 {t}cm · 배 높이 {h}m", ["t": String(Int((tv * 100).rounded())), "h": f2(ad)]) + " · " + I18n.t("여유") + " " + f2(m) + "m — " + verdict)
+                Text(resLine(tv, ad, m, verdict))
                     .font(.footnote).foregroundStyle(col)
-                Text(String(format: "%.1f", q) + " + (" + f2(cur.0.hat) + " − " + f2(tv) + ")" + (pad > 0 ? " − " + String(format: "%.1f", pad) : "") + " = " + f2(clr)).font(.caption).foregroundStyle(.secondary)
+                Text(sumLine(q, cur.0.hat, tv, pad, clr)).font(.caption).foregroundStyle(.secondary)
                 if pad > 0 { Text(I18n.tsub("조석 모형 값이라 {m}m 더 낮게 잡았습니다", ["m": String(format: "%.1f", pad)])).font(.caption).foregroundStyle(.secondary) }
             } else {
                 Text(I18n.t("해당 시각의 조위 자료가 없습니다 (물때 제공 범위를 벗어남)")).font(.footnote)
