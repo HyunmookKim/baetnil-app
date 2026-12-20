@@ -534,8 +534,11 @@ struct StowPlan: View {
         let w = d.px - d.x0, h = d.py - d.y0
         if lk.tool == "line" { if abs(w) < 1 && abs(h) < 1 { return } } else { if abs(w) < 1 || abs(h) < 1 { return } }
         lk.push(lockers, allSh)
-        let o: [String: Any] = ["id": MrDraw.newId(allSh), "t": lk.tool, "map": "plan", "s": SH_STYLES[drw.style] != nil ? drw.style : "wall",
-                                "x": LkEdit.r1(d.x0), "y": LkEdit.r1(d.y0), "w": LkEdit.r1(w), "h": LkEdit.r1(h)]
+        var sty: String = "wall"
+        if SH_STYLES[drw.style] != nil { sty = drw.style }
+        var o: [String: Any] = [:]
+        o["id"] = MrDraw.newId(allSh); o["t"] = lk.tool; o["map"] = "plan"; o["s"] = sty
+        o["x"] = LkEdit.r1(d.x0); o["y"] = LkEdit.r1(d.y0); o["w"] = LkEdit.r1(w); o["h"] = LkEdit.r1(h)
         store.put("shapes", J(o: o))
     }
     private func lockerMove(_ d: LkDrag, _ moved: Bool) {
@@ -595,7 +598,11 @@ struct StowPlan: View {
         Task {
             if !(await LkEdit.overlapOk(r, nil, lks)) { return }
             LkEdit.shared.push(lks, sh)
-            let o: [String: Any] = ["id": LkEdit.newId(lks), "zone": v["zone"] ?? "", "label": v["label"] ?? "", "x": r[0], "y": r[1], "w": r[2], "h": r[3]]
+            let zone: String = v["zone"] ?? ""
+            let label: String = v["label"] ?? ""
+            var o: [String: Any] = [:]
+            o["id"] = LkEdit.newId(lks); o["zone"] = zone; o["label"] = label
+            o["x"] = r[0]; o["y"] = r[1]; o["w"] = r[2]; o["h"] = r[3]
             Store.shared.put("lockers", J(o: o))
         }
     }
@@ -604,8 +611,8 @@ struct StowPlan: View {
         if !lkCanEdit() { return }
         var m = l.o
         m["label"] = v["label"]; m["zone"] = v["zone"]; m["shape"] = v["shape"]
-        m["deck2"] = v["deck"] == "2" ? true : nil
-        m["wall"] = v["kind"] == "wall" ? true : nil
+        if v["deck"] == "2" { m["deck2"] = true } else { m.removeValue(forKey: "deck2") }
+        if v["kind"] == "wall" { m["wall"] = true } else { m.removeValue(forKey: "wall") }
         let k = Double(v["size"] ?? "1") ?? 1
         let lks = lockers, sh = allSh
         Task {

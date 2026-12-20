@@ -114,12 +114,12 @@ struct AuthFlowView: View {
         Group {
             switch cur {
             case "agree":
-                AgreeView(onLegal: { legal = $0 }, onCancel: { next = nil; pg = "acct" }, onOk: agreed)
+                AgreeView(onLegal: { legal = $0 }, onCancel: { next = nil; pg = "acct" }, onOk: { agreed() })
             case "signup":
                 SignupView(su: su, onCancel: { pg = "acct" }, regate: { gate { su.redo = true; pg = "signup" } }, onDone: onDone)
             case "acct":
                 AcctLoginView(em: $em, pw: $pw, msg: acMsg, onGoogle: { google("acct") }, onApple: { apple("acct") },
-                              onLegal: { legal = $0 }, onEmail: emailIn, onSignup: { gate { pg = "signup" } }, onReset: pwReset, onBack: leave)
+                              onLegal: { legal = $0 }, onEmail: { emailIn() }, onSignup: { gate { pg = "signup" } }, onReset: { pwReset() }, onBack: { leave() })
             default:
                 WelcomeBody(err: welErr, onGoogle: { google("welcome") }, onApple: { apple("welcome") },
                             onLegal: { legal = $0 }, onEmail: { pg = "acct" }, onLater: onDone)
@@ -280,12 +280,12 @@ struct AgreeView: View {
         }
     }
     @ViewBuilder private var allBtn: some View {
-        if all { Button(action: allTap) { Text(I18n.t("모두 동의")).frame(maxWidth: .infinity) }.buttonStyle(.ok) }
-        else { Button(action: allTap) { Text(I18n.t("모두 동의")).frame(maxWidth: .infinity) }.buttonStyle(.bordered) }
+        if all { Button(action: { allTap() }) { Text(I18n.t("모두 동의")).frame(maxWidth: .infinity) }.buttonStyle(.ok) }
+        else { Button(action: { allTap() }) { Text(I18n.t("모두 동의")).frame(maxWidth: .infinity) }.buttonStyle(.bordered) }
     }
     @ViewBuilder private var goBtn: some View {
-        if ok { Button(action: go) { Text(I18n.t("동의하고 계속")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.ok) }
-        else { Button(action: go) { Text(I18n.t("필수 항목에 동의해 주세요")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.bordered) }
+        if ok { Button(action: { go() }) { Text(I18n.t("동의하고 계속")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.ok) }
+        else { Button(action: { go() }) { Text(I18n.t("필수 항목에 동의해 주세요")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.bordered) }
     }
     private func locNote() -> String {
         var s: String = I18n.t("위치정보에 동의하지 않아도 앱을 모두 이용할 수 있습니다. 이 경우 지점을 직접 선택해 주세요.")
@@ -387,7 +387,7 @@ private struct SignupView: View {
                     SuField(label: I18n.t("이메일"), v: $su.em, ph: "name@example.com", mail: true, err: errAt(0))
                     SuField(label: I18n.t("비밀번호"), v: $su.pw, ph: I18n.t("6자 이상"), secret: true, err: errAt(1))
                     SuField(label: I18n.t("비밀번호 확인"), v: $su.pw2, ph: I18n.t("비밀번호를 한 번 더 입력해 주세요"), secret: true, err: errAt(2))
-                    Button(action: doSignup) { Text(I18n.t("가입하기")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.ok)
+                    Button(action: { doSignup() }) { Text(I18n.t("가입하기")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.ok)
                     if !msg.isEmpty { Note(s: I18n.t(msg), size: 14) }
                     HStack(spacing: 6) {
                         Text(I18n.t("이미 계정이 있으신가요?")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
