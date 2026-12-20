@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #562
+워크플로: iOS build check (ios-check) #563
 결과: success
-커밋: 8d8d0d0 아이폰: 날씨 배 기준 카드 (옛 boatWxCard · wxMissing · wxMissWhy · reefStage) + …
-시작: 2026-12-20T12:09:30Z · 끝: 2026-12-20T12:12:34Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50623200691
+커밋: ef7f665 안드로이드: 조류 예보 (옛 loadCur · curNearAt · curAt — 10km 안 지점, 표 조류 줄 · 한계 …
+시작: 2026-12-20T12:12:20Z · 끝: 2026-12-20T12:16:34Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50623498339
 
 ── 작업: build → success
   1. Set up job → success
