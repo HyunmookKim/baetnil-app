@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #188
+결과: success
+커밋: 2e2e43e 두 앱: 배 리뷰 칸 (옛 rvBody isB — 연식 · 승선 기간 · 승선 후기 · 구입 가격(배)) + 가격 공개 안내 글
+시작: 2026-12-20T12:42:45Z · 끝: 2026-12-20T12:59:50Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50626635564
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
