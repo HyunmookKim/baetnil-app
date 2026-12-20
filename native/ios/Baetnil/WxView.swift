@@ -112,7 +112,7 @@ struct WxView: View {
         } else {
             // ★ 옛 tideSource — 관 물때표는 가까운 관측소(150km 안)만, 없으면 손으로 넣은 오늘 물때. 먼 관측소 물때를 이 자리 것으로 보이면 안 된다
             let src = { () -> Bridge.Src? in _ = br.tick; _ = hcj.ver; return br.source(place!.lat, place!.lon) }()
-            let spot = (src != nil && src?.manual == false) ? w.nearestSpot(place!.lat, place!.lon) : nil
+            let spot: ([String: Any], Double)? = spotOf(src)
             let tp = src?.pts ?? []
             let nowIdx = max(0, (hours.lastIndex { $0.0 <= Date().timeIntervalSince1970 * 1000 } ?? 0))
             let i = min(max(0, sel == 0 ? nowIdx : sel), hours.count - 1)
@@ -169,7 +169,7 @@ struct WxView: View {
             }
             if let spot {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(I18n.t("물때") + " · " + Val.str(spot.0["name"]) + " (\(Int(spot.1.rounded()))km)").bold()
+                    Text(spotTitle(spot)).bold()
                     let now = Date().timeIntervalSince1970 * 1000
                     let f = { () -> DateFormatter in let f = DateFormatter(); f.dateFormat = "M/d HH:mm"; f.timeZone = TimeZone(secondsFromGMT: 9 * 3600); return f }()
                     ForEach(Array(tp.filter { $0.t >= now - 3 * 3600_000 }.prefix(8).enumerated()), id: \.offset) { _, p in
@@ -192,6 +192,17 @@ struct WxView: View {
         }
     }
 
+    // ★ 줄을 나눈다 — 한 식에 길게 이으면 맥의 셈틀이 시간 안에 못 푼다 (e1eb5a0 빌드 실패)
+    private func spotOf(_ src: Bridge.Src?) -> ([String: Any], Double)? {
+        guard let src, !src.manual, !src.hc, let p = place else { return nil }
+        return w.nearestSpot(p.lat, p.lon)
+    }
+    private func spotTitle(_ spot: ([String: Any], Double)) -> String {
+        var s: String = I18n.t("물때")
+        s += " · " + Val.str(spot.0["name"])
+        s += " (" + String(Int(spot.1.rounded())) + "km)"
+        return s
+    }
     private func cell(_ s: String, _ c: Color? = nil, bold: Bool = false) -> some View {
         Text(s).font(.system(size: 13, weight: bold ? .bold : .regular)).foregroundStyle(c ?? .primary).lineLimit(1).frame(height: 28)
     }
