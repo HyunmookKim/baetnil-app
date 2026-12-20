@@ -205,11 +205,15 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
             }
             // 클라우드
             Sec(t("클라우드")) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton({ Store.kick() }, enabled = user != null) { Text(t("클라우드에 올리기")) }
-                    OutlinedButton({ Store.kick() }, enabled = user != null) { Text(t("클라우드에서 가져오기")) }
+                // 옛 act(…, 'syncUp()') · act(…, 'syncDown()') — 로그인 안 했으면 누를 때 까닭을 말한다
+                Column(Modifier.fillMaxWidth().clickable { Store.syncUp() }.padding(vertical = 6.dp)) {
+                    Text(t("클라우드에 올리기"), fontWeight = FontWeight.SemiBold)
+                    Text(t("이 기기의 기록을 클라우드로 보냅니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (user == null) Text(t("로그인한 상태에서만 클라우드를 사용합니다"), fontSize = 12.sp)
+                Column(Modifier.fillMaxWidth().clickable { scope.launch { Store.syncDown() } }.padding(vertical = 6.dp)) {
+                    Text(t("클라우드에서 가져오기"), fontWeight = FontWeight.SemiBold)
+                    Text(t("클라우드 기록을 이 기기로 가져옵니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             // ★ 옛 앱 — 클라우드와 파일은 하는 일이 다르다. 묶음을 갈라 놓는다 (「동기화」와 「백업」을 같은 층에 안 둔다)
             Sec(t("파일")) {

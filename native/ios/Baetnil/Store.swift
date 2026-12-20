@@ -297,6 +297,7 @@ final class Store: ObservableObject {
     // ── 서버 맞추기 (뒤에서, 한 번씩 차례로)
     private var running = false
     private var again = false      // 도는 사이에 또 불렸다(배를 바꿨거나 또 고쳤다) — 끝나면 한 번 더
+    private var whenDone: [@MainActor (Bool) -> Void] = []      // 손으로 누른 올리기 · 가져오기 — 다 돌고 나서 결과를 말한다
     func kick() {
         // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
         guard let me = uid else { status = "오프라인 · 로컬"; lastErr = nil; return }
@@ -315,9 +316,53 @@ final class Store: ObservableObject {
                 else { s.status = out.status; s.lastErr = out.err.map { Store.errLine($0) } }
                 // 배 사진을 폰에 챙겨 두고, 옛 사진이 아직 기록 안에 있으면 조금씩 창고로 옮긴다 (옛 앱 — 기다리지 않는다)
                 if out.ok, let b = s.boat?.id { Photos.afterSync(b) }
-                if s.again { s.kick() }
+                if s.again { s.kick(); return }
+                let fs = s.whenDone; s.whenDone = []
+                for f in fs { f(out.ok) }
             }
         }
+    }
+
+    // ★ 옛 syncUp · syncDown — 「동기화」 한 단어로는 올리는 건지 받는 건지 알 수 없다. 둘로 나눈다.
+    // 손으로 올리기 (실패하면 이유를 그대로 보여준다). 설정에서 누른 것이라 보기 전용이어도 올린다(옛 5.18 pushFree).
+    func syncUp() {
+        guard uid != nil else { Say.tell(I18n.t("로그인한 상태에서만 클라우드를 사용합니다")); return }
+        // 받아오기가 아직 안 끝났으면 지금은 못 나간다 — 올렸다고 하면 거짓말이다 (끝나면 한 번 더 돈다)
+        if running { again = true; Say.tell(I18n.t("클라우드에서 내려받는 중입니다. 끝나면 이어서 업로드합니다.")); return }
+        lastErr = nil
+        whenDone.append { _ in
+            if let e = Store.shared.lastErr { Say.tell(Store.upFail(e), big: true) }
+            else { Say.tell(I18n.t("이 기기의 기록을 클라우드에 올렸습니다."), kind: "good") }
+        }
+        kick()
+    }
+    private static func upFail(_ e: String) -> String {
+        var m: String = I18n.t("올리지 못했습니다.\n\n")
+        m += e
+        m += I18n.t("\n\n같은 문제가 계속되면 고객센터로 문의해 주세요.")
+        return m
+    }
+    // 손으로 받아오기 — 이 기기 기록이 클라우드 것으로 바뀐다. 먼저 알린다.
+    func syncDown() async {
+        guard uid != nil else { Say.tell(I18n.t("로그인한 상태에서만 클라우드를 사용합니다")); return }
+        var m: String = I18n.t("클라우드에서 가져옵니다.\n\n")
+        m += I18n.t("이 기기에만 있고 아직 올리지 않은 기록은\n클라우드의 기록으로 덮어쓰일 수 있습니다.\n\n")
+        m += I18n.t("계속할까요?")
+        if !(await Say.ask(m, ok: I18n.t("가져오기"), warn: true)) { return }
+        // ★ 손으로 누른 것은 '전부 다시' 라는 뜻이다. 지난 셈을 버리고 통째로 받는다 (옛 clearSyncBase — 지금 배만).
+        //   무언가 어긋났을 때 사람이 스스로 바로잡을 수 있는 유일한 길이다.
+        while running { try? await Task.sleep(nanoseconds: 200_000_000) }
+        if let id = cur {
+            try? await db.q.write { d in try d.execute(sql: "DELETE FROM syncstate WHERE boatId = ?", arguments: [id]) }
+        }
+        whenDone.append { ok in
+            let s = Store.shared
+            // ★ 큰 창 — 다시 로그인하거나 한도가 풀릴 때까지 기다려야 한다. 읽고 넘어갈 말이 아니다.
+            if !ok, let e = s.lastErr { Say.tell(e, big: true) }
+            else { Say.tell(I18n.t("클라우드에서 가져왔습니다."), kind: "good") }
+        }
+        kick()
+        if running { status = "불러오는 중…" }
     }
 
     // 옛 syncTap — 동기화 글자를 누르면 실패 이유를 보여주고 다시 시도한다

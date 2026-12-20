@@ -7,6 +7,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.*
+import kr.baetnil.app.t
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.json.*
@@ -275,6 +276,48 @@ object Store {
                 runCatching { refresh() }.onFailure { e -> lastErr = kr.baetnil.app.I18n.t(cloudErrHelp(e)); status.value = cloudErrText(e) }
             } while (again)
         }
+    }
+
+    // ★ 옛 syncUp · syncDown — 「동기화」 한 단어로는 올리는 건지 받는 건지 알 수 없다. 둘로 나눈다.
+    // 손으로 올리기 (실패하면 이유를 그대로 보여준다). 설정에서 누른 것이라 보기 전용이어도 올린다(옛 5.18 pushFree).
+    fun syncUp() {
+        if (cloud() == null) { kr.baetnil.app.ui.Say.tell(t("로그인한 상태에서만 클라우드를 사용합니다")); return }
+        // 받아오기가 아직 안 끝났으면 지금은 못 나간다 — 올렸다고 하면 거짓말이다 (끝나면 kick 이 한 번 더 돈다)
+        if (job?.isActive == true) { again = true; kr.baetnil.app.ui.Say.tell(t("클라우드에서 내려받는 중입니다. 끝나면 이어서 업로드합니다.")); return }
+        lastErr = null
+        job = scope.launch {
+            var fail: String? = null
+            try { refresh() } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                fail = errLine(e); lastErr = t(cloudErrHelp(e)); status.value = cloudErrText(e) }
+            // 받기는 됐는데 올리기가 막힌 것은 refresh 가 lastErr 에 남긴다
+            val why = fail ?: lastErr
+            if (why != null) kr.baetnil.app.ui.Say.tell(t("올리지 못했습니다.\n\n") + why
+                + t("\n\n같은 문제가 계속되면 고객센터로 문의해 주세요."), big = true)
+            else kr.baetnil.app.ui.Say.tell(t("이 기기의 기록을 클라우드에 올렸습니다."), kind = "good")
+        }
+    }
+    // 손으로 받아오기 — 이 기기 기록이 클라우드 것으로 바뀐다. 먼저 알린다.
+    suspend fun syncDown() {
+        if (cloud() == null) { kr.baetnil.app.ui.Say.tell(t("로그인한 상태에서만 클라우드를 사용합니다")); return }
+        if (!kr.baetnil.app.ui.Say.ask(t("클라우드에서 가져옵니다.\n\n")
+            + t("이 기기에만 있고 아직 올리지 않은 기록은\n클라우드의 기록으로 덮어쓰일 수 있습니다.\n\n")
+            + t("계속할까요?"), ok = t("가져오기"), warn = true)) return
+        // ★ 손으로 누른 것은 '전부 다시' 라는 뜻이다. 지난 셈을 버리고 통째로 받는다 (옛 clearSyncBase — 지금 배만).
+        //   무언가 어긋났을 때 사람이 스스로 바로잡을 수 있는 유일한 길이다.
+        job?.join()
+        cur.value?.let { db.recs().dropBoatState(it) }
+        status.value = "불러오는 중…"
+        val j = scope.launch {
+            try {
+                refresh()
+                kr.baetnil.app.ui.Say.tell(t("클라우드에서 가져왔습니다."), kind = "good")
+            } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                lastErr = t(cloudErrHelp(e)); status.value = cloudErrText(e)
+                // ★ 큰 창 — 다시 로그인하거나 한도가 풀릴 때까지 기다려야 한다. 읽고 넘어갈 말이 아니다.
+                kr.baetnil.app.ui.Say.tell(t(cloudErrHelp(e)), big = true)
+            }
+        }
+        job = j
     }
 
     // 옛 cloudErrText · cloudErrHelp 그대로 — 파이어베이스 오류 이름(RESOURCE_EXHAUSTED …)을 옛 앱의 code(resource-exhausted …) 꼴로 맞춰 본다

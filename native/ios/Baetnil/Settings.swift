@@ -179,9 +179,19 @@ struct SettingsView: View {
                     }
                 }
                 Section(I18n.t("클라우드")) {
-                    Button(I18n.t("클라우드에 올리기")) { st.kick() }.disabled(Login.user == nil)
-                    Button(I18n.t("클라우드에서 가져오기")) { st.kick() }.disabled(Login.user == nil)
-                    if Login.user == nil { Text(I18n.t("로그인한 상태에서만 클라우드를 사용합니다")).font(.caption) }
+                    // 옛 act(…, 'syncUp()') · act(…, 'syncDown()') — 로그인 안 했으면 누를 때 까닭을 말한다
+                    Button { st.syncUp() } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(I18n.t("클라우드에 올리기"))
+                            Text(I18n.t("이 기기의 기록을 클라우드로 보냅니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
+                        }
+                    }
+                    Button { Task { await st.syncDown() } } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(I18n.t("클라우드에서 가져오기"))
+                            Text(I18n.t("클라우드 기록을 이 기기로 가져옵니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
+                        }
+                    }
                 }
                 // ★ 옛 앱 — 클라우드와 파일은 하는 일이 다르다. 묶음을 갈라 놓는다 (「동기화」와 「백업」을 같은 층에 안 둔다)
                 Section(I18n.t("파일")) {
