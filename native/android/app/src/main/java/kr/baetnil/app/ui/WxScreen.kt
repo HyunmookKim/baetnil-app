@@ -78,6 +78,8 @@ fun WxScreen(onLogin: () -> Unit) {
     var page by remember { mutableStateOf("") }
     var editing by remember { mutableStateOf<JsonObject?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var specOpen by remember { mutableStateOf(false) }      // 옛 airDraftEdit · marginEdit → openBoat('spec')
+    val btick by Bridge.tick.collectAsState()
     val fix = rememberFix("현재 위치 날씨·물때")
     // 옛 앱 wxUseGPS — 받으면 「현재 위치」 를 보는 곳으로 둔다(목록에는 넣지 않는다). 못 받으면 화면이 까닭을 말한다.
     fun useGps() { busy = true; fix(false, 300000L) { ll -> busy = false; if (ll != null) Spots.useGps(ll.lat, ll.lon, t("현재 위치")) } }
@@ -87,6 +89,7 @@ fun WxScreen(onLogin: () -> Unit) {
     if (page == "list") { SpotList(locked, place?.id, spots, onBack = { page = "" }, onAdd = { editing = null; page = "pick" },
         onEdit = { editing = it; page = "pick" }); return }
     if (page == "pick") { SpotPick(editing, onCancel = { page = "list" }, onSaved = { page = "" }); return }
+    if (specOpen && boat?.s("id") != null) { SpecScreen(boat!!.s("id")!!) { specOpen = false }; return }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (place == null) {
@@ -125,8 +128,10 @@ fun WxScreen(onLogin: () -> Unit) {
         WxAlertBox(place.lat, place.lon, boat)
         val hours = remember(wx) { Wx.hours() }
         if (hours.isEmpty()) { Text(t(if (err) "날씨 정보를 불러오지 못했습니다" else "날씨 정보를 불러오는 중입니다…")); return@Column }
-        val spot = remember(tide, place) { place?.let { Wx.nearestSpot(it.lat, it.lon) } }
-        val tp = remember(spot) { spot?.first?.let { Wx.tidePts(it) } ?: emptyList() }
+        // ★ 옛 tideSource — 관 물때표는 가까운 관측소(150km 안)만, 없으면 손으로 넣은 오늘 물때. 먼 관측소 물때를 이 자리 것으로 보이면 안 된다
+        val src = remember(tide, place, btick) { place?.let { Bridge.source(c, it.lat, it.lon) } }
+        val spot = remember(tide, place, src) { if (src != null && !src.manual) place?.let { Wx.nearestSpot(it.lat, it.lon) } else null }
+        val tp = src?.pts ?: emptyList()
         val nowIdx = hours.indexOfLast { it.first <= System.currentTimeMillis() }.coerceAtLeast(0)
         var sel by remember(wx) { mutableIntStateOf(nowIdx) }
         val off = ((wx?.get("w") as? JsonObject ?: wx?.get("m") as? JsonObject)?.get("utc_offset_seconds") as? JsonPrimitive)?.intOrNull ?: 0
@@ -201,6 +206,8 @@ fun WxScreen(onLogin: () -> Unit) {
             }
             (tide?.s("source"))?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         } }
+        // 옛 bridgeCard — 표 밑 「다리 통과높이」 (기본 시각은 고른 시각)
+        BridgeCard(place, src, hours[sel].first, boat, locked) { specOpen = true }
         Text("Open-Meteo", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
