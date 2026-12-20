@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #571
+워크플로: iOS build check (ios-check) #572
 결과: success
-커밋: d754896 안드로이드: 오늘 화면 출항 가능 여부 — 어느 시각 자료인지 · 리프 · 넘은 것 줄 · 조류 (옛 homeCard 날씨)
-시작: 2026-12-20T13:20:39Z · 끝: 2026-12-20T13:25:40Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50630496518
+커밋: ddda27b 두 앱: 오늘 화면 출항 가능 여부 — 아이폰도 어느 시각 자료인지 · 리프 · 넘은 것 줄 · 조류, 두 앱 조류예보 받기
+시작: 2026-12-20T13:22:26Z · 끝: 2026-12-20T13:27:06Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50630680498
 
 ── 작업: build → success
   1. Set up job → success
