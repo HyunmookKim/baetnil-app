@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #189
+워크플로: 새 앱 빌드 (native-build) #191
 결과: success
-커밋: 9c44a61 두 앱: 리뷰 「완성도 {n}/5」 띠 (옛 rvFull · rvFullBar)
-시작: 2026-12-20T13:00:52Z · 끝: 2026-12-20T13:17:16Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50628441352
+커밋: d754896 안드로이드: 오늘 화면 출항 가능 여부 — 어느 시각 자료인지 · 리프 · 넘은 것 줄 · 조류 (옛 homeCard 날씨)
+시작: 2026-12-20T13:20:39Z · 끝: 2026-12-20T13:36:24Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50630496531
 
 ── 작업: android → success
   1. Set up job → success
