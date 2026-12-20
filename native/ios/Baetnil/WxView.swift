@@ -132,15 +132,8 @@ struct WxView: View {
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Button("▶") { sel = min(hours.count - 1, i + 1) }.buttonStyle(.bordered)
             }.padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
-            if st.boat != nil, let spec = st.boat?.o["spec"] as? [String: Any] {
-                let warns = Wx.warnings(spec, n)
-                let bad = warns.contains { $0.high }
-                VStack(alignment: .leading) {
-                    Text(I18n.t(bad ? "출항하지 마세요" : warns.isEmpty ? "출항해도 좋습니다" : "조심하세요")).bold()
-                        .foregroundStyle(bad ? Sem.cur.red : warns.isEmpty ? Sem.cur.green : Sem.cur.amber)
-                    ForEach(Array(warns.enumerated()), id: \.offset) { _, x in Text(I18n.t(x.text)).font(.footnote) }
-                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
-            }
+            // ★ 옛 boatWxCard — 배 기준 경고 카드 (고른 시각으로 판단한다). 기준을 하나도 안 넣었으면 넣으라고 한 번 알려 준다
+            if let b = st.boat { BoatWxCard(boat: b, n: n, comp: comp, onSpec: { specOpen = true }) }
             HStack(alignment: .top, spacing: 0) {
                 VStack(spacing: 0) { ForEach(["시각","바람","풍속 kt","돌풍","파고 m","기온","비 mm","조위 cm"], id: \.self) { cell(I18n.t($0), bold: true) } }.frame(width: 58)
                 ScrollViewReader { pr in
@@ -215,5 +208,124 @@ struct WxView: View {
     }
     private func cell(_ s: String, _ c: Color? = nil, bold: Bool = false) -> some View {
         Text(s).font(.system(size: 13, weight: bold ? .bold : .regular)).foregroundStyle(c ?? .primary).lineLimit(1).frame(height: 28)
+    }
+}
+
+// ★ 옛 boatWxCard 그대로 — 넘은 것 · 리프 · 자료가 없어 판단하지 못한 칸. 아무것도 없으면 「정해 둔 기준 안에 있습니다」
+private struct BoatWxCard: View {
+    let boat: J
+    let n: Wx.Now
+    let comp: DateComponents
+    let onSpec: () -> Void
+    private var spec: [String: Any]? { boat.o["spec"] as? [String: Any] }
+    private var type: String {
+        let t0: String = boat.s("type") ?? ""
+        return t0 == "fishery" ? "fishing" : t0
+    }
+    var body: some View {
+        let ws = Wx.warnings(spec, n)
+        let rf = Wx.reef(type, spec, n.wind)
+        let anyLimit = Wx.LIMIT_KEYS.contains { Wx.lim(spec, $0) > 0 }
+        if ws.isEmpty && rf == nil && !anyLimit {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(lenAsk()).foregroundStyle(Sem.cur.muted).lineSpacing(4)
+                Button(I18n.t("배 길이 입력"), action: onSpec).buttonStyle(MiniStyle(blu: true))
+            }
+        } else {
+            card(ws, rf)
+        }
+    }
+    private func card(_ ws: [Wx.Warn], _ rf: Int?) -> some View {
+        let ms = Wx.missing(spec, n)
+        let bad = ws.contains { $0.high }
+        let okAll = ws.isEmpty && rf == nil && ms.isEmpty
+        let bd: Color = bad ? Color(hex: 0x7A3A30) : Color(hex: 0x24486C)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(whenLine()).font(.system(size: 11.5)).foregroundStyle(Color(hex: 0x93AABD)).padding(.horizontal, 13).padding(.top, 8)
+            if let k = Wx.nearKm() {
+                Text(I18n.tsub("파도 값은 {km}km 떨어진 먼바다 지점의 값입니다", ["km": k])).font(.system(size: 11.5))
+                    .foregroundStyle(Color(hex: 0x93AABD)).padding(.horizontal, 13).padding(.top, 8)
+            }
+            if okAll {
+                row(I18n.t("정해 둔 기준 안에 있습니다"), windLine(), Sem.cur.green)
+            } else {
+                if let rf { row(reefHead(rf), windLine(), rf >= 2 ? Sem.cur.amber : Sem.cur.green) }
+                ForEach(Array(ws.enumerated()), id: \.offset) { _, w in row(I18n.t(w.text), warnSub(w), w.high ? Sem.cur.red : Sem.cur.amber) }
+                // ★ 값이 안 들어온 칸은 「못 쟀다」고 그대로 적는다. 조용히 넘기지 않는다
+                ForEach(Array(ms.enumerated()), id: \.offset) { _, m in row(missHead(m), I18n.t(m.why), Sem.cur.muted) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(bd))
+    }
+    private func row(_ head: String, _ sub: String, _ c: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(head).font(.system(size: 14, weight: .bold)).foregroundStyle(c)
+            Text(sub).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+        }.padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+    }
+    // 옛 fmtMD + fmtHM — 「{when} 기준」
+    private func whenLine() -> String {
+        let m: Int = comp.month ?? 0
+        let d: Int = comp.day ?? 0
+        let wi: Int = ((comp.weekday ?? 2) + 5) % 7
+        let w: String = I18n.t(WD[wi])
+        var md: String
+        if I18n.lang() == "ru" { md = "\(d).\(m) (\(w))" }
+        else if I18n.lang() == "en" { md = "\(m)/\(d) (\(w))" }
+        else { md = "\(m)/\(d)(\(w))" }
+        let h: String = String(format: "%02d", comp.hour ?? 0)
+        md += " "
+        md += I18n.tsub("{h}시", ["h": h])
+        return I18n.tsub("{when} 기준", ["when": md])
+    }
+    private func windLine() -> String {
+        let w: Int = Int((n.wind ?? 0).rounded())
+        return I18n.tsub("바람 {n}kt", ["n": w])
+    }
+    private func reefHead(_ rf: Int) -> String {
+        if rf == 0 { return I18n.t("리프 없이 갈 수 있는 바람입니다") }
+        return I18n.tsub("메인세일 {n}단 리프", ["n": rf])
+    }
+    private func missHead(_ m: Wx.Miss) -> String {
+        let lb: String = I18n.t(m.label)
+        return I18n.tsub("{what}: 자료가 없어 판단하지 못했습니다", ["what": lb])
+    }
+    // 옛 wxNum · wxUnit · wxNU — 파고 · 조류는 한 자리, 나머지는 정수
+    private func num(_ v: Double, _ key: String) -> String {
+        if key == "maxWave" || key == "maxCurrent" {
+            let r: Double = (v * 10).rounded() / 10
+            return r == r.rounded() ? String(Int(r)) : String(r)
+        }
+        return String(Int(v.rounded()))
+    }
+    private func unit(_ key: String) -> String {
+        if key == "maxWave" { return "m" }
+        if key == "maxPeriod" { return I18n.t("초") }
+        if key == "minVis" { return "km" }
+        return "kt"
+    }
+    private func warnSub(_ w: Wx.Warn) -> String {
+        let a: String = Oth.nU(num(w.value, w.key), unit(w.key))
+        let b: String = Oth.nU(num(w.limit, w.key), unit(w.key))
+        var s: String = a
+        s += " · "
+        s += I18n.tsub("기준 {v}", ["v": b])
+        return s
+    }
+    // 「배 길이를 입력해 두시면 …」 — <b>…</b> 는 굵게
+    private func lenAsk() -> AttributedString {
+        let w: String = I18n.t("배 길이를 입력해 두시면 그에 맞는 <b>출항 한계 풍속·파고</b>를 자동으로 설정하고, 기준을 넘으면 알려 드립니다.")
+        var out = AttributedString()
+        var rest = Substring(w)
+        while let a = rest.range(of: "<b>"), let b = rest.range(of: "</b>", range: a.upperBound..<rest.endIndex) {
+            out += AttributedString(String(rest[rest.startIndex..<a.lowerBound]))
+            var x = AttributedString(String(rest[a.upperBound..<b.lowerBound]))
+            x.inlinePresentationIntent = .stronglyEmphasized
+            out += x
+            rest = rest[b.upperBound...]
+        }
+        out += AttributedString(String(rest))
+        return out
     }
 }

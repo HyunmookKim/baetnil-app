@@ -31,9 +31,77 @@ final class Wx: ObservableObject {
         let jb = db.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
         if ja == nil && jb == nil { err = true; return }
         err = false
-        let o: [String: Any] = ["w": ja ?? NSNull(), "m": jb ?? NSNull(), "lat": lat, "lon": lon, "at": Date().timeIntervalSince1970 * 1000]
+        var jm: [String: Any]? = jb
+        // ★ 옛 wxFetch — 그 자리에 물결 칸이 비어 오면 둘레에서 가장 가까운 바다 칸을 쓴다 (옛 wxMarineNear)
+        if !Wx.hasWave(jm) {
+            if let near = await Wx.marineNear(lat, lon) { jm = near }
+        }
+        // ★ 5.10 — 22km 안에 바다 칸이 없었다 = 뭍·강 안쪽. 화면에서 까닭을 밝힐 때 쓴다
+        if !Wx.hasWave(jm) {
+            var m0: [String: Any] = jm ?? ["hourly": [String: Any]()]
+            m0["_noSea"] = true
+            jm = m0
+        }
+        let wv: Any = ja ?? NSNull()
+        let mv: Any = jm ?? NSNull()
+        let o: [String: Any] = ["w": wv, "m": mv, "lat": lat, "lon": lon, "at": Date().timeIntervalSince1970 * 1000]
         wx = o
         if let d = try? JSONSerialization.data(withJSONObject: o) { try? d.write(to: dir.appendingPathComponent("wx.json")) }
+    }
+
+    // ★ 옛 WX_RING_R · wxRingPts · wxHasWave · wxMarineNear — 도(°) 대략 4·9·14·22km 둘레, 30° 마다
+    nonisolated private static let RING_R: [Double] = [0.04, 0.08, 0.13, 0.20]
+    nonisolated private static func r4(_ v: Double) -> Double { (v * 1e4).rounded() / 1e4 }
+    nonisolated private static func jsN(_ d: Double) -> String { d == d.rounded() && abs(d) < 1e15 ? String(Int64(d)) : String(d) }
+    nonisolated private static func ringPts(_ lat: Double, _ lon: Double) -> [(Double, Double)] {
+        var out: [(Double, Double)] = []
+        let kx: Double = max(0.2, cos(lat * Double.pi / 180))
+        for r in RING_R {
+            var a = 0
+            while a < 360 {
+                let rad: Double = Double(a) * Double.pi / 180
+                let la: Double = r4(lat + r * cos(rad))
+                let lo: Double = r4(lon + r * sin(rad) / kx)
+                out.append((la, lo))
+                a += 30
+            }
+        }
+        return out
+    }
+    nonisolated static func hasWave(_ m: [String: Any]?) -> Bool {
+        guard let h = m?["hourly"] as? [String: Any] else { return false }
+        let a: [Any] = (h["wave_height"] as? [Any]) ?? []
+        let b: [Any] = (h["wave_period"] as? [Any]) ?? []
+        return a.contains { !($0 is NSNull) } || b.contains { !($0 is NSNull) }
+    }
+    // ★ 5.10 — 첫 번째가 아니라 가장 가까운 값을 쓴다. 거리는 Open-Meteo 가 실제로 쓴 칸으로 잰다
+    private static func marineNear(_ lat: Double, _ lon: Double) async -> [String: Any]? {
+        let pts = ringPts(lat, lon)
+        let las: String = pts.map { jsN($0.0) }.joined(separator: ",")
+        let los: String = pts.map { jsN($0.1) }.joined(separator: ",")
+        var u: String = "https://marine-api.open-meteo.com/v1/marine?latitude=" + las
+        u += "&longitude=" + los
+        u += "&hourly=wave_height,wave_period,wave_direction,sea_level_height_msl&timezone=auto&forecast_days=5"
+        guard let d = await get(u), let j = try? JSONSerialization.jsonObject(with: d) else { return nil }
+        let arr: [Any] = (j as? [Any]) ?? [j]
+        var best: [String: Any]? = nil
+        var bd: Double = 1e9
+        for (i, e) in arr.enumerated() {
+            guard var o = e as? [String: Any], hasWave(o) else { continue }
+            var la: Double? = (o["latitude"] as? NSNumber)?.doubleValue
+            var lo: Double? = (o["longitude"] as? NSNumber)?.doubleValue
+            if la == nil && i < pts.count { la = pts[i].0 }
+            if lo == nil && i < pts.count { lo = pts[i].1 }
+            guard let la, let lo else { continue }
+            let dist: Double = hav(lat, lon, la, lo)
+            if dist < bd {
+                bd = dist
+                let nr: [String: Any] = ["lat": la, "lon": lo, "km": Int(dist.rounded())]
+                o["_near"] = nr
+                best = o
+            }
+        }
+        return best
     }
 
     // 옛 wxAtPoint — 한 자리 예보를 따로 받는다(날씨 화면의 지점은 건드리지 않는다). 항해일지 출발 · 도착 날씨가 쓴다.
@@ -148,7 +216,15 @@ final class Wx: ObservableObject {
         return nil
     }
     // 옛 앱 wxWarnings
-    struct Warn { let text: String; let high: Bool }
+    struct Warn { let text: String; let high: Bool; var key: String = ""; var value: Double = 0; var limit: Double = 0 }
+    // 옛 boatSpec — 넣어 둔 기준 (없거나 0 이하면 0 — 판단하지 않는다)
+    nonisolated static func lim(_ spec: [String: Any]?, _ key: String) -> Double {
+        let raw = spec?[key]
+        var v: Double? = nil
+        if let n = raw as? NSNumber { v = n.doubleValue } else if let s = raw as? String { v = Double(s) }
+        guard let x = v, x.isFinite, x > 0 else { return 0 }
+        return x
+    }
     static func warnings(_ spec: [String: Any]?, _ n: Now) -> [Warn] {
         var out: [Warn] = []
         func chk(_ key: String, _ v: Double?, _ over: Bool, _ text: String, _ high: Bool) {
@@ -156,15 +232,70 @@ final class Wx: ObservableObject {
             let raw = spec?[key]
             var limv: Double? = nil
             if let n = raw as? NSNumber { limv = n.doubleValue } else if let s = raw as? String { limv = Double(s) }
-            guard let lim = limv, lim > 0, let v else { return }
-            if over ? v > lim : v < lim { out.append(Warn(text: text, high: high)) }
+            guard let lim = limv, lim > 0, let v, v.isFinite else { return }
+            if over ? v > lim : v < lim { out.append(Warn(text: text, high: high, key: key, value: v, limit: lim)) }
         }
         chk("maxWind", n.wind, true, "풍속이 설정한 한계를 넘었습니다", true)
         chk("maxGust", n.gust, true, "돌풍이 설정한 한계를 넘었습니다", true)
         chk("maxWave", n.wave, true, "파고가 설정한 한계를 넘었습니다", true)
         chk("maxPeriod", n.period, false, "파주기가 짧아 배가 심하게 흔들립니다", false)
         chk("minVis", n.vis, false, "시정이 설정한 기준보다 나쁩니다", false)
+        chk("maxCurrent", nil, true, "조류가 설정한 한계를 넘었습니다", false)     // 새 앱은 아직 조류 예보를 받지 않는다
         return out
+    }
+
+    // ★★★ 옛 wxMissing — 기준은 넣어 두셨는데 값이 안 들어온 칸. 값이 없을 때 조용히 넘어가면
+    //   카드에 「정해 둔 기준 안에 있습니다」 가 그대로 뜬다. 자료가 없으면 없다고 말한다.
+    struct Miss { let key: String; let label: String; let why: String }
+    static let LIMIT_KEYS: [String] = ["maxWind", "maxGust", "maxWave", "maxPeriod", "minVis", "maxCurrent"]
+    static let LIMIT_LABEL: [String: String] = ["maxWind": "출항 한계 풍속", "maxGust": "한계 돌풍", "maxWave": "출항 한계 파고",
+                                                "maxPeriod": "주의 파주기", "minVis": "최소 시정", "maxCurrent": "한계 조류"]
+    private static func nowVal(_ n: Now, _ k: String) -> Double? {
+        switch k {
+        case "maxWind": return n.wind
+        case "maxGust": return n.gust
+        case "maxWave": return n.wave
+        case "maxPeriod": return n.period
+        case "minVis": return n.vis
+        default: return nil
+        }
+    }
+    static func missing(_ spec: [String: Any]?, _ n: Now) -> [Miss] {
+        var out: [Miss] = []
+        for k in LIMIT_KEYS {
+            if lim(spec, k) <= 0 { continue }
+            if let x = nowVal(n, k), x.isFinite { continue }
+            out.append(Miss(key: k, label: LIMIT_LABEL[k] ?? k, why: missWhy(k)))
+        }
+        return out
+    }
+    // ★★★ 옛 wxMissWhy (5.10) — 왜 없는지 하나씩 밝힌다. 자료를 지어내지는 않는다
+    static func missWhy(_ key: String) -> String {
+        let m = Wx.shared.wx?["m"] as? [String: Any]
+        // 조류 예보 지점(옛 curNear)을 아직 받지 않는다 — 옛 앱에서 가까운 지점이 없을 때와 같은 말
+        if key == "maxCurrent" { return "10km 안에 조류예보 지점이 없어 조류를 알 수 없습니다" }
+        if key == "maxWave" || key == "maxPeriod" {
+            if (m?["_noSea"] as? Bool) == true { return "바다에서 떨어진 위치(육지·강 안쪽)라 파도 예보가 없습니다" }
+            return "이 시각의 파도 예보가 없습니다"
+        }
+        if key == "minVis" { return "이 시각의 시정 예보가 없습니다" }
+        return "이 시각의 예보가 없습니다"
+    }
+    // 파도 값을 둘레의 바다 칸에서 가져왔으면 그 거리 (옛 wxData.m._near.km)
+    static func nearKm() -> Int? {
+        let m = Wx.shared.wx?["m"] as? [String: Any]
+        guard let nr = m?["_near"] as? [String: Any], let k = (nr["km"] as? NSNumber)?.intValue, k > 0 else { return nil }
+        return k
+    }
+    // 옛 reefStage — 세일 배만. 1단 리프 풍속이 없으면 말하지 않는다
+    static func reef(_ type: String, _ spec: [String: Any]?, _ wind: Double?) -> Int? {
+        if type != "sail" { return nil }
+        let r1 = lim(spec, "reef1"), r2 = lim(spec, "reef2"), r3 = lim(spec, "reef3")
+        guard r1 > 0, let w = wind, w.isFinite else { return nil }
+        if r3 > 0 && w >= r3 { return 3 }
+        if r2 > 0 && w >= r2 { return 2 }
+        if w >= r1 { return 1 }
+        return 0
     }
     // 옛 앱 suggestWxLimits
     nonisolated static func suggest(_ type: String, _ loa: Double?) -> [String: Double] {
