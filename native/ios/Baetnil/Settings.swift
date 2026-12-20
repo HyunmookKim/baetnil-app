@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State private var info: String? = nil
     @State private var join = false
     @State private var wipe = false
+    @State private var relog = 0      // 로그인한 뒤 계정 화면을 다시 그린다 (옛 emailSignIn → openAccount)
     @State private var pickFile = false
 
     // 옛 askDelBoat — 되돌릴 수 없으므로 무엇이 사라지는지 정확히 알린다. 그 뒤 배 이름을 그대로 적어야 지운다
@@ -52,7 +53,10 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        if start == "admin" {
+        if start == "acct" && relog >= 0 && Login.user == nil {
+            // ★ 옛 openAccount — 로그인하지 않은 사람에게는 로그인 화면(동의 → 로그인 · 회원가입)
+            AuthFlowView(start: "acct", onDone: { relog += 1; Store.shared.kick(); Task { await Loc.pushAgree() } }, onExit: onClose)
+        } else if start == "admin" {
             // 옛 서랍 「운영자」 (dAdmin → openAdmin)
             NavigationStack {
                 AdminScreen().toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기"), action: onClose) } }
@@ -83,8 +87,6 @@ struct SettingsView: View {
                             Text(I18n.t("계정을 삭제하면 클라우드 기록과 내가 올린 정박지·중고 장터가 함께 삭제됩니다. 커뮤니티 글·댓글은 남고, 글쓴이는 「탈퇴한 회원」으로 보입니다."))
                                 .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                         }.frame(maxWidth: .infinity)
-                    } else {
-                        Button(I18n.t("로그인")) { onClose(); onSignOut() }
                     }
                 }
                 }

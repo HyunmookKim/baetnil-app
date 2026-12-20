@@ -19,6 +19,13 @@ enum Loc {
         guard let s = UserDefaults.standard.string(forKey: "bt_agree") else { return nil }
         return (try? JSONSerialization.jsonObject(with: Data(s.utf8))) as? [String: Any]
     }
+    /// 옛 needAgree — 동의한 판을 기억한다. 판이 올라가면 다시 받는다
+    static func need() -> Bool { (agree()?["ver"] as? String) != LEGAL_VER }
+    /// 옛 doAgree — { ver, at, loc } 를 그대로 남긴다
+    static func agreeSave(_ loc: Bool) {
+        let a: [String: Any] = ["ver": LEGAL_VER, "at": now(), "loc": loc]
+        UserDefaults.standard.set(JSONText.str(a), forKey: "bt_agree")
+    }
     /// 옛 locOK
     static func ok() -> Bool { (agree()?["loc"] as? Bool) == true }
     /// 옛 locSet — 켜고 끄기. 끄는 것이 곧 철회다 (법 제24조 제1항)

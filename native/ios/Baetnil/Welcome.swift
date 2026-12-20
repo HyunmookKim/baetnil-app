@@ -1,21 +1,19 @@
 import SwiftUI
 
 // ★ 첫 화면 — 옛 앱 openWelcome 과 같은 글·같은 차례 (사장님 2026-10-02 「앱을 처음 켜면 로그인 화면부터」).
+//   로그인 단추 · 이메일은 AuthFlowView 가 맡는다 — 동의(openAgree)가 로그인 앞에 선다.
 struct WelcomeView: View {
     var onDone: () -> Void
-    @State private var err: String?
-    @State private var email = false
-    @State private var em = ""
-    @State private var pw = ""
+    var body: some View { AuthFlowView(start: "welcome", onDone: onDone) }
+}
 
-    private func go(_ f: @escaping @MainActor () async throws -> Void) {
-        Task { @MainActor in
-            err = nil
-            do { try await f(); onDone() } catch { err = error.localizedDescription }
-        }
-    }
-
-    @State private var legal: String? = nil
+struct WelcomeBody: View {
+    let err: String?
+    let onGoogle: () -> Void
+    let onApple: () -> Void
+    let onLegal: (String) -> Void
+    let onEmail: () -> Void
+    let onLater: () -> Void
 
     var body: some View {
         ScrollView {
@@ -27,38 +25,24 @@ struct WelcomeView: View {
                  + Text(I18n.t("로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다.")))
                     .foregroundStyle(Sem.cur.muted).lineSpacing(5)
                 // ★ 옛 앱 loginBtns — 아이폰에서는 애플이 먼저 (구글도 애플도 「내 단추가 남의 것보다 덜 눈에 띄면 안 된다」. 크기와 모양은 똑같이)
-                LoginBtn(apple: true) { go { try await Login.apple() } }.modifier(MrRow())
-                LoginBtn(apple: false) { go { try await Login.google() } }.modifier(MrRow())
+                LoginBtn(apple: true, act: onApple).modifier(MrRow())
+                LoginBtn(apple: false, act: onGoogle).modifier(MrRow())
                 // 이용약관 · 개인정보처리방침 — 누르면 옛 앱 openLegal 화면
                 HStack(spacing: 6) {
-                    Button(I18n.t("이용약관")) { legal = "terms" }.buttonStyle(MiniStyle(blu: true))
+                    Button(I18n.t("이용약관")) { onLegal("terms") }.buttonStyle(MiniStyle(blu: true))
                     Text("·").foregroundStyle(Sem.cur.muted)
-                    Button(I18n.t("개인정보처리방침")) { legal = "privacy" }.buttonStyle(MiniStyle(blu: true))
+                    Button(I18n.t("개인정보처리방침")) { onLegal("privacy") }.buttonStyle(MiniStyle(blu: true))
                 }
                 Text(I18n.t("· 만 14세 미만은 가입할 수 없습니다.")).foregroundStyle(Sem.cur.muted)
                 Text(I18n.t("또는")).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity)
-                Button { email.toggle() } label: { Text(I18n.t("이메일로 시작하기")).frame(maxWidth: .infinity) }.buttonStyle(MiniStyle(big: true)).modifier(MrRow())
-                if email {
-                    TextField(I18n.t("이메일"), text: $em).textInputAutocapitalization(.never).keyboardType(.emailAddress).textFieldStyle(.oldBox)
-                    SecureField(I18n.t("비밀번호"), text: $pw).textFieldStyle(.oldBox)
-                    HStack {
-                        Button(I18n.t("로그인")) { go { try await Login.emailIn(em.trimmingCharacters(in: .whitespaces), pw) } }.buttonStyle(.ok)
-                        Button(I18n.t("가입")) { go { try await Login.emailUp(em.trimmingCharacters(in: .whitespaces), pw) } }.buttonStyle(.bordered)
-                        Button(I18n.t("비밀번호 찾기")) { go { try await Login.reset(em.trimmingCharacters(in: .whitespaces)) } }
-                    }
-                }
+                // 옛 openAccount() — 이메일 로그인 화면으로 (로그인과 회원가입은 다른 화면 — 5.15)
+                Button(action: onEmail) { Text(I18n.t("이메일로 시작하기")).frame(maxWidth: .infinity) }.buttonStyle(MiniStyle(big: true)).modifier(MrRow())
                 (Text(I18n.t("구글(gmail) 계정이 없어도 됩니다.")).bold().foregroundColor(Sem.cur.text) + Text(" " + I18n.t("사용 중인 어떤 이메일로도 가입할 수 있습니다.")) + Text("\n\n")
                  + Text(I18n.t("바다에서는 인터넷이 안 될 때가 있습니다. 그럴 때는 로그인 없이 이 기기에서만 사용하다가 나중에 로그인하셔도 됩니다.")))
                     .foregroundStyle(Sem.cur.muted).lineSpacing(5)
                 if let e = err { Text(e).foregroundStyle(.red) }
-                Button(I18n.t("나중에 하기"), action: onDone).buttonStyle(MiniStyle()).frame(maxWidth: .infinity)
+                Button(I18n.t("나중에 하기"), action: onLater).buttonStyle(MiniStyle()).frame(maxWidth: .infinity)
             }.padding(20)
-        }
-        .sheet(isPresented: Binding(get: { legal != nil }, set: { if !$0 { legal = nil } })) {
-            NavigationStack {
-                LegalView(legal ?? "terms")
-                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기")) { legal = nil } } }
-            }
         }
     }
 }
@@ -68,7 +52,7 @@ struct WelcomeView: View {
 //   구글 어두운 테마 #131314 · 글씨 #E3E3E3 · 테두리 #8E918F / 애플 검정 #000 · 흰 글씨
 // ★ 2026-12-17 #93 사진 대조 — 옛 로그인 화면은 단추마다 줄 칸에 들어 있다:
 //   #mrPanel.full .mrrow{border-radius:14px;padding:13px 15px} 의 마지막 바탕 rgba(9,24,39,.5) 를 btLook 으로
-private struct MrRow: ViewModifier {
+struct MrRow: ViewModifier {
     func body(content: Content) -> some View {
         let k = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"
         let bg = k == "light" ? Color(hex: 0xEBF0F6).opacity(0.5) : k == "black" ? Color(hex: 0x1D1E20).opacity(0.92) : Color(hex: 0x091827).opacity(0.5)
@@ -77,7 +61,7 @@ private struct MrRow: ViewModifier {
     }
 }
 
-private struct LoginBtn: View {
+struct LoginBtn: View {
     let apple: Bool
     let act: () -> Void
     var body: some View {
