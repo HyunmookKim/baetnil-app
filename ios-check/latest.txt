@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #568
+워크플로: iOS build check (ios-check) #569
 결과: success
-커밋: 2e2e43e 두 앱: 배 리뷰 칸 (옛 rvBody isB — 연식 · 승선 기간 · 승선 후기 · 구입 가격(배)) + 가격 공개 안내 글
-시작: 2026-12-20T12:42:45Z · 끝: 2026-12-20T12:46:40Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50626635600
+커밋: 9c44a61 두 앱: 리뷰 「완성도 {n}/5」 띠 (옛 rvFull · rvFullBar)
+시작: 2026-12-20T13:00:52Z · 끝: 2026-12-20T13:05:39Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50628441483
 
 ── 작업: build → success
   1. Set up job → success
