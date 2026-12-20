@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #552
+워크플로: iOS build check (ios-check) #553
 결과: success
-커밋: e8bd103 적재표 「칸 그리기」 (안드로이드): 옛 toggleLkEdit · setLkTool · lkCanEdit · lkSnap …
-시작: 2026-12-20T11:16:28Z · 끝: 2026-12-20T11:20:49Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50618074786
+커밋: cafb9e7 아이폰 빌드 고침: WxView.swift:172 셈틀이 시간 안에 못 품(e1eb5a0 실패) — 물때 지점 줄을 함수로 …
+시작: 2026-12-20T11:18:48Z · 끝: 2026-12-20T11:23:05Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50618300225
 
 ── 작업: build → success
   1. Set up job → success
