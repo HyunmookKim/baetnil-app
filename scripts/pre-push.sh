@@ -44,6 +44,9 @@ python3 scripts/i18n-check.py $KT $SW || bad "i18n-check.py"
 #   빌드를 실패시킨다 (084b1ab StowMove.swift:385, 느린 맥에서만). 그런 줄은 let 으로 나누어 쓴다.
 #   이미 빌드가 통과한 줄은 scripts/swift-typecheck-allow.txt 에 (앞 공백 뺀 그대로) 적어 둔다.
 # ★ 2026-12-20 — ?? 가 없어도 걸린다 (c4167aa BridgeView.swift:158 — + 다섯 개 · 삼항 하나). 그래서 ?? 조건을 뺐다.
+step "스위프트 if 문 뒤에 붙인 꾸밈 (.sheet 등)"
+ifm=$(awk 'FNR==1{prev=""} { l=$0; if (l ~ /^[ \t]*\/\//) next; if (l ~ /^[ \t]*\.[a-zA-Z]/ && prev ~ /^[ \t]*\}?[ \t]*(if|else)[ \t].*\}[ \t]*$/) print FILENAME":"FNR": "l; prev=l }' $SW)
+if [ -n "$ifm" ]; then echo "$ifm" | head -10; bad "if 문 뒤 꾸밈 — 꾸밈을 앞 줄의 뷰에 붙이기"; fi
 step "스위프트 긴 글자 잇기 (type-check 시간 초과)"
 tc=$(awk '!/^[ \t]*\/\//{ p=gsub(/ \+ /,"&"); q=gsub(/\?\?/,"&"); t=gsub(/ \? /,"&"); i=gsub(/\\\(/,"&"); if((p>=4 && t>=1) || (p>=3 && t>=1 && i>=1)){ l=$0; sub(/^[ \t]+/,"",l); print FILENAME":"FNR"\t"l } }' $SW \
      | awk -F'\t' 'NR==FNR{a[$0]=1;next} !($2 in a){print $1": "$2}' scripts/swift-typecheck-allow.txt -)

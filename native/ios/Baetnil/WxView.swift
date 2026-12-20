@@ -178,12 +178,12 @@ struct WxView: View {
             BridgeCard(place: place!, src: src, defTs: ts, boat: st.boat, locked: st.locked) { specOpen = true }
                 // 관 물때표도 손입력도 없으면 조화상수 셈을 부탁한다 (옛 tideSource 의 셋째 갈래)
                 .task(id: "\(place!.lat),\(place!.lon),\(src == nil)") { if src == nil, let p = place, !hcj.tried(p.lat, p.lon) { await hcj.want(p.lat, p.lon) } }
-            if let src { HcNote(src: src) }
                 .sheet(isPresented: $specOpen) {
                     if let bid = st.boat?.id {
                         NavigationStack { SpecScreen(boatId: bid).toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기")) { specOpen = false } } } }
                     }
                 }
+            if let src { HcNote(src: src) }
             Text("Open-Meteo").font(.caption2).foregroundStyle(.secondary)
         }
     }
