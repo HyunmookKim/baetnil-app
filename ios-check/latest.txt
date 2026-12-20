@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #549
+워크플로: iOS build check (ios-check) #550
 결과: success
-커밋: 48fddfe 조화상수 물때 (안드로이드 + 빌드): 옛 앱 5.2 · 5.10 계산기를 손으로 다시 쓰지 않고 그대로 싣는다 — ci/h…
-시작: 2026-12-20T11:06:35Z · 끝: 2026-12-20T11:11:02Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50617108176
+커밋: e1eb5a0 조화상수 물때 (아이폰): 안드로이드 48fddfe 와 같게 — HcJs.swift 가 i18n/hc.js(옛 계산기 그대로…
+시작: 2026-12-20T11:08:48Z · 끝: 2026-12-20T11:12:53Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50617318474
 
 ── 작업: build → success
   1. Set up job → success
