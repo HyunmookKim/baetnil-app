@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #569
+워크플로: iOS build check (ios-check) #570
 결과: success
-커밋: 9c44a61 두 앱: 리뷰 「완성도 {n}/5」 띠 (옛 rvFull · rvFullBar)
-시작: 2026-12-20T13:00:52Z · 끝: 2026-12-20T13:05:39Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50628441483
+커밋: 905b9bc 두 앱: 리뷰 「이 제품 리뷰가 {n}건 더 있습니다」 · 「첫 리뷰」 줄 (옛 rvBody · rvForProd)
+시작: 2026-12-20T13:02:30Z · 끝: 2026-12-20T13:07:28Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50628617401
 
 ── 작업: build → success
   1. Set up job → success
