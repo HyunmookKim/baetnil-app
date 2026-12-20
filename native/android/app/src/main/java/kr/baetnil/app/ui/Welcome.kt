@@ -33,15 +33,13 @@ import kr.baetnil.app.Auth
 import kr.baetnil.app.t
 
 // ★ 첫 화면 — 옛 앱 openWelcome 과 같은 글·같은 차례 (사장님 2026-10-02 「앱을 처음 켜면 로그인 화면부터」).
+//   로그인 단추 · 이메일은 AuthFlow 가 맡는다 — 동의(openAgree)가 로그인 앞에 선다.
 @Composable
-fun Welcome(onDone: () -> Unit) {
-    val a = LocalContext.current as Activity
-    val scope = rememberCoroutineScope()
-    var err by remember { mutableStateOf<String?>(null) }
-    var email by remember { mutableStateOf(false) }
-    var legal by remember { mutableStateOf<String?>(null) }
-    fun go(f: suspend () -> Unit) = scope.launch { err = null; runCatching { f() }.onSuccess { onDone() }.onFailure { err = it.message } }
-    legal?.let { k -> LegalScreen(k) { legal = null }; return }
+fun Welcome(onDone: () -> Unit) = AuthFlow("welcome", onDone)
+
+@Composable
+internal fun WelcomeBody(err: String?, onGoogle: () -> Unit, onApple: () -> Unit, onLegal: (String) -> Unit,
+                         onEmail: () -> Unit, onLater: () -> Unit) {
     val sem = LocalSem.current
     val tx = MaterialTheme.colorScheme.onSurface
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -54,32 +52,32 @@ fun Welcome(onDone: () -> Unit) {
         }, color = sem.muted, lineHeight = 24.sp)
         // ★ 옛 앱 loginBtns — 아이폰이 아니면 구글이 먼저 (구글도 애플도 「내 단추가 남의 것보다 덜 눈에 띄면 안 된다」. 크기와 모양은 똑같이)
         //   애플은 안드로이드에도 낸다 — 안드로이드 쓰는 사람도 애플 아이디를 쓴다 (사장님 지적)
-        MrRow { LoginBtn(apple = false) { go { Auth.google(a) } } }
-        MrRow { LoginBtn(apple = true) { go { Auth.apple(a) } } }
+        MrRow { LoginBtn(apple = false, onClick = onGoogle) }
+        MrRow { LoginBtn(apple = true, onClick = onApple) }
         // 이용약관 · 개인정보처리방침 — 누르면 옛 앱 openLegal 화면
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            MiniBtn(t("이용약관"), blu = true) { legal = "terms" }
+            MiniBtn(t("이용약관"), blu = true) { onLegal("terms") }
             Text("·", color = sem.muted)
-            MiniBtn(t("개인정보처리방침"), blu = true) { legal = "privacy" }
+            MiniBtn(t("개인정보처리방침"), blu = true) { onLegal("privacy") }
         }
         Text(t("· 만 14세 미만은 가입할 수 없습니다."), color = sem.muted)
         Text(t("또는"), Modifier.fillMaxWidth(), color = sem.muted, textAlign = TextAlign.Center)
-        MrRow { MiniBtn(t("이메일로 시작하기"), Modifier.fillMaxWidth(), big = true) { email = !email } }
-        if (email) EmailBox(::go)
+        // 옛 openAccount() — 이메일 로그인 화면으로 (로그인과 회원가입은 다른 화면 — 5.15)
+        MrRow { MiniBtn(t("이메일로 시작하기"), Modifier.fillMaxWidth(), big = true, onClick = onEmail) }
         Text(buildAnnotatedString {
             withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = tx)) { append(t("구글(gmail) 계정이 없어도 됩니다.")) }
             append(" " + t("사용 중인 어떤 이메일로도 가입할 수 있습니다.")); append("\n\n")
             append(t("바다에서는 인터넷이 안 될 때가 있습니다. 그럴 때는 로그인 없이 이 기기에서만 사용하다가 나중에 로그인하셔도 됩니다."))
         }, color = sem.muted, lineHeight = 24.sp)
         err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { MiniBtn(t("나중에 하기"), onClick = onDone) }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { MiniBtn(t("나중에 하기"), onClick = onLater) }
     }
 }
 
 // ★ 2026-12-17 #93 사진 대조 — 옛 로그인 화면은 단추마다 줄 칸에 들어 있다:
 //   #mrPanel.full .mrrow{border-radius:14px;padding:13px 15px} 의 마지막 바탕 rgba(9,24,39,.5) 를 btLook 으로
 @Composable
-private fun MrRow(content: @Composable () -> Unit) {
+internal fun MrRow(content: @Composable () -> Unit) {
     val bg = when (LocalSem.current.look) { Look.Light -> Color(0x80EBF0F6); Look.Black -> Color(0xEB1D1E20); else -> Color(0x80091827) }
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).padding(horizontal = 15.dp, vertical = 13.dp)) { content() }
 }
@@ -102,7 +100,7 @@ fun MiniBtn(label: String, modifier: Modifier = Modifier, blu: Boolean = false, 
 //   높이 50 · 모서리 10 · 15sp 굵게 · 왼쪽에 로고 20, 글씨는 가운데. 두 단추의 크기 · 모서리 · 글자 크기를 똑같이 둔다.
 //   구글 어두운 테마 #131314 · 글씨 #E3E3E3 · 테두리 #8E918F / 애플 검정 #000 · 흰 글씨
 @Composable
-private fun LoginBtn(apple: Boolean, onClick: () -> Unit) {
+internal fun LoginBtn(apple: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(10.dp)
     Row(Modifier.fillMaxWidth().height(50.dp).clip(shape).background(if (apple) Color.Black else Color(0xFF131314))
         .border(1.dp, if (apple) Color.Black else Color(0xFF8E918F), shape).clickable(onClick = onClick).padding(horizontal = 14.dp),
@@ -129,16 +127,3 @@ private val SVG_G = listOf(
 )
 // ★ 한 줄로 둔다 (옛 앱: 토막내 이어 붙였더니 숫자 두 개가 붙어 길이 깨졌다)
 private const val SVG_APPLE = "M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.2-2.12-9.98-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.93.21-9.84-1.96-14.75-6.52-3.13-2.73-7.05-7.41-11.74-14.04-5.03-7.08-9.17-15.29-12.41-24.65-3.47-10.11-5.21-19.9-5.21-29.38 0-10.86 2.35-20.22 7.05-28.07 3.69-6.3 8.61-11.27 14.76-14.92 6.15-3.65 12.79-5.51 19.95-5.63 3.91 0 9.05 1.21 15.43 3.59 6.36 2.39 10.45 3.6 12.24 3.6 1.34 0 5.88-1.42 13.57-4.24 7.27-2.62 13.41-3.7 18.44-3.27 13.63 1.1 23.87 6.47 30.68 16.15-12.19 7.39-18.22 17.73-18.1 31 .11 10.34 3.86 18.94 11.23 25.77 3.34 3.17 7.07 5.62 11.22 7.36-.9 2.61-1.85 5.11-2.86 7.51zM119.11 7.24c0 8.1-2.96 15.67-8.86 22.67-7.12 8.32-15.73 13.13-25.07 12.37a25.2 25.2 0 0 1-.19-3.07c0-7.78 3.39-16.1 9.4-22.91 3-3.45 6.82-6.31 11.45-8.6 4.62-2.25 8.99-3.5 13.1-3.71.12 1.08.17 2.17.17 3.24z"
-
-@Composable
-private fun EmailBox(go: (suspend () -> Unit) -> Unit) {
-    var em by remember { mutableStateOf("") }; var pw by remember { mutableStateOf("") }
-    OutlinedTextField(em, { em = it }, label = { Text(t("이메일")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-    OutlinedTextField(pw, { pw = it }, label = { Text(t("비밀번호")) }, singleLine = true,
-        visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OkButton({ go { Auth.emailIn(em.trim(), pw) } }) { Text(t("로그인")) }
-        OutlinedButton({ go { Auth.emailUp(em.trim(), pw) } }) { Text(t("가입")) }
-        TextButton({ go { Auth.reset(em.trim()) } }) { Text(t("비밀번호 찾기")) }
-    }
-}

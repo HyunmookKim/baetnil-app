@@ -37,6 +37,13 @@ object Loc {
     fun init(c: Context) { prefs = c.applicationContext.getSharedPreferences("baetnil", Context.MODE_PRIVATE) }
 
     private fun agree(): JsonObject? = runCatching { prefs.getString("bt_agree", null)?.let { Json.parse(it) as? JsonObject } }.getOrNull()
+    /** 옛 needAgree — 동의한 판을 기억한다. 판이 올라가면 다시 받는다 */
+    fun need(): Boolean = agree()?.s("ver") != LEGAL_VER
+    /** 옛 doAgree — { ver, at, loc } 를 그대로 남긴다 */
+    fun agreeSave(loc: Boolean) {
+        val o = buildJsonObject { put("ver", LEGAL_VER); put("at", iso(System.currentTimeMillis())); put("loc", loc) }
+        prefs.edit().putString("bt_agree", Json.str(o)).apply()
+    }
     /** 옛 locOK — 동의 기록에 loc 가 켜져 있나 */
     fun ok(): Boolean = (agree()?.get("loc") as? JsonPrimitive)?.booleanOrNull == true
     /** 옛 locSet — 켜고 끄기. 끄는 것이 곧 철회다 (법 제24조 제1항) */

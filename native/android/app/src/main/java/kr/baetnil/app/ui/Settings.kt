@@ -41,6 +41,7 @@ private val COUNTRIES = listOf("kr" to "대한민국", "jp" to "일본", "ru" to
 fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, start: String = "") {
     // ★ 옛 앱 ☰ 서랍 — 계정 · 계류장 · 운영자는 설정 안이 아니라 서랍에서 바로 연다 (start). 연 그 화면에서 뒤로 가면 닫힌다
     var page by remember { mutableStateOf(start) }
+    var relog by remember { mutableStateOf(0) }      // 로그인한 뒤 계정 화면을 다시 그린다 (옛 emailSignIn → openAccount)
     val up: () -> Unit = { if (page == start) onClose() else page = start }
     // 2026-12-17 사장님 지적 — 하위 목록에서 뒤로 가면 설정이 통째로 닫혔다.
     // 하위 화면이 열려 있으면 설정 첫 화면으로만 돌아온다. (하위 화면 자신의 BackHandler 가 먼저 받는다)
@@ -56,6 +57,11 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
     if (page == "admin") { AdminScreen { up() }; return }
     if (page == "wipe") { WipeScreen({ up() }, onSignOut); return }
     if (page == "legal") { LegalScreen("terms") { up() }; return }
+    // ★ 옛 openAccount — 로그인하지 않은 사람에게는 로그인 화면(동의 → 로그인 · 회원가입)
+    if (page == "acct" && relog >= 0 && Auth.user() == null) {
+        AuthFlow("acct", onDone = { relog++; Store.kick(); kr.baetnil.app.Loc.pushAgree0() }, onExit = { up() })
+        return
+    }
     // 옛 앱 계류장 [정보] → openBoatInfo — 그 배로 바꾼 뒤 배 정보를 연다
     if (page == "join") {
         JoinByCode { up() }
@@ -130,7 +136,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                         Text(t("계정을 삭제하면 클라우드 기록과 내가 올린 정박지·중고 장터가 함께 삭제됩니다. 커뮤니티 글·댓글은 남고, 글쓴이는 「탈퇴한 회원」으로 보입니다."),
                             fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                } else OkButton(onSignOut) { Text(t("로그인")) }
+                }
             }
             // 계류장 — 내 배 목록
             if (page == "berth") Sec(t("계류장")) {
