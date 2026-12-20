@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #566
+워크플로: iOS build check (ios-check) #567
 결과: success
-커밋: 531c861 안드로이드: 출항 점검 항목 — 바로가기 · 링크 · 담당자 · 목록 옮기기 (옛 renderCheck · addCheckI…
-시작: 2026-12-20T12:28:22Z · 끝: 2026-12-20T12:32:17Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50625144291
+커밋: bc8f701 아이폰: 출항 점검 항목 — 바로가기 · 링크 · 담당자 · 목록 옮기기 (옛 renderCheck · addCheckIte…
+시작: 2026-12-20T12:41:04Z · 끝: 2026-12-20T12:44:33Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50626466684
 
 ── 작업: build → success
   1. Set up job → success
