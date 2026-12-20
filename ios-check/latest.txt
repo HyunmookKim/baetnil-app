@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #567
+워크플로: iOS build check (ios-check) #568
 결과: success
-커밋: bc8f701 아이폰: 출항 점검 항목 — 바로가기 · 링크 · 담당자 · 목록 옮기기 (옛 renderCheck · addCheckIte…
-시작: 2026-12-20T12:41:04Z · 끝: 2026-12-20T12:44:33Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50626466684
+커밋: 2e2e43e 두 앱: 배 리뷰 칸 (옛 rvBody isB — 연식 · 승선 기간 · 승선 후기 · 구입 가격(배)) + 가격 공개 안내 글
+시작: 2026-12-20T12:42:45Z · 끝: 2026-12-20T12:46:40Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50626635600
 
 ── 작업: build → success
   1. Set up job → success
