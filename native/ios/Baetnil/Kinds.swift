@@ -387,7 +387,7 @@ enum Kinds {
                  F(key: "bad", label: "아쉬운 점", type: .multi, ph: "여기가 비어 있으면 광고 글처럼 보입니다"),
                  F(key: "price", label: "구입 가격", type: .num),
                  F(key: "cur", label: "단위", type: .select, opts: ["원","엔","₽","달러","유로"].map { ($0, $0) }),
-                 F(key: "pubPrice", label: "가격 공개", type: .check),
+                 F(key: "pubPrice", label: "가격 공개", type: .check, hint: "리뷰는 공개됩니다. 구입 가격만 따로 설정할 수 있으며, 기본값은 나만 보기입니다."),
                  F(key: "bought", label: "구입일", type: .date),
                  F(key: "note", label: "메모", type: .multi)],
         fresh: { J(o: ["id": Store.newId(), "typ": "", "sys": "", "kind": "", "maker": "", "model": "", "stars": 0, "again": NSNull(), "used": "",
@@ -396,8 +396,31 @@ enum Kinds {
         order: { $0.sorted { ($0.s("date") ?? "") > ($1.s("date") ?? "") } },
         emptyTitle: "리뷰", emptyLines: ["사용해 본 제품", "장비를 열고 「+ 제품 리뷰」를 누르면 제조사·모델이 자동으로 입력됩니다."],
         addLabel: "+ 제품 리뷰", onSet: pubSet,
+        fieldsOf: boatRvFields,
         // 옛 앱 rvBody — 맨 위에 공개 줄 (pubLvRow 'review')
         top: reviewTop)
+
+    // ★ 옛 rvBody 의 isB — 배 리뷰는 계통 · 종류 대신 「이 배 자체에 대한 리뷰」, 연식 · 승선 기간 · 승선 후기 · 구입 가격(배)
+    nonisolated static func boatRvFields(_ o: J) -> [F]? {
+        if o.s("typ") != "boat" { return nil }
+        let used: [(String, String)] = [("","선택 안 함"),("new","구입한 지 얼마 안 됨"),("y1","1년 미만"),("y3","1~3년"),("y3up","3년 이상")]
+        let curs: [(String, String)] = ["원","엔","₽","달러","유로"].map { ($0, $0) }
+        var out: [F] = []
+        out.append(F(key: "maker", label: "제조사", hint: "이 배 자체에 대한 리뷰입니다. 배를 사려는 사람이 제일 먼저 찾는 글입니다."))
+        out.append(F(key: "model", label: "모델", ph: "First 45f5, Sun Odyssey 449 …"))
+        out.append(F(key: "year", label: "연식", type: .num, int: true))
+        out.append(F(key: "stars", label: "별점", type: .stars))
+        out.append(F(key: "again", label: "재구매 의사", type: .yesNo, opts: [("true","재구매 의사 있음"),("false","재구매 의사 없음")]))
+        out.append(F(key: "used", label: "승선 기간", type: .select, opts: used))
+        out.append(F(key: "text", label: "승선 후기", type: .multi, ph: "바다에서 어떤지, 살림은 어떤지, 관리는 어떤지"))
+        out.append(F(key: "bad", label: "아쉬운 점", type: .multi, ph: "여기가 비어 있으면 광고 글처럼 보입니다"))
+        out.append(F(key: "price", label: "구입 가격(배)", type: .num))
+        out.append(F(key: "cur", label: "단위", type: .select, opts: curs))
+        out.append(F(key: "pubPrice", label: "가격 공개", type: .check, hint: "배 리뷰는 공개됩니다. 구입 가격만 따로 설정할 수 있으며, 기본값은 나만 보기입니다."))
+        out.append(F(key: "bought", label: "구입일", type: .date))
+        out.append(F(key: "note", label: "메모", type: .multi))
+        return out
+    }
 
     static func reviewTop(_ o: J, _ set: @escaping (J) -> Void) -> AnyView {
         AnyView(PubLvTop(ty: "review", o: o, gateKey: "review", note: "입력하신 메모도 함께 공개됩니다. 구입 가격은 따로 켜야 공개됩니다.", set: set))
