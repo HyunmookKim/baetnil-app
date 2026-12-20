@@ -178,7 +178,7 @@ object Wx {
     data class Warn(val key: String, val text: String, val high: Boolean, val value: Double = 0.0, val limit: Double = 0.0)
     // 옛 boatSpec — 넣어 둔 기준 (없거나 0 이하면 0 — 판단하지 않는다)
     fun lim(spec: JsonObject?, key: String): Double = (spec?.n(key) ?: spec?.s(key)?.toDoubleOrNull())?.takeIf { it.isFinite() && it > 0 } ?: 0.0
-    fun warnings(spec: JsonObject?, n: Now): List<Warn> {
+    fun warnings(spec: JsonObject?, n: Now, cur: Double? = null): List<Warn> {
         val out = ArrayList<Warn>()
         fun chk(key: String, v: Double?, over: Boolean, text: String, high: Boolean) {
             val lim = lim(spec, key)
@@ -190,7 +190,7 @@ object Wx {
         chk("maxWave", n.wave, true, "파고가 설정한 한계를 넘었습니다", true)
         chk("maxPeriod", n.period, false, "파주기가 짧아 배가 심하게 흔들립니다", false)
         chk("minVis", n.vis, false, "시정이 설정한 기준보다 나쁩니다", false)
-        chk("maxCurrent", null, true, "조류가 설정한 한계를 넘었습니다", false)     // 새 앱은 아직 조류 예보를 받지 않는다
+        chk("maxCurrent", cur, true, "조류가 설정한 한계를 넘었습니다", false)     // 옛 krCurrentKt — 10km 안 조류예보 (Cur)
         return out
     }
 
@@ -199,18 +199,17 @@ object Wx {
     data class Miss(val key: String, val label: String, val why: String)
     val LIMIT_LABEL = linkedMapOf("maxWind" to "출항 한계 풍속", "maxGust" to "한계 돌풍", "maxWave" to "출항 한계 파고",
         "maxPeriod" to "주의 파주기", "minVis" to "최소 시정", "maxCurrent" to "한계 조류")
-    fun missing(spec: JsonObject?, n: Now): List<Miss> {
-        val v = mapOf("maxWind" to n.wind, "maxGust" to n.gust, "maxWave" to n.wave, "maxPeriod" to n.period, "minVis" to n.vis, "maxCurrent" to null)
+    fun missing(spec: JsonObject?, n: Now, cur: Double? = null, curNear: Boolean = false): List<Miss> {
+        val v = mapOf("maxWind" to n.wind, "maxGust" to n.gust, "maxWave" to n.wave, "maxPeriod" to n.period, "minVis" to n.vis, "maxCurrent" to cur)
         return LIMIT_LABEL.mapNotNull { (k, lb) ->
             val x = v[k]
-            if (lim(spec, k) <= 0 || (x != null && x.isFinite())) null else Miss(k, lb, missWhy(k))
+            if (lim(spec, k) <= 0 || (x != null && x.isFinite())) null else Miss(k, lb, missWhy(k, curNear))
         }
     }
     // ★★★ 옛 wxMissWhy (5.10) — 왜 없는지 하나씩 밝힌다. 자료를 지어내지는 않는다
-    fun missWhy(key: String): String {
+    fun missWhy(key: String, curNear: Boolean = false): String {
         val m = wx.value?.get("m") as? JsonObject
-        // 조류 예보 지점(옛 curNear)을 아직 받지 않는다 — 옛 앱에서 가까운 지점이 없을 때와 같은 말
-        if (key == "maxCurrent") return "10km 안에 조류예보 지점이 없어 조류를 알 수 없습니다"
+        if (key == "maxCurrent") return if (!curNear) "10km 안에 조류예보 지점이 없어 조류를 알 수 없습니다" else "이 시각의 조류 예보가 아직 없습니다"
         if (key == "maxWave" || key == "maxPeriod") {
             if ((m?.get("_noSea") as? JsonPrimitive)?.booleanOrNull == true) return "바다에서 떨어진 위치(육지·강 안쪽)라 파도 예보가 없습니다"
             return "이 시각의 파도 예보가 없습니다"

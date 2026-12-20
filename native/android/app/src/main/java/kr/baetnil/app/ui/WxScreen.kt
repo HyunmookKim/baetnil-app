@@ -84,7 +84,7 @@ fun WxScreen(onLogin: () -> Unit) {
     val fix = rememberFix("현재 위치 날씨·물때")
     // 옛 앱 wxUseGPS — 받으면 「현재 위치」 를 보는 곳으로 둔다(목록에는 넣지 않는다). 못 받으면 화면이 까닭을 말한다.
     fun useGps() { busy = true; fix(false, 300000L) { ll -> busy = false; if (ll != null) Spots.useGps(ll.lat, ll.lon, t("현재 위치")) } }
-    LaunchedEffect(place) { place?.let { p -> scope.launch { Wx.load(p.lat, p.lon) }; scope.launch { Wx.loadTide() } } }
+    LaunchedEffect(place) { place?.let { p -> scope.launch { Wx.load(p.lat, p.lon) }; scope.launch { Wx.loadTide() }; scope.launch { Cur.load(p.lat, p.lon) } } }
     LaunchedEffect(place == null) { if (place == null && !wxGeoTried) { wxGeoTried = true; useGps() } }
 
     if (page == "list") { SpotList(locked, place?.id, spots, onBack = { page = "" }, onAdd = { editing = null; page = "pick" },
@@ -158,12 +158,22 @@ fun WxScreen(onLogin: () -> Unit) {
             OutlinedButton({ if (sel < hours.size - 1) sel++ }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(44.dp)) { Text("▶") }
         } }
         // ★ 옛 boatWxCard — 배 기준 경고 카드 (고른 시각으로 판단한다 — 지금이 아니라 내가 나갈 시각). 기준을 하나도 안 넣었으면 넣으라고 한 번 알려 준다
-        if (boat != null) BoatWxCard(boat, n, ts, d) { specOpen = true }
+        // 옛 krCurrentKt — 조류예보(시계열)가 10km 안에 있으면 그것을 쓴다
+        val curData by Cur.data.collectAsState()
+        val cn = remember(place, curData) { Cur.nearAt(place.lat, place.lon) }
+        if (boat != null) BoatWxCard(boat, n, ts, d, Cur.at(ts, cn)?.kt, cn != null) { specOpen = true }
+        // ── 조류 (5.10): 10km 안에 조류예보 지점이 있고, 값이 하나라도 있을 때만
+        val curs = remember(hours, cn) { hours.map { Cur.at(it.first, cn) } }
+        val curOn = curs.any { it != null }
         // 시각별 가로 표
         val hs = rememberScrollState()
         LaunchedEffect(wx) { hs.scrollTo((nowIdx * 54 * c.resources.displayMetrics.density).toInt()) }
         Row {
-            Column(Modifier.width(58.dp)) { listOf("시각", "바람", "풍속 kt", "돌풍", "파고 m", "기온", "비 mm", "조위", "cm").forEach { Cell(t(it), bold = true) } }
+            Column(Modifier.width(58.dp)) {
+                listOf("시각", "바람", "풍속 kt", "돌풍", "파고 m", "기온", "비 mm").forEach { Cell(t(it), bold = true) }
+                if (curOn) { Cell(t("조류"), bold = true); Cell(Oth.uSym("kt"), bold = true) }
+                listOf("조위", "cm").forEach { Cell(t(it), bold = true) }
+            }
             Row(Modifier.horizontalScroll(hs)) {
                 hours.forEachIndexed { i, (tt, h) ->
                     Column(Modifier.width(54.dp).clickable { sel = i }
@@ -178,6 +188,14 @@ fun WxScreen(onLogin: () -> Unit) {
                         Cell(h.wave?.let { "%.1f".format(it) } ?: "—", color = h.wave?.let { waveColor(it) })
                         Cell(h.temp?.let { Math.round(it).toString() + "°" } ?: "—")
                         Cell(h.rain?.takeIf { it > 0 }?.let { "%.1f".format(it) } ?: "·")
+                        if (curOn) {
+                            val cc = curs[i]
+                            Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
+                                val cd = cc?.dir
+                                if (cd != null) Text("➤", Modifier.rotate((cd - 90).toFloat()), color = Color(0xFF7FC8C2), fontSize = 11.sp) else Text("·")
+                            }
+                            Cell(cc?.let { Oth.decL("%.1f".format(java.util.Locale.US, it.kt)) } ?: "·", color = Color(0xFF7FC8C2))
+                        }
                         val tv = tideAt(tt, tp)
                         Box(Modifier.height(28.dp).fillMaxWidth()) {
                             if (tv != null) {
@@ -206,6 +224,10 @@ fun WxScreen(onLogin: () -> Unit) {
         // 옛 bridgeCard — 표 밑 「다리 통과높이」 (기본 시각은 고른 시각)
         BridgeCard(place, src, hours[sel].first, boat, locked) { specOpen = true }
         src?.let { HcNote(it) }
+        // 옛 wxfoot — 조류 출처 (공공누리 제1유형)
+        if (curOn && cn != null) Text(I18n.tsub("조류 — {spot} 조류예보 지점({km}km) · 해양수산부 국립해양조사원 조류예보",
+            mapOf("spot" to Names.nameFor(cn.s.s("n")), "km" to "%.1f".format(java.util.Locale.US, Math.round(cn.dist * 10) / 10.0))),
+            fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("Open-Meteo", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -227,10 +249,10 @@ private fun sun(wx: JsonObject?, day: LocalDate): Pair<String, String>? {
 
 // ★ 옛 boatWxCard 그대로 — 넘은 것 · 리프 · 자료가 없어 판단하지 못한 칸. 아무것도 없으면 「정해 둔 기준 안에 있습니다」
 @Composable
-private fun BoatWxCard(boat: JsonObject, n: Wx.Now, ts: Long, d: LocalDateTime, onSpec: () -> Unit) {
+private fun BoatWxCard(boat: JsonObject, n: Wx.Now, ts: Long, d: LocalDateTime, cur: Double?, curNear: Boolean, onSpec: () -> Unit) {
     val sem = LocalSem.current
     val spec = boat["spec"] as? JsonObject
-    val ws = Wx.warnings(spec, n)
+    val ws = Wx.warnings(spec, n, cur)
     val type = (boat.s("type") ?: "").let { if (it == "fishery") "fishing" else it }
     val rf = Wx.reef(type, spec, n.wind)
     val anyLimit = Wx.LIMIT_LABEL.keys.any { Wx.lim(spec, it) > 0 }
@@ -247,7 +269,7 @@ private fun BoatWxCard(boat: JsonObject, n: Wx.Now, ts: Long, d: LocalDateTime, 
     fun num(v: Double, key: String) = if (key == "maxWave" || key == "maxCurrent") Oth.jsNum(Math.round(v * 10) / 10.0) else Math.round(v).toString()
     fun unit(key: String) = when (key) { "maxWave" -> "m"; "maxPeriod" -> t("초"); "minVis" -> "km"; else -> "kt" }
     fun nu(v: Double, key: String) = Oth.nU(num(v, key), unit(key))
-    val ms = Wx.missing(spec, n)
+    val ms = Wx.missing(spec, n, cur, curNear)
     val near = Wx.nearKm()
     val bad = ws.any { it.high }
     val okAll = ws.isEmpty() && rf == null && ms.isEmpty()
