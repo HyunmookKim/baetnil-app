@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #193
+워크플로: 새 앱 빌드 (native-build) #194
 결과: success
-커밋: 1af4f46 안드로이드: 정박지 수심 환산 — 관 물때표가 없으면 조화상수 물때(가까운 관측소만, 모형 여유 더함) (옛 tideAtPl…
-시작: 2026-12-20T13:44:16Z · 끝: 2026-12-20T14:00:17Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50632916142
+커밋: 7c192cf 아이폰: 정박지 수심 환산 — 관 물때표가 없으면 조화상수 물때(가까운 관측소만, 모형 여유 더함) (옛 tideAtPlac…
+시작: 2026-12-20T13:46:02Z · 끝: 2026-12-20T14:05:02Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50633103831
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
