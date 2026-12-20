@@ -1,0 +1,360 @@
+import SwiftUI
+
+/**
+ * ★ 날씨 화면 「다리 통과높이」 — 옛 앱 renderWeather 의 bridgeCard · hatList · hatCurrent · hatPanel · hatPick · hatAddOne ·
+ *   hatEditOne · hatDelOne · quickClrInput · bridgeTInput · bridgeTNow · tideSource · tidePoints · tideInput · tideHiLo 그대로.
+ *   (안드로이드 BridgeUi.kt 와 같다)
+ *
+ *   통과 높이 = 해도 높이 + (기준값 − 그 시각 조위)
+ *   ★ 물때는 관 물때표(가까운 조위관측소, 150km 안) 또는 손으로 넣은 오늘 물때만 쓴다 (옛 tideSource 의 첫 두 갈래).
+ *     기본수준면이 없는 물때로 숫자를 내면 그것을 믿고 배가 다리에 부딪힌다.
+ */
+@MainActor final class Bridge: ObservableObject {
+    static let shared = Bridge()
+    @Published var tick = 0          // 손으로 바꾼 것이 있으면 화면을 다시 그린다
+    private func bump() { tick += 1 }
+    private func get(_ k: String) -> Any? { UserDefaults.standard.string(forKey: k).flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8), options: [.fragmentsAllowed]) } }
+    private func put(_ k: String, _ v: Any) {
+        if let d = try? JSONSerialization.data(withJSONObject: v, options: [.fragmentsAllowed]), let s = String(data: d, encoding: .utf8) { UserDefaults.standard.set(s, forKey: k) }
+    }
+
+    // ── 물때 (옛 tideSource)
+    struct Src { let pts: [Wx.TP]; let name: String; let dist: Double?; let manual: Bool }
+    static func today() -> String { let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.dateFormat = "yyyy-MM-dd"; return f.string(from: Date()) }
+    // 옛 tidePoints — 손으로 넣은 오늘 물때 (bt_tide {date, rows:[{time, cm}]}). 오늘 것이 아니면 안 쓴다
+    func manualRows() -> [String: Any]? { get("bt_tide") as? [String: Any] }
+    func manualPts() -> [Wx.TP]? {
+        guard let raw = manualRows(), Val.str(raw["date"]) == Bridge.today() else { return nil }
+        let rows = (raw["rows"] as? [Any]) ?? []
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = .current
+        let f = DateFormatter(); f.calendar = cal; f.dateFormat = "yyyy-MM-dd"
+        guard let day = f.date(from: Val.str(raw["date"])) else { return nil }
+        let pts: [(Double, Double)] = rows.compactMap { r in
+            guard let o = r as? [String: Any] else { return nil }
+            let p = Val.str(o["time"]).split(separator: ":").map { Int($0) ?? 0 }
+            guard let cm = bnum(o["cm"]) else { return nil }
+            let d = cal.date(bySettingHour: min(23, max(0, p.first ?? 0)), minute: min(59, max(0, p.count > 1 ? p[1] : 0)), second: 0, of: day) ?? day
+            return (d.timeIntervalSince1970 * 1000, cm / 100)
+        }.sorted { $0.0 < $1.0 }
+        // 옛 tideHiLo — 손으로 넣은 것도 만조·간조를 가려 준다 (이웃과 견준다)
+        return pts.enumerated().map { i, x in
+            let a: Double? = i > 0 ? pts[i - 1].1 : nil, b: Double? = i + 1 < pts.count ? pts[i + 1].1 : nil
+            let hi: Bool
+            if let a, let b { hi = x.1 >= a && x.1 >= b } else if let a { hi = x.1 > a } else if let b { hi = x.1 > b } else { hi = false }
+            return Wx.TP(t: x.0, v: x.1, hi: hi)
+        }
+    }
+    func source(_ lat: Double, _ lon: Double) -> Src? {
+        if let ns = Wx.shared.nearestSpot(lat, lon), ns.1 <= Berth.HC_NEAR_KM {
+            let p = Wx.tidePts(ns.0); if p.count >= 2 { return Src(pts: p, name: Val.str(ns.0["name"]), dist: ns.1, manual: false) }
+        }
+        if let m = manualPts(), m.count >= 2 { return Src(pts: m, name: "직접 입력", dist: nil, manual: true) }
+        return nil
+    }
+    // 옛 tideInput 의 글 — 한 줄에 하나씩 · 시각,높이cm
+    static func parseRows(_ txt: String) -> [[String: Any]] {
+        guard let re = try? NSRegularExpression(pattern: "(\\d{1,2})\\s*[:\u{C2DC}]\\s*(\\d{1,2}).*?(-?\\d{2,4})") else { return [] }
+        return txt.components(separatedBy: CharacterSet(charactersIn: "\n/")).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.compactMap { x in
+            guard let m = re.firstMatch(in: x, range: NSRange(x.startIndex..., in: x)),
+                  let a = Range(m.range(at: 1), in: x), let b = Range(m.range(at: 2), in: x), let c = Range(m.range(at: 3), in: x) else { return nil }
+            let h = String(x[a]), mi = String(x[b])
+            return ["time": String(repeating: "0", count: max(0, 2 - h.count)) + h + ":" + String(repeating: "0", count: max(0, 2 - mi.count)) + mi, "cm": Int(String(x[c])) ?? 0]
+        }
+    }
+    func saveManual(_ rows: [[String: Any]]) { put("bt_tide", ["date": Bridge.today(), "rows": rows] as [String: Any]); bump() }
+
+    // ── 지역 기준값 HAT (옛 hatList · hatCurrent)
+    struct Hat { let name: String; let hat: Double; let lat: Double?; let lon: Double?; let cc: String; let builtin: Bool }
+    func hatList() -> [Hat] {
+        let custom = (get("bt_hatlist") as? [[String: Any]]) ?? []
+        let over = (get("bt_hat") as? [String: Any]) ?? [:]
+        func ov(_ n: String, _ d: Double) -> Double { bnum(over[n]) ?? d }
+        var merged: [Hat] = Seeds.hatBuiltin().compactMap { b in
+            let n = Val.str(b["name"]); guard !n.isEmpty, let h = bnum(b["hat"]) else { return nil }
+            return Hat(name: n, hat: ov(n, h), lat: bnum(b["lat"]), lon: bnum(b["lon"]), cc: Val.str(b["cc"]), builtin: true)
+        }
+        // ★ 나라 자료에 실려 온 기준값을 얹는다 (일본 最高水面). hat 이 없는 지점은 안 싣는다 — 「없음」 이 「0」 으로 읽히면 배가 다리에 부딪힌다
+        for sp in (Wx.shared.tide?["spots"] as? [[String: Any]]) ?? [] {
+            guard let h = bnum(sp["hat"]), h > 0 else { continue }
+            let n = Val.str(sp["name"]); if n.isEmpty || merged.contains(where: { $0.name == n }) { continue }
+            merged.append(Hat(name: n, hat: ov(n, h), lat: bnum(sp["lat"]), lon: bnum(sp["lon"]), cc: Val.str(sp["cc"]), builtin: true))
+        }
+        for x in custom {
+            let n = Val.str(x["name"]); guard !n.isEmpty, let h = bnum(x["hat"]), !merged.contains(where: { $0.name == n }) else { continue }
+            merged.append(Hat(name: n, hat: h, lat: bnum(x["lat"]), lon: bnum(x["lon"]), cc: Val.str(x["cc"]), builtin: false))
+        }
+        return merged
+    }
+    func sel() -> [String: Any] { (get("bt_hatsel") as? [String: Any]) ?? ["mode": "auto"] }
+    // 자동: 지금 보는 지점에서 가장 가까운 기준지역
+    func current(_ lat: Double?, _ lon: Double?) -> (Hat, Bool)? {
+        let list = hatList(); guard !list.isEmpty else { return nil }
+        let s = sel()
+        if Val.str(s["mode"]) == "manual", let f = list.first(where: { $0.name == Val.str(s["name"]) }) { return (f, false) }
+        var best = list[0], bd = 1e9
+        if let lat, let lon {
+            for x in list { guard let la = x.lat, let lo = x.lon else { continue }
+                let d = (la - lat) * (la - lat) + (lo - lon) * (lo - lon); if d < bd { bd = d; best = x } }
+        }
+        return (best, true)
+    }
+    func pick(_ name: String?) { put("bt_hatsel", name.map { ["mode": "manual", "name": $0] } ?? ["mode": "auto"]); bump() }
+    func addHat(_ name: String, _ hat: Double, _ lat: Double?, _ lon: Double?) {
+        var l = (get("bt_hatlist") as? [[String: Any]]) ?? []
+        l.append(["name": name, "hat": hat, "lat": lat ?? NSNull(), "lon": lon ?? NSNull()]); put("bt_hatlist", l); bump()
+    }
+    func editHat(_ x: Hat, _ hat: Double) {
+        if x.builtin { var o = (get("bt_hat") as? [String: Any]) ?? [:]; o[x.name] = hat; put("bt_hat", o) }
+        else { let l = ((get("bt_hatlist") as? [[String: Any]]) ?? []).map { e -> [String: Any] in var e = e; if Val.str(e["name"]) == x.name { e["hat"] = hat }; return e }; put("bt_hatlist", l) }
+        bump()
+    }
+    func delHat(_ name: String) {
+        put("bt_hatlist", ((get("bt_hatlist") as? [[String: Any]]) ?? []).filter { Val.str($0["name"]) != name })
+        let s = sel(); if Val.str(s["mode"]) == "manual" && Val.str(s["name"]) == name { put("bt_hatsel", ["mode": "auto"]) }
+        bump()
+    }
+    // 옛 boatSpec — 배 제원에서 읽는다. 배마다 다르다 (여유는 기본 1.0)
+    static func spec(_ boat: J?, _ k: String, _ def: Double = 0) -> Double {
+        let sp = boat?.o["spec"] as? [String: Any]
+        if let v = bnum(sp?[k]) ?? Double(Val.str(sp?[k])), v.isFinite, v > 0 { return v }
+        return def
+    }
+}
+
+// 숫자 하나 (NSNumber · 글자) — 「없음」 은 nil
+private func bnum(_ v: Any?) -> Double? {
+    if let n = v as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() { return n.doubleValue }
+    if let s = v as? String { return Double(s) }
+    return nil
+}
+private func f2(_ v: Double) -> String { let s = String(format: "%.2f", v); return I18n.lang() == "ru" ? s.replacingOccurrences(of: ".", with: ",") : s }
+
+// 옛 bridgeCard — 해도 높이 + 통과 시각 → 통과 높이 숫자
+struct BridgeCard: View {
+    let place: WxPlace
+    let src: Bridge.Src?
+    let defTs: Double
+    let boat: J?
+    let locked: Bool
+    let onSpec: () -> Void
+    @ObservedObject private var br = Bridge.shared
+    @ObservedObject private var w = Wx.shared
+    @State private var quick = ""                  // 옛 quickClr — 즉석 입력한 해도 높이(m)
+    @State private var bridgeT: Date? = nil        // 옛 bridgeT — 통과 예정 시각
+    @State private var hatOpen = false
+    @State private var tideOpen = false
+
+    var body: some View {
+        let look = Store.shared.theme
+        _ = br.tick; _ = w.tide
+        let cur = br.current(place.lat, place.lon)
+        let ad = Bridge.spec(boat, "airDraft"), mg = Bridge.spec(boat, "margin", 1.0)
+        let bt = bridgeT ?? Date(timeIntervalSince1970: defTs / 1000)
+        let quickClr = Double(quick.replacingOccurrences(of: ",", with: ".")).flatMap { $0 > 0 ? $0 : nil }
+        let good = OldColor.of(0x5FB894, look), warn = OldColor.of(0xD9AE63, look), bad = OldColor.of(0xE4756A, look)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(I18n.t("다리 통과높이")).bold().frame(maxWidth: .infinity, alignment: .leading)
+                if let cur { Text(I18n.t("기준") + " " + cur.0.name + " " + f2(cur.0.hat) + (cur.1 ? I18n.t("(자동)") : "")).font(.footnote).foregroundStyle(.secondary) }
+                Button(I18n.t("지역")) { hatOpen = true }.buttonStyle(.bordered)
+            }
+            HStack(spacing: 8) {
+                Text(I18n.t("해도 높이")).frame(width: 80, alignment: .leading)
+                TextField("20.0", text: $quick).keyboardType(.decimalPad).font(.system(size: 16)).textFieldStyle(.roundedBorder).frame(width: 120)
+                Text("m")
+            }
+            HStack(spacing: 6) {
+                Text(I18n.t("통과 시각")).frame(width: 80, alignment: .leading)
+                DatePicker("", selection: Binding(get: { bt }, set: { bridgeT = $0 }), displayedComponents: [.date, .hourAndMinute]).labelsHidden()
+                if !locked { Button(I18n.t("지금")) { bridgeT = Date() }.buttonStyle(.bordered) }
+            }
+            result(quickClr, cur, ad, mg, bt, good, warn, bad)
+            HStack(spacing: 4) {
+                Text(I18n.t("배 높이") + " " + (ad > 0 ? f2(ad) + "m" : I18n.t("미입력"))).font(.footnote)
+                if !locked && boat != nil { Button(I18n.t("변경"), action: onSpec).font(.footnote) }
+                Text(I18n.t("· 여유") + " " + String(format: "%.1f", mg) + "m").font(.footnote)
+                if !locked && boat != nil { Button(I18n.t("변경"), action: onSpec).font(.footnote) }
+            }
+            if src == nil {
+                HStack {
+                    Text(I18n.t("물때 자료가 아직 없습니다. 만조·간조를 직접 입력할 수도 있습니다.")).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                    if !locked { Button(I18n.t("직접 입력")) { tideOpen = true }.font(.footnote) }
+                }
+            } else if src?.manual == true {
+                HStack {
+                    Text(I18n.t("직접 입력한 만조·간조 사용 중")).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                    if !locked { Button(I18n.t("수정")) { tideOpen = true }.font(.footnote) }
+                }
+            }
+        }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
+        .sheet(isPresented: $hatOpen) { HatPanel(place: place, locked: locked) }
+        .sheet(isPresented: $tideOpen) { TideInputSheet() }
+    }
+
+    // 옛 bridgeResult
+    @ViewBuilder private func result(_ quickClr: Double?, _ cur: (Bridge.Hat, Bool)?, _ ad: Double, _ mg: Double, _ bt: Date, _ good: Color, _ warn: Color, _ bad: Color) -> some View {
+        if quickClr != nil && !(ad > 0) {
+            Text(Rich.safe(I18n.t("배 높이(공기흘수)를 먼저 입력해 주세요. 아래 <b>변경</b>에서 안테나 끝까지의 실측값을 입력합니다."), nil)).font(.footnote).foregroundStyle(warn)
+            Text(I18n.t("입력하지 않으면 통과 여부를 계산할 수 없습니다.")).font(.footnote).foregroundStyle(warn)
+        } else if let q = quickClr, let src, let cur {
+            if let tv = Wx.tideAt(bt.timeIntervalSince1970 * 1000, src.pts) {
+                let clr = q + (cur.0.hat - tv)
+                let m = clr - ad
+                let col = m >= mg ? good : m >= 0 ? warn : bad
+                let verdict = I18n.t(m >= mg ? "통과 가능" : m >= 0 ? "여유 부족 · 위험" : "통과 불가")
+                HStack(alignment: .lastTextBaseline, spacing: 2) { Text(f2(clr)).font(.system(size: 30, weight: .bold)).foregroundStyle(col); Text("m").foregroundStyle(col) }
+                Text(I18n.tsub("해당 시각 조위 {t}cm · 배 높이 {h}m", ["t": String(Int((tv * 100).rounded())), "h": f2(ad)]) + " · " + I18n.t("여유") + " " + f2(m) + "m — " + verdict)
+                    .font(.footnote).foregroundStyle(col)
+                Text(String(format: "%.1f", q) + " + (" + f2(cur.0.hat) + " − " + f2(tv) + ") = " + f2(clr)).font(.caption).foregroundStyle(.secondary)
+            } else {
+                Text(I18n.t("해당 시각의 조위 자료가 없습니다 (물때 제공 범위를 벗어남)")).font(.footnote)
+            }
+        }
+    }
+}
+
+// 옛 hatPanel — 자동 · 지역마다 하나(수정 · 더한 것은 삭제) · 「+ 지역 추가」, 나라가 둘 이상이면 나라별로 묶는다
+private struct HatPanel: View {
+    let place: WxPlace
+    let locked: Bool
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var br = Bridge.shared
+    @State private var form: Bridge.Hat? = nil
+    @State private var adding = false
+
+    private func ofX(_ x: Bridge.Hat) -> String { Berth.countryOf(J(o: ["cc": x.cc, "lat": x.lat ?? NSNull(), "lon": x.lon ?? NSNull()])) }
+    var body: some View {
+        _ = br.tick
+        let all = br.hatList(), sel = br.sel(), cur = br.current(place.lat, place.lon)
+        let cs = Berth.COUNTRIES.filter { cn in all.contains { ofX($0) == cn.k } }
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(I18n.t("기준값 (약최고고조위 HAT)")).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                    Button(I18n.t("닫기")) { dismiss() }
+                }
+                Text(I18n.t("해도의 교량 높이는 이 기준면을 기준으로 표기됩니다. 통과 높이 = 해도 높이 + (기준값 − 조위). 기준값은 지역마다 다르므로 항해하는 지역에 맞게 선택해 주세요."))
+                    .font(.footnote).foregroundStyle(.secondary)
+                Button { br.pick(nil) } label: {
+                    HStack { Image(systemName: Val.str(sel["mode"]) != "manual" ? "largecircle.fill.circle" : "circle")
+                        Text(I18n.t("자동") + " " + (cur.map { I18n.tsub("— 현재 위치에서 가장 가까운 지역 (지금: {n} {v})", ["n": $0.0.name, "v": f2($0.0.hat)]) } ?? "")) }
+                }.buttonStyle(.plain)
+                if cs.count < 2 { ForEach(all, id: \.name) { one($0, sel) } }
+                else {
+                    ForEach(cs, id: \.k) { cn in
+                        Text(I18n.t(cn.name)).bold().padding(.top, 8)
+                        ForEach(all.filter { ofX($0) == cn.k }, id: \.name) { one($0, sel) }
+                    }
+                    let rest = all.filter { ofX($0).isEmpty }
+                    if !rest.isEmpty { Text(I18n.t("그 밖")).bold().padding(.top, 8); ForEach(rest, id: \.name) { one($0, sel) } }
+                }
+                Button(I18n.t("+ 지역 추가")) { if locked { Say.tell(I18n.t("편집 모드에서 추가할 수 있습니다.")) } else { adding = true } }
+                    .buttonStyle(.bordered).padding(.vertical, 10)
+            }.padding(16)
+        }
+        .sheet(item: Binding(get: { form.map { HatBox(h: $0) } }, set: { form = $0?.h })) { b in
+            HatFormSheet(title: b.h.name, sub: I18n.t("약최고고조위 (m)"), edit: b.h, all: all) { v in if let v { br.editHat(b.h, v.1) } }
+        }
+        .sheet(isPresented: $adding) {
+            HatFormSheet(title: I18n.t("약최고고조위 추가"), sub: I18n.t("다리 통과 높이를 계산할 때 사용하는 기준값입니다"), edit: nil, all: all) { v in
+                if let v { br.addHat(v.0, v.1, place.lat, place.lon) }
+            }
+        }
+    }
+    private func one(_ x: Bridge.Hat, _ sel: [String: Any]) -> some View {
+        HStack {
+            Button { br.pick(x.name) } label: {
+                HStack { Image(systemName: Val.str(sel["mode"]) == "manual" && Val.str(sel["name"]) == x.name ? "largecircle.fill.circle" : "circle")
+                    Text(I18n.t(x.name)).bold(); Text(f2(x.hat)) }
+            }.buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading)
+            Button(I18n.t("수정")) { if locked { Say.tell(I18n.t("편집 모드에서 수정할 수 있습니다.")) } else { form = x } }.font(.footnote)
+            if !x.builtin {
+                Button(I18n.t("삭제")) {
+                    if locked { return }
+                    Task { if await Say.ask(I18n.tsub("\"{name}\" 기준값을 삭제할까요?", ["name": x.name]), ok: I18n.t("삭제"), warn: true) { br.delHat(x.name) } }
+                }.font(.footnote)
+            }
+        }
+    }
+}
+private struct HatBox: Identifiable { let h: Bridge.Hat; var id: String { h.name } }
+
+// 옛 hatAddOne · hatEditOne 의 창 — 새로 넣을 때는 지역 이름과 값, 고칠 때는 값만
+private struct HatFormSheet: View {
+    let title: String
+    let sub: String
+    let edit: Bridge.Hat?
+    let all: [Bridge.Hat]
+    let onDone: ((String, Double)?) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var hat = ""
+    @State private var errN = ""
+    @State private var errH = ""
+    var body: some View {
+        NavigationStack {
+            Form {
+                Text(sub).foregroundStyle(.secondary)
+                if edit == nil {
+                    TextField(I18n.t("예: 사키토마리"), text: $name).font(.system(size: 16))
+                    if !errN.isEmpty { Text(errN).foregroundStyle(.red).font(.footnote) }
+                }
+                TextField("3.62", text: $hat).keyboardType(.decimalPad).font(.system(size: 16))
+                if !errH.isEmpty { Text(errH).foregroundStyle(.red).font(.footnote) }
+            }
+            .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil); dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(I18n.t(edit == nil ? "추가" : "저장")) { ok() } }
+            }
+        }
+        .onAppear { if let edit { hat = String(edit.hat) } }
+    }
+    private func ok() {
+        let n = Double(hat.replacingOccurrences(of: ",", with: "."))
+        if edit == nil {
+            let nm = name.trimmingCharacters(in: .whitespaces)
+            if nm.isEmpty { errN = I18n.t("지역 이름을 입력해 주세요"); return }
+            guard let n, n > 0 else { errH = I18n.t("약최고고조위를 미터 단위 숫자로 입력해 주세요"); return }
+            if all.contains(where: { $0.name == nm }) { errN = I18n.t("이미 등록된 이름입니다."); return }
+            onDone((nm, n)); dismiss()
+        } else {
+            guard let n, n > 0 else { errH = I18n.t("미터 단위 숫자로 입력해 주세요"); return }
+            onDone((edit!.name, n)); dismiss()
+        }
+    }
+}
+
+// 옛 tideInput — 오늘 물때 입력 (한 줄에 하나씩 · 시각,높이cm)
+private struct TideInputSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var txt = ""
+    @State private var err = ""
+    var body: some View {
+        NavigationStack {
+            Form {
+                Text(I18n.t("한 줄에 하나씩 · 시각,높이cm")).foregroundStyle(.secondary)
+                Section(I18n.t("만조·간조 시각과 높이")) {
+                    TextEditor(text: $txt).font(.system(size: 16)).frame(minHeight: 140)
+                    if txt.isEmpty { Text("04:08,88\n10:01,291\n15:59,56\n22:35,335").font(.footnote).foregroundStyle(.secondary) }
+                }
+                if !err.isEmpty { Text(err).foregroundStyle(.red).font(.footnote) }
+            }
+            .navigationTitle(I18n.t("오늘 물때 입력")).navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) {
+                    let rows = Bridge.parseRows(txt)
+                    if rows.count < 2 { err = I18n.t("만조와 간조를 각각 하나 이상 입력해 주세요."); return }
+                    Bridge.shared.saveManual(rows); dismiss()
+                } }
+            }
+        }
+        .onAppear {
+            if let cur = Bridge.shared.manualRows(), Val.str(cur["date"]) == Bridge.today() {
+                txt = ((cur["rows"] as? [[String: Any]]) ?? []).map { Val.str($0["time"]) + "," + String(Int(bnum($0["cm"]) ?? 0)) }.joined(separator: "\n")
+            }
+        }
+    }
+}
