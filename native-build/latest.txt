@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #192
+워크플로: 새 앱 빌드 (native-build) #193
 결과: success
-커밋: ddda27b 두 앱: 오늘 화면 출항 가능 여부 — 아이폰도 어느 시각 자료인지 · 리프 · 넘은 것 줄 · 조류, 두 앱 조류예보 받기
-시작: 2026-12-20T13:22:26Z · 끝: 2026-12-20T13:41:08Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50630680568
+커밋: 1af4f46 안드로이드: 정박지 수심 환산 — 관 물때표가 없으면 조화상수 물때(가까운 관측소만, 모형 여유 더함) (옛 tideAtPl…
+시작: 2026-12-20T13:44:16Z · 끝: 2026-12-20T14:00:17Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50632916142
 
 ── 작업: android → success
   1. Set up job → success
