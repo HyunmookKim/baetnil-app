@@ -29,7 +29,7 @@ object Go {
 }
 
 // 담당자 고르기에 내놓을 사람들 (옛 앱 pickAssignee 의 opts)
-private fun whoOpts(b: JsonObject?): List<Opt> =
+internal fun whoOpts(b: JsonObject?): List<Opt> =
     listOf(Opt("", "없음", "담당자 없음")) + Crew.rows(b).map { Opt(it.uid, it.name, it.rankName, tr = false) }
 
 // ── 정기점검 창의 「담당」 줄 (옛 앱 openMR('maint') · pickAssignee('maint'))
