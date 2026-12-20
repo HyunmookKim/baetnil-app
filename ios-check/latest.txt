@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #550
+워크플로: iOS build check (ios-check) #551
 결과: success
-커밋: e1eb5a0 조화상수 물때 (아이폰): 안드로이드 48fddfe 와 같게 — HcJs.swift 가 i18n/hc.js(옛 계산기 그대로…
-시작: 2026-12-20T11:08:48Z · 끝: 2026-12-20T11:12:53Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50617318474
+커밋: 4b8581e 아이폰 빌드 고침: BridgeView.swift:158 글자 잇기가 길어 셈틀이 시간 안에 못 품(c4167aa 실패) —…
+시작: 2026-12-20T11:10:59Z · 끝: 2026-12-20T11:15:33Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50617540803
 
 ── 작업: build → success
   1. Set up job → success
