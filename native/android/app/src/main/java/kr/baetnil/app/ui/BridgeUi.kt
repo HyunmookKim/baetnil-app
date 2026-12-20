@@ -43,7 +43,8 @@ object Bridge {
     private fun bump() { tick.value = tick.value + 1 }
 
     // ── 물때 (옛 tideSource)
-    data class Src(val pts: List<Wx.TP>, val name: String, val dist: Double?, val manual: Boolean)
+    data class Src(val pts: List<Wx.TP>, val name: String, val dist: Double?, val manual: Boolean,
+                   val hc: Boolean = false, val safe: Boolean = true, val model: Boolean = false, val pad: Double = 0.0, val hat: Double? = null)
     fun today(): String = LocalDate.now().toString()
     // 옛 tidePoints — 손으로 넣은 오늘 물때 (bt_tide {date, rows:[{time, cm}]}). 오늘 것이 아니면 안 쓴다
     fun manualRows(c: Context): JsonObject? = get(c, "bt_tide") as? JsonObject
@@ -70,6 +71,9 @@ object Bridge {
         }
         val m = manualPts(c)
         if (m != null && m.size >= 2) return Src(m, "직접 입력", null, true)
+        // ★ 옛 5.2 — 관 물때표도 손입력도 없으면 조화상수로 직접 셈한다 (가까운 관측소 150km 안 · 위성 조석 모형 점)
+        //   셈은 숨은 화면에서 돌고 끝나면 HcJs.ver 가 바뀐다 — 화면이 want 를 부른다
+        HcJs.cached(lat, lon)?.let { h -> if (h.pts.size >= 4) return Src(h.pts, h.name, h.dist, false, true, h.safe, h.model, h.pad, h.hat) }
         return null
     }
     // 옛 tideInput 의 글 — 한 줄에 하나씩 · 시각,높이cm
@@ -153,7 +157,11 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
     var bridgeT by rememberSaveable { mutableStateOf<Long?>(null) }      // 옛 bridgeT — 통과 예정 시각(ms)
     var hatOpen by remember { mutableStateOf(false) }
     var tideOpen by remember { mutableStateOf(false) }
-    val cur = remember(tk, place, tideV) { Bridge.current(c, place.lat, place.lon) }
+    // ★ 옛 5.2 — 조화상수 관측소는 그 자리의 약최고고조위(HAT)를 스스로 안다. 조위와 기준면이 같은 자료여야 다리 셈이 맞는다
+    val cur = remember(tk, place, tideV, src) {
+        if (src != null && src.hc && src.safe && src.hat != null) Bridge.Hat(src.name, src.hat, null, null, "", true) to true
+        else Bridge.current(c, place.lat, place.lon)
+    }
     val ad = Bridge.spec(boat, "airDraft"); val mg = Bridge.spec(boat, "margin", 1.0)
     val bt = bridgeT ?: defTs
     val quickClr = quick.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
@@ -189,17 +197,25 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
         if (quickClr != null && !(ad > 0)) {
             Text(Rich.safe(t("배 높이(공기흘수)를 먼저 입력해 주세요. 아래 <b>변경</b>에서 안테나 끝까지의 실측값을 입력합니다.")) ,color = warn, fontSize = 13.sp)
             Text(t("입력하지 않으면 통과 여부를 계산할 수 없습니다."), color = warn, fontSize = 13.sp)
+        } else if (quickClr != null && src != null && src.hc && !src.safe) {
+            // ★ 5.2 — 조화상수 물때에는 기준면이 있지만, 관측소가 멀면 그 기준면도 이 자리 것이 아니다
+            Text(if (src.model) t("조석 모형으로 계산한 물때라 다리 통과를 계산하지 않습니다.")
+                else I18n.tsub("가장 가까운 조위관측소가 {km}km 떨어져 있어 다리 통과를 계산하지 않습니다.", mapOf("km" to Math.round(src.dist ?: 0.0).toString())), color = warn, fontSize = 13.sp)
+            Text(t(if (src.model) "만조·간조를 직접 입력하시면 계산해 드립니다." else "참고용 물때에는 기본수준면이 없습니다. 만조·간조를 직접 입력하시면 계산해 드립니다."), color = warn, fontSize = 13.sp)
         } else if (quickClr != null && src != null && cur != null) {
             val tv = tideAt(bt, src.pts)
             if (tv != null) {
-                val clr = quickClr + (cur.first.hat - tv)
+                // ★ 5.10 — 조석 모형 값이면 통과 높이를 여유(pad)만큼 낮게 잡는다 (안전한 쪽)
+                val pad = src.pad
+                val clr = quickClr + (cur.first.hat - tv) - pad
                 val m = clr - ad
                 val col = if (m >= mg) good else if (m >= 0) warn else bad
                 val verdict = t(if (m >= mg) "통과 가능" else if (m >= 0) "여유 부족 · 위험" else "통과 불가")
                 Row(verticalAlignment = Alignment.Bottom) { Text(f2(clr), color = col, fontSize = 30.sp, fontWeight = FontWeight.Bold); Text("m", color = col) }
                 Text(I18n.tsub("해당 시각 조위 {t}cm · 배 높이 {h}m", mapOf("t" to Math.round(tv * 100).toString(), "h" to f2(ad))) +
                     " · " + t("여유") + " " + f2(m) + "m — " + verdict, fontSize = 13.sp, color = col)
-                Text("%.1f + (%s − %s) = %s".format(java.util.Locale.ROOT, quickClr, f2(cur.first.hat), f2(tv), f2(clr)), fontSize = 12.sp, color = muted)
+                Text("%.1f + (%s − %s)".format(java.util.Locale.ROOT, quickClr, f2(cur.first.hat), f2(tv)) + (if (pad > 0) " − " + "%.1f".format(java.util.Locale.ROOT, pad) else "") + " = " + f2(clr), fontSize = 12.sp, color = muted)
+                if (pad > 0) Text(I18n.tsub("조석 모형 값이라 {m}m 더 낮게 잡았습니다", mapOf("m" to "%.1f".format(java.util.Locale.ROOT, pad))), fontSize = 12.sp, color = muted)
             } else Text(t("해당 시각의 조위 자료가 없습니다 (물때 제공 범위를 벗어남)"), fontSize = 13.sp)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -216,6 +232,11 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
             src.manual -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(t("직접 입력한 만조·간조 사용 중"), Modifier.weight(1f), fontSize = 12.sp, color = muted)
                 if (!locked) TextButton({ tideOpen = true }) { Text(t("수정")) }
+            }
+            src.hc -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(I18n.tsub(if (src.model) "위성 조석 모형(EOT20)의 {spot} 부근({km}km) 조화상수로 계산한 물때입니다." else "{spot} 조위관측소({km}km)의 조화상수로 계산한 물때입니다.",
+                    mapOf("spot" to Names.nameFor(src.name), "km" to Math.round(src.dist ?: 0.0).toString())), Modifier.weight(1f), fontSize = 12.sp, color = muted)
+                if (!locked) TextButton({ tideOpen = true }) { Text(t("직접 입력")) }
             }
             else -> {}
         }
@@ -320,4 +341,17 @@ private fun TideInput(onClose: () -> Unit) {
         if (rows.size < 2) { err = t("만조와 간조를 각각 하나 이상 입력해 주세요."); return@TextButton }
         Bridge.saveManual(c, rows); onClose()
     }) { Text(t("저장")) } }, dismissButton = { TextButton(onClose) { Text(t("취소")) } })
+}
+
+// 옛 wxwarn · wxfoot 의 조화상수 갈래 — 안내와 출처. ★ 출처는 지우지 마십시오 — 면허(CC BY 4.0) 조건입니다.
+@Composable
+fun HcNote(src: Bridge.Src) {
+    if (!src.hc) return
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val km = Math.round(src.dist ?: 0.0).toString()
+    Text(Rich.safe(I18n.tsub(if (src.model) "이 물때는 위성 조석 모형 <b>EOT20</b>에서 추출한 <b>{spot}</b> 부근({km}km)의 <b>조화상수</b>로 계산한 것입니다. 높이는 <b>최저천문조위(LAT)</b> 위 높이입니다. 다리 밑을 지나기 전에는 <b>해도와 VTS로 확인해 주세요.</b>"
+        else "이 물때는 <b>{spot}</b> 조위관측소({km}km)의 <b>조화상수</b>로 계산한 것입니다. 각국 수로 기관이 조석표를 만들 때와 같은 방식입니다. 높이는 그 관측소의 <b>기본수준면</b> 위 높이입니다. 다리 밑을 지나기 전에는 <b>해도와 VTS로 확인해 주세요.</b>",
+        mapOf("spot" to Names.nameFor(src.name), "km" to km))), fontSize = 12.sp, color = muted)
+    Text(if (src.model) t("조석 모형") + " — EOT20 (Hart-Davis et al. 2021 · DGFI-TUM · SEANOE, CC BY 4.0)"
+        else t("조위 조화상수") + " — Neaps tide database (NOAA · TICON-4, CC BY 4.0)", fontSize = 11.sp, color = muted)
 }

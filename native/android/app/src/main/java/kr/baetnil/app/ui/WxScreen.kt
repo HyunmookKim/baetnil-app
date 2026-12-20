@@ -129,7 +129,10 @@ fun WxScreen(onLogin: () -> Unit) {
         val hours = remember(wx) { Wx.hours() }
         if (hours.isEmpty()) { Text(t(if (err) "날씨 정보를 불러오지 못했습니다" else "날씨 정보를 불러오는 중입니다…")); return@Column }
         // ★ 옛 tideSource — 관 물때표는 가까운 관측소(150km 안)만, 없으면 손으로 넣은 오늘 물때. 먼 관측소 물때를 이 자리 것으로 보이면 안 된다
-        val src = remember(tide, place, btick) { place?.let { Bridge.source(c, it.lat, it.lon) } }
+        val hcv by HcJs.ver.collectAsState()
+        val src = remember(tide, place, btick, hcv) { place?.let { Bridge.source(c, it.lat, it.lon) } }
+        // 관 물때표도 손입력도 없으면 조화상수 셈을 부탁한다 (옛 tideSource 의 셋째 갈래)
+        LaunchedEffect(place, src == null) { val p = place; if (src == null && p != null && !HcJs.tried(p.lat, p.lon)) HcJs.want(c, p.lat, p.lon) }
         val spot = remember(tide, place, src) { if (src != null && !src.manual) place?.let { Wx.nearestSpot(it.lat, it.lon) } else null }
         val tp = src?.pts ?: emptyList()
         val nowIdx = hours.indexOfLast { it.first <= System.currentTimeMillis() }.coerceAtLeast(0)
@@ -208,6 +211,7 @@ fun WxScreen(onLogin: () -> Unit) {
         } }
         // 옛 bridgeCard — 표 밑 「다리 통과높이」 (기본 시각은 고른 시각)
         BridgeCard(place, src, hours[sel].first, boat, locked) { specOpen = true }
+        src?.let { HcNote(it) }
         Text("Open-Meteo", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

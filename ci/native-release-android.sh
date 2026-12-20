@@ -13,6 +13,7 @@ node "$(dirname "$0")/i18n-extract.js"
 node "$(dirname "$0")/seeds-extract.js"   # 새 배 기본값(옛 앱 그대로)
 node "$(dirname "$0")/legal-extract.js"     # 약관 · 개인정보 · 위치정보 약관(옛 앱 그대로)
 node "$(dirname "$0")/dg-extract.js"      # 기본 도면 · 기본 칸 번호(옛 앱 그대로) — 스토어용에서 빠져 있었다
+node "$(dirname "$0")/hc-extract.js"      # 조화상수 물때 계산기(옛 앱 그대로)
 cd "$(dirname "$0")/../native/android"
 : "${VERSION:?판 번호가 없습니다}"
 MAJ=${VERSION%%.*}; MIN=${VERSION#*.}
