@@ -83,7 +83,7 @@ fun Today(onNewBoat: () -> Unit = {}, go: (main: Main, sub: String, inner: Strin
                         val hr = Wx.hours().let { h -> h.lastOrNull { it.first <= System.currentTimeMillis() } ?: h.firstOrNull() }
                         val cn = place?.let { Cur.nearAt(it.lat, it.lon) }
                         val spec = boat?.get("spec") as? JsonObject
-                        val warns = Wx.warnings(spec, n, hr?.let { Cur.at(it.first, cn)?.kt })
+                        val warns = Wx.warnings(spec, n, hr?.let { Cur.kt(it.first, cn, place?.lat, place?.lon) })
                         val bad = warns.any { it.high }
                         Text(t(if (bad) "출항하지 마세요" else if (warns.isNotEmpty()) "조심하세요" else "출항해도 좋습니다"), fontWeight = FontWeight.Bold,
                             color = if (bad) RED else if (warns.isNotEmpty()) AMBER else sem.green)

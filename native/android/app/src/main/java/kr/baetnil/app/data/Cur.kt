@@ -29,6 +29,7 @@ object Cur {
     suspend fun load(lat: Double, lon: Double) = withContext(Dispatchers.IO) {
         if (loaded || Berth.countryAt(lat, lon) != "kr") return@withContext
         loaded = true
+        runCatching { News.loadKr() }      // 옛 loadKr — 관측소 조류(kr.json cur)
         runCatching {
             val c = URL(News.DATA_BASE + "current.json").openConnection() as HttpURLConnection
             c.connectTimeout = 15000; c.readTimeout = 30000
@@ -75,4 +76,32 @@ object Cur {
         val dtx = (((near.s["dir"] as? JsonObject)?.get(day) as? JsonArray)?.getOrNull(h) as? JsonPrimitive)?.contentOrNull
         return At(v * 0.0194384, dirDeg(dtx), dtx ?: "")
     }
+
+    // ★ 옛 krCurrentKt 의 둘째 갈래 — 10km 안 조류예보가 없으면 가까운 관 물때 관측소(150km 안)의 조류 줄(sp.cur),
+    //   그것도 없으면 kr.json 의 cur. { d:'2026-08-11', t:'13:00', v:2.4 } 꼴. 자료 시각은 한국 시간(KST) — 폰 시간대와 상관없이.
+    //   ★ 5.10 — 먼 관측소 조류는 안 쓴다. 없는 값을 어림잡아 넣으면 잘못된 안심을 준다.
+    fun krKt(ts: Long, lat: Double?, lon: Double?): Double? {
+        val kr = News.kr.value ?: return null
+        if (ts <= 0) return null
+        val ns = if (lat != null && lon != null) Wx.nearestSpot(lat, lon) else null
+        if (ns != null && ns.second > Berth.HC_NEAR_KM) return null
+        val rows = (ns?.first?.get("cur") as? JsonArray) ?: (kr["cur"] as? JsonArray) ?: return null
+        if (rows.isEmpty()) return null
+        val k = java.time.LocalDateTime.ofEpochSecond(ts / 1000, 0, java.time.ZoneOffset.ofHours(9))
+        val day = "%04d-%02d-%02d".format(k.year, k.monthValue, k.dayOfMonth)
+        var best: JsonObject? = null; var gapBest = 1e9
+        rows.forEach { e ->
+            val r = e as? JsonObject ?: return@forEach
+            val d = r.s("d")
+            if (!d.isNullOrEmpty() && d != day) return@forEach
+            // 옛 hm → parseInt — 「13:00」 · 「13시」 의 앞 숫자가 시
+            val h = Regex("^\\s*(\\d{1,2})").find(r.s("t") ?: "")?.groupValues?.get(1)?.toIntOrNull() ?: return@forEach
+            val gap = Math.abs(h - k.hour).toDouble()
+            if (gap < gapBest) { gapBest = gap; best = r }
+        }
+        val v = best?.n("v") ?: return null
+        return if (gapBest <= 1 && v.isFinite()) v else null
+    }
+    // 옛 krCurrentKt — 10km 안 조류예보가 있으면 그것만 (없는 시각이면 비운다), 없으면 관측소 조류
+    fun kt(ts: Long, near: Near?, lat: Double?, lon: Double?): Double? = if (near != null) at(ts, near)?.kt else krKt(ts, lat, lon)
 }
