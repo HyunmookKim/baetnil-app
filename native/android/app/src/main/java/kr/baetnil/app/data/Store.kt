@@ -62,7 +62,8 @@ object Store {
         if (k == "size") { size.value = v; prefs.edit().putString("bt_fs", v).apply() }
     }
     // 옛 setCc — 「선택 안 함」('') 이면 지운다 (그때는 배가 매인 자리로 짐작한다)
-    fun setCc(v: String) { if (v.isNotEmpty() && Berth.COUNTRIES.none { it.k == v }) return
+    // ★ 옛 ccValid — 한국 · 일본 · 러시아 말고 다른 나라도 고를 수 있다 (옛 CC_ALL, Cc.kt)
+    fun setCc(v: String) { if (v.isNotEmpty() && Berth.COUNTRIES.none { it.k == v } && !Cc.valid(v)) return
         prefs.edit().apply { if (v.isEmpty()) remove("bt_cc") else putString("bt_cc", v) }.apply() }
 
     // ── 배 지우기 (옛 doDelBoat) — 확인은 화면이 받는다
@@ -240,7 +241,7 @@ object Store {
     //   ③ 그래도 모르면 '' — 짐작하지 않는다
     fun cc(): String = ccFor(boatNow?.n("lat"), boatNow?.n("lon"))
     fun ccFor(la: Double?, lo: Double?): String {
-        prefs.getString("bt_cc", null)?.takeIf { v -> Berth.COUNTRIES.any { it.k == v } }?.let { return it }
+        prefs.getString("bt_cc", null)?.takeIf { v -> Berth.COUNTRIES.any { it.k == v } || Cc.valid(v) }?.let { return it }
         if (la != null && lo != null) Berth.countryAt(la, lo).takeIf { it.isNotEmpty() }?.let { return it }
         return ""
     }

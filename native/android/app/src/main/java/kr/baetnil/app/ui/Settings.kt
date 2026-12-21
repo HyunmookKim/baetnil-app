@@ -192,7 +192,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
             Sec(t("국가")) {
                 Row(Modifier.fillMaxWidth().clickable { page = "cc" }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(t("국가"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    Text(COUNTRIES.firstOrNull { it.first == cc }?.let { t(it.second) } ?: t("선택 안 함"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(COUNTRIES.firstOrNull { it.first == cc }?.let { t(it.second) } ?: Cc.name(cc).ifEmpty { t("선택 안 함") }, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             // 옛 앱 설정 「알림」 줄 (openNoti)
@@ -308,6 +308,16 @@ private fun CcScreen(onClose: () -> Unit) {
                     }
                 }
                 HorizontalDivider()
+            }
+            // 옛 openCc — 「다른 국가 또는 지역」 (옛 ccOtherOpts — 한국 · 일본 · 러시아 말고 나머지 나라)
+            var other by remember { mutableStateOf(false) }
+            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(t("다른 국가 또는 지역"), Modifier.weight(1f))
+                OutlinedButton({ other = true }) { Text(if (cur.isNotEmpty() && COUNTRIES.none { it.first == cur }) Cc.name(cur) else t("선택")) }
+            }
+            HorizontalDivider()
+            if (other) PickList(t("다른 국가 또는 지역"), Cc.options(cur).filter { o -> COUNTRIES.none { it.first == o.first } }.map { Opt(it.first, it.second, tr = false) }, cur) { v ->
+                other = false; if (v != null) pick(v)
             }
             Text(t("이 국가의 긴급 연락처와 출항 전 점검표가 기본으로 입력됩니다.") + "\n" + t("국가를 바꿔도 이미 입력하신 내용은 그대로 유지됩니다."),
                 Modifier.padding(vertical = 12.dp), fontSize = 14.sp, color = muted)

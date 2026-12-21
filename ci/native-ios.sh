@@ -9,6 +9,7 @@ node "$(dirname "$0")/seeds-extract.js"   # 새 배 기본값(옛 앱 그대로)
 node "$(dirname "$0")/legal-extract.js"     # 약관 · 개인정보 · 위치정보 약관(옛 앱 그대로)
 node "$(dirname "$0")/dg-extract.js"      # 기본 도면 · 기본 칸 번호(옛 앱 그대로)
 node "$(dirname "$0")/hc-extract.js"      # 조화상수 물때 계산기(옛 앱 그대로)
+node "$(dirname "$0")/cc-extract.js"      # 나라 목록 · 나라 이름(옛 앱 CC_ALL · CC_NAME_SRC 그대로)
 # ★ 2026-12-16 — 괄호 짝 · 화면 글자(옛 사전만) 검사. 푸시 전 훅(scripts/pre-push.sh)과 같은 검사를 여기서도 한 번 더
 R="$(cd "$(dirname "$0")/.." && pwd)"
 (cd "$R" && python3 scripts/brace-check.py $(git -C "$R" ls-files 'native/ios/*.swift') && python3 scripts/swift-api-check.py $(git -C "$R" ls-files 'native/ios/*.swift') && python3 scripts/i18n-check.py $(git -C "$R" ls-files 'native/ios/*.swift'))
