@@ -24,7 +24,14 @@ struct CrewTabs: View {
                     ForEach(list, id: \.0) { k, n, _ in
                         Button(I18n.t(n)) {
                             // 옛 앱 openMyTasks — 볼 권한이 없으면 열지 않고 말해 준다
-                            if k == "tasks" && !Perm.can(b, "task", "view") { Say.tell(I18n.t("할 일을 볼 권한이 없습니다")) } else { onOpen(k) }
+                            // 옛 앱 openRoster · openRanks — 볼(쓸) 권한이 없으면 열지 않고 말해 준다
+                            if k == "tasks" && !Perm.can(b, "task", "view") {
+                                Say.tell(I18n.t("할 일을 볼 권한이 없습니다"))
+                            } else if k == "roster" && !Perm.can(b, "roster", "view") {
+                                Say.tell(I18n.t("명부를 볼 권한이 없습니다"))
+                            } else if k == "ranks" && !Perm.can(b, "ranks", "write") {
+                                Say.tell(I18n.t("등급을 설정할 권한이 없습니다"))
+                            } else { onOpen(k) }
                         }.buttonStyle(.bordered)
                     }
                 }
