@@ -83,7 +83,7 @@ fun BoardScreen(boatId: String, onClose: () -> Unit) {
                 val nc = Board.comments(p).size
                 Column(Modifier.fillMaxWidth().clickable { open = p.s("id") }.padding(vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OChip(t(Board.kindName(p.s("kind"))))
+                        OChip(t(Board.kindName(p.s("kind"))), if (p.s("kind") == "notice") "notice" else "")
                         Text(p.s("title") ?: "", Modifier.weight(1f, false), fontWeight = FontWeight.SemiBold)
                         if (nc > 0) OChip(t("댓글 {n}").replace("{n}", nc.toString()))
                     }
@@ -120,7 +120,7 @@ private fun PostView(b: JsonObject, id: String, onClose: () -> Unit, onEdit: () 
     }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OChip(t(Board.kindName(p.s("kind"))))
+                OChip(t(Board.kindName(p.s("kind"))), if (p.s("kind") == "notice") "notice" else "")
                 if (p["pub"]?.jsonPrimitive?.booleanOrNull == true) OChip(t("공개"))
                 Text((p.s("byName") ?: "") + " · " + Board.date(p), fontSize = 12.sp, color = sem.muted)
             }

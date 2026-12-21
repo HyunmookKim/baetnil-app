@@ -10,7 +10,7 @@ import UIKit
  */
 
 // 옛 앱 BOAT_TABS2 — [키, 이름, 있어야 하는 권한]. 등급이 낮은 사람에게는 아예 안 보인다.
-let CREW_TABS: [(String, String, String)] = [("roster", "회원명부", "roster"), ("ranks", "등급 설정", "ranks"), ("tasks", "할일", ""),
+let CREW_TABS: [(String, String, String)] = [("roster", "회원명부", "roster"), ("ranks", "등급 설정", "ranks"), ("board", "게시판", "board"), ("tasks", "할일", ""),
                                              ("joins", "참여신청", "members"), ("publish", "공개설정", "publish")]
 
 struct CrewTabs: View {
@@ -31,6 +31,8 @@ struct CrewTabs: View {
                                 Say.tell(I18n.t("명부를 볼 권한이 없습니다"))
                             } else if k == "ranks" && !Perm.can(b, "ranks", "write") {
                                 Say.tell(I18n.t("등급을 설정할 권한이 없습니다"))
+                            } else if k == "board" && !Perm.can(b, "board", "view") {
+                                Say.tell(I18n.t("게시판을 볼 권한이 없습니다"))
                             } else { onOpen(k) }
                         }.buttonStyle(.bordered)
                     }
@@ -48,6 +50,7 @@ struct CrewDest: View {
         switch k {
         case "roster": RosterScreen(boatId: boatId)
         case "ranks": RanksScreen(boatId: boatId)
+        case "board": BoardScreen(boatId: boatId)     // 옛 openBoard — 배 게시판
         case "tasks": MyTasksScreen()
         case "joins": JoinReqsScreen(boatId: boatId)
         case "spec": SpecScreen(boatId: boatId)       // 옛 계류장 › 제원 (openBoat('spec'))
