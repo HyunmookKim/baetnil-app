@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #221
+결과: failure
+커밋: 9b92873 연락처 기록: 옛 앱처럼 사이트 줄 밑에 전화 걸기 · 메일 쓰기 · 사이트 열기 (두 앱)
+시작: 2026-12-21T17:26:19Z · 끝: 2026-12-21T18:50:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50857750864
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+
