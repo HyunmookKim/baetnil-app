@@ -68,6 +68,14 @@ data class Kind(
     val foot: (@Composable (JsonObject, Boolean, (JsonObject) -> Unit) -> Unit)? = null,
 )
 
+// 빈 화면 글 — 사전 글자 그대로 (<b>…</b> 는 굵게). boldJoin 으로 이은 줄은 앞 글자를 굵게, 뒤 글자를 이어 붙인다 (옛 emptybox)
+fun boldJoin(a: String, b: String) = "\u0001" + a + "\u0002" + b
+fun emptyLine(s: String): androidx.compose.ui.text.AnnotatedString {
+    if (!s.startsWith("\u0001")) return Rich.safe(t(s))
+    val a = s.substring(1).substringBefore("\u0002"); val b = s.substringAfter("\u0002")
+    return Rich.safe("<b>" + t(a).replace("<", "&lt;") + "</b> " + t(b).replace("<", "&lt;"))
+}
+
 fun today(): String = java.time.LocalDate.now().toString()
 fun nowHM(): String = java.time.LocalTime.now().let { "%02d:%02d".format(it.hour, it.minute) }
 
@@ -168,7 +176,7 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
                 Card(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                     Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (k.emptyTitle.isNotEmpty()) Text(t(k.emptyTitle), fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                        k.emptyLines.forEach { Text(t(it), textAlign = TextAlign.Center) }
+                        k.emptyLines.forEach { Text(emptyLine(it), textAlign = TextAlign.Center) }
                         if (!locked && k.addLabel.isNotEmpty()) OutlinedButton({ add() }) { Text(t(k.addLabel)) }
                     }
                 }

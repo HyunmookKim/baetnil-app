@@ -64,7 +64,7 @@ object Kinds {
         fresh = { obj("id" to Store.newId(), "typ" to "log", "date" to today(), "title" to "", "gearId" to "", "maintId" to "", "repairId" to "",
             "how" to empty, "hard" to 0, "work" to "", "cost" to "", "used" to "", "note" to "", "photos" to empty, "pub" to false) },
         order = { l -> l.sortedByDescending { it.s("date") ?: "" } },
-        emptyTitle = "정비수첩", emptyLines = listOf("작업 한 번에 한 건입니다. 오늘 무엇을 어떻게 했는지 사진과 함께 기록합니다.",
+        emptyTitle = "정비수첩", emptyLines = listOf("<b>작업 한 번에 한 건</b>입니다. 오늘 무엇을 어떻게 했는지 사진과 함께 기록합니다.",
             "다음에 같은 일을 할 때 그대로 보고 따라 하면 됩니다.", "정기점검·수리 화면의 「+ 정비수첩」을 누르면 그 항목과 연결된 채로 시작합니다."),
         addLabel = "+ 정비수첩")
 
@@ -81,7 +81,9 @@ object Kinds {
             F("note", "메모", FT.Multi)),
         fresh = { obj("id" to Store.newId(), "grp" to "", "title" to "", "status" to "open", "note" to "", "photos" to empty, "pin" to null, "created" to today(), "doneDate" to "") },
         order = { l -> l.sortedWith(compareBy<JsonObject> { if (it.s("status") == "done") 1 else 0 }.thenByDescending { it.s("created") ?: "" }) },
-        emptyTitle = "수리목록", emptyLines = listOf("고장 → 진행 중 → 완료", "사진과 도면 위치를 함께 남겨 두면 나중에 같은 문제가 생겼을 때 참고가 됩니다."),
+        // 옛 renderRepairList 빈 화면 — 「고장이나 손상을 …」 줄 밑에 굵은 「고장 → 진행 중 → 완료」 + 「순으로 …」
+        emptyTitle = "수리목록", emptyLines = listOf("고장이나 손상을 발견했을 때 기록하는 곳입니다.", boldJoin("고장 → 진행 중 → 완료", "순으로 상태를 바꿔 가며 관리합니다."),
+            "사진과 도면 위치를 함께 남겨 두면 나중에 같은 문제가 생겼을 때 참고가 됩니다."),
         addLabel = "+ 고장",
         // 옛 앱 openMR('repair') — 완료 날짜는 완료일 때만
         fieldsOf = { o -> listOf(F("title", "내용", ph = "고장·수리 내용"), F("status", "상태", FT.Select, STATUS, help = "status"), F("created", "발견", FT.Date)) +
@@ -220,7 +222,7 @@ object Kinds {
             "manual" -> GearLinks(o, edit)
         } },
         foot = { o, edit, set -> GearActs(o, edit, set) },
-        emptyTitle = "장비", emptyLines = listOf("배에 설치된 장비(엔진, 윈치, 플로터, 빌지펌프 등)를 기록하는 곳입니다.",
+        emptyTitle = "장비", emptyLines = listOf("배에 <b>설치된 장비</b>(엔진, 윈치, 플로터, 빌지펌프 등)를 기록하는 곳입니다.",
             "제조사와 모델, 일련번호를 한 번 입력해 두면 부품을 살 때나 수리를 맡길 때 다시 찾지 않아도 됩니다.",
             "장비마다 정비·수리 기록이 연결되고, 도면에 위치를 표시할 수 있습니다."),
         addLabel = "+ 장비")
@@ -285,6 +287,9 @@ object Kinds {
         fresh = { obj("id" to Store.newId(), "grp" to "기타", "name" to "", "months" to 12, "unit" to "m", "lastDate" to "",
             "note" to "", "photos" to empty, "pin" to null, "history" to empty, "seed" to false) },
         order = { l -> l.sortedWith(compareBy<JsonObject> { it.s("grp") ?: "" }.thenBy { it.s("name") ?: "" }) },
+        // 옛 renderMaintList 빈 화면 (emptybox)
+        emptyTitle = "정기점검", emptyLines = listOf("엔진오일, 아연 아노드처럼 <b>주기가 정해진 정비</b>를 등록해 두는 곳입니다.",
+            "마지막 점검일을 입력하면 다음 예정일과 남은 기간을 알려 드립니다.", "기한이 지나면 빨간색, 30일 이내면 노란색으로 표시됩니다."),
         addLabel = "+ 정기점검",
         // 옛 앱 mrComplete — 지난 날짜를 이력에 남기고 오늘로
         acts = { listOf("완료 처리" to { o ->
@@ -337,7 +342,8 @@ object Kinds {
             "used" to "", "price" to "", "cur" to "원", "bought" to "", "text" to "", "bad" to "", "note" to "", "photos" to empty,
             "gearId" to "", "itemId" to "", "pubPrice" to false, "date" to today()) },
         order = { l -> l.sortedByDescending { it.s("date") ?: "" } },
-        emptyTitle = "리뷰", emptyLines = listOf("사용해 본 제품", "장비를 열고 「+ 제품 리뷰」를 누르면 제조사·모델이 자동으로 입력됩니다."),
+        emptyTitle = "리뷰", emptyLines = listOf("배에서 <b>사용해 본 제품</b>(임펠러, 필터, 로프, 도료 등)의 성능과 내구성을 기록하는 곳입니다.",
+            "제조사와 모델을 입력하면 그 제품으로 검색할 수 있습니다.", "장비를 열고 「+ 제품 리뷰」를 누르면 제조사·모델이 자동으로 입력됩니다."),
         addLabel = "+ 제품 리뷰", onSet = pubSet,
         // 옛 rvFullBar — 「얼마나 채웠나」 띠. 야단치지 않는다 — 무엇을 더 쓰면 좋은지만 말한다
         foot = { o, _, _ ->
@@ -439,6 +445,7 @@ object Kinds {
         name = { it.s("name") ?: "" }, sub = { o -> listOfNotNull(o.s("phone")?.ifBlank { null }, o.s("email")?.ifBlank { null }).joinToString(" · ") },
         fields = listOf(F("name", "이름"), F("phone", "전화"), F("email", "메일"), F("site", "사이트"), F("note", "메모", FT.Multi)),
         fresh = { obj("id" to Store.newId(), "name" to "", "phone" to "", "email" to "", "site" to "", "note" to "") },
+        emptyLines = listOf("마리나 · VTS · 해경 · 보험 · 부품상 번호를 저장해 두세요"),     // 옛 renderContacts 빈 줄
         addLabel = "+ 연락처")
 
     val vdoc = Kind("vdoc", "vdocs", "문서",
