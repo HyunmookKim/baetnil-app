@@ -45,6 +45,7 @@ struct CrewDest: View {
         case "joins": JoinReqsScreen(boatId: boatId)
         case "spec": SpecScreen(boatId: boatId)       // 옛 계류장 › 제원 (openBoat('spec'))
         case "intro": IntroScreen(boatId: boatId)     // 옛 계류장 › 배 소개 (openBoat('intro'))
+        case "ci": CiEditScreen(boatId: boatId)       // 옛 openCiEdit — 연락처 수정
         default: PublishScreen(boatId: boatId)
         }
     }

@@ -226,6 +226,8 @@ struct BoatInfo: View {
                                 HelpBtn(key: "model")  // 옛 helpBtn('model')
                             }
                         }
+                        // 옛 앱 openBoat('info') — 연락처 줄 (전화 · 이메일 · 인스타그램 · 카카오톡 … 맨 위가 대표)
+                        BoatCiRow(b: b, locked: locked) { crew = "ci" }
                         // 옛 앱 openBoat('info') — 배 둘러보기 · 영업용 두 줄
                         BoatPubRows(b: b) { pub = true }
                         // 옛 앱 openBoat('info') — 참여 코드 · 신청 받기 · 함께 관리

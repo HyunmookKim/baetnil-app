@@ -1,0 +1,180 @@
+import SwiftUI
+
+/*
+ * ===== 배 연락처 (옛 CI_KINDS · CI_MAX · ciList · ciClean · ciRowsHtml · openCiEdit · paintCiEdit · ciSet · ciAdd · ciDel · ciMove · ciSave 그대로)
+ *   ★ 자료: b.cinfo = [{ t:종류, v:값, lab:용도, cl:직접 입력한 용도 }] — 맨 위가 대표.
+ *     예전 한 칸(b.phone)은 그대로 둔다 — 대표 전화를 늘 b.phone 에도 넣어, 옛 버전 앱 · 옛 공개 사본이 그대로 읽는다.
+ *   ★ 공개는 예전처럼 공개 설정 「연락처」 하나가 정한다(기본 꺼짐 — 5.32).
+ *   ★★★ 5.36 — 용도는 그 연락처 바로 위 이름 자리에. 「직접 입력」 을 고르면 용도 칸 그 자리가 글 칸으로 바뀐다.
+ */
+enum Ci {
+    static let MAX = 10
+    // 옛 CI_KINDS 의 ph · type
+    private static let PH: [String: String] = ["tel": "예: 010-1234-5678", "email": "예: name@example.com", "insta": "예: @baetnil", "kakao": "예: open.kakao.com/o/…",
+                                               "fb": "예: facebook.com/…", "yt": "예: youtube.com/@…", "web": "예: baetnil.com", "etc": "https://"]
+    static func ph(_ k: String) -> String { PH[k] ?? "예: 010-1234-5678" }
+    static func kb(_ k: String) -> UIKeyboardType { k == "tel" ? .phonePad : k == "email" ? .emailAddress : k == "insta" ? .asciiCapable : .URL }
+    // 옛 ciList — 배의 연락처 목록 (없으면 옛 한 칸을 첫 줄로)
+    static func list(_ b: J?) -> [[String: Any]] {
+        if let a = b?.o["cinfo"] as? [Any] {
+            return a.compactMap { $0 as? [String: Any] }.filter { !Val.str($0["v"]).trimmingCharacters(in: .whitespaces).isEmpty }
+        }
+        let p = (b?.s("phone") ?? "").trimmingCharacters(in: .whitespaces)
+        return p.isEmpty ? [] : [["t": "tel", "v": p, "lab": ""]]
+    }
+    private static func full(_ pat: String, _ v: String) -> Bool { v.range(of: "^" + pat + "$", options: .regularExpression) != nil }
+    // 옛 ciClean — 값을 다듬고 맞는지 본다 → (v, err)
+    static func clean(_ kind: String, _ raw: String) -> (String, String?) {
+        var v = raw.trimmingCharacters(in: .whitespaces)
+        if v.isEmpty { return ("", nil) }
+        if kind == "tel" { return (v, full("\\+?[0-9][0-9 ()\\-.]{4,24}", v) ? nil : I18n.t("전화번호를 확인해 주세요")) }
+        if kind == "email" { return (v, full("[^\\s@]+@[^\\s@]+\\.[^\\s@]+", v) ? nil : I18n.t("이메일 주소를 확인해 주세요")) }
+        if kind == "insta" {
+            // @아이디만 넣어도 되고 주소를 넣어도 된다 → 아이디만 남긴다 (영문 · 숫자 · 마침표 · 밑줄 30자까지)
+            v = v.replacingOccurrences(of: "^https?://(www\\.)?instagram\\.com/", with: "", options: [.regularExpression, .caseInsensitive])
+            if v.hasPrefix("@") { v.removeFirst() }
+            v = v.replacingOccurrences(of: "[/?#].*$", with: "", options: .regularExpression)
+            return full("[A-Za-z0-9._]{1,30}", v) ? (v, nil) : (raw.trimmingCharacters(in: .whitespaces), I18n.t("인스타그램 아이디를 확인해 주세요"))
+        }
+        if v.range(of: "^https?://", options: [.regularExpression, .caseInsensitive]) == nil { v = "https://" + v }
+        let host = URL(string: v)?.host ?? ""
+        if !host.contains(".") { return (raw.trimmingCharacters(in: .whitespaces), I18n.t("주소를 확인해 주세요")) }
+        if kind == "kakao" && host.range(of: "(^|\\.)kakao\\.com$", options: [.regularExpression, .caseInsensitive]) == nil {
+            return (raw.trimmingCharacters(in: .whitespaces), I18n.t("카카오톡 오픈채팅(open.kakao.com) 또는 채널(pf.kakao.com) 주소를 넣어 주세요"))
+        }
+        return (v, nil)
+    }
+    struct D: Identifiable { let id = UUID(); var t = "tel"; var v = ""; var lab = ""; var cl = "" }
+}
+
+// 옛 ciRowsHtml — 한 줄 (보기)
+struct CiRows: View {
+    let list: [[String: Any]]
+    @Environment(\.openURL) private var openURL
+    var body: some View {
+        ForEach(Array(list.enumerated()), id: \.offset) { i, c in
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(head(c)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                    if i == 0 && list.count > 1 { OChip(s: I18n.t("대표"), kind: "good") }
+                }
+                Button(Oth.ciShow(c)) { if let u = Oth.ciHref(c) { openURL(u) } }.fontWeight(.semibold)
+            }
+        }
+    }
+    private func head(_ c: [String: Any]) -> String {
+        let lab = Oth.ciLabName(c)
+        let k = I18n.t(Oth.ciKindName(Val.str(c["t"])))
+        return lab.isEmpty ? k : k + " · " + lab
+    }
+}
+
+// 옛 openBoat('info') — 연락처 줄 · 목록 · 공개 안내
+struct BoatCiRow: View {
+    let b: J; let locked: Bool; let onEdit: () -> Void
+    var body: some View {
+        let list = Ci.list(b)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(I18n.t("연락처")).foregroundStyle(Sem.cur.muted)
+                Spacer()
+                if !locked { Button(I18n.t(list.isEmpty ? "+ 연락처 추가" : "연락처 수정"), action: onEdit).buttonStyle(.bordered) }
+            }
+            if !list.isEmpty { CiRows(list: list) }
+            Text(I18n.t(Pub.pubOn(b, "phone") ? "배 공개 설정에서 연락처가 켜져 있습니다. 「남의 배」에서 이 번호가 표시됩니다."
+                        : "배 공개 설정에서 연락처를 켜야 다른 사람에게 표시됩니다. 켜지 않으면 공개되지 않습니다."))
+                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+        }
+    }
+}
+
+// 옛 paintCiEdit — 구글 주소록처럼 줄마다 종류 · 용도 · 내용, 아래 「+ 연락처 추가」
+struct CiEditScreen: View {
+    let boatId: String
+    @ObservedObject private var st = Store.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft: [Ci.D] = []
+    @State private var errs: [UUID: String] = [:]
+    @State private var loaded = false
+    private func load() {
+        if loaded { return }
+        loaded = true
+        let b = st.boats.first { $0.id == boatId }
+        draft = Ci.list(b).map { c in Ci.D(t: Val.str(c["t"]).isEmpty ? "tel" : Val.str(c["t"]), v: Val.str(c["v"]), lab: Val.str(c["lab"]), cl: Val.str(c["cl"])) }
+        if draft.isEmpty { draft.append(Ci.D()) }
+    }
+    private func save() {
+        guard let b = st.boats.first(where: { $0.id == boatId }) else { return }
+        var out: [[String: Any]] = []
+        var e: [UUID: String] = [:]
+        for c in draft {
+            let r = Ci.clean(c.t, c.v)
+            if let err = r.1 { e[c.id] = err; continue }
+            if r.0.isEmpty { continue }                       // 빈 줄은 버린다
+            var o: [String: Any] = ["t": c.t, "v": r.0]
+            let cl = String(c.cl.trimmingCharacters(in: .whitespaces).prefix(20))
+            if !c.lab.isEmpty && !(c.lab == "custom" && cl.isEmpty) { o["lab"] = c.lab }
+            if c.lab == "custom" && !cl.isEmpty { o["cl"] = cl }
+            out.append(o)
+        }
+        errs = e
+        if !e.isEmpty { return }
+        let tel = out.first { Val.str($0["t"]) == "tel" }
+        Store.shared.saveBoat(b.with(["cinfo": out, "phone": Val.str(tel?["v"])]))   // 옛 버전 · 옛 공개 사본이 읽는 한 칸
+        Say.snack(I18n.t("저장했습니다"), "good")
+        dismiss()
+    }
+    var body: some View {
+        Form {
+            Text(I18n.t("맨 위 연락처가 대표 연락처입니다.") + " " + I18n.t("공개 설정에서 연락처를 켜야 다른 사람에게 표시됩니다."))
+                .font(.footnote).foregroundStyle(Sem.cur.muted)
+            ForEach($draft) { $d in
+                let id = d.id
+                Section { CiLine(d: $d, first: draft.first?.id == id, err: errs[id], up: { up(id) }, del: { draft.removeAll { $0.id == id } }) }
+            }
+            if draft.count < Ci.MAX { Button(I18n.t("+ 연락처 추가")) { draft.append(Ci.D()) } }
+        }
+        .navigationTitle(I18n.t("연락처 수정")).navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) { save() } } }
+        .onAppear { load() }
+    }
+    private func up(_ id: UUID) {
+        guard let i = draft.firstIndex(where: { $0.id == id }), i > 0 else { return }
+        let x = draft.remove(at: i); draft.insert(x, at: i - 1)
+    }
+}
+
+private struct CiLine: View {
+    @Binding var d: Ci.D
+    let first: Bool; let err: String?
+    let up: () -> Void; let del: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Menu { ForEach(Oth.CI_KINDS, id: \.0) { k, n in Button(I18n.t(n)) { d.t = k } } } label: { box(I18n.t(Oth.ciKindName(d.t))) }
+                if d.lab == "custom" {
+                    HStack(spacing: 4) {
+                        TextField(I18n.t("직접 입력"), text: $d.cl).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                        Button("▾") { d.lab = "" }      // ▾ 를 누르면 다시 목록에서 고른다
+                    }
+                } else {
+                    Menu { ForEach(Oth.CI_LABS, id: \.0) { k, n in Button(I18n.t(n)) { d.lab = k } } } label: { box(labName) }
+                }
+            }
+            TextField(I18n.t(Ci.ph(d.t)), text: $d.v).font(.system(size: 16)).keyboardType(Ci.kb(d.t))
+                .textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.roundedBorder)
+            if let err { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
+            HStack(spacing: 8) {
+                Spacer()
+                if first { OChip(s: I18n.t("대표"), kind: "good") } else { Button(I18n.t("위로 이동"), action: up).buttonStyle(.bordered) }
+                Button(I18n.t("삭제"), role: .destructive, action: del).buttonStyle(.bordered)
+            }
+        }
+    }
+    private var labName: String { I18n.t(Oth.CI_LABS.first { $0.0 == d.lab }?.1 ?? "선택 안 함") }
+    private func box(_ s: String) -> some View {
+        Text(s + " ▾").font(.system(size: 16)).foregroundStyle(Sem.cur.text).lineLimit(1)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Sem.cur.muted.opacity(0.6), lineWidth: 1))
+    }
+}
