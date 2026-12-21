@@ -157,7 +157,7 @@ final class Store: ObservableObject {
     //   ③ 그래도 모르면 '' — 짐작하지 않는다
     var cc: String { Store.ccFor(boat?.n("lat"), boat?.n("lon")) }
     nonisolated static func ccFor(_ la: Double?, _ lo: Double?) -> String {
-        if let v = UserDefaults.standard.string(forKey: "bt_cc"), Berth.COUNTRIES.contains(where: { $0.k == v }) { return v }
+        if let v = UserDefaults.standard.string(forKey: "bt_cc"), Berth.COUNTRIES.contains(where: { $0.k == v }) || Cc.valid(v) { return v }
         if la != nil, lo != nil { let k = Berth.countryAt(la, lo); if !k.isEmpty { return k } }
         return ""
     }
@@ -167,7 +167,8 @@ final class Store: ObservableObject {
     private func llSync() { Store.boatLL = (boat?.n("lat"), boat?.n("lon")) }
     // 옛 setCc — 「선택 안 함」('') 이면 지운다 (그때는 배가 매인 자리로 짐작한다)
     func setCc(_ v: String) {
-        if !v.isEmpty && !Berth.COUNTRIES.contains(where: { $0.k == v }) { return }
+        // ★ 옛 ccValid — 한국 · 일본 · 러시아 말고 다른 나라도 고를 수 있다 (옛 CC_ALL, Cc.swift)
+        if !v.isEmpty && !Berth.COUNTRIES.contains(where: { $0.k == v }) && !Cc.valid(v) { return }
         if v.isEmpty { UserDefaults.standard.removeObject(forKey: "bt_cc") } else { UserDefaults.standard.set(v, forKey: "bt_cc") }
         objectWillChange.send()
     }

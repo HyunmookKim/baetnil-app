@@ -157,7 +157,7 @@ struct SettingsView: View {
                         HStack {
                             Text(I18n.t("국가")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
                             Spacer()
-                            Text(COUNTRIES.first { $0.0 == st.cc }.map { I18n.t($0.1) } ?? I18n.t("선택 안 함")).foregroundStyle(Sem.cur.muted)
+                            Text(COUNTRIES.first { $0.0 == st.cc }.map { I18n.t($0.1) } ?? (Cc.name(st.cc).isEmpty ? I18n.t("선택 안 함") : Cc.name(st.cc))).foregroundStyle(Sem.cur.muted)
                         }
                     }
                 }
@@ -255,6 +255,7 @@ struct SettingsView: View {
 //   ★ 그래서 나라를 바꿔도 연락처·점검표는 그대로다. 「되돌리기」 를 **눌렀을 때만** 바뀐다.
 private struct CcView: View {
     @ObservedObject private var st = Store.shared
+    private func ccOthers(_ cur: String) -> [(String, String)] { Cc.options(cur).filter { o in !COUNTRIES.contains { $0.0 == o.0 } } }
     var body: some View {
         let cur = st.cc
         List {
@@ -269,6 +270,11 @@ private struct CcView: View {
                         }.buttonStyle(.bordered)
                     }
                 }
+                // 옛 openCc — 「다른 국가 또는 지역」 (옛 ccOtherOpts — 한국 · 일본 · 러시아 말고 나머지 나라)
+                Picker(I18n.t("다른 국가 또는 지역"), selection: Binding(get: { COUNTRIES.contains { $0.0 == cur } ? "" : cur }, set: { if !$0.isEmpty { st.setCc($0) } })) {
+                    Text(I18n.t("선택")).tag("")
+                    ForEach(ccOthers(cur), id: \.0) { k, n in Text(n).tag(k) }
+                }.pickerStyle(.navigationLink)
             } footer: {
                 Text(I18n.t("이 국가의 긴급 연락처와 출항 전 점검표가 기본으로 입력됩니다.") + "\n" + I18n.t("국가를 바꿔도 이미 입력하신 내용은 그대로 유지됩니다."))
                     .font(.system(size: 14))

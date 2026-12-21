@@ -31,6 +31,7 @@ struct BaetnilApp: App {
     @AppStorage("bt_welcome") private var welcomed = false
     // ★ HANDOFF 11 — 옛 앱이 이 기기에 남긴 자료를 처음 한 번 옮긴다. 옮기는 동안은 빈 바탕만 (첫 화면 · 배 목록이 옛 자료를 보고 정해진다)
     @State private var moved = !OldData.needed()
+    @State private var setupNow = false
     @StateObject private var look = Store.shared
     var body: some Scene {
         WindowGroup {
@@ -44,7 +45,12 @@ struct BaetnilApp: App {
                             Store.shared.kick()
                         }
                     }
-                } else if welcomed || Login.user != nil { ShellView { welcomed = false } } else { WelcomeView { welcomed = true; Store.shared.kick(); Task { await Loc.pushAgree() } } }
+                } else if setupNow && welcomed {
+                    // ★ 5.31 — 처음 켠 분: 로그인 화면 → (로그인 또는 나중에 하기) → 말 · 나라 고르기 (옛 afterWelcome · openSetup)
+                    SetupView { setupNow = false }
+                } else if welcomed || Login.user != nil { ShellView { welcomed = false } } else {
+                    WelcomeView { welcomed = true; Store.shared.kick(); Task { await Loc.pushAgree() }; if !setupDone() { setupNow = true } }
+                }
             }
             // 옛 #mobOv — 사람 빠짐 화면은 어느 화면 위에서든 덮는다
             .overlay { MobLayer() }
