@@ -205,6 +205,7 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
             "joins" -> JoinReqsScreen(boatId) { crew = "" }
             "spec" -> SpecScreen(boatId) { crew = "" }       // 옛 계류장 › 제원 (openBoat('spec'))
             "intro" -> IntroScreen(boatId, { crew = ""; pub = true }) { crew = "" }   // 옛 계류장 › 배 소개 (openBoat('intro'))
+            "ci" -> CiEditScreen(b) { crew = "" }            // 옛 openCiEdit — 연락처 수정
             else -> PublishScreen(boatId) { crew = "" }
         }
         return
@@ -235,6 +236,8 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
                 YearPick(year, true, Modifier.width(110.dp)) { y -> field("year", y?.let { JsonPrimitive(it) } ?: JsonNull) }
                 HelpBtn("model")  // 옛 helpBtn('model')
             }
+            // 옛 앱 openBoat('info') — 연락처 줄 (전화 · 이메일 · 인스타그램 · 카카오톡 … 맨 위가 대표)
+            BoatCiRow(b, locked) { crew = "ci" }
             // 옛 앱 openBoat('info') — 배 둘러보기 · 영업용 줄
             BoatPubRows(b) { pub = true }
             // 옛 앱 openBoat('info') — 참여 코드 · 신청 받기 · 함께 관리
