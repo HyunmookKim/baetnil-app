@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.serialization.json.*
 import kr.baetnil.app.data.*
 import kr.baetnil.app.t
+import kr.baetnil.app.I18n
 
 // ★ 오늘 — 옛 앱 renderHome 카드 차례 그대로: 출항 가능 여부 → 체크리스트 → 곧 만료되는 서류 → 재고 부족 → 곧 해야 할 정비 → 수리 필요.
 //   글자 색도 옛 앱 그대로(지남·없음 #F05B52, 임박·진행중 #E8B33C). 카드를 누르면 그 화면으로 간다.
@@ -27,6 +28,7 @@ fun Today(onNewBoat: () -> Unit = {}, go: (main: Main, sub: String, inner: Strin
     val vdocs by Store.recs("vdocs").collectAsState(initial = emptyList())
     val maint by Store.recs("maint").collectAsState(initial = emptyList())
     val repair by Store.recs("repair").collectAsState(initial = emptyList())
+    val fuelRecs by Store.recs("fuel").collectAsState(initial = emptyList())     // 옛 renderHome 「연료」
     val tick by Store.ckTick.collectAsState()
     val sem = LocalSem.current
     val RED = sem.red; val AMBER = sem.amber
@@ -136,6 +138,35 @@ fun Today(onNewBoat: () -> Unit = {}, go: (main: Main, sub: String, inner: Strin
             HomeCard(t("곧 만료되는 서류"), t("문서"), { go(Main.Boat, "docs", "docs") }) {
                 dsoon.take(4).forEach { (d, due) -> Line(if (due.first == "late") t("{n}일 지남").replace("{n}", (-due.second).toString()) else t("{n}일 남음").replace("{n}", due.second.toString()),
                     if (due.first == "late") RED else AMBER, d.s("title")?.ifBlank { null } ?: t("서류")) }
+            }
+        }
+        // ── 연료 잔량 (★ 잔량은 「오늘 나갈 수 있나」 에 속한다. 탱크 용량을 안 적었거나 만탱크 기록이 없으면 아무것도 안 뜬다)
+        val fm = Fuel.model(boat, voyages, vr.runs, fuelRecs)
+        val gaugeOn = Fuel.how(boat) == "gauge"       // ★ 5.24 G — 계기판 게이지를 보는 배는 마지막으로 본 눈금
+        val mk = if (gaugeOn) fm.last else null
+        val fl = if (!gaugeOn) fm.left else null
+        if (mk != null) item(key = "fuelg") {
+            HomeCard(t("연료"), t("연료 기록"), { go(Main.Boat, "maint", "fuel") }) {
+                val eye = if (mk.kind == "full") "F" else if (mk.gauge.isNotEmpty()) Fuel.gaugeShow(mk.gauge) else Oth.nU(Math.round(mk.level ?: 0.0).toString(), "L")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(eye, fontWeight = FontWeight.Bold, color = Color(0xFF7FD1AC))
+                    Text(" " + t("연료 게이지") + " · " + mk.date + (if (mk.time.isNotEmpty()) " " + mk.time else ""), fontSize = 13.sp, color = sem.muted)
+                }
+            }
+        }
+        if (fl != null) item(key = "fuell") {
+            val tank = Fuel.tank(boat)
+            val pct = if (tank > 0) Math.round(fl.left / tank * 100).toInt() else null
+            val col = if (pct == null) Color(0xFF7FD1AC) else if (pct <= 20) Color(0xFFF05B52) else if (pct <= 40) Color(0xFFE8B33C) else Color(0xFF7FD1AC)
+            HomeCard(t("연료"), t("연료 기록"), { go(Main.Boat, "maint", "fuel") }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(Oth.nU(Math.round(fl.left).toString(), "L"), fontWeight = FontWeight.Bold, color = col)
+                    if (pct != null) Text(" " + I18n.tsub("탱크의 {n}%", mapOf("n" to pct)), fontSize = 13.sp, color = sem.muted)
+                }
+                // ★ 5.24 — 셈이 만탱크가 아니라 잔량 확인에서 시작하면 그렇게 말한다
+                Text(I18n.tsub(if (fl.fromKind == "level") "{d} 잔량 확인 후 {h} 가동" else "{d} 만탱크 후 {h} 가동",
+                    mapOf("d" to fl.from, "h" to Logic.durText(fl.since).ifEmpty { t("0분") })), fontSize = 13.sp, color = sem.muted)
+                if (pct != null && pct <= 20) Text(t("출항 전에 입력해 두는 것이 좋습니다."), fontSize = 13.sp, color = Color(0xFFF05B52))
             }
         }
         val low = Logic.stockLow(items)
