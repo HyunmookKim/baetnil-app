@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #212
-결과: failure
-커밋: e7d171a 두 앱: 날씨 아래 물때 안내(조화상수가 아닐 때 옛 wxwarn 근사값 글) · Open-Meteo 출처를 옛 글 그대로 …
-시작: 2026-12-21T16:58:22Z · 끝: 2026-12-21T18:05:46Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50852201818
+워크플로: 새 앱 빌드 (native-build) #223
+결과: success
+커밋: 169ed40 회원명부 · 등급 설정 단추: 옛 openRoster · openRanks 처럼 권한 없으면 말해 줌 (두 앱)
+시작: 2026-12-21T17:31:54Z · 끝: 2026-12-21T18:15:13Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50858795688
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,5 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → cancelled
-
