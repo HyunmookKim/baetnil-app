@@ -393,7 +393,13 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
             "gear" -> RecScreen(Kinds.gear)
             "maint" -> RecScreen(Kinds.maint)
             "review" -> RecScreen(Kinds.review)
-            "voyage" -> RecScreen(Kinds.voyage)
+            "voyage" -> {
+                // 옛 renderVoyage — 기간 · 항해 수 · 거리 · 엔진 시간 · 찾기 칸 · 「예정된 항해」 묶음
+                val vAll by Store.recs("voyage").collectAsState(initial = emptyList())
+                val vq by VoyPer.q.collectAsState()
+                RecScreen(Kinds.voyage, header = { VoyHead(vAll) }, hit = { VoyPer.hit(it, vq) }, plans = { kr.baetnil.app.data.Ride.isPlan(it) },
+                    noHit = if (vq.isNotBlank()) "찾은 항해가 없습니다." else "")
+            }
             "docs" -> RecScreen(Kinds.vdoc)
             "papers" -> PapersScreen()
             "contact" -> RecScreen(Kinds.contact)

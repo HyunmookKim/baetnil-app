@@ -246,6 +246,7 @@ object Store {
     }
     // 지금 배 — 화면 밖(값 단위 · 리뷰 단위 · 새 배 기본값)에서 바로 읽으려고 붙들어 둔다
     @Volatile private var boatNow: JsonObject? = null
+    fun boatNowOrNull(): JsonObject? = boatNow      // 목록 줄이 지금 배를 볼 때 (낚시배면 잡은 수)
     // 옛 앱 localStorage 의 보는 기준들 (bt_ehfrom@배 · bt_ehtot@배 …) — 이 기기에만
     fun prefGet(k: String): String? = prefs.getString(k, null)
     fun prefSet(k: String, v: String?) { prefs.edit().apply { if (v == null) remove(k) else putString(k, v) }.apply() }

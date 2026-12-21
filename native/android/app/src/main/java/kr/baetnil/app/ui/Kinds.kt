@@ -367,11 +367,36 @@ object Kinds {
         return head + " · " + (if (miss.isNotEmpty()) kr.baetnil.app.I18n.tsub("추가하면 좋은 항목: {what}", mapOf("what" to miss.joinToString(" · "))) else t("모두 입력하셨습니다."))
     }
 
-    // 옛 앱 voyName — 제목이 없으면 「출발 → 도착」
-    fun voyName(o: JsonObject) = o.s("title")?.ifBlank { null } ?: listOfNotNull(o.s("from")?.ifBlank { null }, o.s("to")?.ifBlank { null }).joinToString(" → ")
+    // ★★★ 옛 앱 voyName — 항해 한 건을 뭐라고 부를 것인가, 문 하나 (4.115)
+    //   한쪽만 적으셨으면 화살표를 안 그린다. 「부산 →」 은 어디로 갔는지 안 알려 준다.
+    fun voyName(o: JsonObject): String {
+        o.s("title")?.trim()?.ifEmpty { null }?.let { return it }
+        val a = (o.s("from") ?: "").trim(); val b = (o.s("to") ?: "").trim()
+        if (a.isNotEmpty() && b.isNotEmpty()) return "$a → $b"
+        if (a.isNotEmpty()) return I18n.tsub("{p} 출발", mapOf("p" to a))
+        if (b.isNotEmpty()) return I18n.tsub("{p} 도착", mapOf("p" to b))
+        val out = (o.s("timeOut") ?: "").trim(); val inn = (o.s("timeIn") ?: "").trim()
+        if (out.isNotEmpty() && inn.isNotEmpty() && out != inn) return "$out → $inn"
+        if (out.isNotEmpty()) return out + " " + t("출항")
+        return t("제목 없는 항해")
+    }
+    // 옛 renderVoyage row — 목록에는 제목과 날짜만 (낚시배는 잡은 수). 딱지: 예정 · 같이 타기 n자리 · 공개 단계
+    private fun voyChips(o: JsonObject, b: JsonObject?): List<Pair<String, String>> {
+        val l = ArrayList<Pair<String, String>>()
+        if (Ride.isPlan(o)) l.add(t("예정") to "")
+        if (o.b("rideOn")) l.add(t("같이 타기") + " " + I18n.tsub("{n}자리", mapOf("n" to ((o.n("rideN") ?: 1.0).toInt().let { if (it <= 0) 1 else it }))) to "good")
+        // ★ 4.70 — 딱지가 없는 줄이 「공개」인지 「아직 안 정함」인지 알 수 없다. 둘 다 적는다
+        if (Pub.pubOn(b, "voyage")) { val k = Pub.voyLv(o); l.add(t(Pub.pubLvOne(k).name) to (if (k == "com") "good" else "")) }
+        return l
+    }
+    private fun voySub(o: JsonObject, b: JsonObject?): String {
+        val n = if (Fish.isFishing(b)) Fish.total(o).sumOf { it.n } else 0
+        return (o.s("date")?.ifEmpty { null } ?: "—") + (if (n > 0) " · " + t("{n}마리").replace("{n}", n.toString()) else "")
+    }
     val voyage = Kind("voyage", "voyage", "항해일지",
         name = ::voyName,
-        sub = { o -> listOfNotNull(o.s("date"), o.s("nm")?.ifBlank { null }?.let { "$it NM" }, o.s("hours")?.ifBlank { null }?.let { "${it}h" }).joinToString(" · ") },
+        sub = { o -> voySub(o, Store.boatNowOrNull()) },
+        chip = { o, b -> voyChips(o, b) },
         fields = listOf(
             F("title", "제목", ph = "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다"),
             F("date", "날짜", FT.Date),
@@ -388,7 +413,7 @@ object Kinds {
         fresh = { obj("id" to Store.newId(), "date" to today(), "title" to "", "pub" to true, "from" to "", "to" to "", "nm" to "", "hours" to "",
             "engineH" to "", "crew" to "", "timeOut" to nowHM(), "timeIn" to "", "logs" to empty, "weather" to "", "note" to "", "photos" to empty,
             "wxOut" to null, "wxIn" to null, "posOut" to null, "posIn" to null) },
-        order = { l -> l.sortedByDescending { (it.s("date") ?: "") + (it.s("timeOut") ?: "") } },
+        order = { l -> l.sortedByDescending { VoyPer.key(it) } },     // 옛 voyNewFirst
         emptyLines = listOf("기록된 항해가 없습니다. 오른쪽 아래 [+]를 눌러 시작해 보세요."),
         // ★ 옛 앱 — 제목 밑 공개 줄 (pubLvRow), 종류 밑 위치 공개 줄 (posLvRow — 배의 항해일지 공개가 켜져 있을 때만)
         after = { f, o, edit, set -> when (f.key) { "title" -> PubLvRow("voyage", o, "voyage", "", edit, set); "kind" -> {

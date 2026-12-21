@@ -72,7 +72,9 @@ fun today(): String = java.time.LocalDate.now().toString()
 fun nowHM(): String = java.time.LocalTime.now().let { "%02d:%02d".format(it.hour, it.minute) }
 
 @Composable
-fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
+fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
+              // ★ 항해일지 — 찾기 칸(옛 voyHit) · 「예정된 항해」 · 「지난 항해」 묶음(옛 renderVoyage planBox)
+              hit: ((JsonObject) -> Boolean)? = null, plans: ((JsonObject) -> Boolean)? = null, noHit: String = "") {
     val all by Store.recs(k.coll).collectAsState(initial = emptyList())
     val locked by Store.locked.collectAsState()
     val vr by Logic.vrFlow.collectAsState()      // 정기점검 상태가 엔진 가동 기록을 따라 바뀐다
@@ -81,7 +83,10 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
     val sem = LocalSem.current
     var open by remember { mutableStateOf<JsonObject?>(null) }
     var isNew by remember { mutableStateOf(false) }
-    val rows = k.order(all.filter(k.match))
+    val rowsAll = k.order(all.filter(k.match)).filter { hit?.invoke(it) ?: true }
+    // 예정은 날짜가 가까운 것이 위로 (옛 voySoonFirst), 지난 항해는 최근 것이 위
+    val planRows = if (plans == null) emptyList() else rowsAll.filter(plans).reversed()
+    val rows = if (plans == null) rowsAll else rowsAll.filterNot(plans)
     // ★ 옛 앱 정기점검 · 장비 · 수리 — 목록 / 도면 (옛 maintView · gearView2 · repairView · mrToggleView)
     val pinKind = k.kind in setOf("gear", "maint", "repair")
     val views by PinMv.view.collectAsState()
@@ -151,7 +156,15 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentPadding = PaddingValues(bottom = 96.dp)) {
             header?.let { h -> item { h() } }
-            if (rows.isEmpty()) item {
+            if (planRows.isNotEmpty()) {
+                item { VoySec("예정된 항해") }
+                items(planRows, key = { "p" + (it.s("id") ?: "") }) { o -> RecRow(k, o, boatNow, vr, gdb) { isNew = false; open = o } }
+                item { VoySec("지난 항해") }
+            }
+            if (rows.isEmpty() && noHit.isNotEmpty()) item {
+                Text(t(noHit), Modifier.fillMaxWidth().padding(vertical = 18.dp), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            else if (rows.isEmpty()) item {
                 Card(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                     Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (k.emptyTitle.isNotEmpty()) Text(t(k.emptyTitle), fontWeight = FontWeight.Bold, fontSize = 17.sp)
@@ -160,29 +173,34 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null) {
                     }
                 }
             }
-            items(rows, key = { it.s("id") ?: "" }) { o ->
-                Column(Modifier.fillMaxWidth().clickable { isNew = false; open = o }.padding(vertical = 10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(k.name(o).ifBlank { t("(이름 없음)") }, Modifier.weight(1f, fill = false), fontWeight = FontWeight.SemiBold)
-                        // 옛 앱 정기점검 목록 — 이름 옆 「초안」 (seedb)
-                        if (k.kind == "maint" && o.b("seed")) { Spacer(Modifier.width(6.dp)); SeedBadge() }
-                        k.chip?.invoke(o, boatNow)?.forEach { (c, ck) ->
-                            Spacer(Modifier.width(6.dp))
-                            OChip(c, ck)
-                        }
-                        Spacer(Modifier.weight(1f))
-                        remember(o, vr, gdb) { k.badge?.invoke(o) }?.let { (txt, kk) ->
-                            Text(txt, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                                color = when (kk) { "late" -> sem.red; "soon" -> sem.amber; "ok" -> sem.green; else -> sem.muted })
-                        }
-                    }
-                    k.sub(o).takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                }
-                HorizontalDivider()
-            }
+            items(rows, key = { it.s("id") ?: "" }) { o -> RecRow(k, o, boatNow, vr, gdb) { isNew = false; open = o } }
         }
     }
     open?.let { o -> RecEdit(k, o, isNew, locked) { open = null } }
+}
+
+// 목록 한 줄 (이름 · 칩 · 상태 글자 · 아래 줄)
+@Composable
+private fun RecRow(k: Kind, o: JsonObject, boatNow: JsonObject?, vr: Any?, gdb: Any?, onOpen: () -> Unit) {
+    val sem = LocalSem.current
+    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(k.name(o).ifBlank { t("(이름 없음)") }, Modifier.weight(1f, fill = false), fontWeight = FontWeight.SemiBold)
+            // 옛 앱 정기점검 목록 — 이름 옆 「초안」 (seedb)
+            if (k.kind == "maint" && o.b("seed")) { Spacer(Modifier.width(6.dp)); SeedBadge() }
+            k.chip?.invoke(o, boatNow)?.forEach { (c, ck) ->
+                Spacer(Modifier.width(6.dp))
+                OChip(c, ck)
+            }
+            Spacer(Modifier.weight(1f))
+            remember(o, vr, gdb) { k.badge?.invoke(o) }?.let { (txt, kk) ->
+                Text(txt, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    color = when (kk) { "late" -> sem.red; "soon" -> sem.amber; "ok" -> sem.green; else -> sem.muted })
+            }
+        }
+        k.sub(o).takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+    HorizontalDivider()
 }
 
 @Composable
