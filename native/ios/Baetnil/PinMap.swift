@@ -210,6 +210,7 @@ struct MrMap: View {
     @State private var ty: CGFloat = 0
     @State private var availW: CGFloat = 0
     @ObservedObject private var drw = MrDraw.shared
+    @ObservedObject private var lkE = LkEdit.shared     // ★ 적재표 칸 그리기와 같은 되돌리기 (옛 undoStack 하나)
     @State private var drag: ShDrag? = nil
 
     private var cur: String { sub == "repair" ? "repair" : sub == "gear" ? "gear" : "maint" }
@@ -225,6 +226,7 @@ struct MrMap: View {
         let k = ns / s; tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; s = ns; clamp(W, H)
     }
     // 이 도면의 도형 — 표시가 없는 옛 도형 · 더 넣은 도면은 평면도로 본다 (옛 shMapOf · shOf)
+    private func allSh() -> [J] { shapes.rows.filter { !$0.b("gone") } }
     private func planOf(_ kind: String) -> [J] { shapes.rows.filter { !$0.b("gone") && (kind == "side" ? $0.s("map") == "side" : $0.s("map") != "side") } }
     // 옛 shCanEdit — 보기 전용이면 어디를 누르는지 알려 주고, 도형 잠금이면 그 자리에서 풀 수 있게 묻는다
     private func shCanEdit() -> Bool {
@@ -240,8 +242,7 @@ struct MrMap: View {
         if !shCanEdit() { return }
         let type = drw.tool; if !MrDraw.TYPES.contains(type) { return }
         if type == "line" { if abs(w) < 1 && abs(h) < 1 { return } } else { if abs(w) < 1 || abs(h) < 1 { return } }
-        let plan = planOf(kind)
-        drw.push(plan)
+        lkE.push(nil, allSh())
         let o: [String: Any] = ["id": MrDraw.newId(shapes.rows.filter { !$0.b("gone") }), "t": type, "map": kind == "side" ? "side" : "plan",
                                 "s": SH_STYLES[drw.style] != nil ? drw.style : "wall",
                                 "x": MrDraw.r1(x0), "y": MrDraw.r1(y0), "w": MrDraw.r1(w), "h": MrDraw.r1(h)]
@@ -257,7 +258,7 @@ struct MrMap: View {
             Task {
                 if await Say.ask(I18n.t("이 도형을 삭제할까요?\n\n도형은 그림일 뿐이므로 물품이나 정비 기록에는 영향이 없습니다."), ok: I18n.t("삭제"), warn: true) {
                     if !shCanEdit() { return }
-                    drw.push(planOf(kind)); store.purge("shapes", [sh])
+                    lkE.push(nil, allSh()); store.purge("shapes", [sh])
                 }
             }
             return
@@ -265,7 +266,7 @@ struct MrMap: View {
         if !shCanEdit() { return }
         let nx: J? = dd.mode == "move" ? MrDraw.moved(sh, dd.px - dd.x0, dd.py - dd.y0) : MrDraw.sized(sh, dd.ow + (dd.px - dd.x0), dd.oh + (dd.py - dd.y0))
         guard let nx else { return }
-        drw.push(plan); store.put("shapes", nx)
+        lkE.push(nil, allSh()); store.put("shapes", nx)
     }
     // 옛 mrDrawBind — 누른 자리에 도형이 있으면 잡고(오른쪽 아래 모서리면 크기), 없으면 새로 그린다
     private func drawEv(_ ph: Int, _ q: CGPoint, _ kind: String, _ ox: CGFloat, _ mw: CGFloat, _ mh: CGFloat) {
@@ -302,11 +303,10 @@ struct MrMap: View {
     }
     // 옛 #mrDrawTools — ↶ ↷ · 선 사각형 삼각형 · 벽 칸막이 점선 주의 표시 · 도면 🔓
     @ViewBuilder private func drawTools(_ kind: String, _ look: String) -> some View {
-        let plan = planOf(kind)
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                Button("↶") { if drw.locked { _ = shCanEdit() } else { drw.undo(plan) } }.buttonStyle(.bordered).disabled(drw.depth.0 == 0)
-                Button("↷") { if drw.locked { _ = shCanEdit() } else { drw.redo(plan) } }.buttonStyle(.bordered).disabled(drw.depth.1 == 0)
+                Button("↶") { if drw.locked { _ = shCanEdit() } else { lkE.undo(lockers.rows, allSh()) } }.buttonStyle(.bordered).disabled(lkE.depth.0 == 0)
+                Button("↷") { if drw.locked { _ = shCanEdit() } else { lkE.redo(lockers.rows, allSh()) } }.buttonStyle(.bordered).disabled(lkE.depth.1 == 0)
                 ForEach(["line", "rect", "tri"], id: \.self) { k in
                     Button(I18n.t(k == "line" ? "선" : k == "rect" ? "사각형" : "삼각형")) { drw.tool = k }.buttonStyle(.bordered).tint(drw.tool == k ? Color.accentColor : Color.gray).disabled(drw.locked)
                 }
@@ -345,7 +345,7 @@ struct MrMap: View {
                     Button(I18n.t(drw.on ? "그리기 완료" : "도면 그리기")) {
                         if !drw.on && rec == nil { Say.tell(I18n.t("먼저 도면을 선택하거나 올려 주세요")); return }
                         if !drw.on && pm.target != nil { pm.cancel() }     // 그리기를 켜면 핀 지정은 그만둔다
-                        if drw.on { drw.clear(); drag = nil }
+                        if drw.on { lkE.clear(); drag = nil }
                         drw.on.toggle()
                     }.buttonStyle(.bordered).tint(drw.on ? Color.accentColor : Color.gray)
                 }.padding(.horizontal, 2)

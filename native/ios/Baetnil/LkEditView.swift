@@ -16,11 +16,12 @@ struct LkDrag { var mode: String; var id: String?; var x0: Double; var y0: Doubl
     func setLock(_ v: Bool) { lkLocked = v; UserDefaults.standard.set(v ? "1" : "0", forKey: "bt_lklock") }
     // 옛 undoStack — 칸과 도형을 통째로 찍어 둔다 (40장까지)
     private let UNDO_MAX = 40
-    private var undoS: [([J], [J])] = []
-    private var redoS: [([J], [J])] = []
+    private var undoS: [([J]?, [J])] = []
+    private var redoS: [([J]?, [J])] = []
     @Published var depth = (0, 0)
     private func paint() { depth = (undoS.count, redoS.count) }
-    func push(_ lk: [J], _ sh: [J]) { undoS.append((lk, sh)); if undoS.count > UNDO_MAX { undoS.removeFirst() }; redoS = []; paint() }
+    // ★ 정비 화면 도면 그리기도 이 되돌리기 하나를 쓴다 (옛 undoStack 하나) — 그쪽은 칸 없이(nil) 찍는다
+    func push(_ lk: [J]?, _ sh: [J]) { undoS.append((lk, sh)); if undoS.count > UNDO_MAX { undoS.removeFirst() }; redoS = []; paint() }
     func clear() { undoS = []; redoS = []; paint() }
     private func apply(_ coll: String, _ now: [J], _ to: [J]) {
         let keep = Set(to.map { $0.id })
@@ -28,14 +29,16 @@ struct LkDrag { var mode: String; var id: String?; var x0: Double; var y0: Doubl
         if !gone.isEmpty { Store.shared.purge(coll, gone) }
         for x in to { Store.shared.put(coll, x) }
     }
-    func undo(_ lk: [J], _ sh: [J]) {
-        guard let x = undoS.popLast() else { return }
-        redoS.append((lk, sh)); apply("lockers", lk, x.0); apply("shapes", sh, x.1); paint()
+    // 칸을 찍어 둔 장일 때만, 그리고 지금 칸 목록이 있을 때만 칸을 갈아 끼운다
+    private func flip(_ fromUndo: Bool, _ lk: [J], _ sh: [J]) {
+        guard let x = fromUndo ? undoS.popLast() : redoS.popLast() else { return }
+        let lkNow: [J]? = (x.0 != nil && !lk.isEmpty) ? lk : nil
+        if fromUndo { redoS.append((lkNow, sh)) } else { undoS.append((lkNow, sh)) }
+        if let to = x.0, let now = lkNow { apply("lockers", now, to) }
+        apply("shapes", sh, x.1); paint()
     }
-    func redo(_ lk: [J], _ sh: [J]) {
-        guard let x = redoS.popLast() else { return }
-        undoS.append((lk, sh)); apply("lockers", lk, x.0); apply("shapes", sh, x.1); paint()
-    }
+    func undo(_ lk: [J], _ sh: [J]) { flip(true, lk, sh) }
+    func redo(_ lk: [J], _ sh: [J]) { flip(false, lk, sh) }
 
     nonisolated static func r1(_ v: Double) -> Double { (v * 10).rounded() / 10 }
     nonisolated static func box(_ l: J) -> [Double] { [l.n("x") ?? 0, l.n("y") ?? 0, l.n("w") ?? 0, l.n("h") ?? 0] }
