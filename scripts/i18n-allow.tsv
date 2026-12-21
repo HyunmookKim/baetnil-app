@@ -29,8 +29,6 @@ Kinds.kt	구입일
 Kinds.kt	배에 설치된 장비(엔진, 윈치, 플로터, 빌지펌프 등)를 기록하는 곳입니다.
 Kinds.swift	구입일
 Kinds.swift	배에 설치된 장비(엔진, 윈치, 플로터, 빌지펌프 등)를 기록하는 곳입니다.
-Kinds.swift	사용해 본 제품
-Kinds.swift	작업 한 번에 한 건입니다. 오늘 무엇을 어떻게 했는지 사진과 함께 기록합니다.
 Loc.kt	마다
 Loc.swift	마다
 Logic.kt	^(\\d{1,2})\\s*[:시]?\\s*(\\d{1,2})$

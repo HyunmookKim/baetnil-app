@@ -55,7 +55,7 @@ enum Kinds {
         fresh: { J(o: ["id": Store.newId(), "typ": "log", "date": today(), "title": "", "gearId": "", "maintId": "", "repairId": "",
                        "how": [Any](), "hard": 0, "work": "", "cost": "", "used": "", "note": "", "photos": [Any](), "pub": false]) },
         order: { $0.sorted { ($0.s("date") ?? "") > ($1.s("date") ?? "") } },
-        emptyTitle: "정비수첩", emptyLines: ["작업 한 번에 한 건입니다. 오늘 무엇을 어떻게 했는지 사진과 함께 기록합니다.",
+        emptyTitle: "정비수첩", emptyLines: ["<b>작업 한 번에 한 건</b>입니다. 오늘 무엇을 어떻게 했는지 사진과 함께 기록합니다.",
             "다음에 같은 일을 할 때 그대로 보고 따라 하면 됩니다.", "정기점검·수리 화면의 「+ 정비수첩」을 누르면 그 항목과 연결된 채로 시작합니다."],
         addLabel: "+ 정비수첩",
         onSet: mlogSet,
@@ -93,7 +93,9 @@ enum Kinds {
                  F(key: "note", label: "메모", type: .multi)],
         fresh: { J(o: ["id": Store.newId(), "grp": "", "title": "", "status": "open", "note": "", "photos": [Any](), "pin": NSNull(), "created": today(), "doneDate": ""]) },
         order: { $0.sorted { a, b in let x = a.s("status") == "done", y = b.s("status") == "done"; return x != y ? !x : (a.s("created") ?? "") > (b.s("created") ?? "") } },
-        emptyTitle: "수리목록", emptyLines: ["고장 → 진행 중 → 완료", "사진과 도면 위치를 함께 남겨 두면 나중에 같은 문제가 생겼을 때 참고가 됩니다."],
+        // 옛 renderRepairList 빈 화면 — 「고장이나 손상을 …」 줄 밑에 굵은 「고장 → 진행 중 → 완료」 + 「순으로 …」
+        emptyTitle: "수리목록", emptyLines: ["고장이나 손상을 발견했을 때 기록하는 곳입니다.", boldJoin("고장 → 진행 중 → 완료", "순으로 상태를 바꿔 가며 관리합니다."),
+            "사진과 도면 위치를 함께 남겨 두면 나중에 같은 문제가 생겼을 때 참고가 됩니다."],
         addLabel: "+ 고장",
         // 옛 앱 mrStatus — 완료로 바꾸면 완료일을 오늘로, 아니면 비운다
         onSet: { o, k, v in k == "status" ? o.with(["status": v, "doneDate": (v as? String) == "done" ? today() : ""]) : o.with([k: v]) },
@@ -274,7 +276,7 @@ enum Kinds {
         fresh: { J(o: ["id": Store.newId(), "typ": "gear", "name": "", "sys": "", "kind": "", "maker": "", "model": "", "sn": "", "since": "",
                        "note": "", "photos": [Any](), "pin": NSNull(), "manual": ""]) },
         order: gearOrder,
-        emptyTitle: "장비", emptyLines: ["배에 설치된 장비(엔진, 윈치, 플로터, 빌지펌프 등)를 기록하는 곳입니다.",
+        emptyTitle: "장비", emptyLines: ["배에 <b>설치된 장비</b>(엔진, 윈치, 플로터, 빌지펌프 등)를 기록하는 곳입니다.",
             "제조사와 모델, 일련번호를 한 번 입력해 두면 부품을 살 때나 수리를 맡길 때 다시 찾지 않아도 됩니다.",
             "장비마다 정비·수리 기록이 연결되고, 도면에 위치를 표시할 수 있습니다."],
         addLabel: "+ 장비",
@@ -333,6 +335,9 @@ enum Kinds {
         fresh: { J(o: ["id": Store.newId(), "grp": "기타", "name": "", "months": 12, "unit": "m", "lastDate": "", "note": "", "photos": [Any](),
                        "pin": NSNull(), "history": [Any](), "seed": false]) },
         order: { $0.sorted { (($0.s("grp") ?? ""), ($0.s("name") ?? "")) < (($1.s("grp") ?? ""), ($1.s("name") ?? "")) } },
+        // 옛 renderMaintList 빈 화면 (emptybox)
+        emptyTitle: "정기점검", emptyLines: ["엔진오일, 아연 아노드처럼 <b>주기가 정해진 정비</b>를 등록해 두는 곳입니다.",
+            "마지막 점검일을 입력하면 다음 예정일과 남은 기간을 알려 드립니다.", "기한이 지나면 빨간색, 30일 이내면 노란색으로 표시됩니다."],
         addLabel: "+ 정기점검",
         // 옛 앱 mrComplete — 지난 날짜를 이력에 남기고 오늘로
         acts: { _ in [("완료 처리", { o in
@@ -394,7 +399,8 @@ enum Kinds {
                        "price": "", "cur": "원", "bought": "", "text": "", "bad": "", "note": "", "photos": [Any](), "gearId": "", "itemId": "",
                        "pubPrice": false, "date": today()]) },
         order: { $0.sorted { ($0.s("date") ?? "") > ($1.s("date") ?? "") } },
-        emptyTitle: "리뷰", emptyLines: ["사용해 본 제품", "장비를 열고 「+ 제품 리뷰」를 누르면 제조사·모델이 자동으로 입력됩니다."],
+        emptyTitle: "리뷰", emptyLines: ["배에서 <b>사용해 본 제품</b>(임펠러, 필터, 로프, 도료 등)의 성능과 내구성을 기록하는 곳입니다.",
+            "제조사와 모델을 입력하면 그 제품으로 검색할 수 있습니다.", "장비를 열고 「+ 제품 리뷰」를 누르면 제조사·모델이 자동으로 입력됩니다."],
         addLabel: "+ 제품 리뷰", onSet: pubSet,
         fieldsOf: boatRvFields,
         // 옛 앱 rvBody — 맨 위에 공개 줄 (pubLvRow 'review')
@@ -540,6 +546,7 @@ enum Kinds {
         name: { $0.s("name") ?? "" }, sub: { o in [nz(o.s("phone")), nz(o.s("email"))].compactMap { $0 }.joined(separator: " · ") },
         fields: [F(key: "name", label: "이름"), F(key: "phone", label: "전화"), F(key: "email", label: "메일"), F(key: "site", label: "사이트"), F(key: "note", label: "메모", type: .multi)],
         fresh: { J(o: ["id": Store.newId(), "name": "", "phone": "", "email": "", "site": "", "note": ""]) },
+        emptyLines: ["마리나 · VTS · 해경 · 보험 · 부품상 번호를 저장해 두세요"],     // 옛 renderContacts 빈 줄
         addLabel: "+ 연락처")
 
     static let vdoc = Kind(kind: "vdoc", coll: "vdocs", title: "문서",

@@ -37,6 +37,16 @@ struct Kind {
     var foot: (@MainActor (J, Bool, @escaping (J) -> Void) -> AnyView)? = nil
 }
 
+// 빈 화면 글 — 사전 글자 그대로 (<b>…</b> 는 굵게). boldJoin 으로 이은 줄은 앞 글자를 굵게, 뒤 글자를 이어 붙인다 (옛 emptybox)
+func boldJoin(_ a: String, _ b: String) -> String { "\u{1}" + a + "\u{2}" + b }
+@MainActor func emptyLine(_ s: String) -> AttributedString {
+    guard s.hasPrefix("\u{1}") else { return Rich.safe(I18n.t(s)) }
+    let body = String(s.dropFirst())
+    let parts = body.components(separatedBy: "\u{2}")
+    let a = I18n.t(parts.first ?? "").replacingOccurrences(of: "<", with: "&lt;")
+    let b = I18n.t(parts.count > 1 ? parts[1] : "").replacingOccurrences(of: "<", with: "&lt;")
+    return Rich.safe("<b>" + a + "</b> " + b)
+}
 func today() -> String { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f.string(from: Date()) }
 func nowHM() -> String { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"; return f.string(from: Date()) }
 
@@ -164,7 +174,7 @@ struct RecScreen: View {
                 } else if rows.isEmpty {
                     VStack(spacing: 8) {
                         if !k.emptyTitle.isEmpty { Text(I18n.t(k.emptyTitle)).font(.headline) }
-                        ForEach(k.emptyLines, id: \.self) { Text(I18n.t($0)).multilineTextAlignment(.center) }
+                        ForEach(k.emptyLines, id: \.self) { Text(emptyLine($0)).multilineTextAlignment(.center) }
                         if !st.locked && !k.addLabel.isEmpty { Button(I18n.t(k.addLabel)) { add() }.buttonStyle(.bordered) }
                     }.frame(maxWidth: .infinity).padding(.vertical, 12)
                 }
