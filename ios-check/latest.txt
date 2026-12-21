@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #584
+워크플로: iOS build check (ios-check) #585
 결과: success
-커밋: 6679b5b 안드로이드: 체크리스트 — 미분류 묶음 · 고른 목록 기억 · 새 체크리스트/수정 화면(반복 설명) · 목록 삭제 · 항목 …
-시작: 2026-12-21T16:31:35Z · 끝: 2026-12-21T16:38:17Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50846924677
+커밋: e33db37 아이폰: 체크리스트 — 미분류 묶음 · 고른 목록 기억 · 새 체크리스트/수정 화면(반복 설명) · 목록 삭제 · 항목 삭제…
+시작: 2026-12-21T16:34:26Z · 끝: 2026-12-21T16:43:10Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50847499760
 
 ── 작업: build → success
   1. Set up job → success
