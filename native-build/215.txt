@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #215
+결과: success
+커밋: a03b475 안드로이드: 오늘 화면 「연료」 카드 — 잔량 · 탱크의 n% · 만탱크/잔량 확인 후 가동 · 게이지 눈금 (옛 rende…
+시작: 2026-12-21T17:07:49Z · 끝: 2026-12-21T17:31:49Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50854117902
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
