@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #595
+결과: failure
+커밋: a03b475 안드로이드: 오늘 화면 「연료」 카드 — 잔량 · 탱크의 n% · 만탱크/잔량 확인 후 가동 · 게이지 눈금 (옛 rende…
+시작: 2026-12-21T17:07:49Z · 끝: 2026-12-21T18:40:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50854117872
+
+── 작업: build → cancelled
+
