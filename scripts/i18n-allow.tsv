@@ -229,6 +229,7 @@ Stow.kt	상자
 Stow.swift	상자
 Talk.kt	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\u3040-\\u30ff\\u4e00-\\u9fff\\u0400-\\u04ff]+
 VoyList.kt	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\u3040-\\u30ff\\u4e00-\\u9fff\\u0400-\\u04ff]+
+VoyList.swift	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\x{3040}-\\x{30ff}\\x{4e00}-\\x{9fff}\\x{0400}-\\x{04ff}]+
 Talk.kt	는
 Talk.kt	은
 Talk.swift	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\u{3040}-\\u{30ff}\\u{4e00}-\\u{9fff}\\u{0400}-\\u{04ff}]+

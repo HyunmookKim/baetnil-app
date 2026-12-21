@@ -387,7 +387,7 @@ struct BoatSubView: View {
             case "gear": RecScreen(k: Kinds.gear)
             case "maint": RecScreen(k: Kinds.maint)
             case "review": RecScreen(k: Kinds.review)
-            case "voyage": RecScreen(k: Kinds.voyage)
+            case "voyage": VoyRecScreen()
             case "docs": RecScreen(k: Kinds.vdoc)
             case "papers": PapersView()
             case "contact": RecScreen(k: Kinds.contact)

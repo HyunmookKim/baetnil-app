@@ -14,6 +14,8 @@ struct Kind {
     var match: (J) -> Bool = { _ in true }
     let name: (J) -> String
     var sub: (J) -> String = { _ in "" }
+    // 아래 줄이 지금 배를 봐야 할 때 (옛 renderVoyage — 낚시배면 잡은 수)
+    var subB: (@MainActor (J, J?) -> String)? = nil
     let fields: [F]
     let fresh: @MainActor () -> J
     var order: ([J]) -> [J] = { $0 }
@@ -40,6 +42,11 @@ func nowHM() -> String { let f = DateFormatter(); f.locale = Locale(identifier: 
 
 struct RecScreen: View {
     let k: Kind
+    // ★ 항해일지 — 목록 머리(옛 voyPerRow · statrow · qbox) · 찾기(옛 voyHit) · 「예정된 항해」 · 「지난 항해」 묶음(옛 renderVoyage planBox)
+    var header: (@MainActor ([J]) -> AnyView)? = nil
+    var hit: (@MainActor (J) -> Bool)? = nil
+    var plans: (@MainActor (J) -> Bool)? = nil
+    var noHit: String = ""
     @ObservedObject private var st = Store.shared
     @StateObject private var list = RecList()
     @ObservedObject private var hub = VRHub.shared      // 정기점검 상태가 엔진 가동 기록을 따라 바뀐다
@@ -100,8 +107,35 @@ struct RecScreen: View {
         return [FabAct(label: k.addLabel) { add() }]
     }
 
+    // 목록 한 줄 (이름 · 칩 · 상태 글자 · 아래 줄)
+    private func row(_ o: J) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(k.name(o).isEmpty ? I18n.t("(이름 없음)") : k.name(o)).fontWeight(.semibold)
+                // 옛 앱 정기점검 목록 — 이름 옆 「초안」 (seedb)
+                if k.kind == "maint" && o.b("seed") { SeedBadge() }
+                if let cs = k.chip?(o, st.boat) {
+                    ForEach(Array(cs.enumerated()), id: \.offset) { _, c in OChip(s: c.0, kind: c.1) }
+                }
+                Spacer(minLength: 0)
+                if let b = k.badge?(o, hub.vr) {
+                    let sem = Sem.cur
+                    Text(b.0).font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(b.1 == "late" ? sem.red : b.1 == "soon" ? sem.amber : b.1 == "ok" ? sem.green : sem.muted)
+                }
+            }
+            let s = k.subB?(o, st.boat) ?? k.sub(o)
+            if !s.isEmpty { Text(s).font(.footnote).foregroundStyle(.secondary) }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { isNew = false; open = o }
+    }
+
     var body: some View {
-        let rows = k.order(list.rows.filter(k.match))
+        let rowsAll = k.order(list.rows.filter(k.match)).filter { x in hit.map { $0(x) } ?? true }
+        // 예정은 날짜가 가까운 것이 위로 (옛 voySoonFirst), 지난 항해는 최근 것이 위
+        let planRows: [J] = plans.map { p in Array(rowsAll.filter { p($0) }.reversed()) } ?? []
+        let rows: [J] = plans.map { p in rowsAll.filter { !p($0) } } ?? rowsAll
         VStack(spacing: 0) {
         // 옛 gearViewBtn · mntBar 도면쪽 — 「도면」/「목록」, 수리 도면이면 「완료된 수리」
         if pinKind {
@@ -119,34 +153,22 @@ struct RecScreen: View {
         } else {
         ZStack(alignment: .bottomTrailing) {
             List {
-                if rows.isEmpty {
+                if let h = header { h(list.rows) }
+                if !planRows.isEmpty {
+                    VoySec(s: "예정된 항해")
+                    ForEach(planRows) { o in row(o) }
+                    VoySec(s: "지난 항해")
+                }
+                if rows.isEmpty && !noHit.isEmpty {
+                    Text(I18n.t(noHit)).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 12)
+                } else if rows.isEmpty {
                     VStack(spacing: 8) {
                         if !k.emptyTitle.isEmpty { Text(I18n.t(k.emptyTitle)).font(.headline) }
                         ForEach(k.emptyLines, id: \.self) { Text(I18n.t($0)).multilineTextAlignment(.center) }
                         if !st.locked && !k.addLabel.isEmpty { Button(I18n.t(k.addLabel)) { add() }.buttonStyle(.bordered) }
                     }.frame(maxWidth: .infinity).padding(.vertical, 12)
                 }
-                ForEach(rows) { o in
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text(k.name(o).isEmpty ? I18n.t("(이름 없음)") : k.name(o)).fontWeight(.semibold)
-                            // 옛 앱 정기점검 목록 — 이름 옆 「초안」 (seedb)
-                            if k.kind == "maint" && o.b("seed") { SeedBadge() }
-                            if let cs = k.chip?(o, st.boat) {
-                                ForEach(Array(cs.enumerated()), id: \.offset) { _, c in OChip(s: c.0, kind: c.1) }
-                            }
-                            Spacer(minLength: 0)
-                            if let b = k.badge?(o, hub.vr) {
-                                let sem = Sem.cur
-                                Text(b.0).font(.system(size: 13, weight: .bold))
-                                    .foregroundStyle(b.1 == "late" ? sem.red : b.1 == "soon" ? sem.amber : b.1 == "ok" ? sem.green : sem.muted)
-                            }
-                        }
-                        let s = k.sub(o); if !s.isEmpty { Text(s).font(.footnote).foregroundStyle(.secondary) }
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture { isNew = false; open = o }
-                }
+                ForEach(rows) { o in row(o) }
             }.listStyle(.plain)
             // 옛 body.hasfab — 「+」 가 맨 아래 줄을 가리지 않게
             .safeAreaInset(edge: .bottom) { Color.clear.frame(height: fab.isEmpty ? 0 : 88) }

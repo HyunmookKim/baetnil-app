@@ -468,11 +468,42 @@ enum Kinds {
         }
         return AnyView(EmptyView())
     }
-    // 옛 앱 voyName — 제목이 없으면 「출발 → 도착」
-    nonisolated static func voyName(_ o: J) -> String { nz(o.s("title")) ?? [nz(o.s("from")), nz(o.s("to"))].compactMap { $0 }.joined(separator: " → ") }
+    // ★★★ 옛 앱 voyName — 항해 한 건을 뭐라고 부를 것인가, 문 하나 (4.115)
+    //   한쪽만 적으셨으면 화살표를 안 그린다. 「부산 →」 은 어디로 갔는지 안 알려 준다.
+    nonisolated static func voyName(_ o: J) -> String {
+        let ws = CharacterSet.whitespacesAndNewlines
+        let ti = (o.s("title") ?? "").trimmingCharacters(in: ws)
+        if !ti.isEmpty { return ti }
+        let a = (o.s("from") ?? "").trimmingCharacters(in: ws), b = (o.s("to") ?? "").trimmingCharacters(in: ws)
+        if !a.isEmpty && !b.isEmpty { return a + " → " + b }
+        if !a.isEmpty { return I18n.tsub("{p} 출발", ["p": a]) }
+        if !b.isEmpty { return I18n.tsub("{p} 도착", ["p": b]) }
+        let out = (o.s("timeOut") ?? "").trimmingCharacters(in: ws), inn = (o.s("timeIn") ?? "").trimmingCharacters(in: ws)
+        if !out.isEmpty && !inn.isEmpty && out != inn { return out + " → " + inn }
+        if !out.isEmpty { return out + " " + I18n.t("출항") }
+        return I18n.t("제목 없는 항해")
+    }
+    // 옛 renderVoyage row — 딱지: 예정 · 같이 타기 n자리 · 공개 단계 (★ 4.70 — 딱지가 없는 줄이 「공개」인지 「아직 안 정함」인지 알 수 없다. 둘 다 적는다)
+    static func voyChips(_ o: J, _ b: J?) -> [(String, String)] {
+        var l: [(String, String)] = []
+        if Ride.isPlan(o) { l.append((I18n.t("예정"), "")) }
+        if o.b("rideOn") {
+            let n = max(1, Int(o.n("rideN") ?? 1))
+            l.append((I18n.t("같이 타기") + " " + I18n.tsub("{n}자리", ["n": n]), "good"))
+        }
+        if Pub.pubOn(b, "voyage") { let k = Pub.voyLv(o.o); l.append((I18n.t(Pub.pubLvOne(k).name), k == "com" ? "good" : "")) }
+        return l
+    }
+    // 목록에는 제목과 날짜만 (낚시배는 잡은 수)
+    static func voySub(_ o: J, _ b: J?) -> String {
+        let n = Fish.isFishing(b) ? Fish.count(o) : 0
+        let d = (o.s("date") ?? "").isEmpty ? "—" : (o.s("date") ?? "")
+        if n <= 0 { return d }
+        return d + " · " + I18n.t("{n}마리").replacingOccurrences(of: "{n}", with: String(n))
+    }
     static let voyage = Kind(kind: "voyage", coll: "voyage", title: "항해일지",
         name: voyName,
-        sub: { o in [o.s("date"), nz(o.s("nm")).map { $0 + " NM" }, nz(o.s("hours")).map { $0 + "h" }].compactMap { $0 }.joined(separator: " · ") },
+        subB: { o, b in voySub(o, b) },
         fields: [F(key: "title", label: "제목", ph: "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다"),
                  F(key: "date", label: "날짜", type: .date),
                  F(key: "kind", label: "종류", ph: "선택하거나 직접 입력하세요"),
@@ -488,7 +519,7 @@ enum Kinds {
         fresh: { J(o: ["id": Store.newId(), "date": today(), "title": "", "pub": true, "from": "", "to": "", "nm": "", "hours": "", "engineH": "",
                        "crew": "", "timeOut": nowHM(), "timeIn": "", "logs": [Any](), "weather": "", "note": "", "photos": [Any](),
                        "wxOut": NSNull(), "wxIn": NSNull(), "posOut": NSNull(), "posIn": NSNull()]) },
-        order: { $0.sorted { (($0.s("date") ?? "") + ($0.s("timeOut") ?? "")) > (($1.s("date") ?? "") + ($1.s("timeOut") ?? "")) } },
+        order: { $0.sorted { VoyPer.key($0) > VoyPer.key($1) } },     // 옛 voyNewFirst
         emptyLines: ["기록된 항해가 없습니다. 오른쪽 아래 [+]를 눌러 시작해 보세요."],
         addLabel: "+", onSet: pubSet,
         // ★ 옛 앱 — 예정 항해에는 「나간 뒤」 칸(도착·거리·시간·항적)을 안 보여 준다. 시각은 날짜 바로 밑 (4.132)
@@ -502,7 +533,8 @@ enum Kinds {
                     F(key: "from", label: "출발지"),
                     F(key: "to", label: "도착지(예정)")] },
         // 옛 앱 voyBody — 제목 밑에 공개 줄(pubLvRow 'voyage'), 종류 밑에 위치 공개 줄(posLvRow)
-        after: voyAfter)
+        after: voyAfter,
+        chip: { o, b in voyChips(o, b) })
 
     static let contact = Kind(kind: "contact", coll: "contacts", title: "연락처",
         name: { $0.s("name") ?? "" }, sub: { o in [nz(o.s("phone")), nz(o.s("email"))].compactMap { $0 }.joined(separator: " · ") },

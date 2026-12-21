@@ -1,0 +1,234 @@
+import SwiftUI
+
+/*
+ * ===== 항해일지 목록 머리 (옛 renderVoyage · voyPerRow · voyStats · voyPer · voyPerRange · voyPerSet · voyPerMove · voyPerNext ·
+ *       voyPerPick · voyPerTitle · voyHit · voyFilterUI · voyKey · voyNewFirst · voySoonFirst · kwNorm 그대로)
+ *
+ * ★★ 5.42 · 5.43 — 항해 · 거리 · 엔진 시간을 보는 기간을 사람이 고른다: 「1일 · 1개월 · 1년 · 전체 · 직접 입력」.
+ *   처음은 올해(1년). 고른 칩은 기기에 기억하고(bt_voyper), 넘긴 자리는 다시 켜면 오늘로 돌아온다(Apple 건강과 같음).
+ * ★ 예정 항해는 아직 안 나간 것이다. 항해 수에 넣으면 거짓말이 된다.
+ * ★ 예정은 날짜가 가까운 것이 위로 온다 (지난 항해는 최근 것이 위).
+ */
+@MainActor final class VoyPer: ObservableObject {
+    static let shared = VoyPer()
+    struct P: Equatable { var k: String; var a = ""; var b = "" }
+    struct R: Equatable { let a: String; let b: String }
+    nonisolated private static let KEY = "bt_voyper"
+    @Published var per: P = VoyPer.load()
+    @Published var at = ""      // 옛 voyAt — 1일 · 1개월 · 1년에서 넘겨 본 자리. 비면 오늘
+    @Published var q = ""       // 옛 voyQ
+
+    nonisolated private static func okD(_ d: String?) -> Bool { Logic.isDay(d) }
+    // 옛 voyPer
+    nonisolated private static func load() -> P {
+        guard let s = UserDefaults.standard.string(forKey: KEY), let d = s.data(using: .utf8),
+              let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any], let k = o["k"] as? String else { return P(k: "y") }
+        if ["d", "m", "y", "all"].contains(k) { return P(k: k) }
+        if k == "c", let a = o["a"] as? String, let b = o["b"] as? String, okD(a), okD(b) { return P(k: "c", a: a, b: b) }
+        if ["y1", "y3", "y5"].contains(k) { return P(k: "y") }      // 5.42 에 기억된 것 — 1년(올해)으로
+        return P(k: "y")
+    }
+    private func save(_ p: P) {
+        var o: [String: Any] = ["k": p.k]
+        if p.k == "c" { o["a"] = p.a; o["b"] = p.b }
+        if let d = try? JSONSerialization.data(withJSONObject: o), let s = String(data: d, encoding: .utf8) { UserDefaults.standard.set(s, forKey: VoyPer.KEY) }
+        per = p
+    }
+    private static let fmt: DateFormatter = { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; f.calendar = Calendar(identifier: .gregorian); return f }()
+    static func day(_ s: String) -> Date? { fmt.date(from: s) }
+    static func str(_ d: Date) -> String { fmt.string(from: d) }
+    private var anchor: Date { VoyPer.okD(at) ? (VoyPer.day(at) ?? Date()) : Date() }
+    // 고른 기간의 처음 · 끝 ('YYYY-MM-DD', 양 끝 포함). 전체면 nil
+    func range(_ p: P) -> R? {
+        let cal = Calendar(identifier: .gregorian)
+        let d = anchor
+        switch p.k {
+        case "d": return R(a: VoyPer.str(d), b: VoyPer.str(d))
+        case "m":
+            let s = cal.date(from: cal.dateComponents([.year, .month], from: d)) ?? d
+            let e = cal.date(byAdding: DateComponents(month: 1, day: -1), to: s) ?? s
+            return R(a: VoyPer.str(s), b: VoyPer.str(e))
+        case "y":
+            let y = cal.component(.year, from: d)
+            return R(a: String(format: "%04d-01-01", y), b: String(format: "%04d-12-31", y))
+        case "c": return p.a <= p.b ? R(a: p.a, b: p.b) : R(a: p.b, b: p.a)
+        default: return nil
+        }
+    }
+    // 칩을 누르면 오늘이 든 기간부터 (Apple 건강과 같음)
+    func set(_ k: String) { at = ""; save(P(k: k)) }
+    func setC(_ a: String, _ b: String) { save(P(k: "c", a: a, b: b)) }
+    // 오늘이 든 기간보다 뒤로는 안 간다(앞날의 항해는 아직 없다)
+    func next(_ p: P) -> Bool { guard let r = range(p) else { return false }; return r.b < today() }
+    func move(_ p: P, _ n: Int) {
+        guard ["d", "m", "y"].contains(p.k) else { return }
+        if n > 0 && !next(p) { return }
+        let cal = Calendar(identifier: .gregorian)
+        let x: Date
+        if p.k == "d" { x = cal.date(byAdding: .day, value: n, to: anchor) ?? anchor }
+        else if p.k == "m" { let s = cal.date(from: cal.dateComponents([.year, .month], from: anchor)) ?? anchor; x = cal.date(byAdding: .month, value: n, to: s) ?? s }
+        else { let y = cal.component(.year, from: anchor) + n; x = cal.date(from: DateComponents(year: y, month: 1, day: 1)) ?? anchor }
+        let s = VoyPer.str(x)
+        at = s > today() ? today() : s
+    }
+    // 옛 voyPerTitle — 달은 달력 머리 줄과 같은 글, 날은 각 언어의 날짜 글
+    func title(_ p: P, _ r: R) -> String {
+        let cal = Calendar(identifier: .gregorian)
+        let d = VoyPer.day(r.a) ?? Date()
+        if p.k == "m" { return Cal.title(cal.component(.year, from: d), cal.component(.month, from: d)) }
+        if p.k == "y" { return I18n.tsub("{y}년", ["y": cal.component(.year, from: d)]) }
+        if p.k == "d" {
+            let ids = ["ja": "ja_JP", "en": "en_US", "ru": "ru_RU"]
+            let f = DateFormatter(); f.locale = Locale(identifier: ids[I18n.lang()] ?? "ko_KR"); f.dateStyle = .long; f.timeStyle = .none
+            return f.string(from: d)
+        }
+        let a = r.a.replacingOccurrences(of: "-", with: "."), b = r.b.replacingOccurrences(of: "-", with: ".")
+        return r.a == r.b ? a : a + " – " + b
+    }
+    struct St { let cnt: Int; let nm: Double; let eh: Double }
+    private static func lead(_ s: String?) -> Double {
+        let v = (s ?? "").trimmingCharacters(in: .whitespaces)
+        guard let m = v.range(of: "^-?\\d*\\.?\\d+", options: .regularExpression) else { return 0 }
+        return Double(v[m]) ?? 0
+    }
+    // 옛 voyStats — 예정은 빼고, 고른 기간 안의 것만
+    func stats(_ vs: [J], _ p: P) -> St {
+        let r = range(p)
+        let arr = vs.filter { v in
+            if Ride.isPlan(v) { return false }
+            guard let r else { return true }
+            let d = String((v.s("date") ?? "").prefix(10))
+            return d >= r.a && d <= r.b
+        }
+        let nm = arr.reduce(0.0) { $0 + Oth.voyNmNum($1) }
+        let eh = arr.reduce(0.0) { $0 + VoyPer.lead($1.s("engineH")) }
+        return St(cnt: arr.count, nm: nm, eh: eh)
+    }
+    // 옛 kwNorm · voyHit — 제목 · 출발 · 도착 · 메모에서, 날짜는 그대로
+    nonisolated static func kwNorm(_ s: String?) -> String {
+        let pat = "[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\x{3040}-\\x{30ff}\\x{4e00}-\\x{9fff}\\x{0400}-\\x{04ff}]+"
+        return (s ?? "").lowercased().replacingOccurrences(of: pat, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
+    }
+    nonisolated static func hit(_ v: J, _ q: String) -> Bool {
+        if kwNorm(q).isEmpty { return true }
+        let raw = q.trimmingCharacters(in: .whitespaces).lowercased()
+        let date = v.s("date") ?? ""
+        let hay = kwNorm([v.s("title"), v.s("from"), v.s("to"), v.s("note")].map { $0 ?? "" }.joined(separator: " "))
+        return raw.split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\n" }).allSatisfy { w in
+            hay.contains(kwNorm(String(w))) || date.contains(String(w))
+        }
+    }
+    // 옛 voyKey — 날짜 + 출항 시각 + 만든 차례 (시각이 없으면 00:00)
+    nonisolated static func key(_ v: J) -> String {
+        let hm = v.s("timeOut") ?? ""
+        let tm = hm.range(of: "^\\d{1,2}:\\d{2}$", options: .regularExpression) != nil ? String(("0" + hm).suffix(5)) : "00:00"
+        return (v.s("date") ?? "") + " " + tm + " " + v.id
+    }
+}
+
+// 옛 fmtNum — 소수 한 자리, 러시아어는 1 234,5
+private func voyNum(_ n: Double) -> String {
+    let f = NumberFormatter(); f.numberStyle = .decimal; f.maximumFractionDigits = 1
+    f.locale = Locale(identifier: I18n.lang() == "ru" ? "ru_RU" : "ko_KR")
+    return f.string(from: NSNumber(value: (n * 10).rounded() / 10)) ?? ""
+}
+
+// 옛 voyPerRow + .statrow + .qbox
+struct VoyHead: View {
+    let all: [J]
+    @ObservedObject private var vp = VoyPer.shared
+    @State private var pick = false
+    var body: some View {
+        let r = vp.range(vp.per)
+        let st = vp.stats(all, vp.per)
+        VStack(alignment: .leading, spacing: 10) {
+            seg
+            if let r { nav(r) }
+            HStack(spacing: 8) {
+                stat(String(st.cnt), "항해")
+                stat(voyNum(st.nm), "거리 NM")
+                stat(voyNum(st.eh), "엔진 h")
+            }
+            TextField(I18n.t("제목 · 날짜 · 항로로 찾기"), text: $vp.q)
+                .font(.system(size: 16)).textFieldStyle(.roundedBorder).autocorrectionDisabled()
+        }
+        .padding(.vertical, 6)
+        .sheet(isPresented: $pick) { VoyPerPick(r: r) { a, b in pick = false; if let a, let b { vp.setC(a, b) } } }
+    }
+    private var seg: some View {
+        let opts: [(String, String)] = [("d", "1일"), ("m", "1개월"), ("y", "1년"), ("all", "전체"), ("c", "직접 입력")]
+        return HStack(spacing: 4) {
+            ForEach(opts, id: \.0) { k, l in
+                Button { if k == "c" { pick = true } else { vp.set(k) } } label: {
+                    Text(I18n.t(l)).font(.system(size: 13, weight: vp.per.k == k ? .bold : .regular)).lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, minHeight: 34)
+                }
+                .buttonStyle(.bordered).tint(vp.per.k == k ? Color.accentColor : Color.gray)
+            }
+        }
+    }
+    @ViewBuilder private func nav(_ r: VoyPer.R) -> some View {
+        let title = vp.title(vp.per, r)
+        // 직접 입력은 넘기지 않는다 — 고른 기간만 보여 주고, 누르면 다시 고친다
+        if vp.per.k == "c" {
+            Button(title) { pick = true }.font(.system(size: 16, weight: .bold))
+        } else {
+            HStack(spacing: 12) {
+                Button("‹") { vp.move(vp.per, -1) }.font(.system(size: 22))
+                Text(title).font(.system(size: 16, weight: .bold))
+                Button("›") { vp.move(vp.per, 1) }.font(.system(size: 22)).disabled(!vp.next(vp.per))
+                Spacer()
+            }
+        }
+    }
+    private func stat(_ v: String, _ l: String) -> some View {
+        VStack(spacing: 2) {
+            Text(v).font(.system(size: 20, weight: .heavy))
+            Text(I18n.t(l)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted).multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card.opacity(0.6)))
+    }
+}
+
+// 옛 voyPerPick — 시작일 · 종료일 (눌러서 고른다)
+struct VoyPerPick: View {
+    let r: VoyPer.R?
+    let done: (String?, String?) -> Void
+    @State private var a = Date()
+    @State private var b = Date()
+    var body: some View {
+        NavigationStack {
+            Form {
+                DatePicker(I18n.t("시작일"), selection: $a, displayedComponents: .date)
+                DatePicker(I18n.t("종료일"), selection: $b, displayedComponents: .date)
+            }
+            .navigationTitle(I18n.t("직접 입력")).navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { done(nil, nil) } }
+                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("적용")) { done(VoyPer.str(a), VoyPer.str(b)) } }
+            }
+        }
+        .onAppear {
+            if let r, let x = VoyPer.day(r.a), let y = VoyPer.day(r.b) { a = x; b = y }
+        }
+    }
+}
+
+// 옛 .vsec — 「예정된 항해」 · 「지난 항해」
+struct VoySec: View {
+    let s: String
+    var body: some View {
+        Text(I18n.t(s)).font(.system(size: 13, weight: .bold)).foregroundStyle(Sem.cur.muted).padding(.top, 8)
+    }
+}
+
+// 옛 renderVoyage — 기간 · 항해 수 · 거리 · 엔진 시간 · 찾기 칸 · 「예정된 항해」 묶음을 단 항해일지 목록
+struct VoyRecScreen: View {
+    @ObservedObject private var vp = VoyPer.shared
+    var body: some View {
+        let q = vp.q
+        RecScreen(k: Kinds.voyage, header: { all in AnyView(VoyHead(all: all)) }, hit: { VoyPer.hit($0, q) }, plans: { Ride.isPlan($0) },
+                  noHit: q.trimmingCharacters(in: .whitespaces).isEmpty ? "" : "찾은 항해가 없습니다.")
+    }
+}
