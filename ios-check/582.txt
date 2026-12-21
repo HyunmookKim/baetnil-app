@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #582
+결과: failure
+커밋: 9a807bc 아이폰: Mob.swift:81 빌드 실패 고침 (nonisolated compass 가 @MainActor 의 N 을 씀)…
+시작: 2026-12-21T16:20:49Z · 끝: 2026-12-21T16:35:51Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50844769354
+
+── 작업: build → cancelled
+
