@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #578
+워크플로: iOS build check (ios-check) #577
 결과: success
-커밋: 5e55db0 아이폰: 되돌리기 하나로 — 정비 화면 도면 그리기와 적재표 칸 그리기가 같은 되돌리기 (옛 undoStack)
-시작: 2026-12-21T15:57:17Z · 끝: 2026-12-21T16:04:02Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50840005444
+커밋: 3afb241 안드로이드: 되돌리기 하나로 — 정비 화면 도면 그리기와 적재표 칸 그리기가 같은 되돌리기 (옛 undoStack)
+시작: 2026-12-21T15:54:17Z · 끝: 2026-12-21T16:07:19Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50839413482
 
 ── 작업: build → success
   1. Set up job → success
