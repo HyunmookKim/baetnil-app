@@ -76,7 +76,7 @@ import SwiftUI
     }
     // 옛 mobCompass — 16방위로 읽어 준다. 배 위에서는 「237도」보다 「남서」가 빠르다
     private static let N = ["북", "북북동", "북동", "동북동", "동", "동남동", "남동", "남남동", "남", "남남서", "남서", "서남서", "서", "서북서", "북서", "북북서"]
-    nonisolated static func compass(_ deg: Double) -> String {
+    static func compass(_ deg: Double) -> String {
         let d = (deg.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360)
         return N[Int((d / 22.5).rounded()) % 16]
     }
