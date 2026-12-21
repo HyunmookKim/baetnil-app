@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #581
+워크플로: iOS build check (ios-check) #583
 결과: success
-커밋: b2765dc 안드로이드: 항해일지 목록 머리 — 기간(1일 · 1개월 · 1년 · 전체 · 직접 입력) · 항해 수 · 거리 · 엔진 시…
-시작: 2026-12-21T16:17:54Z · 끝: 2026-12-21T16:22:26Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50844179348
+커밋: 2171e87 아이폰: 항해일지 목록 머리 — 기간(1일 · 1개월 · 1년 · 전체 · 직접 입력) · 항해 수 · 거리 · 엔진 시간 …
+시작: 2026-12-21T16:27:38Z · 끝: 2026-12-21T16:32:49Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50846134288
 
 ── 작업: build → success
   1. Set up job → success
