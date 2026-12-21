@@ -150,7 +150,7 @@ struct TodayView: View {
     private func homeCur(_ p: WxPlace?, _ ts: Double?) -> Double? {
         guard let p, let ts else { return nil }
         let cn = Cur.shared.nearAt(p.lat, p.lon)
-        return Cur.at(ts, cn)?.kt
+        return Cur.kt(ts, cn, p.lat, p.lon)
     }
     private func homeReef(_ spec: [String: Any]?, _ wind: Double?) -> String? {
         let t0: String = st.boat?.s("type") ?? ""

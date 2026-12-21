@@ -22,6 +22,7 @@ struct WxView: View {
     @ObservedObject private var br = Bridge.shared
     @ObservedObject private var hcj = HcJs.shared
     @ObservedObject private var cur = Cur.shared
+    @ObservedObject private var news = News.shared
 
     private var place: WxPlace? { _ = sp.ver; return wxPlace(st.boat) }
 
@@ -138,7 +139,7 @@ struct WxView: View {
             let cn: Cur.Near? = curNear()
             let curs: [Cur.At?] = hours.map { Cur.at($0.0, cn) }
             let curOn: Bool = curs.contains { $0 != nil }
-            if let b = st.boat { BoatWxCard(boat: b, n: n, comp: comp, cur: Cur.at(ts, cn)?.kt, curNear: cn != nil, onSpec: { specOpen = true }) }
+            if let b = st.boat { BoatWxCard(boat: b, n: n, comp: comp, cur: curKt(ts, cn), curNear: cn != nil, onSpec: { specOpen = true }) }
             HStack(alignment: .top, spacing: 0) {
                 VStack(spacing: 0) {
                     ForEach(["시각","바람","풍속 kt","돌풍","파고 m","기온","비 mm"], id: \.self) { cell(I18n.t($0), bold: true) }
@@ -194,6 +195,11 @@ struct WxView: View {
         }
     }
 
+    private func curKt(_ ts: Double, _ cn: Cur.Near?) -> Double? {
+        _ = news.kr
+        guard let p = place else { return nil }
+        return Cur.kt(ts, cn, p.lat, p.lon)
+    }
     private func curNear() -> Cur.Near? {
         _ = cur.data
         guard let p = place else { return nil }

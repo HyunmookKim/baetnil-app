@@ -26,6 +26,7 @@ final class Cur: ObservableObject {
     func load(_ lat: Double, _ lon: Double) async {
         if loaded || Berth.countryAt(lat, lon) != "kr" { return }
         loaded = true
+        await News.shared.loadKr()      // 옛 loadKr — 관측소 조류(kr.json cur)
         guard let d = await Cur.fetch(News.DATA_BASE + "current.json") else { return }
         guard let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any], j["spots"] is [Any] else { return }
         data = j
@@ -72,5 +73,45 @@ final class Cur: ObservableObject {
         var dtx: String? = nil
         if let dr = (near.s["dir"] as? [String: Any])?[day] as? [Any], h < dr.count { dtx = dr[h] as? String }
         return At(kt: x * 0.0194384, dir: dirDeg(dtx), txt: dtx ?? "")
+    }
+
+    // ★ 옛 krCurrentKt 의 둘째 갈래 — 10km 안 조류예보가 없으면 가까운 관 물때 관측소(150km 안)의 조류 줄(sp.cur),
+    //   그것도 없으면 kr.json 의 cur. { d:'2026-08-11', t:'13:00', v:2.4 } 꼴. 자료 시각은 한국 시간(KST) — 폰 시간대와 상관없이.
+    //   ★ 5.10 — 먼 관측소 조류는 안 쓴다. 없는 값을 어림잡아 넣으면 잘못된 안심을 준다.
+    static func krKt(_ ts: Double, _ lat: Double?, _ lon: Double?) -> Double? {
+        guard let kr = News.shared.kr, ts > 0 else { return nil }
+        var ns: ([String: Any], Double)? = nil
+        if let lat, let lon { ns = Wx.shared.nearestSpot(lat, lon) }
+        if let ns, ns.1 > Berth.HC_NEAR_KM { return nil }
+        var rows: [Any]? = ns?.0["cur"] as? [Any]
+        if rows == nil { rows = kr["cur"] as? [Any] }
+        guard let rows, !rows.isEmpty else { return nil }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 9 * 3600)!
+        let c = cal.dateComponents([.year, .month, .day, .hour], from: Date(timeIntervalSince1970: ts / 1000))
+        let day: String = String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+        let hh: Int = c.hour ?? 0
+        var best: [String: Any]? = nil
+        var gapBest: Int = 1_000_000
+        for e in rows {
+            guard let r = e as? [String: Any] else { continue }
+            let d: String = Val.str(r["d"])
+            if !d.isEmpty && d != day { continue }
+            // 옛 hm → parseInt — 「13:00」 · 「13시」 의 앞 숫자가 시
+            let tt: String = Val.str(r["t"]).trimmingCharacters(in: .whitespaces)
+            guard let rg = tt.range(of: "^\\d{1,2}", options: .regularExpression), let h = Int(tt[rg]) else { continue }
+            let gap: Int = abs(h - hh)
+            if gap < gapBest { gapBest = gap; best = r }
+        }
+        guard let b = best, gapBest <= 1 else { return nil }
+        var v: Double? = (b["v"] as? NSNumber)?.doubleValue
+        if v == nil { v = Double(Val.str(b["v"])) }
+        guard let x = v, x.isFinite else { return nil }
+        return x
+    }
+    // 옛 krCurrentKt — 10km 안 조류예보가 있으면 그것만 (없는 시각이면 비운다), 없으면 관측소 조류
+    static func kt(_ ts: Double, _ near: Near?, _ lat: Double?, _ lon: Double?) -> Double? {
+        if let near { return at(ts, near)?.kt }
+        return krKt(ts, lat, lon)
     }
 }
