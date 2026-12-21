@@ -54,6 +54,8 @@ class MainActivity : ComponentActivity() {
                 Loc.toLogin = { welcomed = false }
                 if (welcomed) CompositionLocalProvider(kr.baetnil.app.ui.LocalToLogin provides { welcomed = false }) { Shell(onSignOut = { welcomed = false }) }
                 // 옛 앱 #tellOv · #snack — 맨 위에 한 번 (항적 기록 안내 · 권한 안내가 여기 뜬다)
+                // 옛 #mobOv — 사람 빠짐 화면은 어느 화면 위에서든 덮는다
+                kr.baetnil.app.ui.MobLayer()
                 SayHost()
             } }
         }

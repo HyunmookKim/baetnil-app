@@ -186,6 +186,8 @@ fun Shell(onSignOut: () -> Unit) {
             }
             // 옛 앱 #fabHost — 화면이 알린 「+」 단추 (Fab.kt)
             OldFab()
+            // 옛 #mobFab — 항해 중에만 뜨는 「사람 빠짐」 (Mob.kt)
+            MobFab()
         }
     }
     // 옛 supportInfo 「보던 곳」 — curTab/sub (home · boat · others · community)
