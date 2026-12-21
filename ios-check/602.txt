@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #602
+결과: failure
+커밋: 9b92873 연락처 기록: 옛 앱처럼 사이트 줄 밑에 전화 걸기 · 메일 쓰기 · 사이트 열기 (두 앱)
+시작: 2026-12-21T17:26:19Z · 끝: 2026-12-21T18:50:09Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50857750839
+
+── 작업: build → cancelled
+
