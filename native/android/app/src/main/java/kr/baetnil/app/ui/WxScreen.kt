@@ -224,12 +224,13 @@ fun WxScreen(onLogin: () -> Unit) {
         } }
         // 옛 bridgeCard — 표 밑 「다리 통과높이」 (기본 시각은 고른 시각)
         BridgeCard(place, src, hours[sel].first, boat, locked) { specOpen = true }
-        src?.let { HcNote(it) }
+        HcNote(src)
         // 옛 wxfoot — 조류 출처 (공공누리 제1유형)
         if (curOn && cn != null) Text(I18n.tsub("조류 — {spot} 조류예보 지점({km}km) · 해양수산부 국립해양조사원 조류예보",
             mapOf("spot" to Names.nameFor(cn.s.s("n")), "km" to "%.1f".format(java.util.Locale.US, Math.round(cn.dist * 10) / 10.0))),
             fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("Open-Meteo", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // ★★★ 4.139 — Open-Meteo 출처. 지우지 마십시오 — 면허(CC BY 4.0) 조건입니다
+        Text(t("날씨·해상 예보 자료") + " — Open-Meteo.com (CC BY 4.0)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

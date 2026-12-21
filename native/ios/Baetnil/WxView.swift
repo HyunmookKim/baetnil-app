@@ -188,10 +188,11 @@ struct WxView: View {
                         NavigationStack { SpecScreen(boatId: bid).toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("닫기")) { specOpen = false } } } }
                     }
                 }
-            if let src { HcNote(src: src) }
+            HcNote(src: src)
             // 옛 wxfoot — 조류 출처 (공공누리 제1유형)
             if curOn, let cn { Text(curFoot(cn)).font(.caption2).foregroundStyle(.secondary) }
-            Text("Open-Meteo").font(.caption2).foregroundStyle(.secondary)
+            // ★★★ 4.139 — Open-Meteo 출처. 지우지 마십시오 — 면허(CC BY 4.0) 조건입니다
+            Text(I18n.t("날씨·해상 예보 자료") + " — Open-Meteo.com (CC BY 4.0)").font(.caption2).foregroundStyle(.secondary)
         }
     }
 

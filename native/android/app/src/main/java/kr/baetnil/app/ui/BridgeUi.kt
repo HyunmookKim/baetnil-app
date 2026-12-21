@@ -345,9 +345,14 @@ private fun TideInput(onClose: () -> Unit) {
 
 // 옛 wxwarn · wxfoot 의 조화상수 갈래 — 안내와 출처. ★ 출처는 지우지 마십시오 — 면허(CC BY 4.0) 조건입니다.
 @Composable
-fun HcNote(src: Bridge.Src) {
-    if (!src.hc) return
+fun HcNote(src: Bridge.Src?) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // 옛 wxwarn 마지막 갈래 — 조화상수 물때가 아닐 때 (나라 만조 · 간조 자료를 보간한 값)
+    if (src == null || !src.hc) {
+        Text(Rich.safe(t("조위는 국립해양조사원 만조·간조 자료를 보간한 <b>근사값</b>입니다 (오차 ±10~20cm). 실제 교량 통과 전에는 반드시 VTS에 확인하고, 안테나를 포함한 실측 높이로 판단해 주세요.")),
+            fontSize = 12.sp, color = muted)
+        return
+    }
     val km = Math.round(src.dist ?: 0.0).toString()
     Text(Rich.safe(I18n.tsub(if (src.model) "이 물때는 위성 조석 모형 <b>EOT20</b>에서 추출한 <b>{spot}</b> 부근({km}km)의 <b>조화상수</b>로 계산한 것입니다. 높이는 <b>최저천문조위(LAT)</b> 위 높이입니다. 다리 밑을 지나기 전에는 <b>해도와 VTS로 확인해 주세요.</b>"
         else "이 물때는 <b>{spot}</b> 조위관측소({km}km)의 <b>조화상수</b>로 계산한 것입니다. 각국 수로 기관이 조석표를 만들 때와 같은 방식입니다. 높이는 그 관측소의 <b>기본수준면</b> 위 높이입니다. 다리 밑을 지나기 전에는 <b>해도와 VTS로 확인해 주세요.</b>",
