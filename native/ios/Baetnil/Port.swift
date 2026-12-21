@@ -192,6 +192,8 @@ struct PosRow: View {
 // ── 배 정보 — 옛 앱 openBoat('info') 의 위쪽(이름 · 종류 · 홈포트 · 위치 · 제조사 · 모델 · 연식)
 struct BoatInfo: View {
     let boatId: String
+    var onNew: () -> Void = {}
+    var onJoin: () -> Void = {}
     @ObservedObject private var st = Store.shared
     @State private var pick = false
     @State private var pub = false
@@ -232,6 +234,8 @@ struct BoatInfo: View {
                         BoatPubRows(b: b) { pub = true }
                         // 옛 앱 openBoat('info') — 참여 코드 · 신청 받기 · 함께 관리
                         CrewInfoRows(b: b)
+                        // 옛 앱 openBoat('info') — 기록 수 · 배 등록 · 참여 코드 · 여러 척 안내
+                        BoatTail(boatId: boatId, onNew: onNew, onJoin: onJoin)
                         Spacer(minLength: 40)
                     }.padding(16)
                 }

@@ -184,7 +184,7 @@ fun PosRow(b: JsonObject, locked: Boolean, onPick: () -> Unit) {
 
 // ── 배 정보 — 옛 앱 openBoat('info') 의 위쪽(이름 · 종류 · 홈포트 · 위치 · 제조사 · 모델 · 연식)
 @Composable
-fun BoatInfo(boatId: String, onClose: () -> Unit) {
+fun BoatInfo(boatId: String, onNew: () -> Unit = {}, onJoin: () -> Unit = {}, onClose: () -> Unit) {
     BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
     val boats by Store.boats.collectAsState(initial = emptyList())
     val locked by Store.locked.collectAsState()
@@ -242,6 +242,8 @@ fun BoatInfo(boatId: String, onClose: () -> Unit) {
             BoatPubRows(b) { pub = true }
             // 옛 앱 openBoat('info') — 참여 코드 · 신청 받기 · 함께 관리
             CrewInfoRows(b)
+            // 옛 앱 openBoat('info') — 기록 수 · 배 등록 · 참여 코드 · 여러 척 안내
+            BoatTail(onNew, onJoin)
             Spacer(Modifier.height(40.dp))
         }
     }

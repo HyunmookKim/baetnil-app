@@ -67,7 +67,16 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
         JoinByCode { up() }
         return
     }
-    if (page.startsWith("info:")) { BoatInfo(page.removePrefix("info:")) { up() }; return }
+    if (page.startsWith("info:")) {
+        BoatInfo(page.removePrefix("info:"), onNew = onNewBoat, onJoin = {
+            if (Auth.user() == null) Say.tell(t("참여하려면 먼저 로그인해 주세요"))
+            else {
+                if (Store.locked.value) Store.setLocked(false)
+                page = "join"
+            }
+        }) { up() }
+        return
+    }
     val theme by Store.theme.collectAsState()
     val size by Store.size.collectAsState()
     val boats by Store.boats.collectAsState(initial = emptyList())

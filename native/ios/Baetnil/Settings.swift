@@ -260,7 +260,16 @@ struct SettingsView: View {
             .fileImporter(isPresented: $pickFile, allowedContentTypes: [.json, .plainText, .data]) { r in
                 if case .success(let u) = r { Task { await restoreFrom(u) } }
             }
-            .navigationDestination(isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) { BoatInfo(boatId: info ?? "") }
+            .navigationDestination(isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) {
+                BoatInfo(boatId: info ?? "", onNew: { info = nil; onNewBoat() }, onJoin: {
+                    if Login.user == nil {
+                        Say.tell(I18n.t("참여하려면 먼저 로그인해 주세요"))
+                    } else {
+                        if st.locked { st.setLocked(false) }
+                        info = nil; join = true
+                    }
+                })
+            }
             .navigationDestination(isPresented: $join) { JoinByCode { join = false } }
             .navigationDestination(isPresented: $wipe) { WipeView(onClose: { wipe = false }, onSignOut: { onClose(); onSignOut() }) }
             .navigationTitle(I18n.t(start == "acct" ? "계정" : start == "berth" ? "계류장" : "설정"))

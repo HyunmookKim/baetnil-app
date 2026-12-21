@@ -1,0 +1,44 @@
+import SwiftUI
+
+// 옛 앱 openBoat('info') 맨 아래 — 기록 수 줄 · [+ 배 등록하기] [참여 코드로 신청] · 여러 척 안내
+struct BoatTail: View {
+    let boatId: String
+    var onNew: () -> Void
+    var onJoin: () -> Void
+    @StateObject private var items = RecList()
+    @StateObject private var maint = RecList()
+    @StateObject private var repair = RecList()
+    @StateObject private var voyage = RecList()
+    @StateObject private var fuel = RecList()
+
+    private func watch() {
+        items.watch(boatId, "items"); maint.watch(boatId, "maint"); repair.watch(boatId, "repair")
+        voyage.watch(boatId, "voyage"); fuel.watch(boatId, "fuel")
+    }
+
+    // 옛 maintRows — 장비 · 정비 기록(mlog)은 빼고 센다
+    private var line: String {
+        let mN = maint.rows.filter(Kinds.maint.match).count
+        let a = I18n.t("물품") + " \(items.rows.count) · " + I18n.t("정기점검") + " \(mN)"
+        let b = " · " + I18n.t("수리") + " \(repair.rows.count) · " + I18n.t("항해") + " \(voyage.rows.count)"
+        return a + b + " · " + I18n.t("주유") + " \(fuel.rows.count)"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(I18n.t("기록")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+                Text(line)
+            }
+            HStack(spacing: 8) {
+                Spacer()
+                Button("+ " + I18n.t("배 등록하기"), action: onNew).buttonStyle(.bordered)
+                Button(I18n.t("참여 코드로 신청"), action: onJoin).buttonStyle(.bordered)
+                Spacer()
+            }
+            Text(Rich.safe(I18n.t("배는 여러 척 등록할 수 있습니다. 등록한 배를 전환하려면 위의 <b>배 목록 ▾</b> 을 누르세요.")))
+                .font(.footnote).foregroundStyle(Sem.cur.muted)
+        }
+        .onAppear { watch() }
+    }
+}
