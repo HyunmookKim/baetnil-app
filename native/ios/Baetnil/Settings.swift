@@ -91,12 +91,19 @@ struct SettingsView: View {
                 }
                 }
                 if start == "berth" {
-                Section(I18n.t("계류장")) {
+                Section {
                     ForEach(st.boats) { b in
                         HStack {
                             Button { st.pick(b.id); onClose() } label: {
                                 HStack {
-                                    Text(b.s("name") ?? "").fontWeight(b.id == st.boat?.id ? .bold : .regular).foregroundStyle(Sem.cur.text)
+                                    // 옛 openFleet .fmain — 이름 · 종류 딱지, 밑줄에 홈포트(없으면 「홈포트 미입력」) · 모델 · 연식
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        HStack(spacing: 6) {
+                                            Text((b.id == st.boat?.id ? "● " : "") + (b.s("name") ?? "")).fontWeight(b.id == st.boat?.id ? .bold : .regular).foregroundStyle(Sem.cur.text)
+                                            if let ty = Store.BOAT_TYPES.first(where: { $0.0 == b.s("type") }) { OChip(s: I18n.t(ty.1)) }
+                                        }
+                                        Text(fleetSub(b)).font(.caption).foregroundStyle(Sem.cur.muted)
+                                    }
                                     Spacer()
                                     if b.id == st.boat?.id { Text(I18n.t("보는 중")).font(.caption).foregroundStyle(Sem.cur.muted) }
                                 }.contentShape(Rectangle())
@@ -107,7 +114,7 @@ struct SettingsView: View {
                             if BoatDel.canDel(b) { Button { askDel(b) } label: { Text(I18n.t("삭제")).foregroundStyle(Sem.cur.red) }.buttonStyle(.borderless) }
                         }
                     }
-                    Button("+ " + I18n.t("배 등록")) { onNewBoat() }
+                    Button(I18n.t("+ 배 등록하기")) { onNewBoat() }
                     // 옛 앱 editGo(joinByCode) — 보기 전용이면 풀고 연다
                     Button(I18n.t("참여 코드로 신청")) {
                         if Login.user == nil {
@@ -117,6 +124,10 @@ struct SettingsView: View {
                             join = true
                         }
                     }
+                } header: {
+                    Text(I18n.t("계류장"))
+                } footer: {
+                    Text(I18n.t("배는 여러 척 등록할 수 있습니다. 위에서 배를 누르면 그 배로 바뀌고, 기록·날씨·물때가 모두 그 배 기준이 됩니다."))
                 }
                 }
                 // 운영자는 옛 앱처럼 서랍에만 있다 (dAdmin)
@@ -493,4 +504,13 @@ private struct KeptPhotoRow: View {
             }
         }
     }
+}
+
+// 옛 openFleet .fsub — 홈포트(없으면 「홈포트 미입력」) · 모델 · 연식
+private func fleetSub(_ b: J) -> String {
+    let port = (b.s("port") ?? "").trimmingCharacters(in: .whitespaces)
+    var out = port.isEmpty ? I18n.t("홈포트 미입력") : port
+    if let m = b.s("model"), !m.isEmpty { out += " · " + m }
+    if let y = b.n("year") { out += " · " + String(Int(y)) + I18n.t("년") }
+    return out
 }
