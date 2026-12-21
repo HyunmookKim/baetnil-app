@@ -18,6 +18,9 @@ struct TodayView: View {
     @ObservedObject private var hub = VRHub.shared     // 정기점검 상태가 엔진 가동 기록을 따라 바뀐다
     @StateObject private var repair = RecList()
     @StateObject private var voyages = RecList()
+    @ObservedObject private var br = Bridge.shared     // 옛 renderHome 「물때」 — 이 자리의 물때(옛 tideSource)
+    @ObservedObject private var hcj = HcJs.shared
+    @ObservedObject private var news = News.shared
     // 옛 앱 introSide — 고르는 줄의 쪽이 크루 걸음(crewCard)을 펼지 정한다 (bt_introside, 이 기기에만)
     @AppStorage("bt_introside") private var side = "own"
     // 옛 앱 startGoPort(openPortPick) · crewGoJoin(joinByCode) — 그 화면을 띄운다
@@ -74,7 +77,13 @@ struct TodayView: View {
                         Text(I18n.t(wx.err ? "날씨 정보를 불러오지 못했습니다" : "날씨 정보를 불러오는 중입니다…")).foregroundStyle(.secondary)
                     }
                 }
-                .task(id: wxPlace(st.boat)) { if let p = wxPlace(st.boat) { await wx.load(p.lat, p.lon); await Cur.shared.load(p.lat, p.lon) } }
+                .task(id: wxPlace(st.boat)) {
+                    if let p = wxPlace(st.boat) {
+                        await wx.load(p.lat, p.lon); await Cur.shared.load(p.lat, p.lon)
+                        if br.source(p.lat, p.lon) == nil && !hcj.tried(p.lat, p.lon) { await hcj.want(p.lat, p.lon) }
+                    }
+                }
+                tideCard()
                 if st.boat != nil {
                     let lists = Logic.ckLists(checkt.rows)
                     if let cur = lists.first {
@@ -126,6 +135,12 @@ struct TodayView: View {
                                 line(I18n.t(x.s("status") == "progress" ? "진행중" : "고장"), x.s("status") == "progress" ? AMBER : RED,
                                      x.s("name") ?? ((x.s("title") ?? "").isEmpty ? I18n.t("(이름 없음)") : x.s("title")!))
                             }
+                        }
+                    }
+                    // ── 최근 항해 (★ 예정 항해는 거른다 — 아직 가지도 않은 항해가 「마지막 항해」 로 뜨지 않게)
+                    if let v = lastVoy() {
+                        card(I18n.t("마지막 항해"), I18n.t("항해일지"), { go(.boat, "voyage", nil) }) {
+                            Text((v.s("date") ?? "") + " " + Kinds.voyName(v))
                         }
                     }
                 }
@@ -193,6 +208,36 @@ struct TodayView: View {
     private func num(_ d: Double) -> String { d == d.rounded() ? String(Int64(d)) : String(d) }
     private func line(_ tag: String, _ c: Color, _ text: String) -> some View {
         HStack(spacing: 8) { Text(tag).bold().foregroundStyle(c); Text(text); Spacer() }
+    }
+    private func lastVoy() -> J? {
+        var best: J? = nil
+        for v in voyages.rows where !Ride.isPlan(v) { if best == nil || (v.s("date") ?? "") > (best?.s("date") ?? "") { best = v } }
+        return best
+    }
+    // ── 물때 (★ 4.127 — 가리지 못한 점은 「물때」 라고만 적는다)
+    @ViewBuilder private func tideCard() -> some View {
+        let nx = tideNext()
+        if !nx.isEmpty {
+            card(I18n.t("물때"), I18n.t("자세히"), { go(.home, "wx", nil) }) {
+                ForEach(Array(nx.enumerated()), id: \.offset) { _, x in Text(tideLine(x)) }
+            }
+        }
+    }
+    private func tideNext() -> [Wx.TP] {
+        guard let p = wxPlace(st.boat) else { return [] }
+        _ = br.tick; _ = hcj.ver; _ = news.kr
+        let now = Date().timeIntervalSince1970 * 1000
+        return Array((br.source(p.lat, p.lon)?.pts ?? []).filter { $0.t > now }.prefix(2))
+    }
+    private func tideLine(_ x: Wx.TP) -> String {
+        let d = Date(timeIntervalSince1970: x.t / 1000)
+        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+        let hm = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+        let cm = Oth.nU(String(Int((x.v * 100).rounded())), "cm")
+        let name: String = I18n.t(x.hi ? "만조" : "간조")
+        var out = name + " " + hm
+        out += " · " + cm
+        return out
     }
     private func card<C: View>(_ title: String, _ btn: String, _ action: @escaping () -> Void, @ViewBuilder _ body: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 6) {
