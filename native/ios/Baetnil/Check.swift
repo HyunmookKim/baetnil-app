@@ -12,49 +12,80 @@ struct CheckView: View {
     @State private var editItem: J?
     @Environment(\.openURL) private var openURL
 
+    // 옛 ckCurId · selectCheckList — 고른 목록은 배마다 기기에 기억한다 (bt_cklist_<배>)
+    private var selKey: String { "bt_cklist_" + (st.boat?.id ?? "x") }
+    private func pick(_ k: String) { sel = k; UserDefaults.standard.set(k, forKey: selKey) }
+    // ★ 옛 ckOrphans — 갈 곳을 잃은 항목. 지우지 않고 「미분류」 로 보여 준다 (list 가 아예 없는 것도)
+    private func orphans(_ lists: [J]) -> [J] {
+        let ids = Set(lists.map { $0.id })
+        return all.rows.filter { $0.s("typ") != "list" && !ids.contains($0.s("list") ?? "") }
+    }
+    private func chips(_ lists: [J], _ orph: [J]) -> [(String, String)] {
+        var out: [(String, String)] = lists.map { ($0.id, ($0.s("name") ?? "") + "  " + String(Logic.ckItems(all.rows, $0.id).count)) }
+        if !orph.isEmpty { out.append(("__orphan", I18n.t("미분류") + "  " + String(orph.count))) }
+        if !st.locked { out.append(("__add", "+ 목록")) }
+        return out
+    }
+
     var body: some View {
         let lists = Logic.ckLists(all.rows)
-        let cur = lists.first { $0.id == sel } ?? lists.first
+        let orph = orphans(lists)
+        let isOrph = sel == "__orphan" && !orph.isEmpty
+        let cur: J? = isOrph ? J(o: ["id": "__orphan", "name": I18n.t("미분류"), "cycle": "n"]) : (lists.first { $0.id == sel } ?? lists.first)
         VStack(spacing: 0) {
-            Chips(list: lists.map { ($0.id, ($0.s("name") ?? "") + "  " + String(Logic.ckItems(all.rows, $0.id).count)) } + (st.locked ? [] : [("__add", "+ 목록")]),
-                  sel: cur?.id ?? "") { k in
-                if k == "__add" { editList = J(o: ["id": Store.newId(), "typ": "list", "name": "", "cycle": "d"]) } else { sel = k }
+            Chips(list: chips(lists, orph), sel: cur?.id ?? "") { k in
+                if k == "__add" { editList = J(o: ["id": Store.newId(), "typ": "list", "name": "", "cycle": "d"]) } else { pick(k) }
             }
             if let cur {
-                let its = Logic.ckItems(all.rows, cur.id).sorted { $0.id < $1.id }
-                let done = ck.done(cur.id, cur.s("cycle"))
-                HStack {
-                    VStack {
-                        Text("\(its.filter { done.contains($0.id) }.count) / \(its.count)").font(.system(size: 36, weight: .light))
-                        Text(I18n.t(CYCLES.first { $0.0 == cur.s("cycle") }?.1 ?? "매일 초기화")).font(.caption)
-                    }.frame(maxWidth: .infinity)
-                    if !st.locked { Button(I18n.t("목록 수정")) { editList = cur }.buttonStyle(.bordered) }
-                    Button(I18n.t("초기화")) { ck.set(cur.id, cur.s("cycle"), []) }.buttonStyle(.bordered)
-                }.padding(16)
-                List {
-                    ForEach(its) { c in
-                        let on = done.contains(c.id)
-                        HStack {
-                            Image(systemName: on ? "checkmark.square.fill" : "square")
-                            Text(c.s("label") ?? "")
-                            // 옛 앱 renderCheck — 담당자가 있으면 이름 칩 (whochip)
-                            if let w = c.s("who"), !w.isEmpty { OChip(s: Tasks.ownerName(st.boat, w)) }
-                            Spacer()
-                            // 옛 .cklink — 링크를 넣어 둔 항목은 「바로가기」 (밖의 브라우저로 연다)
-                            if let u = linkOf(c) { Button(I18n.t("바로가기")) { openURL(u) }.buttonStyle(.bordered) }
-                            if !st.locked { Button(I18n.t("수정")) { editItem = c }.buttonStyle(.bordered) }
-                        }
-                        .contentShape(Rectangle())
-                        .onTapGesture { ck.set(cur.id, cur.s("cycle"), on ? done.filter { $0 != c.id } : done + [c.id]) }
-                    }
-                    if !st.locked { Button("+ " + I18n.t("항목")) { editItem = J(o: ["id": Store.newId(), "label": "", "url": "", "list": cur.id]) } }
-                }.listStyle(.plain)
+                let its = (isOrph ? orph : Logic.ckItems(all.rows, cur.id)).sorted { $0.id < $1.id }
+                listBody(cur, its, isOrph)
+            } else {
+                Text(I18n.t("목록이 없습니다.")).foregroundStyle(Sem.cur.muted).padding(24)
+                Spacer()
             }
         }
-        .onAppear { all.watch(st.boat?.id, "checkt") }
-        .onChange(of: st.cur) { _ in all.watch(st.boat?.id, "checkt") }
-        .sheet(item: $editList) { l in ListEdit(l: l) { editList = nil; sel = l.id } }
+        .onAppear { all.watch(st.boat?.id, "checkt"); sel = UserDefaults.standard.string(forKey: selKey) }
+        .onChange(of: st.cur) { _ in all.watch(st.boat?.id, "checkt"); sel = UserDefaults.standard.string(forKey: selKey) }
+        .sheet(item: $editList) { l in
+            ListEdit(l: l, all: all.rows, lists: Logic.ckLists(all.rows), isNew: !all.rows.contains { $0.id == l.id }) { saved in
+                editList = nil; if let saved { pick(saved) }
+            }
+        }
         .sheet(item: $editItem) { c in ItemEdit(c: c, isNew: !all.rows.contains { $0.id == c.id }, lists: Logic.ckLists(all.rows)) { editItem = nil } }
+    }
+    @ViewBuilder private func listBody(_ cur: J, _ its: [J], _ isOrph: Bool) -> some View {
+        let done = ck.done(cur.id, cur.s("cycle"))
+        HStack {
+            VStack {
+                Text("\(its.filter { done.contains($0.id) }.count) / \(its.count)").font(.system(size: 36, weight: .light))
+                Text(I18n.t(CYCLES.first { $0.0 == cur.s("cycle") }?.1 ?? "매일 초기화")).font(.caption)
+            }.frame(maxWidth: .infinity)
+            if !st.locked && !isOrph { Button(I18n.t("목록 수정")) { editList = cur }.buttonStyle(.bordered) }
+            Button(I18n.t("초기화")) { ck.set(cur.id, cur.s("cycle"), []) }.buttonStyle(.bordered)
+        }.padding(16)
+        List {
+            if its.isEmpty {
+                Text(I18n.t(isOrph ? "미분류 항목이 없습니다." : "항목이 없습니다. 아래에서 추가해 주세요.")).foregroundStyle(Sem.cur.muted)
+                    .frame(maxWidth: .infinity).padding(.vertical, 12)
+            }
+            ForEach(its) { c in row(cur, c, done) }
+            if !st.locked && !isOrph { Button(I18n.t("+ 항목 추가")) { editItem = J(o: ["id": Store.newId(), "label": "", "url": "", "list": cur.id]) } }
+        }.listStyle(.plain)
+    }
+    private func row(_ cur: J, _ c: J, _ done: [String]) -> some View {
+        let on = done.contains(c.id)
+        return HStack {
+            Image(systemName: on ? "checkmark.square.fill" : "square")
+            Text(c.s("label") ?? "")
+            // 옛 앱 renderCheck — 담당자가 있으면 이름 칩 (whochip)
+            if let w = c.s("who"), !w.isEmpty { OChip(s: Tasks.ownerName(st.boat, w)) }
+            Spacer()
+            // 옛 .cklink — 링크를 넣어 둔 항목은 「바로가기」 (밖의 브라우저로 연다)
+            if let u = linkOf(c) { Button(I18n.t("바로가기")) { openURL(u) }.buttonStyle(.bordered) }
+            if !st.locked { Button(I18n.t("수정")) { editItem = c }.buttonStyle(.bordered) }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { ck.set(cur.id, cur.s("cycle"), on ? done.filter { $0 != c.id } : done + [c.id]) }
     }
     private func linkOf(_ c: J) -> URL? {
         guard let u = c.s("url"), u.hasPrefix("http://") || u.hasPrefix("https://") else { return nil }
@@ -62,24 +93,59 @@ struct CheckView: View {
     }
 }
 
+// ★ 옛 addCheckList · renameCheckList · delCheckList — 「새 체크리스트」 / 「체크리스트 수정」: 이름 · 반복 · 목록 삭제
+private let CK_OPTS: [(String, String, String)] = [("d", "매일", "매일 0시에 체크가 초기화됩니다"), ("w", "매주", "매주 월요일 0시에 체크가 초기화됩니다"),
+                                                ("n", "반복 안 함", "[초기화]를 누를 때까지 체크가 유지됩니다")]
+
 private struct ListEdit: View {
-    let l: J; var onClose: () -> Void
+    let l: J; let all: [J]; let lists: [J]; let isNew: Bool
+    var onClose: (String?) -> Void
     @State private var name = ""
     @State private var cyc = "d"
+    @State private var err: String? = nil
+    private func save() {
+        let n = name.trimmingCharacters(in: .whitespaces)
+        if n.isEmpty { err = "목록 이름을 넣어 주세요"; return }
+        Store.shared.put("checkt", l.with(["name": n, "cycle": cyc]))
+        onClose(l.id)
+    }
+    private func del() {
+        Task { @MainActor in
+            if lists.count < 2 { Say.tell(I18n.t("마지막 남은 목록은 삭제할 수 없습니다.")); return }
+            let its = Logic.ckItems(all, l.id)
+            let q = I18n.tsub("\"{name}\" 목록을 항목 {n}개와 함께 휴지통으로 옮길까요?", ["name": l.s("name") ?? "", "n": its.count])
+            if !(await Say.ask(q, ok: I18n.t("휴지통으로"))) { return }
+            Store.shared.deleteRec("checkt", "check", l)
+            for x in its { Store.shared.deleteRec("checkt", "check", x) }
+            onClose(nil)
+        }
+    }
+    private func opt(_ o: (String, String, String)) -> some View {
+        Button { cyc = o.0 } label: {
+            HStack {
+                Image(systemName: cyc == o.0 ? "largecircle.fill.circle" : "circle")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(I18n.t(o.1)).font(.system(size: 16))
+                    Text(I18n.t(o.2)).font(.footnote).foregroundStyle(Sem.cur.muted)
+                }
+            }
+        }.buttonStyle(.plain)
+    }
     var body: some View {
         NavigationStack {
             Form {
-                TextField(I18n.t("이름"), text: $name)
-                Picker(I18n.t("주기"), selection: $cyc) { ForEach(CYCLES, id: \.0) { k, v in Text(I18n.t(v)).tag(k) } }.pickerStyle(.inline)
+                if isNew { Text(I18n.t("출항 전, 입항 후처럼 상황별로 나눠 두면 찾기 쉽습니다")).font(.footnote).foregroundStyle(Sem.cur.muted) }
+                Section(I18n.t("목록 이름")) {
+                    TextField(I18n.t("예: 출항 전 점검"), text: $name).font(.system(size: 16))
+                    if let err { Text(I18n.t(err)).font(.footnote).foregroundStyle(Sem.cur.red) }
+                }
+                Section(I18n.t("반복")) { ForEach(CK_OPTS, id: \.0) { o in opt(o) } }
+                if !isNew { Button(I18n.t("목록 삭제"), role: .destructive) { del() } }
             }
-            .navigationTitle(I18n.t("목록 수정"))
+            .navigationTitle(I18n.t(isNew ? "새 체크리스트" : "체크리스트 수정"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) {
-                    let n = name.trimmingCharacters(in: .whitespaces)
-                    if !n.isEmpty { Store.shared.put("checkt", l.with(["name": n, "cycle": cyc])) }
-                    onClose()
-                } }
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onClose(nil) } }
+                ToolbarItem(placement: .confirmationAction) { Button(I18n.t(isNew ? "만들기" : "저장")) { save() } }
             }
             .onAppear { name = l.s("name") ?? ""; cyc = l.s("cycle") ?? "d" }
         }
@@ -105,6 +171,13 @@ private struct ItemEdit: View {
         if c0 == "w" { return I18n.t("매주 초기화") }
         if c0 == "n" { return I18n.t("반복 안 함") }
         return I18n.t("매일 초기화")
+    }
+    // 옛 delCheckItem — 휴지통으로 옮길지 묻는다
+    private func del() {
+        Task { @MainActor in
+            let q = I18n.tsub("\"{name}\" 항목을 휴지통으로 옮길까요?", ["name": c.s("label") ?? ""])
+            if await Say.ask(q, ok: I18n.t("휴지통으로")) { Store.shared.deleteRec("checkt", "check", c); onClose() }
+        }
     }
     private func save() {
         let l = label.trimmingCharacters(in: .whitespaces)
@@ -142,7 +215,7 @@ private struct ItemEdit: View {
                         ForEach(lists) { l in Text((l.s("name") ?? "") + " · " + cycName(l)).tag(l.id) }
                     }
                 }
-                if !isNew { Button(I18n.t("항목 삭제"), role: .destructive) { Store.shared.deleteRec("checkt", "check", c); onClose() } }
+                if !isNew { Button(I18n.t("항목 삭제"), role: .destructive) { del() } }
             }
             .navigationTitle(I18n.t(isNew ? "점검 항목 추가" : "점검 항목 수정"))
             .toolbar {
