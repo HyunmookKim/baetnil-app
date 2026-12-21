@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #575
+워크플로: iOS build check (ios-check) #576
 결과: success
-커밋: be84acf 안드로이드: 조류 — 10km 안 조류예보가 없으면 가까운 관측소 조류 · kr.json cur (옛 krCurrentKt …
-시작: 2026-12-21T15:47:29Z · 끝: 2026-12-21T15:53:11Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50838060391
+커밋: 6028248 아이폰: 조류 — 10km 안 조류예보가 없으면 가까운 관측소 조류 · kr.json cur (옛 krCurrentKt 둘째…
+시작: 2026-12-21T15:49:27Z · 끝: 2026-12-21T15:54:14Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50838449413
 
 ── 작업: build → success
   1. Set up job → success
