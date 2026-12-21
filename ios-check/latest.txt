@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #587
+워크플로: iOS build check (ios-check) #591
 결과: success
-커밋: a576e3d 아이폰: 배 정보 연락처 — 줄 · 목록 · 공개 안내 · 연락처 수정 화면(종류 · 용도 · 직접 입력 · 위로 이동 · …
-시작: 2026-12-21T16:40:13Z · 끝: 2026-12-21T17:07:13Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50848633666
+커밋: 6964377 아이폰: 처음 켤 때 말 · 나라 고르기(옛 openSetup) + 다른 국가 또는 지역(옛 CC_ALL · CC_NAME_…
+시작: 2026-12-21T16:54:54Z · 끝: 2026-12-21T17:10:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50851531214
 
 ── 작업: build → success
   1. Set up job → success
