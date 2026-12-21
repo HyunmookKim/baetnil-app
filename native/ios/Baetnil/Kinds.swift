@@ -547,7 +547,8 @@ enum Kinds {
         fields: [F(key: "name", label: "이름"), F(key: "phone", label: "전화"), F(key: "email", label: "메일"), F(key: "site", label: "사이트"), F(key: "note", label: "메모", type: .multi)],
         fresh: { J(o: ["id": Store.newId(), "name": "", "phone": "", "email": "", "site": "", "note": ""]) },
         emptyLines: ["마리나 · VTS · 해경 · 보험 · 부품상 번호를 저장해 두세요"],     // 옛 renderContacts 빈 줄
-        addLabel: "+ 연락처")
+        addLabel: "+ 연락처",
+        after: { f, o, _, _ in f.key == "site" ? AnyView(ContactLinks(o: o)) : AnyView(EmptyView()) })
 
     static let vdoc = Kind(kind: "vdoc", coll: "vdocs", title: "문서",
         name: { $0.s("title") ?? "" },

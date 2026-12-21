@@ -446,6 +446,7 @@ object Kinds {
         fields = listOf(F("name", "이름"), F("phone", "전화"), F("email", "메일"), F("site", "사이트"), F("note", "메모", FT.Multi)),
         fresh = { obj("id" to Store.newId(), "name" to "", "phone" to "", "email" to "", "site" to "", "note" to "") },
         emptyLines = listOf("마리나 · VTS · 해경 · 보험 · 부품상 번호를 저장해 두세요"),     // 옛 renderContacts 빈 줄
+        after = { f, o, _, _ -> if (f.key == "site") ContactLinks(o) },
         addLabel = "+ 연락처")
 
     val vdoc = Kind("vdoc", "vdocs", "문서",
