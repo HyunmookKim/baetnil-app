@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #605
+결과: failure
+커밋: 6e9633f 안드로이드: 배 게시판 (옛 openBoard · writePost · openPost · 댓글 · 신고 · 도움됐어요) —…
+시작: 2026-12-21T17:37:27Z · 끝: 2026-12-21T18:55:07Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50859863959
+
+── 작업: build → cancelled
+
