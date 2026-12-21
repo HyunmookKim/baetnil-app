@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #215
+워크플로: 새 앱 빌드 (native-build) #209
 결과: success
-커밋: a03b475 안드로이드: 오늘 화면 「연료」 카드 — 잔량 · 탱크의 n% · 만탱크/잔량 확인 후 가동 · 게이지 눈금 (옛 rende…
-시작: 2026-12-21T17:07:49Z · 끝: 2026-12-21T17:31:49Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50854117902
+커밋: 3c3ebce 아이폰: 정기점검 · 수리 · 장비 · 리뷰 · 정비수첩 · 연락처 빈 화면 글을 옛 사전 글자 그대로 (굵은 글씨 포함 —…
+시작: 2026-12-21T16:46:47Z · 끝: 2026-12-21T17:42:19Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50849942986
 
 ── 작업: ios → success
   1. Set up job → success
