@@ -142,7 +142,16 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
             if (page == "berth") Sec(t("계류장")) {
                 boats.forEach { b ->
                     Row(Modifier.fillMaxWidth().clickable { Store.pick(b.s("id")!!); onClose() }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(b.s("name") ?: "", Modifier.weight(1f), fontWeight = if (b.s("id") == cur) FontWeight.Bold else FontWeight.Normal)
+                        // 옛 openFleet .fmain — 이름 · 종류 딱지, 밑줄에 홈포트(없으면 「홈포트 미입력」) · 모델 · 연식
+                        Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text((if (b.s("id") == cur) "● " else "") + (b.s("name") ?: ""), fontWeight = if (b.s("id") == cur) FontWeight.Bold else FontWeight.Normal)
+                                Store.BOAT_TYPES[b.s("type")]?.let { Spacer(Modifier.width(6.dp)); OChip(t(it)) }
+                            }
+                            val yr = b.n("year")?.toInt()
+                            Text((b.s("port")?.ifBlank { null } ?: t("홈포트 미입력")) + (b.s("model")?.ifBlank { null }?.let { " · $it" } ?: "") +
+                                (if (yr != null) " · " + yr + t("년") else ""), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         if (b.s("id") == cur) Text(t("보는 중"), fontSize = 12.sp)
                         TextButton({ Store.pick(b.s("id")!!); page = "info:" + b.s("id") }) { Text(t("정보")) }
                         // 옛 openFleet — 선주에게만 [삭제] (감추지 않는다 — 누르면 잠금을 되묻는다)
@@ -150,7 +159,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onNewBoat) { Text("+ " + t("배 등록")) }
+                    OutlinedButton(onNewBoat) { Text(t("+ 배 등록하기")) }
                     // 옛 앱 editGo(joinByCode) — 보기 전용이면 풀고 연다
                     OutlinedButton({
                         if (Auth.user() == null) Say.tell(t("참여하려면 먼저 로그인해 주세요"))
@@ -160,6 +169,8 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                         }
                     }) { Text(t("참여 코드로 신청")) }
                 }
+                Text(t("배는 여러 척 등록할 수 있습니다. 위에서 배를 누르면 그 배로 바뀌고, 기록·날씨·물때가 모두 그 배 기준이 됩니다."),
+                    fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             // 운영자는 옛 앱처럼 서랍에만 있다 (dAdmin)
             if (page == "") {
