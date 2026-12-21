@@ -1,8 +1,21 @@
-워크플로: iOS build check (ios-check) #597
-결과: failure
-커밋: 04b21f7 두 앱: 설정 화면 · 언어 아래 안내 글 (옛 openLook · openLang)
-시작: 2026-12-21T17:13:28Z · 끝: 2026-12-21T18:45:37Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50855258429
+워크플로: iOS build check (ios-check) #607
+결과: success
+커밋: fecd873 배 게시판 댓글: 옛 whoLink 처럼 이름 누르면 프로필 (두 앱)
+시작: 2026-12-21T17:43:31Z · 끝: 2026-12-21T18:47:24Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50860996619
 
-── 작업: build → cancelled
-
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success
