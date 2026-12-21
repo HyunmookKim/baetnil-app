@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #598
+워크플로: iOS build check (ios-check) #603
 결과: success
-커밋: 87087f4 두 앱: 항해일지 「+ 중간 기록 추가」 밑에 항적 선이 있으면 「지도에서 항적 선을 눌러도 됩니다」 (옛 legadd)
-시작: 2026-12-21T17:16:13Z · 끝: 2026-12-21T18:15:36Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50855801185
+커밋: e603e56 배 정보 맨 아래: 옛 openBoat('info') 처럼 기록 수 줄 · 배 등록하기 · 참여 코드로 신청 · 여러 척 안…
+시작: 2026-12-21T17:29:42Z · 끝: 2026-12-21T18:30:06Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50858369951
 
 ── 작업: build → success
   1. Set up job → success
