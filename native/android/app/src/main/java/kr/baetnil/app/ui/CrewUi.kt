@@ -35,7 +35,7 @@ private val crewScope = MainScope()
 
 // 옛 앱 BOAT_TABS2 — [키, 이름, 있어야 하는 권한(없으면 누구나)]. 등급이 낮은 사람에게는 아예 안 보인다.
 val CREW_TABS = listOf(Triple("roster", "회원명부", "roster"), Triple("ranks", "등급 설정", "ranks"),
-    Triple("tasks", "할일", ""), Triple("joins", "참여신청", "members"), Triple("publish", "공개설정", "publish"))
+    Triple("board", "게시판", "board"), Triple("tasks", "할일", ""), Triple("joins", "참여신청", "members"), Triple("publish", "공개설정", "publish"))
 
 @Composable
 fun CrewTabs(b: JsonObject, onOpen: (String) -> Unit) {
@@ -49,6 +49,7 @@ fun CrewTabs(b: JsonObject, onOpen: (String) -> Unit) {
                 // 옛 앱 openRoster · openRanks — 볼(쓸) 권한이 없으면 열지 않고 말해 준다
                 else if (k == "roster" && !Perm.can(b, "roster", "view")) Say.tell(t("명부를 볼 권한이 없습니다"))
                 else if (k == "ranks" && !Perm.can(b, "ranks", "write")) Say.tell(t("등급을 설정할 권한이 없습니다"))
+                else if (k == "board" && !Perm.can(b, "board", "view")) Say.tell(t("게시판을 볼 권한이 없습니다"))
                 else onOpen(k)
             }, { Text(t(n)) })
         }

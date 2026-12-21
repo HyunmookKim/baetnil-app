@@ -201,6 +201,7 @@ fun BoatInfo(boatId: String, onNew: () -> Unit = {}, onJoin: () -> Unit = {}, on
         when (crew) {
             "roster" -> RosterScreen(boatId) { crew = "" }
             "ranks" -> RanksScreen(boatId) { crew = "" }
+            "board" -> BoardScreen(boatId) { crew = "" }      // 옛 openBoard — 배 게시판
             "tasks" -> MyTasksScreen { crew = "" }
             "joins" -> JoinReqsScreen(boatId) { crew = "" }
             "spec" -> SpecScreen(boatId) { crew = "" }       // 옛 계류장 › 제원 (openBoat('spec'))
