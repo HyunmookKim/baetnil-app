@@ -485,6 +485,10 @@ struct LogsBox: View {
         }
     }
     // 옛 logAdd — 지금 시각 · 종류(낚시배는 포인트, 아니면 세일). 위치를 먼저 잡고 그 좌표로 날씨 (중간 기록은 자리가 매번 다르다)
+    private func legAddSub() -> String {
+        let a = I18n.t("출발과 도착 사이에 있었던 일")
+        return TrkView.line(cur) == nil ? a : a + " · " + I18n.t("지도에서 항적 선을 눌러도 됩니다")
+    }
     private func add() {
         let id = Store.newId(), slot = "log:" + id
         let g: [String: Any] = ["id": id, "time": Leg.nowHm(), "kind": Leg.boatType(store.boat) == "fishing" ? "포인트" : "세일",
@@ -580,7 +584,8 @@ struct LogsBox: View {
                 Button { add() } label: {
                     VStack(spacing: 4) {
                         Text(I18n.t("+ 중간 기록 추가")).font(.system(size: 15, weight: .heavy)).foregroundStyle(OldColor.of(0x9ED0F5, look))
-                        Text(I18n.t("출발과 도착 사이에 있었던 일")).font(.system(size: 11.5)).foregroundStyle(grey)
+                        // 옛 .legadd span — 항적 선이 있으면 「지도에서 항적 선을 눌러도 됩니다」 를 잇는다 (trkLine)
+                        Text(legAddSub()).font(.system(size: 11.5)).foregroundStyle(grey)
                     }
                     .frame(maxWidth: .infinity).padding(.horizontal, 10).padding(.vertical, 14)
                     .background(OldColor.of(0x14304A, 0.35, look), in: RoundedRectangle(cornerRadius: 12))

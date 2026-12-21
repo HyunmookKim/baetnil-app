@@ -508,7 +508,9 @@ fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                 fresh.value = "pos:" + g.s("id")
             }.padding(horizontal = 10.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(t("+ 중간 기록 추가"), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(0x9ED0F5, look))
-            Text(t("출발과 도착 사이에 있었던 일"), Modifier.padding(top = 4.dp), fontSize = 11.5.sp, color = grey)
+            // 옛 .legadd span — 항적 선이 있으면 「지도에서 항적 선을 눌러도 됩니다」 를 잇는다 (trkLine)
+            val hasLine = remember(cur.value) { kr.baetnil.app.data.TrkView.line(cur.value) != null }
+            Text(t("출발과 도착 사이에 있었던 일") + (if (hasLine) " · " + t("지도에서 항적 선을 눌러도 됩니다") else ""), Modifier.padding(top = 4.dp), fontSize = 11.5.sp, color = grey)
         }
     }
     // ★ 위치를 먼저 잡고 그 좌표로 날씨를 받는다 (중간 기록은 자리가 매번 다르다). 시각을 고치면 그 시각 날씨를 다시
