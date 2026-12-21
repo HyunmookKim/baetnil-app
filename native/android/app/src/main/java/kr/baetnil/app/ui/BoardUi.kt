@@ -141,7 +141,8 @@ private fun PostView(b: JsonObject, id: String, onClose: () -> Unit, onEdit: () 
                 val canDel = if (mine) canW else Perm.can(b, "board", "full")
                 Column(Modifier.fillMaxWidth().border(1.dp, sem.line, RoundedCornerShape(8.dp)).padding(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(c.s("byName") ?: "", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        // 옛 whoLink — 이름을 누르면 그 사람 프로필
+                        WhoLink(c.s("by"), c.s("byName"), c["gone"]?.jsonPrimitive?.booleanOrNull == true, fontSize = 13.sp)
                         Text("  " + Board.date(c), fontSize = 12.sp, color = sem.muted, modifier = Modifier.weight(1f))
                         if (canDel) TextButton({ scope.launch {
                             if (!needEdit("댓글을 삭제합니다.")) return@launch

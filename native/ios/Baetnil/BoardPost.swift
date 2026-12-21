@@ -101,7 +101,8 @@ private struct PostCmt: View {
         let canDel = mine ? Perm.can(b, "board", "write") : Perm.can(b, "board", "full")
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(c.s("byName") ?? "").font(.system(size: 13)).fontWeight(.semibold)
+                // 옛 whoLink — 이름을 누르면 그 사람 프로필
+                WhoLink(uid: c.s("by"), name: c.s("byName"), gone: c.b("gone"), size: 13)
                 Text(Board.date(c)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
                 Spacer()
                 if canDel { Button { del() } label: { Text("✕").foregroundStyle(Sem.cur.red) }.buttonStyle(.borderless) }
