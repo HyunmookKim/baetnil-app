@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #600
+워크플로: iOS build check (ios-check) #592
 결과: success
-커밋: bcbc6c0 안드로이드: 계류장 배 줄 — 종류 딱지 · 홈포트(없으면 홈포트 미입력) · 모델 · 연식, 「+ 배 등록하기」 · 안내 …
-시작: 2026-12-21T17:20:34Z · 끝: 2026-12-21T17:45:45Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50856642122
+커밋: e7d171a 두 앱: 날씨 아래 물때 안내(조화상수가 아닐 때 옛 wxwarn 근사값 글) · Open-Meteo 출처를 옛 글 그대로 …
+시작: 2026-12-21T16:58:22Z · 끝: 2026-12-21T17:46:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50852201701
 
 ── 작업: build → success
   1. Set up job → success
