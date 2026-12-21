@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #198
+결과: success
+커밋: 5e55db0 아이폰: 되돌리기 하나로 — 정비 화면 도면 그리기와 적재표 칸 그리기가 같은 되돌리기 (옛 undoStack)
+시작: 2026-12-21T15:57:16Z · 끝: 2026-12-21T16:21:40Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50840005090
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
