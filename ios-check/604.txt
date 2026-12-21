@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #604
+결과: failure
+커밋: 169ed40 회원명부 · 등급 설정 단추: 옛 openRoster · openRanks 처럼 권한 없으면 말해 줌 (두 앱)
+시작: 2026-12-21T17:31:54Z · 끝: 2026-12-21T18:52:24Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50858795763
+
+── 작업: build → cancelled
+
