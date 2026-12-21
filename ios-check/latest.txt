@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #593
+워크플로: iOS build check (ios-check) #600
 결과: success
-커밋: 832dafc 안드로이드: 오늘 화면 「물때」(앞으로 올 두 번) · 「마지막 항해」 카드 (옛 renderHome)
-시작: 2026-12-21T17:02:01Z · 끝: 2026-12-21T17:33:05Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50852931874
+커밋: bcbc6c0 안드로이드: 계류장 배 줄 — 종류 딱지 · 홈포트(없으면 홈포트 미입력) · 모델 · 연식, 「+ 배 등록하기」 · 안내 …
+시작: 2026-12-21T17:20:34Z · 끝: 2026-12-21T17:45:45Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50856642122
 
 ── 작업: build → success
   1. Set up job → success
