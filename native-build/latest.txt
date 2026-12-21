@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #218
+워크플로: 새 앱 빌드 (native-build) #220
 결과: success
-커밋: 87087f4 두 앱: 항해일지 「+ 중간 기록 추가」 밑에 항적 선이 있으면 「지도에서 항적 선을 눌러도 됩니다」 (옛 legadd)
-시작: 2026-12-21T17:16:13Z · 끝: 2026-12-21T17:59:59Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50855801208
+커밋: c12a0ea 아이폰: 계류장 배 줄 — 종류 딱지 · 홈포트(없으면 홈포트 미입력) · 모델 · 연식, 「+ 배 등록하기」 · 안내 글 …
+시작: 2026-12-21T17:22:10Z · 끝: 2026-12-21T18:01:35Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50856950735
 
 ── 작업: android → success
   1. Set up job → success

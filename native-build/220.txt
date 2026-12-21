@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #220
+결과: success
+커밋: c12a0ea 아이폰: 계류장 배 줄 — 종류 딱지 · 홈포트(없으면 홈포트 미입력) · 모델 · 연식, 「+ 배 등록하기」 · 안내 글 …
+시작: 2026-12-21T17:22:10Z · 끝: 2026-12-21T18:01:35Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50856950735
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
