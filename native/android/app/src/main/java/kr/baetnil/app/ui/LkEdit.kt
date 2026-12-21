@@ -35,11 +35,13 @@ object LkEdit {
     }
     // 옛 undoStack — 칸과 도형을 통째로 찍어 둔다 (40장까지)
     private const val UNDO_MAX = 40
-    private val undoS = ArrayList<Pair<List<JsonObject>, List<JsonObject>>>()
-    private val redoS = ArrayList<Pair<List<JsonObject>, List<JsonObject>>>()
+    // ★ 옛 앱은 되돌리기가 하나다 — 적재표 칸 그리기와 정비 화면 도면 그리기가 같은 undoStack 을 쓴다.
+    //   정비 화면에서 찍은 장은 칸을 건드리지 않았으니 칸 자리가 비어 있다(null) — 그 장을 되돌릴 때 칸은 그대로 둔다.
+    private val undoS = ArrayList<Pair<List<JsonObject>?, List<JsonObject>>>()
+    private val redoS = ArrayList<Pair<List<JsonObject>?, List<JsonObject>>>()
     val depth = MutableStateFlow(0 to 0)
     private fun paint() { depth.value = undoS.size to redoS.size }
-    fun push(lk: List<JsonObject>, sh: List<JsonObject>) { undoS.add(lk to sh); if (undoS.size > UNDO_MAX) undoS.removeAt(0); redoS.clear(); paint() }
+    fun push(lk: List<JsonObject>?, sh: List<JsonObject>) { undoS.add(lk to sh); if (undoS.size > UNDO_MAX) undoS.removeAt(0); redoS.clear(); paint() }
     fun clear() { undoS.clear(); redoS.clear(); paint() }
     private fun apply(coll: String, now: List<JsonObject>, to: List<JsonObject>) {
         val keep = to.mapNotNull { it.s("id") }.toSet()
@@ -47,14 +49,19 @@ object LkEdit {
         if (gone.isNotEmpty()) Store.purge(coll, gone)
         to.forEach { Store.put(coll, it) }
     }
-    fun undo(lk: List<JsonObject>, sh: List<JsonObject>) {
-        if (undoS.isEmpty()) return; val x = undoS.removeAt(undoS.size - 1); redoS.add(lk to sh)
-        apply("lockers", lk, x.first); apply("shapes", sh, x.second); paint()
+    // lk 가 null 이면 부르는 화면이 칸을 모른다 — 칸을 건드린 장이면 칸은 그대로 두고 도형만 물린다
+    private fun swap(from: ArrayList<Pair<List<JsonObject>?, List<JsonObject>>>, to: ArrayList<Pair<List<JsonObject>?, List<JsonObject>>>,
+                     lk: List<JsonObject>?, sh: List<JsonObject>): Boolean {
+        if (from.isEmpty()) return false
+        val x = from.removeAt(from.size - 1)
+        val lkNow = if (x.first != null && !lk.isNullOrEmpty()) lk else null
+        to.add(lkNow to sh)
+        if (x.first != null && lkNow != null) apply("lockers", lkNow, x.first!!)
+        apply("shapes", sh, x.second); paint()
+        return true
     }
-    fun redo(lk: List<JsonObject>, sh: List<JsonObject>) {
-        if (redoS.isEmpty()) return; val x = redoS.removeAt(redoS.size - 1); undoS.add(lk to sh)
-        apply("lockers", lk, x.first); apply("shapes", sh, x.second); paint()
-    }
+    fun undo(lk: List<JsonObject>?, sh: List<JsonObject>): Boolean = swap(undoS, redoS, lk, sh)
+    fun redo(lk: List<JsonObject>?, sh: List<JsonObject>): Boolean = swap(redoS, undoS, lk, sh)
 
     fun r1(v: Double) = Math.round(v * 10) / 10.0
     fun box(l: JsonObject) = doubleArrayOf(l.n("x") ?: 0.0, l.n("y") ?: 0.0, l.n("w") ?: 0.0, l.n("h") ?: 0.0)

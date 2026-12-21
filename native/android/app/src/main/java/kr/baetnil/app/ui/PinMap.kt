@@ -303,11 +303,14 @@ fun MrMap(sub: String) {
     val styleNow by MrDraw.style.collectAsState()
     val dgLockS by MrDraw.locked.collectAsState()
     val dgLock = dgLockS ?: MrDraw.lockOf(c)
-    val undoN by MrDraw.depth.collectAsState()
+    val undoN by LkEdit.depth.collectAsState()     // ★ 옛 앱처럼 적재표 칸 그리기와 같은 되돌리기 (undoStack 하나)
     var drag by remember { mutableStateOf<ShDrag?>(null) }
     // 이 도면의 도형 — 표시가 없는 옛 도형 · 더 넣은 도면은 평면도로 본다 (옛 shMapOf · shOf)
     val plan = shapes.filter { !it.b("gone") && (if (kind == "side") it.s("map") == "side" else it.s("map") != "side") }
     val allSh = shapes.filter { !it.b("gone") }
+    // 되돌리기가 적재표 칸 그리기와 하나라 칸도 함께 물릴 수 있게 지금 칸 목록을 들고 있는다
+    val lkFlow = remember { Store.recs("lockers") }
+    val lkAll by lkFlow.collectAsState(initial = emptyList())
     // ★ 장비 통은 장비만, 수리는 수리만 (옛 mrPinRows). 도면에는 아직 안 고친 수리만 (「완료된 수리」를 켜면 다)
     val rows = if (cur == "repair") d.repair else Gear.gearRows(d)
     val pins = rows.filter { i -> val pp = PinMv.pinAt(d, i)
@@ -389,7 +392,7 @@ fun MrMap(sub: String) {
         if (!shCanEdit()) return
         val type = toolNow.takeIf { it in MrDraw.TYPES } ?: return
         if (type == "line") { if (Math.abs(w) < 1 && Math.abs(h) < 1) return } else { if (Math.abs(w) < 1 || Math.abs(h) < 1) return }
-        MrDraw.push(plan)
+        LkEdit.push(null, allSh)
         Store.put("shapes", buildJsonObject {
             put("id", MrDraw.newId(allSh)); put("t", type); put("map", if (kind == "side") "side" else "plan")
             put("s", if (styleNow in SH_STYLES) styleNow else "wall")
@@ -408,7 +411,7 @@ fun MrMap(sub: String) {
             scope.launch {
                 if (Say.ask(t("이 도형을 삭제할까요?\n\n도형은 그림일 뿐이므로 물품이나 정비 기록에는 영향이 없습니다."), ok = t("삭제"), warn = true)) {
                     if (!shCanEdit()) return@launch
-                    MrDraw.push(plan); Store.purge("shapes", listOf(sh))
+                    LkEdit.push(null, allSh); Store.purge("shapes", listOf(sh))
                 }
             }
             return
@@ -416,7 +419,7 @@ fun MrMap(sub: String) {
         if (!shCanEdit()) return
         val nx = if (dd.mode == "move") MrDraw.moved(sh, dd.px - dd.x0, dd.py - dd.y0)
             else MrDraw.sized(sh, dd.ow + (dd.px - dd.x0), dd.oh + (dd.py - dd.y0)) ?: return
-        MrDraw.push(plan); Store.put("shapes", nx)
+        LkEdit.push(null, allSh); Store.put("shapes", nx)
     }
 
     Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 10.dp)) {
@@ -428,15 +431,15 @@ fun MrMap(sub: String) {
             FilterChip(drawOn, {
                 if (!drawOn && dg.rec(kind) == null) { Say.tell(t("먼저 도면을 선택하거나 올려 주세요")); return@FilterChip }
                 if (!drawOn && target != null) PinMv.cancel()    // 그리기를 켜면 핀 지정은 그만둔다
-                if (drawOn) { MrDraw.clear(); drag = null }
+                if (drawOn) { LkEdit.clear(); drag = null }
                 MrDraw.on.value = !drawOn
             }, { Text(t(if (drawOn) "그리기 완료" else "도면 그리기")) })
         }
         // 옛 #mrDrawTools — ↶ ↷ · 선 사각형 삼각형 · 벽 칸막이 점선 주의 표시 · 도면 🔓
         if (drawOn) FlowRow(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedButton({ if (dgLock) shCanEdit() else MrDraw.undo(plan) }, enabled = undoN.first > 0) { Text("↶") }
-            OutlinedButton({ if (dgLock) shCanEdit() else MrDraw.redo(plan) }, enabled = undoN.second > 0) { Text("↷") }
+            OutlinedButton({ if (dgLock) shCanEdit() else LkEdit.undo(lkAll, allSh) }, enabled = undoN.first > 0) { Text("↶") }
+            OutlinedButton({ if (dgLock) shCanEdit() else LkEdit.redo(lkAll, allSh) }, enabled = undoN.second > 0) { Text("↷") }
             listOf("line" to "선", "rect" to "사각형", "tri" to "삼각형").forEach { (k, l) ->
                 FilterChip(toolNow == k, { MrDraw.tool.value = k }, { Text(t(l)) }, enabled = !dgLock)
             }
