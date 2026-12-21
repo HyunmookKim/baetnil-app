@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #198
+워크플로: 새 앱 빌드 (native-build) #199
 결과: success
-커밋: 5e55db0 아이폰: 되돌리기 하나로 — 정비 화면 도면 그리기와 적재표 칸 그리기가 같은 되돌리기 (옛 undoStack)
-시작: 2026-12-21T15:57:16Z · 끝: 2026-12-21T16:21:40Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50840005090
+커밋: ca36ff7 안드로이드: 사람 빠짐 단추 · 화면 (옛 mobMark · mobLog · mobPaint · sosCc — 항해 중에만,…
+시작: 2026-12-21T16:05:18Z · 끝: 2026-12-21T16:22:28Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50841606431
 
 ── 작업: ios → success
   1. Set up job → success
