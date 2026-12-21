@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #592
+워크플로: iOS build check (ios-check) #590
 결과: success
-커밋: e7d171a 두 앱: 날씨 아래 물때 안내(조화상수가 아닐 때 옛 wxwarn 근사값 글) · Open-Meteo 출처를 옛 글 그대로 …
-시작: 2026-12-21T16:58:22Z · 끝: 2026-12-21T17:46:08Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50852201701
+커밋: 161a814 안드로이드: 처음 켤 때 말 · 나라 고르기(옛 openSetup) + 다른 국가 또는 지역(옛 CC_ALL · CC_NAM…
+시작: 2026-12-21T16:52:09Z · 끝: 2026-12-21T18:04:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50850993425
 
 ── 작업: build → success
   1. Set up job → success
