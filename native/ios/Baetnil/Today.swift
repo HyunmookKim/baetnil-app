@@ -18,6 +18,7 @@ struct TodayView: View {
     @ObservedObject private var hub = VRHub.shared     // 정기점검 상태가 엔진 가동 기록을 따라 바뀐다
     @StateObject private var repair = RecList()
     @StateObject private var voyages = RecList()
+    @StateObject private var fuelRecs = RecList()       // 옛 renderHome 「연료」
     @ObservedObject private var br = Bridge.shared     // 옛 renderHome 「물때」 — 이 자리의 물때(옛 tideSource)
     @ObservedObject private var hcj = HcJs.shared
     @ObservedObject private var news = News.shared
@@ -103,6 +104,7 @@ struct TodayView: View {
                             }
                         }
                     }
+                    fuelCard()
                     let low = Logic.stockLow(items.rows)
                     if !low.isEmpty {
                         card(I18n.t("재고 부족"), I18n.t("적재표"), { go(.boat, "stow", nil) }) {
@@ -154,7 +156,7 @@ struct TodayView: View {
 
     private func watch() {
         let b = st.boat?.id
-        items.watch(b, "items"); checkt.watch(b, "checkt"); vdocs.watch(b, "vdocs"); maint.watch(b, "maint"); repair.watch(b, "repair"); voyages.watch(b, "voyage")
+        items.watch(b, "items"); checkt.watch(b, "checkt"); vdocs.watch(b, "vdocs"); maint.watch(b, "maint"); repair.watch(b, "repair"); voyages.watch(b, "voyage"); fuelRecs.watch(b, "fuel")
     }
     // 바람 · 돌풍 · 파고 한 줄 (식을 나눠 둔다 — 한 줄로 쓰면 스위프트 컴파일러가 못 푼다)
     private func homeTs() -> Double? {
@@ -208,6 +210,52 @@ struct TodayView: View {
     private func num(_ d: Double) -> String { d == d.rounded() ? String(Int64(d)) : String(d) }
     private func line(_ tag: String, _ c: Color, _ text: String) -> some View {
         HStack(spacing: 8) { Text(tag).bold().foregroundStyle(c); Text(text); Spacer() }
+    }
+    // ── 연료 잔량 (★ 잔량은 「오늘 나갈 수 있나」 에 속한다. 탱크 용량을 안 적었거나 만탱크 기록이 없으면 아무것도 안 뜬다)
+    @ViewBuilder private func fuelCard() -> some View {
+        let fm = Fuel.model(st.boat, voyages.rows, hub.vr.runs, fuelRecs.rows)
+        let gaugeOn = Fuel.how(st.boat) == "gauge"       // ★ 5.24 G — 계기판 게이지를 보는 배는 마지막으로 본 눈금
+        if gaugeOn, let mk = fm.last {
+            card(I18n.t("연료"), I18n.t("연료 기록"), { go(.boat, "maint", "fuel") }) {
+                HStack(spacing: 4) {
+                    Text(fuelEye(mk)).fontWeight(.bold).foregroundStyle(Color(hex: 0x7FD1AC))
+                    Text(gaugeWhen(mk)).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+        } else if !gaugeOn, let fl = fm.left {
+            let pct = fuelPct(fl)
+            card(I18n.t("연료"), I18n.t("연료 기록"), { go(.boat, "maint", "fuel") }) {
+                HStack(spacing: 4) {
+                    Text(Oth.nU(String(Int(fl.left.rounded())), "L")).fontWeight(.bold).foregroundStyle(fuelCol(pct))
+                    if let pct { Text(I18n.tsub("탱크의 {n}%", ["n": pct])).font(.footnote).foregroundStyle(.secondary) }
+                }
+                // ★ 5.24 — 셈이 만탱크가 아니라 잔량 확인에서 시작하면 그렇게 말한다
+                Text(fuelSince(fl)).font(.footnote).foregroundStyle(.secondary)
+                if let pct, pct <= 20 { Text(I18n.t("출항 전에 입력해 두는 것이 좋습니다.")).font(.footnote).foregroundStyle(Color(hex: 0xF05B52)) }
+            }
+        }
+    }
+    private func fuelEye(_ mk: Fuel.Ev) -> String {
+        if mk.kind == "full" { return "F" }
+        if !mk.gauge.isEmpty { return Fuel.gaugeShow(mk.gauge) }
+        return Oth.nU(String(Int((mk.level ?? 0).rounded())), "L")
+    }
+    private func gaugeWhen(_ mk: Fuel.Ev) -> String {
+        let w = mk.time.isEmpty ? mk.date : mk.date + " " + mk.time
+        return I18n.t("연료 게이지") + " · " + w
+    }
+    private func fuelPct(_ fl: Fuel.Left) -> Int? {
+        let tank = Fuel.tank(st.boat)
+        return tank > 0 ? Int((fl.left / tank * 100).rounded()) : nil
+    }
+    private func fuelCol(_ pct: Int?) -> Color {
+        guard let pct else { return Color(hex: 0x7FD1AC) }
+        return pct <= 20 ? Color(hex: 0xF05B52) : pct <= 40 ? Color(hex: 0xE8B33C) : Color(hex: 0x7FD1AC)
+    }
+    private func fuelSince(_ fl: Fuel.Left) -> String {
+        let h = Logic.durText(fl.since)
+        let k = fl.fromKind == "level" ? "{d} 잔량 확인 후 {h} 가동" : "{d} 만탱크 후 {h} 가동"
+        return I18n.tsub(k, ["d": fl.from, "h": h.isEmpty ? I18n.t("0분") : h])
     }
     private func lastVoy() -> J? {
         var best: J? = nil
