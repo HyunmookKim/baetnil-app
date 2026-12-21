@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #196
+결과: failure
+커밋: 6028248 아이폰: 조류 — 10km 안 조류예보가 없으면 가까운 관측소 조류 · kr.json cur (옛 krCurrentKt 둘째…
+시작: 2026-12-21T15:49:27Z · 끝: 2026-12-21T16:04:29Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50838449522
+
+── 작업: ios → cancelled
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
