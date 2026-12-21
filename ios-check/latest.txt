@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #577
+워크플로: iOS build check (ios-check) #580
 결과: success
-커밋: 3afb241 안드로이드: 되돌리기 하나로 — 정비 화면 도면 그리기와 적재표 칸 그리기가 같은 되돌리기 (옛 undoStack)
-시작: 2026-12-21T15:54:17Z · 끝: 2026-12-21T16:07:19Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50839413482
+커밋: 2823697 아이폰: 사람 빠짐 단추 · 화면 (옛 mobMark · mobLog · mobPaint · sosCc — 항해 중에만, 묻…
+시작: 2026-12-21T16:09:32Z · 끝: 2026-12-21T16:14:29Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50842469687
 
 ── 작업: build → success
   1. Set up job → success
