@@ -178,6 +178,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                         else OutlinedButton({ Store.setLook("size", k) }, Modifier.weight(1f).height(56.dp)) { Text(t("가"), fontSize = (px * 1.0).sp) }
                     }
                 }
+                Text(t("앱 전체에 바로 적용됩니다."), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)     // 옛 openLook 아래 글
             }
             // 언어 · Language
             Sec(t("언어 · Language")) {
@@ -186,6 +187,9 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                         RadioButton(lang == l, { I18n.setLang(l); lang = l }); Text(LANG_NAMES[l]!!)
                     }
                 }
+                // 옛 openLang 아래 글
+                Text(t("앱 화면에 표시되는 언어가 바뀝니다.") + " " + t("다른 사람이 올린 글은 작성한 언어 그대로 표시됩니다. 글을 열면 번역 버튼이 나옵니다."),
+                    fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             // 국가 — 옛 앱 COUNTRIES (긴급 연락처·법 안내·통화가 이것을 따른다)
             //   ★ 4.102 — 나라는 말과 따로 고른다. 긴급 연락처·출항 전 점검표가 이것을 본다 (옛 앱 row(t('국가'), …, 'openCc()'))

@@ -122,7 +122,7 @@ struct SettingsView: View {
                 // 운영자는 옛 앱처럼 서랍에만 있다 (dAdmin)
                 if start == "" {
                 // 화면 — 옛 앱 LOOK_THEMES · LOOK_SIZES
-                Section(I18n.t("화면")) {
+                Section {
                     ForEach(THEMES, id: \.0) { k, n, sub in
                         Button { st.setLook("theme", k) } label: {
                             HStack {
@@ -142,13 +142,22 @@ struct SettingsView: View {
                             .buttonStyle(.bordered).tint(st.size == k ? Sem.cur.accent : .gray)
                         }
                     }
+                } header: {
+                    Text(I18n.t("화면"))
+                } footer: {
+                    Text(I18n.t("앱 전체에 바로 적용됩니다."))     // 옛 openLook 아래 글
                 }
-                Section(I18n.t("언어 · Language")) {
+                Section {
                     ForEach(I18n.langs, id: \.self) { l in
                         Button { I18n.setLang(l); lang = l; st.objectWillChange.send() } label: {
                             HStack { Image(systemName: lang == l ? "largecircle.fill.circle" : "circle"); Text(LANG_NAMES[l]!).foregroundStyle(Sem.cur.text) }
                         }
                     }
+                } header: {
+                    Text(I18n.t("언어 · Language"))
+                } footer: {
+                    // 옛 openLang 아래 글
+                    Text(I18n.t("앱 화면에 표시되는 언어가 바뀝니다.") + " " + I18n.t("다른 사람이 올린 글은 작성한 언어 그대로 표시됩니다. 글을 열면 번역 버튼이 나옵니다."))
                 }
                 // 국가 — 옛 앱 COUNTRIES (긴급 연락처·법 안내·통화가 이것을 따른다)
                 //   ★ 4.102 — 나라는 말과 따로 고른다. 긴급 연락처·출항 전 점검표가 이것을 본다 (옛 앱 row(t('국가'), …, 'openCc()'))
