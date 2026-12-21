@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #588
+결과: failure
+커밋: c303f81 안드로이드: 정기점검 · 수리 · 장비 · 리뷰 · 정비수첩 · 연락처 빈 화면 글을 옛 사전 글자 그대로 (굵은 글씨 포함…
+시작: 2026-12-21T16:44:10Z · 끝: 2026-12-21T17:29:34Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50849410656
+
+── 작업: build → cancelled
+
