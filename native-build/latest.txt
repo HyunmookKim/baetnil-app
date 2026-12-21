@@ -1,15 +1,9 @@
-워크플로: 새 앱 빌드 (native-build) #225
-결과: success
-커밋: 320a575 아이폰: 배 게시판 (옛 openBoard · writePost · openPost · 댓글 · 신고 · 도움됐어요) — 안…
-시작: 2026-12-21T17:41:20Z · 끝: 2026-12-21T18:21:26Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50860589882
+워크플로: 새 앱 빌드 (native-build) #216
+결과: failure
+커밋: 1ec7734 아이폰: 오늘 화면 「연료」 카드 — 잔량 · 탱크의 n% · 만탱크/잔량 확인 후 가동 · 게이지 눈금 (옛 renderH…
+시작: 2026-12-21T17:10:28Z · 끝: 2026-12-21T18:25:36Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50854659960
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -20,3 +14,5 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → cancelled
+
