@@ -68,3 +68,13 @@ LegUi.kt	suspend fun wx(x: JsonObject): Unit
 WxScreen.kt	suspend fun want(c: <ERROR TYPE REF: Symbol not found for Context>, lat: Double, lon: Double): Unit
 SpotsUi.kt	suspend fun want(c: <ERROR TYPE REF: Symbol not found for Context>, lat: Double, lon: Double): Unit
 Mob.kt	suspend fun delay(timeMillis: Long): Unit
+Today.kt	suspend fun delay(timeMillis: Long): Unit
+Today.kt	suspend fun find(grams: List<String>, n: Int = ...): List<JsonObject>
+Today.kt	suspend fun list(coll: String, id: String): List<JsonObject>
+Today.kt	suspend fun list(more: Boolean): Pages.Page
+Today.kt	suspend fun load(): Unit
+Today.kt	suspend fun loadAdmin(): JsonObject?
+Today.kt	suspend fun loadMine(): JsonObject?
+Today.kt	suspend fun loadTide(): Any?
+Today.kt	suspend fun revList(id: String): List<JsonObject>
+Today.kt	suspend fun want(c: <ERROR TYPE REF: Symbol not found for Context>, lat: Double, lon: Double): Unit

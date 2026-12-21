@@ -45,6 +45,12 @@ fun Today(onNewBoat: () -> Unit = {}, go: (main: Main, sub: String, inner: Strin
     boat?.let { b -> if (portPick) { PortPick(b) { portPick = false }; return } }
     if (join) { JoinByCode { join = false }; return }
     val needEdit = { kr.baetnil.app.ui.Say.tell(t("먼저 오른쪽 위 [보기 전용]을 [편집 중]으로 바꿔 주세요.")) }
+    // 옛 renderHome 「물때」 — 이 자리의 물때(옛 tideSource)에서 앞으로 올 두 번
+    val krv by News.kr.collectAsState()
+    val btick by Bridge.tick.collectAsState()
+    val hcv by HcJs.ver.collectAsState()
+    val tideSrc = remember(place, krv, btick, hcv) { place?.let { Bridge.source(ctx, it.lat, it.lon) } }
+    LaunchedEffect(place, tideSrc == null) { val p = place; if (tideSrc == null && p != null && !HcJs.tried(p.lat, p.lon)) HcJs.want(ctx, p.lat, p.lon) }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
         // ★ 옛 앱 renderHome — 배가 없으면 소개 칸(introCard)이 날씨보다 먼저 (4.125)
         // ★ 옛 앱 renderHome — 배가 있으면 첫 걸음(startCard)과 배 이력서 권유(cvOfferCard)가 맨 위 (4.122)
@@ -103,6 +109,16 @@ fun Today(onNewBoat: () -> Unit = {}, go: (main: Main, sub: String, inner: Strin
                 }
             }
         }
+        // ── 물때 (★ 4.127 — 가리지 못한 점은 「물때」 라고만 적는다)
+        val nx = tideSrc?.pts?.filter { it.t > System.currentTimeMillis() }?.take(2) ?: emptyList()
+        if (nx.isNotEmpty()) item(key = "tide") {
+            HomeCard(t("물때"), t("자세히"), { go(Main.Home, "wx", null) }) {
+                nx.forEach { x ->
+                    val d = java.time.Instant.ofEpochMilli(x.t).atZone(java.time.ZoneId.systemDefault())
+                    Text(t(if (x.hi) "만조" else "간조") + " " + "%02d:%02d".format(d.hour, d.minute) + " · " + Oth.nU(Math.round(x.v * 100).toString(), "cm"))
+                }
+            }
+        }
         if (boat == null) return@LazyColumn
         val lists = Logic.ckLists(checkt)
         lists.firstOrNull()?.let { cur ->
@@ -150,6 +166,13 @@ fun Today(onNewBoat: () -> Unit = {}, go: (main: Main, sub: String, inner: Strin
             HomeCard(t("수리 필요"), t("수리"), { go(Main.Boat, "maint", "repair") }) {
                 rp.take(4).forEach { x -> Line(t(if (x.s("status") == "progress") "진행중" else "고장"), if (x.s("status") == "progress") AMBER else RED,
                     x.s("name") ?: x.s("title")?.ifBlank { null } ?: t("(이름 없음)")) }
+            }
+        }
+        // ── 최근 항해 (★ 예정 항해는 거른다 — 아직 가지도 않은 항해가 「마지막 항해」 로 뜨지 않게)
+        val lastV = voyages.filter { !kr.baetnil.app.data.Ride.isPlan(it) }.maxByOrNull { it.s("date") ?: "" }
+        if (lastV != null) item(key = "lastv") {
+            HomeCard(t("마지막 항해"), t("항해일지"), { go(Main.Boat, "voyage", null) }) {
+                Text((lastV.s("date") ?: "") + " " + Kinds.voyName(lastV))
             }
         }
     }
