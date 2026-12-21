@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #599
+결과: failure
+커밋: 40241de 문구 기준 % 세는 도구 scripts/str-count.py (멈출 때 사장님께 드리는 숫자를 같은 방법으로)
+시작: 2026-12-21T17:18:07Z · 끝: 2026-12-21T18:47:30Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50856167360
+
+── 작업: build → cancelled
+
