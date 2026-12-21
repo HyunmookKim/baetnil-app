@@ -1,15 +1,9 @@
-워크플로: 새 앱 빌드 (native-build) #195
+워크플로: 새 앱 빌드 (native-build) #197
 결과: success
-커밋: be84acf 안드로이드: 조류 — 10km 안 조류예보가 없으면 가까운 관측소 조류 · kr.json cur (옛 krCurrentKt …
-시작: 2026-12-21T15:47:29Z · 끝: 2026-12-21T16:08:03Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50838060396
+커밋: 3afb241 안드로이드: 되돌리기 하나로 — 정비 화면 도면 그리기와 적재표 칸 그리기가 같은 되돌리기 (옛 undoStack)
+시작: 2026-12-21T15:54:17Z · 끝: 2026-12-21T16:11:35Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50839413520
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -20,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
