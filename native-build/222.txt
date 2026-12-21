@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #222
+결과: success
+커밋: e603e56 배 정보 맨 아래: 옛 openBoat('info') 처럼 기록 수 줄 · 배 등록하기 · 참여 코드로 신청 · 여러 척 안…
+시작: 2026-12-21T17:29:42Z · 끝: 2026-12-21T18:45:09Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50858369826
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success

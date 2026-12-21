@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #226
+워크플로: 새 앱 빌드 (native-build) #222
 결과: success
-커밋: fecd873 배 게시판 댓글: 옛 whoLink 처럼 이름 누르면 프로필 (두 앱)
-시작: 2026-12-21T17:43:30Z · 끝: 2026-12-21T18:43:46Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50860996445
+커밋: e603e56 배 정보 맨 아래: 옛 openBoat('info') 처럼 기록 수 줄 · 배 등록하기 · 참여 코드로 신청 · 여러 척 안…
+시작: 2026-12-21T17:29:42Z · 끝: 2026-12-21T18:45:09Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50858369826
 
 ── 작업: android → success
   1. Set up job → success
