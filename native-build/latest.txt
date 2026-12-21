@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #208
-결과: success
-커밋: c303f81 안드로이드: 정기점검 · 수리 · 장비 · 리뷰 · 정비수첩 · 연락처 빈 화면 글을 옛 사전 글자 그대로 (굵은 글씨 포함…
-시작: 2026-12-21T16:44:10Z · 끝: 2026-12-21T17:05:44Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50849410290
+워크플로: 새 앱 빌드 (native-build) #206
+결과: failure
+커밋: cf8e3c0 안드로이드: 배 정보 연락처 — 줄 · 목록 · 공개 안내 · 연락처 수정 화면(종류 · 용도 · 직접 입력 · 위로 이동 …
+시작: 2026-12-21T16:37:34Z · 끝: 2026-12-21T17:09:24Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50848123836
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,9 +14,5 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
+── 작업: ios → cancelled
+
