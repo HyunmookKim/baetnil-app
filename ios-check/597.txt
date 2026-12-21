@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #597
+결과: failure
+커밋: 04b21f7 두 앱: 설정 화면 · 언어 아래 안내 글 (옛 openLook · openLang)
+시작: 2026-12-21T17:13:28Z · 끝: 2026-12-21T18:45:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50855258429
+
+── 작업: build → cancelled
+

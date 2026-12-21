@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #596
+워크플로: iOS build check (ios-check) #597
 결과: failure
-커밋: 1ec7734 아이폰: 오늘 화면 「연료」 카드 — 잔량 · 탱크의 n% · 만탱크/잔량 확인 후 가동 · 게이지 눈금 (옛 renderH…
-시작: 2026-12-21T17:10:28Z · 끝: 2026-12-21T18:42:30Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50854659961
+커밋: 04b21f7 두 앱: 설정 화면 · 언어 아래 안내 글 (옛 openLook · openLang)
+시작: 2026-12-21T17:13:28Z · 끝: 2026-12-21T18:45:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50855258429
 
 ── 작업: build → cancelled
 
