@@ -1,10 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #217
-결과: failure
-커밋: 04b21f7 두 앱: 설정 화면 · 언어 아래 안내 글 (옛 openLook · openLang)
-시작: 2026-12-21T17:13:28Z · 끝: 2026-12-21T18:35:06Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50855258419
-
-── 작업: ios → cancelled
+워크플로: 새 앱 빌드 (native-build) #219
+결과: success
+커밋: bcbc6c0 안드로이드: 계류장 배 줄 — 종류 딱지 · 홈포트(없으면 홈포트 미입력) · 모델 · 연식, 「+ 배 등록하기」 · 안내 …
+시작: 2026-12-21T17:20:34Z · 끝: 2026-12-21T18:37:29Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50856642053
 
 ── 작업: android → success
   1. Set up job → success
@@ -16,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
