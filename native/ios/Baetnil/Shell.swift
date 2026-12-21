@@ -95,6 +95,8 @@ struct ShellView: View {
               }
             }
           }
+          // 옛 #mobFab — 항해 중에만 뜨는 「사람 빠짐」 (Mob.swift)
+          .overlay(alignment: .bottomTrailing) { MobFab() }
           if !kbd { tabBar }
         }
         .background { LookBg(theme: st.theme) }
