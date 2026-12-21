@@ -530,3 +530,4 @@
 2026-12-21T18:21:26Z	success	native-build #225	320a575
 2026-12-21T18:25:36Z	failure	native-build #216	1ec7734
 2026-12-21T18:30:06Z	success	ios-check #603	e603e56
+2026-12-21T18:30:47Z	failure	ios-check #594	59409af
