@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #579
+워크플로: iOS build check (ios-check) #581
 결과: success
-커밋: ca36ff7 안드로이드: 사람 빠짐 단추 · 화면 (옛 mobMark · mobLog · mobPaint · sosCc — 항해 중에만,…
-시작: 2026-12-21T16:05:18Z · 끝: 2026-12-21T16:16:12Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50841606577
+커밋: b2765dc 안드로이드: 항해일지 목록 머리 — 기간(1일 · 1개월 · 1년 · 전체 · 직접 입력) · 항해 수 · 거리 · 엔진 시…
+시작: 2026-12-21T16:17:54Z · 끝: 2026-12-21T16:22:26Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50844179348
 
 ── 작업: build → success
   1. Set up job → success
