@@ -388,10 +388,24 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
         if (opts != null) Chips(opts, cur) { inner[sub] = it }
         when (cur) {
             "mlog" -> RecScreen(Kinds.mlog)
-            "repair" -> RecScreen(Kinds.repair)
+            "repair" -> {
+                // 옛 renderRepairList — 찾기 · 고장/진행 중이 위 · 완료된 수리는 접어 둔다
+                val mq by MrList.q.collectAsState(); val sd by PinMv.showDone.collectAsState()
+                val q = mq["repair"] ?: ""
+                RecScreen(Kinds.repair, header = { MrFindBox("repair") }, hit = { MrList.hitQ(it, q) }, noHit = if (q.isNotBlank()) "검색 결과 없음" else "",
+                    body = { rows, row -> MrList.repairBody(this, rows, q, sd, row) })
+            }
             "fuel" -> FuelScreen()
             "gear" -> RecScreen(Kinds.gear)
-            "maint" -> RecScreen(Kinds.maint)
+            "maint" -> {
+                // 옛 renderMaintList — 전체 · 기한 초과 · 임박 · 찾기 · 계통마다 묶음(접기)
+                val mAll by Store.recs("maint").collectAsState(initial = emptyList())
+                val mm by MrList.mode.collectAsState(); val mq by MrList.q.collectAsState(); val fd by MrList.fold.collectAsState()
+                val q = mq["maint"] ?: ""
+                RecScreen(Kinds.maint, header = { MaintHead(mAll.filter(Kinds.maint.match)) }, hit = { MrList.hitMaint(it, mm, q) },
+                    noHit = if (q.isNotBlank()) "검색 결과 없음" else if (mm != "all") "해당하는 항목이 없습니다" else "",
+                    body = { rows, row -> MrList.maintBody(this, rows, mm, fd, row) })
+            }
             "review" -> {
                 // 옛 renderReviews — 찾아 들어오는 문(전체 · 내 배 관련 · 부품 종류 · 계통 · 제품)
                 val rAll by Store.recs("reviews").collectAsState(initial = emptyList())

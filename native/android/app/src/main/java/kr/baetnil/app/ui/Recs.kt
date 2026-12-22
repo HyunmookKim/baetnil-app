@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -82,7 +83,9 @@ fun nowHM(): String = java.time.LocalTime.now().let { "%02d:%02d".format(it.hour
 @Composable
 fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
               // ★ 항해일지 — 찾기 칸(옛 voyHit) · 「예정된 항해」 · 「지난 항해」 묶음(옛 renderVoyage planBox)
-              hit: ((JsonObject) -> Boolean)? = null, plans: ((JsonObject) -> Boolean)? = null, noHit: String = "") {
+              hit: ((JsonObject) -> Boolean)? = null, plans: ((JsonObject) -> Boolean)? = null, noHit: String = "",
+              // ★ 정기점검 계통 묶음 · 수리 완료 묶음 — 줄을 어떻게 늘어놓을지를 밖에서 정한다 (옛 renderMaintList · renderRepairList)
+              body: (LazyListScope.(List<JsonObject>, @Composable (JsonObject) -> Unit) -> Unit)? = null) {
     val all by Store.recs(k.coll).collectAsState(initial = emptyList())
     val locked by Store.locked.collectAsState()
     val vr by Logic.vrFlow.collectAsState()      // 정기점검 상태가 엔진 가동 기록을 따라 바뀐다
@@ -181,7 +184,8 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
                     }
                 }
             }
-            items(rows, key = { it.s("id") ?: "" }) { o -> RecRow(k, o, boatNow, vr, gdb) { isNew = false; open = o } }
+            if (body != null) body(rows) { o -> RecRow(k, o, boatNow, vr, gdb) { isNew = false; open = o } }
+            else items(rows, key = { it.s("id") ?: "" }) { o -> RecRow(k, o, boatNow, vr, gdb) { isNew = false; open = o } }
         }
     }
     open?.let { o -> RecEdit(k, o, isNew, locked) { open = null } }
