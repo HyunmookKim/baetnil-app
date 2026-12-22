@@ -214,10 +214,10 @@ struct ItemEditView: View {
                 if let err { Text(err).foregroundStyle(.red) }
                 if !isNew { Button(I18n.t("삭제"), role: .destructive) { Store.shared.deleteItems([e.id], all: all); onClose() } }
             }
-            .navigationTitle(I18n.t(isNew ? "물품 추가" : "수정"))
+            .navigationTitle(I18n.t(isNew ? "물품 추가" : "물품 수정 (아래에서 사진 추가 가능)"))   // 옛 startEdit · formTitle
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장"), action: save) }
+                ToolbarItem(placement: .confirmationAction) { Button(I18n.t(isNew ? "+ 추가" : "수정 완료"), action: save) }
             }
             .onAppear {
                 // 사진기·사진 보기 화면이 닫힐 때 다시 불려도 고치던 것을 되돌리지 않는다

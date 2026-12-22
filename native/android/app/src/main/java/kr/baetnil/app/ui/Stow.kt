@@ -224,7 +224,7 @@ internal fun ItemEdit(e: JsonObject, all: List<JsonObject>, isNew: Boolean = fal
     val pk = rememberPicker(true) { files -> resizeEach(files) { u -> photos = photos + u } }
     view?.let { PhotoViewer(photos, it) { view = null } }
     AlertDialog(onDismissRequest = onClose,
-        title = { Text(t(if (isNew) "물품 추가" else "수정")) },
+        title = { Text(t(if (isNew) "물품 추가" else "물품 수정 (아래에서 사진 추가 가능)")) },   // 옛 startEdit · formTitle
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text(t("물품명")) }, singleLine = true)
@@ -260,7 +260,7 @@ internal fun ItemEdit(e: JsonObject, all: List<JsonObject>, isNew: Boolean = fal
                     Store.put("items", JsonObject(body + ("photos" to JsonArray(st.photos.map { JsonPrimitive(it) }))))
                 }
                 onClose()
-            }) { Text(t("저장")) }
+            }) { Text(t(if (isNew) "+ 추가" else "수정 완료")) }
         },
         dismissButton = {
             Row {
