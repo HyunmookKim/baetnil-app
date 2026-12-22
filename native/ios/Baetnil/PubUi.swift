@@ -224,11 +224,13 @@ struct BoatPubRows: View {
 struct PublishScreen: View {
     let boatId: String
     @ObservedObject private var st = Store.shared
+    @State private var intro = false
     var body: some View {
         ScrollView {
             if let b = st.boats.first(where: { $0.id == boatId }) { inner(b) }
         }
         .navigationTitle(I18n.t("배 공개 설정"))
+        .navigationDestination(isPresented: $intro) { IntroPage(boatId: boatId) }
     }
     private func inner(_ b: J) -> some View {
         let edit = !st.locked
@@ -259,6 +261,14 @@ struct PublishScreen: View {
                 Divider()
                 TrkHideRows(b: b, edit: edit, grey: grey)
             }
+            // 옛 openPublish 맨 아래 — 「소개 페이지 작성」 (옛 openIntro — 쓸 권한이 없으면 열지 않고 말해 준다)
+            HStack {
+                Spacer()
+                Button(I18n.t("소개 페이지 작성")) {
+                    if Perm.can(b, "publish", "write") { intro = true } else { Say.tell(I18n.t("권한이 없습니다")) }
+                }.buttonStyle(.ok)
+                Spacer()
+            }.padding(.vertical, 14)
             Spacer(minLength: 40)
         }.padding(16)
     }
