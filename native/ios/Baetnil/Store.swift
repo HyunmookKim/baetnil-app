@@ -80,7 +80,12 @@ final class Store: ObservableObject {
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         let json = JSONText.str(o.o.merging(["_m": now]) { _, x in x }), id = o.id
         Task.detached { [db] in
-            try? await db.q.write { d in try Rec(boatId: b, coll: coll, id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d) }
+            do { try await db.q.write { d in try Rec(boatId: b, coll: coll, id: id, json: json, updatedAt: now, dirty: true, deleted: false).save(d) } }
+            catch {
+                // ★ 옛 saveLocal — 물품을 기기에 못 넣었으면(저장 공간 부족 등) 말한다. 조용히 넘어가면 넣은 줄 안다
+                if coll == "items" { await MainActor.run { Say.tell(I18n.t("저장하지 못했습니다. 기기 저장 공간이 부족할 수 있습니다. 파일로 저장한 뒤 다시 시도해 주세요."), big: true) } }
+                return
+            }
             await MainActor.run { Store.shared.kick(); Pub.refresh() }
         }
     }

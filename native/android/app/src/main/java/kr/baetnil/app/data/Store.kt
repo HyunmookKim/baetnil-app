@@ -95,7 +95,13 @@ object Store {
         val b = cur.value ?: return@launch
         val id = o.s("id") ?: return@launch
         val body = JsonObject(o + ("_m" to JsonPrimitive(System.currentTimeMillis())))
-        db.recs().put(Rec(b, coll, id, Json.str(body), System.currentTimeMillis(), dirty = true))
+        try { db.recs().put(Rec(b, coll, id, Json.str(body), System.currentTimeMillis(), dirty = true)) }
+        catch (e: CancellationException) { throw e }
+        catch (e: Exception) {
+            // ★ 옛 saveLocal — 물품을 기기에 못 넣었으면(저장 공간 부족 등) 말한다. 조용히 넘어가면 넣은 줄 안다
+            if (coll == "items") withContext(Dispatchers.Main) { kr.baetnil.app.ui.Say.tell(t("저장하지 못했습니다. 기기 저장 공간이 부족할 수 있습니다. 파일로 저장한 뒤 다시 시도해 주세요."), big = true) }
+            return@launch
+        }
         kick(); Pub.refresh()
     }
 
