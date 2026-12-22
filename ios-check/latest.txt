@@ -1,8 +1,21 @@
-워크플로: iOS build check (ios-check) #634
-결과: failure
-커밋: c44a721 편집 중/보기 전용 단추에 누르면 바뀌는 것 설명 (옛 applyLock 의 title)
-시작: 2026-12-22T14:36:31Z · 끝: 2026-12-22T16:11:38Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51084231563
+워크플로: iOS build check (ios-check) #635
+결과: success
+커밋: ef7cbc0 내 배 「문서」 · 「정기점검」 갈래 이름 옆 기한 수 (옛 docDueTag · mntDueTag)
+시작: 2026-12-22T14:40:58Z · 끝: 2026-12-22T16:12:00Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51085217283
 
-── 작업: build → cancelled
-
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success
