@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #617
+결과: failure
+커밋: eeae253 아이폰 리뷰 목록: 찾아 들어오는 문 · 잘 채운 것이 위로 · 줄의 칩과 사용 기간 · 재구매 · 가격 · 사진 수 (안드…
+시작: 2026-12-22T13:44:29Z · 끝: 2026-12-22T14:45:50Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51072898750
+
+── 작업: build → cancelled
+

@@ -565,3 +565,4 @@
 2026-12-22T14:29:53Z	failure	native-build #242	17346d1
 2026-12-22T14:40:40Z	success	native-build #234	69409d6
 2026-12-22T14:40:50Z	success	native-build #233	aedeaec
+2026-12-22T14:45:50Z	failure	ios-check #617	eeae253
