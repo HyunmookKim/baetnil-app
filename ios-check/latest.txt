@@ -1,21 +1,8 @@
-워크플로: iOS build check (ios-check) #635
-결과: success
-커밋: ef7cbc0 내 배 「문서」 · 「정기점검」 갈래 이름 옆 기한 수 (옛 docDueTag · mntDueTag)
-시작: 2026-12-22T14:40:58Z · 끝: 2026-12-22T16:12:00Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51085217283
+워크플로: iOS build check (ios-check) #636
+결과: failure
+커밋: b8b85ef 스토어 평가 묻기 — 항해를 마친 때 · 정비를 끝낸 때 (옛 reviewLaunch · reviewDue · reviewS…
+시작: 2026-12-22T14:44:50Z · 끝: 2026-12-22T16:16:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51086078989
 
-── 작업: build → success
-  1. Set up job → success
-  2. checkout → success
-  3. select Xcode → success
-  4. setup node → success
-  5. npm install → success
-  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
-  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
-  8. cap sync ios → success
-  9. pod install → success
-  10. build (no signing) → success
-  11. done → success
-  21. Post setup node → success
-  22. Post checkout → success
-  23. Complete job → success
+── 작업: build → cancelled
+
