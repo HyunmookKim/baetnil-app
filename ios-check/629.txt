@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #629
+결과: failure
+커밋: 584906c 해상 특보: 한국 해역 밖 문구를 옛 5.69 말 「이 지역에서는 해상 특보를 사용할 수 없습니다」 로 (두 앱)
+시작: 2026-12-22T14:21:22Z · 끝: 2026-12-22T16:06:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51080844190
+
+── 작업: build → cancelled
+
