@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #614
+결과: failure
+커밋: aedeaec 안드로이드 문서 기록: 옛 mrDetail vdoc 처럼 만료일 밑 {n}일 남음/지남, 만료일을 적으면 미리 알림(일 전부…
+시작: 2026-12-22T13:35:12Z · 끝: 2026-12-22T14:12:49Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51070968719
+
+── 작업: build → cancelled
+
