@@ -126,6 +126,8 @@ fun WxScreen(onLogin: () -> Unit) {
                 FilterChip(place.id == id, { Spots.pick(id) }, { Text(Names.nameFor(s2.s("name")), fontSize = 16.sp) }) }
             if (!locked) FilterChip(false, { page = "list" }, { Text(t("지점 관리"), fontSize = 16.sp) })
         }
+        // 옛 wxUseGPS — 「현재 위치」 를 누르고 받는 동안
+        if (busy) Text(t("현재 위치 확인 중…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
         // ★ 옛 renderWeather — 받아 둔 날씨가 이 지점 것이 아니면(다른 지점 것이면) 그 날씨를 이 이름으로 붙이지 않는다
         val mine = Wx.isFor(wx, place.lat, place.lon)
         val hours = remember(wx) { Wx.hours() }

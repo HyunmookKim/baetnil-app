@@ -68,6 +68,8 @@ struct WxView: View {
                             if !st.locked { Button(I18n.t("지점 관리")) { page = "list" }.buttonStyle(.bordered).tint(.gray).font(.system(size: 16)) }
                         }
                     }
+                    // 옛 wxUseGPS — 「현재 위치」 를 누르고 받는 동안
+                    if busy { Text(I18n.t("현재 위치 확인 중…")).foregroundStyle(Sem.cur.muted) }
                     // ★ 옛 renderWeather — 받아 둔 날씨가 이 지점 것이 아니면(다른 지점 것이면) 그 날씨를 이 이름으로 붙이지 않는다
                     if !Wx.isFor(w.wx, p.lat, p.lon) || w.hours().isEmpty {
                         loadBox(p)
