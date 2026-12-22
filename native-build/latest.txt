@@ -1,10 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #248
+워크플로: 새 앱 빌드 (native-build) #249
 결과: failure
-커밋: 584906c 해상 특보: 한국 해역 밖 문구를 옛 5.69 말 「이 지역에서는 해상 특보를 사용할 수 없습니다」 로 (두 앱)
-시작: 2026-12-22T14:21:22Z · 끝: 2026-12-22T15:58:44Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51080844116
-
-── 작업: ios → cancelled
+커밋: af143ed 배 게시판 신고 안내 끝줄 · 내 말 소식 빈 화면 안내 (옛 reportBoatPost · renderNews)
+시작: 2026-12-22T14:27:33Z · 끝: 2026-12-22T16:01:46Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51082218529
 
 ── 작업: android → success
   1. Set up job → success
@@ -16,3 +14,5 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → cancelled
+
