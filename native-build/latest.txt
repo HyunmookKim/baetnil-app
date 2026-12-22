@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #228
+워크플로: 새 앱 빌드 (native-build) #229
 결과: failure
-커밋: ff6fd48 아이폰: 참고용 물때 (옛 omTidePts · omCalib) — 안드로이드와 같음
-시작: 2026-12-22T13:19:17Z · 끝: 2026-12-22T13:47:01Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51067652318
+커밋: 4b6f883 안드로이드 날씨 화면: 옛 renderWeather 처럼 불러오는 중 · 못 불러옴(다시 시도) · 날씨 데이터를 받지 못했…
+시작: 2026-12-22T13:24:02Z · 끝: 2026-12-22T13:48:48Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51068640429
 
 ── 작업: android → success
   1. Set up job → success
