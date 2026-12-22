@@ -603,3 +603,4 @@
 2026-12-22T16:12:00Z	success	ios-check #635	ef7cbc0
 2026-12-22T16:16:32Z	failure	ios-check #636	b8b85ef
 2026-12-22T16:16:47Z	failure	ios-check #637	aa56370
+2026-12-22T16:26:13Z	success	native-build #254	ef7cbc0

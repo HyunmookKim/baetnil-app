@@ -1,10 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #252
-결과: failure
-커밋: 158e196 물품 고치기 제목 · 단추 글을 옛 startEdit 대로 (물품 수정 … / 수정 완료 · + 추가)
-시작: 2026-12-22T14:34:57Z · 끝: 2026-12-22T16:11:47Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51083874451
-
-── 작업: ios → cancelled
+워크플로: 새 앱 빌드 (native-build) #254
+결과: success
+커밋: ef7cbc0 내 배 「문서」 · 「정기점검」 갈래 이름 옆 기한 수 (옛 docDueTag · mntDueTag)
+시작: 2026-12-22T14:40:58Z · 끝: 2026-12-22T16:26:13Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51085217249
 
 ── 작업: android → success
   1. Set up job → success
@@ -16,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
