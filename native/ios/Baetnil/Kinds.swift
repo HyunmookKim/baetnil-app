@@ -381,6 +381,8 @@ enum Kinds {
     static let review = Kind(kind: "review", coll: "reviews", title: "제품 리뷰",
         name: { o in nz([o.s("maker"), o.s("model")].compactMap { $0 }.joined(separator: " ").trimmingCharacters(in: .whitespaces)) ?? (o.s("kind").map { t($0) } ?? t("(제품 없음)")) },
         sub: { o in String(repeating: "★", count: Int(o.n("stars") ?? 0)) + (o.s("date").map { "  " + $0 } ?? "") },
+        // 옛 renderReviews — 줄 밑에 후기 앞부분 · 사용 기간 · 재구매 · 가격 · 사진 수
+        subB: { o, b in RvDoor.sub(o, b) },
         fields: [F(key: "sys", label: "계통", type: .select, opts: SYS),
                  F(key: "kind", label: "종류", ph: "계통을 먼저 선택하면 목록이 표시됩니다"),
                  F(key: "maker", label: "제조사"),
@@ -398,13 +400,15 @@ enum Kinds {
         fresh: { J(o: ["id": Store.newId(), "typ": "", "sys": "", "kind": "", "maker": "", "model": "", "stars": 0, "again": NSNull(), "used": "",
                        "price": "", "cur": "원", "bought": "", "text": "", "bad": "", "note": "", "photos": [Any](), "gearId": "", "itemId": "",
                        "pubPrice": false, "date": today()]) },
-        order: { $0.sorted { ($0.s("date") ?? "") > ($1.s("date") ?? "") } },
+        order: { RvDoor.order($0) },
         emptyTitle: "리뷰", emptyLines: ["배에서 <b>사용해 본 제품</b>(임펠러, 필터, 로프, 도료 등)의 성능과 내구성을 기록하는 곳입니다.",
             "제조사와 모델을 입력하면 그 제품으로 검색할 수 있습니다.", "장비를 열고 「+ 제품 리뷰」를 누르면 제조사·모델이 자동으로 입력됩니다."],
         addLabel: "+ 제품 리뷰", onSet: pubSet,
         fieldsOf: boatRvFields,
         // 옛 앱 rvBody — 맨 위에 공개 줄 (pubLvRow 'review')
         top: reviewTop,
+        // 이름 옆 — 별점 · 배 리뷰 표시 · 장비 이름 (옛 renderReviews)
+        chip: { o, b in RvDoor.chips(o, b) },
         // 옛 rvFullBar — 「얼마나 채웠나」 띠. 야단치지 않는다 — 무엇을 더 쓰면 좋은지만 말한다
         foot: reviewFoot)
 

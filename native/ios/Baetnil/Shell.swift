@@ -386,7 +386,7 @@ struct BoatSubView: View {
             case "fuel": FuelView()
             case "gear": RecScreen(k: Kinds.gear)
             case "maint": RecScreen(k: Kinds.maint)
-            case "review": RecScreen(k: Kinds.review)
+            case "review": ReviewRecScreen()       // 옛 renderReviews — 찾아 들어오는 문
             case "voyage": VoyRecScreen()
             case "docs": RecScreen(k: Kinds.vdoc)
             case "papers": PapersView()
