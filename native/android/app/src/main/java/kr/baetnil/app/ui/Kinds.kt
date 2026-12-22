@@ -304,7 +304,15 @@ object Kinds {
 
     val review = Kind("review", "reviews", "제품 리뷰",
         name = { o -> listOfNotNull(o.s("maker"), o.s("model")).joinToString(" ").ifBlank { o.s("kind")?.let { t(it) } ?: t("(제품 없음)") } },
-        sub = { o -> "★".repeat(o.n("stars")?.toInt() ?: 0) + (o.s("date")?.let { "  $it" } ?: "") },
+        // 옛 renderReviews — 줄 밑에 후기 앞 60자(없으면 「아직 작성하지 않았습니다」), 그 밑에 사용 기간 · 재구매 · 가격 · 사진 수
+        sub = { o -> ((o.s("text")?.ifEmpty { null }?.take(60)) ?: t("아직 작성하지 않았습니다")) + RvDoor.tags(o).let { if (it.isNotEmpty()) "\n" + it else "" } },
+        // 이름 옆 — 별점 · 배 리뷰 표시 · 장비 이름
+        chip = { o, _ -> buildList {
+            val st = o.n("stars") ?: 0.0
+            if (st > 0) add(Gear.rvStarText(st) to "")
+            if (Pub.isBoatRv(o)) add(t("배") to "")
+            Gear.gearOf(Gear.db.value, o.s("gearId"))?.let { add(Gear.label(it) to "") }
+        } },
         // ★ 옛 앱 rvBody — 맨 위가 공개 줄 (pubLvRow — 항해일지·정비수첩과 같은 문)
         top = { o, set -> PubLvRow("review", o, "review", "입력하신 메모도 함께 공개됩니다. 구입 가격은 따로 켜야 공개됩니다.",
             !Store.locked.collectAsState().value, set) },
@@ -341,7 +349,7 @@ object Kinds {
         fresh = { obj("id" to Store.newId(), "typ" to "", "sys" to "", "kind" to "", "maker" to "", "model" to "", "stars" to 0, "again" to null,
             "used" to "", "price" to "", "cur" to "원", "bought" to "", "text" to "", "bad" to "", "note" to "", "photos" to empty,
             "gearId" to "", "itemId" to "", "pubPrice" to false, "date" to today()) },
-        order = { l -> l.sortedByDescending { it.s("date") ?: "" } },
+        order = { l -> RvDoor.order(l) },
         emptyTitle = "리뷰", emptyLines = listOf("배에서 <b>사용해 본 제품</b>(임펠러, 필터, 로프, 도료 등)의 성능과 내구성을 기록하는 곳입니다.",
             "제조사와 모델을 입력하면 그 제품으로 검색할 수 있습니다.", "장비를 열고 「+ 제품 리뷰」를 누르면 제조사·모델이 자동으로 입력됩니다."),
         addLabel = "+ 제품 리뷰", onSet = pubSet,

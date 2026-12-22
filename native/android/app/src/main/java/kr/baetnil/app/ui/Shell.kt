@@ -392,7 +392,13 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
             "fuel" -> FuelScreen()
             "gear" -> RecScreen(Kinds.gear)
             "maint" -> RecScreen(Kinds.maint)
-            "review" -> RecScreen(Kinds.review)
+            "review" -> {
+                // 옛 renderReviews — 찾아 들어오는 문(전체 · 내 배 관련 · 부품 종류 · 계통 · 제품)
+                val rAll by Store.recs("reviews").collectAsState(initial = emptyList())
+                val rd by RvDoor.door.collectAsState()
+                RecScreen(Kinds.review, header = { ReviewHead(rAll.filter(Kinds.review.match)) }, hit = { RvDoor.hit(it, rd) },
+                    noHit = if (rd != null) "해당하는 리뷰가 없습니다" else "")
+            }
             "voyage" -> {
                 // 옛 renderVoyage — 기간 · 항해 수 · 거리 · 엔진 시간 · 찾기 칸 · 「예정된 항해」 묶음
                 val vAll by Store.recs("voyage").collectAsState(initial = emptyList())
