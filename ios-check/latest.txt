@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #623
+워크플로: iOS build check (ios-check) #625
 결과: failure
-커밋: 17346d1 안드로이드 정기점검 · 수리목록 목록: 옛 renderMaintList(전체 · 기한 초과 · 임박, 계통마다 묶음 · 접기…
-시작: 2026-12-22T14:05:32Z · 끝: 2026-12-22T15:41:45Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51077343885
+커밋: cc35c4e 안드로이드: 연료 화면 탱크 용량이 없으면 [연료 탱크 입력] → 배 제원, 장비 보기 전용일 때 [설명서 열기] (옛 re…
+시작: 2026-12-22T14:12:41Z · 끝: 2026-12-22T15:51:46Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51078907529
 
 ── 작업: build → cancelled
 
