@@ -1,8 +1,10 @@
-워크플로: 새 앱 빌드 (native-build) #233
-결과: success
-커밋: aedeaec 안드로이드 문서 기록: 옛 mrDetail vdoc 처럼 만료일 밑 {n}일 남음/지남, 만료일을 적으면 미리 알림(일 전부…
-시작: 2026-12-22T13:35:12Z · 끝: 2026-12-22T14:40:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51070968697
+워크플로: 새 앱 빌드 (native-build) #235
+결과: failure
+커밋: 3c0c3fc 안드로이드 리뷰 목록: 옛 renderReviews 처럼 찾아 들어오는 문(전체 · 내 배 관련 · 부품 종류 · 계통 · …
+시작: 2026-12-22T13:41:23Z · 끝: 2026-12-22T14:50:40Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51072254244
+
+── 작업: ios → cancelled
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,9 +16,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
