@@ -264,6 +264,7 @@ struct ShellView: View {
                 .contentShape(Rectangle()).onTapGesture { st.syncTap() }
             Spacer()
             Button(I18n.t(st.locked ? "보기 전용" : "편집 중")) { st.setLocked(!st.locked) }.buttonStyle(LockStyle(locked: st.locked))
+                .accessibilityHint(I18n.t(st.locked ? "누르면 편집할 수 있습니다" : "누르면 보기 전용으로 바뀝니다"))   // 옛 applyLock 의 b.title
             // 옛 앱 #menuBtn.tab.iconb — .mrbtn 과 같은 유리 바탕 · 테두리, 최소 44×40, 줄 셋 19px
             Button { drawer = true } label: { Image(systemName: "line.3.horizontal").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 40)
                 // 옛 #menuDot (.bdot) — 새 소식 · 특보 · 운영자의 안 본 고객센터 글이 있으면 붉은 점 (#F05B52, 8px, 위 2 · 오른쪽 6)

@@ -442,7 +442,8 @@ private fun LockChip(locked: Boolean, onClick: () -> Unit) {
     val fg = if (locked) cs.onSurfaceVariant
         else androidx.compose.ui.graphics.Color(if (light) 0xFF00300A else 0xFF86D6B0)
     Box(Modifier.heightIn(min = 40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp)).background(bg)
-        .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+        .clickable(onClickLabel = t(if (locked) "누르면 편집할 수 있습니다" else "누르면 보기 전용으로 바뀝니다"), onClick = onClick)   // 옛 applyLock 의 b.title
+        .padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
         Text(t(if (locked) "보기 전용" else "편집 중"), color = fg, fontSize = 12.5.sp)
     }
 }
