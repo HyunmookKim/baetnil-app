@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #246
+결과: failure
+커밋: cabba2a 설정: 옛 앱처럼 「삭제한 기록」 › 휴지통 줄에 몇 개인지(없으면 휴지통이 비어 있습니다) (두 앱)
+시작: 2026-12-22T14:17:39Z · 끝: 2026-12-22T15:56:58Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51080013323
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+
