@@ -382,10 +382,10 @@ struct BoatSubView: View {
             if let opts { Chips(list: opts, sel: cur) { inner[sub] = $0 } }
             switch cur {
             case "mlog": RecScreen(k: Kinds.mlog)
-            case "repair": RecScreen(k: Kinds.repair)
+            case "repair": RepairRecScreen()       // 옛 renderRepairList — 찾기 · 완료된 수리 접기
             case "fuel": FuelView()
             case "gear": RecScreen(k: Kinds.gear)
-            case "maint": RecScreen(k: Kinds.maint)
+            case "maint": MaintRecScreen()       // 옛 renderMaintList — 전체 · 기한 초과 · 임박 · 계통 묶음 · 찾기
             case "review": ReviewRecScreen()       // 옛 renderReviews — 찾아 들어오는 문
             case "voyage": VoyRecScreen()
             case "docs": RecScreen(k: Kinds.vdoc)

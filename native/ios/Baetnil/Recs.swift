@@ -57,6 +57,8 @@ struct RecScreen: View {
     var hit: (@MainActor (J) -> Bool)? = nil
     var plans: (@MainActor (J) -> Bool)? = nil
     var noHit: String = ""
+    // ★ 정기점검 계통 묶음 · 수리 완료 묶음 — 줄을 어떻게 늘어놓을지를 밖에서 정한다 (옛 renderMaintList · renderRepairList)
+    var sections: (@MainActor ([J]) -> [RecSec])? = nil
     @ObservedObject private var st = Store.shared
     @StateObject private var list = RecList()
     @ObservedObject private var hub = VRHub.shared      // 정기점검 상태가 엔진 가동 기록을 따라 바뀐다
@@ -178,7 +180,15 @@ struct RecScreen: View {
                         if !st.locked && !k.addLabel.isEmpty { Button(I18n.t(k.addLabel)) { add() }.buttonStyle(.bordered) }
                     }.frame(maxWidth: .infinity).padding(.vertical, 12)
                 }
-                ForEach(rows) { o in row(o) }
+                if let sf = sections {
+                    ForEach(sf(rows)) { sec in
+                        if !sec.name.isEmpty { RecSecHead(sec: sec) }
+                        if !sec.note.isEmpty { Text(I18n.t(sec.note)).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 12) }
+                        ForEach(sec.rows) { o in row(o) }
+                    }
+                } else {
+                    ForEach(rows) { o in row(o) }
+                }
             }.listStyle(.plain)
             // 옛 body.hasfab — 「+」 가 맨 아래 줄을 가리지 않게
             .safeAreaInset(edge: .bottom) { Color.clear.frame(height: fab.isEmpty ? 0 : 88) }
@@ -192,6 +202,32 @@ struct RecScreen: View {
         .onChange(of: list.rows.count) { _ in pinOpen() }
         .sheet(item: $open) { o in RecEditView(k: k, start: o, isNew: isNew, locked: st.locked) { open = nil } }
         .sheet(item: $other) { o in RecEditView(k: Kinds.gear, start: o, isNew: false, locked: st.locked) { other = nil } }
+    }
+}
+
+// 목록 묶음 하나 — 머리줄(접기 · 빨강 · 노랑 · 개수) · 안내 한 줄 · 줄들
+struct RecSec: Identifiable {
+    let id: String
+    var name = ""; var closed = false; var red = 0; var yel = 0; var n = 0; var note = ""
+    var rows: [J] = []
+    var tap: (@MainActor () -> Void)? = nil
+}
+
+struct RecSecHead: View {
+    let sec: RecSec
+    var body: some View {
+        let sem = Sem.cur
+        HStack(spacing: 6) {
+            Text(sec.closed ? "▸" : "▾").foregroundStyle(sem.muted)
+            Text(sec.name).fontWeight(.bold)
+            if sec.red > 0 { Circle().fill(sem.red).frame(width: 8, height: 8); Text(String(sec.red)).font(.system(size: 12)) }
+            if sec.yel > 0 { Circle().fill(sem.amber).frame(width: 8, height: 8); Text(String(sec.yel)).font(.system(size: 12)) }
+            Spacer()
+            Text(String(sec.n)).font(.system(size: 12)).foregroundStyle(sem.muted)
+        }
+        .padding(.top, 8)
+        .contentShape(Rectangle())
+        .onTapGesture { sec.tap?() }
     }
 }
 
