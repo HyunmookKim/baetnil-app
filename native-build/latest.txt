@@ -1,8 +1,10 @@
-워크플로: 새 앱 빌드 (native-build) #237
+워크플로: 새 앱 빌드 (native-build) #238
 결과: failure
-커밋: 612f177 새 앱 빌드
-시작: 2026-12-22T13:47:08Z · 끝: 2026-12-22T14:59:54Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51073461387
+커밋: bbf2962 안드로이드 동기화: 옛 pushNow · saveBoatCloud 처럼 올리기 실패(못 올린 건수) · 작성 권한 없어 못 …
+시작: 2026-12-22T13:50:31Z · 끝: 2026-12-22T15:07:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51074169548
+
+── 작업: ios → cancelled
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,5 +16,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → cancelled
-
