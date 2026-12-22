@@ -197,6 +197,8 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
     val locked by Store.locked.collectAsState()
     val b = boats.firstOrNull { it.s("id") == boatId }
     val edit = !locked
+    var intro by remember { mutableStateOf(false) }
+    if (intro) { IntroPage(boatId) { intro = false }; return }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
@@ -251,6 +253,10 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
                 }
                 Text(t("항적을 켠 항해는 출발·도착 지점에서 이 반경 안의 항적을 잘라내고 표시합니다. 배의 계류 위치를 가리기 위한 것입니다."),
                     fontSize = 13.sp, lineHeight = 20.sp, color = grey)
+            }
+            // 옛 openPublish 맨 아래 — 「소개 페이지 작성」 (옛 openIntro — 쓸 권한이 없으면 열지 않고 말해 준다)
+            Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center) {
+                OkButton({ if (Perm.can(b, "publish", "write")) intro = true else Say.tell(t("권한이 없습니다")) }) { Text(t("소개 페이지 작성")) }
             }
             Spacer(Modifier.height(40.dp))
         }
