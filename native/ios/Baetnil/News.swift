@@ -335,7 +335,7 @@ final class News: ObservableObject {
         let re = News.SEA_ZONE[region]
         // 한국 해역 밖에 있는 배에 한국 특보를 보여 주지 않는다 (옛 앱 4.97)
         if re == nil && News.boatOutsideKR(boat) {
-            return MyW(active: [], summary: I18n.t("대한민국 해역 밖이라 기상청 해상 특보가 제공되지 않습니다"), note: I18n.t("해당 국가의 기상 기관에서 확인해 주세요"))
+            return MyW(active: [], summary: I18n.t("이 지역에서는 해상 특보를 사용할 수 없습니다"), note: I18n.t("해당 국가의 기상 기관에서 확인해 주세요"))
         }
         // 배 자리를 모르면 전국을 보여 준다
         guard let re else {

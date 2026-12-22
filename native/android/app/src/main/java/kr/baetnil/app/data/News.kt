@@ -280,7 +280,7 @@ object News {
         val re = SEA_ZONE[region]
         // 한국 해역 밖에 있는 배에 한국 특보를 보여 주지 않는다 (옛 앱 4.97)
         if (re == null && boatOutsideKR(boat))
-            return MyW(emptyList(), summary = t("대한민국 해역 밖이라 기상청 해상 특보가 제공되지 않습니다"), note = t("해당 국가의 기상 기관에서 확인해 주세요"))
+            return MyW(emptyList(), summary = t("이 지역에서는 해상 특보를 사용할 수 없습니다"), note = t("해당 국가의 기상 기관에서 확인해 주세요"))
         // 배 자리를 모르면 전국을 보여 준다
         if (re == null)
             return MyW(warnLines(zones).take(6), summary = if (zones.isNotEmpty()) "" else t("발효 중인 해상 특보 없음"),
