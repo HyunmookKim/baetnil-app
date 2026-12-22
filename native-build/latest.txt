@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #227
-결과: failure
-커밋: f7767e7 안드로이드: 참고용 물때 (옛 omTidePts · omCalib) — 관측소 · 손입력 · 조화상수가 다 없으면 Open-…
-시작: 2026-12-22T13:16:58Z · 끝: 2026-12-22T13:37:00Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51067177772
+워크플로: 새 앱 빌드 (native-build) #230
+결과: success
+커밋: b9aadac 아이폰 날씨 화면: 불러오는 중 · 못 불러옴(다시 시도) · 날씨 데이터를 받지 못했습니다 · {n}시간 전 예보 · 최신…
+시작: 2026-12-22T13:25:41Z · 끝: 2026-12-22T13:42:47Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51068982654
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,5 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → cancelled
-
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
