@@ -42,3 +42,25 @@ struct BoatTail: View {
         .onAppear { watch() }
     }
 }
+
+// 옛 boatField('type') — 선종이 바뀌면 그 선종에 없는 계통의 정기점검이 남을 수 있다. 지우지는 않고 알리기만 한다
+@MainActor
+enum BoatType {
+    private static let GRPS: [String: [String]] = [
+        "sail": ["엔진", "전기", "선체·수중", "리깅·세일", "안전장비"],
+        "power": ["엔진", "전기", "선체·수중", "안전장비"],
+        "fishing": ["엔진", "전기", "선체·수중", "어로장비", "안전장비"],
+        "other": ["엔진", "전기", "선체·수중", "안전장비"]]
+    static func changed(_ before: String?, _ after: String, _ maint: [J]) {
+        if before == after { return }
+        let grps = GRPS[after == "fishery" ? "fishing" : after] ?? GRPS["other"]!
+        var extra: [String] = []
+        for m in maint.filter(Kinds.maint.match) {
+            if let g = m.s("grp"), !g.isEmpty, !grps.contains(g), !extra.contains(g) { extra.append(g) }
+        }
+        if extra.isEmpty { return }
+        let a = I18n.t("선종을 바꾸셨습니다.") + "\n\n"
+        let b = I18n.tsub("정기점검에 「{list}」 항목이 남아 있습니다.", ["list": extra.joined(separator: ", ")])
+        Say.tell(a + b + "\n" + I18n.t("이 배에 없는 설비라면 정비 탭에서 삭제하시면 됩니다."), big: true)
+    }
+}

@@ -34,3 +34,20 @@ fun BoatTail(onNew: () -> Unit, onJoin: () -> Unit) {
     Text(Rich.safe(t("배는 여러 척 등록할 수 있습니다. 등록한 배를 전환하려면 위의 <b>배 목록 ▾</b> 을 누르세요.")),
         fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
+
+// 옛 boatField('type') — 선종이 바뀌면 그 선종에 없는 계통의 정기점검이 남을 수 있다. 지우지는 않고 알리기만 한다
+object BoatType {
+    private val GRPS = mapOf(
+        "sail" to listOf("엔진", "전기", "선체·수중", "리깅·세일", "안전장비"),
+        "power" to listOf("엔진", "전기", "선체·수중", "안전장비"),
+        "fishing" to listOf("엔진", "전기", "선체·수중", "어로장비", "안전장비"),
+        "other" to listOf("엔진", "전기", "선체·수중", "안전장비"))
+    fun changed(before: String?, after: String, maint: List<kotlinx.serialization.json.JsonObject>) {
+        if (before == after) return
+        val grps = GRPS[typeBase(after)] ?: GRPS.getValue("other")
+        val extra = maint.filter(Kinds.maint.match).mapNotNull { it.s("grp")?.ifEmpty { null } }.filter { it !in grps }.distinct()
+        if (extra.isEmpty()) return
+        Say.tell(t("선종을 바꾸셨습니다.") + "\n\n" + kr.baetnil.app.I18n.tsub("정기점검에 「{list}」 항목이 남아 있습니다.", mapOf("list" to extra.joinToString(", "))) +
+            "\n" + t("이 배에 없는 설비라면 정비 탭에서 삭제하시면 됩니다."), big = true)
+    }
+}

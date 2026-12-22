@@ -198,6 +198,7 @@ struct BoatInfo: View {
     @State private var pick = false
     @State private var pub = false
     @State private var crew: String? = nil
+    @StateObject private var maintL = RecList()
     var body: some View {
         let locked = st.locked
         Group {
@@ -213,7 +214,7 @@ struct BoatInfo: View {
                         CrewTabs(b: b) { crew = $0 }
                         BoatText(b: b, key: "name", label: "이름", ph: "예: 여수 Sunshine", locked: locked) { field(b, "name", $0) }
                         if locked { RoRow(label: I18n.t("종류"), v: I18n.t(Store.BOAT_TYPES.first { $0.0 == b.s("type") }?.1 ?? "")) }
-                        else { TypePick(type: b.s("type") ?? "other", enabled: true) { field(b, "type", $0) } }
+                        else { TypePick(type: b.s("type") ?? "other", enabled: true) { v in field(b, "type", v); BoatType.changed(b.s("type"), v, maintL.rows) } }
                         BoatText(b: b, key: "port", label: "홈포트", ph: "예: 여수 원형마리나", locked: locked) { field(b, "port", $0) }
                         PosRow(b: b, locked: locked) { pick = true }
                         BoatText(b: b, key: "maker", label: "제조사", ph: "예: Beneteau", locked: locked) { field(b, "maker", $0) }
@@ -245,6 +246,7 @@ struct BoatInfo: View {
             }
         }
         .navigationTitle(I18n.t("배 정보"))
+        .onAppear { maintL.watch(boatId, "maint") }
         .navigationDestination(isPresented: $pub) { PublishScreen(boatId: boatId) }
         .navigationDestination(isPresented: Binding(get: { crew != nil }, set: { if !$0 { crew = nil } })) {
             CrewDest(boatId: boatId, k: crew ?? "")

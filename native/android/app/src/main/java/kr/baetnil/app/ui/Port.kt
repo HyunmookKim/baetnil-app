@@ -192,6 +192,7 @@ fun BoatInfo(boatId: String, onNew: () -> Unit = {}, onJoin: () -> Unit = {}, on
     var pick by remember { mutableStateOf(false) }
     var pub by remember { mutableStateOf(false) }
     var crew by remember { mutableStateOf("") }
+    val maintAll by Store.recs("maint").collectAsState(initial = emptyList())
     if (b == null) { Column(Modifier.fillMaxSize().statusBarsPadding()) { IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, t("뒤로")) } }; return }
     if (pick) { PortPick(b) { pick = false }; return }
     // 옛 앱 openPublish — 뒤로 가면 배 정보로 (data-up="openBoat('info')")
@@ -226,7 +227,7 @@ fun BoatInfo(boatId: String, onNew: () -> Unit = {}, onJoin: () -> Unit = {}, on
             CrewTabs(b) { crew = it }
             BoatText(b, "name", "이름", "예: 여수 Sunshine", locked) { field("name", JsonPrimitive(it)) }
             if (locked) RoRow(t("종류"), t(Store.BOAT_TYPES[b.s("type")] ?: ""))
-            else TypePick(b.s("type") ?: "other", true) { field("type", JsonPrimitive(it)) }
+            else TypePick(b.s("type") ?: "other", true) { val was = b.s("type"); field("type", JsonPrimitive(it)); BoatType.changed(was, it, maintAll) }
             BoatText(b, "port", "홈포트", "예: 여수 원형마리나", locked) { field("port", JsonPrimitive(it)) }
             PosRow(b, locked) { pick = true }
             BoatText(b, "maker", "제조사", "예: Beneteau", locked) { field("maker", JsonPrimitive(it)) }
