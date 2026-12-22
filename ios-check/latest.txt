@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #608
+워크플로: iOS build check (ios-check) #609
 결과: failure
-커밋: f7767e7 안드로이드: 참고용 물때 (옛 omTidePts · omCalib) — 관측소 · 손입력 · 조화상수가 다 없으면 Open-…
-시작: 2026-12-22T13:16:58Z · 끝: 2026-12-22T13:32:00Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51067177895
+커밋: ff6fd48 아이폰: 참고용 물때 (옛 omTidePts · omCalib) — 안드로이드와 같음
+시작: 2026-12-22T13:19:17Z · 끝: 2026-12-22T13:34:19Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51067652399
 
 ── 작업: build → cancelled
 
