@@ -1,8 +1,10 @@
-워크플로: 새 앱 빌드 (native-build) #243
+워크플로: 새 앱 빌드 (native-build) #245
 결과: failure
-커밋: 17aa002 아이폰 정기점검 · 수리목록 목록: 전체/기한 초과/임박 · 계통 묶음 · 접기 · 찾기 · 완료된 수리 접기 (안드로이드와…
-시작: 2026-12-22T14:09:18Z · 끝: 2026-12-22T15:51:31Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51078166542
+커밋: 4cae594 아이폰: 연료 화면 [연료 탱크 입력] → 배 제원, 장비 보기 전용일 때 [설명서 열기] (안드로이드와 같음)
+시작: 2026-12-22T14:14:58Z · 끝: 2026-12-22T15:56:46Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51079415641
+
+── 작업: ios → cancelled
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,5 +16,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → cancelled
-
