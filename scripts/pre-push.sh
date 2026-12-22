@@ -36,6 +36,9 @@ python3 scripts/swift-api-check.py $SW || bad "swift-api-check.py"
 step "스위프트 지역 var 를 db.q 블록 안에서 씀 (swift-captured-var-check.py)"
 python3 scripts/swift-captured-var-check.py $SW | tail -3 || true
 python3 scripts/swift-captured-var-check.py $SW >/dev/null || bad "swift-captured-var-check.py"
+step "스위프트 async 함수 안에서 await 없이 db.q (swift-async-db-check.py)"
+python3 scripts/swift-async-db-check.py $SW | tail -3 || true
+python3 scripts/swift-async-db-check.py $SW >/dev/null || bad "swift-async-db-check.py"
 step "스위프트 nonisolated 함수가 @MainActor 클래스의 static 을 씀 (swift-nonisolated-check.py)"
 python3 scripts/swift-nonisolated-check.py $SW | tail -3 || true
 python3 scripts/swift-nonisolated-check.py $SW >/dev/null || bad "swift-nonisolated-check.py"

@@ -290,11 +290,12 @@ final class Store: ObservableObject {
         let id = o.id
         if id.isEmpty { return false }
         let json = JSONText.str(o.o), now = Int64(Date().timeIntervalSince1970 * 1000)
-        try? db.q.write { d in try BoatRow(id: id, json: json, updatedAt: now, dirty: true).save(d) }
+        // ★ async 함수 안이라 GRDB 의 async 판이 골라진다 — await 가 있어야 한다 (17346d1 빌드 실패)
+        try? await db.q.write { d in try BoatRow(id: id, json: json, updatedAt: now, dirty: true).save(d) }
         Pub.refresh()
         guard uid != nil else { return false }
         let ok = await Store.putBoatDoc(id, json)
-        if ok { try? db.q.write { d in try BoatRow(id: id, json: json, updatedAt: now, dirty: false).save(d) } }
+        if ok { try? await db.q.write { d in try BoatRow(id: id, json: json, updatedAt: now, dirty: false).save(d) } }
         kick()
         return ok
     }
