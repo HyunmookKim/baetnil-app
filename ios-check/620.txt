@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #620
+결과: failure
+커밋: b67d52e 아이폰 동기화: 올리기 실패(못 올린 건수) · 작성 권한 없어 못 올린 자료 · 배 정보 못 올림을 한 번은 크게 알림 (…
+시작: 2026-12-22T13:54:14Z · 끝: 2026-12-22T15:05:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51074953992
+
+── 작업: build → cancelled
+
