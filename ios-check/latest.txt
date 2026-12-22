@@ -1,8 +1,21 @@
-워크플로: iOS build check (ios-check) #622
-결과: failure
-커밋: d0db93f 아이폰 참여 신청 수락: 클라우드에 올라간 것을 확인하고 알림 (안드로이드와 같음)
-시작: 2026-12-22T13:59:56Z · 끝: 2026-12-22T15:31:57Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51076130461
+워크플로: iOS build check (ios-check) #624
+결과: success
+커밋: 17aa002 아이폰 정기점검 · 수리목록 목록: 전체/기한 초과/임박 · 계통 묶음 · 접기 · 찾기 · 완료된 수리 접기 (안드로이드와…
+시작: 2026-12-22T14:09:18Z · 끝: 2026-12-22T15:41:30Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51078166556
 
-── 작업: build → cancelled
-
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success
