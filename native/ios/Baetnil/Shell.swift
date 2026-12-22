@@ -356,12 +356,13 @@ private struct SetupField: View {
 
 // ★ 내 배 갈래 안의 작은 갈래 — 옛 앱 그대로: 정비(정비수첩·수리·연료) · 장비(장비 목록·정기점검·리뷰) · 문서(문서·연락처)
 struct Chips: View {
-    let list: [(String, String)]; let sel: String; let onSel: (String) -> Void
+    let list: [(String, String)]; let sel: String; var tags: [String: DueTag] = [:]; let onSel: (String) -> Void
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(list, id: \.0) { k, l in
-                    Button(I18n.t(l)) { onSel(k) }.buttonStyle(.bordered).tint(k == sel ? Color.accentColor : Color.gray)
+                    Button { onSel(k) } label: { HStack(spacing: 5) { Text(I18n.t(l)); if let g = tags[k] { DueBadge(g: g) } } }
+                        .buttonStyle(.bordered).tint(k == sel ? Color.accentColor : Color.gray)
                 }
             }.padding(.horizontal, 12).padding(.vertical, 4)
         }
@@ -380,7 +381,7 @@ struct BoatSubView: View {
         let opts = BoatSubView.INNER[sub]
         let cur = inner[sub] ?? opts?.first?.0 ?? sub
         VStack(spacing: 0) {
-            if let opts { Chips(list: opts, sel: cur) { inner[sub] = $0 } }
+            if let opts { BoatChips(list: opts, sel: cur) { inner[sub] = $0 } }
             switch cur {
             case "mlog": RecScreen(k: Kinds.mlog)
             case "repair": RepairRecScreen()       // 옛 renderRepairList — 찾기 · 완료된 수리 접기
@@ -449,5 +450,45 @@ struct DrawerView: View {
                 .background(Sem.cur.bg.ignoresSafeArea())
             }
         }
+    }
+}
+
+// 옛 docDueTag · mntDueTag — 기한이 지났거나 다가온 것이 있으면 갈래 이름 옆에 수를 붙인다
+//   (안 그러면 연락처를 보고 있는 동안 만료된 선박검사증이 안 보인다). 지난 것이 있으면 그 수(빨강), 없으면 임박 수(노랑)
+struct DueTag { let n: Int; let late: Bool }
+
+private struct DueBadge: View {
+    let g: DueTag
+    var body: some View {
+        Text(String(g.n)).font(.system(size: 10.5, weight: .heavy)).padding(.horizontal, 5)
+            .foregroundStyle(g.late ? Color.white : Color(red: 0x1B / 255.0, green: 0x1B / 255.0, blue: 0x1B / 255.0))
+            .background(Capsule().fill(g.late ? Color(red: 0xF0 / 255.0, green: 0x5B / 255.0, blue: 0x52 / 255.0) : Color(red: 0xE8 / 255.0, green: 0xB3 / 255.0, blue: 0x3C / 255.0)))
+    }
+}
+
+private struct BoatChips: View {
+    let list: [(String, String)]; let sel: String; let onSel: (String) -> Void
+    @ObservedObject private var st = Store.shared
+    @ObservedObject private var hub = VRHub.shared
+    @StateObject private var docsL = RecList()
+    @StateObject private var maintL = RecList()
+    var body: some View {
+        Chips(list: list, sel: sel, tags: tags(), onSel: onSel)
+            .onAppear { watch() }
+            .onChange(of: st.cur) { _ in watch() }
+    }
+    private func watch() { docsL.watch(st.cur, "vdocs"); maintL.watch(st.cur, "maint") }
+    private func tag(_ late: Int, _ soon: Int) -> DueTag? { late > 0 ? DueTag(n: late, late: true) : soon > 0 ? DueTag(n: soon, late: false) : nil }
+    private func tags() -> [String: DueTag] {
+        var out: [String: DueTag] = [:]
+        let dk = docsL.rows.compactMap { Logic.vdocDue($0)?.k }
+        out["docs"] = tag(dk.filter { $0 == "late" }.count, dk.filter { $0 == "soon" }.count)
+        var late = 0, soon = 0
+        for m in maintL.rows where (m.s("typ") ?? "").isEmpty {
+            guard let d = Logic.mStatus(m, hub.vr).days else { continue }
+            if d < 0 { late += 1 } else if d <= Logic.soonDays(m) { soon += 1 }
+        }
+        out["maint"] = tag(late, soon)
+        return out
     }
 }

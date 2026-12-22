@@ -374,10 +374,37 @@ private val INNER = mapOf(
 )
 
 @Composable
-fun Chips(list: List<Pair<String, String>>, sel: String, onSel: (String) -> Unit) {
+fun Chips(list: List<Pair<String, String>>, sel: String, tags: Map<String, Pair<Int, Boolean>> = emptyMap(), onSel: (String) -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        list.forEach { (k, l) -> FilterChip(k == sel, { onSel(k) }, { Text(t(l)) }) }
+        list.forEach { (k, l) -> FilterChip(k == sel, { onSel(k) }, { Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(t(l))
+            // 옛 .dcnt — 지남은 빨강 바탕 흰 글자, 임박은 노랑 바탕 검은 글자
+            tags[k]?.let { (n, late) ->
+                Text(n.toString(), Modifier.padding(start = 5.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+                    .background(androidx.compose.ui.graphics.Color(if (late) 0xFFF05B52 else 0xFFE8B33C)).padding(horizontal = 5.dp),
+                    color = androidx.compose.ui.graphics.Color(if (late) 0xFFFFFFFF else 0xFF1B1B1B), fontSize = 10.5.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+            }
+        } }) }
     }
+}
+
+// 옛 docDueTag · mntDueTag — 기한이 지났거나 다가온 것이 있으면 갈래 이름 옆에 수를 붙인다
+//   (안 그러면 연락처를 보고 있는 동안 만료된 선박검사증이 안 보인다). 지난 것이 있으면 그 수(빨강), 없으면 임박 수(노랑)
+@Composable
+private fun dueTags(): Map<String, Pair<Int, Boolean>> {
+    val ds by remember { Store.recs("vdocs") }.collectAsState(emptyList())
+    val ms by remember { Store.recs("maint") }.collectAsState(emptyList())
+    val vr by kr.baetnil.app.data.Logic.vrFlow.collectAsState()
+    fun tag(late: Int, soon: Int) = if (late > 0) late to true else if (soon > 0) soon to false else null
+    val out = mutableMapOf<String, Pair<Int, Boolean>>()
+    val dk = ds.mapNotNull { kr.baetnil.app.data.Logic.vdocDue(it)?.first }
+    tag(dk.count { it == "late" }, dk.count { it == "soon" })?.let { out["docs"] = it }
+    var late = 0; var soon = 0
+    ms.filter { it.s("typ").isNullOrEmpty() }.forEach { m -> val d = kr.baetnil.app.data.Logic.mStatus(m, vr).days
+        if (d != null && d < 0) late++ else if (d != null && d <= kr.baetnil.app.data.Logic.soonDays(m)) soon++ }
+    tag(late, soon)?.let { out["maint"] = it }
+    return out
 }
 
 @Composable
@@ -385,7 +412,8 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
     val opts = INNER[sub]
     Column(Modifier.fillMaxSize()) {
         val cur = inner[sub] ?: opts?.first()?.first ?: sub
-        if (opts != null) Chips(opts, cur) { inner[sub] = it }
+        val tags = dueTags()
+        if (opts != null) Chips(opts, cur, tags) { inner[sub] = it }
         when (cur) {
             "mlog" -> RecScreen(Kinds.mlog)
             "repair" -> {
