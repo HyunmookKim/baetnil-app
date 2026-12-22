@@ -19,6 +19,18 @@ object Wx {
     val wx = MutableStateFlow<JsonObject?>(null)      // {w: 예보, m: 해상, lat, lon, at}
     val tide = MutableStateFlow<JsonObject?>(null)
     val err = MutableStateFlow(false)
+    val loading = MutableStateFlow(false)               // 옛 WX_BG — 뒤에서 새 예보를 받는 중
+    // 옛 wxPtKey — 받아 둔 날씨가 이 자리 것인가 (소수 둘째 자리까지 같으면 같은 자리)
+    fun isFor(o: JsonObject?, lat: Double, lon: Double): Boolean {
+        val wl = o?.n("lat") ?: return false; val wo = o.n("lon") ?: return false
+        return Math.round(wl * 100) == Math.round(lat * 100) && Math.round(wo * 100) == Math.round(lon * 100)
+    }
+    // 옛 wxAgeText — 받은 지 몇 시간인지 (한 시간이 안 됐으면 null)
+    fun ageH(o: JsonObject?): Long? {
+        val at = o?.n("at") ?: return null
+        val h = (System.currentTimeMillis() - at.toLong()) / 3600_000L
+        return if (h < 1) null else h
+    }
 
     fun init(c: Context) {
         dir = c.filesDir
@@ -38,8 +50,12 @@ object Wx {
             "&hourly=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility" +
             "&daily=sunrise,sunset&timezone=auto&forecast_days=5&wind_speed_unit=kn"
         val mar = "https://marine-api.open-meteo.com/v1/marine?$ll&hourly=wave_height,wave_period,wave_direction,sea_level_height_msl&timezone=auto&forecast_days=5"
+        loading.value = true
+        try { load0(lat, lon, base, mar) } finally { loading.value = false }
+    }
+    private fun load0(lat: Double, lon: Double, base: String, mar: String) {
         val a = get(base); var b = get(mar)
-        if (a == null && b == null) { err.value = true; return@withContext }
+        if (a == null && b == null) { err.value = true; return }
         err.value = false
         // ★ 옛 wxFetch — 그 자리에 물결 칸이 비어 오면 둘레에서 가장 가까운 바다 칸을 쓴다 (옛 wxMarineNear)
         if (!hasWave(b)) runCatching { marineNear(lat, lon) }.getOrNull()?.let { b = it }

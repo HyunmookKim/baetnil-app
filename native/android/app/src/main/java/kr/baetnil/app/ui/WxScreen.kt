@@ -73,6 +73,7 @@ fun WxScreen(onLogin: () -> Unit) {
     val wx by Wx.wx.collectAsState()
     val tide by Wx.tide.collectAsState()
     val err by Wx.err.collectAsState()
+    val loadingWx by Wx.loading.collectAsState()
     val place = remember(boat, ver) { wxPlace(c, boat) }
     val spots = remember(ver) { Spots.list() }
     // "" 날씨 · "list" 날씨 지점(지점 관리) · "pick" 지점 추가·수정 — 옛 앱 wxSpotList · wxSpotPick
@@ -125,10 +126,29 @@ fun WxScreen(onLogin: () -> Unit) {
                 FilterChip(place.id == id, { Spots.pick(id) }, { Text(Names.nameFor(s2.s("name")), fontSize = 16.sp) }) }
             if (!locked) FilterChip(false, { page = "list" }, { Text(t("지점 관리"), fontSize = 16.sp) })
         }
+        // ★ 옛 renderWeather — 받아 둔 날씨가 이 지점 것이 아니면(다른 지점 것이면) 그 날씨를 이 이름으로 붙이지 않는다
+        val mine = Wx.isFor(wx, place.lat, place.lon)
+        val hours = remember(wx) { Wx.hours() }
+        if (!mine || hours.isEmpty()) {
+            if (!err || loadingWx) Text(t("날씨 불러오는 중…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(t("날씨를 불러오지 못했습니다.") + "\n" + t("인터넷 연결을 확인한 뒤 다시 시도해 주세요."), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton({ scope.launch { Wx.load(place.lat, place.lon) } }) { Text(t("다시 시도")) }
+            }
+            return@Column
+        }
+        // 옛 W._noWx — 해상만 받고 날씨는 못 받았다
+        if (wx?.get("w") !is JsonObject) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(t("날씨 데이터를 받지 못했습니다"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton({ scope.launch { Wx.load(place.lat, place.lon) } }) { Text(t("다시 시도")) }
+        }
+        // 옛 wxAgeText — 한 시간 넘은 예보면 몇 시간 전 것인지, 뒤에서 새로 받는 중이면 그것도
+        Wx.ageH(wx)?.let { h ->
+            Text(I18n.tsub("{n}시간 전 예보", mapOf("n" to h)) + (if (loadingWx) " · " + t("최신 예보를 불러오는 중…") else ""),
+                fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         // 해상 특보 — 옛 앱 wxAlertBox (머리 바로 밑)
         WxAlertBox(place.lat, place.lon, boat)
-        val hours = remember(wx) { Wx.hours() }
-        if (hours.isEmpty()) { Text(t(if (err) "날씨 정보를 불러오지 못했습니다" else "날씨 정보를 불러오는 중입니다…")); return@Column }
         // ★ 옛 tideSource — 관 물때표는 가까운 관측소(150km 안)만, 없으면 손으로 넣은 오늘 물때. 먼 관측소 물때를 이 자리 것으로 보이면 안 된다
         val hcv by HcJs.ver.collectAsState()
         val src = remember(tide, place, btick, hcv) { place?.let { Bridge.source(c, it.lat, it.lon) } }
