@@ -491,7 +491,12 @@ struct GearLinks: View {
         let id = o.s("id") ?? ""
         let mts = Gear.gearMaint(d, id), rps = Gear.gearRepair(d, id), pts = Gear.gearParts(d, id)
         let logs = Gear.mlogForGear(d, id), rvs = Gear.rvForGear(d, id)
+        let man = (o.s("manual") ?? "").trimmingCharacters(in: .whitespaces)
         VStack(alignment: .leading, spacing: 6) {
+            // 옛 gearBody — 보기 전용이면 설명서 칸 대신 [설명서 열기]
+            if !edit, !man.isEmpty, let u = URL(string: man), u.scheme == "http" || u.scheme == "https" {
+                Link(destination: u) { Text(I18n.t("설명서 열기")) }.buttonStyle(.bordered)
+            }
             if !mts.isEmpty { maintList(mts) }
             if !rps.isEmpty { repairList(rps) }
             if !logs.isEmpty {

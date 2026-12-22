@@ -26,6 +26,7 @@ struct FuelView: View {
     @State private var tick = 0
     @State private var open: FOpen?
     @State private var form: FForm?
+    @State private var spec = false
     // 돌고 있는 엔진은 「지금까지」 라 1분마다 다시 셈한다
     private let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
 
@@ -87,6 +88,8 @@ struct FuelView: View {
                             if n.1 == 2 && !locked {
                                 Button(I18n.t("계산값으로 되돌리기")) { if let b = boat { Fuel.setPut(b, ["lph": NSNull()]) } }.buttonStyle(.bordered)
                             }
+                            // 옛 앱 — 탱크 용량이 없으면 [연료 탱크 입력] → 배 제원 (openBoat('spec'))
+                            if n.1 == 4 { Button(I18n.t("연료 탱크 입력")) { spec = true }.buttonStyle(.bordered) }
                             if n.1 == 3 && !locked {
                                 Button(I18n.t("계산값으로 되돌리기")) {
                                     guard let mk = Fuel.mark(m) else { return }
@@ -118,6 +121,9 @@ struct FuelView: View {
         .onChange(of: st.cur) { _ in watch() }
         .onReceive(timer) { _ in tick += 1 }
         .sheet(item: $open) { x in RecEditView(k: x.k, start: x.o, isNew: x.isNew, locked: locked) { open = nil } }
+        .sheet(isPresented: $spec) {
+            NavigationStack { SpecScreen(boatId: st.boat?.id ?? "") }.modifier(LookRoot(theme: st.theme, size: st.size))
+        }
         .sheet(item: $form) { f in
             switch f.id {
             case "lph": LphForm(boat: boat, rate: rate, mine: mineLph, n: m.recent.count) { form = nil }
@@ -146,7 +152,7 @@ struct FuelView: View {
     private func editLeft() { Task { @MainActor in if await needEdit("현재 잔량을 입력합니다.") { form = FForm(id: "left") } } }
     private func editLph() { Task { @MainActor in if await needEdit("연료 소비량을 수정합니다.") { form = FForm(id: "lph") } } }
 
-    // 셈 설명 줄들 (옛 notes) — 0 보통 · 1 굵은 주의 · 2 L/시간 되돌리기 · 3 잔량 되돌리기
+    // 셈 설명 줄들 (옛 notes) — 0 보통 · 1 굵은 주의 · 2 L/시간 되돌리기 · 3 잔량 되돌리기 · 4 연료 탱크 입력
     private static func notes(_ m: Fuel.Model, _ voy: [J], _ vr: Logic.VR, _ mineLph: Double?, _ mineLeft: Fuel.MarkNow?, _ gauge: Bool, _ goH: Double?) -> [(String, Int)] {
         var out: [(String, Int)] = []
         let rate = m.rate, left = m.left, last = m.last
@@ -195,7 +201,7 @@ struct FuelView: View {
         } else if let l = left {
             out.append((I18n.tsub("잔량은 {d} 만탱크 이후 {h}시간 가동을 기준으로 추정한 값입니다. 실제 잔량은 연료 게이지로 확인해 주세요.", ["d": l.from, "h": f1(l.since)]), 0))
         } else {
-            out.append((I18n.t(m.tank > 0 ? "[만탱크] 주유 기록이 두 번 이상 있어야 잔량 추정이 계산됩니다." : "연료 탱크 용량을 입력하면 잔량을 추정합니다."), 0))
+            out.append((I18n.t(m.tank > 0 ? "[만탱크] 주유 기록이 두 번 이상 있어야 잔량 추정이 계산됩니다." : "연료 탱크 용량을 입력하면 잔량을 추정합니다."), m.tank > 0 ? 0 : 4))
         }
         return out
     }
