@@ -282,7 +282,7 @@ struct MutedView: View {
 
 // ── 신고하기 (옛 앱 reportBoat · openForm 'pick')
 struct ReportForm: View {
-    let kind: String; let target: String; var extra: [String: Any] = [:]; var good = "신고했습니다.\n확인 후 조치하겠습니다."
+    let kind: String; let target: String; var extra: [String: Any] = [:]; var good = "신고했습니다.\n확인 후 조치하겠습니다."; var more: String? = nil
     let onClose: () -> Void
     @State private var reason = "spam"
     @State private var note = ""
@@ -318,9 +318,10 @@ struct ReportForm: View {
         guard var b = Report.body(kind, target, reason, note) else { Say.tell(I18n.t("신고를 접수하지 못했습니다"), kind: "bad"); return }
         for (k, v) in extra { b[k] = v }
         let msg = good
+        let msg2 = more
         onClose()
         Task { @MainActor in
-            do { try await Report.send(b); Say.tell(I18n.t(msg), kind: "good") }
+            do { try await Report.send(b); Say.tell(I18n.t(msg) + (msg2.map { "\n\n" + I18n.t($0) } ?? ""), kind: "good") }
             catch { Say.tell(I18n.t("보내지 못했습니다: ") + error.localizedDescription, kind: "bad") }
         }
     }

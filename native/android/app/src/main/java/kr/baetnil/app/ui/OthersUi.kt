@@ -333,7 +333,7 @@ fun MutedPeople(onClose: () -> Unit) {
 
 // ── 신고하기 (옛 앱 reportBoat · openForm 'pick')
 @Composable
-fun ReportForm(kind: String, target: String, extra: JsonObject = JsonObject(emptyMap()), good: String = "신고했습니다.\n확인 후 조치하겠습니다.", onClose: () -> Unit) {
+fun ReportForm(kind: String, target: String, extra: JsonObject = JsonObject(emptyMap()), good: String = "신고했습니다.\n확인 후 조치하겠습니다.", more: String? = null, onClose: () -> Unit) {
     var reason by remember { mutableStateOf("spam") }
     var note by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -344,7 +344,7 @@ fun ReportForm(kind: String, target: String, extra: JsonObject = JsonObject(empt
             val b = JsonObject(b0 + extra)
             onClose()
             scope.launch {
-                try { Report.send(b); Say.tell(t(good), kind = "good") }
+                try { Report.send(b); Say.tell(t(good) + (more?.let { "\n\n" + t(it) } ?: ""), kind = "good") }
                 catch (e: Exception) { Say.tell(t("보내지 못했습니다: ") + (e.message ?: e.toString()), kind = "bad") }
             }
         }) { Text(t("보내기")) }

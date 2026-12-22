@@ -43,7 +43,7 @@ struct PostView: View {
             CommentWrite(onClose: { cmt = false }) { txt in cmt = false; addCmt(b, txt) }.modifier(LookRoot(theme: st.theme, size: st.size))
         }
         .sheet(isPresented: $report) {
-            ReportForm(kind: "boatPost", target: b.id, extra: reportExtra(b, p)) { report = false }.modifier(LookRoot(theme: st.theme, size: st.size))
+            ReportForm(kind: "boatPost", target: b.id, extra: reportExtra(b, p), more: "운영자에게는 신고하신 이 글만 전해집니다.") { report = false }.modifier(LookRoot(theme: st.theme, size: st.size))
         }
         .fullScreenCover(isPresented: $edit) {
             PostWrite(b: b, id: id, onClose: { edit = false }) { nid in edit = false; if nid == nil { dismiss() } }

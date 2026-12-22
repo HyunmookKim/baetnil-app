@@ -136,7 +136,7 @@ struct NewsView: View {
                     else if sub == "kr" {
                         CatBar { cats = true }
                         if !mine.isEmpty { byDay(mine, look) { n in if lang == "ko" { krRow(n, look) } else { wwRow(n, look) } } }
-                        else { NoneText(s: I18n.t("아직 수집된 소식이 없습니다."), look: look, left: true) }
+                        else { NoneText(s: I18n.t("아직 수집된 소식이 없습니다.") + "\n\n" + I18n.t("이 언어로 소식을 제공하는 곳이 아직 많지 않습니다. 「세계 소식」은 자동으로 번역해 드립니다."), look: look, left: true) }
                     } else if sub == "ww" {
                         CatBar { cats = true }
                         if !world.isEmpty {

@@ -168,7 +168,7 @@ private fun PostView(b: JsonObject, id: String, onClose: () -> Unit, onEdit: () 
         put("postId", id); put("boatName", b.s("name") ?: "")
         put("snap", buildJsonObject { put("title", (p.s("title") ?: "").take(200)); put("body", (p.s("body") ?: "").take(3000))
             put("by", p.s("by") ?: ""); put("byName", p.s("byName") ?: ""); put("ts", p.s("ts") ?: "") })
-    }, good = "신고했습니다.\n확인 후 조치하겠습니다.") { report = false }
+    }, good = "신고했습니다.\n확인 후 조치하겠습니다.", more = "운영자에게는 신고하신 이 글만 전해집니다.") { report = false }
 }
 
 // 옛 writeComment — 내용 한 칸 (3줄)

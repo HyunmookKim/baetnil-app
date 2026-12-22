@@ -125,7 +125,7 @@ fun NewsScreen() {
                 "kr" -> {
                     CatBar { cats = true }
                     if (mine.isNotEmpty()) ByDay(mine, seenAt, look) { n -> if (lang == "ko") KrRow(n, seenAt, look) else WwRow(n, seenAt, look) }
-                    else None(t("아직 수집된 소식이 없습니다."), look, left = true)
+                    else None(t("아직 수집된 소식이 없습니다.") + "\n\n" + t("이 언어로 소식을 제공하는 곳이 아직 많지 않습니다. 「세계 소식」은 자동으로 번역해 드립니다."), look, left = true)
                 }
                 "ww" -> {
                     CatBar { cats = true }
