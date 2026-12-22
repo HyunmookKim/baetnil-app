@@ -44,7 +44,8 @@ object Bridge {
 
     // ── 물때 (옛 tideSource)
     data class Src(val pts: List<Wx.TP>, val name: String, val dist: Double?, val manual: Boolean,
-                   val hc: Boolean = false, val safe: Boolean = true, val model: Boolean = false, val pad: Double = 0.0, val hat: Double? = null)
+                   val hc: Boolean = false, val safe: Boolean = true, val model: Boolean = false, val pad: Double = 0.0, val hat: Double? = null,
+                   val est: Boolean = false, val cal: HcJs.Cal? = null)
     fun today(): String = LocalDate.now().toString()
     // 옛 tidePoints — 손으로 넣은 오늘 물때 (bt_tide {date, rows:[{time, cm}]}). 오늘 것이 아니면 안 쓴다
     fun manualRows(c: Context): JsonObject? = get(c, "bt_tide") as? JsonObject
@@ -74,6 +75,12 @@ object Bridge {
         // ★ 옛 5.2 — 관 물때표도 손입력도 없으면 조화상수로 직접 셈한다 (가까운 관측소 150km 안 · 위성 조석 모형 점)
         //   셈은 숨은 화면에서 돌고 끝나면 HcJs.ver 가 바뀐다 — 화면이 want 를 부른다
         HcJs.cached(lat, lon)?.let { h -> if (h.pts.size >= 4) return Src(h.pts, h.name, h.dist, false, true, h.safe, h.model, h.pad, h.hat) }
+        // ★ 옛 5.0 — 관측소도 손입력도 조화상수도 없으면 참고용 물때(어림). est 를 달아 두면 다리 · 수심 쪽이 스스로 물러선다
+        //   조화상수 셈을 해 본 뒤에만 (먼저 내려가면 셈을 부탁하지 않게 된다)
+        if (HcJs.tried(lat, lon)) {
+            val cal = HcJs.calOf(lat, lon)
+            Wx.omTidePts(lat, lon, cal)?.let { return Src(it, "관측소 없음", null, false, est = true, cal = cal) }
+        }
         return null
     }
     // 옛 tideInput 의 글 — 한 줄에 하나씩 · 시각,높이cm
@@ -197,9 +204,10 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
         if (quickClr != null && !(ad > 0)) {
             Text(Rich.safe(t("배 높이(공기흘수)를 먼저 입력해 주세요. 아래 <b>변경</b>에서 안테나 끝까지의 실측값을 입력합니다.")) ,color = warn, fontSize = 13.sp)
             Text(t("입력하지 않으면 통과 여부를 계산할 수 없습니다."), color = warn, fontSize = 13.sp)
-        } else if (quickClr != null && src != null && src.hc && !src.safe) {
+        } else if (quickClr != null && src != null && (src.est || (src.hc && !src.safe))) {
+            // ★ 5.0 — 참고용 물때에는 기본수준면이 없다. 여기서 숫자를 내면 그것을 믿고 배가 들어간다
             // ★ 5.2 — 조화상수 물때에는 기준면이 있지만, 관측소가 멀면 그 기준면도 이 자리 것이 아니다
-            Text(if (src.model) t("조석 모형으로 계산한 물때라 다리 통과를 계산하지 않습니다.")
+            Text(if (src.est) t("이 위치는 참고용 물때라 다리 통과를 계산하지 않습니다.") else if (src.model) t("조석 모형으로 계산한 물때라 다리 통과를 계산하지 않습니다.")
                 else I18n.tsub("가장 가까운 조위관측소가 {km}km 떨어져 있어 다리 통과를 계산하지 않습니다.", mapOf("km" to Math.round(src.dist ?: 0.0).toString())), color = warn, fontSize = 13.sp)
             Text(t(if (src.model) "만조·간조를 직접 입력하시면 계산해 드립니다." else "참고용 물때에는 기본수준면이 없습니다. 만조·간조를 직접 입력하시면 계산해 드립니다."), color = warn, fontSize = 13.sp)
         } else if (quickClr != null && src != null && cur != null) {
@@ -232,6 +240,10 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
             src.manual -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(t("직접 입력한 만조·간조 사용 중"), Modifier.weight(1f), fontSize = 12.sp, color = muted)
                 if (!locked) TextButton({ tideOpen = true }) { Text(t("수정")) }
+            }
+            src.est -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(t("참고용 물때를 사용하고 있습니다. 정확한 값을 아시면 직접 입력해 주세요. 입력한 값을 사용합니다."), Modifier.weight(1f), fontSize = 12.sp, color = muted)
+                if (!locked) TextButton({ tideOpen = true }) { Text(t("직접 입력")) }
             }
             src.hc -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(I18n.tsub(if (src.model) "위성 조석 모형(EOT20)의 {spot} 부근({km}km) 조화상수로 계산한 물때입니다." else "{spot} 조위관측소({km}km)의 조화상수로 계산한 물때입니다.",
@@ -347,6 +359,18 @@ private fun TideInput(onClose: () -> Unit) {
 @Composable
 fun HcNote(src: Bridge.Src?) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // 옛 wxwarn 첫 두 갈래 — 참고용 물때 (보정했으면 어디에 맞췄는지)
+    src?.cal?.takeIf { src.est }?.let { cal ->
+        Text(Rich.safe(I18n.tsub("이 위치는 가까이에 조위관측소가 없어, 세계 조석 모형 값을 <b>{ref}</b>({km}km)의 조화상수에 맞춰 <b>보정한 참고용</b> 물때입니다 (시각 {lag}분 · 조차 {k}배 보정). 높이는 그 지점의 기본수준면으로 환산한 값이라 이 위치의 기준면과 다를 수 있습니다. <b>다리 통과와 수심 판단에는 사용하지 않습니다.</b>",
+            mapOf("ref" to Names.nameFor(cal.ref), "km" to Math.round(cal.refKm).toString(), "lag" to (if (cal.lagMin > 0) "+" else "") + cal.lagMin,
+                "k" to "%.2f".format(java.util.Locale.ROOT, cal.k)))), fontSize = 12.sp, color = muted)
+        return
+    }
+    if (src != null && src.est) {
+        Text(Rich.safe(t("이 위치는 가까이에 조위관측소가 없어, 세계 조석 모형으로 계산한 <b>참고용</b> 물때입니다. 만조·간조 시각과 높이는 <b>해도나 해당 국가의 조석표에서 확인해 주세요.</b> 높이는 <b>최근 며칠 중 가장 낮은 수위를 0</b>으로 잡은 값이라 기본수준면이 아닙니다. <b>다리 통과와 수심 판단에는 사용하지 마세요.</b>")),
+            fontSize = 12.sp, color = muted)
+        return
+    }
     // 옛 wxwarn 마지막 갈래 — 조화상수 물때가 아닐 때 (나라 만조 · 간조 자료를 보간한 값)
     if (src == null || !src.hc) {
         Text(Rich.safe(t("조위는 국립해양조사원 만조·간조 자료를 보간한 <b>근사값</b>입니다 (오차 ±10~20cm). 실제 교량 통과 전에는 반드시 VTS에 확인하고, 안테나를 포함한 실측 높이로 판단해 주세요.")),

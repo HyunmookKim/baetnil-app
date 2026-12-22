@@ -34,6 +34,10 @@ object HcJs {
     private val lock = Mutex()
     private var modelTried = false
     private val got = HashMap<String, Hc?>()
+    // ★ 옛 omCalib — Open-Meteo 참고용 물때를 가까운 조화상수 점에 맞춘 보정 (시각 · 조차 · 기준면)
+    data class Cal(val lagMs: Double, val lagMin: Int, val k: Double, val hcMean: Double, val ref: String, val refKm: Double, val model: Boolean)
+    private val cals = HashMap<String, Cal?>()
+    fun calOf(lat: Double, lon: Double): Cal? = cals[key(lat, lon)]
     val ver = MutableStateFlow(0)         // 셈이 끝나면 화면이 다시 그린다
 
     private fun key(lat: Double, lon: Double) = "%.3f,%.3f,%d".format(java.util.Locale.ROOT, lat, lon, System.currentTimeMillis() / 86_400_000L)
@@ -76,6 +80,28 @@ object HcJs {
         } ?: return
         eval("btHcModel(" + JsonPrimitive(b64).toString() + ")")
     }
+    // 옛 omCalib — 가장 가까운 조화상수 점(500km 안)의 Open-Meteo 해수면을 받아, 옛 셈 그대로 맞춰 본다 (btCalFit)
+    private suspend fun calib(lat: Double, lon: Double): Cal? {
+        val near = (Json.parse(eval("btCalNear($lat,$lon)") ?: "null") as? JsonPrimitive)?.contentOrNull
+            ?.let { Json.parse(it) as? JsonObject } ?: return null
+        val nl = near.n("lat") ?: return null; val no = near.n("lon") ?: return null
+        val u = "https://marine-api.open-meteo.com/v1/marine?latitude=" + "%.4f".format(java.util.Locale.US, nl) +
+            "&longitude=" + "%.4f".format(java.util.Locale.US, no) + "&hourly=sea_level_height_msl&timezone=GMT&forecast_days=5"
+        val h = withContext(Dispatchers.IO) {
+            runCatching {
+                val k = URL(u).openConnection() as HttpURLConnection
+                k.connectTimeout = 15000; k.readTimeout = 30000
+                if (k.responseCode == 200) (Json.parse(k.inputStream.bufferedReader().use { it.readText() }) as? JsonObject)?.get("hourly") as? JsonObject else null
+            }.getOrNull()
+        } ?: return null
+        val ts = (h["time"] as? JsonArray)?.map { java.time.LocalDateTime.parse(it.jsonPrimitive.content).toEpochSecond(java.time.ZoneOffset.UTC) * 1000 } ?: return null
+        val vs = h["sea_level_height_msl"] as? JsonArray ?: return null
+        val r = eval("btCalFit($lat,$lon," + JsonPrimitive(Json.str(JsonArray(ts.map { JsonPrimitive(it) }))) + "," + JsonPrimitive(Json.str(vs)) + ")")
+        val o = (Json.parse(r ?: "null") as? JsonPrimitive)?.contentOrNull?.let { Json.parse(it) as? JsonObject } ?: return null
+        if (!o.b("ok")) return null
+        return Cal(o.n("lagMs") ?: return null, (o.n("lagMin") ?: 0.0).toInt(), o.n("k") ?: return null, o.n("hcMean") ?: return null,
+            o.s("ref") ?: "", o.n("refKm") ?: 0.0, o.b("model"))
+    }
     /** 그 자리의 조화상수 물때를 셈해 둔다 (옛 hcTidePts). 끝나면 ver 가 바뀐다 */
     suspend fun want(c: Context, lat: Double, lon: Double) = lock.withLock {
         val k = key(lat, lon)
@@ -91,6 +117,8 @@ object HcJs {
             val sp = o["spot"] as? JsonObject
             Hc(pts, sp?.s("name") ?: "", sp?.n("dist") ?: 0.0, o.n("hat"), o.b("model"), o.b("safe"), o.n("pad") ?: 0.0)
         }.getOrNull()
+        // 조화상수 물때가 없으면 참고용 물때로 내려간다 — 그 보정을 미리 재 둔다 (옛 renderWeather 의 omCalib)
+        if (got[k] == null) cals[k] = runCatching { calib(lat, lon) }.getOrNull()
         ver.value = ver.value + 1
     }
 }

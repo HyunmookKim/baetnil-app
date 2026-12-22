@@ -153,6 +153,44 @@ object Wx {
 
     // ── 물때 (옛 앱 nearestTideSpotAt · tidePtsOf) — 가장 가까운 지점, 시각은 +09:00(지점 tz 가 있으면 그것)
     data class TP(val t: Long, val v: Double, val hi: Boolean)
+    // ★ 옛 omTidePts(5.0 · 5.10) — 관측소도 손입력도 조화상수도 없는 바다의 참고용 물때 (Open-Meteo 해수면의 만조 · 간조)
+    //   · 한 시간 간격이라 꼭짓점을 포물선으로 그 사이에서 잡는다
+    //   · 보정(cal)이 있으면 시각을 옮기고 조차를 맞추고 그 점의 기준면으로, 없으면 이 며칠 중 가장 낮은 물을 0 으로
+    //   · 5cm 도 안 움직이면 물때라고 말하지 않는다 (OM_TIDE_MIN_RANGE)
+    const val OM_TIDE_MIN_RANGE = 0.05
+    fun omTidePts(lat: Double, lon: Double, cal: HcJs.Cal?): List<TP>? = runCatching {
+        val o = wx.value ?: return null
+        // 지금 받아 둔 날씨가 이 자리 것일 때만
+        val wl = o.n("lat"); val wo = o.n("lon")
+        if (wl != null && wo != null && (Math.abs(wl - lat) > 0.05 || Math.abs(wo - lon) > 0.05)) return null
+        val m = o["m"] as? JsonObject ?: return null
+        val h = m["hourly"] as? JsonObject ?: return null
+        val v = (h["sea_level_height_msl"] as? JsonArray)?.map { (it as? JsonPrimitive)?.doubleOrNull } ?: return null
+        val tt = (h["time"] as? JsonArray)?.map { it.jsonPrimitive.content } ?: return null
+        if (v.size < 12 || tt.size < v.size) return null
+        val off = (m["utc_offset_seconds"] as? JsonPrimitive)?.intOrNull ?: 0
+        val ex = ArrayList<Triple<Double, Double, Boolean>>()
+        for (i in 1 until v.size - 1) {
+            val a = v[i - 1] ?: continue; val b = v[i] ?: continue; val c = v[i + 1] ?: continue
+            val hi = b > a && b >= c; val lo = b < a && b <= c
+            if (!hi && !lo) continue
+            val den = a - 2 * b + c
+            val d = if (den == 0.0) 0.0 else 0.5 * (a - c) / den
+            val vv = b - 0.25 * (a - c) * d
+            val t0 = LocalDateTime.parse(tt[i]).toEpochSecond(ZoneOffset.ofTotalSeconds(off)) * 1000.0
+            ex.add(Triple(t0 + d * 3600e3, vv, hi))
+        }
+        if (ex.size < 3) return null
+        if (cal != null) {
+            val vs = v.filterNotNull(); val mean = vs.sum() / maxOf(1, vs.size)
+            val out = ex.map { (t0, vv, hi) -> TP((t0 + cal.lagMs).toLong(), cal.k * (vv - mean) + cal.hcMean, hi) }
+            if (out.maxOf { it.v } - out.minOf { it.v } < OM_TIDE_MIN_RANGE) return null
+            return out
+        }
+        val low = ex.minOf { it.second }; val high = ex.maxOf { it.second }
+        if (high - low < OM_TIDE_MIN_RANGE) return null
+        ex.map { (t0, vv, hi) -> TP(t0.toLong(), vv - low, hi) }
+    }.getOrNull()
     fun nearestSpot(lat: Double, lon: Double): Pair<JsonObject, Double>? =
         ((tide.value?.get("spots") as? JsonArray) ?: return null).mapNotNull { it as? JsonObject }
             .map { it to hav(lat, lon, it.n("lat") ?: 0.0, it.n("lon") ?: 0.0) }.minByOrNull { it.second }
