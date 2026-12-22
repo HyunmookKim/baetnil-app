@@ -16,9 +16,10 @@ enum Login {
     static func google() async throws {
         guard let cid = FirebaseApp.app()?.options.clientID else { throw NSError(domain: "baetnil", code: 1, userInfo: [NSLocalizedDescriptionKey: "구글 로그인 설정이 없는 빌드입니다"]) }
         GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: cid)
-        guard let root = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first?.rootViewController else { return }
+        // ★ 옛 __auth.google — 「자격을 못 받았는데 조용히 넘어가면 사람은 로그인된 줄 안다」. 못 받으면 실패로 돌려 「로그인하지 못했습니다.」 가 뜨게 한다.
+        guard let root = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first?.rootViewController else { throw NSError(domain: "baetnil", code: 3) }
         let r = try await GIDSignIn.sharedInstance.signIn(withPresenting: root)
-        guard let id = r.user.idToken?.tokenString else { return }
+        guard let id = r.user.idToken?.tokenString else { throw NSError(domain: "baetnil", code: 3) }
         let c = GoogleAuthProvider.credential(withIDToken: id, accessToken: r.user.accessToken.tokenString)
         _ = try await FirebaseAuth.Auth.auth().signIn(with: c)
     }
@@ -30,7 +31,7 @@ enum Login {
         req.requestedScopes = [.fullName, .email]
         req.nonce = SHA256.hash(data: Data(nonce.utf8)).map { String(format: "%02x", $0) }.joined()
         let cred = try await AppleFlow().run(req)
-        guard let tok = cred.identityToken, let s = String(data: tok, encoding: .utf8) else { return }
+        guard let tok = cred.identityToken, let s = String(data: tok, encoding: .utf8) else { throw NSError(domain: "baetnil", code: 3) }
         let c = OAuthProvider.appleCredential(withIDToken: s, rawNonce: nonce, fullName: cred.fullName)
         _ = try await FirebaseAuth.Auth.auth().signIn(with: c)
     }
