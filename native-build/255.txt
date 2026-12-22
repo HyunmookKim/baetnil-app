@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #255
+결과: success
+커밋: b8b85ef 스토어 평가 묻기 — 항해를 마친 때 · 정비를 끝낸 때 (옛 reviewLaunch · reviewDue · reviewS…
+시작: 2026-12-22T14:44:50Z · 끝: 2026-12-22T15:33:43Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51086079195
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success

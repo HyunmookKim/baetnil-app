@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #239
+워크플로: 새 앱 빌드 (native-build) #255
 결과: success
-커밋: b67d52e 아이폰 동기화: 올리기 실패(못 올린 건수) · 작성 권한 없어 못 올린 자료 · 배 정보 못 올림을 한 번은 크게 알림 (…
-시작: 2026-12-22T13:54:14Z · 끝: 2026-12-22T15:31:45Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51074953867
+커밋: b8b85ef 스토어 평가 묻기 — 항해를 마친 때 · 정비를 끝낸 때 (옛 reviewLaunch · reviewDue · reviewS…
+시작: 2026-12-22T14:44:50Z · 끝: 2026-12-22T15:33:43Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51086079195
 
 ── 작업: android → success
   1. Set up job → success
