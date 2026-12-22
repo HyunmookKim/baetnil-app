@@ -291,6 +291,7 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
                 if (sh != null && eh != null) Say.tell(I18n.tsub("항해 {a} · 엔진 {b}을 입력했습니다. 다르면 아래 칸에서 수정해 주세요.",
                     mapOf("a" to Logic.durText(sh).ifEmpty { t("0분") }, "b" to Logic.durText(eh).ifEmpty { t("0분") })), kind = "good")
                 here(x, true) { y -> wx(y) }
+                kr.baetnil.app.Rate.soon()   // ★ 옛 5.46 — 항해를 마친 때가 스토어 평가를 물을 자연스러운 때다
             }
         }, Modifier.fillMaxWidth()) { Text(t(if (slot == "out") "지금 출발 (시각·위치·날씨)" else "지금 도착 (시각·위치·날씨)")) }
         // 옛 voyCanResume · voyResume — 오늘 도착한 것이면 도착을 되돌리고 항적을 다시 켠다

@@ -345,8 +345,10 @@ enum Kinds {
             if let d = nz(o.s("lastDate")) { var h: [String: Any] = ["date": d]; if let x = Logic.pf(o, "lastH") { h["h"] = x }; hist.append(h) }
             hist += o.arr("history")
             // ★ 그때의 엔진 시간을 찍어 둔다 (4.93·4.121) · 다음 주기는 누른 때부터 센다 (5.29 lastAt)
-            return o.with(["history": Array(hist.prefix(20)), "lastDate": today(), "seed": false,
+            let done = o.with(["history": Array(hist.prefix(20)), "lastDate": today(), "seed": false,
                            "lastH": Logic.engineHours(VRHub.shared.vr).total, "lastAt": Int64(Date().timeIntervalSince1970 * 1000)])
+            Rate.soon()   // ★ 옛 5.46 — 정비를 끝낸 때
+            return done
         })] },
         // ★ 옛 앱 mCycleRow · mSoonRow — 안내 줄은 달력·엔진 칸 상태에 따라, 「임박」 은 달력 주기가 있을 때만
         fieldsOf: { o in

@@ -70,6 +70,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0")
     // 옛 앱과 같은 활동 인식(멈춤 감지) 부품 — BaetnilTrackService · BaetnilMotionReceiver
     implementation("com.google.android.gms:play-services-location:21.0.1")
+    implementation("com.google.android.play:review:2.0.2")   // 스토어 평가 묻기 (옛 앱 Capacitor InAppReview · reviewSoon)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     testImplementation("junit:junit:4.13.2")
 }

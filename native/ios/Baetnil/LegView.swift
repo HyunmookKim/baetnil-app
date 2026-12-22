@@ -302,6 +302,7 @@ struct LegBox: View {
             Say.tell(I18n.tsub("항해 {a} · 엔진 {b}을 입력했습니다. 다르면 아래 칸에서 수정해 주세요.", ["a": a, "b": b]), kind: "good")
         }
         here(true) { y in wx(y) }
+        Rate.soon()   // ★ 옛 5.46 — 항해를 마친 때가 스토어 평가를 물을 자연스러운 때다
     }
     private func resume() {
         var m = o.o; m["timeIn"] = ""; m["posIn"] = NSNull(); m["wxIn"] = NSNull(); m["seed"] = false; m.removeValue(forKey: "dateIn")

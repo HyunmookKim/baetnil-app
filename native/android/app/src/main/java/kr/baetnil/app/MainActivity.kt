@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Rate.launch(this)   // 옛 reviewLaunch — 스토어 평가 문턱(실행 횟수)
         Say.permAsk = { arr, done -> permDone?.invoke(emptyMap()); permDone = done; permLauncher.launch(arr) }
         val prefs = getSharedPreferences("baetnil", MODE_PRIVATE)
         // ★ HANDOFF 11 — 옛 앱이 이 기기에 남긴 자료를 처음 한 번 옮긴다. 옮기는 동안은 빈 바탕만 (첫 화면 · 배 목록이 옛 자료를 보고 정해진다)

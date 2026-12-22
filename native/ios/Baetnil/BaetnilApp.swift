@@ -26,6 +26,8 @@ struct BaetnilApp: App {
         Alarm.shared.start()
         // 서버 알림(푸시) — 로그인 · 설정이 바뀌면 이 폰을 서버에 적는다 (옛 fcmSoon)
         Push.shared.start()
+        // 스토어 평가 문턱(실행 횟수) — 옛 reviewLaunch
+        Rate.launch()
     }
     @Environment(\.scenePhase) private var phase
     @AppStorage("bt_welcome") private var welcomed = false

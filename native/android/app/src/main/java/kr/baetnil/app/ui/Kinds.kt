@@ -297,6 +297,7 @@ object Kinds {
             // ★ 그때의 엔진 시간을 찍어 둔다 (4.93·4.121) · 다음 주기는 누른 때부터 센다 (5.29 lastAt)
             JsonObject(o + mapOf("history" to JsonArray(hist), "lastDate" to JsonPrimitive(today()), "seed" to JsonPrimitive(false),
                 "lastH" to JsonPrimitive(Logic.engineHours(Logic.vrFlow.value).total), "lastAt" to JsonPrimitive(System.currentTimeMillis())))
+                .also { kr.baetnil.app.Rate.soon() }   // ★ 옛 5.46 — 정비를 끝낸 때
         }) },
         actAsk = { o, label -> if (label == "완료 처리") kr.baetnil.app.I18n.tsub("\"{name}\"을(를) 오늘({d}) 완료 처리할까요?", mapOf("name" to (o.s("name") ?: ""), "d" to today())) else null },
         // 옛 앱 — 이력 밑에 「이 항목의 정비수첩」 · 「+ 정비수첩에 작업 방법 기록」
