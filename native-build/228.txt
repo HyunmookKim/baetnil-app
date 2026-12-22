@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #228
+결과: failure
+커밋: ff6fd48 아이폰: 참고용 물때 (옛 omTidePts · omCalib) — 안드로이드와 같음
+시작: 2026-12-22T13:19:17Z · 끝: 2026-12-22T13:47:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51067652318
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+
