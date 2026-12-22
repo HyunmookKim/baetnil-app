@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #631
+결과: failure
+커밋: ca68f3d 아이폰 구글 · 애플 로그인: 자격을 못 받으면 조용히 넘어가지 않고 실패로 (옛 __auth.google)
+시작: 2026-12-22T14:30:02Z · 끝: 2026-12-22T16:07:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51082759696
+
+── 작업: build → cancelled
+
