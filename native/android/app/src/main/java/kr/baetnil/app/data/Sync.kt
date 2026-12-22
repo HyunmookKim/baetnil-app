@@ -74,7 +74,7 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
     }
 
     // 옛 COLL_NAME — 못 올린 자료 이름을 말해 줄 때 쓴다
-    private val COLL_NAME = mapOf("items" to "물품", "trash" to "휴지통", "lockers" to "수납칸", "shapes" to "도형", "dgimgs" to "도면 사진",
+    val COLL_NAME = mapOf("items" to "물품", "trash" to "휴지통", "lockers" to "수납칸", "shapes" to "도형", "dgimgs" to "도면 사진",
         "maint" to "정기점검", "repair" to "수리목록", "mrtrash" to "정비 휴지통", "voyage" to "항해일지",
         "fuel" to "연료 기록", "runs" to "엔진 가동", "contacts" to "연락처", "vdocs" to "문서",
         "checkt" to "출항 전 점검", "posts" to "게시판", "reviews" to "제품 리뷰", "scheds" to "일정", "meta" to "배 정보")

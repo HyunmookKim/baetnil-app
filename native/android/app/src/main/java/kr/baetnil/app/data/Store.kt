@@ -401,6 +401,12 @@ object Store {
             }.onFailure { e ->     // 옛 saveBoat — 「배 정보 올리지 못함 · 눌러서 확인」 (기기에는 저장, 다음에 다시 올린다)
                 if (e is CancellationException) throw e
                 lastErr = errLine(e); warn = "배 정보 올리지 못함 · 눌러서 확인"; status.value = warn!!
+                // 옛 saveBoatCloud — 기기에는 저장되어 있다고 말해 준다 (뒤에서 다시 올리므로 켤 때마다 한 번만)
+                if (!boatErrShown) {
+                    boatErrShown = true
+                    kr.baetnil.app.ui.Say.tell(t("배 정보를 클라우드에 올리지 못했습니다.\n\n") + t("이 기기에는 저장되어 있으며, 인터넷에 연결되면 다시 올립니다.\n") +
+                        t("다른 기기에서는 아직 안 보일 수 있습니다."), big = true)
+                }
             }
         }
         // 옛 ensureBoatIndex — 켤 때 한 번, 내가 선주인 배
@@ -413,14 +419,35 @@ object Store {
             sy.pull(id)
             var skipped = emptySet<String>()
             try { skipped = sy.push(id) } catch (e: CancellationException) { throw e } catch (e: Exception) {
-                lastErr = errLine(e); warn = "동기화 실패 · 눌러서 확인"; status.value = warn!! }
-            if (warn == null && skipped.isNotEmpty()) { lastErr = null; warn = "동기화됨 (권한 없는 것 제외)"; status.value = warn!! }
+                lastErr = errLine(e); warn = "동기화 실패 · 눌러서 확인"; status.value = warn!!
+                // ★ 옛 pushNow — 왜 안 되는지 한 번은 알려 준다. 조용히 실패하는 것이 가장 나쁘다. 몇 건이 남았는지도 센다
+                if (!pushErrShown) {
+                    pushErrShown = true
+                    val n = runCatching { db.recs().pending(id).size }.getOrDefault(0)
+                    kr.baetnil.app.ui.Say.tell(t("클라우드에 올리지 못했습니다.\n\n") + lastErr + t("\n\n같은 문제가 계속되면 고객센터로 문의해 주세요.\n") +
+                        t("기록은 이 기기에 그대로 저장되어 있습니다.") +
+                        (if (n > 0) "\n" + kr.baetnil.app.I18n.tsub("아직 올리지 못한 기록 {n}건은 다음에 인터넷에 연결되면 자동으로 올라갑니다.", mapOf("n" to n)) else ""), big = true)
+                }
+            }
+            if (warn == null && skipped.isNotEmpty()) {
+                lastErr = null; warn = "동기화됨 (권한 없는 것 제외)"; status.value = warn!!
+                // ★ 옛 pushNow — 머리줄의 작은 글씨만으로는 아무도 못 본다. 한 번은 제대로 말한다
+                if (!permSkipShown) {
+                    permSkipShown = true
+                    kr.baetnil.app.ui.Say.tell(kr.baetnil.app.I18n.tsub("{what}은(는) 이 배에서 작성 권한이 없어 업로드하지 못했습니다.",
+                        mapOf("what" to skipped.joinToString(", ") { t(sy.COLL_NAME[it] ?: it) })) +
+                        "\n\n" + t("입력하신 내용은 이 기기에 그대로 남아 있습니다.") + "\n" + t("선주가 등급을 올려 주면 그때 업로드됩니다."), big = true, kind = "bad")
+                }
+            }
         }
         // 배 사진을 폰에 챙겨 두고, 옛 사진이 아직 기록 안에 있으면 조금씩 창고로 옮긴다 (옛 앱 — 기다리지 않는다)
         cur.value?.let { Photos.afterSync(it) }
         if (warn == null) { lastErr = null; status.value = "동기화됨" }     // 옛 cloudPull 끝 setSync('동기화됨')
     }
 
+    private var pushErrShown = false      // 옛 pushErrShown — 올리기 실패는 한 번만 크게 말한다
+    private var permSkipShown = false     // 옛 permSkipShown — 권한 없어 못 올린 것도 한 번만
+    private var boatErrShown = false      // 옛 saveBoatCloud 의 알림 — 켤 때마다 한 번만
     // 옛 앱 newId — 같은 밀리초에 겹치지 않게 일련번호를 붙인다
     private var seq = 0
     fun newId(): String = System.currentTimeMillis().toString() + "-" + (++seq).toString(36)
