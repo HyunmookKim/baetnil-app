@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #233
+결과: success
+커밋: aedeaec 안드로이드 문서 기록: 옛 mrDetail vdoc 처럼 만료일 밑 {n}일 남음/지남, 만료일을 적으면 미리 알림(일 전부…
+시작: 2026-12-22T13:35:12Z · 끝: 2026-12-22T14:40:50Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51070968697
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success

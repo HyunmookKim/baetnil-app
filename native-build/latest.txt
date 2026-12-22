@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #234
+워크플로: 새 앱 빌드 (native-build) #233
 결과: success
-커밋: 69409d6 아이폰 문서 기록: {n}일 남음/지남 · 미리 알림 · 일본 주기 안내 (안드로이드와 같음)
-시작: 2026-12-22T13:37:33Z · 끝: 2026-12-22T14:40:40Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51071463429
+커밋: aedeaec 안드로이드 문서 기록: 옛 mrDetail vdoc 처럼 만료일 밑 {n}일 남음/지남, 만료일을 적으면 미리 알림(일 전부…
+시작: 2026-12-22T13:35:12Z · 끝: 2026-12-22T14:40:50Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51070968697
 
 ── 작업: android → success
   1. Set up job → success
