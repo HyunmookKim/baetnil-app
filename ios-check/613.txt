@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #613
+결과: failure
+커밋: d440bbf 아이폰: 공개 설정 맨 아래 「소개 페이지 작성」 → 소개 페이지 (안드로이드와 같음)
+시작: 2026-12-22T13:32:21Z · 끝: 2026-12-22T14:14:21Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51070364097
+
+── 작업: build → cancelled
+
