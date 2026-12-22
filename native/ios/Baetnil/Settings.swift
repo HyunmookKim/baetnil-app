@@ -230,8 +230,9 @@ struct SettingsView: View {
                         }
                     }
                 }
-                Section {
-                    NavigationLink(I18n.t("휴지통")) { TrashView() }
+                // ★ 옛 앱 4.132 — 「삭제한 기록」 › 휴지통 (곁말 trashSay — 몇 개인지, 없으면 비어 있다고)
+                Section(I18n.t("삭제한 기록")) {
+                    NavigationLink { TrashView() } label: { TrashRowLabel() }
                 }
                 // ★ 이 기기 — 옛 앱 「이 기기에 저장한 사진」 (장수 · 쓰는 자리). 누르면 내 배 사진을 지금 챙긴다 (keepBoatPhotos)
                 Section(I18n.t("이 기기")) { KeptPhotoRow() }
@@ -522,4 +523,19 @@ private func fleetSub(_ b: J) -> String {
     if let m = b.s("model"), !m.isEmpty { out += " · " + m }
     if let y = b.n("year") { out += " · " + String(Int(y)) + I18n.t("년") }
     return out
+}
+
+// 설정 › 삭제한 기록 › 휴지통 줄 (옛 trashSay)
+private struct TrashRowLabel: View {
+    @StateObject private var tr = RecList()
+    @StateObject private var mt = RecList()
+    @ObservedObject private var st = Store.shared
+    var body: some View {
+        let n = tr.rows.filter { !$0.b("gone") }.count + mt.rows.filter { !$0.b("gone") }.count
+        VStack(alignment: .leading) {
+            Text(I18n.t("휴지통"))
+            Text(n > 0 ? I18n.tsub("{n}개", ["n": n]) : I18n.t("휴지통이 비어 있습니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
+        }
+        .onAppear { tr.watch(st.boat?.id, "trash"); mt.watch(st.boat?.id, "mrtrash") }
+    }
 }

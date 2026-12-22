@@ -256,7 +256,19 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     Text(t("저장해 둔 파일로 이 기기의 기록을 대체합니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Sec(t("휴지통")) { OutlinedButton({ page = "trash" }) { Text(t("휴지통")) } }
+            // ★ 옛 앱 4.132 — 「삭제한 기록」 › 휴지통 (곁말 trashSay — 몇 개인지, 없으면 비어 있다고)
+            Sec(t("삭제한 기록")) {
+                val tr by Store.recs("trash").collectAsState(initial = emptyList())
+                val mt by Store.recs("mrtrash").collectAsState(initial = emptyList())
+                val n = tr.count { !it.b("gone") } + mt.count { !it.b("gone") }
+                Row(Modifier.fillMaxWidth().clickable { page = "trash" }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(t("휴지통"), fontWeight = FontWeight.SemiBold)
+                        Text(if (n > 0) I18n.tsub("{n}개", mapOf("n" to n)) else t("휴지통이 비어 있습니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text("›", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             // ★ 이 기기 — 옛 앱 「이 기기에 저장한 사진」 (장수 · 쓰는 자리). 누르면 내 배 사진을 지금 챙긴다 (keepBoatPhotos)
             Sec(t("이 기기")) {
                 var stat by remember { mutableStateOf(kr.baetnil.app.data.Photos.keptStat()) }
