@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #633
+워크플로: iOS build check (ios-check) #634
 결과: failure
-커밋: 158e196 물품 고치기 제목 · 단추 글을 옛 startEdit 대로 (물품 수정 … / 수정 완료 · + 추가)
-시작: 2026-12-22T14:34:57Z · 끝: 2026-12-22T16:07:24Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51083874599
+커밋: c44a721 편집 중/보기 전용 단추에 누르면 바뀌는 것 설명 (옛 applyLock 의 title)
+시작: 2026-12-22T14:36:31Z · 끝: 2026-12-22T16:11:38Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51084231563
 
 ── 작업: build → cancelled
 

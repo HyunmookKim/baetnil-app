@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #634
+결과: failure
+커밋: c44a721 편집 중/보기 전용 단추에 누르면 바뀌는 것 설명 (옛 applyLock 의 title)
+시작: 2026-12-22T14:36:31Z · 끝: 2026-12-22T16:11:38Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51084231563
+
+── 작업: build → cancelled
+
