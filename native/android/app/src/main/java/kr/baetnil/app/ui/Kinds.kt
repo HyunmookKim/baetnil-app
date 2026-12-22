@@ -455,6 +455,14 @@ object Kinds {
         fields = listOf(F("title", "제목"),
             F("dkind", "종류", FT.Select, listOf("" to "선택 안 함") + listOf("선박검사증서","보험증권","조종면허","무선국 허가증","등록필증","안전장비 유효기간","기타").map { it to it }),
             F("expiry", "만료일", FT.Date), F("note", "메모", FT.Multi)),
+        // 옛 mrDetail vdoc — 만료일을 적었을 때만 「미리 알림」 (며칠 전부터 알릴지, 비우면 90일)
+        fieldsOf = { o -> listOf(F("title", "제목"),
+            F("dkind", "종류", FT.Select, listOf("" to "선택 안 함") + listOf("선박검사증서","보험증권","조종면허","무선국 허가증","등록필증","안전장비 유효기간","기타").map { it to it }),
+            F("expiry", "만료일", FT.Date)) +
+            (if (!o.s("expiry").isNullOrBlank()) listOf(F("before", "미리 알림", FT.Num, unit = "일 전부터", int = true, ph = Vdoc.BEFORE.toString(),
+                hint = "선박검사·보험처럼 발급에 시간이 걸리는 서류는 알림을 넉넉히 설정해 두세요.")) else emptyList()) +
+            listOf(F("note", "메모", FT.Multi)) },
+        after = { f, o, _, _ -> when (f.key) { "dkind" -> VdocCycle(o); "expiry" -> VdocDue(o) } },
         fresh = { obj("id" to Store.newId(), "title" to "", "note" to "", "photos" to empty) },
         emptyLines = listOf("보험증서 · 선박검사증 · 면허 사진을 보관할 수 있습니다. 인터넷이 없어도 볼 수 있습니다."),
         addLabel = "+ 문서")
