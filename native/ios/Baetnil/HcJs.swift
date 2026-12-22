@@ -15,6 +15,10 @@ import JavaScriptCore
     private var booted = false
     private var modelTried = false
     private var got: [String: Hc?] = [:]
+    // ★ 옛 omCalib — Open-Meteo 참고용 물때를 가까운 조화상수 점에 맞춘 보정 (시각 · 조차 · 기준면)
+    struct Cal { let lagMs: Double; let lagMin: Int; let k: Double; let hcMean: Double; let ref: String; let refKm: Double; let model: Bool }
+    private var cals: [String: Cal] = [:]
+    func calOf(_ lat: Double, _ lon: Double) -> Cal? { cals[key(lat, lon)] }
     private var busy = false
 
     private func key(_ lat: Double, _ lon: Double) -> String {
@@ -50,6 +54,27 @@ import JavaScriptCore
         guard let b64, let c = ctx else { return }
         c.objectForKeyedSubscript("btHcModel")?.call(withArguments: [b64])
     }
+    // 옛 omCalib — 가장 가까운 조화상수 점(500km 안)의 Open-Meteo 해수면을 받아, 옛 셈 그대로 맞춰 본다 (btCalFit)
+    private func calib(_ lat: Double, _ lon: Double) async -> Cal? {
+        guard let c = ctx, let ns = c.objectForKeyedSubscript("btCalNear")?.call(withArguments: [lat, lon])?.toString(),
+              let near = (try? JSONSerialization.jsonObject(with: Data(ns.utf8))) as? [String: Any],
+              let nl = (near["lat"] as? NSNumber)?.doubleValue, let no = (near["lon"] as? NSNumber)?.doubleValue else { return nil }
+        let u = "https://marine-api.open-meteo.com/v1/marine?latitude=" + String(format: "%.4f", nl) + "&longitude=" + String(format: "%.4f", no)
+            + "&hourly=sea_level_height_msl&timezone=GMT&forecast_days=5"
+        guard let url = URL(string: u), let res = try? await URLSession.shared.data(from: url), (res.1 as? HTTPURLResponse)?.statusCode == 200,
+              let j = (try? JSONSerialization.jsonObject(with: res.0)) as? [String: Any], let h = j["hourly"] as? [String: Any],
+              let tt = h["time"] as? [String], let vs = h["sea_level_height_msl"] as? [Any] else { return nil }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd'T'HH:mm"; f.timeZone = TimeZone(secondsFromGMT: 0)
+        let ts: [Double] = tt.map { (f.date(from: $0)?.timeIntervalSince1970 ?? 0) * 1000 }
+        guard let tJ = try? JSONSerialization.data(withJSONObject: ts), let vJ = try? JSONSerialization.data(withJSONObject: vs) else { return nil }
+        let args: [Any] = [lat, lon, String(decoding: tJ, as: UTF8.self), String(decoding: vJ, as: UTF8.self)]
+        guard let r = c.objectForKeyedSubscript("btCalFit")?.call(withArguments: args)?.toString(),
+              let o = (try? JSONSerialization.jsonObject(with: Data(r.utf8))) as? [String: Any], (o["ok"] as? Bool) == true,
+              let lag = (o["lagMs"] as? NSNumber)?.doubleValue, let k = (o["k"] as? NSNumber)?.doubleValue,
+              let hm = (o["hcMean"] as? NSNumber)?.doubleValue else { return nil }
+        return Cal(lagMs: lag, lagMin: (o["lagMin"] as? NSNumber)?.intValue ?? 0, k: k, hcMean: hm, ref: Val.str(o["ref"]),
+                   refKm: (o["refKm"] as? NSNumber)?.doubleValue ?? 0, model: (o["model"] as? Bool) ?? false)
+    }
     /** 그 자리의 조화상수 물때를 셈해 둔다 (옛 hcTidePts). 끝나면 ver 가 바뀐다 */
     func want(_ lat: Double, _ lon: Double) async {
         let k = key(lat, lon)
@@ -70,6 +95,8 @@ import JavaScriptCore
                    hat: (o["hat"] as? NSNumber)?.doubleValue, model: (o["model"] as? Bool) ?? false,
                    safe: (o["safe"] as? Bool) ?? false, pad: (o["pad"] as? NSNumber)?.doubleValue ?? 0)
         }
+        // 조화상수 물때가 없으면 참고용 물때로 내려간다 — 그 보정을 미리 재 둔다 (옛 renderWeather 의 omCalib)
+        if h == nil, let c = await calib(lat, lon) { cals[k] = c }
         got[k] = .some(h)
         ver += 1
     }

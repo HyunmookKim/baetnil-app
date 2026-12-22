@@ -22,6 +22,7 @@ import SwiftUI
     struct Src {
         let pts: [Wx.TP]; let name: String; let dist: Double?; let manual: Bool
         var hc = false; var safe = true; var model = false; var pad = 0.0; var hat: Double? = nil
+        var est = false; var cal: HcJs.Cal? = nil
     }
     static func today() -> String { let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.dateFormat = "yyyy-MM-dd"; return f.string(from: Date()) }
     // 옛 tidePoints — 손으로 넣은 오늘 물때 (bt_tide {date, rows:[{time, cm}]}). 오늘 것이 아니면 안 쓴다
@@ -56,6 +57,12 @@ import SwiftUI
         //   셈이 끝나면 HcJs.ver 가 바뀐다 — 화면이 want 를 부른다
         if let h = HcJs.shared.cached(lat, lon), h.pts.count >= 4 {
             return Src(pts: h.pts, name: h.name, dist: h.dist, manual: false, hc: true, safe: h.safe, model: h.model, pad: h.pad, hat: h.hat)
+        }
+        // ★ 옛 5.0 — 관측소도 손입력도 조화상수도 없으면 참고용 물때(어림). est 를 달아 두면 다리 · 수심 쪽이 스스로 물러선다
+        //   조화상수 셈을 해 본 뒤에만 (먼저 내려가면 셈을 부탁하지 않게 된다)
+        if HcJs.shared.tried(lat, lon) {
+            let cal = HcJs.shared.calOf(lat, lon)
+            if let e = Wx.shared.omTidePts(lat, lon, cal) { return Src(pts: e, name: "관측소 없음", dist: nil, manual: false, est: true, cal: cal) }
         }
         return nil
     }
@@ -195,6 +202,11 @@ struct BridgeCard: View {
                     Text(I18n.t("직접 입력한 만조·간조 사용 중")).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                     if !locked { Button(I18n.t("수정")) { tideOpen = true }.font(.footnote) }
                 }
+            } else if src?.est == true {
+                HStack {
+                    Text(I18n.t("참고용 물때를 사용하고 있습니다. 정확한 값을 아시면 직접 입력해 주세요. 입력한 값을 사용합니다.")).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                    if !locked { Button(I18n.t("직접 입력")) { tideOpen = true }.font(.footnote) }
+                }
             } else if let s = src, s.hc {
                 HStack {
                     Text(I18n.tsub(s.model ? "위성 조석 모형(EOT20)의 {spot} 부근({km}km) 조화상수로 계산한 물때입니다." : "{spot} 조위관측소({km}km)의 조화상수로 계산한 물때입니다.",
@@ -237,9 +249,11 @@ struct BridgeCard: View {
         if quickClr != nil && !(ad > 0) {
             Text(Rich.safe(I18n.t("배 높이(공기흘수)를 먼저 입력해 주세요. 아래 <b>변경</b>에서 안테나 끝까지의 실측값을 입력합니다."), nil)).font(.footnote).foregroundStyle(warn)
             Text(I18n.t("입력하지 않으면 통과 여부를 계산할 수 없습니다.")).font(.footnote).foregroundStyle(warn)
-        } else if quickClr != nil, let src, src.hc, !src.safe {
+        } else if quickClr != nil, let src, src.est || (src.hc && !src.safe) {
+            // ★ 5.0 — 참고용 물때에는 기본수준면이 없다. 여기서 숫자를 내면 그것을 믿고 배가 들어간다
             // ★ 5.2 — 조화상수 물때에는 기준면이 있지만, 관측소가 멀면 그 기준면도 이 자리 것이 아니다
-            Text(src.model ? I18n.t("조석 모형으로 계산한 물때라 다리 통과를 계산하지 않습니다.")
+            Text(src.est ? I18n.t("이 위치는 참고용 물때라 다리 통과를 계산하지 않습니다.")
+                 : src.model ? I18n.t("조석 모형으로 계산한 물때라 다리 통과를 계산하지 않습니다.")
                  : I18n.tsub("가장 가까운 조위관측소가 {km}km 떨어져 있어 다리 통과를 계산하지 않습니다.", ["km": String(Int((src.dist ?? 0).rounded()))]))
                 .font(.footnote).foregroundStyle(warn)
             Text(I18n.t(src.model ? "만조·간조를 직접 입력하시면 계산해 드립니다." : "참고용 물때에는 기본수준면이 없습니다. 만조·간조를 직접 입력하시면 계산해 드립니다.")).font(.footnote).foregroundStyle(warn)
@@ -412,12 +426,24 @@ private struct TideInputSheet: View {
 struct HcNote: View {
     let src: Bridge.Src?
     var body: some View {
-        if let src, src.hc { hc(src) }
+        if let src, src.est, let cal = src.cal { Text(Rich.safe(calText(cal), nil)).font(.caption).foregroundStyle(.secondary) }
+        else if let src, src.est {
+            // 옛 wxwarn 둘째 갈래 — 보정하지 못한 참고용 물때
+            Text(Rich.safe(I18n.t("이 위치는 가까이에 조위관측소가 없어, 세계 조석 모형으로 계산한 <b>참고용</b> 물때입니다. 만조·간조 시각과 높이는 <b>해도나 해당 국가의 조석표에서 확인해 주세요.</b> 높이는 <b>최근 며칠 중 가장 낮은 수위를 0</b>으로 잡은 값이라 기본수준면이 아닙니다. <b>다리 통과와 수심 판단에는 사용하지 마세요.</b>"), nil))
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        else if let src, src.hc { hc(src) }
         else {
             // 옛 wxwarn 마지막 갈래 — 조화상수 물때가 아닐 때 (나라 만조 · 간조 자료를 보간한 값)
             Text(Rich.safe(I18n.t("조위는 국립해양조사원 만조·간조 자료를 보간한 <b>근사값</b>입니다 (오차 ±10~20cm). 실제 교량 통과 전에는 반드시 VTS에 확인하고, 안테나를 포함한 실측 높이로 판단해 주세요."), nil))
                 .font(.caption).foregroundStyle(.secondary)
         }
+    }
+    // 옛 wxwarn 첫 갈래 — 가까운 조화상수 점에 맞춰 보정한 참고용 물때
+    private func calText(_ cal: HcJs.Cal) -> String {
+        let lag = (cal.lagMin > 0 ? "+" : "") + String(cal.lagMin)
+        let m: [String: String] = ["ref": Names.nameFor(cal.ref), "km": String(Int(cal.refKm.rounded())), "lag": lag, "k": String(format: "%.2f", cal.k)]
+        return I18n.tsub("이 위치는 가까이에 조위관측소가 없어, 세계 조석 모형 값을 <b>{ref}</b>({km}km)의 조화상수에 맞춰 <b>보정한 참고용</b> 물때입니다 (시각 {lag}분 · 조차 {k}배 보정). 높이는 그 지점의 기본수준면으로 환산한 값이라 이 위치의 기준면과 다를 수 있습니다. <b>다리 통과와 수심 판단에는 사용하지 않습니다.</b>", m)
     }
     private func hc(_ src: Bridge.Src) -> some View {
         let km = String(Int((src.dist ?? 0).rounded()))

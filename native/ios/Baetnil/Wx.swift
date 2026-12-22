@@ -174,6 +174,43 @@ final class Wx: ObservableObject {
     func now() -> Now? { let t = Date().timeIntervalSince1970 * 1000; let h = hours(); return h.last { $0.0 <= t }?.1 ?? h.first?.1 }
 
     struct TP { let t: Double; let v: Double; let hi: Bool }
+    // ★ 옛 omTidePts(5.0 · 5.10) — 관측소도 손입력도 조화상수도 없는 바다의 참고용 물때 (Open-Meteo 해수면의 만조 · 간조)
+    //   · 한 시간 간격이라 꼭짓점을 포물선으로 그 사이에서 잡는다
+    //   · 보정(cal)이 있으면 시각을 옮기고 조차를 맞추고 그 점의 기준면으로, 없으면 이 며칠 중 가장 낮은 물을 0 으로
+    //   · 5cm 도 안 움직이면 물때라고 말하지 않는다 (OM_TIDE_MIN_RANGE)
+    nonisolated static let OM_TIDE_MIN_RANGE = 0.05
+    func omTidePts(_ lat: Double, _ lon: Double, _ cal: HcJs.Cal?) -> [TP]? {
+        guard let o = wx else { return nil }
+        // 지금 받아 둔 날씨가 이 자리 것일 때만
+        if let wl = (o["lat"] as? NSNumber)?.doubleValue, let wo = (o["lon"] as? NSNumber)?.doubleValue,
+           abs(wl - lat) > 0.05 || abs(wo - lon) > 0.05 { return nil }
+        guard let m = o["m"] as? [String: Any], let h = m["hourly"] as? [String: Any],
+              let raw = h["sea_level_height_msl"] as? [Any], let tt = h["time"] as? [String] else { return nil }
+        let v: [Double?] = raw.map { ($0 as? NSNumber)?.doubleValue }
+        if v.count < 12 || tt.count < v.count { return nil }
+        let off = (m["utc_offset_seconds"] as? NSNumber)?.intValue ?? 0
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd'T'HH:mm"; f.timeZone = TimeZone(secondsFromGMT: off)
+        var ex: [TP] = []
+        for i in 1..<(v.count - 1) {
+            guard let a = v[i - 1], let b = v[i], let c = v[i + 1], let d0 = f.date(from: tt[i]) else { continue }
+            let hi = b > a && b >= c, lo = b < a && b <= c
+            if !hi && !lo { continue }
+            let den = a - 2 * b + c
+            let d = den == 0 ? 0 : 0.5 * (a - c) / den
+            ex.append(TP(t: d0.timeIntervalSince1970 * 1000 + d * 3600e3, v: b - 0.25 * (a - c) * d, hi: hi))
+        }
+        if ex.count < 3 { return nil }
+        if let cal {
+            let vs = v.compactMap { $0 }
+            let mean = vs.reduce(0, +) / Double(max(1, vs.count))
+            let out = ex.map { TP(t: $0.t + cal.lagMs, v: cal.k * ($0.v - mean) + cal.hcMean, hi: $0.hi) }
+            let lo2 = out.map(\.v).min() ?? 0, hi2 = out.map(\.v).max() ?? 0
+            return hi2 - lo2 < Wx.OM_TIDE_MIN_RANGE ? nil : out
+        }
+        let low = ex.map(\.v).min() ?? 0, high = ex.map(\.v).max() ?? 0
+        if high - low < Wx.OM_TIDE_MIN_RANGE { return nil }
+        return ex.map { TP(t: $0.t, v: $0.v - low, hi: $0.hi) }
+    }
     func nearestSpot(_ lat: Double, _ lon: Double) -> ([String: Any], Double)? {
         ((tide?["spots"] as? [Any]) ?? []).compactMap { $0 as? [String: Any] }
             .map { ($0, Wx.hav(lat, lon, ($0["lat"] as? NSNumber)?.doubleValue ?? 0, ($0["lon"] as? NSNumber)?.doubleValue ?? 0)) }

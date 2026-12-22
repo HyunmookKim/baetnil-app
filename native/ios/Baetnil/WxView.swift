@@ -226,7 +226,7 @@ struct WxView: View {
     }
     // ★ 줄을 나눈다 — 한 식에 길게 이으면 맥의 셈틀이 시간 안에 못 푼다 (e1eb5a0 빌드 실패)
     private func spotOf(_ src: Bridge.Src?) -> ([String: Any], Double)? {
-        guard let src, !src.manual, !src.hc, let p = place else { return nil }
+        guard let src, !src.manual, !src.hc, !src.est, let p = place else { return nil }
         return w.nearestSpot(p.lat, p.lon)
     }
     // 관 물때표 — 세 시간 전부터 여덟 개
