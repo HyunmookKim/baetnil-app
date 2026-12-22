@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #622
+결과: failure
+커밋: d0db93f 아이폰 참여 신청 수락: 클라우드에 올라간 것을 확인하고 알림 (안드로이드와 같음)
+시작: 2026-12-22T13:59:56Z · 끝: 2026-12-22T15:31:57Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51076130461
+
+── 작업: build → cancelled
+
