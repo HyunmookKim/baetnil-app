@@ -558,7 +558,9 @@ enum Kinds {
                  F(key: "expiry", label: "만료일", type: .date), F(key: "note", label: "메모", type: .multi)],
         fresh: { J(o: ["id": Store.newId(), "title": "", "note": "", "photos": [Any]()]) },
         emptyLines: ["보험증서 · 선박검사증 · 면허 사진을 보관할 수 있습니다. 인터넷이 없어도 볼 수 있습니다."],
-        addLabel: "+ 문서")
+        addLabel: "+ 문서",
+        fieldsOf: { Vdoc.fields($0) },
+        after: Vdoc.after)
 
     static let sched = Kind(kind: "sched", coll: "scheds", title: "일정",
         name: { $0.s("title") ?? "" }, sub: { o in [o.s("date"), nz(o.s("time"))].compactMap { $0 }.joined(separator: " ") },
