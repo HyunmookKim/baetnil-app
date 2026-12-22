@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #636
+워크플로: iOS build check (ios-check) #637
 결과: failure
-커밋: b8b85ef 스토어 평가 묻기 — 항해를 마친 때 · 정비를 끝낸 때 (옛 reviewLaunch · reviewDue · reviewS…
-시작: 2026-12-22T14:44:50Z · 끝: 2026-12-22T16:16:32Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51086078989
+커밋: aa56370 물품을 기기에 못 넣으면 알림 (옛 saveLocal — 저장 공간 부족)
+시작: 2026-12-22T14:48:58Z · 끝: 2026-12-22T16:16:47Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51087012816
 
 ── 작업: build → cancelled
 
