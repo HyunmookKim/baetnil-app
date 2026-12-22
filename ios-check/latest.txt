@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #615
+워크플로: iOS build check (ios-check) #616
 결과: failure
-커밋: 69409d6 아이폰 문서 기록: {n}일 남음/지남 · 미리 알림 · 일본 주기 안내 (안드로이드와 같음)
-시작: 2026-12-22T13:37:33Z · 끝: 2026-12-22T14:19:21Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51071463495
+커밋: 3c0c3fc 안드로이드 리뷰 목록: 옛 renderReviews 처럼 찾아 들어오는 문(전체 · 내 배 관련 · 부품 종류 · 계통 · …
+시작: 2026-12-22T13:41:23Z · 끝: 2026-12-22T14:27:12Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51072254150
 
 ── 작업: build → cancelled
 

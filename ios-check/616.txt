@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #616
+결과: failure
+커밋: 3c0c3fc 안드로이드 리뷰 목록: 옛 renderReviews 처럼 찾아 들어오는 문(전체 · 내 배 관련 · 부품 종류 · 계통 · …
+시작: 2026-12-22T13:41:23Z · 끝: 2026-12-22T14:27:12Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51072254150
+
+── 작업: build → cancelled
+
