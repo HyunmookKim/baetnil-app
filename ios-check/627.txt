@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #627
+결과: failure
+커밋: cabba2a 설정: 옛 앱처럼 「삭제한 기록」 › 휴지통 줄에 몇 개인지(없으면 휴지통이 비어 있습니다) (두 앱)
+시작: 2026-12-22T14:17:39Z · 끝: 2026-12-22T16:01:31Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51080013254
+
+── 작업: build → cancelled
+
