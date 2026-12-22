@@ -385,12 +385,16 @@ fun JoinReqsScreen(boatId: String, onClose: () -> Unit) {
             take = null
             if (role != null) {
                 val nm = v.s("name") ?: ""
-                Store.saveBoat(Crew.admit(b, v.s("uid") ?: "", role, nm))
                 scope.launch {
+                    // ★ 옛 approveJoin — 클라우드에 올라간 것을 확인하고 알린다
+                    val ok = Store.saveBoatNow(Crew.admit(b, v.s("uid") ?: "", role, nm))
                     runCatching { Crew.close(v.s("id") ?: "") }
                     ver++
+                    val who = nm.ifEmpty { t("이분") }
+                    if (ok) Say.tell(I18n.tsub("{name} 님이 구성원으로 등록되었습니다", mapOf("name" to who)), kind = "good")
+                    else Say.tell(I18n.tsub("{name} 님의 가입을 이 기기에서만 승인했습니다.", mapOf("name" to who)) + "\n\n" +
+                        t("다만 클라우드에 올리지 못했습니다. 인터넷에 연결되면 다시 올립니다.\n") + t("그때까지 다른 기기에서는 안 보일 수 있습니다."), big = true)
                 }
-                Say.tell(I18n.tsub("{name} 님이 구성원으로 등록되었습니다", mapOf("name" to nm.ifEmpty { t("이분") })), kind = "good")
             }
         }
     }

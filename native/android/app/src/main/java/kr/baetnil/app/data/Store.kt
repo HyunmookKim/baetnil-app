@@ -260,6 +260,24 @@ object Store {
         kick(); Pub.refresh()
     }
 
+    // 옛 saveBoatCloud(b, true) — 기기에 두고, 바로 클라우드에 올려 본다. 올라갔는지를 돌려준다
+    //   (옛 approveJoin — 안 올라갔는데 「받았습니다」 라고 하면 다음 받아오기에서 사라진다)
+    suspend fun saveBoatNow(o: JsonObject): Boolean {
+        val id = o.s("id") ?: return false
+        val row = Boat(id, Json.str(o), System.currentTimeMillis(), dirty = true)
+        db.recs().putBoat(row)
+        Pub.refresh()
+        if (kr.baetnil.app.Auth.user() == null) return false
+        val body = HashMap<String, Any?>()
+        BOAT_FIELDS.forEach { k -> body[k] = o[k]?.let { Json.toFs(it) } }
+        val ok = runCatching {
+            FirebaseFirestore.getInstance().collection("boats").document(id).set(body, SetOptions.merge()).await()
+            db.recs().putBoat(row.copy(dirty = false))
+        }.isSuccess
+        kick()
+        return ok
+    }
+
     // ── 배 공개(Pub)가 쓰는 읽기 — 지운 것은 빼고
     suspend fun boatDoc(id: String): JsonObject? =
         db.recs().boats().firstOrNull { it.id == id }?.let { Json.parse(it.json).jsonObject }
