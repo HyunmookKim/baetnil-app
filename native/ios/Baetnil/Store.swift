@@ -284,6 +284,28 @@ final class Store: ObservableObject {
         kick(); Pub.refresh()
     }
 
+    // 옛 saveBoatCloud(b, true) — 기기에 두고, 바로 클라우드에 올려 본다. 올라갔는지를 돌려준다
+    //   (옛 approveJoin — 안 올라갔는데 「받았습니다」 라고 하면 다음 받아오기에서 사라진다)
+    func saveBoatNow(_ o: J) async -> Bool {
+        let id = o.id
+        if id.isEmpty { return false }
+        let json = JSONText.str(o.o), now = Int64(Date().timeIntervalSince1970 * 1000)
+        try? db.q.write { d in try BoatRow(id: id, json: json, updatedAt: now, dirty: true).save(d) }
+        Pub.refresh()
+        guard uid != nil else { return false }
+        let ok = await Store.putBoatDoc(id, json)
+        if ok { try? db.q.write { d in try BoatRow(id: id, json: json, updatedAt: now, dirty: false).save(d) } }
+        kick()
+        return ok
+    }
+    // 배 문서 한 장을 올린다 (옛 __saveBoat — BOAT_FIELDS 만, merge). 글자로 받아 안에서 푼다
+    nonisolated private static func putBoatDoc(_ id: String, _ json: String) async -> Bool {
+        let o = JSONText.obj(json)
+        var body: [String: Any] = [:]
+        for k in BOAT_FIELDS { body[k] = o[k] ?? NSNull() }
+        do { try await Firestore.firestore().collection("boats").document(id).setData(body, merge: true); return true } catch { return false }
+    }
+
     // ── 배 공개(Pub)가 쓰는 읽기 — 지운 것은 빼고
     func boatDoc(_ id: String) -> J? {
         guard let r = try? db.q.read({ d in try BoatRow.filter(Column("id") == id).fetchOne(d) }) else { return nil }

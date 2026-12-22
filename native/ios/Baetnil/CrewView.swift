@@ -458,13 +458,20 @@ struct JoinReqsScreen: View {
                 PickSheet(title: nm0.isEmpty ? I18n.t("참여 신청") : nm0, opts: opts, cur: opts.last?.v ?? "") { role in
                     take = nil
                     guard let role else { return }
-                    st.saveBoat(Crew.admit(b, v.s("uid") ?? "", role, nm0))
+                    let nb = Crew.admit(b, v.s("uid") ?? "", role, nm0)
                     let vid = v.id
-                    Task {
+                    let who = nm0.isEmpty ? I18n.t("이분") : nm0
+                    Task { @MainActor in
+                        // ★ 옛 approveJoin — 클라우드에 올라간 것을 확인하고 알린다
+                        let ok = await st.saveBoatNow(nb)
                         try? await Crew.close(vid)
                         ver += 1
+                        if ok { Say.tell(I18n.tsub("{name} 님이 구성원으로 등록되었습니다", ["name": who]), kind: "good") }
+                        else {
+                            let a = I18n.tsub("{name} 님의 가입을 이 기기에서만 승인했습니다.", ["name": who]) + "\n\n"
+                            Say.tell(a + I18n.t("다만 클라우드에 올리지 못했습니다. 인터넷에 연결되면 다시 올립니다.\n") + I18n.t("그때까지 다른 기기에서는 안 보일 수 있습니다."), big: true)
+                        }
                     }
-                    Say.tell(I18n.tsub("{name} 님이 구성원으로 등록되었습니다", ["name": nm0.isEmpty ? I18n.t("이분") : nm0]), kind: "good")
                 }.modifier(LookRoot(theme: st.theme, size: st.size))
             }
         }
