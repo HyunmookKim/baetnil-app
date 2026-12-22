@@ -314,7 +314,7 @@ final class Store: ObservableObject {
                 // ★ 옛 __initCloud — 받기가 안 되면 까닭을 정확히 말한다(옛 cloudErrText · cloudErrHelp).
                 //   「오프라인」 한 마디로 뭉개면 사람이 엉뚱한 곳을 고친다(옛 앱: 한도 초과를 오프라인이라 띄웠던 일).
                 if !out.ok, let e = out.err { s.status = Store.cloudErrText(e); s.lastErr = I18n.t(Store.cloudErrHelp(e)) }
-                else { s.status = out.status; s.lastErr = out.err.map { Store.errLine($0) } }
+                else { s.status = out.status; s.lastErr = out.err.map { Store.errLine($0) }; s.syncTell(out) }
                 // 배 사진을 폰에 챙겨 두고, 옛 사진이 아직 기록 안에 있으면 조금씩 창고로 옮긴다 (옛 앱 — 기다리지 않는다)
                 if out.ok, let b = s.boat?.id { Photos.afterSync(b) }
                 if s.again { s.kick(); return }
@@ -408,7 +408,33 @@ final class Store: ObservableObject {
         let c = fsCode(e)
         return (c.isEmpty ? "" : c + " — ") + e.localizedDescription
     }
-    struct SyncOut: Sendable { var ok = true; var status = "동기화됨"; var err: (any Error)? = nil }
+    struct SyncOut: Sendable {
+        var ok = true; var status = "동기화됨"; var err: (any Error)? = nil
+        // 옛 pushNow · saveBoatCloud 가 한 번은 크게 하던 말의 재료 — 배 정보 못 올림 · 기록 못 올림(남은 건수) · 권한 없어 못 올린 자료
+        var boatFail = false; var pushFail = false; var unsent = 0; var skipped: [String] = []
+    }
+    private var pushErrShown = false      // 옛 pushErrShown — 올리기 실패는 한 번만 크게 말한다
+    private var permSkipShown = false     // 옛 permSkipShown — 권한 없어 못 올린 것도 한 번만
+    private var boatErrShown = false      // 옛 saveBoatCloud 의 알림 — 켤 때마다 한 번만
+    private func syncTell(_ out: SyncOut) {
+        if out.boatFail && !boatErrShown {
+            boatErrShown = true
+            Say.tell(I18n.t("배 정보를 클라우드에 올리지 못했습니다.\n\n") + I18n.t("이 기기에는 저장되어 있으며, 인터넷에 연결되면 다시 올립니다.\n")
+                     + I18n.t("다른 기기에서는 아직 안 보일 수 있습니다."), big: true)
+        }
+        if out.pushFail && !pushErrShown, let e = lastErr {
+            pushErrShown = true
+            let more = out.unsent > 0 ? "\n" + I18n.tsub("아직 올리지 못한 기록 {n}건은 다음에 인터넷에 연결되면 자동으로 올라갑니다.", ["n": out.unsent]) : ""
+            let head = I18n.t("클라우드에 올리지 못했습니다.\n\n") + e
+            Say.tell(head + I18n.t("\n\n같은 문제가 계속되면 고객센터로 문의해 주세요.\n") + I18n.t("기록은 이 기기에 그대로 저장되어 있습니다.") + more, big: true)
+        }
+        if !out.skipped.isEmpty && !out.pushFail && !permSkipShown {
+            permSkipShown = true
+            let what = out.skipped.map { I18n.t(Sync.COLL_NAME[$0] ?? $0) }.joined(separator: ", ")
+            let a = I18n.tsub("{what}은(는) 이 배에서 작성 권한이 없어 업로드하지 못했습니다.", ["what": what])
+            Say.tell(a + "\n\n" + I18n.t("입력하신 내용은 이 기기에 그대로 남아 있습니다.") + "\n" + I18n.t("선주가 등급을 올려 주면 그때 업로드됩니다."), big: true, kind: "bad")
+        }
+    }
 
     // ⓪ 로그인 전에 만든 배는 주인이 없다. 처음 로그인한 사람을 선주로 잡는다 (옛 앱 onAuth — 등급이 없으면 기본 등급을 깐다)
     private func claimSolo(_ me: String) {
@@ -475,7 +501,7 @@ final class Store: ObservableObject {
                     try await Firestore.firestore().collection("boats").document(b.id).setData(body, merge: true)
                     try await db.q.write { d in var r = b; r.dirty = false; try r.save(d) }
                     await BoatIdx.put(o)      // 운영자 목록 한 줄 (옛 __saveBoat → __boatIndex.put) — 안 돼도 배 저장은 된 것이다
-                } catch { out.status = "배 정보 올리지 못함 · 눌러서 확인"; out.err = error }   // 옛 saveBoat — 기기에는 저장, 다음에 다시 올린다
+                } catch { out.status = "배 정보 올리지 못함 · 눌러서 확인"; out.err = error; out.boatFail = true }   // 옛 saveBoat — 기기에는 저장, 다음에 다시 올린다
             }
             // 옛 ensureBoatIndex — 켤 때 한 번, 내가 선주인 배
             let allB = try await db.q.read { d in try BoatRow.fetchAll(d) }.map { JSONText.obj($0.json) }
@@ -488,8 +514,12 @@ final class Store: ObservableObject {
                 try await sy.pull(id)
                 do {
                     let skipped = try await sy.push(id)
-                    if out.err == nil, !skipped.isEmpty { out.status = "동기화됨 (권한 없는 것 제외)" }
-                } catch { out.status = "동기화 실패 · 눌러서 확인"; out.err = error }
+                    if out.err == nil, !skipped.isEmpty { out.status = "동기화됨 (권한 없는 것 제외)"; out.skipped = Array(skipped).sorted() }
+                } catch {
+                    out.status = "동기화 실패 · 눌러서 확인"; out.err = error; out.pushFail = true
+                    let left = (try? await db.q.read { d in try Rec.filter(Column("boatId") == id && Column("dirty") == true).fetchCount(d) }) ?? 0
+                    out.unsent = left
+                }
             }
             return out
         } catch { return SyncOut(ok: false, status: "", err: error) }
