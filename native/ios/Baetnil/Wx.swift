@@ -9,6 +9,18 @@ final class Wx: ObservableObject {
     @Published var wx: [String: Any]? = nil
     @Published var tide: [String: Any]? = nil
     @Published var err = false
+    @Published var loading = false                      // 옛 WX_BG — 뒤에서 새 예보를 받는 중
+    // 옛 wxPtKey — 받아 둔 날씨가 이 자리 것인가 (소수 둘째 자리까지 같으면 같은 자리)
+    static func isFor(_ o: [String: Any]?, _ lat: Double, _ lon: Double) -> Bool {
+        guard let wl = (o?["lat"] as? NSNumber)?.doubleValue, let wo = (o?["lon"] as? NSNumber)?.doubleValue else { return false }
+        return (wl * 100).rounded() == (lat * 100).rounded() && (wo * 100).rounded() == (lon * 100).rounded()
+    }
+    // 옛 wxAgeText — 받은 지 몇 시간인지 (한 시간이 안 됐으면 nil)
+    static func ageH(_ o: [String: Any]?) -> Int? {
+        guard let at = (o?["at"] as? NSNumber)?.doubleValue else { return nil }
+        let h = Int((Date().timeIntervalSince1970 * 1000 - at) / 3600e3)
+        return h < 1 ? nil : h
+    }
     private let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
 
     private init() {
@@ -22,6 +34,8 @@ final class Wx: ObservableObject {
     }
 
     func load(_ lat: Double, _ lon: Double) async {
+        loading = true
+        defer { loading = false }
         let ll = String(format: "latitude=%.4f&longitude=%.4f", lat, lon)
         let base = "https://api.open-meteo.com/v1/forecast?\(ll)&hourly=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility&daily=sunrise,sunset&timezone=auto&forecast_days=5&wind_speed_unit=kn"
         let mar = "https://marine-api.open-meteo.com/v1/marine?\(ll)&hourly=wave_height,wave_period,wave_direction,sea_level_height_msl&timezone=auto&forecast_days=5"
