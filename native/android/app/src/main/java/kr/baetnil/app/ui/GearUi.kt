@@ -353,6 +353,9 @@ fun GearLinks(o: JsonObject, edit: Boolean) {
     val id = o.s("id") ?: ""
     val mts = Gear.gearMaint(d, id); val rps = Gear.gearRepair(d, id); val pts = Gear.gearParts(d, id)
     val logs = Gear.mlogForGear(d, id); val rvs = Gear.rvForGear(d, id)
+    // 옛 gearBody — 보기 전용이면 설명서 칸 대신 [설명서 열기]
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    o.s("manual")?.trim()?.ifEmpty { null }?.let { u -> if (!edit) OutlinedButton({ openLink(ctx, u) }) { Text(t("설명서 열기")) } }
     if (mts.isNotEmpty()) { Head("이 장비의 정기점검", mts.size)
         mts.forEach { m -> val s = Logic.mStatus(m, vr); GBtn(m.s("name")?.ifEmpty { null } ?: t("(이름 없음)"), s.text, s.k) { op.open(Kinds.maint, m) } } }
     if (rps.isNotEmpty()) { Head("이 장비의 수리", rps.size)

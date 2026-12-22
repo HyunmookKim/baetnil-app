@@ -46,6 +46,8 @@ fun FuelScreen() {
     val look = lookOf(Store.theme.collectAsState().value)
     val scope = rememberCoroutineScope()
     var tick by remember { mutableStateOf(0) }
+    var spec by remember { mutableStateOf(false) }
+    boat?.s("id")?.let { id -> if (spec) { SpecScreen(id) { spec = false }; return } }
     // 돌고 있는 엔진은 「지금까지」 라 1분마다 다시 셈한다
     LaunchedEffect(Unit) { while (true) { delay(60_000); tick++ } }
     val bid = boat?.s("id")
@@ -116,7 +118,7 @@ fun FuelScreen() {
                         "a" to fmtNum(left.added), "h" to f1(left.since))) to 3)
             else if (left != null)
                 add(I18n.tsub("잔량은 {d} 만탱크 이후 {h}시간 가동을 기준으로 추정한 값입니다. 실제 잔량은 연료 게이지로 확인해 주세요.", mapOf("d" to left.from, "h" to f1(left.since))) to 0)
-            else add((if (m.tank > 0) t("[만탱크] 주유 기록이 두 번 이상 있어야 잔량 추정이 계산됩니다.") else t("연료 탱크 용량을 입력하면 잔량을 추정합니다.")) to 0)
+            else add(if (m.tank > 0) t("[만탱크] 주유 기록이 두 번 이상 있어야 잔량 추정이 계산됩니다.") to 0 else t("연료 탱크 용량을 입력하면 잔량을 추정합니다.") to 4)
         }
     }
 
@@ -162,6 +164,8 @@ fun FuelScreen() {
                         }
                         // 옛 앱 「계산값으로 되돌리기」 (보기 전용이면 감춘다 — 5.42)
                         if (kind == 2 && !locked) OutlinedButton({ boat?.let { Fuel.setPut(it, mapOf("lph" to JsonNull)) } }) { Text(t("계산값으로 되돌리기")) }
+                        // 옛 앱 — 탱크 용량이 없으면 [연료 탱크 입력] → 배 제원 (openBoat('spec'))
+                        if (kind == 4) OutlinedButton({ spec = true }) { Text(t("연료 탱크 입력")) }
                         if (kind == 3 && !locked) OutlinedButton({
                             val mk = Fuel.mark(m) ?: return@OutlinedButton
                             if (mk.legacy) boat?.let { Fuel.setPut(it, mapOf("mark" to JsonNull)) }
