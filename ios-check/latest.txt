@@ -1,8 +1,21 @@
-워크플로: iOS build check (ios-check) #611
-결과: failure
-커밋: b9aadac 아이폰 날씨 화면: 불러오는 중 · 못 불러옴(다시 시도) · 날씨 데이터를 받지 못했습니다 · {n}시간 전 예보 · 최신…
-시작: 2026-12-22T13:25:41Z · 끝: 2026-12-22T13:52:47Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51068982613
+워크플로: iOS build check (ios-check) #618
+결과: success
+커밋: 612f177 iOS build check
+시작: 2026-12-22T13:47:08Z · 끝: 2026-12-22T14:00:51Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51073461362
 
-── 작업: build → cancelled
-
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success
