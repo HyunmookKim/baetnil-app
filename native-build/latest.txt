@@ -1,10 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #241
+워크플로: 새 앱 빌드 (native-build) #243
 결과: failure
-커밋: d0db93f 아이폰 참여 신청 수락: 클라우드에 올라간 것을 확인하고 알림 (안드로이드와 같음)
-시작: 2026-12-22T13:59:56Z · 끝: 2026-12-22T15:36:57Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51076130456
-
-── 작업: ios → cancelled
+커밋: 17aa002 아이폰 정기점검 · 수리목록 목록: 전체/기한 초과/임박 · 계통 묶음 · 접기 · 찾기 · 완료된 수리 접기 (안드로이드와…
+시작: 2026-12-22T14:09:18Z · 끝: 2026-12-22T15:51:31Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51078166542
 
 ── 작업: android → success
   1. Set up job → success
@@ -16,3 +14,5 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → cancelled
+
