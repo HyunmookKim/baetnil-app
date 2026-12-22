@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #617
+워크플로: iOS build check (ios-check) #619
 결과: failure
-커밋: eeae253 아이폰 리뷰 목록: 찾아 들어오는 문 · 잘 채운 것이 위로 · 줄의 칩과 사용 기간 · 재구매 · 가격 · 사진 수 (안드…
-시작: 2026-12-22T13:44:29Z · 끝: 2026-12-22T14:45:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51072898750
+커밋: bbf2962 안드로이드 동기화: 옛 pushNow · saveBoatCloud 처럼 올리기 실패(못 올린 건수) · 작성 권한 없어 못 …
+시작: 2026-12-22T13:50:31Z · 끝: 2026-12-22T14:57:06Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51074169597
 
 ── 작업: build → cancelled
 
