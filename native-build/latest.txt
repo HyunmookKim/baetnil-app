@@ -1,10 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #265
+워크플로: 새 앱 빌드 (native-build) #266
 결과: failure
-커밋: 577dceb 웹 5.69 옮김: 게시판 지역을 나라 → 그 나라 지역으로 (러시아 연방 주체 · 일본 현 · 한국 지역)
-시작: 2026-12-23T06:45:07Z · 끝: 2026-12-23T07:14:44Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51268901398
-
-── 작업: ios → cancelled
+커밋: ebcc203 새 앱: 옛 5.69 장터 나라 → 지역 고르기 · 나라별 돈 단위 (두 앱)
+시작: 2026-12-23T06:50:17Z · 끝: 2026-12-23T07:19:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51269760756
 
 ── 작업: android → success
   1. Set up job → success
@@ -16,3 +14,5 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → cancelled
+
