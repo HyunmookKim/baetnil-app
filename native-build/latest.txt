@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #254
+워크플로: 새 앱 빌드 (native-build) #257
 결과: success
-커밋: ef7cbc0 내 배 「문서」 · 「정기점검」 갈래 이름 옆 기한 수 (옛 docDueTag · mntDueTag)
-시작: 2026-12-22T14:40:58Z · 끝: 2026-12-22T16:26:13Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51085217249
+커밋: ca52fcd 180일 지난 완전삭제 표 걷어내기 (옛 gonePrune) — 「지움」으로 찍어 올려 클라우드에서도 지움, 받아오기에 되살…
+시작: 2026-12-23T05:59:13Z · 끝: 2026-12-23T06:15:14Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51261269415
 
 ── 작업: android → success
   1. Set up job → success

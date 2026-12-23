@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #257
+결과: success
+커밋: ca52fcd 180일 지난 완전삭제 표 걷어내기 (옛 gonePrune) — 「지움」으로 찍어 올려 클라우드에서도 지움, 받아오기에 되살…
+시작: 2026-12-23T05:59:13Z · 끝: 2026-12-23T06:15:14Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51261269415
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
