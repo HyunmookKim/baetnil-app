@@ -413,6 +413,97 @@ final class Tr: ObservableObject {
         }
         return n > 0
     }
+    // ══ 뉴스 (옛 앱 TR_NEWS · trNewsOn · newsShow · newsNeedTr · newsTrBar · newsTrOff · newsTrBack · newsTrAuto — 안드로이드 Tr 와 같다)
+    //   ★ 4.81 — 보이는 글자는 누르지 않아도 제 말로 나온다. 남는 단추는 「원문 보기」 하나, 누른 뒤 돌아갈 「번역 보기」.
+    private let NEWS_TR_MAX = 40        // 기사 수 (제목+요약이므로 도막은 그 두 배)
+    private var newsGot: [String: [String: String]] = [:]     // '말' → { 원문: 옮긴 글 }
+    private(set) var newsOn = false      // 지금 옮겨서 보고 있나 (옛 trNewsOn)
+    private var newsSkip = false         // 「원문 보기」 를 누른 사람에게는 다시 안 옮긴다 (그 화면에 있는 동안)
+    private var newsBusy = false
+    func newsGotNow() -> [String: String] { newsGot[lang()] ?? [:] }
+    // 화면에 낼 글자 — 옮겨서 보기를 켰고 옮긴 것이 있으면 그것을 쓴다
+    func newsShow(_ v: String?) -> String {
+        let k = v ?? ""
+        if newsOn, let g = newsGot[lang()]?[k], !g.isEmpty { return g }
+        return k
+    }
+    private func newsNeed(_ rows: [J]) -> Bool { rows.contains { !sameLang(News.title($0) + " " + News.sum($0), lang()) } }
+    // 줄 모양: "" (아무것도) · "busy" · "back"(번역 보기) · "on"(자동 번역된 글입니다 · 원문 보기)
+    func newsBar(_ rows: [J]) -> String {
+        if rows.isEmpty { return "" }
+        if newsBusy { return "busy" }
+        let got = newsGot[lang()] ?? [:]
+        if !newsOn {
+            if !newsSkip || !newsNeed(rows) { return "" }
+            // 옮겨 둔 것이 없으면 새로 옮겨야 한다 — 로그인 · 인터넷이 없으면 단추를 내지 않는다 (trBar 와 같다)
+            if got.isEmpty && (!signedIn || !Photos.isOnline) { return "" }
+            return "back"
+        }
+        if !newsNeed(rows) { return "" }          // 원래 내 말이면 아무 말도 안 낸다
+        // ★ 실제로 바뀐 글자가 하나라도 있어야 「옮겼다」 고 말한다 (2026-08-31)
+        let changed = rows.contains { n in [News.title(n), News.sum(n)].contains { v in
+            let k = v.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !k.isEmpty, let g = got[k], !g.isEmpty else { return false }
+            return g != k
+        } }
+        return changed ? "on" : ""
+    }
+    func newsOff() { newsOn = false; newsSkip = true; bump() }
+    // 「번역 보기」 — 옮겨 둔 것이 있으면 그것을 바로 쓴다(값이 다시 들지 않는다). 없는 것은 newsAuto 가 옮긴다
+    func newsBack(_ rows: [J]) {
+        newsSkip = false
+        let got = newsGot[lang()] ?? [:]
+        if got.contains(where: { !$0.value.isEmpty && $0.value != $0.key }) { newsOn = true }
+        bump()
+        newsAuto(rows)
+    }
+    // 갈래를 옮기면 원어부터 보여 준다 (옛 setNewsSub)
+    func newsReset() { newsOn = false; bump() }
+    // 목록을 그릴 때 저절로 부른다. 사람이 누를 것이 없다 (옛 newsTrAuto)
+    func newsAuto(_ rows: [J]) {
+        if newsSkip || newsBusy { return }
+        let lang = lang()
+        if !signedIn || !Photos.isOnline { return }
+        var got = newsGot[lang] ?? [:]
+        // 같은 글자는 한 번만 보낸다 — 값이 그만큼 덜 든다
+        var want: [String] = []
+        for n in rows.prefix(NEWS_TR_MAX) {
+            for v0 in [News.title(n), News.sum(n)] {
+                let v = v0.trimmingCharacters(in: .whitespacesAndNewlines)
+                if v.isEmpty || got[v] != nil { continue }
+                if sameLang(v, lang) { got[v] = v; continue }
+                if !want.contains(v) { want.append(v) }
+            }
+        }
+        newsGot[lang] = got
+        // ★ 옮길 것이 없다 = 이미 다 내 말이거나 이미 다 옮겼다. 그때만 「옮겼다」 고 한다
+        if want.isEmpty {
+            let already = rows.contains { n in
+                let a = News.title(n).trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !a.isEmpty, let g = got[a], !g.isEmpty else { return false }
+                return g != a
+            }
+            if already && !newsOn { newsOn = true; bump() }
+            return
+        }
+        newsBusy = true; bump()
+        let parts = chunks(want)
+        Task { @MainActor in
+            var ok = false
+            for part in parts {
+                guard let arr = try? await Tr.fetchText(part, lang) else { continue }   // 오늘치를 다 썼거나 서버가 거절했다
+                for (i, k) in part.enumerated() {
+                    guard i < arr.count, let v = arr[i] else { continue }
+                    self.newsGot[lang, default: [:]][k] = v
+                    if v != k { ok = true }
+                }
+            }
+            self.newsBusy = false
+            // ★★★ 못 옮겼으면 「자동 번역된 글입니다」 라고 하지 않는다 — 못 옮겼는데 옮겼다고 띄우는 것이 제일 나쁘다
+            if ok { self.newsOn = true }
+            self.bump()
+        }
+    }
     // 글자 하나를 낸다 — 옮긴 것이 있으면 그것을, 없으면 원문을 (옛 앱 trWord)
     func word(_ v: String?) -> String {
         let k = v ?? ""
@@ -468,6 +559,32 @@ struct TrBar: View {
                 Spacer()
                 Button(I18n.t("번역 보기")) { tr.go(coll, id) }.font(.system(size: 13)).buttonStyle(.bordered)
             }.padding(.vertical, 4)
+        default:
+            EmptyView()
+        }
+    }
+}
+
+/// 옛 newsTrBar — 「자동 번역된 글입니다 · 원문 보기」 / 「번역 보기」 / 「번역하는 중…」
+struct NewsTrBar: View {
+    let rows: [J]
+    @ObservedObject private var tr = Tr.shared
+    var body: some View {
+        let _ = tr.ver
+        switch tr.newsBar(rows) {
+        case "on":
+            HStack {
+                Text(I18n.t("자동 번역된 글입니다")).font(.system(size: 13)).foregroundStyle(.secondary)
+                Spacer()
+                Button(I18n.t("원문 보기")) { tr.newsOff() }.font(.system(size: 13)).buttonStyle(.bordered)
+            }.padding(.horizontal, 18).padding(.vertical, 4)
+        case "busy":
+            Text(I18n.t("번역하는 중…")).font(.system(size: 13)).foregroundStyle(.secondary).padding(.horizontal, 18).padding(.vertical, 4)
+        case "back":
+            HStack {
+                Spacer()
+                Button(I18n.t("번역 보기")) { tr.newsBack(rows) }.font(.system(size: 13)).buttonStyle(.bordered)
+            }.padding(.horizontal, 18).padding(.vertical, 4)
         default:
             EmptyView()
         }

@@ -36,7 +36,7 @@ import java.time.*
 // ★ 뉴스 — 옛 앱 renderNews: 「{내 나라} 소식」(한국어면 관 자료 · 그 밖은 그 말로 된 기사) · 「세계 소식」 · 「연재」
 //   · 날짜별로 묶고(오늘 · 어제), 마지막으로 본 뒤에 올라온 것에 「신규」
 //   · 「원문」 은 폰의 브라우저로 연다 (앱 안 브라우저는 쓰지 않는다)
-//   · 자동 번역은 하지 않는다 (HANDOFF 규칙) — 옛 앱의 「자동 번역된 글입니다 · 원문 보기」 줄은 없다.
+//   · 옛 newsTrAuto · newsTrBar — 기사 제목 · 요약은 저절로 옮기고, 「자동 번역된 글입니다 · 원문 보기」 / 「번역 보기」 줄을 둔다.
 //   · 「관심 분야 선택」 · 연재 구독 단추 — 옛 앱 catBar · notiSubBtn · notiSubBar (NotiUi.kt)
 
 fun openLink(c: android.content.Context, url: String?) {
@@ -78,6 +78,7 @@ fun NewsScreen() {
     val series by News.series.collectAsState()
     val adm by News.admin.collectAsState()
     var sub by remember { mutableStateOf(News.newsSub) }
+    Tr.ver.collectAsState().value     // 옮긴 글이 들어오면 다시 그린다 (옛 renderNews)
     var busy by remember { mutableStateOf(false) }
     // 「신규」 는 이 화면을 열기 전에 마지막으로 본 시각과 견준다 (옛 앱: 그린 뒤에 newsMarkAt)
     val seenAt = remember { News.newsSeenAt() }
@@ -112,7 +113,7 @@ fun NewsScreen() {
         // 갈래 줄 — 옛 앱 .pinbar .subrow
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
             listOf(Triple("kr", News.homeName(), nNew(mine)), Triple("ww", t("세계 소식"), nNew(world)), Triple("sr", t("연재"), 0)).forEach { (k, n, cnt) ->
-                TextButton({ sub = k; News.newsSub = k }) {
+                TextButton({ sub = k; News.newsSub = k; Tr.newsReset() }) {
                     Text(n, fontSize = 15.sp, color = if (sub == k) th else tm)
                     if (cnt > 0) Text(cnt.toString(), Modifier.padding(start = 5.dp).background(OldColor.of(0x1A4A7A, look), RoundedCornerShape(7.dp))
                         .border(1.dp, OldColor.of(0x2A6AA0, look), RoundedCornerShape(7.dp)).padding(horizontal = 5.dp), fontSize = 10.sp, color = OldColor.of(0xBFE6FF, look))
@@ -124,6 +125,7 @@ fun NewsScreen() {
             when (sub) {
                 "kr" -> {
                     CatBar { cats = true }
+                    if (mine.isNotEmpty()) { LaunchedEffect(mine, lang) { Tr.newsAuto(mine) }; NewsTrBar(mine) }
                     if (mine.isNotEmpty()) ByDay(mine, seenAt, look) { n -> if (lang == "ko") KrRow(n, seenAt, look) else WwRow(n, seenAt, look) }
                     else None(t("아직 수집된 소식이 없습니다.") + "\n\n" + t("이 언어로 소식을 제공하는 곳이 아직 많지 않습니다. 「세계 소식」은 자동으로 번역해 드립니다."), look, left = true)
                 }
@@ -132,6 +134,8 @@ fun NewsScreen() {
                     if (world.isNotEmpty()) {
                             Text(tsub("마지막 수집 {d} · {n}건", mapOf("d" to localDate(news?.s("updated")), "n" to world.size)),
                                 Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp), fontSize = 11.sp, color = td)
+                            LaunchedEffect(world, lang) { Tr.newsAuto(world) }
+                            NewsTrBar(world)
                             ByDay(world, seenAt, look) { n -> WwRow(n, seenAt, look) }
                         } else None(t("아직 수집된 뉴스가 없습니다.") + "\n" + t("잠시 후 다시 확인해 주세요."), look)
                 }
@@ -202,6 +206,23 @@ private fun ByDay(rows: List<JsonObject>, seenAt: String, look: Look, draw: @Com
     }
 }
 
+// 옛 newsTrBar — 「자동 번역된 글입니다 · 원문 보기」 / 「번역 보기」 / 「번역하는 중…」
+@Composable
+private fun NewsTrBar(rows: List<JsonObject>) {
+    Tr.ver.collectAsState().value
+    val sem = LocalSem.current
+    when (Tr.newsBar(rows)) {
+        "on" -> Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(t("자동 번역된 글입니다"), fontSize = 13.sp, color = sem.muted, modifier = Modifier.weight(1f))
+            OutlinedButton({ Tr.newsOff() }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("원문 보기"), fontSize = 13.sp) }
+        }
+        "busy" -> Text(t("번역하는 중…"), fontSize = 13.sp, color = sem.muted, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
+        "back" -> Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
+            OutlinedButton({ Tr.newsBack(rows) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("번역 보기"), fontSize = 13.sp, color = MaterialTheme.colorScheme.primary) }
+        }
+        else -> {}
+    }
+}
 // 관 자료 한 줄 (옛 앱 krRow)
 @Composable
 private fun KrRow(n: JsonObject, seenAt: String, look: Look) {
@@ -209,7 +230,7 @@ private fun KrRow(n: JsonObject, seenAt: String, look: Look) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 15.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (News.isNew(n, seenAt)) Chip(t("신규"), look)
-            Text(News.title(n), fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0xF1F7FC, look))
+            Text(Tr.newsShow(News.title(n)), fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0xF1F7FC, look))
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text((n.s("source") ?: "") + (n.s("press")?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: ""), Modifier.weight(1f), fontSize = 11.sp, color = OldColor.of(0x6B8298, look))
@@ -226,11 +247,11 @@ private fun WwRow(n: JsonObject, seenAt: String, look: Look) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (News.isNew(n, seenAt)) Chip(t("신규"), look)
-                Text(News.title(n), fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0xF1F7FC, look))
+                Text(Tr.newsShow(News.title(n)), fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0xF1F7FC, look))
             }
             n.s("cat")?.takeIf { it.isNotEmpty() }?.let { Chip(News.catName(it), look) }
         }
-        News.sum(n).takeIf { it.isNotEmpty() }?.let { Text(it, Modifier.padding(top = 7.dp, bottom = 10.dp), fontSize = 12.5.sp, lineHeight = 20.sp, color = OldColor.of(0x9BA1A9, look)) }
+        News.sum(n).takeIf { it.isNotEmpty() }?.let { Text(Tr.newsShow(it), Modifier.padding(top = 7.dp, bottom = 10.dp), fontSize = 12.5.sp, lineHeight = 20.sp, color = OldColor.of(0x9BA1A9, look)) }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(n.s("source") ?: "", Modifier.weight(1f), fontSize = 11.sp, color = OldColor.of(0x6B8298, look))
             LinkBtn(t("원문 보기"), look) { openLink(c, n.s("link")) }

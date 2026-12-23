@@ -4,7 +4,7 @@ import UIKit
 // ★ 뉴스 — 옛 앱 renderNews: 「{내 나라} 소식」(한국어면 관 자료 · 그 밖은 그 말로 된 기사) · 「세계 소식」 · 「연재」. 안드로이드 NewsUi.kt 와 같다.
 //   · 날짜별로 묶고(오늘 · 어제), 마지막으로 본 뒤에 올라온 것에 「신규」
 //   · 「원문」 은 폰의 브라우저로 연다 (앱 안 브라우저는 쓰지 않는다)
-//   · 자동 번역은 하지 않는다 (HANDOFF 규칙) — 옛 앱의 「자동 번역된 글입니다 · 원문 보기」 줄은 없다.
+//   · 옛 newsTrAuto · newsTrBar — 기사 제목 · 요약은 저절로 옮기고, 「자동 번역된 글입니다 · 원문 보기」 / 「번역 보기」 줄을 둔다.
 //   · 「관심 분야 선택」 · 연재 구독 단추 — 옛 앱 catBar · notiSubBtn · notiSubBar (NotiView.swift)
 
 @MainActor func openLink(_ url: String?) {
@@ -91,6 +91,7 @@ private struct NDivider: View {
 struct NewsView: View {
     @ObservedObject private var st = Store.shared
     @ObservedObject private var nw = News.shared
+    @ObservedObject private var tr = Tr.shared
     @State private var sub = News.shared.newsSub
     @State private var busy = false
     // 「신규」 는 이 화면을 열기 전에 마지막으로 본 시각과 견준다 (옛 앱: 그린 뒤에 newsMarkAt)
@@ -117,7 +118,7 @@ struct NewsView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
                     ForEach([("kr", News.homeName(), nNew(mine)), ("ww", I18n.t("세계 소식"), nNew(world)), ("sr", I18n.t("연재"), 0)], id: \.0) { k, n, cnt in
-                        Button { sub = k; nw.newsSub = k } label: {
+                        Button { sub = k; nw.newsSub = k; tr.newsReset() } label: {
                             HStack(spacing: 5) {
                                 Text(n).font(.system(size: 15)).foregroundStyle(sub == k ? th : tm)
                                 if cnt > 0 {
@@ -135,6 +136,7 @@ struct NewsView: View {
                     if busy && sub != "sr" { NoneText(s: I18n.t("뉴스 불러오는 중…"), look: look) }
                     else if sub == "kr" {
                         CatBar { cats = true }
+                        if !mine.isEmpty { NewsTrBar(rows: mine).task(id: mine.count) { tr.newsAuto(mine) } }
                         if !mine.isEmpty { byDay(mine, look) { n in if lang == "ko" { krRow(n, look) } else { wwRow(n, look) } } }
                         else { NoneText(s: I18n.t("아직 수집된 소식이 없습니다.") + "\n\n" + I18n.t("이 언어로 소식을 제공하는 곳이 아직 많지 않습니다. 「세계 소식」은 자동으로 번역해 드립니다."), look: look, left: true) }
                     } else if sub == "ww" {
@@ -142,6 +144,7 @@ struct NewsView: View {
                         if !world.isEmpty {
                             Text(I18n.tsub("마지막 수집 {d} · {n}건", ["d": localDate(J(o: nw.news ?? [:]).s("updated")), "n": world.count]))
                                 .font(.system(size: 11)).foregroundStyle(td).padding(.horizontal, 18).padding(.top, 12)
+                            NewsTrBar(rows: world).task(id: world.count) { tr.newsAuto(world) }
                             byDay(world, look) { n in wwRow(n, look) }
                         } else { NoneText(s: I18n.t("아직 수집된 뉴스가 없습니다.") + "\n" + I18n.t("잠시 후 다시 확인해 주세요."), look: look) }
                     } else {
@@ -224,7 +227,7 @@ struct NewsView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 if News.isNew(n, seenAt) { NChip(s: I18n.t("신규"), look: look) }
-                Text(News.title(n)).font(.system(size: 14, weight: .semibold)).lineSpacing(3).foregroundStyle(OldColor.of(0xF1F7FC, look))
+                Text(tr.newsShow(News.title(n))).font(.system(size: 14, weight: .semibold)).lineSpacing(3).foregroundStyle(OldColor.of(0xF1F7FC, look))
             }
             HStack {
                 let press = n.s("press") ?? ""
@@ -241,12 +244,12 @@ struct NewsView: View {
             HStack(alignment: .top, spacing: 8) {
                 HStack(spacing: 6) {
                     if News.isNew(n, seenAt) { NChip(s: I18n.t("신규"), look: look) }
-                    Text(News.title(n)).font(.system(size: 15, weight: .semibold)).lineSpacing(4).foregroundStyle(OldColor.of(0xF1F7FC, look))
+                    Text(tr.newsShow(News.title(n))).font(.system(size: 15, weight: .semibold)).lineSpacing(4).foregroundStyle(OldColor.of(0xF1F7FC, look))
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 if let cat = n.s("cat"), !cat.isEmpty { NChip(s: News.catName(cat), look: look) }
             }
             let sm = News.sum(n)
-            if !sm.isEmpty { Text(sm).font(.system(size: 12.5)).lineSpacing(5).foregroundStyle(OldColor.of(0x9BA1A9, look)).padding(.top, 7).padding(.bottom, 10) }
+            if !sm.isEmpty { Text(tr.newsShow(sm)).font(.system(size: 12.5)).lineSpacing(5).foregroundStyle(OldColor.of(0x9BA1A9, look)).padding(.top, 7).padding(.bottom, 10) }
             HStack {
                 Text(n.s("source") ?? "").font(.system(size: 11)).foregroundStyle(OldColor.of(0x6B8298, look))
                 Spacer()

@@ -411,4 +411,76 @@ object Tr {
             if (ok) bump()
         }
     }
+
+    // ══ 뉴스 (옛 앱 TR_NEWS · trNewsOn · newsShow · newsNeedTr · newsTrBar · newsTrOff · newsTrBack · newsTrAuto)
+    //   ★ 4.81 — 보이는 글자는 누르지 않아도 제 말로 나온다. 남는 단추는 「원문 보기」 하나, 누른 뒤 돌아갈 「번역 보기」.
+    private const val NEWS_TR_MAX = 40        // 기사 수 (제목+요약이므로 도막은 그 두 배)
+    private val newsGot = HashMap<String, HashMap<String, String>>()     // '말' → { 원문: 옮긴 글 }
+    var newsOn = false          // 지금 옮겨서 보고 있나 (옛 trNewsOn)
+    private var newsSkip = false   // 「원문 보기」 를 누른 사람에게는 다시 안 옮긴다 (그 화면에 있는 동안)
+    private var newsBusy = false
+    fun newsGotNow(): Map<String, String> = newsGot[lang()] ?: emptyMap()
+    // 화면에 낼 글자 — 옮겨서 보기를 켰고 옮긴 것이 있으면 그것을 쓴다
+    fun newsShow(v: String?): String {
+        val k = v ?: ""
+        val g = newsGot[lang()]
+        return if (newsOn && g != null && !g[k].isNullOrEmpty()) g[k]!! else k
+    }
+    private fun newsNeed(rows: List<JsonObject>) = rows.any { !sameLang(News.title(it) + " " + News.sum(it), lang()) }
+    // 줄 모양: "" (아무것도) · "busy" · "back"(번역 보기) · "on"(자동 번역된 글입니다 · 원문 보기)
+    fun newsBar(rows: List<JsonObject>): String {
+        if (rows.isEmpty()) return ""
+        if (newsBusy) return "busy"
+        val got = newsGot[lang()] ?: emptyMap()
+        if (!newsOn) {
+            if (!newsSkip || !newsNeed(rows)) return ""
+            // 옮겨 둔 것이 없으면 새로 옮겨야 한다 — 로그인 · 인터넷이 없으면 단추를 내지 않는다 (trBar 와 같다)
+            if (got.isEmpty() && (Auth.user() == null || !Photos.online())) return ""
+            return "back"
+        }
+        if (!newsNeed(rows)) return ""            // 원래 내 말이면 아무 말도 안 낸다
+        // ★ 실제로 바뀐 글자가 하나라도 있어야 「옮겼다」 고 말한다 (2026-08-31)
+        val changed = rows.any { n -> listOf(News.title(n), News.sum(n)).any { v -> val k = v.trim(); k.isNotEmpty() && !got[k].isNullOrEmpty() && got[k] != k } }
+        return if (changed) "on" else ""
+    }
+    fun newsOff() { newsOn = false; newsSkip = true; bump() }
+    // 「번역 보기」 — 옮겨 둔 것이 있으면 그것을 바로 쓴다(값이 다시 들지 않는다). 없는 것은 newsAuto 가 옮긴다
+    fun newsBack(rows: List<JsonObject>) {
+        newsSkip = false
+        val got = newsGot[lang()] ?: emptyMap()
+        if (got.any { !it.value.isNullOrEmpty() && it.value != it.key }) newsOn = true
+        bump()
+        newsAuto(rows)
+    }
+    // 갈래를 옮기면 원어부터 보여 준다 (옛 setNewsSub)
+    fun newsReset() { newsOn = false; bump() }
+    // 목록을 그릴 때 저절로 부른다. 사람이 누를 것이 없다 (옛 newsTrAuto)
+    fun newsAuto(rows: List<JsonObject>) {
+        if (newsSkip || newsBusy) return
+        val lang = lang()
+        if (Auth.user() == null || !Photos.online()) return
+        val got = newsGot.getOrPut(lang) { HashMap() }
+        // 같은 글자는 한 번만 보낸다 — 값이 그만큼 덜 든다
+        val want = ArrayList<String>()
+        rows.take(NEWS_TR_MAX).forEach { n -> listOf(News.title(n), News.sum(n)).forEach { v0 ->
+            val v = v0.trim()
+            if (v.isEmpty() || got.containsKey(v)) return@forEach
+            if (sameLang(v, lang)) { got[v] = v; return@forEach }
+            if (v !in want) want.add(v)
+        } }
+        // ★ 옮길 것이 없다 = 이미 다 내 말이거나 이미 다 옮겼다. 그때만 「옮겼다」 고 한다
+        if (want.isEmpty()) {
+            val already = rows.any { n -> val a = News.title(n).trim(); a.isNotEmpty() && !got[a].isNullOrEmpty() && got[a] != a }
+            if (already && !newsOn) { newsOn = true; bump() }
+            return
+        }
+        newsBusy = true; bump()
+        scope.launch {
+            var ok = false
+            try { for (part in chunks(want)) if (send(part, lang, got)) ok = true } finally { newsBusy = false }
+            // ★★★ 못 옮겼으면 「자동 번역된 글입니다」 라고 하지 않는다 — 못 옮겼는데 옮겼다고 띄우는 것이 제일 나쁘다
+            if (ok) newsOn = true
+            bump()
+        }
+    }
 }

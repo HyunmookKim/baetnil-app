@@ -557,9 +557,10 @@ final class News: ObservableObject {
         if I18n.lang() == "ko" { return (ne(n.s("s_ko")) ?? n.s("summary")) ?? "" }
         if let s = ne(n.s("summary")) { return s }
         // ★★★ 옛 5.69 — 해외 기사 요약은 한국어(s_ko)로만 만든다. 영·일·러 화면에서 옮길 길이 없으면(로그인 전이고
-        //   옮겨 둔 것도 없으면) 한국어 요약을 내보이지 않는다 — 못 읽는 글 대신 제목만. (새 앱은 뉴스 옮김을 안 담는다)
+        //   옮겨 둔 것도 없으면) 한국어 요약을 내보이지 않는다 — 못 읽는 글 대신 제목만. 번역이 되면 요약도 나온다
         let k = n.s("s_ko") ?? ""
         if k.isEmpty { return "" }
+        if let g = Tr.shared.newsGotNow()[k], !g.isEmpty, g != k { return k }
         return Me.uid().isEmpty ? "" : k
     }
     // 첫 칸 이름 — 보는 사람 말이 곧 그 나라다 (옛 앱 NEWS_HOME)
