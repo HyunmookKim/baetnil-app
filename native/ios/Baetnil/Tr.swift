@@ -205,11 +205,13 @@ final class Tr: ObservableObject {
         return "\(v)"
     }
     // 함수를 부르기 전에 먼저 글 밑을 들여다본다 (옛 앱 window.__tr.get) — 글(JSON)로 넘긴다
-    nonisolated private static func fetch(_ coll: String, _ id: String, _ lang: String, force: Bool = false) async throws -> String? {
+    //   ★ 옛 5.67 — only 면 담아 둔 것만 읽는다 — 로그인 안 한 사람도 남이 옮겨 둔 것은 본다. 함수는 안 부른다
+    nonisolated private static func fetch(_ coll: String, _ id: String, _ lang: String, force: Bool = false, only: Bool = false) async throws -> String? {
         if !force, let d = try? await Firestore.firestore().collection(coll).document(id).collection("tr").document(lang).getDocument(),
            d.exists, let m = d.data() {
             return JSONText.str((plain(m) as? [String: Any]) ?? [:])
         }
+        if only { return nil }
         let r = try await Functions.functions(region: "asia-northeast3").httpsCallable("tr").call(["coll": coll, "id": id, "lang": lang])
         guard let m = r.data as? [String: Any] else { return nil }
         return JSONText.str((plain(m) as? [String: Any]) ?? [:])
@@ -219,12 +221,12 @@ final class Tr: ObservableObject {
     //     그런데 앱은 담아 둔 것(…/tr/{말})이 있으면 그것만 읽고 함수를 다시 안 불렀다 → 처음에 못 옮긴 기록은 영영 원문.
     //     그래서 배 문서를 알면, 담아 둔 것에 빠진 칸이 있을 때 함수를 부른다(서버 listNeed 와 같은 셈).
     //     서버는 빠진 칸만 옮기고 나머지는 담아 둔 것 그대로 주므로 값이 두 번 들지 않는다. 안드로이드 Tr.kt 와 같다.
-    func get(_ coll: String, _ id: String, _ lang: String, force: Bool = false) async throws -> J? {
-        guard let s = try await Tr.fetch(coll, id, lang, force: force) else { return nil }
+    func get(_ coll: String, _ id: String, _ lang: String, force: Bool = false, only: Bool = false) async throws -> J? {
+        guard let s = try await Tr.fetch(coll, id, lang, force: force, only: only) else { return nil }
         let o = JSONText.obj(s)
         if o.isEmpty { return nil }
         let g = J(o: o)
-        if !force, coll == "boatPublic", let doc = docs[key(coll, id)], missing(doc, g) > 0 {
+        if !force, !only, coll == "boatPublic", let doc = docs[key(coll, id)], missing(doc, g) > 0 {
             return try await get(coll, id, lang, force: true)
         }
         return g
@@ -262,8 +264,12 @@ final class Tr: ObservableObject {
         if on[k] == true { return "on" }
         if busy[k] == true { return "busy" }
         let kept = skip[k] == true && got[k + ":" + lang()] != nil
-        if !kept && !signedIn { return "" }
         let c = (cmt ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        // ★ 옛 5.67 — 로그인 안 했어도 남이 옮겨 둔 것은 읽어 보여 준다 (함수는 안 부른다). 단추는 안 낸다
+        if !kept && !signedIn {
+            if skip[k] != true && !mine(src, c) { Task { @MainActor in self.auto(coll, id, src, c) } }
+            return ""
+        }
         if mine(src, c) { return "" }
         // 그리는 도중에 상태를 바꾸지 않는다 — 그린 뒤에 줄을 세운다
         if skip[k] != true {
@@ -297,7 +303,8 @@ final class Tr: ObservableObject {
     }
     func auto(_ coll: String, _ id: String, _ src: String?, _ cmt: String? = nil, doc: J? = nil) {
         keepDoc(coll, id, doc)
-        guard signedIn else { return }
+        // ★ 옛 5.67 — 로그인 안 했어도 남이 옮겨 둔 것은 읽는다 (pump 가 함수는 안 부른다). 파이어베이스가 없는 빌드면 그만
+        guard FirebaseApp.app() != nil else { return }
         let k = key(coll, id), lg = lang()
         if skip[k] == true || on[k] == true || busy[k] == true { return }
         if got["\(k):\(lg)"] != nil { on[k] = true; bump(); return }
@@ -313,12 +320,13 @@ final class Tr: ObservableObject {
             Task { @MainActor in
                 let lg = self.lang()
                 self.busy[job.key] = true
-                if var g = try? await self.get(job.coll, job.id, lg) {
+                let login = self.signedIn
+                if var g = try? await self.get(job.coll, job.id, lg, only: !login) {
                     self.got[job.key + ":" + lg] = g
                     self.on[job.key] = true
                     // ★ 한 번에 12000자까지만 옮기므로 기록이 많은 배는 여러 번 불러야 다 옮겨진다.
                     //   빠진 칸이 줄어드는 동안만 다시 부른다 (안 줄면 오늘 한도를 다 썼거나 옮길 수 없는 칸 — 맴돌지 않는다)
-                    if job.coll == "boatPublic", let doc = self.docs[job.key] {
+                    if login, job.coll == "boatPublic", let doc = self.docs[job.key] {
                         var left = self.missing(doc, g), round = 0
                         while left > 0 && round < 4 {
                             round += 1

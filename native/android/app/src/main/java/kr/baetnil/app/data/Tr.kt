@@ -143,15 +143,19 @@ object Tr {
     //     그런데 앱은 담아 둔 것(…/tr/{말})이 있으면 그것만 읽고 함수를 다시 안 불렀다 → 처음에 못 옮긴 기록은 영영 원문.
     //     그래서 배 문서를 알면, 담아 둔 것에 빠진 칸이 있을 때 함수를 부른다(서버 listNeed 와 같은 셈).
     //     서버는 빠진 칸만 옮기고 나머지는 담아 둔 것 그대로 주므로 값이 두 번 들지 않는다.
-    suspend fun get(coll: String, id: String, lang: String): JsonObject? {
+    //   ★ 옛 5.67 — only 면 담아 둔 것만 읽는다 — 로그인 안 한 사람도 남이 옮겨 둔 것은 본다(읽기는 규칙에서 누구나). 함수는 안 부른다
+    suspend fun get(coll: String, id: String, lang: String, only: Boolean = false): JsonObject? {
         val doc = docs[key(coll, id)]
+        var kept0: JsonObject? = null
         runCatching {
             val d = FirebaseFirestore.getInstance().collection(coll).document(id).collection("tr").document(lang).get().await()
             if (d.exists()) {
                 val kept = Json.fromFs(d.data) as? JsonObject
-                if (doc == null || coll != "boatPublic" || missing(doc, kept) == 0) return kept
+                kept0 = kept
+                if (!only && (doc == null || coll != "boatPublic" || missing(doc, kept) == 0)) return kept
             }
         }
+        if (only) return kept0
         return callTr(coll, id, lang)
     }
     private suspend fun callTr(coll: String, id: String, lang: String): JsonObject? {
@@ -190,8 +194,12 @@ object Tr {
         if (on[k] == true) return "on"
         if (busy[k] == true) return "busy"
         val kept = skip[k] == true && got[k + ":" + lang()] != null
-        if (!kept && Auth.user() == null) return ""
         val c = (cmt ?: "").trim()
+        // ★ 옛 5.67 — 로그인 안 했어도 남이 옮겨 둔 것은 읽어 보여 준다 (함수는 안 부른다). 단추는 안 낸다
+        if (!kept && Auth.user() == null) {
+            if (skip[k] != true && !mine(src, c)) scope.launch { auto(coll, id, src, c) }
+            return ""
+        }
         if (mine(src, c)) return ""
         // 그리는 도중에 상태를 바꾸지 않는다 — 그린 뒤에 줄을 세운다
         if (skip[k] != true) {
@@ -230,7 +238,7 @@ object Tr {
     }
     fun auto(coll: String, id: String, src: String?, cmt: String? = null, doc: JsonObject? = null) {
         keepDoc(coll, id, doc)
-        if (Auth.user() == null) return
+        // ★ 옛 5.67 — 로그인 안 했어도 남이 옮겨 둔 것은 읽는다 (pump 가 함수는 안 부른다)
         val k = key(coll, id)
         val lg = lang()
         if (skip[k] == true || on[k] == true || busy[k] == true) return
@@ -252,12 +260,13 @@ object Tr {
                 val lg = lang()
                 busy[job.key] = true
                 try {
-                    var g = get(job.coll, job.id, lg)
+                    val login = Auth.user() != null
+                    var g = get(job.coll, job.id, lg, only = !login)
                     if (g != null) { got[job.key + ":" + lg] = g; on[job.key] = true }
                     // ★ 한 번에 12000자까지만 옮기므로 기록이 많은 배는 여러 번 불러야 다 옮겨진다.
                     //   빠진 칸이 줄어드는 동안만 다시 부른다 (안 줄면 오늘 한도를 다 썼거나 옮길 수 없는 칸 — 맴돌지 않는다)
                     val doc = docs[job.key]
-                    if (job.coll == "boatPublic" && doc != null && g != null) {
+                    if (login && job.coll == "boatPublic" && doc != null && g != null) {
                         var left = missing(doc, g)
                         var round = 0
                         while (left > 0 && round < 4) {
