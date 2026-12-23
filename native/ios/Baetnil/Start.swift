@@ -78,6 +78,7 @@ struct StartCard: View {
     var onPort: () -> Void
     var onCheck: () -> Void
     var onMlog: () -> Void
+    var onLogin: () -> Void = {}
     @ObservedObject private var ck = CheckState.shared
     @AppStorage("bt_start") private var start = ""
     @AppStorage("bt_startend") private var ended = ""
@@ -111,7 +112,13 @@ struct StartCard: View {
             }
         } else {
             StartBox(title: I18n.t("시작하기@@카드"), count: "\(n)/4") {
-                StepRow(done: true, name: "배 등록", sub: I18n.tsub("정기점검 {n}건과 출항 전 점검 {m}건이 함께 들어와 있습니다", ["n": 정기N, "m": 점검N]), first: true) { EmptyView() }
+                // ★ 옛 5.72 — 로그인하지 않고 만든 배는 이 기기에만 있다. 맨 위에 로그인 한 줄
+                if Login.user == nil {
+                    StepRow(done: false, name: "로그인", sub: I18n.t("로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다."), first: true) {
+                        Button(I18n.t("로그인"), action: onLogin).buttonStyle(MiniStyle(blu: true))
+                    }
+                }
+                StepRow(done: true, name: "배 등록", sub: I18n.tsub("정기점검 {n}건과 출항 전 점검 {m}건이 함께 들어와 있습니다", ["n": 정기N, "m": 점검N]), first: Login.user != nil) { EmptyView() }
                 StepRow(done: 자리, name: "계류 위치 지정",
                         sub: 자리 ? (항구.isEmpty ? I18n.t("날씨와 물때가 이 위치를 기준으로 표시됩니다") : I18n.tsub("{p}: 날씨와 물때가 이 위치를 기준으로 표시됩니다", ["p": 항구]))
                                   : I18n.t("지도에서 위치를 한 번 눌러 주시면 됩니다"), first: false) {

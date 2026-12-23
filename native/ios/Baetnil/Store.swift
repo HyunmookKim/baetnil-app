@@ -329,7 +329,8 @@ final class Store: ObservableObject {
     private var whenDone: [@MainActor (Bool) -> Void] = []      // 손으로 누른 올리기 · 가져오기 — 다 돌고 나서 결과를 말한다
     func kick() {
         // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
-        guard let me = uid else { status = "오프라인 · 로컬"; lastErr = nil; return }
+        // ★ 옛 5.72 setSync — 로그인 안 한 사람에게 인터넷이 멀쩡한데 「오프라인」 이라고 하면 고장처럼 보인다 → 「로그인」 (누르면 계정 화면)
+        guard let me = uid else { status = Photos.isOnline ? "로그인" : "오프라인 · 로컬"; lastErr = nil; return }
         if running { again = true; return }
         claimSolo(me)
         running = true; again = false; status = "연결 중…"

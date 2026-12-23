@@ -6,6 +6,7 @@ private var AMBER: Color { Sem.cur.amber }
 
 struct TodayView: View {
     var newBoat: () -> Void = {}
+    var onLogin: () -> Void = {}
     var go: (MainTab, String, String?) -> Void
     @ObservedObject private var st = Store.shared
     @ObservedObject private var ck = CheckState.shared
@@ -37,7 +38,7 @@ struct TodayView: View {
                     StartCard(boat: b, maint: maint.rows, checkt: checkt.rows,
                               onPort: { if st.locked { needEdit() } else { portPick = true } },
                               onCheck: { go(.home, "check", nil) },
-                              onMlog: { if st.locked { needEdit() } else { go(.boat, "maint", "mlog") } })
+                              onMlog: { if st.locked { needEdit() } else { go(.boat, "maint", "mlog") } }, onLogin: onLogin)
                     CvOfferCard(maint: maint.rows, repairN: repair.rows.count, voyages: voyages.rows) { go(.boat, "docs", "docs") }
                 }
                 if st.boat == nil { IntroCards(newBoat: newBoat) { go(.community, MainTab.community.subs.first?.0 ?? "", nil) } }

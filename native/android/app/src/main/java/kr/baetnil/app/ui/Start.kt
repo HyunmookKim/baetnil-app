@@ -83,7 +83,7 @@ private fun SkipLine(say: String, onSkip: () -> Unit) {
 
 /** 옛 앱 startCard — 배가 있을 때 (배가 없을 때 크루 쪽은 CrewCard) */
 @Composable
-fun StartCard(boat: JsonObject, maint: List<JsonObject>, checkt: List<JsonObject>, onPort: () -> Unit, onCheck: () -> Unit, onMlog: () -> Unit) {
+fun StartCard(boat: JsonObject, maint: List<JsonObject>, checkt: List<JsonObject>, onPort: () -> Unit, onCheck: () -> Unit, onMlog: () -> Unit, onLogin: () -> Unit = {}) {
     var hide by remember { mutableStateOf(Store.prefGet("bt_start") == "hide") }
     var ended by remember { mutableStateOf(Store.prefGet("bt_startend") == "done") }
     if (hide) return
@@ -117,7 +117,11 @@ fun StartCard(boat: JsonObject, maint: List<JsonObject>, checkt: List<JsonObject
     // ★ 다음에 할 것 하나에만 단추를 둔다. 넷 다 달아 두면 할 일 목록이 되어 버린다
     val next = if (!자리) "port" else if (!점검) "ck" else "mlog"
     StartBox(t("시작하기@@카드"), "$n/4") {
-        StepRow(true, "배 등록", I18n.tsub("정기점검 {n}건과 출항 전 점검 {m}건이 함께 들어와 있습니다", mapOf("n" to 정기N, "m" to 점검N)), true, null)
+        // ★ 옛 5.72 — 로그인하지 않고 만든 배는 이 기기에만 있다(남의 배에도 안 나오고 게시판·장터에도 글을 못 쓴다). 맨 위에 로그인 한 줄
+        val noLogin = kr.baetnil.app.Auth.user() == null
+        if (noLogin) StepRow(false, "로그인", t("로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다."), true,
+            { MiniBtn(t("로그인"), blu = true, onClick = onLogin) })
+        StepRow(true, "배 등록", I18n.tsub("정기점검 {n}건과 출항 전 점검 {m}건이 함께 들어와 있습니다", mapOf("n" to 정기N, "m" to 점검N)), !noLogin, null)
         StepRow(자리, "계류 위치 지정",
             if (자리) (if (항구.isNotEmpty()) I18n.tsub("{p}: 날씨와 물때가 이 위치를 기준으로 표시됩니다", mapOf("p" to 항구)) else t("날씨와 물때가 이 위치를 기준으로 표시됩니다"))
             else t("지도에서 위치를 한 번 눌러 주시면 됩니다"), false,

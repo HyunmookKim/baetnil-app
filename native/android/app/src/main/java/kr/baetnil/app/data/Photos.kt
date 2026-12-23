@@ -271,7 +271,7 @@ object Photos {
         val now = System.currentTimeMillis(); m.keys.toList().forEach { if (now - (m[it] ?: 0L) > KEEP_FAIL_MS) m.remove(it) }
         prefs().edit().putString(KEEP_FAIL_KEY, Json.str(JsonObject(m.mapValues { JsonPrimitive(it.value) }))).apply()
     }
-    private fun online(): Boolean = runCatching {
+    fun online(): Boolean = runCatching {
         (app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager).activeNetworkInfo?.isConnected == true
     }.getOrDefault(true)
     // 폰 여유를 보고 몇 장까지 담을지 — 남은 자리의 4분의 1까지만

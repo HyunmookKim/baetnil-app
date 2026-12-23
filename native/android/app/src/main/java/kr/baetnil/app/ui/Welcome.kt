@@ -48,7 +48,7 @@ internal fun WelcomeBody(err: String?, onGoogle: () -> Unit, onApple: () -> Unit
         Text(buildAnnotatedString {
             append(t("배 한 척의 물품·정비·항해를 기록하고, 배 타는 사람들과 나누는 앱입니다.")); append("\n\n")
             withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = tx)) { append(t("먼저 로그인해 주세요.")) }
-            append(t("로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다."))
+            append(" " + t("로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다."))   // 옛 5.72 — 굵은 글 뒤 한 칸
         }, color = sem.muted, lineHeight = 24.sp)
         // ★ 옛 앱 loginBtns — 아이폰이 아니면 구글이 먼저 (구글도 애플도 「내 단추가 남의 것보다 덜 눈에 띄면 안 된다」. 크기와 모양은 똑같이)
         //   애플은 안드로이드에도 낸다 — 안드로이드 쓰는 사람도 애플 아이디를 쓴다 (사장님 지적)

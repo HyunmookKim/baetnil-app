@@ -22,7 +22,7 @@ struct WelcomeBody: View {
                 // 옛 앱 .mrnone — 흐린 글씨 · 줄 사이 넓게
                 (Text(I18n.t("배 한 척의 물품·정비·항해를 기록하고, 배 타는 사람들과 나누는 앱입니다.")) + Text("\n\n")
                  + Text(I18n.t("먼저 로그인해 주세요.")).bold().foregroundColor(Sem.cur.text)
-                 + Text(I18n.t("로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다.")))
+                 + Text(" ") + Text(I18n.t("로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다.")))   // 옛 5.72 — 굵은 글 뒤 한 칸
                     .foregroundStyle(Sem.cur.muted).lineSpacing(5)
                 // ★ 옛 앱 loginBtns — 아이폰에서는 애플이 먼저 (구글도 애플도 「내 단추가 남의 것보다 덜 눈에 띄면 안 된다」. 크기와 모양은 똑같이)
                 LoginBtn(apple: true, act: onApple).modifier(MrRow())

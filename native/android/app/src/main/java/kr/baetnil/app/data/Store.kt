@@ -374,7 +374,8 @@ object Store {
     suspend fun refresh() {
         // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
         val c = cloud() ?: run { status.value = "오프라인 · 로컬"; lastErr = null; return }
-        val me = uidSafe() ?: run { status.value = "오프라인 · 로컬"; lastErr = null; return }
+        // ★ 옛 5.72 setSync — 로그인 안 한 사람에게 인터넷이 멀쩡한데 「오프라인」 이라고 하면 고장처럼 보인다 → 「로그인」 (누르면 계정 화면)
+        val me = uidSafe() ?: run { status.value = if (Photos.online()) "로그인" else "오프라인 · 로컬"; lastErr = null; return }
         status.value = "연결 중…"
         var warn: String? = null      // 받기는 됐는데 일부가 안 된 것 — 끝에 「동기화됨」 대신 이것을 남긴다
         // 옛 retryBoatDels — 전에 지우다 만 배부터 (클라우드에 주인 없는 배 문서가 남지 않게)

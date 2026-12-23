@@ -20,7 +20,7 @@ import kr.baetnil.app.I18n
 //   글자 색도 옛 앱 그대로(지남·없음 #F05B52, 임박·진행중 #E8B33C). 카드를 누르면 그 화면으로 간다.
 
 @Composable
-fun Today(onNewBoat: () -> Unit = {}, go: (main: Main, sub: String, inner: String?) -> Unit) {
+fun Today(onNewBoat: () -> Unit = {}, onLogin: () -> Unit = {}, go: (main: Main, sub: String, inner: String?) -> Unit) {
     val boat by Store.boat.collectAsState(initial = null)
     val vr by Logic.vrFlow.collectAsState()
     val items by Store.recs("items").collectAsState(initial = emptyList())
@@ -61,7 +61,7 @@ fun Today(onNewBoat: () -> Unit = {}, go: (main: Main, sub: String, inner: Strin
                 StartCard(b, maint, checkt,
                     onPort = { if (Store.locked.value) needEdit() else portPick = true },
                     onCheck = { go(Main.Home, "check", null) },
-                    onMlog = { if (Store.locked.value) needEdit() else go(Main.Boat, "maint", "mlog") })
+                    onMlog = { if (Store.locked.value) needEdit() else go(Main.Boat, "maint", "mlog") }, onLogin = onLogin)
             }
             item(key = "cvoffer") { CvOfferCard(maint, repair.size, voyages) { go(Main.Boat, "docs", "docs") } }
         }

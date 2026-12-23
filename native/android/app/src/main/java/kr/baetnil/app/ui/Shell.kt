@@ -31,7 +31,8 @@ import kr.baetnil.app.t
 // ★ 앱 틀 — 옛 앱 머리줄(배 이름 ▾ · 동기화 글자 · 편집 중 · ☰) + 위 갈래 줄 + 아래 탭 넷 그대로.
 enum class Main(val label: String, val icon: ImageVector, val subs: List<Pair<String, String>>) {
     Home("오늘", TabIcons.home, listOf("today" to "오늘", "cal" to "달력", "wx" to "날씨 · 물때", "news" to "뉴스", "check" to "체크리스트")),
-    Boat("내 배", TabIcons.boat, listOf("stow" to "적재표", "maint" to "정비", "gear" to "장비", "voyage" to "항해일지", "docs" to "문서")),
+    // ★ 옛 5.72 — 정비를 맨 앞에 둔다 (첫 화면 글이 「정비수첩이 중심입니다」 인데 적재표가 먼저였다). 처음은 정비, 쓰던 분은 마지막에 보던 칸(bt_boatsub)
+    Boat("내 배", TabIcons.boat, listOf("maint" to "정비", "stow" to "적재표", "gear" to "장비", "voyage" to "항해일지", "docs" to "문서")),
     Others("남의 배", TabIcons.others, listOf("voyage" to "항해일지", "maint" to "정비수첩", "review" to "제품리뷰", "boatrv" to "배 리뷰")),
     Community("커뮤니티", TabIcons.community, listOf("talk" to "게시판", "spots" to "정박지@@탭", "market" to "중고 장터", "explore" to "배 둘러보기@@탭")),
 }
@@ -39,7 +40,10 @@ enum class Main(val label: String, val icon: ImageVector, val subs: List<Pair<St
 @Composable
 fun Shell(onSignOut: () -> Unit) {
     var main by rememberSaveable { mutableStateOf(Main.Home) }
-    val subSel = remember { mutableStateMapOf<Main, String>() }
+    // ★ 옛 boatSubTab — 내 배는 마지막에 보던 칸(bt_boatsub)부터. 처음 여는 분은 정비 (옛 5.72)
+    val subSel = remember { mutableStateMapOf<Main, String>().apply {
+        Store.prefGet("bt_boatsub")?.takeIf { k -> Main.Boat.subs.any { it.first == k } }?.let { put(Main.Boat, it) } } }
+    LaunchedEffect(subSel[Main.Boat]) { subSel[Main.Boat]?.let { Store.prefSet("bt_boatsub", it) } }
     val innerSel = remember { mutableStateMapOf<String, String>() }
     var setup by remember { mutableStateOf(false) }
     val boats by Store.boats.collectAsState(initial = emptyList())
@@ -117,7 +121,7 @@ fun Shell(onSignOut: () -> Unit) {
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             Column(Modifier.statusBarsPadding()) {
-                Header(boat?.s("name"), boats.map { (it.s("id") ?: "") to (it.s("name") ?: "") }, onNewBoat = { setup = true }, onMenu = { drawer = true })
+                Header(boat?.s("name"), boats.map { (it.s("id") ?: "") to (it.s("name") ?: "") }, onNewBoat = { setup = true }, onMenu = { drawer = true }, onAcct = { setStart = "acct"; settings = true })
                 if (main.subs.isNotEmpty()) {
                     val sel = subSel[main] ?: main.subs.first().first
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
@@ -181,7 +185,7 @@ fun Shell(onSignOut: () -> Unit) {
                 main == Main.Community && sub == "talk" -> TalkScreen()
                 main == Main.Community && sub == "market" -> MarketScreen()
                 main == Main.Community && sub == "spots" -> SpotScreen()
-                main == Main.Home && sub == "today" -> Today(onNewBoat = { setup = true }) { m, s, i -> main = m; subSel[m] = s; if (i != null) innerSel[s] = i }
+                main == Main.Home && sub == "today" -> Today(onNewBoat = { setup = true }, onLogin = { setStart = "acct"; settings = true }) { m, s, i -> main = m; subSel[m] = s; if (i != null) innerSel[s] = i }
                 else -> Column(Modifier.padding(20.dp)) { Text(t(main.subs.firstOrNull { it.first == sub }?.second ?: main.label), style = MaterialTheme.typography.titleLarge) }
             }
             // 옛 앱 #fabHost — 화면이 알린 「+」 단추 (Fab.kt)
@@ -250,7 +254,7 @@ private fun Drawer(boatName: String?, onClose: () -> Unit, onPick: (String) -> U
 }
 
 @Composable
-private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: () -> Unit, onMenu: () -> Unit) {
+private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: () -> Unit, onMenu: () -> Unit, onAcct: () -> Unit) {
     var pick by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     val status by Store.status.collectAsState()
@@ -271,6 +275,8 @@ private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             // 옛 #syncState onclick="syncTap()" — 실패 이유가 있으면 보여 주고 다시 시도, 없으면 바로 다시 맞춘다
             modifier = Modifier.weight(1f).clickable {
+                // ★ 옛 5.72 syncTap — 로그인 안 한 사람이 누르면 계정 화면(로그인)으로
+                if (kr.baetnil.app.Auth.user() == null) { onAcct(); return@clickable }
                 val e = Store.lastErr
                 if (e == null) Store.kick()
                 else scope.launch {

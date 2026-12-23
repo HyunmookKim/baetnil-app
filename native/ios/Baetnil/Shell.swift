@@ -25,7 +25,8 @@ enum MainTab: String, CaseIterable, Identifiable {
     var subs: [(String, String)] {
         switch self {
         case .home: return [("today","오늘"),("cal","달력"),("wx","날씨 · 물때"),("news","뉴스"),("check","체크리스트")]
-        case .boat: return [("stow","적재표"),("maint","정비"),("gear","장비"),("voyage","항해일지"),("docs","문서")]
+        // ★ 옛 5.72 — 정비를 맨 앞에 둔다. 처음은 정비, 쓰던 분은 마지막에 보던 칸(bt_boatsub)
+        case .boat: return [("maint","정비"),("stow","적재표"),("gear","장비"),("voyage","항해일지"),("docs","문서")]
         // 옛 앱 OTHERSUB_TITLES · COMSUB_TITLES (게시판 · 정박지 · 중고 장터는 8c 에서 채운다)
         case .others: return [("voyage","항해일지"),("maint","정비수첩"),("review","제품리뷰"),("boatrv","배 리뷰")]
         case .community: return [("talk","게시판"),("spots","정박지@@탭"),("market","중고 장터"),("explore","배 둘러보기@@탭")]
@@ -34,13 +35,18 @@ enum MainTab: String, CaseIterable, Identifiable {
 }
 
 struct ShellView: View {
+    nonisolated static func boatSub0() -> [MainTab: String] {
+        guard let k = UserDefaults.standard.string(forKey: "bt_boatsub"), MainTab.boat.subs.contains(where: { $0.0 == k }) else { return [:] }
+        return [.boat: k]
+    }
     var onSignOut: () -> Void
     @StateObject private var st = Store.shared
     @ObservedObject private var nw = News.shared
     @ObservedObject private var feat = Feat.shared
     // 사진 찍기(ci/native-ios.sh shots)만 실행 인자 -bt_shot_tab 으로 첫 탭을 고른다. 인자는 그 실행에만 있고 저장되지 않는다.
     @State private var main: MainTab = ["boat": .boat, "others": .others, "community": .community][UserDefaults.standard.string(forKey: "bt_shot_tab") ?? ""] ?? .home
-    @State private var sub: [MainTab: String] = [:]
+    // ★ 옛 boatSubTab — 내 배는 마지막에 보던 칸(bt_boatsub)부터 (옛 5.72)
+    @State private var sub: [MainTab: String] = ShellView.boatSub0()
     @State private var inner: [String: String] = [:]
     @State private var setup = false
     // 사진 찍기만 -bt_shot_open menu 로 ☰ 메뉴를 연 채 시작한다(옛 openDrawer 와 대조). 인자는 그 실행에만 있다.
@@ -102,6 +108,7 @@ struct ShellView: View {
         .background { LookBg(theme: st.theme) }
         .onAppear { seen.insert(main) }
         .onChange(of: main) { m in seen.insert(m) }
+        .onChange(of: sub[.boat] ?? "") { v in if !v.isEmpty { UserDefaults.standard.set(v, forKey: "bt_boatsub") } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in kbd = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in kbd = false }
         .environment(\.toLogin, onSignOut)
@@ -190,7 +197,7 @@ struct ShellView: View {
         } else if m == .home && s == "wx" {
             WxView(onLogin: onSignOut)
         } else if m == .home && s == "today" {
-            TodayView(newBoat: { setup = true }) { mt, sb, i in main = mt; sub[mt] = sb; if let i { inner[sb] = i } }
+            TodayView(newBoat: { setup = true }, onLogin: { setStart = "acct"; settings = true }) { mt, sb, i in main = mt; sub[mt] = sb; if let i { inner[sb] = i } }
         } else if m == .others {
             OthersView(kind: s ?? "voyage")
         } else if m == .community && s == "talk" {
@@ -261,7 +268,8 @@ struct ShellView: View {
             }
             // 옛 #syncState onclick="syncTap()" — 실패 이유가 있으면 보여 주고 다시 시도, 없으면 바로 다시 맞춘다
             Text(st.status.isEmpty ? "" : I18n.t(st.status)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                .contentShape(Rectangle()).onTapGesture { st.syncTap() }
+                // ★ 옛 5.72 syncTap — 로그인 안 한 사람이 누르면 계정 화면(로그인)으로
+                .contentShape(Rectangle()).onTapGesture { if Login.user == nil { setStart = "acct"; settings = true } else { st.syncTap() } }
             Spacer()
             Button(I18n.t(st.locked ? "보기 전용" : "편집 중")) { st.setLocked(!st.locked) }.buttonStyle(LockStyle(locked: st.locked))
                 .accessibilityHint(I18n.t(st.locked ? "누르면 편집할 수 있습니다" : "누르면 보기 전용으로 바뀝니다"))   // 옛 applyLock 의 b.title
