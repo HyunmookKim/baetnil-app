@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #652
+워크플로: iOS build check (ios-check) #654
 결과: failure
-커밋: 2b05cae 새 앱: 옛 뉴스 자동 번역 그대로 (newsTrAuto · newsShow · newsTrBar · 원문 보기 · 번역 보…
-시작: 2026-12-23T07:27:06Z · 끝: 2026-12-23T07:42:08Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51276011746
+커밋: 77cac79 새 앱: 옛 FORMAT_FIXERS · runFormatFixers 그대로 — 받아온 뒤 기록 고치는 문 넷 (두 앱)
+시작: 2026-12-23T07:41:23Z · 끝: 2026-12-23T07:56:25Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51278440665
 
 ── 작업: build → cancelled
 
