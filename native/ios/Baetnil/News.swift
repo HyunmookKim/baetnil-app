@@ -10,7 +10,7 @@ import FirebaseFirestore
 //   · warn-jp.json / sea-jp.json: 気象庁 해상경보 · 地方海上予報区 경계
 //   · warn-metarea11.json: WMO METAREA XI 먼바다 경보 (못 받으면 담아 둔 것 + stale)
 //   · 연재: 파이어스토어 series (no 차례)
-//   ★ 자동 번역은 하지 않는다 (HANDOFF 규칙). 옛 앱의 newsTrAuto · trListAuto 는 옮기지 않는다.
+//   ★ 기사 제목 · 요약은 옛 앱 newsTrAuto 처럼 저절로 옮겨 보여 준다 (Tr.newsAuto · Tr.newsShow)
 
 // 글자 맞추기 — 옛 앱 정규식 그대로 쓰려고 NSRegularExpression 으로 잇는다
 enum Rx {
