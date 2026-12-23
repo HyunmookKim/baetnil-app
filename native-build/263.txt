@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #263
+결과: failure
+커밋: 19969d9 웹 5.69 옮김: 자료를 baetnil.com 이 5초 안에 못 주면 깃허브 원본에서도 받기 (옛 dataFetch — 러…
+시작: 2026-12-23T06:36:18Z · 끝: 2026-12-23T06:54:58Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51267432116
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+
