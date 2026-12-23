@@ -21,7 +21,27 @@ final class Sync: @unchecked Sendable {
     let db: LocalDb; let cloud: Cloud
     init(db: LocalDb = .shared, cloud: Cloud = Cloud()) { self.db = db; self.cloud = cloud }
 
-    func boat(_ boatId: String) async throws { try await pull(boatId); _ = try await push(boatId) }
+    func boat(_ boatId: String) async throws { try await pull(boatId); await gonePrune(boatId); _ = try await push(boatId) }
+
+    // ★ 옛 gonePrune — 반 년(180일) 넘은 표(완전삭제 자국 gone)는 걷어낸다 (안드로이드 Sync.gonePrune 과 같다).
+    //   표 한 줄이 클라우드 문서 하나라 폰에서 그냥 지우면 다음 받아오기에 되돌아온다 → 「지움」(deleted) 으로 찍어 올린다.
+    //   올리기(push)가 클라우드 문서를 지우고, 다 지워지면 폰 줄도 없앤다.
+    func gonePrune(_ boatId: String) async {
+        let now = Int64(Date().timeIntervalSince1970 * 1000), lim: Int64 = 180 * 86_400_000
+        try? await db.q.write { d in
+            for var r in try Rec.filter(Column("boatId") == boatId && (Column("coll") == "trash" || Column("coll") == "mrtrash") && Column("deleted") == false).fetchAll(d) {
+                let e = JSONText.obj(r.json)
+                guard (e["gone"] as? Bool) == true, let s = (e["goneAt"] as? String) ?? (e["delAt"] as? String), s.count >= 19,
+                      let at = Sync.isoMs(s), now - at > lim else { continue }
+                r.deleted = true; r.dirty = true; r.updatedAt = now; try r.save(d)
+            }
+        }
+    }
+    // 「2026-12-22T14:00:00.123Z」 꼴 — 초 아래 자릿수가 기기마다 달라 초까지만 읽는다 (UTC)
+    static func isoMs(_ s: String) -> Int64? {
+        let f = ISO8601DateFormatter()
+        return f.date(from: String(s.prefix(19)) + "Z").map { Int64($0.timeIntervalSince1970 * 1000) }
+    }
 
     // 옛 COLL_NAME — 못 올린 자료 이름을 말해 줄 때 쓴다
     static let COLL_NAME: [String: String] = ["items": "물품", "trash": "휴지통", "lockers": "수납칸", "shapes": "도형", "dgimgs": "도면 사진",
