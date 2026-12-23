@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #638
+워크플로: iOS build check (ios-check) #640
 결과: success
-커밋: ca52fcd 180일 지난 완전삭제 표 걷어내기 (옛 gonePrune) — 「지움」으로 찍어 올려 클라우드에서도 지움, 받아오기에 되살…
-시작: 2026-12-23T05:59:13Z · 끝: 2026-12-23T06:02:31Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51261269350
+커밋: 769ad84 새 앱 세 테마 화면 찍기 · 켜짐 검사 (native-build shots) — 올리기 아님
+시작: 2026-12-23T06:04:53Z · 끝: 2026-12-23T06:13:56Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51262195973
 
 ── 작업: build → success
   1. Set up job → success
