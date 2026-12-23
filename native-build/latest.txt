@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #267
+워크플로: 새 앱 빌드 (native-build) #268
 결과: failure
-커밋: 2d9ccd4 새 앱: 옛 5.69 정박지 나라 안 지역 띠 (spotRgBar · setSpotRg, 두 앱)
-시작: 2026-12-23T06:52:56Z · 끝: 2026-12-23T07:19:57Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51270206570
+커밋: cb95137 새 앱: 옛 5.69 오픈스트리트맵 타일 기한 (tileOsm · tileFresh) · 한국 바다일 때만 한국 물때 받기 …
+시작: 2026-12-23T06:55:56Z · 끝: 2026-12-23T07:24:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51270700768
 
 ── 작업: android → success
   1. Set up job → success
