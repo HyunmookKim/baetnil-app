@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #647
+워크플로: iOS build check (ios-check) #646
 결과: success
-커밋: ebcc203 새 앱: 옛 5.69 장터 나라 → 지역 고르기 · 나라별 돈 단위 (두 앱)
-시작: 2026-12-23T06:50:17Z · 끝: 2026-12-23T07:09:43Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51269760776
+커밋: 577dceb 웹 5.69 옮김: 게시판 지역을 나라 → 그 나라 지역으로 (러시아 연방 주체 · 일본 현 · 한국 지역)
+시작: 2026-12-23T06:45:07Z · 끝: 2026-12-23T07:17:31Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51268901487
 
 ── 작업: build → success
   1. Set up job → success
