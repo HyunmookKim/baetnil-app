@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #643
+워크플로: iOS build check (ios-check) #644
 결과: success
-커밋: 314ca16 웹 5.71 옮김: 검정 화면에서 밝은 글씨 · 아이콘의 푸른 기를 뺌 (옛 black() 새 규칙 · 테마 색 · 아래 탭)
-시작: 2026-12-23T06:32:40Z · 끝: 2026-12-23T06:39:57Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51266822398
+커밋: 19969d9 웹 5.69 옮김: 자료를 baetnil.com 이 5초 안에 못 주면 깃허브 원본에서도 받기 (옛 dataFetch — 러…
+시작: 2026-12-23T06:36:18Z · 끝: 2026-12-23T06:58:16Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51267432102
 
 ── 작업: build → success
   1. Set up job → success
