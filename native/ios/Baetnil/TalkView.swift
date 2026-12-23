@@ -32,6 +32,7 @@ struct TalkView: View {
     @ObservedObject private var tr = Tr.shared
     @State private var kind = ""
     @State private var region = ""
+    @State private var tcc = ""      // ★ 옛 5.69 talkCc — 나라 ('' 는 전체). 지역은 나라를 고른 뒤에 고른다
     @State private var q = ""
     @State private var found: [J]?
     @State private var finding = false
@@ -125,9 +126,14 @@ struct TalkView: View {
         let rows = Hide.filterMuted(Lists.rows("talk"))
             .filter { !Talk.isHidden($0) || canMod }
             .filter { kind.isEmpty || $0.s("kind") == kind }
-            .filter { region.isEmpty || $0.s("region") == region }
+            .filter { Place.match($0, tcc, region) }
         Chips(list: [("", "전체")] + Talk.KINDS.map { ($0.v, $0.name) }, sel: kind) { kind = $0 }
-        Chips(list: [("", "전 지역")] + Talk.REGIONS.map { ($0, $0) }, sel: region) { region = $0 }
+        // ★ 옛 5.69 placeBar — 나라 띠 → (나라를 고르면) 그 나라 지역 띠. 글이 있는 나라·지역만 올린다
+        let allRows = Hide.filterMuted(Lists.rows("talk"))
+        let pcs = Place.ccsIn(allRows)
+        if !pcs.isEmpty { Chips(list: [("", "전체")] + pcs.map { ($0, Cc.name($0)) }, sel: tcc) { tcc = $0; region = "" } }
+        let prs = tcc.isEmpty ? [] : Place.regionsIn(allRows, tcc)
+        if !prs.isEmpty { Chips(list: [("", "전 지역")] + prs, sel: region) { region = $0 } }
         // 줄 세우기가 바뀌면 받아 둔 것은 못 쓴다 (옛 앱 setTalkSort)
         Chips(list: [("ts", "최신순"), ("likeN", "도움이 된 순")], sel: talk.sort) { k in
             talk.sort = k
@@ -227,8 +233,8 @@ private struct TalkRowV: View {
     var parts: [String] = []
     let bn = po.s("boatName") ?? ""
     if !bn.isEmpty { parts.append(bn) }
-    let rg = po.s("region") ?? ""
-    if !rg.isEmpty { parts.append(I18n.t(rg)) }
+    let rg = Place.text(po)      // 옛 5.69 placeText
+    if !rg.isEmpty { parts.append(rg) }
     parts.append(day10(po))
     return parts.map { " · " + $0 }.joined()
 }
@@ -260,7 +266,7 @@ struct TalkOpenView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 6) {
                         OChip(s: Talk.kindName(p.s("kind")))
-                        if let r = p.s("region"), !r.isEmpty { OChip(s: I18n.t(r)) }
+                        if !Place.text(p).isEmpty { OChip(s: Place.text(p)) }
                         HStack(spacing: 0) {
                             WhoOf(x: p, size: 13, weight: .regular).foregroundStyle(Sem.cur.muted)
                             Text([p.s("boatName") ?? "", p.s("boatType") ?? ""].filter { !$0.isEmpty }.map { " · " + $0 }.joined() + " · " + day10(p))
@@ -510,7 +516,7 @@ struct PickField: View {
             Text(I18n.t(label)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
             Button { open = true } label: {
                 HStack {
-                    Text(opts.first { $0.v == cur }.map { I18n.t($0.name) } ?? cur).font(.system(size: 16))
+                    Text(opts.first { $0.v == cur }.map { $0.tr ? I18n.t($0.name) : $0.name } ?? cur).font(.system(size: 16))
                     Spacer()
                     Text("▾").foregroundStyle(Sem.cur.muted)
                 }.padding(12).overlay(RoundedRectangle(cornerRadius: 8).stroke(Sem.cur.line, lineWidth: 1)).contentShape(Rectangle())
@@ -534,6 +540,7 @@ private struct TalkWriteView: View {
     @ObservedObject private var st = Store.shared
     @StateObject private var doc: RichDoc
     @State private var kind: String
+    @State private var pcc: String
     @State private var region: String
     @State private var title: String
     @State private var errTitle = ""
@@ -547,9 +554,13 @@ private struct TalkWriteView: View {
         self.onSaved = onSaved
         _doc = StateObject(wrappedValue: RichDoc(po.map { Talk.objs($0.o["blocks"]) } ?? []))
         _kind = State(initialValue: po?.s("kind") ?? "ask")
-        let last = Talk.lastRegion()
-        let br = News.boatRegion(Store.shared.boat)
-        _region = State(initialValue: po?.s("region") ?? (!last.isEmpty ? last : !br.isEmpty ? br : "그 밖"))
+        // ★ 옛 5.69 — 나라 먼저, 그다음 그 나라 지역. 고친 글이면 그 글의 나라·지역 그대로
+        let c0 = po.map { Place.cc($0) } ?? Place.defaultCc()
+        _pcc = State(initialValue: c0)
+        if let po {
+            let r = po.s("region") ?? ""
+            _region = State(initialValue: Place.regions(c0).contains(where: { $0.0 == r }) ? r : "")
+        } else { _region = State(initialValue: Place.defaultRegion(c0, Store.shared.boat)) }
         _title = State(initialValue: po?.s("title") ?? "")
     }
     var body: some View {
@@ -560,7 +571,11 @@ private struct TalkWriteView: View {
                     Text(I18n.t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."))
                         .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                     PickField(label: "말머리", opts: Talk.KINDS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: kind) { kind = $0 }
-                    PickField(label: "지역", opts: Talk.REGIONS.map { GOpt(v: $0, name: $0) }, cur: region) { region = $0 }
+                    // 옛 placeFields — 국가를 바꾸면 지역 목록이 그 나라 것으로 바뀐다. 지역이 없는 나라는 지역 칸을 감춘다
+                    PickField(label: "국가", opts: Cc.options(st.cc).map { GOpt(v: $0.0, name: $0.1, tr: false) }, cur: pcc) { v in pcc = v; region = Place.defaultRegion(v, st.boat) }
+                    if !Place.regions(pcc).isEmpty {
+                        PickField(label: "지역", opts: Place.regions(pcc).map { GOpt(v: $0.0, name: $0.1, tr: false) }, cur: region) { region = $0 }
+                    }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(I18n.t("제목")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                         TextField(I18n.t("제목"), text: $title).font(.system(size: 16)).textFieldStyle(.oldBox)
@@ -608,9 +623,10 @@ private struct TalkWriteView: View {
         errDoc = ""
         // 올리는 글은 거른다 (옛 앱 openForm filter)
         if !Pub.badOk([tt, Txt.blocksText(blocks)]) { return }
-        Talk.setLastRegion(region)
+        let (cc2, rg) = Place.clean(pcc, region)
+        PStore.set("bt_talkcc", cc2); Talk.setLastRegion(rg)
         busy = true
-        let k = kind, rg = region, boat = st.boat
+        let k = kind, boat = st.boat
         Task {
             // ★ 사진을 창고로 보내고 주소만 남긴다. 글 안의 사진 자리와 사진 목록이 같은 것을 가리켜야 한다
             let sto = await Photos.store(blocks.filter { $0.s("t") == "photo" }.compactMap { $0.s("v") })
@@ -618,13 +634,13 @@ private struct TalkWriteView: View {
             let b2 = sto.fix(blocks)
             do {
                 if let po {
-                    let patch: [String: Any] = ["kind": k, "region": rg, "title": tt, "blocks": b2.map { $0.o },
+                    let patch: [String: Any] = ["kind": k, "cc": cc2, "region": rg, "title": tt, "blocks": b2.map { $0.o },
                                                 "photos": sto.photos, "thumbs": sto.thumbs, "body": Txt.blocksText(b2),
                                                 "kw": Kw.of(tt, po.s("byName") ?? Me.name()), "edited": ISO8601DateFormatter.ms.string(from: Date())]
                     try await Talk.edit(po.id, patch)
                     onSaved(po.with(patch))
                 } else {
-                    var nb = Talk.body(k, rg, tt, b2, boat)
+                    var nb = Talk.body(k, cc2, rg, tt, b2, boat)
                     nb["photos"] = sto.photos
                     nb["thumbs"] = sto.thumbs
                     try await Talk.add(nb)

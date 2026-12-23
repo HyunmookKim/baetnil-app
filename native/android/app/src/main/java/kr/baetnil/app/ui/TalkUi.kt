@@ -70,6 +70,7 @@ fun TalkScreen() {
     Tr.ver.collectAsState().value
     var kind by remember { mutableStateOf("") }
     var region by remember { mutableStateOf("") }
+    var tcc by remember { mutableStateOf("") }      // ★ 옛 5.69 talkCc — 나라 ('' 는 전체). 지역은 나라를 고른 뒤에 고른다
     var q by remember { mutableStateOf("") }
     var found by remember { mutableStateOf<List<JsonObject>?>(null) }
     var finding by remember { mutableStateOf(false) }
@@ -139,10 +140,10 @@ fun TalkScreen() {
         val got = Lists.fresh("talk") || Lists.rows("talk").isNotEmpty()
         val canMod = adm != null && News.isAdmin("postDel")
         val all = remember(lv, hv) { Hide.filterMuted(Lists.rows("talk")) }
-        val rows = remember(all, kind, region, adm) {
+        val rows = remember(all, kind, region, tcc, adm) {
             all.filter { !Talk.isHidden(it) || canMod }
                 .filter { kind.isEmpty() || it.s("kind") == kind }
-                .filter { region.isEmpty() || it.s("region") == region }
+                .filter { Place.match(it, tcc, region) }
         }
         // ★ 4.79 — 목록도 옮긴다. 제목만 보고 뭘 열지 고르는 것이라 여기가 먼저다
         LaunchedEffect(rows) { Tr.listAuto("community", rows) { po -> (po.s("title") ?: "") + " " + (po.s("text") ?: "") } }
@@ -173,9 +174,16 @@ fun TalkScreen() {
                         FilterChip(kind.isEmpty(), { kind = "" }, { Text(t("전체")) })
                         Talk.KINDS.forEach { k -> FilterChip(kind == k.v, { kind = k.v }, { Text(t(k.name)) }) }
                     }
-                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // ★ 옛 5.69 placeBar — 나라 띠 → (나라를 고르면) 그 나라 지역 띠. 글이 있는 나라·지역만 올린다
+                    val pcs = remember(all) { Place.ccsIn(all) }
+                    if (pcs.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(tcc.isEmpty(), { tcc = ""; region = "" }, { Text(t("전체")) })
+                        pcs.forEach { c -> FilterChip(tcc == c, { tcc = c; region = "" }, { Text(Cc.name(c)) }) }
+                    }
+                    val prs = remember(all, tcc) { if (tcc.isEmpty()) emptyList() else Place.regionsIn(all, tcc) }
+                    if (prs.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(region.isEmpty(), { region = "" }, { Text(t("전 지역")) })
-                        Talk.REGIONS.forEach { r -> FilterChip(region == r, { region = r }, { Text(t(r)) }) }
+                        prs.forEach { (v, nm) -> FilterChip(region == v, { region = v }, { Text(nm) }) }
                     }
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         // 줄 세우기가 바뀌면 받아 둔 것은 못 쓴다 (옛 앱 setTalkSort)
@@ -269,7 +277,7 @@ private fun TalkRow(po: JsonObject, onOpen: () -> Unit) {
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             WhoOf(po, 13.sp, FontWeight.Normal)
-            Text(listOf(po.s("boatName") ?: "", po.s("region")?.let { t(it) } ?: "").filter { it.isNotEmpty() }.joinToString("") { " · $it" } +
+            Text(listOf(po.s("boatName") ?: "", Place.text(po)).filter { it.isNotEmpty() }.joinToString("") { " · $it" } +
                 " · " + day10(po), fontSize = 13.sp, color = sem.muted.copy(alpha = a))
         }
     }
@@ -404,7 +412,7 @@ fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
             Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OChip(Talk.kindName(po.s("kind")))
-                po.s("region")?.takeIf { it.isNotEmpty() }?.let { OChip(t(it)) }
+                Place.text(po).takeIf { it.isNotEmpty() }?.let { OChip(it) }
                 WhoOf(po, 13.sp, FontWeight.Normal)
                 Text(listOf(po.s("boatName") ?: "", po.s("boatType") ?: "").filter { it.isNotEmpty() }.joinToString("") { " · $it" } + " · " + day10(po),
                     fontSize = 13.sp, color = sem.muted)
@@ -507,7 +515,7 @@ fun PickField(label: String, opts: List<Opt>, cur: String, onPick: (String) -> U
         Text(t(label), fontSize = 13.sp, color = sem.muted)
         Row(Modifier.fillMaxWidth().clickable { open = true }.border(1.dp, sem.line, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Text(opts.firstOrNull { it.v == cur }?.let { t(it.name) } ?: cur, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            Text(opts.firstOrNull { it.v == cur }?.let { if (it.tr) t(it.name) else it.name } ?: cur, fontSize = 16.sp, modifier = Modifier.weight(1f))
             Text("▾", color = sem.muted)
         }
     }
@@ -525,8 +533,10 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
     val ctx = LocalContext.current
     val boat by Store.boat.collectAsState(initial = null)
     var kind by remember { mutableStateOf(po?.s("kind") ?: "ask") }
+    // ★ 옛 5.69 — 나라 먼저, 그다음 그 나라 지역. 고친 글이면 그 글의 나라·지역 그대로
+    var pcc by remember { mutableStateOf(if (po != null) Place.cc(po) else Place.defaultCc()) }
     var region by remember {
-        mutableStateOf(po?.s("region") ?: Talk.lastRegion().ifEmpty { News.boatRegion(boat) }.ifEmpty { "그 밖" })
+        mutableStateOf(if (po != null) (po.s("region")?.takeIf { r -> Place.regions(Place.cc(po)).any { it.first == r } } ?: "") else Place.defaultRegion(pcc, boat))
     }
     var title by remember { mutableStateOf(po?.s("title") ?: "") }
     val doc = rememberRichDoc(if (po != null) Talk.objs(po["blocks"]) else emptyList())
@@ -536,7 +546,7 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
     var picking by remember { mutableStateOf(false) }
     // 배가 바뀌어 지역을 처음 정할 때만 홈포트를 따른다
     LaunchedEffect(boat) {
-        if (po == null && Talk.lastRegion().isEmpty() && region == "그 밖") News.boatRegion(boat).takeIf { it.isNotEmpty() }?.let { region = it }
+        if (po == null && Talk.lastRegion().isEmpty() && region.isEmpty()) Place.defaultRegion(pcc, boat).takeIf { it.isNotEmpty() }?.let { region = it }
     }
 
     fun ok() {
@@ -553,7 +563,8 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
         }
         // 올리는 글은 거른다 (옛 앱 openForm filter)
         if (!Pub.badOk(listOf(tt, Txt.blocksText(blocks)))) return
-        Talk.setLastRegion(region)
+        val (cc2, rg2) = Place.clean(pcc, region)
+        PStore.set("bt_talkcc", cc2); Talk.setLastRegion(rg2)
         busy = true
         scope.launch {
             // ★ 사진을 창고로 보내고 주소만 남긴다. 글 안의 사진 자리와 사진 목록이 같은 것을 가리켜야 한다
@@ -564,7 +575,7 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
                 if (po != null) {
                     val patch = buildJsonObject {
                         put("kind", kind)
-                        put("region", region)
+                        put("cc", cc2); put("region", rg2)
                         put("title", tt)
                         put("blocks", JsonArray(blocks2))
                         put("photos", JsonArray(st.photos.map { JsonPrimitive(it) }))
@@ -576,7 +587,7 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
                     Talk.edit(po.s("id") ?: "", patch)
                     onSaved(JsonObject(po + patch))
                 } else {
-                    val body = JsonObject(Talk.body(kind, region, tt, blocks2, boat) + mapOf(
+                    val body = JsonObject(Talk.body(kind, cc2, rg2, tt, blocks2, boat) + mapOf(
                         "photos" to JsonArray(st.photos.map { JsonPrimitive(it) }),
                         "thumbs" to JsonArray(st.thumbs.map { JsonPrimitive(it) })))
                     Talk.add(body)
@@ -597,7 +608,10 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
             Text(t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."),
                 fontSize = 13.sp, color = sem.muted)
             PickField("말머리", Talk.KINDS.map { Opt(it.v, it.name, it.sub) }, kind) { kind = it }
-            PickField("지역", Talk.REGIONS.map { Opt(it, it) }, region) { region = it }
+            // 옛 placeFields — 국가를 바꾸면 지역 목록이 그 나라 것으로 바뀐다. 지역이 없는 나라는 지역 칸을 감춘다
+            PickField("국가", Cc.options(Store.cc()).map { Opt(it.first, it.second, tr = false) }, pcc) { v -> pcc = v; region = Place.defaultRegion(v, boat) }
+            val rOpts = Place.regions(pcc)
+            if (rOpts.isNotEmpty()) PickField("지역", rOpts.map { Opt(it.first, it.second, tr = false) }, region) { region = it }
             OutlinedTextField(title, {
                 title = it
                 errTitle = ""

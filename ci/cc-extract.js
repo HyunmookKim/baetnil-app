@@ -9,8 +9,12 @@ function grab(start, endMark){
   const e = html.indexOf(endMark, i); if(e < 0) throw new Error('끝 없음: ' + start);
   return html.slice(i, e + endMark.length);
 }
-const src = grab('const CC_ALL =', ';\n') + '\n' + grab('const CC_NAME_SRC = {', '\n};') + '\n;({ CC_ALL, CC_NAME_SRC })';
-const { CC_ALL, CC_NAME_SRC } = vm.runInNewContext(src);
+// ★ 2026-12-23 — 옛 5.69 RU_SUBJ(러시아 연방 주체 — 나라 → 지역 고르기)도 같이 싣는다
+const src = grab('const CC_ALL =', ';\n') + '\n' + grab('const CC_NAME_SRC = {', '\n};') + '\n' + grab('const RU_SUBJ = [', '\n];')
+  + '\n' + grab('const JP_PREF = {', '\n};') + '\n;({ CC_ALL, CC_NAME_SRC, RU_SUBJ, JP_PREF })';
+const { CC_ALL, CC_NAME_SRC, RU_SUBJ, JP_PREF } = vm.runInNewContext(src);
+// 옛 ccRegions('jp') — Object.keys(JP_PREF) 차례 그대로의 값 (아이폰 사전은 차례를 잃으므로 줄로 싣는다)
+const jp = Object.keys(JP_PREF).map(k => JP_PREF[k]);
 const all = String(CC_ALL).split(',');
 const names = {};
 for(const l of Object.keys(CC_NAME_SRC)){
@@ -18,7 +22,8 @@ for(const l of Object.keys(CC_NAME_SRC)){
   if(arr.length !== all.length) throw new Error('나라 수가 안 맞음: ' + l + ' ' + arr.length + ' / ' + all.length);
   names[l] = arr;
 }
-const out = JSON.stringify({ all, names });
+if(!Array.isArray(RU_SUBJ) || RU_SUBJ.length < 80) throw new Error('RU_SUBJ 이 이상함');
+const out = JSON.stringify({ all, names, ru: RU_SUBJ, jp });
 for(const p of ['native/android/app/src/main/assets/i18n/cc.json', 'native/ios/Baetnil/i18n/cc.json']){
   fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true });
   fs.writeFileSync(path.join(root, p), out);

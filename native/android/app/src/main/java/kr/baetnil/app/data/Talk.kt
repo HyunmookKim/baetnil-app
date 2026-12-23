@@ -325,7 +325,7 @@ object Talk {
         return News.isAdmin("postDel")
     }
     // 새 글에는 반응 숫자 자리를 0으로 둔다 — 없으면 「도움이 된 순」 으로 못 줄 세운다
-    fun body(kind: String, region: String, title: String, blocks: List<JsonObject>, boat: JsonObject?): JsonObject {
+    fun body(kind: String, cc: String, region: String, title: String, blocks: List<JsonObject>, boat: JsonObject?): JsonObject {
         val nm = Me.name()
         return buildJsonObject {
             put("id", Store.newId())
@@ -333,7 +333,8 @@ object Talk {
             put("title", title.trim())
             put("blocks", JsonArray(blocks))
             put("body", Txt.blocksText(blocks))
-            put("region", if (region in REGIONS) region else "그 밖")
+            // ★ 옛 5.69 — 나라(cc) + 그 나라 안 지역 (talkBody 의 ...placeClean)
+            Place.clean(cc, region).let { (c, r) -> put("cc", c); put("region", r) }
             put("by", Me.uid())
             put("byName", nm)
             put("boatName", boat?.s("name") ?: "")

@@ -65,7 +65,7 @@ object Ride {
                 })
                 o to ""
             } else {
-                val post = JsonObject(Talk.body("ride", News.boatRegion(b).ifEmpty { "그 밖" }, title(o, b), blocks, b) + ("ride" to info(o, b)))
+                val post = JsonObject(Talk.body("ride", Store.ccFor(b?.n("lat"), b?.n("lon")), News.boatRegion(b), title(o, b), blocks, b)   /* 옛 5.69 — cc: boatCc(), region: boatRegion() */ + ("ride" to info(o, b)))
                 Talk.add(post)
                 JsonObject(o + ("ridePost" to JsonPrimitive(post.s("id") ?: ""))) to ""
             }

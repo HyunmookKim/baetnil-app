@@ -75,8 +75,8 @@ enum Ride {
                 try await Talk.edit(pid, patch)
                 return (o, "")
             }
-            let region: String = nz(News.boatRegion(b)) ?? "그 밖"
-            var post = Talk.body("ride", region, ti, blocks, b)
+            // 옛 5.69 — cc: boatCc(), region: boatRegion()
+            var post = Talk.body("ride", Store.ccFor(b?.n("lat"), b?.n("lon")), News.boatRegion(b), ti, blocks, b)
             post["ride"] = info(o, b)
             let id = try await Talk.add(post)
             return (o.with(["ridePost": id]), "")

@@ -414,14 +414,15 @@ final class Talk: ObservableObject {
         return News.shared.isAdmin("postDel")
     }
     // 새 글에는 반응 숫자 자리를 0으로 둔다 — 없으면 「도움이 된 순」 으로 못 줄 세운다
-    static func body(_ kind: String, _ region: String, _ title: String, _ blocks: [J], _ boat: J?) -> [String: Any] {
+    static func body(_ kind: String, _ cc: String, _ region: String, _ title: String, _ blocks: [J], _ boat: J?) -> [String: Any] {
+        let pl = Place.clean(cc, region)      // ★ 옛 5.69 — 나라(cc) + 그 나라 안 지역 (talkBody 의 ...placeClean)
         let nm = Me.name()
         return ["id": Store.newId(),
                 "kind": KINDS.contains { $0.v == kind } ? kind : "free",
                 "title": title.trimmingCharacters(in: .whitespaces),
                 "blocks": blocks.map { $0.o },
                 "body": Txt.blocksText(blocks),
-                "region": REGIONS.contains(region) ? region : "그 밖",
+                "cc": pl.0, "region": pl.1,
                 "by": Me.uid(), "byName": nm,
                 "boatName": boat?.s("name") ?? "",
                 "likeN": 0,
