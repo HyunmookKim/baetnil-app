@@ -161,7 +161,25 @@ object Gear {
 
     // ── 화폐 단위 (옛 앱 CUR_BY_CC · curNow · curOf)
     private val CUR_BY_CC = mapOf("kr" to "원", "jp" to "円", "ru" to "₽")
-    fun curNow(): String = CUR_BY_CC[Store.cc()] ?: ""
+    // ★ 옛 5.69 — 한국·일본·러시아 밖의 나라도 그 나라 돈 단위를 쓴다 (CLDR currencyData → 기호, cc.json 의 cur)
+    private val CC_CUR: Map<String, String> by lazy {
+        runCatching {
+            val o = Json.parse(I18n.app().assets.open("i18n/cc.json").bufferedReader().use { it.readText() }).jsonObject
+            (o["cur"] as JsonObject).mapValues { (it.value as JsonPrimitive).content }
+        }.getOrDefault(emptyMap())
+    }
+    fun curForCc(cc: String?): String {
+        val k = (cc ?: "").lowercase()
+        CUR_BY_CC[k]?.let { return it }
+        val code = CC_CUR[k] ?: return ""
+        // 옛 Intl.NumberFormat('en', { currencyDisplay:'narrowSymbol' }) — 좁은 기호($ · € …)
+        return runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 28)
+                android.icu.util.Currency.getInstance(code).getName(android.icu.util.ULocale.ENGLISH, android.icu.util.Currency.NARROW_SYMBOL_NAME, null)
+            else java.util.Currency.getInstance(code).getSymbol(java.util.Locale.ENGLISH)
+        }.getOrDefault(code)
+    }
+    fun curNow(): String = curForCc(Store.cc())
     fun curOf(x: JsonObject): String {
         val c = x["cur"]
         if (c is JsonPrimitive && c.isString) return if (c.content.isNotEmpty()) t(c.content) else ""

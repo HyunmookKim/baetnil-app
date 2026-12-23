@@ -59,7 +59,7 @@ enum Market {
     static func match(_ m: J, _ q: String?) -> Bool {
         let t0 = (q ?? "").trimmingCharacters(in: .whitespaces).lowercased()
         if t0.isEmpty { return true }
-        return [m.s("title"), m.s("note"), catName(m.s("cat")), m.s("region")].contains { ($0 ?? "").lowercased().contains(t0) }
+        return [m.s("title"), m.s("note"), catName(m.s("cat")), m.s("region"), Place.text(m)].contains { ($0 ?? "").lowercased().contains(t0) }
     }
 
     // ── 문 (옛 앱 window.__market)

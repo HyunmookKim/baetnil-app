@@ -63,7 +63,7 @@ object Market {
     fun match(m: JsonObject, q: String?): Boolean {
         val t0 = (q ?: "").trim().lowercase()
         if (t0.isEmpty()) return true
-        return listOf(m.s("title"), m.s("note"), catName(m.s("cat")), m.s("region")).any { (it ?: "").lowercase().contains(t0) }
+        return listOf(m.s("title"), m.s("note"), catName(m.s("cat")), m.s("region"), Place.text(m)).any { (it ?: "").lowercase().contains(t0) }
     }
 
     // ── 문 (옛 앱 window.__market)

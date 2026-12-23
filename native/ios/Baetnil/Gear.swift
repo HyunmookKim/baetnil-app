@@ -185,7 +185,22 @@ enum Gear {
 
     // ── 화폐 단위 (옛 앱 CUR_BY_CC · curNow · curOf)
     private static let CUR_BY_CC = ["kr": "원", "jp": "円", "ru": "₽"]
-    static func curNow() -> String { CUR_BY_CC[Store.ccNow()] ?? "" }
+    static func curNow() -> String { curForCc(Store.ccNow()) }
+    // ★ 옛 5.69 — 한국·일본·러시아 밖의 나라도 그 나라 돈 단위를 쓴다 (CLDR currencyData → 기호, cc.json 의 cur)
+    private static let CC_CUR: [String: String] = {
+        guard let u = Bundle.main.url(forResource: "cc", withExtension: "json", subdirectory: "i18n") ?? Bundle.main.url(forResource: "cc", withExtension: "json"),
+              let d = try? Data(contentsOf: u), let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { return [:] }
+        return (o["cur"] as? [String: String]) ?? [:]
+    }()
+    static func curForCc(_ cc: String?) -> String {
+        let k = (cc ?? "").lowercased()
+        if let v = CUR_BY_CC[k] { return v }
+        guard let code = CC_CUR[k] else { return "" }
+        // 옛 Intl.NumberFormat('en', { currencyDisplay:'narrowSymbol' }) — 좁은 기호($ · € …). 숫자를 빼고 기호만 남긴다
+        let s = Decimal(1).formatted(.currency(code: code).presentation(.narrow).locale(Locale(identifier: "en")))
+        let sym = s.filter { !"0123456789.,\u{00A0} ".contains($0) }
+        return sym.isEmpty ? code : sym
+    }
     static func hasCur(_ x: J) -> Bool { x.o["cur"] is String }
     static func curOf(_ x: J) -> String {
         if let c = x.o["cur"] as? String { return c.isEmpty ? "" : I18n.t(c) }

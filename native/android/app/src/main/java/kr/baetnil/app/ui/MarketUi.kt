@@ -84,6 +84,7 @@ fun MarketScreen() {
     val locked by Store.locked.collectAsState()
     Tr.ver.collectAsState().value
     var cat by remember { mutableStateOf("") }
+    var mcc by remember { mutableStateOf("") }; var mrg by remember { mutableStateOf("") }   // ★ 옛 5.69 marketCc · marketRegion — 나라 → 지역 거르기
     var q by remember { mutableStateOf("") }
     var found by remember { mutableStateOf<List<JsonObject>?>(null) }
     var finding by remember { mutableStateOf(false) }
@@ -157,12 +158,13 @@ fun MarketScreen() {
         val canMod = adm != null && News.isAdmin("postDel")
         val list = remember(lv, hv) { Hide.filterMuted(Lists.rows("market")) }
         // 받아 둔 것 + 서버에서 찾은 것 (옛 앱 marketForList)
-        val rows = remember(list, found, cat, q, adm) {
+        val rows = remember(list, found, cat, q, adm, mcc, mrg) {
             val f = found ?: emptyList()
             val have = list.map { it.s("id") }.toSet()
             (if (f.isEmpty()) list else list + f.filter { it.s("id") !in have })
                 .filter { !Market.isHidden(it) || canMod }
                 .filter { cat.isEmpty() || it.s("cat") == cat }
+                .filter { Place.match(it, mcc, mrg) }
                 .filter { Market.match(it, q) }
                 // 판 물건은 뒤로 보낸다. 아직 살 수 있는 것이 먼저다
                 .sortedWith(compareBy<JsonObject> { if (it.s("state") == "done") 1 else 0 }.thenByDescending { it.s("ts") ?: "" })
@@ -175,6 +177,17 @@ fun MarketScreen() {
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(cat.isEmpty(), { cat = "" }, { Text(t("전체")) })
                         Market.CATS.forEach { c -> FilterChip(cat == c.v, { cat = c.v }, { Text(t(c.name)) }) }
+                    }
+                    // ★ 옛 5.69 placeBar — 나라 띠 → (나라를 고르면) 그 나라 지역 띠. 글이 있는 나라·지역만
+                    val pcs = Place.ccsIn(list)
+                    if (pcs.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(mcc.isEmpty(), { mcc = ""; mrg = "" }, { Text(t("전체")) })
+                        pcs.forEach { c -> FilterChip(mcc == c, { mcc = c; mrg = "" }, { Text(Cc.name(c)) }) }
+                    }
+                    val prs = if (mcc.isEmpty()) emptyList() else Place.regionsIn(list, mcc)
+                    if (prs.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(mrg.isEmpty(), { mrg = "" }, { Text(t("전 지역")) })
+                        prs.forEach { (v, nm) -> FilterChip(mrg == v, { mrg = v }, { Text(nm) }) }
                     }
                     Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) { SearchBox(t("물건 이름 · 내용으로 찾기"), q) { q = it } }
                 }
@@ -235,7 +248,7 @@ private fun MarketRow(m: JsonObject, onOpen: () -> Unit) {
                 append(Market.priceText(m).ifEmpty { t("가격 미정") })
                 pop()
                 append(" · " + Market.catName(m.s("cat")))
-                m.s("region")?.takeIf { it.isNotEmpty() }?.let { append(" · " + t(it)) }
+                Place.text(m).takeIf { it.isNotEmpty() }?.let { append(" · " + it) }      // 옛 5.69 placeText
                 append(" · " + mDay10(m))
             }, fontSize = 13.sp, color = sem.muted)
         }
@@ -341,7 +354,7 @@ private fun MarketOpen(m0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject)
                 val st = m.s("state") ?: ""
                 if (st.isNotEmpty() && st != "sale") OChip(Market.stateName(st), if (st == "done") "late" else "notice")
                 OChip(Market.catName(m.s("cat")))
-                m.s("region")?.takeIf { it.isNotEmpty() }?.let { OChip(t(it)) }
+                Place.text(m).takeIf { it.isNotEmpty() }?.let { OChip(it) }
                 Text((m.s("byName") ?: "") + " · " + mDay10(m), fontSize = 13.sp, color = sem.muted, modifier = Modifier.weight(1f))
                 if (mine && !locked) OutlinedButton({ onEdit(m) }) { Text(t("수정")) }
             }
@@ -444,7 +457,10 @@ private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObjec
     var busy by remember { mutableStateOf(false) }
     var photoMenu by remember { mutableStateOf(false) }
     // ★ 4.102 — 올릴 때 그 사람 나라의 화폐 단위를 함께 담는다. 안 담으면 볼 때 알 길이 없다
-    val cur = remember { if (m != null) (m["cur"] as? JsonPrimitive)?.takeIf { it.isString }?.content else Gear.curNow() }
+    // ★ 옛 5.69 — 나라 → 지역. 새 글은 배의 나라·지역, 옛 글은 그 글에 적힌 것(없으면 지역으로 나라를 안다)
+    var mcc by remember { mutableStateOf(if (m != null) Place.cc(m) else Place.defaultCc()) }
+    var mrg by remember { mutableStateOf(if (m != null) (m.s("region") ?: "") else Place.defaultRegion(Place.defaultCc(), Store.boatNowOrNull())) }
+    var cur by remember { mutableStateOf(if (m != null) (m["cur"] as? JsonPrimitive)?.takeIf { it.isString }?.content else Gear.curNow()) }
     val pk = rememberPicker(true) { files ->
         resizeEach(files) { url -> photos = (photos + url).take(5) }
     }
@@ -466,7 +482,7 @@ private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObjec
         busy = true
         scope.launch {
             val nm = m?.s("byName") ?: Me.name()
-            val region = News.boatRegion(Store.boat.first())
+            val (cc2, region) = Place.clean(mcc, mrg)
             // 사진은 창고로 보내고 주소만 문서에 남긴다
             val st = Photos.store(photos.take(5))
             if (!st.ok) {
@@ -490,16 +506,16 @@ private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObjec
                 put("photos", JsonArray(st.photos.map { JsonPrimitive(it) }))
                 put("thumbs", JsonArray(st.thumbs.map { JsonPrimitive(it) }))
                 put("likeN", if (m != null) mLikeN(m) else 0)
-                put("region", region)
+                put("cc", cc2); put("region", region)
                 put("by", m?.s("by") ?: Me.uid())
                 put("byName", nm)
                 put("ts", m?.s("ts") ?: News.isoNow())
                 put("reports", m?.get("reports") as? JsonObject ?: JsonObject(emptyMap()))
                 put("reportN", (m?.get("reportN") as? JsonPrimitive)?.doubleOrNull?.toInt() ?: 0)
                 put("hidden", m?.let { Market.isHidden(it) } ?: false)
-                if (cur != null) put("cur", cur)
-                // ★ 찾기용 조각. 이것이 없으면 서버에서 영영 안 찾힌다
-                put("kw", JsonArray(Kw.of(tt, nm, region).map { JsonPrimitive(it) }))
+                put("cur", cur ?: Gear.curNow())
+                // ★ 찾기용 조각. 이것이 없으면 서버에서 영영 안 찾힌다 (옛 5.69 — 나라·지역 이름으로)
+                put("kw", JsonArray(Kw.of(tt, nm, Place.text(JsonObject(mapOf("cc" to JsonPrimitive(cc2), "region" to JsonPrimitive(region))))).map { JsonPrimitive(it) }))
             }
             try {
                 Market.put(body)
@@ -526,11 +542,16 @@ private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObjec
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Market.CATS.forEach { c -> FilterChip(cat == c.v, { cat = c.v }, { Text(t(c.name)) }) }
             }
+            // 옛 itemSetCc — 나라를 바꾸면 지역은 그 나라 것으로 새로 고른다. 돈 단위도 그 나라 것으로
+            PickField("국가", Cc.options(Store.cc()).map { Opt(it.first, it.second, tr = false) }, mcc) { v ->
+                mcc = v; mrg = Place.defaultRegion(v, Store.boatNowOrNull()); cur = if (v.isNotEmpty()) Gear.curForCc(v) else Gear.curNow() }
+            if (Place.regions(mcc).isNotEmpty())
+                PickField("지역", Place.regions(mcc).map { Opt(it.first, it.second, tr = false) }, mrg) { mrg = it }
             OutlinedTextField(if (free || offer) "" else price, {
                 price = it.filter { ch -> ch.isDigit() || ch == '.' }
                 errPrice = ""
             }, Modifier.fillMaxWidth(), label = { Text(t("가격")) }, placeholder = { Text(t("숫자만")) }, singleLine = true, enabled = !(free || offer),
-                suffix = { Text(Gear.curNow()) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                suffix = { Text(if (mcc.isNotEmpty()) Gear.curForCc(mcc) else Gear.curNow()) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 isError = errPrice.isNotEmpty(), supportingText = if (errPrice.isNotEmpty()) ({ Text(errPrice) }) else null, textStyle = big)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 // 무료 나눔과 가격 제안은 같이 켤 수 없다

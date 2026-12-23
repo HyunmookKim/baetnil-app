@@ -57,6 +57,8 @@ struct MarketView: View {
     @ObservedObject private var st = Store.shared
     @ObservedObject private var tr = Tr.shared
     @State private var cat = ""
+    @State private var mcc = ""      // ★ 옛 5.69 marketCc · marketRegion — 나라 → 지역 거르기
+    @State private var mrg = ""
     @State private var q = ""
     @State private var found: [J]?
     @State private var finding = false
@@ -134,6 +136,7 @@ struct MarketView: View {
         let canMod = news.admin != nil && news.isAdmin("postDel")
         return all.filter { !Market.isHidden($0) || canMod }
             .filter { cat.isEmpty || $0.s("cat") == cat }
+            .filter { Place.match($0, mcc, mrg) }
             .filter { Market.match($0, q) }
             // 판 물건은 뒤로 보낸다. 아직 살 수 있는 것이 먼저다
             .sorted { a, b in
@@ -146,6 +149,12 @@ struct MarketView: View {
         let got = Lists.fresh("market") || !Lists.rows("market").isEmpty
         let rows = rowsNow()
         Chips(list: [("", "전체")] + Market.CATS.map { ($0.v, $0.name) }, sel: cat) { cat = $0 }
+        // ★ 옛 5.69 placeBar — 나라 띠 → (나라를 고르면) 그 나라 지역 띠. 글이 있는 나라·지역만
+        let allRows = Hide.filterMuted(Lists.rows("market"))
+        let pcs = Place.ccsIn(allRows)
+        if !pcs.isEmpty { Chips(list: [("", "전체")] + pcs.map { ($0, Cc.name($0)) }, sel: mcc) { mcc = $0; mrg = "" } }
+        let prs = mcc.isEmpty ? [] : Place.regionsIn(allRows, mcc)
+        if !prs.isEmpty { Chips(list: [("", "전 지역")] + prs, sel: mrg) { mrg = $0 } }
         // 옛 앱 .qbox — 어두운 테마에서 .roundedBorder 는 검은 상자가 된다
         SearchBox(ph: I18n.t("물건 이름 · 내용으로 찾기"), q: $q).padding(.horizontal, 14).padding(.vertical, 8)
         // ★ 옛 앱 장터에는 머리줄 단추가 없다 — 떠 있는 「+ 내 물건 팔기」 하나 (아래 .fabActs)
@@ -191,6 +200,9 @@ private struct MarketRowV: View {
         let tsrc = thumbOf(m, 0)
         let stt = m.s("state") ?? ""
         let t0 = tr.row("market", m.id, "title", m.s("title"))
+        let ptx = Place.text(m)
+        let pl: String = ptx.isEmpty ? "" : " · " + ptx
+        let sub: String = " · " + Market.catName(m.s("cat")) + pl + " · " + mDay10(m)
         HStack(spacing: 10) {
             if !tsrc.isEmpty { PhotoImg(src: tsrc, want: 160).frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 8)) }
             VStack(alignment: .leading, spacing: 3) {
@@ -200,7 +212,7 @@ private struct MarketRowV: View {
                     Text(t0.isEmpty ? I18n.t("제목 없음") : t0).fontWeight(.bold).lineLimit(2)
                 }
                 (Text(Market.priceText(m).isEmpty ? I18n.t("가격 미정") : Market.priceText(m)).fontWeight(.bold).foregroundColor(Sem.cur.text)
-                 + Text(" · " + Market.catName(m.s("cat")) + ((m.s("region") ?? "").isEmpty ? "" : " · " + I18n.t(m.s("region")!)) + " · " + mDay10(m)))
+                 + Text(sub))
                     .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
             }
             Spacer(minLength: 0)
@@ -247,7 +259,7 @@ private struct MarketOpenView: View {
                     HStack(spacing: 6) {
                         if !stt.isEmpty && stt != "sale" { OChip(s: Market.stateName(stt), kind: stt == "done" ? "late" : "notice") }
                         OChip(s: Market.catName(x.s("cat")))
-                        if let r = x.s("region"), !r.isEmpty { OChip(s: I18n.t(r)) }
+                        if !Place.text(x).isEmpty { OChip(s: Place.text(x)) }      // 옛 5.69 placeText
                         Text((x.s("byName") ?? "") + " · " + mDay10(x)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                         Spacer(minLength: 0)
                         if mine && !st.locked { Button(I18n.t("수정")) { onEdit(x) }.buttonStyle(.bordered) }
@@ -439,6 +451,9 @@ private struct MarketWriteView: View {
     @State private var contact: String
     @State private var note: String
     @State private var photos: [String]
+    @State private var pcc: String      // ★ 옛 5.69 — 나라 → 지역, 돈 단위는 나라를 따른다
+    @State private var region: String
+    @State private var cur: String?
     @State private var errTitle = ""
     @State private var errPrice = ""
     @State private var busy = false
@@ -462,6 +477,19 @@ private struct MarketWriteView: View {
         _contact = State(initialValue: m?.s("contact") ?? "")
         _note = State(initialValue: m?.s("note") ?? "")
         _photos = State(initialValue: Photos.strs(m?.o["photos"]))
+        let c0 = m != nil ? Place.cc(m) : Place.defaultCc()
+        _pcc = State(initialValue: c0)
+        _region = State(initialValue: m != nil ? (m!.s("region") ?? "") : Place.defaultRegion(c0, Store.shared.boat))
+        _cur = State(initialValue: m != nil ? (m!.o["cur"] as? String) : Gear.curNow())
+    }
+    // 옛 itemSetCc — 나라를 바꾸면 지역은 그 나라 것으로 새로 고른다. 돈 단위도 그 나라 것으로
+    @ViewBuilder private var placePicks: some View {
+        PickField(label: "국가", opts: Cc.options(st.cc).map { GOpt(v: $0.0, name: $0.1, tr: false) }, cur: pcc) { v in
+            pcc = v; region = Place.defaultRegion(v, st.boat); cur = v.isEmpty ? Gear.curNow() : Gear.curForCc(v)
+        }
+        if !Place.regions(pcc).isEmpty {
+            PickField(label: "지역", opts: Place.regions(pcc).map { GOpt(v: $0.0, name: $0.1, tr: false) }, cur: region) { region = $0 }
+        }
     }
     var body: some View {
         NavigationStack {
@@ -472,12 +500,13 @@ private struct MarketWriteView: View {
                     field("제목", "예: 야마하 9.9마력 선외기", $title, err: errTitle)
                     Text(I18n.t("품목")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                     Chips(list: Market.CATS.map { ($0.v, $0.name) }, sel: cat) { cat = $0 }
+                    placePicks
                     VStack(alignment: .leading, spacing: 4) {
                         Text(I18n.t("가격")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                         HStack {
                             TextField(I18n.t("숫자만"), text: (free || offer) ? .constant("") : $price).font(.system(size: 16)).textFieldStyle(.oldBox)
                                 .keyboardType(.decimalPad).disabled(free || offer)
-                            Text(Gear.curNow())
+                            Text(pcc.isEmpty ? Gear.curNow() : Gear.curForCc(pcc))
                         }
                         if !errPrice.isEmpty { Text(errPrice).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
                     }
@@ -586,9 +615,9 @@ private struct MarketWriteView: View {
         busy = true
         let old = m
         let nm = old?.s("byName") ?? Me.name()
-        let region = News.boatRegion(st.boat)
-        // ★ 4.102 — 올릴 때 그 사람 나라의 화폐 단위를 함께 담는다. 안 담으면 볼 때 알 길이 없다
-        let cur: String? = old != nil ? (old!.o["cur"] as? String) : Gear.curNow()
+        let (cc2, region) = Place.clean(pcc, self.region)
+        // ★ 4.102 — 올릴 때 그 사람 나라의 화폐 단위를 함께 담는다. 안 담으면 볼 때 알 길이 없다 (5.69 — 나라를 따른다)
+        let cur = self.cur ?? Gear.curNow()
         Task {
             // 사진은 창고로 보내고 주소만 문서에 남긴다
             let sto = await Photos.store(Array(photos.prefix(5)))
@@ -608,15 +637,15 @@ private struct MarketWriteView: View {
                 "note": note.trimmingCharacters(in: .whitespacesAndNewlines),
                 "photos": sto.photos, "thumbs": sto.thumbs,
                 "likeN": old.map { mLikeN($0) } ?? 0,
-                "region": region,
+                "cc": cc2, "region": region,
                 "by": old?.s("by") ?? Me.uid(), "byName": nm,
                 "ts": old?.s("ts") ?? ISO8601DateFormatter.ms.string(from: Date()),
                 "reports": (old?.o["reports"] as? [String: Any]) ?? [String: Any](),
                 "reportN": Int(Pub.num(old?.o["reportN"]) ?? 0),
                 "hidden": old.map { Market.isHidden($0) } ?? false,
                 // ★ 찾기용 조각. 이것이 없으면 서버에서 영영 안 찾힌다
-                "kw": Kw.of(tt, nm, region)]
-            if let cur { nb["cur"] = cur }
+                "kw": Kw.of(tt, nm, Place.text(J(o: ["cc": cc2, "region": region])))]
+            nb["cur"] = cur
             do {
                 try await Market.put(nb)
                 onSaved(J(o: nb))
