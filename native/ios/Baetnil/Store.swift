@@ -540,6 +540,7 @@ final class Store: ObservableObject {
             if let id {
                 let sy = Sync(db: db, cloud: cloud)
                 try await sy.pull(id)
+                await sy.gonePrune(id)   // 옛 gonePrune — 반 년 지난 완전삭제 표를 걷어낸다 (받은 뒤 · 올리기 전)
                 do {
                     let skipped = try await sy.push(id)
                     if out.err == nil, !skipped.isEmpty { out.status = "동기화됨 (권한 없는 것 제외)"; out.skipped = Array(skipped).sorted() }

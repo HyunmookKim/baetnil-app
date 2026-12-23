@@ -19,7 +19,7 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
     //   그냥 폰에서 지우면 다음 받아오기에 클라우드 것이 되돌아온다 → 「지움」(deleted) 으로 찍어 올린다.
     //   올리기(push)가 클라우드 문서를 지우고, 다 지워지면 폰 줄도 없앤다. 다른 기기는 다음 전체 받기에서 같이 사라진다.
     //   (반 년 지나면 휴지통에 묶어 둔 기록이 되살아날 길은 옛 앱과 같다 — 그때는 그 기록도 다른 기기에서 이미 사라졌다)
-    private suspend fun gonePrune(boatId: String) {
+    suspend fun gonePrune(boatId: String) {
         val now = System.currentTimeMillis()
         for (coll in listOf("trash", "mrtrash")) dao.all(boatId, coll).forEach { r ->
             if (r.deleted) return@forEach

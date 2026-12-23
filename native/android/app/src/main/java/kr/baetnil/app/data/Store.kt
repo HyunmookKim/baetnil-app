@@ -441,6 +441,7 @@ object Store {
         cur.value?.let { id ->
             val sy = Sync(db.recs(), c)
             sy.pull(id)
+            sy.gonePrune(id)   // 옛 gonePrune — 반 년 지난 완전삭제 표를 걷어낸다 (받은 뒤 · 올리기 전)
             var skipped = emptySet<String>()
             try { skipped = sy.push(id) } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 lastErr = errLine(e); warn = "동기화 실패 · 눌러서 확인"; status.value = warn!!
