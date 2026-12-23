@@ -40,7 +40,13 @@ enum OldColor {
     }
     private static func black(_ r: Int, _ g: Int, _ b: Int, _ a: Double) -> ((Int, Int, Int), Double) {
         let (L, A, B) = toOklab(r, g, b)
-        if L > 0.42 { return ((r, g, b), a) }
+        // ★ 옛 5.71 — 검정 화면에서 밝은 글씨·아이콘이 노을의 푸른 회색 그대로였다. 푸른 기(색상 200~290°, 채도 0.1 아래)만 뺀다
+        if L > 0.42 {
+            let C0 = hypot(A, B)
+            let deg = (atan2(B, A) * 180 / Double.pi + 360).truncatingRemainder(dividingBy: 360)
+            if C0 < 0.1 && deg >= 200 && deg <= 290 { return (fromOklab(L, A * 0.12, B * 0.12), a) }
+            return ((r, g, b), a)
+        }
         let C = hypot(A, B), h = atan2(B, A)
         if a < 0.999 && L > 0.05 { return (fromOklab(0.235, C * 0.10 * cos(h), C * 0.10 * sin(h)), max(a, 0.92)) }
         let L2 = max(0.0, (L - 0.12) * 1.05), C2 = C * 0.12

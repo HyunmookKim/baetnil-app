@@ -154,7 +154,9 @@ fun Shell(onSignOut: () -> Unit) {
         },
         bottomBar = {
             // 옛 앱 #tabbar — 노을 #081020. 흰색 · 검정은 btThemeCss 가 화면 바탕색(흰 · 검정)으로 비치게 한다(5.39)
-            val tabDim = if (lookOf(Store.theme.collectAsState().value) == Look.Light) androidx.compose.ui.graphics.Color(0xFF61778A) else androidx.compose.ui.graphics.Color(0xFF4A5F72)
+            // ★ 옛 5.71 — 검정에서는 아래 탭 아이콘도 푸른 기를 뺀다 (#4A5F72 → 옛 black() #5A5D5F)
+            val lkNow = lookOf(Store.theme.collectAsState().value)
+            val tabDim = androidx.compose.ui.graphics.Color(if (lkNow == Look.Light) 0xFF61778A else if (lkNow == Look.Black) 0xFF5A5D5F else 0xFF4A5F72)
             NavigationBar(containerColor = when (lookOf(Store.theme.collectAsState().value)) { Look.Sunset -> androidx.compose.ui.graphics.Color(0xFF081020); Look.Black -> androidx.compose.ui.graphics.Color(0xFF000000); else -> androidx.compose.ui.graphics.Color(0xFFFFFFFF) }) {
                 val newsDot = kr.baetnil.app.data.News.fresh.collectAsState().value || kr.baetnil.app.data.News.wxOn.collectAsState().value
                 Main.entries.forEach { m ->

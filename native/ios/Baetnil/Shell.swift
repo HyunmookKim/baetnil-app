@@ -219,7 +219,8 @@ struct ShellView: View {
         let s = Sem.cur
         let black = s.bg == Sem.black.bg
         let c: Color = !s.dark ? .white : black ? .black : Color(red: 4 / 255, green: 12 / 255, blue: 21 / 255)
-        let dim = s.dark ? Color(hex: 0x4A5F72) : Color(hex: 0x61778A)
+        // ★ 옛 5.71 — 검정에서는 아래 탭 아이콘도 푸른 기를 뺀다 (#4A5F72 → 옛 black() #5A5D5F)
+        let dim = !s.dark ? Color(hex: 0x61778A) : (s.bg == Sem.black.bg ? Color(hex: 0x5A5D5F) : Color(hex: 0x4A5F72))
         return HStack(spacing: 0) {
             ForEach(MainTab.allCases) { m in
                 let on = main == m

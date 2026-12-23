@@ -31,7 +31,8 @@ val LocalSem = staticCompositionLocalOf { Sem(Color(0xFFF05B52), Color(0xFFE8B33
 //   흰색 → rgba(1,1,1,.05)(흰 바탕 위 #F2F2F2), 검정 → rgba(255,255,255,.05)(검정 바탕 위 #0D0D0D). 옛 사진에서 잰 값과 같다.
 private fun semOf(l: Look) = when (l) {
     Look.Sunset -> Sem(Color(0xFFF05B52), Color(0xFFE8B33C), Color(0xFF46B87C), Color(0xFF8AA0B4), Color(0x0DFFFFFF), Color(0xFF1B2E3E), Look.Sunset)
-    Look.Black -> Sem(Color(0xFFF05B52), Color(0xFFE8B33C), Color(0xFF46B87C), Color(0xFF8AA0B4), Color(0x0DFFFFFF), Color(0xFF101214), Look.Black)
+    // ★ 옛 5.71 — 검정에서 밝은 글씨의 푸른 기를 뺀다 (#8AA0B4 → #9B9DA0 · #D6E2EC → #DFE0E1 · #9CC6E8 → #BCC1C5 · #F1F7FC → #F5F6F7, 옛 black() 셈 그대로)
+    Look.Black -> Sem(Color(0xFFF05B52), Color(0xFFE8B33C), Color(0xFF46B87C), Color(0xFF9B9DA0), Color(0x0DFFFFFF), Color(0xFF101214), Look.Black)
     Look.Light -> Sem(Color(0xFF830007), Color(0xFF461000), Color(0xFF004F0F), Color(0xFF233E55), Color(0x0D010101), Color(0xFFDAF0FF), Look.Light)
 }
 
@@ -47,9 +48,9 @@ fun BaetnilTheme(look: Look, size: String = "normal", content: @Composable () ->
         // 검정 — 같은 색을 옛 앱 black() 으로
         Look.Black -> darkColorScheme(background = Color(0xFF000000), surface = Color(0xFF040505), surfaceVariant = Color(0xFF090B0C),
             surfaceContainer = Color(0xFF1D1E20), surfaceContainerHigh = Color(0xFF1D1E20), outline = Color(0xFF101214), outlineVariant = Color(0xFF101214),
-            onBackground = Color(0xFFD6E2EC), onSurface = Color(0xFFD6E2EC), onSurfaceVariant = Color(0xFF8AA0B4),
-            primary = Color(0xFF9CC6E8), onPrimary = Color(0xFF010101), primaryContainer = Color(0xFF14171A), onPrimaryContainer = Color(0xFFF1F7FC),
-            secondaryContainer = Color(0xFF14171A), onSecondaryContainer = Color(0xFFF1F7FC), error = Color(0xFFE4756A))
+            onBackground = Color(0xFFDFE0E1), onSurface = Color(0xFFDFE0E1), onSurfaceVariant = Color(0xFF9B9DA0),
+            primary = Color(0xFFBCC1C5), onPrimary = Color(0xFF010101), primaryContainer = Color(0xFF14171A), onPrimaryContainer = Color(0xFFF5F6F7),
+            secondaryContainer = Color(0xFF14171A), onSecondaryContainer = Color(0xFFF5F6F7), error = Color(0xFFE4756A))
         // 흰색 — 같은 색을 옛 앱 light() 로
         Look.Light -> lightColorScheme(background = Color(0xFFFFFFFF), surface = Color(0xFFEBEFF4), surfaceVariant = Color(0xFFDDF3FF),
             surfaceContainer = Color(0xFFDDF3FF), surfaceContainerHigh = Color(0xFFDDF3FF), outline = Color(0xFFDAF0FF), outlineVariant = Color(0xFFDAF0FF),

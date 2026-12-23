@@ -12,8 +12,9 @@ struct Sem {
     static let sunset = Sem(bg: Color(hex: 0x081521), card: Color.white.opacity(0.05), line: Color(hex: 0x1B2E3E), text: Color(hex: 0xD6E2EC),
         muted: Color(hex: 0x8AA0B4), accent: Color(hex: 0x9CC6E8), red: Color(hex: 0xF05B52), amber: Color(hex: 0xE8B33C), green: Color(hex: 0x46B87C),
         tab: Color(hex: 0x081020), dark: true)
-    static let black = Sem(bg: Color(hex: 0x000000), card: Color.white.opacity(0.05), line: Color(hex: 0x101214), text: Color(hex: 0xD6E2EC),
-        muted: Color(hex: 0x8AA0B4), accent: Color(hex: 0x9CC6E8), red: Color(hex: 0xF05B52), amber: Color(hex: 0xE8B33C), green: Color(hex: 0x46B87C),
+    // ★ 옛 5.71 — 검정에서 밝은 글씨의 푸른 기를 뺀다 (옛 black() 셈 그대로: #D6E2EC → #DFE0E1 · #8AA0B4 → #9B9DA0 · #9CC6E8 → #BCC1C5)
+    static let black = Sem(bg: Color(hex: 0x000000), card: Color.white.opacity(0.05), line: Color(hex: 0x101214), text: Color(hex: 0xDFE0E1),
+        muted: Color(hex: 0x9B9DA0), accent: Color(hex: 0xBCC1C5), red: Color(hex: 0xF05B52), amber: Color(hex: 0xE8B33C), green: Color(hex: 0x46B87C),
         tab: Color(hex: 0x0B0D0F), dark: true)
     static let light = Sem(bg: Color(hex: 0xFFFFFF), card: Color(hex: 0x010101).opacity(0.05), line: Color(hex: 0xDAF0FF), text: Color(hex: 0x040E17),
         muted: Color(hex: 0x233E55), accent: Color(hex: 0x002347), red: Color(hex: 0x830007), amber: Color(hex: 0x461000), green: Color(hex: 0x004F0F),

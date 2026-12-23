@@ -43,7 +43,13 @@ object OldColor {
     }
     private fun black(r: Int, g: Int, b: Int, a: Double): Pair<IntArray, Double> {
         val (L, A, B) = toOklab(r, g, b).let { Triple(it[0], it[1], it[2]) }
-        if (L > 0.42) return intArrayOf(r, g, b) to a
+        // ★ 옛 5.71 — 검정 화면에서 밝은 글씨·아이콘이 노을의 푸른 회색 그대로였다. 푸른 기(색상 200~290°, 채도 0.1 아래)만 뺀다.
+        //   빨강·초록·노랑(경고·완료·주의)은 뜻이 있는 색이라 그대로 둔다
+        if (L > 0.42) {
+            val C0 = hypot(A, B); val deg = (Math.toDegrees(atan2(B, A)) + 360) % 360
+            if (C0 < 0.1 && deg >= 200 && deg <= 290) return fromOklab(L, A * 0.12, B * 0.12) to a
+            return intArrayOf(r, g, b) to a
+        }
         val C = hypot(A, B); val h = atan2(B, A)
         if (a < 0.999 && L > 0.05) return fromOklab(0.235, C * 0.10 * cos(h), C * 0.10 * sin(h)) to max(a, 0.92)
         val L2 = max(0.0, (L - 0.12) * 1.05); val C2 = C * 0.12
