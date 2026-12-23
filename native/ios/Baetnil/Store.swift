@@ -334,6 +334,8 @@ final class Store: ObservableObject {
         if uid == nil, let b = cur { Task { @MainActor in _ = await Store.shared.fuelMarkAt(b); _ = Store.shared.voyHoursFill(b) } }
         guard let me = uid else { status = Photos.isOnline ? "로그인" : "오프라인 · 로컬"; lastErr = nil; return }
         if running { again = true; return }
+        // ★★★ 옛 4.137 — 들어올 때 앞사람 배를 내린다. 반드시 받아오기 · 올리기보다 **먼저**
+        if authUid != me { authUid = me; unstashBoats(me); dropOtherBoats(me) }
         claimSolo(me)
         running = true; again = false; status = "연결 중…"
         let cur = self.cur
@@ -600,6 +602,99 @@ final class Store: ObservableObject {
         }
     }
 
+    // ══ 옛 4.132 dropGuestBoats · 4.137 dropOtherBoats · stashBoat · unstashBoats · boatOwnedBy (안드로이드 Store 와 같다)
+    //   ★ 지우는 것이 아니라 **내리는 것**이다 — 다시 로그인하면 클라우드에서 그대로 돌아온다. 내 배(선주) · 주인 없는 배는 안 건드린다.
+    private var authUid: String?      // 이번에 켠 뒤 본 계정 (옛 onAuth 가 한 번씩 부르던 자리)
+    func signedOut(_ was: String?) { authUid = nil; dropGuestBoats(was) }
+    private func boatOwnedBy(_ b: [String: Any], _ uid: String?) -> Bool {
+        guard let uid else { return true }                                  // 로컬 전용
+        let mem = b["members"] as? [String: Any] ?? [:]
+        if mem.isEmpty { return true }                                      // 아직 클라우드에 안 올라간 배
+        let rid = mem[uid] as? String
+        if let rid, let rk = (b["ranks"] as? [String: Any])?[rid] as? [String: Any] { return (rk["owner"] as? Bool) == true }
+        return rid == "owner"
+    }
+    private func dropBoatsDone(_ gone: [String]) {
+        let rows = (try? db.q.read { d in try BoatRow.fetchAll(d) }) ?? []
+        if let c = cur, gone.contains(c) {
+            cur = rows.first?.id
+            if let f = cur { UserDefaults.standard.set(f, forKey: "bt_curboat") } else { UserDefaults.standard.removeObject(forKey: "bt_curboat") }
+        }
+        // 다시 로그인하면 처음부터 받아오게 한다 (옛 clearSyncBase)
+        try? db.q.write { d in try d.execute(sql: "DELETE FROM syncstate") }
+    }
+    private func dropAll(_ id: String) {
+        try? db.q.write { d in
+            try Rec.filter(Column("boatId") == id).deleteAll(d)
+            try d.execute(sql: "DELETE FROM syncstate WHERE boatId = ?", arguments: [id])
+            _ = try BoatRow.deleteOne(d, key: id)
+        }
+    }
+    // 로그아웃하면 남의 배는 이 기기에서 내린다 (옛 dropGuestBoats(lastUid)) — 내 배는 안 지운다. 이 앱은 로그인 없이도 쓴다
+    @discardableResult func dropGuestBoats(_ uid: String?) -> Int {
+        let rows = (try? db.q.read { d in try BoatRow.fetchAll(d) }) ?? []
+        let gone = rows.filter { !boatOwnedBy(JSONText.obj($0.json), uid) }.map { $0.id }
+        if gone.isEmpty { return 0 }
+        for id in gone { dropAll(id) }
+        dropBoatsDone(gone)
+        return gone.count
+    }
+    // 들어올 때 내리기 — 주인 없는 배는 이 사람 것이 되므로 안 건드리고, 내가 구성원이 아닌 배만
+    @discardableResult private func dropOtherBoats(_ uid: String) -> Int {
+        let rows = (try? db.q.read { d in try BoatRow.fetchAll(d) }) ?? []
+        var gone: [String] = []
+        for b in rows {
+            let o = JSONText.obj(b.json)
+            let mem = o["members"] as? [String: Any] ?? [:]
+            if mem.isEmpty || mem[uid] != nil { continue }
+            gone.append(b.id)
+            // ★★★ 아직 클라우드에 못 올린 배는 **지우지 않는다** — 목록에서만 내리고 자료는 넣어 둔다 (기록이 하나라도 못 올라갔으면)
+            let bid = b.id
+            let left = (try? db.q.read { d in try Rec.filter(Column("boatId") == bid && (Column("dirty") == true || Column("deleted") == true)).fetchCount(d) }) ?? 0
+            if b.dirty || left > 0 {
+                stashBoat(o, b.json)
+                try? db.q.write { d in _ = try BoatRow.deleteOne(d, key: bid) }
+                continue
+            }
+            dropAll(bid)
+        }
+        if gone.isEmpty { return 0 }
+        dropBoatsDone(gone)
+        return gone.count
+    }
+    // 넣어 둔 배 — 클라우드에 못 올린 채 내려간 배를 주인 uid 밑에 적어 둔다 (옛 STASH_KEY 'bt_stash'). 기록은 기기 DB 에 그대로 있다
+    private func stashAll() -> [String: Any] { JSONText.obj(UserDefaults.standard.string(forKey: "bt_stash") ?? "{}") }
+    private func stashBoat(_ o: [String: Any], _ json: String) {
+        let owners = Array((o["members"] as? [String: Any] ?? [:]).keys)
+        if owners.isEmpty { return }
+        var all = stashAll()
+        let id = Val.str(o["id"])
+        for u in owners {
+            var arr = ((all[u] as? [Any]) ?? []).filter { Val.str(($0 as? [String: Any])?["id"]) != id }
+            arr.append(JSONText.obj(json))
+            all[u] = arr
+        }
+        UserDefaults.standard.set(JSONText.str(all), forKey: "bt_stash")
+    }
+    // 주인이 돌아왔다. 넣어 둔 배를 도로 꺼낸다
+    @discardableResult private func unstashBoats(_ uid: String) -> Int {
+        var all = stashAll()
+        let list = ((all[uid] as? [Any]) ?? []).compactMap { $0 as? [String: Any] }
+        if list.isEmpty { return 0 }
+        let have = Set(((try? db.q.read { d in try BoatRow.fetchAll(d) }) ?? []).map { $0.id })
+        var n = 0
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        for b in list {
+            let id = Val.str(b["id"])
+            if id.isEmpty || have.contains(id) { continue }
+            let row = BoatRow(id: id, json: JSONText.str(b), updatedAt: now, dirty: true)
+            try? db.q.write { d in try row.save(d) }
+            n += 1
+        }
+        all.removeValue(forKey: uid)
+        UserDefaults.standard.set(JSONText.str(all), forKey: "bt_stash")
+        return n
+    }
     // ⓪ 로그인 전에 만든 배는 주인이 없다. 처음 로그인한 사람을 선주로 잡는다 (옛 앱 onAuth — 등급이 없으면 기본 등급을 깐다)
     private func claimSolo(_ me: String) {
         let nm = MyName.get()
