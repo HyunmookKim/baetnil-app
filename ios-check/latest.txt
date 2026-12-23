@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #649
+워크플로: iOS build check (ios-check) #647
 결과: success
-커밋: cb95137 새 앱: 옛 5.69 오픈스트리트맵 타일 기한 (tileOsm · tileFresh) · 한국 바다일 때만 한국 물때 받기 …
-시작: 2026-12-23T06:55:56Z · 끝: 2026-12-23T07:07:54Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51270700770
+커밋: ebcc203 새 앱: 옛 5.69 장터 나라 → 지역 고르기 · 나라별 돈 단위 (두 앱)
+시작: 2026-12-23T06:50:17Z · 끝: 2026-12-23T07:09:43Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51269760776
 
 ── 작업: build → success
   1. Set up job → success
