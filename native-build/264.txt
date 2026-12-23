@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #264
+결과: success
+커밋: 261816d 웹 5.67 옮김: 로그인 안 했어도 남이 옮겨 둔 번역은 읽어 보여 줌 (함수는 안 부름 · 빠진 칸 다시 부르기는 로그인…
+시작: 2026-12-23T06:39:35Z · 끝: 2026-12-23T07:00:49Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51267971383
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
