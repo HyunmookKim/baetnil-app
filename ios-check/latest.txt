@@ -1,8 +1,21 @@
-워크플로: iOS build check (ios-check) #637
-결과: failure
-커밋: aa56370 물품을 기기에 못 넣으면 알림 (옛 saveLocal — 저장 공간 부족)
-시작: 2026-12-22T14:48:58Z · 끝: 2026-12-22T16:16:47Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51087012816
+워크플로: iOS build check (ios-check) #638
+결과: success
+커밋: ca52fcd 180일 지난 완전삭제 표 걷어내기 (옛 gonePrune) — 「지움」으로 찍어 올려 클라우드에서도 지움, 받아오기에 되살…
+시작: 2026-12-23T05:59:13Z · 끝: 2026-12-23T06:02:31Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51261269350
 
-── 작업: build → cancelled
-
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success
