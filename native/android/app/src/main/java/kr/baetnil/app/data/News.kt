@@ -482,7 +482,15 @@ object News {
     fun catName(c: String?): String { val k = c ?: ""; return t(NEWS_CAT_KEY[k] ?: k) }
     // 해외 소식은 모아 올 때 한국어 제목(t_ko)이 함께 붙는다 (옛 앱 newsTitle · newsSum)
     fun title(n: JsonObject) = (if (I18n.lang() == "ko") (n.s("t_ko")?.ifEmpty { null } ?: n.s("title")) else (n.s("title")?.ifEmpty { null } ?: n.s("t_ko"))) ?: ""
-    fun sum(n: JsonObject) = (if (I18n.lang() == "ko") (n.s("s_ko")?.ifEmpty { null } ?: n.s("summary")) else (n.s("summary")?.ifEmpty { null } ?: n.s("s_ko"))) ?: ""
+    fun sum(n: JsonObject): String {
+        if (I18n.lang() == "ko") return (n.s("s_ko")?.ifEmpty { null } ?: n.s("summary")) ?: ""
+        n.s("summary")?.takeIf { it.isNotEmpty() }?.let { return it }
+        // ★★★ 옛 5.69 — 해외 기사 요약은 한국어(s_ko)로만 만든다. 영·일·러 화면에서 옮길 길이 없으면(로그인 전이고
+        //   옮겨 둔 것도 없으면) 한국어 요약을 내보이지 않는다 — 못 읽는 글 대신 제목만. (새 앱은 뉴스 옮김을 안 담는다)
+        val k = n.s("s_ko") ?: ""
+        if (k.isEmpty()) return ""
+        return if (Me.uid().isNotEmpty()) k else ""
+    }
     // 첫 칸 이름 — 보는 사람 말이 곧 그 나라다 (옛 앱 NEWS_HOME)
     private val NEWS_HOME = mapOf("ko" to "대한민국 소식", "ja" to "일본 소식", "ru" to "러시아 소식", "en" to "영어권 소식")
     fun homeName() = t(NEWS_HOME[I18n.lang()] ?: "대한민국 소식")

@@ -553,7 +553,15 @@ final class News: ObservableObject {
     private static func ne(_ s: String?) -> String? { (s ?? "").isEmpty ? nil : s }
     // 해외 소식은 모아 올 때 한국어 제목(t_ko)이 함께 붙는다 (옛 앱 newsTitle · newsSum)
     static func title(_ n: J) -> String { (I18n.lang() == "ko" ? (ne(n.s("t_ko")) ?? n.s("title")) : (ne(n.s("title")) ?? n.s("t_ko"))) ?? "" }
-    static func sum(_ n: J) -> String { (I18n.lang() == "ko" ? (ne(n.s("s_ko")) ?? n.s("summary")) : (ne(n.s("summary")) ?? n.s("s_ko"))) ?? "" }
+    static func sum(_ n: J) -> String {
+        if I18n.lang() == "ko" { return (ne(n.s("s_ko")) ?? n.s("summary")) ?? "" }
+        if let s = ne(n.s("summary")) { return s }
+        // ★★★ 옛 5.69 — 해외 기사 요약은 한국어(s_ko)로만 만든다. 영·일·러 화면에서 옮길 길이 없으면(로그인 전이고
+        //   옮겨 둔 것도 없으면) 한국어 요약을 내보이지 않는다 — 못 읽는 글 대신 제목만. (새 앱은 뉴스 옮김을 안 담는다)
+        let k = n.s("s_ko") ?? ""
+        if k.isEmpty { return "" }
+        return Me.uid().isEmpty ? "" : k
+    }
     // 첫 칸 이름 — 보는 사람 말이 곧 그 나라다 (옛 앱 NEWS_HOME)
     private static let NEWS_HOME = ["ko": "대한민국 소식", "ja": "일본 소식", "ru": "러시아 소식", "en": "영어권 소식"]
     static func homeName() -> String { I18n.t(NEWS_HOME[I18n.lang()] ?? "대한민국 소식") }
