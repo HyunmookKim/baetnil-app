@@ -57,6 +57,19 @@ final class Cloud: @unchecked Sendable {
 
     func pullColl(_ boatId: String, _ coll: String) async throws -> Pulled { try await full(boatId, coll) }
 
+    // ★ 옛 cloud.pull 의 seeded — 이 배의 meta/info 문서가 있으면 「클라우드에 이 배의 자료가 있다」 (옛 meta.exists())
+    func seeded(_ boatId: String) async throws -> Bool {
+        do { return try await db.collection("boats").document(boatId).collection("meta").document("info").getDocument().exists }
+        // 읽을 권한이 없으면 모른다 — 「없다」 로 치지 않는다 (모르는 것을 비었다고 하면 사람이 덮어쓴다)
+        catch let e as NSError where e.domain == FirestoreErrorDomain && e.code == FirestoreErrorCode.permissionDenied.rawValue { return true }
+    }
+    // ★ 옛 cloud.push 의 meta — '배 정보' 쓰기 권한이 있을 때만 (크루원에게는 없다). 개수 네 가지와 올린 시각
+    func pushMeta(_ boatId: String, _ ic: Int, _ tc: Int, _ mc: Int, _ rc: Int) async throws {
+        let body: [String: Any] = ["updatedAt": ISO8601DateFormatter.ms.string(from: Date()), "itemCount": ic, "trashCount": tc,
+                                   "maintCount": mc, "repairCount": rc]
+        try await db.collection("boats").document(boatId).collection("meta").document("info").setData(body)
+    }
+
     func push(_ boatId: String, sets: [String: [String: [String: Any]]], dels: [String: [String]]) async -> (Set<String>, [String: String]) {
         let stamp = Track.iso(Int64((Date().timeIntervalSince1970 * 1000).rounded(.down)))
         var ok = Set<String>(); var failed: [String: String] = [:]

@@ -311,6 +311,7 @@ object Store {
         // 받아오기가 아직 안 끝났으면 지금은 못 나간다 — 올렸다고 하면 거짓말이다 (끝나면 kick 이 한 번 더 돈다)
         if (job?.isActive == true) { again = true; kr.baetnil.app.ui.Say.tell(t("클라우드에서 내려받는 중입니다. 끝나면 이어서 업로드합니다.")); return }
         lastErr = null
+        seedForce = true
         job = scope.launch {
             var fail: String? = null
             try { refresh() } catch (e: CancellationException) { throw e } catch (e: Exception) {
@@ -441,10 +442,15 @@ object Store {
         //    받기가 안 되면 위(kick)에서 옛 cloudErrText 로, 올리기가 안 되면 옛 pushNow 처럼 「동기화 실패 · 눌러서 확인」
         cur.value?.let { id ->
             val sy = Sync(db.recs(), c)
-            sy.pull(id)
+            val seeded = sy.pull(id)
             sy.gonePrune(id)   // 옛 gonePrune — 반 년 지난 완전삭제 표를 걷어낸다 (받은 뒤 · 올리기 전)
+            // ★ 옛 pushNow 의 meta: canPush('meta') — '배 정보' 쓰기 권한
+            val metaOk = Perm.can(boatDoc(id), "boat", "write")
+            // ★ 옛 cloudSeedCheck — 클라우드가 비었으면(meta/info 없음) 이 기기 것을 올릴지 먼저 묻는다
+            val go = if (seeded) true else seedCheck(sy, id)
+            if (!seeded && !go) { warn = "클라우드 비어있음"; status.value = warn!! }     // 옛 cloudPull — setSync('클라우드 비어있음')
             var skipped = emptySet<String>()
-            try { skipped = sy.push(id) } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            if (go) try { skipped = sy.push(id, metaOk); if (!seeded && seedAll == id) { seedAll = null; seedAskMark(id, true) } } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 lastErr = errLine(e); warn = "동기화 실패 · 눌러서 확인"; status.value = warn!!
                 // ★ 옛 pushNow — 왜 안 되는지 한 번은 알려 준다. 조용히 실패하는 것이 가장 나쁘다. 몇 건이 남았는지도 센다
                 if (!pushErrShown) {
@@ -471,6 +477,31 @@ object Store {
         if (warn == null) { lastErr = null; status.value = "동기화됨" }     // 옛 cloudPull 끝 setSync('동기화됨')
     }
 
+    // ── 옛 cloudSeedAsked · seedAskMark · cloudSeedCheck
+    //   표는 올리기가 성공한 뒤에만 찍는다 (옛 2.5 — 확인을 누르기 전에 찍어서 올리기가 실패해도 다시 안 물었다)
+    private fun seedAsked(id: String) = prefs.getString("bt_seedask", null) == id
+    private fun seedAskMark(id: String, on: Boolean) { prefs.edit().apply { if (on) putString("bt_seedask", id) else remove("bt_seedask") }.apply() }
+    @Volatile var seedForce = false       // 옛 syncUp(pushFree) — 설정에서 손으로 누른 「클라우드에 올리기」 는 묻지 않고 다 올린다
+    private var seedAll: String? = null   // 이번에 「올리기」 를 고른 배 — 올리기가 되면 표를 찍는다
+    private val seedNo = HashMap<String, Long>()   // 「닫기」 를 고른 배 → 그때 시각. 옛 앱처럼 그 뒤에 고친 것이 생기면 올린다
+    // 돌려주는 값: 지금 올려도 되는가
+    private suspend fun seedCheck(sy: Sync, id: String): Boolean {
+        if (seedForce) { seedForce = false; sy.markAll(id); return true }
+        // 옛 — 보기 전용이면 묻지도 올리지도 않는다 (옛 pushNow: unlocked)
+        if (locked.value) return true
+        seedNo[id]?.let { at -> return db.recs().pending(id).any { it.updatedAt > at } }
+        if (seedAsked(id)) return true
+        val n = sy.seedCount(id)
+        if (n == 0) return true
+        val ok = withContext(Dispatchers.Main) {
+            kr.baetnil.app.ui.Say.ask(t("클라우드에 이 배의 자료가 없습니다.") + "\n\n"
+                + kr.baetnil.app.I18n.tsub("이 기기의 기록 {n}건을 올릴까요?", mapOf("n" to n)) + "\n"
+                + t("올린 후에는 다시 묻지 않습니다. 메뉴 › 설정 › 클라우드에 올리기 에서 언제든 올릴 수 있습니다."), ok = t("올리기@@클라우드"))
+        }
+        if (!ok) { seedNo[id] = System.currentTimeMillis(); return false }
+        seedNo.remove(id); sy.markAll(id); seedAll = id
+        return true
+    }
     private var pushErrShown = false      // 옛 pushErrShown — 올리기 실패는 한 번만 크게 말한다
     private var permSkipShown = false     // 옛 permSkipShown — 권한 없어 못 올린 것도 한 번만
     private var boatErrShown = false      // 옛 saveBoatCloud 의 알림 — 켤 때마다 한 번만

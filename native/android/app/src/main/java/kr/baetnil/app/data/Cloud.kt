@@ -67,6 +67,20 @@ class Cloud(private val db: FirebaseFirestore = FirebaseFirestore.getInstance())
 
     suspend fun pullColl(boatId: String, coll: String): Pulled = full(boatId, coll)
 
+    // ★ 옛 cloud.pull 의 seeded — 이 배의 meta/info 문서가 있으면 「클라우드에 이 배의 자료가 있다」 (옛 meta.exists())
+    suspend fun seeded(boatId: String): Boolean = try {
+        db.collection("boats").document(boatId).collection("meta").document("info").get().await().exists()
+    } catch (e: com.google.firebase.firestore.FirebaseFirestoreException) {
+        // 읽을 권한이 없으면 모른다 — 「없다」 로 치지 않는다 (모르는 것을 비었다고 하면 사람이 덮어쓴다)
+        if (e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED) true else throw e
+    }
+    // ★ 옛 cloud.push 의 meta — '배 정보' 쓰기 권한이 있을 때만 (크루원에게는 없다). 개수 네 가지와 올린 시각
+    suspend fun pushMeta(boatId: String, itemCount: Int, trashCount: Int, maintCount: Int, repairCount: Int) {
+        db.collection("boats").document(boatId).collection("meta").document("info").set(mapOf(
+            "updatedAt" to Instant.now().toString(), "itemCount" to itemCount, "trashCount" to trashCount,
+            "maintCount" to maintCount, "repairCount" to repairCount)).await()
+    }
+
     // 올리기 — sets: 칸 → (id → 문서), dels: 칸 → id 목록. 돌려주는 값: 올라간 칸 · 실패한 칸
     suspend fun push(boatId: String, sets: Map<String, Map<String, JsonObject>>, dels: Map<String, List<String>>): Pair<Set<String>, Map<String, String>> {
         val stamp = Instant.now().toString().let { if (it.length == 20) it.dropLast(1) + ".000Z" else it.substring(0, 23) + "Z" }

@@ -14,6 +14,23 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
         push(boatId)
     }
 
+    // ★ 옛 cloudSeedCheck 가 세는 기록 — 물품 · 휴지통(보이는 것) · 정비 · 수리 · 항해 · 연료 · 가동 · 연락처 · 문서 · 체크리스트 ·
+    //   수납칸 · 도형 · 게시판 · 리뷰 · 일정. 물품만 보면 안 된다 (정비·항해일지·체크리스트만 있는 배도 올려야 한다)
+    private val SEED_COLLS = listOf("items","maint","repair","voyage","fuel","runs","contacts","vdocs","checkt",
+        "lockers","shapes","posts","reviews","scheds")
+    private suspend fun live(boatId: String, coll: String) = dao.all(boatId, coll).filter { !it.deleted }
+    private suspend fun trashShown(boatId: String) = live(boatId, "trash").count { r ->
+        runCatching { Json.parse(r.json).jsonObject }.getOrNull()?.b("gone") != true }
+    suspend fun seedCount(boatId: String): Int = SEED_COLLS.sumOf { live(boatId, it).size } + trashShown(boatId)
+    // 옛 앱 — 클라우드가 비었으면 기준값이 {} 라서 올리기가 이 기기의 것을 **모두** 올린다. 새 앱은 줄마다 표를 다시 찍는다
+    suspend fun markAll(boatId: String) {
+        for (coll in Cloud.COLLS) { val rs = dao.all(boatId, coll).filter { !it.deleted && !it.dirty }; if (rs.isNotEmpty()) dao.putAll(rs.map { it.copy(dirty = true) }) }
+    }
+    // 옛 cloud.push 의 meta/info — 개수는 그때의 물품 · 보이는 휴지통 · 정기점검 · 수리
+    suspend fun pushMeta(boatId: String) {
+        cloud.pushMeta(boatId, live(boatId, "items").size, trashShown(boatId), live(boatId, "maint").size, live(boatId, "repair").size)
+    }
+
     // ★ 옛 gonePrune — 반 년(180일) 넘은 표(완전삭제 자국 gone)는 걷어낸다. 묘비를 영원히 들고 있지 않는다.
     //   옛 앱은 휴지통 배열에서 빼고 배열째 올렸다. 새 앱은 표 한 줄이 클라우드 문서 하나라서,
     //   그냥 폰에서 지우면 다음 받아오기에 클라우드 것이 되돌아온다 → 「지움」(deleted) 으로 찍어 올린다.
@@ -31,7 +48,9 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
     }
     private val GONE_MS = 180L * 86_400_000L
 
-    suspend fun pull(boatId: String) {
+    // 돌려주는 값: 옛 r.seeded — 클라우드에 이 배의 자료가 있는가 (meta/info)
+    suspend fun pull(boatId: String): Boolean {
+        val seeded = cloud.seeded(boatId)
         val base = dao.states(boatId).associateBy { it.coll }
         val got = cloud.pull(boatId, base)
         for ((coll, p) in got) {
@@ -39,6 +58,7 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
             merge(boatId, coll, p)
             if (dao.count(boatId, coll) != p.n) merge(boatId, coll, cloud.pullColl(boatId, coll))
         }
+        return seeded
     }
 
     private suspend fun merge(boatId: String, coll: String, p: Cloud.Pulled) {
@@ -99,13 +119,14 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
 
     // 옛 pushNow — 작성 권한이 없어 못 올린 칸은 돌려준다(「동기화됨 (권한 없는 것 제외)」).
     //   다른 까닭으로 막힌 칸은 이름을 말해 준다: 「차단된 자료: {what} — {why}」 ('알 수 없는 오류' 는 아무 도움이 안 된다)
-    suspend fun push(boatId: String): Set<String> {
+    // meta: 옛 canPush('meta') — '배 정보' 쓰기 권한이 있으면 올릴 때마다 meta/info 도 함께 쓴다 (이것이 있어야 「클라우드에 자료가 있다」)
+    suspend fun push(boatId: String, meta: Boolean = false): Set<String> {
         val pend = dao.pending(boatId)
         if (pend.isEmpty()) return emptySet()
         val sets = pend.filter { !it.deleted }.groupBy { it.coll }
             .mapValues { (_, v) -> v.associate { it.id to Json.parse(it.json).jsonObject } }
         val dels = pend.filter { it.deleted }.groupBy { it.coll }.mapValues { (_, v) -> v.map { it.id } }
-        val (ok, failed) = cloud.push(boatId, sets, dels)
+        val (ok, failed0) = cloud.push(boatId, sets, dels)
         // 올리는 사이에 또 고쳤으면(updatedAt 이 바뀜) 그대로 둔다 — 다음에 또 올린다
         val nowRows = pend.map { it.coll }.toSet().flatMap { dao.all(boatId, it) }.associateBy { it.coll + "/" + it.id }
         pend.filter { it.coll in ok }.forEach { r ->
@@ -113,6 +134,8 @@ class Sync(private val dao: RecDao, private val cloud: Cloud) {
             if (n.updatedAt != r.updatedAt) return@forEach
             if (r.deleted) dao.drop(boatId, r.coll, r.id) else dao.put(n.copy(dirty = false))
         }
+        val failed = failed0.toMutableMap()
+        if (meta) try { pushMeta(boatId) } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; failed["meta"] = e.message ?: e.toString() }
         val denied = failed.filterValues { it.contains("PERMISSION_DENIED", true) || it.contains("permission-denied", true) }.keys
         val bad = failed - denied
         if (bad.isNotEmpty()) throw Exception(kr.baetnil.app.I18n.tsub("차단된 자료: {what} — {why}", mapOf(

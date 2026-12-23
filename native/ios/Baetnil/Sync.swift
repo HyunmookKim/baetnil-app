@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import FirebaseFirestore
 
 // ★ 폰 DB ↔ 서버 맞추기 — 안드로이드 Sync.kt 와 같은 차례: ① 받아서 합친다(폰에서 고친 것은 안 덮음) ② 그다음 올린다.
 //   지운 문서는 서버에 자국이 안 남으므로 합친 뒤 개수가 다르면 그 칸만 통째로 다시 받는다.
@@ -51,7 +52,35 @@ final class Sync: @unchecked Sendable {
     // 옛 pushNow 의 throw new Error('차단된 자료: {what} — {why}') — 글은 화면 쪽(Store.errLine)에서 만든다
     struct Blocked: Error { let colls: [String]; let why: String }
 
-    func pull(_ boatId: String) async throws {
+    // ★ 옛 cloudSeedCheck 가 세는 기록 — 물품 · 휴지통(보이는 것) · 정비 · 수리 · 항해 · 연료 · 가동 · 연락처 · 문서 · 체크리스트 ·
+    //   수납칸 · 도형 · 게시판 · 리뷰 · 일정 (안드로이드 Sync.seedCount 와 같다)
+    private static let SEED_COLLS = ["items","maint","repair","voyage","fuel","runs","contacts","vdocs","checkt",
+                                     "lockers","shapes","posts","reviews","scheds"]
+    private func live(_ boatId: String, _ coll: String) async -> [Rec] {
+        (try? await db.q.read { d in try Rec.filter(Column("boatId") == boatId && Column("coll") == coll && Column("deleted") == false).fetchAll(d) }) ?? []
+    }
+    private func trashShown(_ boatId: String) async -> Int { await live(boatId, "trash").filter { (JSONText.obj($0.json)["gone"] as? Bool) != true }.count }
+    func seedCount(_ boatId: String) async -> Int {
+        var n = await trashShown(boatId)
+        for c in Sync.SEED_COLLS { n += await live(boatId, c).count }
+        return n
+    }
+    // 옛 앱 — 클라우드가 비었으면 기준값이 {} 라서 올리기가 이 기기의 것을 **모두** 올린다. 새 앱은 줄마다 표를 다시 찍는다
+    func markAll(_ boatId: String) async {
+        try? await db.q.write { d in
+            for var r in try Rec.filter(Column("boatId") == boatId && Column("deleted") == false && Column("dirty") == false).fetchAll(d)
+            where Cloud.colls.contains(r.coll) { r.dirty = true; try r.save(d) }
+        }
+    }
+    // 옛 cloud.push 의 meta/info — 개수는 그때의 물품 · 보이는 휴지통 · 정기점검 · 수리
+    func pushMeta(_ boatId: String) async throws {
+        let ic = await live(boatId, "items").count, tc = await trashShown(boatId)
+        let mc = await live(boatId, "maint").count, rc = await live(boatId, "repair").count
+        try await cloud.pushMeta(boatId, ic, tc, mc, rc)
+    }
+    // 돌려주는 값: 옛 r.seeded — 클라우드에 이 배의 자료가 있는가 (meta/info)
+    @discardableResult func pull(_ boatId: String) async throws -> Bool {
+        let seeded = try await cloud.seeded(boatId)
         let base = try await db.q.read { d in try SyncState.filter(Column("boatId") == boatId).fetchAll(d) }
         let got = try await cloud.pull(boatId, base: Dictionary(uniqueKeysWithValues: base.map { ($0.coll, $0) }))
         for (coll, p) in got {
@@ -60,6 +89,7 @@ final class Sync: @unchecked Sendable {
             let n = try await db.q.read { d in try Rec.filter(Column("boatId") == boatId && Column("coll") == coll && Column("deleted") == false).fetchCount(d) }
             if Int64(n) != p.n { try await merge(boatId, coll, try await cloud.pullColl(boatId, coll)) }
         }
+        return seeded
     }
 
     private func merge(_ boatId: String, _ coll: String, _ p: Cloud.Pulled) async throws {
@@ -116,13 +146,21 @@ final class Sync: @unchecked Sendable {
     }
 
     // 옛 pushNow — 작성 권한이 없어 못 올린 칸은 돌려준다(「동기화됨 (권한 없는 것 제외)」). 다른 까닭으로 막힌 칸은 Blocked 로 알린다
-    func push(_ boatId: String) async throws -> Set<String> {
+    // meta: 옛 canPush('meta') — '배 정보' 쓰기 권한이 있으면 올릴 때마다 meta/info 도 함께 쓴다 (이것이 있어야 「클라우드에 자료가 있다」)
+    func push(_ boatId: String, meta: Bool = false) async throws -> Set<String> {
         guard let pend = try? await db.q.read({ d in
             try Rec.filter(Column("boatId") == boatId && (Column("dirty") == true || Column("deleted") == true)).fetchAll(d)
         }), !pend.isEmpty else { return [] }
         var sets: [String: [String: [String: Any]]] = [:]; var dels: [String: [String]] = [:]
         for r in pend { if r.deleted { dels[r.coll, default: []].append(r.id) } else { sets[r.coll, default: [:]][r.id] = JSONText.obj(r.json) } }
-        let (ok, failed) = await cloud.push(boatId, sets: sets, dels: dels)
+        let (ok, failed0) = await cloud.push(boatId, sets: sets, dels: dels)
+        var failed = failed0
+        if meta {
+            do { try await pushMeta(boatId) } catch {
+                let e = error as NSError
+                failed["meta"] = (e.domain == FirestoreErrorDomain && e.code == FirestoreErrorCode.permissionDenied.rawValue ? "permission-denied — " : "") + error.localizedDescription
+            }
+        }
         // 올리는 사이에 또 고쳤으면(updatedAt 이 바뀜) 그대로 둔다 — 다음에 또 올린다
         try? await db.q.write { d in
             for r in pend where ok.contains(r.coll) {

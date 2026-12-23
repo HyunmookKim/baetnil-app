@@ -360,6 +360,7 @@ final class Store: ObservableObject {
         // 받아오기가 아직 안 끝났으면 지금은 못 나간다 — 올렸다고 하면 거짓말이다 (끝나면 한 번 더 돈다)
         if running { again = true; Say.tell(I18n.t("클라우드에서 내려받는 중입니다. 끝나면 이어서 업로드합니다.")); return }
         lastErr = nil
+        seedForce = true
         whenDone.append { _ in
             if let e = Store.shared.lastErr { Say.tell(Store.upFail(e), big: true) }
             else { Say.tell(I18n.t("이 기기의 기록을 클라우드에 올렸습니다."), kind: "good") }
@@ -441,6 +442,37 @@ final class Store: ObservableObject {
         var ok = true; var status = "동기화됨"; var err: (any Error)? = nil
         // 옛 pushNow · saveBoatCloud 가 한 번은 크게 하던 말의 재료 — 배 정보 못 올림 · 기록 못 올림(남은 건수) · 권한 없어 못 올린 자료
         var boatFail = false; var pushFail = false; var unsent = 0; var skipped: [String] = []
+    }
+    // ── 옛 cloudSeedAsked · seedAskMark · cloudSeedCheck (안드로이드 Store.seedCheck 와 같다)
+    //   표는 올리기가 성공한 뒤에만 찍는다 (옛 2.5 — 확인을 누르기 전에 찍어서 올리기가 실패해도 다시 안 물었다)
+    var seedForce = false                  // 옛 syncUp(pushFree) — 설정에서 손으로 누른 「클라우드에 올리기」 는 묻지 않고 다 올린다
+    private var seedAll: String?           // 이번에 「올리기」 를 고른 배 — 올리기가 되면 표를 찍는다
+    private var seedNo: [String: Int64] = [:]   // 「닫기」 를 고른 배 → 그때 시각. 옛 앱처럼 그 뒤에 고친 것이 생기면 올린다
+    static func metaOk(_ id: String) -> Bool { Perm.can(Store.shared.boatDoc(id), "boat", "write") }
+    static func seedDone(_ id: String) {
+        let s = Store.shared
+        if s.seedAll == id { s.seedAll = nil; UserDefaults.standard.set(id, forKey: "bt_seedask") }
+    }
+    // 돌려주는 값: 지금 올려도 되는가
+    static func seedCheck(_ sy: Sync, _ id: String) async -> Bool {
+        let s = Store.shared
+        if s.seedForce { s.seedForce = false; await sy.markAll(id); return true }
+        if s.locked { return true }      // 옛 — 보기 전용이면 묻지 않는다 (옛 cloudSeedCheck: unlocked)
+        if let at = s.seedNo[id] {
+            let n = (try? await LocalDb.shared.q.read { d in
+                try Rec.filter(Column("boatId") == id && (Column("dirty") == true || Column("deleted") == true) && Column("updatedAt") > at).fetchCount(d) }) ?? 0
+            return n > 0
+        }
+        if UserDefaults.standard.string(forKey: "bt_seedask") == id { return true }
+        let n = await sy.seedCount(id)
+        if n == 0 { return true }
+        var m: String = I18n.t("클라우드에 이 배의 자료가 없습니다.") + "\n\n"
+        m += I18n.tsub("이 기기의 기록 {n}건을 올릴까요?", ["n": n]) + "\n"
+        m += I18n.t("올린 후에는 다시 묻지 않습니다. 메뉴 › 설정 › 클라우드에 올리기 에서 언제든 올릴 수 있습니다.")
+        let ok = await Say.ask(m, ok: I18n.t("올리기@@클라우드"))
+        if !ok { s.seedNo[id] = Int64(Date().timeIntervalSince1970 * 1000); return false }
+        s.seedNo[id] = nil; await sy.markAll(id); s.seedAll = id
+        return true
     }
     private var pushErrShown = false      // 옛 pushErrShown — 올리기 실패는 한 번만 크게 말한다
     private var permSkipShown = false     // 옛 permSkipShown — 권한 없어 못 올린 것도 한 번만
@@ -540,16 +572,23 @@ final class Store: ObservableObject {
             //    받기가 안 되면 아래 catch(옛 cloudErrText)로, 올리기가 안 되면 옛 pushNow 처럼 「동기화 실패 · 눌러서 확인」
             if let id {
                 let sy = Sync(db: db, cloud: cloud)
-                try await sy.pull(id)
+                let seeded = try await sy.pull(id)
                 await sy.gonePrune(id)   // 옛 gonePrune — 반 년 지난 완전삭제 표를 걷어낸다 (받은 뒤 · 올리기 전)
-                do {
-                    let skipped = try await sy.push(id)
+                // ★ 옛 pushNow 의 meta: canPush('meta') — '배 정보' 쓰기 권한
+                let metaOk = await Store.metaOk(id)
+                // ★ 옛 cloudSeedCheck — 클라우드가 비었으면(meta/info 없음) 이 기기 것을 올릴지 먼저 묻는다
+                var go = true
+                if !seeded { go = await Store.seedCheck(sy, id) }
+                if !seeded && !go { out.status = "클라우드 비어있음" }     // 옛 cloudPull — setSync('클라우드 비어있음')
+                if go { do {
+                    let skipped = try await sy.push(id, meta: metaOk)
+                    if !seeded { await Store.seedDone(id) }
                     if out.err == nil, !skipped.isEmpty { out.status = "동기화됨 (권한 없는 것 제외)"; out.skipped = Array(skipped).sorted() }
                 } catch {
                     out.status = "동기화 실패 · 눌러서 확인"; out.err = error; out.pushFail = true
                     let left = (try? await db.q.read { d in try Rec.filter(Column("boatId") == id && Column("dirty") == true).fetchCount(d) }) ?? 0
                     out.unsent = left
-                }
+                } }
             }
             return out
         } catch { return SyncOut(ok: false, status: "", err: error) }
