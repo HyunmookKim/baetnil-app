@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #260
+결과: success
+커밋: 55919ea 웹 5.72 옮김: 내 배 갈래 정비 맨 앞 · 처음은 정비 · 마지막 칸 기억(bt_boatsub), 로그인 안 했으면 머…
+시작: 2026-12-23T06:25:43Z · 끝: 2026-12-23T06:43:40Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51265661875
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
