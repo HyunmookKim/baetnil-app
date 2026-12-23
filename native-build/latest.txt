@@ -1,10 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #271
+워크플로: 새 앱 빌드 (native-build) #272
 결과: failure
-커밋: 2b05cae 새 앱: 옛 뉴스 자동 번역 그대로 (newsTrAuto · newsShow · newsTrBar · 원문 보기 · 번역 보…
-시작: 2026-12-23T07:27:06Z · 끝: 2026-12-23T07:42:08Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51276011671
-
-── 작업: ios → cancelled
+커밋: 55ea0fd 새 앱(아이폰): News.swift 머리 주석을 뉴스 자동 번역이 들어간 지금에 맞게 고침
+시작: 2026-12-23T07:32:13Z · 끝: 2026-12-23T07:47:16Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51276883803
 
 ── 작업: android → success
   1. Set up job → success
@@ -16,3 +14,5 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → cancelled
+
