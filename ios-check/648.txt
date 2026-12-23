@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #648
+결과: failure
+커밋: 2d9ccd4 새 앱: 옛 5.69 정박지 나라 안 지역 띠 (spotRgBar · setSpotRg, 두 앱)
+시작: 2026-12-23T06:52:56Z · 끝: 2026-12-23T07:22:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51270206472
+
+── 작업: build → cancelled
+
