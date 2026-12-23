@@ -144,6 +144,24 @@ object Tiles {
     private const val WEEK = 7L * 24 * 3600 * 1000
     private val ua = "Baetnil/" + BuildConfig.VERSION_NAME + " (Android; +https://baetnil.com)"
 
+    // ★★★ 옛 5.69 tileOsm · tileFresh — 오픈스트리트맵 타일 이용 규칙: 기기에 둔 타일은 서버가 준 기한(Cache-Control max-age ·
+    //   Expires)까지만, 못 읽으면 7일까지만 쓴다. 기한 지난 것은 인터넷이 없어도 꺼내지 않고 지운다 (오프라인 사용 금지).
+    //   오픈시맵(바다 표지) 타일은 이 규칙 밖이라 예전대로 둔다.
+    private fun isOsm(url: String) = Regex("//tile\\.openstreetmap\\.org/").containsMatchIn(url)
+    private fun untilOf(cn: HttpURLConnection): Long {
+        val now = System.currentTimeMillis()
+        val ma = Regex("max-age=(\\d+)").find(cn.getHeaderField("Cache-Control") ?: "")?.groupValues?.get(1)?.toLongOrNull()
+        val d = cn.getHeaderFieldDate("Date", 0L)
+        if (ma != null && d > 0) return d + ma * 1000
+        val ex = cn.getHeaderFieldDate("Expires", 0L)
+        return if (ex > 0) ex else now + WEEK
+    }
+    private fun fresh(f: File, osm: Boolean): Boolean {
+        if (!f.exists()) return false
+        if (!osm) return System.currentTimeMillis() - f.lastModified() < WEEK
+        val u = runCatching { File(f.path + ".at").readText().trim().toLong() }.getOrNull() ?: (f.lastModified() + WEEK)
+        return System.currentTimeMillis() < u
+    }
     fun get(url: String): ImageBitmap? = mem.get(url)
     fun isBad(url: String) = synchronized(bad) { url in bad }
     fun want(c: Context, url: String) {
@@ -151,10 +169,13 @@ object Tiles {
         synchronized(busy) { if (url in busy || url in bad) return; busy.add(url) }
         val dir = File(c.cacheDir, "tiles").apply { mkdirs() }
         val f = File(dir, url.hashCode().toUInt().toString(16) + "_" + url.length + ".png")
+        val osm = isOsm(url)
         scope.launch {
             try {
                 var bmp: ImageBitmap? = null
-                if (f.exists() && System.currentTimeMillis() - f.lastModified() < WEEK)
+                // ★ 5.69 — 기한 지난 오픈스트리트맵 타일은 지운다
+                if (osm && f.exists() && !fresh(f, true)) { f.delete(); File(f.path + ".at").delete() }
+                if (fresh(f, osm))
                     bmp = runCatching { BitmapFactory.decodeFile(f.path)?.asImageBitmap() }.getOrNull()
                 if (bmp == null) gate.withPermit {
                     val cn = URL(url).openConnection() as HttpURLConnection
@@ -164,15 +185,15 @@ object Tiles {
                         if (cn.responseCode == 200) {
                             val bytes = cn.inputStream.use { it.readBytes() }
                             bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-                            if (bmp != null) runCatching { f.writeBytes(bytes) }
+                            if (bmp != null) runCatching { f.writeBytes(bytes); if (osm) File(f.path + ".at").writeText(untilOf(cn).toString()) }
                         } else if (cn.responseCode == 404) synchronized(bad) { bad.add(url) }
                     } finally { cn.disconnect() }
                 }
                 // 인터넷이 없으면 오래된 사본이라도 보여 준다 (배 위)
-                if (bmp == null && f.exists()) bmp = runCatching { BitmapFactory.decodeFile(f.path)?.asImageBitmap() }.getOrNull()
+                if (bmp == null && f.exists() && (!osm || fresh(f, true))) bmp = runCatching { BitmapFactory.decodeFile(f.path)?.asImageBitmap() }.getOrNull()
                 if (bmp != null) { mem.put(url, bmp); tick.value++ }
             } catch (_: Throwable) {
-                if (f.exists()) runCatching { BitmapFactory.decodeFile(f.path)?.asImageBitmap() }.getOrNull()?.let { mem.put(url, it); tick.value++ }
+                if (f.exists() && (!osm || fresh(f, true))) runCatching { BitmapFactory.decodeFile(f.path)?.asImageBitmap() }.getOrNull()?.let { mem.put(url, it); tick.value++ }
             } finally { synchronized(busy) { busy.remove(url) } }
         }
     }

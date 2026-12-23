@@ -139,6 +139,14 @@ object Wx {
     fun hourVal(part: JsonObject?, k: String, i: Int): Double? =
         (((part?.get("hourly") as? JsonObject)?.get(k) as? JsonArray)?.getOrNull(i) as? JsonPrimitive)?.doubleOrNull?.takeIf { it.isFinite() }
 
+    // ★★★ 옛 5.69 wxNeedKR — 한국 물때(tide.json 압축 421KB)는 **한국 바다일 때만** 받는다.
+    //   보는 지점이 한국 상자 안이거나, 배가 한국 해역에 있을 때. 지점도 배 자리도 모르면 예전처럼 받는다.
+    fun needKr(lat: Double?, lon: Double?, boat: JsonObject?): Boolean = runCatching {
+        if (lat != null && lon != null && Berth.countryAt(lat, lon) == "kr") return@runCatching true
+        if (News.boatRegion(boat).isNotEmpty()) return@runCatching true
+        val known = boat?.n("lat") != null && boat.n("lon") != null
+        lat == null && !known
+    }.getOrDefault(true)
     suspend fun loadTide() = withContext(Dispatchers.IO) {
         val f = File(dir, "tide.json")
         if (f.exists() && System.currentTimeMillis() - f.lastModified() < 6 * 3600_000L && tide.value != null) return@withContext

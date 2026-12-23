@@ -141,20 +141,49 @@ final class Tiles: ObservableObject {
         guard let d, let src = CGImageSourceCreateWithData(d as CFData, nil), let cg = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return nil }
         return TileImg(cg: cg)
     }
+    // ★★★ 옛 5.69 tileOsm · tileFresh — 오픈스트리트맵 타일 이용 규칙: 기기에 둔 타일은 서버가 준 기한(Cache-Control max-age ·
+    //   Expires)까지만, 못 읽으면 7일까지만 쓴다. 기한 지난 것은 인터넷이 없어도 꺼내지 않고 지운다 (오프라인 사용 금지).
+    //   오픈시맵(바다 표지) 타일은 이 규칙 밖이라 예전대로 둔다.
+    nonisolated private static func isOsm(_ url: String) -> Bool { url.contains("//tile.openstreetmap.org/") }
+    nonisolated private static func untilOf(_ r: HTTPURLResponse?) -> Date {
+        let cc = r?.value(forHTTPHeaderField: "Cache-Control") ?? ""
+        let df = DateFormatter(); df.locale = Locale(identifier: "en_US_POSIX"); df.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+        if let m = cc.range(of: "max-age=[0-9]+", options: .regularExpression), let sec = Double(cc[m].dropFirst(8)),
+           let d = df.date(from: r?.value(forHTTPHeaderField: "Date") ?? "") { return d.addingTimeInterval(sec) }
+        if let ex = df.date(from: r?.value(forHTTPHeaderField: "Expires") ?? "") { return ex }
+        return Date().addingTimeInterval(WEEK)
+    }
+    nonisolated private static func fresh(_ f: URL, _ osm: Bool) -> Bool {
+        guard let at = (try? FileManager.default.attributesOfItem(atPath: f.path))?[.modificationDate] as? Date else { return false }
+        if !osm { return Date().timeIntervalSince(at) < WEEK }
+        let side = f.appendingPathExtension("at")
+        let u = (try? String(contentsOf: side, encoding: .utf8)).flatMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+            .map { Date(timeIntervalSince1970: $0 / 1000) } ?? at.addingTimeInterval(WEEK)
+        return Date() < u
+    }
     nonisolated static func load(_ url: String) async -> (TileImg?, Bool) {
         let f = file(url)
-        if let at = (try? FileManager.default.attributesOfItem(atPath: f.path))?[.modificationDate] as? Date,
-           Date().timeIntervalSince(at) < WEEK, let im = decode(try? Data(contentsOf: f)) { return (im, false) }
+        let osm = isOsm(url)
+        // ★ 5.69 — 기한 지난 오픈스트리트맵 타일은 지운다
+        if osm && FileManager.default.fileExists(atPath: f.path) && !fresh(f, true) {
+            try? FileManager.default.removeItem(at: f); try? FileManager.default.removeItem(at: f.appendingPathExtension("at"))
+        }
+        if fresh(f, osm), let im = decode(try? Data(contentsOf: f)) { return (im, false) }
         if let u = URL(string: url) {
             var req = URLRequest(url: u, timeoutInterval: 20)
             req.setValue(ua, forHTTPHeaderField: "User-Agent")
             if let (data, resp) = try? await URLSession.shared.data(for: req) {
                 let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-                if code == 200, let im = decode(data) { try? data.write(to: f); return (im, false) }
+                if code == 200, let im = decode(data) {
+                    try? data.write(to: f)
+                    if osm { try? String(Int64(untilOf(resp as? HTTPURLResponse).timeIntervalSince1970 * 1000)).write(to: f.appendingPathExtension("at"), atomically: true, encoding: .utf8) }
+                    return (im, false)
+                }
                 if code == 404 { return (nil, true) }
             }
         }
-        // 인터넷이 없으면 오래된 사본이라도 보여 준다 (배 위)
+        // 인터넷이 없으면 오래된 사본이라도 보여 준다 (배 위) — 오픈스트리트맵 타일은 기한 안의 것만
+        if osm && !fresh(f, true) { return (nil, false) }
         return (decode(try? Data(contentsOf: f)), false)
     }
     nonisolated static func osm(_ z: Int, _ x: Int, _ y: Int) -> String { "https://tile.openstreetmap.org/\(z)/\(x)/\(y).png" }

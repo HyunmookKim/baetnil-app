@@ -48,7 +48,7 @@ struct WxView: View {
         }
         .loginAsk(gate)
         .task(id: place) {
-            if let p = place { await w.load(p.lat, p.lon); await w.loadTide(); await cur.load(p.lat, p.lon) }
+            if let p = place { await w.load(p.lat, p.lon); if Wx.needKr(p.lat, p.lon, st.boat) { await w.loadTide() }; await cur.load(p.lat, p.lon) }
             else if !wxGeoTried { wxGeoTried = true; tried = true; useGps() }
         }
     }

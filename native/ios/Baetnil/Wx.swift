@@ -158,6 +158,14 @@ final class Wx: ObservableObject {
         return v
     }
 
+    // ★★★ 옛 5.69 wxNeedKR — 한국 물때(tide.json 압축 421KB)는 **한국 바다일 때만** 받는다.
+    //   보는 지점이 한국 상자 안이거나, 배가 한국 해역에 있을 때. 지점도 배 자리도 모르면 예전처럼 받는다.
+    static func needKr(_ lat: Double?, _ lon: Double?, _ boat: J?) -> Bool {
+        if let lat, let lon, Berth.countryAt(lat, lon) == "kr" { return true }
+        if !News.boatRegion(boat).isEmpty { return true }
+        let known = boat?.n("lat") != nil && boat?.n("lon") != nil
+        return lat == nil && !known
+    }
     func loadTide() async {
         let f = dir.appendingPathComponent("tide.json")
         if tide != nil, let m = (try? FileManager.default.attributesOfItem(atPath: f.path))?[.modificationDate] as? Date, Date().timeIntervalSince(m) < 6 * 3600 { return }

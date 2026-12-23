@@ -85,7 +85,7 @@ fun WxScreen(onLogin: () -> Unit) {
     val fix = rememberFix("현재 위치 날씨·물때")
     // 옛 앱 wxUseGPS — 받으면 「현재 위치」 를 보는 곳으로 둔다(목록에는 넣지 않는다). 못 받으면 화면이 까닭을 말한다.
     fun useGps() { busy = true; fix(false, 300000L) { ll -> busy = false; if (ll != null) Spots.useGps(ll.lat, ll.lon, t("현재 위치")) } }
-    LaunchedEffect(place) { place?.let { p -> scope.launch { Wx.load(p.lat, p.lon) }; scope.launch { Wx.loadTide() }; scope.launch { Cur.load(p.lat, p.lon) } } }
+    LaunchedEffect(place) { place?.let { p -> scope.launch { Wx.load(p.lat, p.lon) }; if (Wx.needKr(p.lat, p.lon, Store.boatNowOrNull())) scope.launch { Wx.loadTide() }; scope.launch { Cur.load(p.lat, p.lon) } } }
     LaunchedEffect(place == null) { if (place == null && !wxGeoTried) { wxGeoTried = true; useGps() } }
 
     if (page == "list") { SpotList(locked, place?.id, spots, onBack = { page = "" }, onAdd = { editing = null; page = "pick" },
