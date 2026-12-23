@@ -374,6 +374,8 @@ object Store {
 
     suspend fun refresh() {
         // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
+        // ★ 옛 5.24 — 혼자 쓰는 배(동기화하지 않는다)는 받아올 것이 없으니 여기서 채운다 (fuelMarkAt → voyHoursFill)
+        if (cloud() == null || uidSafe() == null) cur.value?.let { id -> runCatching { fuelMarkAt(id); voyHoursFill(id) } }
         val c = cloud() ?: run { status.value = "오프라인 · 로컬"; lastErr = null; return }
         // ★ 옛 5.72 setSync — 로그인 안 한 사람에게 인터넷이 멀쩡한데 「오프라인」 이라고 하면 고장처럼 보인다 → 「로그인」 (누르면 계정 화면)
         val me = uidSafe() ?: run { status.value = if (Photos.online()) "로그인" else "오프라인 · 로컬"; lastErr = null; return }
@@ -444,6 +446,7 @@ object Store {
             val sy = Sync(db.recs(), c)
             val seeded = sy.pull(id)
             sy.gonePrune(id)   // 옛 gonePrune — 반 년 지난 완전삭제 표를 걷어낸다 (받은 뒤 · 올리기 전)
+            runFormatFixers(id) // 옛 runFormatFixers — 받아온 뒤에는 고치는 문을 차례로 돌리고, 고친 것은 올린다 (표를 찍어 아래 push 가 올림)
             // ★ 옛 pushNow 의 meta: canPush('meta') — '배 정보' 쓰기 권한
             val metaOk = Perm.can(boatDoc(id), "boat", "write")
             // ★ 옛 cloudSeedCheck — 클라우드가 비었으면(meta/info 없음) 이 기기 것을 올릴지 먼저 묻는다
@@ -477,6 +480,93 @@ object Store {
         if (warn == null) { lastErr = null; status.value = "동기화됨" }     // 옛 cloudPull 끝 setSync('동기화됨')
     }
 
+    // ══ 옛 FORMAT_FIXERS · runFormatFixers — 「형식을 바꿨으면 반드시 올린다」 를 한 곳에서.
+    //   받아온 뒤에 이 차례로만 돈다: ckRepair → itemRepair → fuelMarkAt → voyHoursFill
+    //   (5.24 — 옛 「지금 잔량」 의 때를 먼저 박고, 그 뒤에 빈 엔진 시간을 채운다. 거꾸로 하면 옛 잔량의 때를 엉뚱하게 되살린다)
+    //   고친 줄은 dirty 로 찍혀 같은 동기화의 올리기에 실린다. 한 문이 터져도 나머지는 돌린다.
+    private suspend fun fixPut(boat: String, coll: String, r: Rec, o: JsonObject) =
+        db.recs().put(r.copy(json = Json.str(o), updatedAt = System.currentTimeMillis(), dirty = true))
+    private suspend fun runFormatFixers(boat: String): Boolean {
+        var fixed = false
+        for ((name, f) in listOf<Pair<String, suspend () -> Boolean>>(
+            "ckRepair" to { ckRepair(boat) }, "itemRepair" to { itemRepair(boat) },
+            "fuelMarkAt" to { fuelMarkAt(boat) }, "voyHoursFill" to { voyHoursFill(boat) })) {
+            try { if (f()) fixed = true } catch (e: CancellationException) { throw e } catch (e: Exception) {
+                android.util.Log.w("baetnil", "runFormatFixers/$name: ${e.message}") }
+        }
+        return fixed
+    }
+    private suspend fun live(boat: String, coll: String) = db.recs().all(boat, coll).filter { !it.deleted }.map { it to Json.parse(it.json).jsonObject }
+    // 옛 ckRepair — 제자리를 잃은 기본 항목을 원래 목록으로 되돌린다 (기본 항목만 제자리를 안다: CK_HOME)
+    private suspend fun ckRepair(boat: String): Boolean {
+        val rows = live(boat, "checkt")
+        val ids = rows.filter { it.second.s("typ") == "list" }.map { it.second.s("id") ?: it.first.id }.toSet()
+        if (ids.isEmpty()) return false
+        val home = HashMap<String, String>(); var cur: String? = null
+        Seeds.list("CHECK_DEFAULTS").forEach { r -> if (r.s("typ") == "list") cur = r.s("id") else r.s("id")?.let { home[it] = r.s("list") ?: cur ?: "" } }
+        var fixed = false
+        rows.forEach { (r, c) ->
+            if (c.s("typ") == "list") return@forEach
+            val now = c.s("list") ?: ""
+            if (now.isNotEmpty() && now in ids) return@forEach            // 제자리에 있다
+            val h = home[c.s("id") ?: r.id] ?: return@forEach
+            if (h in ids && now != h) { fixPut(boat, "checkt", r, JsonObject(c + ("list" to JsonPrimitive(h)))); fixed = true }
+        }
+        return fixed
+    }
+    // 옛 itemRepair — 부모 상자가 없어진 아이는 윗줄로 올린다
+    private suspend fun itemRepair(boat: String): Boolean {
+        val rows = live(boat, "items").filter { (it.second["gone"] as? JsonPrimitive)?.booleanOrNull != true }
+        val alive = rows.map { it.second.s("id") ?: it.first.id }.toSet()
+        var fixed = false
+        rows.forEach { (r, i) ->
+            val p = i.s("parentId")
+            if (!p.isNullOrEmpty() && p !in alive) { fixPut(boat, "items", r, JsonObject(i + ("parentId" to JsonNull))); fixed = true }
+        }
+        return fixed
+    }
+    // 옛 fuelMarkAt — 옛 「지금 잔량」 에 되살린 때(at)를 박는다 — 한 번만. 배 설정(boat.fuelSet)에 산다
+    private suspend fun fuelMarkAt(boat: String): Boolean {
+        if (locked.value) return false
+        val b = boatDoc(boat) ?: return false
+        if (!Perm.can(b, "fuel", "write")) return false
+        val fs = Fuel.set(b); val m = fs["mark"] as? JsonObject ?: return false
+        if ((m["at"] as? JsonPrimitive)?.doubleOrNull?.isFinite() == true) return false
+        val mk = Fuel.markRaw(b) ?: return false
+        val uses = Fuel.uses(allRecs(boat, "voyage"), allRecs(boat, "runs"), System.currentTimeMillis())
+        val at = Fuel.legacyAt(mk, uses, allRecs(boat, "fuel")) ?: return false
+        saveBoatNow(JsonObject(b + ("fuelSet" to JsonObject(fs + ("mark" to JsonObject(m + ("at" to JsonPrimitive(at))))))))
+        return true
+    }
+    // ★★★ 옛 5.24 voyHoursFill — 엔진 시간이 빈 지난 항해를 출발·도착 시각으로 채운다 (사장님 결정, 2026-09-30)
+    private suspend fun voyHoursFill(boat: String): Boolean {
+        if (locked.value) return false
+        if (!Perm.can(boatDoc(boat), "voyage", "write")) return false
+        fun blank(v: JsonElement?) = v == null || v is JsonNull || (v as? JsonPrimitive)?.content?.trim().isNullOrEmpty()
+        var n = 0
+        live(boat, "voyage").forEach { (r, v) ->
+            if ((v["seed"] as? JsonPrimitive)?.booleanOrNull == true || Pub.truthy(v["plan"])) return@forEach
+            if (!blank(v["hours"]) || !blank(v["engineH"])) return@forEach
+            if (blank(v["timeOut"]) || blank(v["timeIn"])) return@forEach
+            val dayIn = Regex("^\\d{4}-\\d{2}-\\d{2}$").matches((v.s("dateIn") ?: "").trim())
+            if (!dayIn && trkSpanH(v) > 20) return@forEach
+            val sh = kr.baetnil.app.ui.Leg.sailHours(v) ?: return@forEach
+            val eh = kr.baetnil.app.ui.Leg.engineHours(v) ?: return@forEach
+            fixPut(boat, "voyage", r, JsonObject(v + mapOf("hours" to JsonPrimitive(sh), "engineH" to JsonPrimitive(eh))))
+            n++
+        }
+        if (n > 0) withContext(Dispatchers.Main) {
+            kotlinx.coroutines.delay(800)
+            kr.baetnil.app.ui.Say.tell(kr.baetnil.app.I18n.tsub("엔진 시간이 입력되지 않은 항해 {n}개를 출발·도착 시각으로 채웠습니다.", mapOf("n" to n)), kind = "good")
+        }
+        return n > 0
+    }
+    // 옛 voyTrkSpanH — 항적 첫 점과 끝 점 사이 시간
+    private fun trkSpanH(v: JsonObject): Double {
+        val ts = ((v["trk"] as? JsonArray) ?: return 0.0).mapNotNull { p -> (p as? JsonObject)?.s("t")?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() } }
+        if (ts.size < 2) return 0.0
+        return (ts.max() - ts.min()) / 3_600_000.0
+    }
     // ── 옛 cloudSeedAsked · seedAskMark · cloudSeedCheck
     //   표는 올리기가 성공한 뒤에만 찍는다 (옛 2.5 — 확인을 누르기 전에 찍어서 올리기가 실패해도 다시 안 물었다)
     private fun seedAsked(id: String) = prefs.getString("bt_seedask", null) == id

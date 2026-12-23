@@ -39,6 +39,7 @@ enum Seeds {
         return list(raw["MAINT_COMMON"]) + list(by[tb])
     }
     // 옛 앱 checkDefaults — 그 나라 것만(cc 없는 줄은 모두)
+    static func checkAll() -> [[String: Any]] { list(raw["CHECK_DEFAULTS"]) }      // 옛 CK_HOME 을 셀 때 (나라 거르기 없이)
     static func checks(_ cc: String) -> [[String: Any]] { list(raw["CHECK_DEFAULTS"]).filter { ($0["cc"] as? String).map { $0 == cc } ?? true } }
     // 옛 앱 contactDefaults — 공통 + 나라별
     static func contacts(_ cc: String) -> [[String: Any]] { list(raw["CONTACT_COMMON"]) + list((raw["CONTACT_BY_CC"] as? [String: Any])?[cc]) }

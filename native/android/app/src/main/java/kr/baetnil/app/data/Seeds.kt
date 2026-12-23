@@ -33,7 +33,7 @@ object Seeds {
         is JsonPrimitive -> if (e.isString && e.content.startsWith("\u0001")) JsonPrimitive(t(e.content.substring(1))) else e
         else -> e
     }
-    private fun list(k: String): List<JsonObject> = (data()[k] as? JsonArray)?.map { tr(it).jsonObject } ?: emptyList()
+    fun list(k: String): List<JsonObject> = (data()[k] as? JsonArray)?.map { tr(it).jsonObject } ?: emptyList()
     private fun typeBase(t: String) = if (t == "fishery") "fishing" else t
     // 옛 앱 maintDefaults — 공통 + 선종별
     fun maint(type: String): List<JsonObject> {

@@ -330,6 +330,8 @@ final class Store: ObservableObject {
     func kick() {
         // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
         // ★ 옛 5.72 setSync — 로그인 안 한 사람에게 인터넷이 멀쩡한데 「오프라인」 이라고 하면 고장처럼 보인다 → 「로그인」 (누르면 계정 화면)
+        // ★ 옛 5.24 — 혼자 쓰는 배(동기화하지 않는다)는 받아올 것이 없으니 여기서 채운다 (fuelMarkAt → voyHoursFill)
+        if uid == nil, let b = cur { Task { @MainActor in _ = await Store.shared.fuelMarkAt(b); _ = Store.shared.voyHoursFill(b) } }
         guard let me = uid else { status = Photos.isOnline ? "로그인" : "오프라인 · 로컬"; lastErr = nil; return }
         if running { again = true; return }
         claimSolo(me)
@@ -442,6 +444,107 @@ final class Store: ObservableObject {
         var ok = true; var status = "동기화됨"; var err: (any Error)? = nil
         // 옛 pushNow · saveBoatCloud 가 한 번은 크게 하던 말의 재료 — 배 정보 못 올림 · 기록 못 올림(남은 건수) · 권한 없어 못 올린 자료
         var boatFail = false; var pushFail = false; var unsent = 0; var skipped: [String] = []
+    }
+    // ══ 옛 FORMAT_FIXERS · runFormatFixers (안드로이드 Store.runFormatFixers 와 같다)
+    //   받아온 뒤에 이 차례로만 돈다: ckRepair → itemRepair → fuelMarkAt → voyHoursFill
+    //   (5.24 — 옛 「지금 잔량」 의 때를 먼저 박고, 그 뒤에 빈 엔진 시간을 채운다). 고친 줄은 dirty 로 찍혀 같은 동기화에 올라간다.
+    @discardableResult static func runFormatFixers(_ boat: String) async -> Bool {
+        let s = Store.shared
+        var fixed = false
+        if s.ckRepair(boat) { fixed = true }
+        if s.itemRepair(boat) { fixed = true }
+        if await s.fuelMarkAt(boat) { fixed = true }
+        if s.voyHoursFill(boat) { fixed = true }
+        return fixed
+    }
+    private func liveRows(_ boat: String, _ coll: String) -> [Rec] {
+        (try? db.q.read { d in try Rec.filter(Column("boatId") == boat && Column("coll") == coll && Column("deleted") == false).fetchAll(d) }) ?? []
+    }
+    private func fixPut(_ r: Rec, _ o: [String: Any]) {
+        var n = r; n.json = JSONText.str(o); n.updatedAt = Int64(Date().timeIntervalSince1970 * 1000); n.dirty = true
+        let row = n
+        try? db.q.write { d in try row.save(d) }
+    }
+    // 옛 ckRepair — 제자리를 잃은 기본 항목을 원래 목록으로 되돌린다 (기본 항목만 제자리를 안다: CK_HOME)
+    private func ckRepair(_ boat: String) -> Bool {
+        let rows = liveRows(boat, "checkt").map { ($0, JSONText.obj($0.json)) }
+        let ids = Set(rows.filter { ($0.1["typ"] as? String) == "list" }.map { Val.str($0.1["id"] ?? $0.0.id) })
+        if ids.isEmpty { return false }
+        var home: [String: String] = [:]; var cur: String?
+        for r in Seeds.checkAll() {
+            if (r["typ"] as? String) == "list" { cur = Val.str(r["id"]); continue }
+            let k = Val.str(r["id"]); if k.isEmpty { continue }
+            home[k] = (r["list"] as? String) ?? cur ?? ""
+        }
+        var fixed = false
+        for (r, c) in rows where (c["typ"] as? String) != "list" {
+            let now = Val.str(c["list"])
+            if !now.isEmpty && ids.contains(now) { continue }            // 제자리에 있다
+            guard let h = home[Val.str(c["id"] ?? r.id)], ids.contains(h), now != h else { continue }
+            var o = c; o["list"] = h; fixPut(r, o); fixed = true
+        }
+        return fixed
+    }
+    // 옛 itemRepair — 부모 상자가 없어진 아이는 윗줄로 올린다
+    private func itemRepair(_ boat: String) -> Bool {
+        let rows = liveRows(boat, "items").map { ($0, JSONText.obj($0.json)) }.filter { ($0.1["gone"] as? Bool) != true }
+        let alive = Set(rows.map { Val.str($0.1["id"] ?? $0.0.id) })
+        var fixed = false
+        for (r, i) in rows {
+            let p = Val.str(i["parentId"])
+            if !p.isEmpty && !alive.contains(p) { var o = i; o["parentId"] = NSNull(); fixPut(r, o); fixed = true }
+        }
+        return fixed
+    }
+    // 옛 fuelMarkAt — 옛 「지금 잔량」 에 되살린 때(at)를 박는다 — 한 번만. 배 설정(boat.fuelSet)에 산다
+    private func fuelMarkAt(_ boat: String) async -> Bool {
+        if locked { return false }
+        guard let b = boatDoc(boat), Perm.can(b, "fuel", "write") else { return false }
+        var fs = Fuel.set(b).o
+        guard var m = fs["mark"] as? [String: Any] else { return false }
+        if let a = Logic.pf(J(o: m), "at"), a.isFinite { return false }
+        guard let mk = Fuel.markRaw(b) else { return false }
+        let uses = Fuel.uses(allRecs(boat, "voyage"), allRecs(boat, "runs"), Date().timeIntervalSince1970 * 1000)
+        guard let at = Fuel.legacyAt(mk, uses, allRecs(boat, "fuel")) else { return false }
+        m["at"] = at; fs["mark"] = m
+        var o = b.o; o["fuelSet"] = fs
+        _ = await saveBoatNow(J(o: o))
+        return true
+    }
+    // ★★★ 옛 5.24 voyHoursFill — 엔진 시간이 빈 지난 항해를 출발·도착 시각으로 채운다 (사장님 결정, 2026-09-30)
+    private func voyHoursFill(_ boat: String) -> Bool {
+        if locked { return false }
+        guard Perm.can(boatDoc(boat), "voyage", "write") else { return false }
+        func blank(_ v: Any?) -> Bool { v == nil || v is NSNull || Val.str(v).trimmingCharacters(in: .whitespaces).isEmpty }
+        var n = 0
+        for r in liveRows(boat, "voyage") {
+            var v = JSONText.obj(r.json)
+            if (v["seed"] as? Bool) == true || Pub.truthy(v["plan"]) { continue }
+            if !blank(v["hours"]) || !blank(v["engineH"]) { continue }
+            if blank(v["timeOut"]) || blank(v["timeIn"]) { continue }
+            let di = Val.str(v["dateIn"]).trimmingCharacters(in: .whitespaces)
+            let dayIn = di.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) != nil
+            if !dayIn && Store.trkSpanH(v) > 20 { continue }
+            guard let sh = Leg.sailHours(J(o: v)), let eh = Leg.engineHours(J(o: v)) else { continue }
+            v["hours"] = sh; v["engineH"] = eh
+            fixPut(r, v); n += 1
+        }
+        if n > 0 {
+            let msg = I18n.tsub("엔진 시간이 입력되지 않은 항해 {n}개를 출발·도착 시각으로 채웠습니다.", ["n": n])
+            Task { @MainActor in try? await Task.sleep(nanoseconds: 800_000_000); Say.tell(msg, kind: "good") }
+        }
+        return n > 0
+    }
+    // 옛 voyTrkSpanH — 항적 첫 점과 끝 점 사이 시간
+    private static func trkSpanH(_ v: [String: Any]) -> Double {
+        let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let g = ISO8601DateFormatter()
+        let ts = ((v["trk"] as? [Any]) ?? []).compactMap { p -> Double? in
+            guard let s = (p as? [String: Any])?["t"] as? String, let d = f.date(from: s) ?? g.date(from: s) else { return nil }
+            return d.timeIntervalSince1970 * 1000
+        }
+        guard ts.count >= 2, let a = ts.max(), let b = ts.min() else { return 0 }
+        return (a - b) / 3_600_000
     }
     // ── 옛 cloudSeedAsked · seedAskMark · cloudSeedCheck (안드로이드 Store.seedCheck 와 같다)
     //   표는 올리기가 성공한 뒤에만 찍는다 (옛 2.5 — 확인을 누르기 전에 찍어서 올리기가 실패해도 다시 안 물었다)
@@ -574,6 +677,7 @@ final class Store: ObservableObject {
                 let sy = Sync(db: db, cloud: cloud)
                 let seeded = try await sy.pull(id)
                 await sy.gonePrune(id)   // 옛 gonePrune — 반 년 지난 완전삭제 표를 걷어낸다 (받은 뒤 · 올리기 전)
+                await Store.runFormatFixers(id)   // 옛 runFormatFixers — 받아온 뒤 고치는 문 (고친 줄은 아래 push 가 올림)
                 // ★ 옛 pushNow 의 meta: canPush('meta') — '배 정보' 쓰기 권한
                 let metaOk = await Store.metaOk(id)
                 // ★ 옛 cloudSeedCheck — 클라우드가 비었으면(meta/info 없음) 이 기기 것을 올릴지 먼저 묻는다
