@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #639
+결과: failure
+커밋: c08acc8 gonePrune 을 실제 동기화 길(Store 의 pull → push 사이)에 걸기 — Sync.boat 는 안 쓰이고 있었음
+시작: 2026-12-23T06:00:49Z · 끝: 2026-12-23T06:15:51Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51261539403
+
+── 작업: build → cancelled
+
