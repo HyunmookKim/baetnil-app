@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #645
+결과: failure
+커밋: 261816d 웹 5.67 옮김: 로그인 안 했어도 남이 옮겨 둔 번역은 읽어 보여 줌 (함수는 안 부름 · 빠진 칸 다시 부르기는 로그인…
+시작: 2026-12-23T06:39:35Z · 끝: 2026-12-23T07:05:50Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51267971482
+
+── 작업: build → cancelled
+
