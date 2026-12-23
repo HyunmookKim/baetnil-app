@@ -407,6 +407,20 @@ final class Berth: ObservableObject {
         if let jp = Seeds.table("JP_PREF")[k] as? String { return I18n.t(jp) }
         return I18n.t(k)
     }
+    // ★ 옛 5.69 spotRgBar — 고른 나라 안에서 정박지 자료에 지역이 적힌 곳만, 그 나라 지역 차례대로
+    static func regionsSeen(_ rows: [J], _ cc: String) -> [String] {
+        if cc.isEmpty { return [] }
+        var seen: [String] = []
+        for s in rows { let r = s.s("region") ?? ""; if countryOf(s) == cc && !r.isEmpty && !seen.contains(r) { seen.append(r) } }
+        let order = Place.regions(cc).map { $0.0 }
+        let jp = Seeds.table("JP_PREF")
+        func key(_ r: String) -> Int { order.firstIndex(of: (jp[r] as? String) ?? r) ?? 999 }
+        return seen.sorted { a, b in
+            let ka = key(a), kb = key(b)
+            if ka != kb { return ka < kb }
+            return regionName(a).localizedCompare(regionName(b)) == .orderedAscending
+        }
+    }
     // 목록에서 바로 거르는 말 (옛 앱 spotMatch)
     static func match(_ s: J, _ q: String?) -> Bool {
         let tq = (q ?? "").trimmingCharacters(in: .whitespaces).lowercased()

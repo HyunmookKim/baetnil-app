@@ -51,6 +51,7 @@ struct SpotsView: View {
     @ObservedObject private var berth = Berth.shared
     @StateObject private var mapSt = SeaMapState()
     @State private var cc = UserDefaults.standard.string(forKey: "bt_spotcc") ?? ""
+    @State private var srg = ""      // ★ 옛 5.69 spotRg — 그 나라 안 지역 (기억 안 함)
     // 아직 안 골랐으면 배 종류를 보고 정한다 — 낚싯배는 항·부두부터 (옛 앱 spotKindNow)
     @State private var kind: String? = UserDefaults.standard.string(forKey: "bt_spotkind")
     @State private var view = UserDefaults.standard.string(forKey: "bt_spotview") == "map" ? "map" : "list"
@@ -133,7 +134,7 @@ struct SpotsView: View {
         return all + f.filter { !have.contains($0.id) }
     }
     private func setCc(_ v: String) {
-        cc = v
+        cc = v; srg = ""
         UserDefaults.standard.set(v, forKey: "bt_spotcc")
     }
     private func setKind(_ v: String) {
@@ -149,10 +150,13 @@ struct SpotsView: View {
         let list = forList()
         let ccs = Berth.countriesIn(list)
         let ccNow = ccs.count < 2 ? "" : cc
+        let rgs = Berth.regionsSeen(list, ccNow)
+        let rgNow = rgs.contains(srg) ? srg : ""        // 옛 spotRgBar — 띠가 없으면 지역 거르기도 없다
         let canMod = news.admin != nil && news.isAdmin("postDel")
         let here = Berth.here(st.boat)
         let rows = list.filter { !Berth.isHidden($0) || canMod }
             .filter { ccNow.isEmpty || Berth.countryOf($0) == ccNow }          // ★ 4.74 — 나라
+            .filter { rgNow.isEmpty || $0.s("region") == rgNow }               // ★ 5.69 — 그 나라 안 지역
             .filter { kindNow.isEmpty || $0.s("kind") == kindNow }
             .filter { Berth.match($0, q) }
             .sorted { a, b in
@@ -170,6 +174,7 @@ struct SpotsView: View {
         }
         // 지금 자료에 실제로 있는 나라만 띠에 올린다 — 한 나라뿐이면 띠를 안 보인다 (옛 앱 spotCcBar)
         if ccs.count >= 2 { Chips(list: [("", "전체")] + ccs.map { ($0.k, $0.name) }, sel: ccNow) { setCc($0) } }
+        if !rgs.isEmpty { Chips(list: [("", "전 지역")] + rgs.map { ($0, Berth.regionName($0)) }, sel: rgNow) { srg = $0 } }
         // 다른 나라에서 배로 들어올 때 (옛 앱 borderLine · borderHelp)
         if Berth.border(ccNow) != nil {
             HStack {

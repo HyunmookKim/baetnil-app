@@ -428,6 +428,17 @@ object Berth {
         val jp = (Seeds.table("JP_PREF")[k] as? JsonPrimitive)?.contentOrNull
         return if (jp != null) t(jp) else t(k)
     }
+    // ★ 옛 5.69 spotRgBar — 고른 나라 안에서 정박지 자료에 지역이 적힌 곳만, 그 나라 지역 차례대로
+    fun regionsSeen(rows: List<JsonObject>, cc: String): List<String> {
+        if (cc.isEmpty()) return emptyList()
+        val seen = mutableListOf<String>()
+        rows.forEach { s -> val r = s.s("region") ?: ""; if (countryOf(s) == cc && r.isNotEmpty() && r !in seen) seen.add(r) }
+        val order = Place.regions(cc).map { it.first }
+        val jp = Seeds.table("JP_PREF")
+        fun key(r: String): Int { val i = order.indexOf((jp[r] as? JsonPrimitive)?.contentOrNull ?: r); return if (i < 0) 999 else i }
+        val col = java.text.Collator.getInstance()
+        return seen.sortedWith { a, b -> (key(a) - key(b)).takeIf { it != 0 } ?: col.compare(regionName(a), regionName(b)) }
+    }
     // 목록에서 바로 거르는 말 (옛 앱 spotMatch)
     fun match(s: JsonObject, q: String?): Boolean {
         val tq = (q ?: "").trim().lowercase()

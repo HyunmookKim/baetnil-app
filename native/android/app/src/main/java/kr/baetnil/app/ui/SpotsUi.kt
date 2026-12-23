@@ -88,6 +88,7 @@ fun SpotScreen() {
     val locked by Store.locked.collectAsState()
     val boat by Store.boat.collectAsState(initial = null)
     var cc by remember { mutableStateOf(Store.prefGet("bt_spotcc") ?: "") }
+    var srg by remember { mutableStateOf("") }      // ★ 옛 5.69 spotRg — 그 나라 안 지역 (기억 안 함)
     // 아직 안 골랐으면 배 종류를 보고 정한다 — 낚싯배는 항·부두부터 (옛 앱 spotKindNow)
     var kind by remember { mutableStateOf(Store.prefGet("bt_spotkind")) }
     var view by remember { mutableStateOf(if (Store.prefGet("bt_spotview") == "map") "map" else "list") }
@@ -158,9 +159,12 @@ fun SpotScreen() {
     }
     val ccs = Berth.countriesIn(forList)
     val ccNow = if (ccs.size < 2) "" else cc
-    val rows = remember(forList, ccNow, kindNow, q, adm, tv, here) {
+    val rgs = remember(forList, ccNow) { Berth.regionsSeen(forList, ccNow) }
+    val rgNow = if (srg in rgs) srg else ""        // 옛 spotRgBar — 띠가 없으면 지역 거르기도 없다
+    val rows = remember(forList, ccNow, rgNow, kindNow, q, adm, tv, here) {
         forList.filter { !Berth.isHidden(it) || canMod }
             .filter { ccNow.isEmpty() || Berth.countryOf(it) == ccNow }      // ★ 4.74 — 나라
+            .filter { rgNow.isEmpty() || it.s("region") == rgNow }           // ★ 5.69 — 그 나라 안 지역
             .filter { kindNow.isEmpty() || it.s("kind") == kindNow }
             .filter { Berth.match(it, q) }
             .sortedWith { a, b ->
@@ -184,7 +188,7 @@ fun SpotScreen() {
     LaunchedEffect(view, pts.size) { if (view == "map" && pts.isNotEmpty()) mapSt.fit() }
 
     fun setCc(v: String) {
-        cc = v
+        cc = v; srg = ""
         Store.prefSet("bt_spotcc", v)
     }
     fun setKind(v: String) {
@@ -224,6 +228,11 @@ fun SpotScreen() {
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(ccNow.isEmpty(), { setCc("") }, { Text(t("전체")) })
                     ccs.forEach { c -> FilterChip(ccNow == c.k, { setCc(c.k) }, { Text(t(c.name)) }) }
+                }
+                if (rgs.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(rgNow.isEmpty(), { srg = "" }, { Text(t("전 지역")) })
+                    rgs.forEach { r -> FilterChip(rgNow == r, { srg = r }, { Text(Berth.regionName(r)) }) }
                 }
                 // 다른 나라에서 배로 들어올 때 (옛 앱 borderLine · borderHelp)
                 Berth.border(ccNow)?.let { _ ->
