@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #261
+워크플로: 새 앱 빌드 (native-build) #262
 결과: failure
-커밋: 6a5aed6 웹 5.73 옮김: 애플 심사용 계정(test@test.com)도 검사 계정처럼 남에게 안 보이게 · 그 배는 공개 사본을 …
-시작: 2026-12-23T06:29:51Z · 끝: 2026-12-23T06:48:41Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51266331933
+커밋: 314ca16 웹 5.71 옮김: 검정 화면에서 밝은 글씨 · 아이콘의 푸른 기를 뺌 (옛 black() 새 규칙 · 테마 색 · 아래 탭)
+시작: 2026-12-23T06:32:40Z · 끝: 2026-12-23T06:49:58Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51266822260
 
 ── 작업: ios → cancelled
 
