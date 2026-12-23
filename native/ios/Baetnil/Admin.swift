@@ -49,7 +49,7 @@ enum Adm {
     private static func e2eNamed(_ x: J) -> Bool {
         let snap = (x.o["snap"] as? [String: Any]).map { J(o: $0) }
         return [x.s("name"), x.s("title"), x.s("boatName"), x.s("byName"), x.s("ownerName"), snap?.s("title")]
-            .contains { ($0 ?? "").contains("자동검사") }
+            .contains { ($0 ?? "").contains("자동검사") || ($0 ?? "").contains("심사용") }   // ★ 옛 5.73 — 심사용도 이름으로
     }
     private static var uidCache: Set<String>?
     private static var uidAt = Date.distantPast
@@ -60,7 +60,7 @@ enum Adm {
         if let b = try? await all("boatIndex", "id") {
             b.forEach { d in
                 let o = d.s("owner") ?? ""
-                if (d.s("name") ?? "").contains("자동검사") && !o.isEmpty { set.insert(o) }
+                if ((d.s("name") ?? "").contains("자동검사") || (d.s("name") ?? "").contains("심사용")) && !o.isEmpty { set.insert(o) }
             }
         }
         set.remove("")

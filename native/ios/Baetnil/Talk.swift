@@ -174,9 +174,11 @@ enum Me {
 enum Pages {
     private static let PAGE_N = ["community": 30, "market": 30, "spots": 100]
     nonisolated(unsafe) private static var cursors: [String: DocumentSnapshot] = [:]
+    // ★ 옛 5.73 — 애플 심사용 계정(test@test.com)도 검사 계정과 똑같이 다른 사람에게 안 보이게 한다
+    @MainActor static func amReview() -> Bool { (Login.user?.email ?? "").lowercased() == "test@test.com" }
     @MainActor static func amE2E() -> Bool {
         let e = Login.user?.email ?? ""
-        return e.range(of: "^e2e-[a-z0-9]+-[ab]@baetnil\\.com$", options: [.regularExpression, .caseInsensitive]) != nil
+        return e.range(of: "^e2e-[a-z0-9]+-[ab]@baetnil\\.com$", options: [.regularExpression, .caseInsensitive]) != nil || amReview()
     }
     @MainActor static func e2eMark(_ body: [String: Any]) -> [String: Any] {
         guard amE2E() else { return body }

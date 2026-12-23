@@ -262,3 +262,7 @@ News.swift	로그인 안 함
 News.swift	[뱃일] 
 Setup.kt	한국어
 SetupView.swift	한국어
+Admin.kt	자동검사|심사용
+Pub.kt	자동검사|심사용
+Admin.swift	심사용
+Pub.swift	심사용

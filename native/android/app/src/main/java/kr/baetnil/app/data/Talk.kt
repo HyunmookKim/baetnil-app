@@ -167,7 +167,10 @@ object Pages {
     private val PAGE_N = mapOf("community" to 30, "market" to 30, "spots" to 100)
     private val cursors = HashMap<String, DocumentSnapshot?>()
     private val E2E_RE = Regex("^e2e-[a-z0-9]+-[ab]@baetnil\\.com$", RegexOption.IGNORE_CASE)
-    fun amE2E(): Boolean = runCatching { E2E_RE.matches(Auth.user()?.email ?: "") }.getOrDefault(false)
+    // ★ 옛 5.73 — 애플 심사용 계정(test@test.com)도 검사 계정과 똑같이 다른 사람에게 안 보이게 한다
+    private const val REVIEW_EMAIL = "test@test.com"
+    fun amReview(): Boolean = runCatching { (Auth.user()?.email ?: "").lowercase() == REVIEW_EMAIL }.getOrDefault(false)
+    fun amE2E(): Boolean = runCatching { E2E_RE.matches(Auth.user()?.email ?: "") || amReview() }.getOrDefault(false)
     fun e2eMark(body: JsonObject): JsonObject = if (amE2E()) JsonObject(body + ("e2e" to JsonPrimitive(true))) else body
     fun e2eHide(rows: List<JsonObject>): List<JsonObject> = if (amE2E()) rows else rows.filter { (it["e2e"] as? JsonPrimitive)?.booleanOrNull != true }
     fun docOf(d: DocumentSnapshot): JsonObject {

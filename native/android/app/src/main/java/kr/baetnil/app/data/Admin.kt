@@ -17,7 +17,7 @@ object Adm {
     private fun row(id: String, idKey: String, data: Map<String, Any?>?): JsonObject =
         JsonObject((Json.fromFs(data) as? JsonObject ?: JsonObject(emptyMap())) + (idKey to JsonPrimitive(id)))
 
-    private val E2E_NAME = Regex("자동검사")
+    private val E2E_NAME = Regex("자동검사|심사용")   // ★ 옛 5.73 — 「심사용 배」 처럼 표가 생기기 전에 남은 심사용 것도 이름으로
     private fun e2eNamed(x: JsonObject): Boolean =
         listOf(x.s("name"), x.s("title"), x.s("boatName"), x.s("byName"), x.s("ownerName"), (x["snap"] as? JsonObject)?.s("title"))
             .any { E2E_NAME.containsMatchIn(it ?: "") }

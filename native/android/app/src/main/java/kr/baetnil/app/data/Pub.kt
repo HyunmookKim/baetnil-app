@@ -526,6 +526,8 @@ object Pub {
     /** 목록을 다시 받아야 할 때 하나씩 오른다 (옛 앱 bust('explore:0') · bust('explore:1')) */
     val bust = MutableStateFlow(0)
     suspend fun put(boatId: String, data: JsonObject) {
+        // ★ 옛 5.73 — 심사용 계정의 배는 밖에 내보내지 않는다. 이미 나가 있는 사본은 이 자리에서 거둔다
+        if (Pages.amReview()) { runCatching { fs().collection("boatPublic").document(boatId).delete().await() }; bust.value = bust.value + 1; return }
         @Suppress("UNCHECKED_CAST")
         val m = (Json.toFs(data) as Map<String, Any?>) + ("owner" to (uid() ?: ""))
         fs().collection("boatPublic").document(boatId).set(m).await()
@@ -540,7 +542,7 @@ object Pub {
         fs().collection("boatPublic").document(boatId).set(Json.toFs(body) as Map<String, Any?>, SetOptions.merge()).await()
         bust.value = bust.value + 1
     }
-    private val E2E_NAME = Regex("자동검사")
+    private val E2E_NAME = Regex("자동검사|심사용")   // ★ 옛 5.73
     suspend fun list(biz: Boolean): List<JsonObject> {
         val snap = fs().collection("boatPublic").whereEqualTo("biz", biz).get().await()
         return snap.documents.map { d -> Json.fromFs(d.data) as? JsonObject ?: JsonObject(emptyMap()) }

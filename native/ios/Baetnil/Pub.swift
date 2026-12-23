@@ -540,6 +540,8 @@ enum Pub {
         return JSONText.str(m)
     }
     static func put(_ boatId: String, _ data: [String: Any]) async throws {
+        // ★ 옛 5.73 — 심사용 계정의 배는 밖에 내보내지 않는다. 이미 나가 있는 사본은 이 자리에서 거둔다
+        if Pages.amReview() { await fsDel(boatId); bust += 1; return }
         let txt = JSONText.str(data)
         if txt == "{}" { return }      // 글로 못 바꾸는 값이 섞였으면 빈 문서로 덮지 않는다
         try await fsPut(boatId, txt, uid ?? "")
@@ -555,7 +557,7 @@ enum Pub {
     }
     static func list(_ biz: Bool) async throws -> [[String: Any]] {
         try await fsList(biz).map { JSONText.obj($0) }
-            .filter { x in !(isBool(x["e2e"]) == true || str(x["name"]).contains("자동검사")) }
+            .filter { x in !(isBool(x["e2e"]) == true || str(x["name"]).contains("자동검사") || str(x["name"]).contains("심사용")) }   // ★ 옛 5.73
             .sorted { str($0["ts"]) > str($1["ts"]) }
     }
     static func one(_ boatId: String) async throws -> [String: Any]? {
