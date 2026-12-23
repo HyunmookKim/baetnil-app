@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #269
-결과: success
-커밋: e14b4a1 새 앱: 옛 5.69 newsSum — 영·일·러 화면에서 옮길 길이 없으면 한국어 요약을 안 보임 (두 앱)
-시작: 2026-12-23T06:58:38Z · 끝: 2026-12-23T07:28:27Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51271132677
+워크플로: 새 앱 빌드 (native-build) #270
+결과: failure
+커밋: 021d190 새 앱: 옛 cloudSeedCheck 그대로 — 클라우드가 비었으면 「이 기기의 기록 n건을 올릴까요?」 (두 앱)
+시작: 2026-12-23T07:22:03Z · 끝: 2026-12-23T07:37:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51275153500
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,9 +14,5 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
+── 작업: ios → cancelled
+

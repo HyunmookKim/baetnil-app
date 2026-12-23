@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #270
+결과: failure
+커밋: 021d190 새 앱: 옛 cloudSeedCheck 그대로 — 클라우드가 비었으면 「이 기기의 기록 n건을 올릴까요?」 (두 앱)
+시작: 2026-12-23T07:22:03Z · 끝: 2026-12-23T07:37:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51275153500
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+
