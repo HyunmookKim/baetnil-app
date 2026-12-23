@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #651
+워크플로: iOS build check (ios-check) #653
 결과: success
-커밋: 021d190 새 앱: 옛 cloudSeedCheck 그대로 — 클라우드가 비었으면 「이 기기의 기록 n건을 올릴까요?」 (두 앱)
-시작: 2026-12-23T07:22:03Z · 끝: 2026-12-23T07:31:48Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51275153469
+커밋: 55ea0fd 새 앱(아이폰): News.swift 머리 주석을 뉴스 자동 번역이 들어간 지금에 맞게 고침
+시작: 2026-12-23T07:32:13Z · 끝: 2026-12-23T07:40:39Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51276883880
 
 ── 작업: build → success
   1. Set up job → success
