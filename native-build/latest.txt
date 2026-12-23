@@ -1,15 +1,11 @@
-워크플로: 새 앱 빌드 (native-build) #264
-결과: success
-커밋: 261816d 웹 5.67 옮김: 로그인 안 했어도 남이 옮겨 둔 번역은 읽어 보여 줌 (함수는 안 부름 · 빠진 칸 다시 부르기는 로그인…
-시작: 2026-12-23T06:39:35Z · 끝: 2026-12-23T07:00:49Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51267971383
+워크플로: 새 앱 빌드 (native-build) #265
+결과: failure
+커밋: 577dceb 웹 5.69 옮김: 게시판 지역을 나라 → 그 나라 지역으로 (러시아 연방 주체 · 일본 현 · 한국 지역)
+시작: 2026-12-23T06:45:07Z · 끝: 2026-12-23T07:14:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51268901398
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
+── 작업: ios → cancelled
+
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
