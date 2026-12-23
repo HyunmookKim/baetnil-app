@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #652
+결과: failure
+커밋: 2b05cae 새 앱: 옛 뉴스 자동 번역 그대로 (newsTrAuto · newsShow · newsTrBar · 원문 보기 · 번역 보…
+시작: 2026-12-23T07:27:06Z · 끝: 2026-12-23T07:42:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51276011746
+
+── 작업: build → cancelled
+
