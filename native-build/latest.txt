@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #266
+워크플로: 새 앱 빌드 (native-build) #267
 결과: failure
-커밋: ebcc203 새 앱: 옛 5.69 장터 나라 → 지역 고르기 · 나라별 돈 단위 (두 앱)
-시작: 2026-12-23T06:50:17Z · 끝: 2026-12-23T07:19:44Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51269760756
+커밋: 2d9ccd4 새 앱: 옛 5.69 정박지 나라 안 지역 띠 (spotRgBar · setSpotRg, 두 앱)
+시작: 2026-12-23T06:52:56Z · 끝: 2026-12-23T07:19:57Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51270206570
 
 ── 작업: android → success
   1. Set up job → success
