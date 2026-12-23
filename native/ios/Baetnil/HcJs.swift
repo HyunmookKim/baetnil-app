@@ -44,9 +44,9 @@ import JavaScriptCore
         modelTried = true
         let f = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("hc-eot20.txt")
         var b64: String? = nil
-        if let u = URL(string: "https://baetnil.com/app/hc-eot20.txt"),
-           let res = try? await URLSession.shared.data(from: u), (res.1 as? HTTPURLResponse)?.statusCode == 200,
-           let s = String(data: res.0, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty {
+        // 옛 5.69 dataFetch — 늦으면 깃허브 원본에서도
+        if let d = await DataFetch.data("https://baetnil.com/app/hc-eot20.txt", timeout: 60).1,
+           let s = String(data: d, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty {
             b64 = s
             try? FileManager.default.createDirectory(at: f.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? s.write(to: f, atomically: true, encoding: .utf8)

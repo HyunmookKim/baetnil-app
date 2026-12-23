@@ -31,9 +31,7 @@ object Cur {
         loaded = true
         runCatching { News.loadKr() }      // 옛 loadKr — 관측소 조류(kr.json cur)
         runCatching {
-            val c = URL(News.DATA_BASE + "current.json").openConnection() as HttpURLConnection
-            c.connectTimeout = 15000; c.readTimeout = 30000
-            val txt = c.inputStream.bufferedReader().use { it.readText() }
+            val txt = DataFetch.text(News.DATA_BASE + "current.json").second ?: return@runCatching   // 옛 5.69 dataFetch
             val j = Json.parse(txt) as? JsonObject
             if (j != null && j["spots"] is JsonArray) {
                 data.value = j

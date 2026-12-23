@@ -18,8 +18,7 @@ final class Cur: ObservableObject {
     }
 
     nonisolated private static func fetch(_ u: String) async -> Data? {
-        guard let url = URL(string: u), let (d, r) = try? await URLSession.shared.data(from: url), (r as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return d
+        await DataFetch.data(u).1      // 옛 5.69 dataFetch — 늦으면 깃허브 원본에서도
     }
 
     // 옛 loadCur — 한국 바다(옛 wxNeedKR)일 때만 받는다. 못 받으면 담아 둔 것을 쓴다

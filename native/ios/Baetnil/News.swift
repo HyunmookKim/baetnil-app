@@ -53,13 +53,9 @@ final class News: ObservableObject {
     private init() { try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) }
 
     nonisolated private static func get(_ u: String) async -> Got {
-        guard let url = URL(string: u) else { return Got(code: -1, data: nil) }
-        var rq = URLRequest(url: url)
-        rq.cachePolicy = .reloadIgnoringLocalCacheData
-        rq.timeoutInterval = 30
-        guard let (d, r) = try? await URLSession.shared.data(for: rq) else { return Got(code: -1, data: nil) }
-        let code = (r as? HTTPURLResponse)?.statusCode ?? -1
-        return (200...299).contains(code) ? Got(code: code, data: d) : Got(code: code, data: nil)
+        // ★ 옛 5.69 dataFetch — baetnil.com 이 늦으면 깃허브 원본에서도 받는다 (DataFetch)
+        let r = await DataFetch.data(u)
+        return Got(code: r.0, data: r.1)
     }
     nonisolated static func obj(_ d: Data?) -> [String: Any]? { d.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] } }
     private static func ms() -> String { String(Int64(Date().timeIntervalSince1970 * 1000)) }

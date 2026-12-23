@@ -110,12 +110,8 @@ object Berth {
         if (!packTried.add(pk.k)) return               // 앱을 켤 때 한 번만 받는다
         val j = withContext(Dispatchers.IO) {
             runCatching {
-                val c = URL(News.DATA_BASE + pk.file + "?v=" + System.currentTimeMillis()).openConnection() as HttpURLConnection
-                c.connectTimeout = 15000
-                c.readTimeout = 30000
-                c.useCaches = false
-                if (c.responseCode !in 200..299) null           // 아직 자료가 없는 나라 — 조용히 넘어간다
-                else c.inputStream.bufferedReader().use { Json.parse(it.readText()) as? JsonObject }
+                // 아직 자료가 없는 나라 — 조용히 넘어간다 · 옛 5.69 dataFetch (늦으면 깃허브 원본에서도)
+                DataFetch.text(News.DATA_BASE + pk.file + "?v=" + System.currentTimeMillis()).second?.let { Json.parse(it) as? JsonObject }
             }.getOrNull()
         } ?: return
         val rows = (j["rows"] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: return

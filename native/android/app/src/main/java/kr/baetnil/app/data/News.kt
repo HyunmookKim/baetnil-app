@@ -51,11 +51,10 @@ object News {
     fun init(c: Context) { app = c.applicationContext }
     private fun prefs() = app.getSharedPreferences("baetnil", Context.MODE_PRIVATE)
 
+    // ★ 옛 5.69 dataFetch — baetnil.com 이 늦으면 깃허브 원본에서도 받는다 (DataFetch)
     private fun get(u: String): Pair<Int, JsonElement?> = runCatching {
-        val c = URL(u).openConnection() as HttpURLConnection
-        c.connectTimeout = 15000; c.readTimeout = 30000; c.useCaches = false
-        val code = c.responseCode
-        if (code !in 200..299) code to null else code to c.inputStream.bufferedReader().use { Json.parse(it.readText()) }
+        val (code, txt) = DataFetch.text(u)
+        if (txt == null) code to null else code to Json.parse(txt)
     }.getOrElse { -1 to null }
 
     private var krTried = false

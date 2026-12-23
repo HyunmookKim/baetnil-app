@@ -29,6 +29,7 @@ final class Wx: ObservableObject {
     }
 
     nonisolated private static func get(_ u: String) async -> Data? {
+        if u.hasPrefix(DataFetch.SITE) { return await DataFetch.data(u).1 }      // 옛 5.69 dataFetch — 늦으면 깃허브 원본에서도
         guard let url = URL(string: u), let (d, r) = try? await URLSession.shared.data(from: url), (r as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return d
     }

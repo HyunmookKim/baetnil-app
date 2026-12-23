@@ -92,11 +92,8 @@ final class Berth: ObservableObject {
         }
     }
     nonisolated private static func fetch(_ url: String) async -> String? {
-        guard let u = URL(string: url) else { return nil }
-        var rq = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
-        rq.httpMethod = "GET"
-        guard let (d, r) = try? await URLSession.shared.data(for: rq),
-              let h = r as? HTTPURLResponse, (200...299).contains(h.statusCode) else { return nil }      // 아직 자료가 없는 나라 — 조용히 넘어간다
+        // 아직 자료가 없는 나라 — 조용히 넘어간다 · 옛 5.69 dataFetch (늦으면 깃허브 원본에서도)
+        guard let d = await DataFetch.data(url).1 else { return nil }
         return String(data: d, encoding: .utf8)
     }
     nonisolated private static func writeFile(_ url: URL, _ s: String) {

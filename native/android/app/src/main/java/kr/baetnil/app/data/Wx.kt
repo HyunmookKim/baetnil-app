@@ -142,7 +142,8 @@ object Wx {
     suspend fun loadTide() = withContext(Dispatchers.IO) {
         val f = File(dir, "tide.json")
         if (f.exists() && System.currentTimeMillis() - f.lastModified() < 6 * 3600_000L && tide.value != null) return@withContext
-        (get("https://baetnil.com/app/tide.json") as? JsonObject)?.let { j -> tide.value = j; runCatching { f.writeText(Json.str(j)) } }
+        // 옛 5.69 dataFetch — 늦으면 깃허브 원본에서도
+        (runCatching { DataFetch.text("https://baetnil.com/app/tide.json").second?.let { Json.parse(it) } }.getOrNull() as? JsonObject)?.let { j -> tide.value = j; runCatching { f.writeText(Json.str(j)) } }
     }
 
     // ── 지금 시각의 예보 한 줄 (옛 앱 wxAt) — 시각은 그 자리 시간대(utc_offset_seconds)

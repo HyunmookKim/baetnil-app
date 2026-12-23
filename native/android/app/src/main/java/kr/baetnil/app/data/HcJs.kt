@@ -73,9 +73,8 @@ object HcJs {
         val f = File(c.filesDir, "hc-eot20.txt")
         val b64 = withContext(Dispatchers.IO) {
             runCatching {
-                val k = URL("https://baetnil.com/app/hc-eot20.txt").openConnection() as HttpURLConnection
-                k.connectTimeout = 15000; k.readTimeout = 60000
-                if (k.responseCode == 200) k.inputStream.bufferedReader().use { it.readText().trim() }.takeIf { it.isNotEmpty() }?.also { f.writeText(it) } else null
+                // 옛 5.69 dataFetch — 늦으면 깃허브 원본에서도
+                DataFetch.text("https://baetnil.com/app/hc-eot20.txt", 60000).second?.trim()?.takeIf { it.isNotEmpty() }?.also { f.writeText(it) }
             }.getOrNull() ?: runCatching { f.readText().trim() }.getOrNull()?.takeIf { it.isNotEmpty() }
         } ?: return
         eval("btHcModel(" + JsonPrimitive(b64).toString() + ")")
