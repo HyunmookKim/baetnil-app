@@ -1,0 +1,21 @@
+워크플로: iOS build check (ios-check) #642
+결과: success
+커밋: 6a5aed6 웹 5.73 옮김: 애플 심사용 계정(test@test.com)도 검사 계정처럼 남에게 안 보이게 · 그 배는 공개 사본을 …
+시작: 2026-12-23T06:29:51Z · 끝: 2026-12-23T06:39:42Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51266331919
+
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success

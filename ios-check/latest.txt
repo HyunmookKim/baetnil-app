@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #641
+워크플로: iOS build check (ios-check) #642
 결과: success
-커밋: 55919ea 웹 5.72 옮김: 내 배 갈래 정비 맨 앞 · 처음은 정비 · 마지막 칸 기억(bt_boatsub), 로그인 안 했으면 머…
-시작: 2026-12-23T06:25:43Z · 끝: 2026-12-23T06:34:55Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51265661985
+커밋: 6a5aed6 웹 5.73 옮김: 애플 심사용 계정(test@test.com)도 검사 계정처럼 남에게 안 보이게 · 그 배는 공개 사본을 …
+시작: 2026-12-23T06:29:51Z · 끝: 2026-12-23T06:39:42Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51266331919
 
 ── 작업: build → success
   1. Set up job → success
