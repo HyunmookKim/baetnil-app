@@ -11,6 +11,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -897,7 +898,7 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
                     item {
                         val hap = androidx.compose.ui.platform.LocalHapticFeedback.current
                         androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().heightIn(min = 160.dp).pointerInput(pickOn, locked) {
-                            androidx.compose.foundation.gestures.detectTapGestures(onLongPress = {
+                            detectTapGestures(onLongPress = {
                                 if (!pickOn && !locked) { hap.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); StowMv.pickStart(null) }
                             })
                         })

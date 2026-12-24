@@ -61,6 +61,12 @@ tc=$(awk '!/^[ \t]*\/\//{ p=gsub(/ \+ /,"&"); q=gsub(/\?\?/,"&"); t=gsub(/ \? /,
      | awk -F'\t' 'NR==FNR{a[$0]=1;next} !($2 in a){print $1": "$2}' scripts/swift-typecheck-allow.txt -)
 if [ -n "$tc" ]; then echo "$tc" | head -10; bad "스위프트 긴 글자 잇기 — let 으로 나누기"; fi
 
+# ★ 2026-12-24 — 손가락 입력 함수(PointerInputScope 의 확장 함수)를 꾸러미 이름째로 부른 실수 (42f8272 StowPlan.kt detectTapGestures).
+#   확장 함수는 「androidx.….detectTapGestures(」 처럼 부를 수 없다 — import 하고 이름만 쓴다. 여기 kotlinc 는 Compose 가 없어 못 잡는다.
+step "코틀린 확장 함수를 꾸러미 이름째로 부름 (detectTapGestures 등)"
+qx=$(grep -nE "androidx\.compose\.[a-z0-9_.]+\.(detect[A-Za-z]*Gestures|awaitEachGesture|awaitFirstDown|awaitPointerEvent|forEachGesture)\(" native/android/app/src/main/java/kr/baetnil/app/*.kt native/android/app/src/main/java/kr/baetnil/app/*/*.kt || true)
+if [ -n "$qx" ]; then echo "$qx" | head -10; bad "확장 함수는 import 하고 이름만 쓰기"; fi
+
 # 4) 코틀린 컴파일러가 있으면 문법 · 겹침 · 꼬리표 오류를 미리 봅니다.
 T=${KOTLINC_TOOLS:-/home/claude/tools}
 if [ -x "$T/kotlinc/bin/kotlinc" ]; then
