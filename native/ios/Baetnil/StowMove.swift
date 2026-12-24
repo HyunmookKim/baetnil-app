@@ -295,6 +295,12 @@ struct ItemRow: View {
             .padding(.leading, 8).padding(.vertical, 4)
             .contentShape(Rectangle())
             .onTapGesture { if mv.pickOn { mv.pickToggle(id) } else { onTap() } }
+            // 옛 bindHold · holdTick — 줄을 길게 누르면 그 물품 차림표 (애플 햅틱 가벼운 충돌 한 번). ⋮ 도 그대로 있다 (4.93)
+            .onLongPressGesture(minimumDuration: 0.5) {
+                if locked { return }
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Task { await mv.menu(it, items, lockers, locked) }
+            }
             // 열린 물품 카드 (옛 itemCardHTML) — 이 안에서 도면으로 건너간다
             if opened && !mv.pickOn {
                 VStack(alignment: .leading, spacing: 3) {

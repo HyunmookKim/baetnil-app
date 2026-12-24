@@ -3,6 +3,7 @@ package kr.baetnil.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -256,6 +257,7 @@ fun locPath(it: JsonObject, items: List<JsonObject>, lockers: List<JsonObject>):
 }
 
 // ── 물품 줄 (옛 renderPanelItems 의 .it) — 누르면 열린다 · − + 수량 · 사진 · ⋮
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Boolean, items: List<JsonObject>, lockers: List<JsonObject>,
                      onTap: () -> Unit, onEdit: () -> Unit) {
@@ -278,7 +280,12 @@ internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Bo
         .then(if (box) Modifier.background(OldColor.of(0xD9AE63, 0.10, look), RoundedCornerShape(10.dp)).border(1.dp, OldColor.of(0xD9AE63, 0.28, look), RoundedCornerShape(10.dp)) else Modifier)
         // 옛 .it.hl — 검색에서 찾아온 물품 (노란 안쪽 테두리 1.5px)
         .then(if (hl == id) Modifier.border(1.5.dp, OldColor.of(0xD9AE63, look), RoundedCornerShape(10.dp)) else Modifier)) {
-        Row(Modifier.fillMaxWidth().clickable { if (pickOn) StowMv.pickToggle(id) else onTap() }.padding(start = 8.dp, top = 4.dp, bottom = 4.dp),
+        // 옛 bindHold · holdTick — 줄을 길게 누르면 그 물품 차림표 (짧은 진동 한 번). ⋮ 도 그대로 있다 (4.93)
+        val hap = androidx.compose.ui.platform.LocalHapticFeedback.current
+        Row(Modifier.fillMaxWidth().combinedClickable(onClick = { if (pickOn) StowMv.pickToggle(id) else onTap() },
+            onLongClick = { if (!locked) { hap.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                scope.launch { StowMv.menu(it, items, lockers, locked) } } })
+            .padding(start = 8.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (pickOn) Box(Modifier.size(24.dp).clip(CircleShape)
                 .background(if (picked) OldColor.of(0x7FD1AC, look) else androidx.compose.ui.graphics.Color.Transparent)
