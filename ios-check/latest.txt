@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #676
+워크플로: iOS build check (ios-check) #678
 결과: cancelled
-커밋: b2b4fa8 새 앱: 옛 .edt · actSet edit — 배 게시판 「+ 글쓰기」·글 수정·댓글 쓰기·댓글 ✕, 연재 글 수정·삭제…
-시작: 2026-12-24T16:10:25Z · 끝: 2026-12-24T16:16:45Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51621875991
+커밋: fac2616 새 앱: 옛 renderMLog — 정비수첩 목록에도 찾기 칸 (두 앱)
+시작: 2026-12-24T16:22:04Z · 끝: 2026-12-24T16:29:30Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51623837693
 
 ── 작업: build → cancelled
 

@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #678
+결과: cancelled
+커밋: fac2616 새 앱: 옛 renderMLog — 정비수첩 목록에도 찾기 칸 (두 앱)
+시작: 2026-12-24T16:22:04Z · 끝: 2026-12-24T16:29:30Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51623837693
+
+── 작업: build → cancelled
+
