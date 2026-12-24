@@ -587,6 +587,27 @@ object Store {
         db.recs().putAll(seed.mapNotNull { l -> l.s("id")?.let { Rec(boat, "lockers", it, Json.str(l), now, dirty = true) } })
         return true
     }
+    // 옛 ensureCheckLists — 목록이 하나도 없는 예전 형식을 새 형식으로 옮긴다 (점검표 화면을 그릴 때 · 잠금과 무관하게 저장).
+    //   쓰던 항목은 그대로 '출항 전'에 들어가고, 나머지 목록만 새로 붙는다. 목록이 이미 있으면 제자리 고치기(ckRepair)만.
+    fun ensureCheckLists() = scope.launch {
+        val boat = boatNow?.s("id") ?: cur.value ?: return@launch
+        val rows = live(boat, "checkt")
+        if (rows.any { it.second.s("typ") == "list" }) { ckRepair(boat); return@launch }
+        val def = Seeds.checks(cc())
+        val now = System.currentTimeMillis()
+        val put = ArrayList<Rec>()
+        if (rows.isNotEmpty()) {
+            val have = rows.map { it.first.id }.toSet()
+            rows.forEach { (r, o) -> if (o.s("list").isNullOrEmpty()) put.add(r.copy(json = Json.str(JsonObject(o + ("list" to JsonPrimitive("kl1")))), updatedAt = now, dirty = true)) }
+            def.forEach { d ->
+                val id = d.s("id") ?: return@forEach
+                if (d.s("typ") != "list" && d.s("list") == "kl1") return@forEach    // 기본 항목은 넣지 않는다 (쓰던 것이 이미 있다)
+                if (id in have) return@forEach
+                put.add(Rec(boat, "checkt", id, Json.str(d), now, dirty = true))
+            }
+        } else def.forEach { d -> d.s("id")?.let { put.add(Rec(boat, "checkt", it, Json.str(d), now, dirty = true)) } }
+        if (put.isNotEmpty()) db.recs().putAll(put)
+    }
     // 옛 ckRepair — 제자리를 잃은 기본 항목을 원래 목록으로 되돌린다 (기본 항목만 제자리를 안다: CK_HOME)
     private suspend fun ckRepair(boat: String): Boolean {
         val rows = live(boat, "checkt")

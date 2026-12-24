@@ -44,7 +44,7 @@ struct CheckView: View {
                 Spacer()
             }
         }
-        .onAppear { all.watch(st.boat?.id, "checkt"); sel = UserDefaults.standard.string(forKey: selKey) }
+        .onAppear { all.watch(st.boat?.id, "checkt"); sel = UserDefaults.standard.string(forKey: selKey); st.ensureCheckLists() }   // 옛 renderCheck — if(ensureCheckLists()) sysSave()
         .onChange(of: st.cur) { _ in all.watch(st.boat?.id, "checkt"); sel = UserDefaults.standard.string(forKey: selKey) }
         .sheet(item: $editList) { l in
             ListEdit(l: l, all: all.rows, lists: Logic.ckLists(all.rows), isNew: !all.rows.contains { $0.id == l.id }) { saved in

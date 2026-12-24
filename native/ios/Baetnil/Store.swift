@@ -585,6 +585,33 @@ final class Store: ObservableObject {
         try? db.q.write { d in for r in rows { try r.save(d) } }
         return true
     }
+    // 옛 ensureCheckLists — 목록이 하나도 없는 예전 형식을 새 형식으로 옮긴다 (점검표 화면을 그릴 때 · 잠금과 무관하게 저장).
+    //   쓰던 항목은 그대로 '출항 전'에 들어가고, 나머지 목록만 새로 붙는다. 목록이 이미 있으면 제자리 고치기(ckRepair)만.
+    func ensureCheckLists() {
+        guard let boat = self.boat?.id ?? cur else { return }
+        let rows = liveRows(boat, "checkt").map { ($0, JSONText.obj($0.json)) }
+        if rows.contains(where: { ($0.1["typ"] as? String) == "list" }) { _ = ckRepair(boat); return }
+        let def = Seeds.checks(cc)
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        var put: [Rec] = []
+        if !rows.isEmpty {
+            let have = Set(rows.map { $0.0.id })
+            for (r, o) in rows where Val.str(o["list"]).isEmpty {
+                var n = r; var x = o; x["list"] = "kl1"; n.json = JSONText.str(x); n.updatedAt = now; n.dirty = true; put.append(n)
+            }
+            for d in def {
+                let id = Val.str(d["id"]); if id.isEmpty { continue }
+                if (d["typ"] as? String) != "list" && Val.str(d["list"]) == "kl1" { continue }    // 기본 항목은 넣지 않는다 (쓰던 것이 이미 있다)
+                if have.contains(id) { continue }
+                put.append(Rec(boatId: boat, coll: "checkt", id: id, json: JSONText.str(d), updatedAt: now, dirty: true, deleted: false))
+            }
+        } else {
+            for d in def { let id = Val.str(d["id"]); if !id.isEmpty { put.append(Rec(boatId: boat, coll: "checkt", id: id, json: JSONText.str(d), updatedAt: now, dirty: true, deleted: false)) } }
+        }
+        if put.isEmpty { return }
+        let all = put
+        try? db.q.write { d in for r in all { try r.save(d) } }
+    }
     // 옛 ckRepair — 제자리를 잃은 기본 항목을 원래 목록으로 되돌린다 (기본 항목만 제자리를 안다: CK_HOME)
     private func ckRepair(_ boat: String) -> Bool {
         let rows = liveRows(boat, "checkt").map { ($0, JSONText.obj($0.json)) }

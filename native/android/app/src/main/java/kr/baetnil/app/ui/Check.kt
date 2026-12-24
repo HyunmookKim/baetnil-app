@@ -32,6 +32,7 @@ fun Check() {
     val boat by Store.boat.collectAsState(initial = null)
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
+    LaunchedEffect(boat?.s("id")) { Store.ensureCheckLists() }     // 옛 renderCheck — if(ensureCheckLists()) sysSave()
     val lists = Logic.ckLists(all)
     // ★ 옛 ckOrphans — 갈 곳을 잃은 항목. 지우지 않고 「미분류」 로 보여 준다 (list 가 아예 없는 것도)
     val ids = lists.mapNotNull { it.s("id") }.toSet()
