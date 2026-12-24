@@ -560,7 +560,8 @@ enum Kinds {
 
     static let vdoc = Kind(kind: "vdoc", coll: "vdocs", title: "문서",
         name: { $0.s("title") ?? "" },
-        sub: { o in [nz(o.s("dkind")).map { t($0) }, nz(o.s("expiry")).map { t("만료일") + " " + $0 }].compactMap { $0 }.joined(separator: " · ") },
+        // 옛 renderContacts 문서 줄 — 종류가 있으면 「종류 · 만료일」, 없으면 메모 앞 50자
+        sub: { o in nz(o.s("dkind")).map { t($0) + (nz(o.s("expiry")).map { " · " + $0 } ?? "") } ?? String((o.s("note") ?? "").prefix(50)) },
         fields: [F(key: "title", label: "제목"),
                  F(key: "dkind", label: "종류", type: .select, opts: [("", "선택 안 함")] + ["선박검사증서","보험증권","조종면허","무선국 허가증","등록필증","안전장비 유효기간","기타"].map { ($0, $0) }),
                  F(key: "expiry", label: "만료일", type: .date), F(key: "note", label: "메모", type: .multi)],
@@ -568,7 +569,18 @@ enum Kinds {
         emptyLines: ["보험증서 · 선박검사증 · 면허 사진을 보관할 수 있습니다. 인터넷이 없어도 볼 수 있습니다."],
         addLabel: "+ 문서",
         fieldsOf: { Vdoc.fields($0) },
-        after: Vdoc.after)
+        after: Vdoc.after,
+        // 이름 옆 — 기한 지남(빨강) · 임박(노랑) · 사진 수 (옛 renderContacts 문서 줄)
+        chip: { o, _ in
+            var out: [(String, String)] = []
+            if let d = Logic.vdocDue(o) {
+                if d.k == "late" { out.append((I18n.tsub("{n}일 지남", ["n": -d.days]), "dlate")) }
+                else if d.k == "soon" { out.append((I18n.tsub("{n}일 남음", ["n": d.days]), "dsoon")) }
+            }
+            let n = o.arr("photos").count
+            if n > 0 { out.append((t("사진") + " " + String(n), "nchip")) }
+            return out
+        })
 
     static let sched = Kind(kind: "sched", coll: "scheds", title: "일정",
         name: { $0.s("title") ?? "" }, sub: { o in [o.s("date"), nz(o.s("time"))].compactMap { $0 }.joined(separator: " ") },

@@ -463,7 +463,12 @@ object Kinds {
 
     val vdoc = Kind("vdoc", "vdocs", "문서",
         name = { it.s("title") ?: "" },
-        sub = { o -> listOfNotNull(o.s("dkind")?.ifBlank { null }?.let { t(it) }, o.s("expiry")?.ifBlank { null }?.let { t("만료일") + " " + it }).joinToString(" · ") },
+        // 옛 renderContacts 문서 줄 — 종류가 있으면 「종류 · 만료일」, 없으면 메모 앞 50자
+        sub = { o -> o.s("dkind")?.ifEmpty { null }?.let { t(it) + (o.s("expiry")?.ifEmpty { null }?.let { e -> " · $e" } ?: "") } ?: (o.s("note")?.take(50) ?: "") },
+        //   이름 옆 — 기한 지남(빨강) · 임박(노랑) · 사진 수
+        chip = { o, _ -> listOfNotNull(
+            Logic.vdocDue(o)?.let { (k, d) -> when (k) { "late" -> I18n.tsub("{n}일 지남", mapOf("n" to -d)) to "dlate"; "soon" -> I18n.tsub("{n}일 남음", mapOf("n" to d)) to "dsoon"; else -> null } },
+            o.arr("photos").size.takeIf { it > 0 }?.let { t("사진") + " " + it to "nchip" }) },
         fields = listOf(F("title", "제목"),
             F("dkind", "종류", FT.Select, listOf("" to "선택 안 함") + listOf("선박검사증서","보험증권","조종면허","무선국 허가증","등록필증","안전장비 유효기간","기타").map { it to it }),
             F("expiry", "만료일", FT.Date), F("note", "메모", FT.Multi)),

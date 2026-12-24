@@ -43,6 +43,14 @@ import kr.baetnil.app.t
 @Composable
 fun OChip(s: String, kind: String = "") {
     val look = lookOf(Store.theme.collectAsState().value)
+    // 옛 renderContacts 문서 줄 — 「{n}일 지남」(빨강 바탕 흰 글) · 「{n}일 남음」(노랑 바탕 검은 글), 글자에 박은 색이라 테마와 상관없다
+    if (kind == "dlate" || kind == "dsoon") {
+        val bg = androidx.compose.ui.graphics.Color(if (kind == "dlate") 0xFFF05B52 else 0xFFE8B33C)
+        val fg = androidx.compose.ui.graphics.Color(if (kind == "dlate") 0xFFFFFFFF else 0xFF1B1B1B)
+        Text(s, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = fg, maxLines = 1,
+            modifier = Modifier.background(bg, RoundedCornerShape(999.dp)).padding(horizontal = 9.dp, vertical = 3.dp))
+        return
+    }
     val (bg, fg, bd) = when (kind) {
         "notice" -> Triple(0x7A5A2A, 0xFFE0B0, 0x7A5A2A)
         "late" -> Triple(0x7A3A30, 0xFF9A8A, 0x7A3A30)
@@ -50,6 +58,7 @@ fun OChip(s: String, kind: String = "") {
         "engon" -> Triple(0x14304A, 0x7AEFAA, 0x24486C)
         "engoff" -> Triple(0x2A1A1A, 0xFF9A8A, 0x2A1A1A)
         "mute" -> Triple(0x1A2430, 0x7B8794, 0x26323F)
+        "nchip" -> Triple(0x1A2430, 0xC4C8CD, 0x26323F)     // 옛 .nchip — 사진 수
         else -> Triple(0x14304A, 0x9ED0F5, 0x24486C)
     }
     Text(s, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(fg, look), maxLines = 1,

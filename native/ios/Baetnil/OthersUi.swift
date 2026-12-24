@@ -9,12 +9,23 @@ import SwiftUI
 struct OChip: View {
     let s: String; var kind = ""
     var body: some View {
+        if kind == "dlate" || kind == "dsoon" {
+            // 옛 renderContacts 문서 줄 — 「{n}일 지남」(빨강 바탕 흰 글) · 「{n}일 남음」(노랑 바탕 검은 글), 글자에 박은 색이라 테마와 상관없다
+            Text(s).font(.system(size: 11, weight: .heavy)).lineLimit(1)
+                .foregroundStyle(kind == "dlate" ? Color.white : Color(red: 0x1B / 255, green: 0x1B / 255, blue: 0x1B / 255))
+                .padding(.horizontal, 9).padding(.vertical, 3)
+                .background(kind == "dlate" ? Color(red: 0xF0 / 255, green: 0x5B / 255, blue: 0x52 / 255) : Color(red: 0xE8 / 255, green: 0xB3 / 255, blue: 0x3C / 255), in: Capsule())
+                .fixedSize()
+        } else { chip }
+    }
+    private var chip: some View {
         let look = Store.shared.theme
         let (bg, fg, bd): (Int, Int, Int) = kind == "notice" ? (0x7A5A2A, 0xFFE0B0, 0x7A5A2A)
             : kind == "good" ? (0x17453A, 0x7AEFAA, 0x2A6A58)
             : kind == "engon" ? (0x14304A, 0x7AEFAA, 0x24486C)
             : kind == "engoff" ? (0x2A1A1A, 0xFF9A8A, 0x2A1A1A)
             : kind == "mute" ? (0x1A2430, 0x7B8794, 0x26323F)
+            : kind == "nchip" ? (0x1A2430, 0xC4C8CD, 0x26323F)
             : kind == "late" ? (0x7A3A30, 0xFF9A8A, 0x7A3A30) : (0x14304A, 0x9ED0F5, 0x24486C)
         Text(s).font(.system(size: 11, weight: .heavy)).foregroundStyle(OldColor.of(fg, look)).lineLimit(1)
             .padding(.horizontal, 9).padding(.vertical, 3)
