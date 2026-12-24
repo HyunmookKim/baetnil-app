@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #674
+결과: cancelled
+커밋: 14e5078 새 앱: 옛 보기 전용 감춤 맞추기 — 엔진 「지금 껐습니다」(.edt) · 날씨 「지점 직접 추가」(onclick need…
+시작: 2026-12-24T15:54:36Z · 끝: 2026-12-24T16:02:39Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51619258843
+
+── 작업: build → cancelled
+
