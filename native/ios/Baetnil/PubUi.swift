@@ -283,11 +283,14 @@ private struct SpecRow: View {
             Text(I18n.t(name)).fontWeight(.bold)
             Text(I18n.t(Pub.specLvOne(b).sub)).font(.system(size: 13)).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 6) {
-                ForEach(Pub.SPEC_LEVELS, id: \.k) { x in
-                    LvButton(label: I18n.t(x.name), on: cur == x.k) {
-                        guard edit, PubUi.need(b) else { return }
-                        let v: Any = x.k == "none" ? false : x.k == "full" ? "full" : true
-                        if let nb = Pub.setPub(b, "spec", v) { Store.shared.saveBoat(nb) }
+                // 옛 .lkro — 보기 전용이면 고른 것 하나만 글자로 남긴다
+                ForEach(Pub.SPEC_LEVELS.filter { edit || cur == $0.k }, id: \.k) { x in
+                    if !edit { Text(I18n.t(x.name)).font(.system(size: 13)).padding(.vertical, 8) } else {
+                        LvButton(label: I18n.t(x.name), on: cur == x.k) {
+                            guard edit, PubUi.need(b) else { return }
+                            let v: Any = x.k == "none" ? false : x.k == "full" ? "full" : true
+                            if let nb = Pub.setPub(b, "spec", v) { Store.shared.saveBoat(nb) }
+                        }
                     }
                 }
             }
@@ -304,10 +307,12 @@ private struct TrkHideRows: View {
             Text(I18n.t("항적 숨기기")).fontWeight(.bold)
             HStack(spacing: 6) {
                 Text(I18n.t("가림 반경"))
-                ForEach(Pub.TRK_HIDE, id: \.self) { v in
-                    LvButton(label: PubUi.hideLabel(v), on: cur == v) {
-                        guard edit, PubUi.need(b) else { return }
-                        Store.shared.saveBoat(b.with(["trkHide": Pub.numOut(v)]))
+                ForEach(Pub.TRK_HIDE.filter { edit || cur == $0 }, id: \.self) { v in
+                    if !edit { Text(PubUi.hideLabel(v)).font(.system(size: 13)) } else {
+                        LvButton(label: PubUi.hideLabel(v), on: cur == v) {
+                            guard edit, PubUi.need(b) else { return }
+                            Store.shared.saveBoat(b.with(["trkHide": Pub.numOut(v)]))
+                        }
                     }
                 }
             }

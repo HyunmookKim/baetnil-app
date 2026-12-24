@@ -157,6 +157,18 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
         isNew = true
         open = JsonObject(k.fresh() + mapOf("plan" to JsonPrimitive(true), "date" to JsonPrimitive(day), "timeOut" to JsonPrimitive("")))
     }
+    // 옛 addBoatReview — 내 배 리뷰 (제조사 · 모델 · 연식은 배 제원에서)
+    fun addBoatReview() {
+        val b = boatNow
+        isNew = true
+        open = JsonObject(k.fresh() + mapOf("typ" to JsonPrimitive("boat"), "maker" to JsonPrimitive(b?.s("maker") ?: ""),
+            "model" to JsonPrimitive(b?.s("model") ?: ""), "year" to (b?.get("year") ?: JsonPrimitive("")),
+            "kind" to JsonPrimitive(""), "sys" to JsonPrimitive("")))
+    }
+    val emptyScope = rememberCoroutineScope()
+    // 옛 renderMaintList · renderRepairList · renderGear · renderMLog · renderReviews 의 빈 화면 — 보기 전용이어도 단추를 감추지 않고
+    //   누르면 needEdit 로 묻고 풀어 준 뒤 그 일을 한다 (그 밖 갈래는 예전처럼 편집 중일 때만)
+    val emptyAsk = EMPTY_ASK[k.kind]
     // 옛 앱 fabActs — 내 배 하위 탭마다 떠 있는 「+」 (항해일지는 「+ 기록 · + 예정」 둘이라 펼친다)
     FabActs(when {
         locked || k.addLabel.isEmpty() -> emptyList()
@@ -164,13 +176,7 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
         // 옛 repairAdd · gearAddBtn — 도면을 보고 있으면 자리부터 찍게 한다 (pinAddStart)
         onMap -> listOf(k.addLabel to { PinMv.addStart(k.kind) })
         // 옛 앱 gearView === 'review' — 내 배 리뷰(brRows)가 아직 없으면 「+ 내 배 리뷰」 도 (옛 addBoatReview)
-        k.kind == "review" && all.none { it.s("typ") == "boat" } -> listOf(k.addLabel to { add() }, "+ 내 배 리뷰" to {
-            val b = boatNow
-            isNew = true
-            open = JsonObject(k.fresh() + mapOf("typ" to JsonPrimitive("boat"), "maker" to JsonPrimitive(b?.s("maker") ?: ""),
-                "model" to JsonPrimitive(b?.s("model") ?: ""), "year" to (b?.get("year") ?: JsonPrimitive("")),
-                "kind" to JsonPrimitive(""), "sys" to JsonPrimitive("")))
-        })
+        k.kind == "review" && all.none { it.s("typ") == "boat" } -> listOf(k.addLabel to { add() }, "+ 내 배 리뷰" to { addBoatReview() })
         else -> listOf(k.addLabel to { add() })
     })
     // 옛 gearViewBtn · mntBar 도면쪽 — 「도면」/「목록」, 수리 도면이면 「완료된 수리」
@@ -204,7 +210,10 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
                     Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (k.emptyTitle.isNotEmpty()) Text(t(k.emptyTitle), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                         k.emptyLines.forEach { Text(emptyLine(it), textAlign = TextAlign.Center) }
-                        if (!locked && k.addLabel.isNotEmpty()) OutlinedButton({ add() }) { Text(t(k.addLabel)) }
+                        if (emptyAsk != null && k.addLabel.isNotEmpty()) {
+                            OutlinedButton({ emptyScope.launch { if (needEdit(emptyAsk)) add() } }) { Text(t(k.addLabel)) }
+                            if (k.kind == "review") OutlinedButton({ emptyScope.launch { if (needEdit("배 리뷰를 씁니다.")) addBoatReview() } }) { Text(t("+ 내 배 리뷰")) }
+                        } else if (!locked && k.addLabel.isNotEmpty()) OutlinedButton({ add() }) { Text(t(k.addLabel)) }
                     }
                 }
             }
@@ -492,6 +501,8 @@ private fun VoyEngNote(o: JsonObject, edit: Boolean, fill: (String) -> Unit) {
 
 // ★ 옛 planLate('set') — 「시각 직접 입력」 이면 출발 시각 칸으로 데려가 바로 고치게 한다 (Medisafe 「Set Time」).
 //   기록 창이 그 칸 열쇠를 보면 그 칸을 화면 가운데로 가져와 글자판을 띄운다.
+private val EMPTY_ASK = mapOf("maint" to "정비 항목을 추가합니다.", "repair" to "수리 항목을 추가합니다.", "gear" to "장비를 추가합니다.",
+    "mlog" to "정비수첩을 씁니다.", "review" to "리뷰를 씁니다.")
 private val NUM_FIELD = mapOf("liters" to (100000.0 to "주유량"), "cost" to (100000000.0 to "금액"), "hours" to (10000.0 to "시간"),
     "engineH" to (10000.0 to "엔진 시간"), "nm" to (100000.0 to "거리"), "soonDays" to (365.0 to "임박"))
 object RecFocus { val want = kotlinx.coroutines.flow.MutableStateFlow<String?>(null) }

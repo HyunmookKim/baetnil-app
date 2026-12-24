@@ -227,6 +227,8 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Pub.SPEC_LEVELS.forEach { x ->
                                 val on = Pub.specLv(b) == x.k
+                                // 옛 .lkro — 보기 전용이면 고른 것 하나만 글자로 남긴다
+                                if (!edit) { if (on) Text(t(x.name), fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp)); return@forEach }
                                 val go = { if (edit && need()) Store.saveBoat(Pub.setPub(b, "spec", when (x.k) { "none" -> JsonPrimitive(false); "full" -> JsonPrimitive("full"); else -> JsonPrimitive(true) })!!) }
                                 if (on) OkButton(go) { Text(t(x.name), fontSize = 13.sp) } else OutlinedButton(go) { Text(t(x.name), fontSize = 13.sp) }
                             }
@@ -246,6 +248,7 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
                     Text(t("가림 반경"))
                     Pub.TRK_HIDE.forEach { v ->
                         val label = if (v > 0) I18n.tsub("{n}해리", mapOf("n" to (if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()))) else t("없음")
+                        if (!edit) { if (cur == v) Text(label, fontSize = 13.sp); return@forEach }   // 옛 .lkro
                         val go = { if (edit && need()) Store.saveBoat(JsonObject(b + ("trkHide" to (if (v % 1.0 == 0.0) JsonPrimitive(v.toLong()) else JsonPrimitive(v))))) }
                         if (cur == v) OkButton(go, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(label, fontSize = 13.sp) }
                         else OutlinedButton(go, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(label, fontSize = 13.sp) }

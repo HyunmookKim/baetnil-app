@@ -122,6 +122,17 @@ struct RecScreen: View {
         isNew = true
         open = k.fresh().with(["plan": true, "date": day, "timeOut": ""])
     }
+    // 옛 addBoatReview — 내 배 리뷰 (제조사 · 모델 · 연식은 배 제원에서)
+    private func addBoatReview() {
+        let b = st.boat
+        isNew = true
+        open = k.fresh().with(["typ": "boat", "maker": b?.s("maker") ?? "", "model": b?.s("model") ?? "",
+                               "year": b?.o["year"] ?? "", "kind": "", "sys": ""])
+    }
+    // 옛 renderMaintList · renderRepairList · renderGear · renderMLog · renderReviews 의 빈 화면 — 보기 전용이어도 단추를 감추지 않고
+    //   누르면 needEdit 로 묻고 풀어 준 뒤 그 일을 한다 (그 밖 갈래는 예전처럼 편집 중일 때만)
+    private static let EMPTY_ASK: [String: String] = ["maint": "정비 항목을 추가합니다.", "repair": "수리 항목을 추가합니다.", "gear": "장비를 추가합니다.",
+                                                      "mlog": "정비수첩을 씁니다.", "review": "리뷰를 씁니다."]
     // 옛 앱 fabActs — 내 배 하위 탭마다 떠 있는 「+」 (항해일지는 「+ 기록 · + 예정」 둘이라 펼친다)
     private var fab: [FabAct] {
         if st.locked || k.addLabel.isEmpty { return [] }
@@ -130,12 +141,7 @@ struct RecScreen: View {
         if onMap { let kk = k.kind; return [FabAct(label: k.addLabel) { PinMv.shared.addStart(kk) }] }
         // 옛 앱 gearView === 'review' — 내 배 리뷰(brRows)가 아직 없으면 「+ 내 배 리뷰」 도 (옛 addBoatReview)
         if k.kind == "review" && !list.rows.contains(where: { $0.s("typ") == "boat" }) {
-            return [FabAct(label: k.addLabel) { add() }, FabAct(label: "+ 내 배 리뷰") {
-                let b = st.boat
-                isNew = true
-                open = k.fresh().with(["typ": "boat", "maker": b?.s("maker") ?? "", "model": b?.s("model") ?? "",
-                                       "year": b?.o["year"] ?? "", "kind": "", "sys": ""])
-            }]
+            return [FabAct(label: k.addLabel) { add() }, FabAct(label: "+ 내 배 리뷰") { addBoatReview() }]
         }
         return [FabAct(label: k.addLabel) { add() }]
     }
@@ -198,7 +204,10 @@ struct RecScreen: View {
                     VStack(spacing: 8) {
                         if !k.emptyTitle.isEmpty { Text(I18n.t(k.emptyTitle)).font(.headline) }
                         ForEach(k.emptyLines, id: \.self) { Text(emptyLine($0)).multilineTextAlignment(.center) }
-                        if !st.locked && !k.addLabel.isEmpty { Button(I18n.t(k.addLabel)) { add() }.buttonStyle(.bordered) }
+                        if let ask = Self.EMPTY_ASK[k.kind], !k.addLabel.isEmpty {
+                            Button(I18n.t(k.addLabel)) { Task { if await needEdit(ask) { add() } } }.buttonStyle(.bordered)
+                            if k.kind == "review" { Button(I18n.t("+ 내 배 리뷰")) { Task { if await needEdit("배 리뷰를 씁니다.") { addBoatReview() } } }.buttonStyle(.bordered) }
+                        } else if !st.locked && !k.addLabel.isEmpty { Button(I18n.t(k.addLabel)) { add() }.buttonStyle(.bordered) }
                     }.frame(maxWidth: .infinity).padding(.vertical, 12)
                 }
                 if let sf = sections {
