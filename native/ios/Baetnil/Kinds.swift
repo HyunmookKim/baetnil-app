@@ -553,6 +553,8 @@ enum Kinds {
         name: { $0.s("name") ?? "" }, sub: { o in (nz(o.s("phone")) ?? nz(o.s("email")) ?? nz(o.s("site")) ?? "") + (nz(o.s("note")).map { " · " + String($0.prefix(30)) } ?? "") },
         fields: [F(key: "name", label: "이름"), F(key: "phone", label: "전화"), F(key: "email", label: "메일"), F(key: "site", label: "사이트"), F(key: "note", label: "메모", type: .multi)],
         fresh: { J(o: ["id": Store.newId(), "name": "", "phone": "", "email": "", "site": "", "note": ""]) },
+        // 옛 renderContacts — 이름 가나다순
+        order: { $0.sorted { ($0.s("name") ?? "").compare($1.s("name") ?? "", locale: Locale(identifier: "ko")) == .orderedAscending } },
         emptyLines: ["마리나 · VTS · 해경 · 보험 · 부품상 번호를 저장해 두세요"],     // 옛 renderContacts 빈 줄
         addLabel: "+ 연락처",
         after: { f, o, _, _ in f.key == "site" ? AnyView(ContactLinks(o: o)) : AnyView(EmptyView()) },
@@ -566,6 +568,8 @@ enum Kinds {
                  F(key: "dkind", label: "종류", type: .select, opts: [("", "선택 안 함")] + ["선박검사증서","보험증권","조종면허","무선국 허가증","등록필증","안전장비 유효기간","기타"].map { ($0, $0) }),
                  F(key: "expiry", label: "만료일", type: .date), F(key: "note", label: "메모", type: .multi)],
         fresh: { J(o: ["id": Store.newId(), "title": "", "note": "", "photos": [Any]()]) },
+        // 옛 renderContacts 문서 — 제목 가나다순
+        order: { $0.sorted { ($0.s("title") ?? "").compare($1.s("title") ?? "", locale: Locale(identifier: "ko")) == .orderedAscending } },
         emptyLines: ["보험증서 · 선박검사증 · 면허 사진을 보관할 수 있습니다. 인터넷이 없어도 볼 수 있습니다."],
         addLabel: "+ 문서",
         fieldsOf: { Vdoc.fields($0) },

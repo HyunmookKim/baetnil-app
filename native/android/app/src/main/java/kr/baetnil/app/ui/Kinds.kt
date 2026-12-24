@@ -456,6 +456,8 @@ object Kinds {
             (o.s("note")?.ifEmpty { null }?.let { " · " + it.take(30) } ?: "") },
         fields = listOf(F("name", "이름"), F("phone", "전화"), F("email", "메일"), F("site", "사이트"), F("note", "메모", FT.Multi)),
         fresh = { obj("id" to Store.newId(), "name" to "", "phone" to "", "email" to "", "site" to "", "note" to "") },
+        // 옛 renderContacts — 이름 가나다순
+        order = { l -> val ko = java.text.Collator.getInstance(java.util.Locale.KOREAN); l.sortedWith { a, b -> ko.compare(a.s("name") ?: "", b.s("name") ?: "") } },
         emptyLines = listOf("마리나 · VTS · 해경 · 보험 · 부품상 번호를 저장해 두세요"),     // 옛 renderContacts 빈 줄
         after = { f, o, _, _ -> if (f.key == "site") ContactLinks(o) },
         rowEnd = { o -> ContactRowBtns(o) },
@@ -481,6 +483,8 @@ object Kinds {
             listOf(F("note", "메모", FT.Multi)) },
         after = { f, o, _, _ -> when (f.key) { "dkind" -> VdocCycle(o); "expiry" -> VdocDue(o) } },
         fresh = { obj("id" to Store.newId(), "title" to "", "note" to "", "photos" to empty) },
+        // 옛 renderContacts 문서 — 제목 가나다순
+        order = { l -> val ko = java.text.Collator.getInstance(java.util.Locale.KOREAN); l.sortedWith { a, b -> ko.compare(a.s("title") ?: "", b.s("title") ?: "") } },
         emptyLines = listOf("보험증서 · 선박검사증 · 면허 사진을 보관할 수 있습니다. 인터넷이 없어도 볼 수 있습니다."),
         addLabel = "+ 문서")
 
