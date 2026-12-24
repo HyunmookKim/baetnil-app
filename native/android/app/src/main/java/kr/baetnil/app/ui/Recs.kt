@@ -222,6 +222,27 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
     // 옛 앱 mrField — 칸을 하나라도 고치면 초안 표시(seed)가 사라진다 (it[k]=v; it.seed=false)
     fun set(key: String, v: JsonElement) { o = k.onSet(o, key, v).let { if (it.b("seed")) JsonObject(it + ("seed" to JsonPrimitive(false))) else it } }
     val voy = k.kind == "voyage"
+    // ★★★ 5.36 옛 mrNeedTitle · mrTitleErr — 이름(내용) 없는 기록은 저장하지 않는다. 칸 바로 아래에 알린다.
+    //   옛 rvSetPrice — 산 값은 숫자만 받는다 (「50만원쯤」 을 그대로 담으면 값을 견주는 자리에서 못 쓴다)
+    var errs by remember { mutableStateOf(mapOf<String, String>()) }
+    fun needErr(x: JsonObject): Pair<String, String>? {
+        if (k.kind == "repair" && (x.s("title") ?: "").isBlank()) return "title" to t("내용을 입력해 주세요")
+        if (k.kind == "maint" && (x.s("name") ?: "").isBlank()) return "name" to t("점검 항목을 입력해 주세요")
+        if (k.kind == "sched" && (x.s("title") ?: "").isBlank()) return "title" to t("제목을 입력해 주세요")
+        if (k.coll == "reviews") {
+            val raw = (x.s("price") ?: "").trim()
+            if (raw.isNotEmpty() && Pub.rvPrice(JsonPrimitive(raw)) == null)
+                return "price" to (t("구입 가격") + " — " + t("숫자만 입력해 주세요.") + "\n" + t("예: 120000"))
+        }
+        return null
+    }
+    fun priceFix(x: JsonObject): JsonObject {
+        if (k.coll != "reviews") return x
+        val raw = (x.s("price") ?: "").trim()
+        val n = if (raw.isEmpty()) null else Pub.rvPrice(JsonPrimitive(raw))
+        val s = if (n == null) "" else if (n % 1.0 == 0.0) n.toLong().toString() else n.toString()
+        return if ((x.s("price") ?: "") == s) x else JsonObject(x + ("price" to JsonPrimitive(s)))
+    }
     val boatE by Store.boat.collectAsState(initial = null)
     // ★ 항해일지 — 항적 칸(점 · 받은 수 · 화면 꺼짐 기록)은 기록 장치가 뒤에서 고친다. 창이 들고 있는 사본에 그것만 다시 읽어 온다
     //   (옛 앱은 창이 항해 그 자체를 보고 다시 그렸다 — renderVoyage · openMR)
@@ -297,6 +318,8 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         Say.snack(t("휴지통으로 옮겼습니다"), "good", t("되돌리기")) { Store.mrRestore(te) }
                     } }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
                     if (!locked) TextButton({
+                        needErr(o)?.let { (key, msg) -> errs = mapOf(key to msg); RecFocus.want.value = key; return@TextButton }
+                        o = priceFix(o)
                         live[0] = false; live[1] = true; Photos.drop(startUrls - Photos.urlsOf(o).toSet())
                         if (voy) { kr.baetnil.app.Trk.saveVoyage(o); planSave(o) } else Store.put(k.coll, o); onClose() }) { Text(t("저장")) }
                 }
@@ -312,7 +335,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         if (voy && !Ride.isPlan(o) && f.key == "to") LogsBox(o, !locked) { x -> o = x }
                         // ★ 옛 앱 4.99 — 항해 전체를 말하는 숫자들도 제 묶음 「이 항해」 (출발·도착 칸 바로 밑에 이름표 없이 붙으면 「도착의 거리」 로 읽힌다)
                         if (voy && !Ride.isPlan(o) && f.key == "nm") Text(t("이 항해"), Modifier.padding(top = 8.dp), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Field(f, o, !locked, seed = k.kind == "maint") { v -> set(f.key, v) }
+                        Field(f, o, !locked, seed = k.kind == "maint", err = errs[f.key]) { v -> if (errs.containsKey(f.key)) errs = errs - f.key; set(f.key, v) }
                         if (voy && !Ride.isPlan(o) && f.key == "nm") VoyNmNote(o, !locked) { v -> set("nm", JsonPrimitive(v)) }
                         // 옛 fillSailHours · fillEngineHours — 칸 옆 계산 단추
                         if (voy && !locked && !Ride.isPlan(o) && (f.key == "hours" || f.key == "engineH")) {
@@ -437,7 +460,7 @@ object RecFocus { val want = kotlinx.coroutines.flow.MutableStateFlow<String?>(n
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, set: (JsonElement) -> Unit) {
+private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err: String? = null, set: (JsonElement) -> Unit) {
     val cur = o.s(f.key) ?: ""
     val label = t(f.label)
     when (f.type) {
@@ -516,7 +539,8 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, set
                 })
             }, Modifier.weight(1f).focusRequester(fr).bringIntoViewRequester(biv), enabled = edit,
                 label = { Text(label) }, placeholder = if (f.ph.isNotEmpty()) ({ Text(t(f.ph)) }) else null,
-                supportingText = if (f.hint.isNotEmpty()) ({ Text(t(f.hint)) }) else null,
+                isError = err != null,
+                supportingText = if (err != null) ({ Text(err) }) else if (f.hint.isNotEmpty()) ({ Text(t(f.hint)) }) else null,
                 suffix = if (f.unit.isNotEmpty()) ({ Text(t(f.unit)) }) else null,
                 singleLine = f.type != FT.Multi, minLines = if (f.type == FT.Multi) 3 else 1)
             if (f.help.isNotEmpty()) HelpBtn(f.help)

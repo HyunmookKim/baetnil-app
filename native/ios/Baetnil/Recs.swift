@@ -234,6 +234,7 @@ struct RecSecHead: View {
 struct RecEditView: View {
     let k: Kind; let start: J; let isNew: Bool; let locked: Bool; var onClose: () -> Void
     @State private var o: J
+    @State private var errs: [String: String] = [:]
     @ObservedObject private var tick = TrkTick.shared
     @State private var live = PhotoLive()
     init(k: Kind, start: J, isNew: Bool, locked: Bool, onClose: @escaping () -> Void) {
@@ -276,6 +277,28 @@ struct RecEditView: View {
         let now = Set(Photos.urlsOf(o)); Photos.drop(Photos.urlsOf(start).filter { !now.contains($0) })
         Store.shared.put(k.coll, o)
         onClose()
+    }
+    // ★★★ 5.36 옛 mrNeedTitle · mrTitleErr — 이름(내용) 없는 기록은 저장하지 않는다. 칸 바로 아래에 알린다.
+    //   옛 rvSetPrice — 산 값은 숫자만 받는다 (「50만원쯤」 을 그대로 담으면 값을 견주는 자리에서 못 쓴다)
+    private func needErr(_ x: J) -> (String, String)? {
+        let blank = { (k0: String) -> Bool in (x.s(k0) ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
+        if k.kind == "repair" && blank("title") { return ("title", I18n.t("내용을 입력해 주세요")) }
+        if k.kind == "maint" && blank("name") { return ("name", I18n.t("점검 항목을 입력해 주세요")) }
+        if k.kind == "sched" && blank("title") { return ("title", I18n.t("제목을 입력해 주세요")) }
+        if k.coll == "reviews" {
+            let raw = Val.str(x.o["price"]).trimmingCharacters(in: .whitespaces)
+            if !raw.isEmpty && Pub.rvPrice(raw) == nil {
+                return ("price", I18n.t("구입 가격") + " — " + I18n.t("숫자만 입력해 주세요.") + "\n" + I18n.t("예: 120000"))
+            }
+        }
+        return nil
+    }
+    private func priceFix(_ x: J) -> J {
+        if k.coll != "reviews" { return x }
+        let raw = Val.str(x.o["price"]).trimmingCharacters(in: .whitespaces)
+        var s = ""
+        if !raw.isEmpty, let n = Pub.rvPrice(raw) { s = n == n.rounded() && abs(n) < 1e15 ? String(Int64(n)) : String(n) }
+        return Val.str(x.o["price"]) == s ? x : x.with(["price": s])
     }
     // 옛 mrDelete — 묻고 휴지통으로 옮긴 뒤 「되돌리기」 를 단다
     private func del() async {
@@ -356,7 +379,8 @@ struct RecEditView: View {
                     if voy && !Ride.isPlan(o) && f.key == "to" { LogsBox(o: o, edit: !locked) { x in o = x } }
                     // ★ 옛 앱 4.99 — 항해 전체를 말하는 숫자들도 제 묶음 「이 항해」
                     if voy && !Ride.isPlan(o) && f.key == "nm" { Text(I18n.t("이 항해")).fontWeight(.bold).foregroundStyle(Sem.cur.muted).padding(.top, 8) }
-                    FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint") { v in
+                    FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint", err: errs[f.key]) { v in
+                        if errs[f.key] != nil { errs[f.key] = nil }
                         let n = k.onSet(o, f.key, v); o = n.b("seed") ? n.with(["seed": false]) : n
                     }
                     if voy && !Ride.isPlan(o) && f.key == "nm" { VoyNmNote(o: o, edit: !locked) { v in o = o.with(["nm": v]) } }
@@ -414,6 +438,8 @@ struct RecEditView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { cancel(); planBack(); onClose() } }
                 if !locked { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) {
+                    if let e = needErr(o) { errs = [e.0: e.1]; RecFocus.shared.want = e.0; return }
+                    o = priceFix(o)
                     live.open = false; live.saved = true
                     let now = Set(Photos.urlsOf(o)); Photos.drop(Photos.urlsOf(start).filter { !now.contains($0) })
                     if voy { Trk.saveVoyage(o); planSave(o) } else { Store.shared.put(k.coll, o) }
@@ -585,7 +611,7 @@ final class RecFocus: ObservableObject {
 }
 
 private struct FieldView: View {
-    let f: F; let o: J; let edit: Bool; var seed = false; let set: (Any) -> Void
+    let f: F; let o: J; let edit: Bool; var seed = false; var err: String? = nil; let set: (Any) -> Void
     @State private var hh = ""
     @State private var mm = ""
     @ObservedObject private var rf = RecFocus.shared
@@ -660,7 +686,8 @@ private struct FieldView: View {
                 }.disabled(!edit)
                 // 옛 앱 openMR('maint') 이름 줄 — 초안이면 「초안」 + helpBtn('seed')
                 if seed && f.key == "name" && o.b("seed") { HStack(spacing: 0) { SeedBadge(); HelpBtn(key: "seed") } }
-                if !f.hint.isEmpty { Text(I18n.t(f.hint)).font(.caption).foregroundStyle(.secondary) }
+                if let err { Text(err).font(.caption).foregroundStyle(Sem.cur.red) }
+                else if !f.hint.isEmpty { Text(I18n.t(f.hint)).font(.caption).foregroundStyle(.secondary) }
             }
             .onAppear { takeFocus() }
             .onChange(of: rf.want) { _ in takeFocus() }
