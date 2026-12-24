@@ -135,7 +135,10 @@ struct MaintRecScreen: View {
     @ObservedObject private var hub = VRHub.shared
     var body: some View {
         let m = ml.mode, q = ml.q["maint"] ?? ""
-        RecScreen(k: Kinds.maint, header: { all in AnyView(MaintHead(all: all.filter(Kinds.maint.match))) }, hit: { MrList.hitMaint($0, m, q) },
+        RecScreen(k: Kinds.maint, header: { all in
+            // 옛 renderMaintList — 정기점검이 하나도 없으면 머리줄 없이 빈 화면 안내만
+            let mine = all.filter(Kinds.maint.match)
+            return mine.isEmpty ? AnyView(EmptyView()) : AnyView(MaintHead(all: mine)) }, hit: { MrList.hitMaint($0, m, q) },
                   noHit: !q.isEmpty ? "검색 결과 없음" : m != "all" ? "해당하는 항목이 없습니다" : "",
                   sections: { MrList.shared.maintSecs($0) })
             .onAppear { Store.shared.normalizeMaint() }      // 옛 renderMaintList — normalizeMaint()
@@ -147,7 +150,8 @@ struct MlogRecScreen: View {
     @ObservedObject private var ml = MrList.shared
     var body: some View {
         let q = ml.q["mlog"] ?? ""
-        RecScreen(k: Kinds.mlog, header: { _ in AnyView(MrFindBox(kind: "mlog")) }, hit: { MrList.hitQ($0, q) },
+        // 옛 renderMLog — 정비수첩이 하나도 없으면 찾기 칸 없이 빈 화면 안내만
+        RecScreen(k: Kinds.mlog, header: { all in all.contains(where: Kinds.mlog.match) ? AnyView(MrFindBox(kind: "mlog")) : AnyView(EmptyView()) }, hit: { MrList.hitQ($0, q) },
                   noHit: q.isEmpty ? "" : "검색 결과 없음")
     }
 }
@@ -156,7 +160,8 @@ struct GearRecScreen: View {
     @ObservedObject private var ml = MrList.shared
     var body: some View {
         let q = ml.q["gear"] ?? ""
-        RecScreen(k: Kinds.gear, header: { _ in AnyView(MrFindBox(kind: "gear")) }, hit: { MrList.hitQ($0, q) },
+        // 옛 renderGear — 장비가 하나도 없으면 찾기 칸 없이 빈 화면 안내만
+        RecScreen(k: Kinds.gear, header: { all in all.contains(where: Kinds.gear.match) ? AnyView(MrFindBox(kind: "gear")) : AnyView(EmptyView()) }, hit: { MrList.hitQ($0, q) },
                   noHit: q.isEmpty ? "" : "검색 결과 없음", sections: { MrList.shared.gearSecs($0) })
     }
 }

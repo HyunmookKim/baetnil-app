@@ -437,7 +437,10 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
                 // 옛 renderMLog — 찾기 칸 (mrFindBox('mlog')) · 날짜 차례
                 val mq by MrList.q.collectAsState()
                 val q = mq["mlog"] ?: ""
-                RecScreen(Kinds.mlog, header = { MrFindBox("mlog") }, hit = { MrList.hitQ(it, q) }, noHit = if (q.isNotBlank()) "검색 결과 없음" else "")
+                // 옛 renderMLog — 정비수첩이 하나도 없으면 찾기 칸 없이 빈 화면 안내만
+                val lAll by Store.recs("maint").collectAsState(initial = emptyList())
+                val lHead: (@Composable () -> Unit)? = if (lAll.any(Kinds.mlog.match)) { { MrFindBox("mlog") } } else null
+                RecScreen(Kinds.mlog, header = lHead, hit = { MrList.hitQ(it, q) }, noHit = if (q.isNotBlank()) "검색 결과 없음" else "")
             }
             "repair" -> {
                 // 옛 renderRepairList — 찾기 · 고장/진행 중이 위 · 완료된 수리는 접어 둔다
@@ -451,7 +454,10 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
                 // 옛 renderGear — 찾기 · 계통마다 묶음(접기, bt_gfold_gear)
                 val mq by MrList.q.collectAsState(); val gf by MrList.gfold.collectAsState()
                 val q = mq["gear"] ?: ""
-                RecScreen(Kinds.gear, header = { MrFindBox("gear") }, hit = { MrList.hitQ(it, q) }, noHit = if (q.isNotBlank()) "검색 결과 없음" else "",
+                // 옛 renderGear — 장비가 하나도 없으면 찾기 칸 없이 빈 화면 안내만
+                val gAll by Store.recs("maint").collectAsState(initial = emptyList())
+                val gHead: (@Composable () -> Unit)? = if (gAll.any(Kinds.gear.match)) { { MrFindBox("gear") } } else null
+                RecScreen(Kinds.gear, header = gHead, hit = { MrList.hitQ(it, q) }, noHit = if (q.isNotBlank()) "검색 결과 없음" else "",
                     body = { rows, row -> MrList.gearBody(this, rows, q, gf, row) })
             }
             "maint" -> {
@@ -460,7 +466,8 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
                 LaunchedEffect(Unit) { Store.normalizeMaint() }     // 옛 renderMaintList — normalizeMaint()
                 val mm by MrList.mode.collectAsState(); val mq by MrList.q.collectAsState(); val fd by MrList.fold.collectAsState()
                 val q = mq["maint"] ?: ""
-                RecScreen(Kinds.maint, header = { MaintHead(mAll.filter(Kinds.maint.match)) }, hit = { MrList.hitMaint(it, mm, q) },
+                val mHead: (@Composable () -> Unit)? = if (mAll.any(Kinds.maint.match)) { { MaintHead(mAll.filter(Kinds.maint.match)) } } else null
+                RecScreen(Kinds.maint, header = mHead, hit = { MrList.hitMaint(it, mm, q) },
                     noHit = if (q.isNotBlank()) "검색 결과 없음" else if (mm != "all") "해당하는 항목이 없습니다" else "",
                     body = { rows, row -> MrList.maintBody(this, rows, mm, fd, row) })
             }
