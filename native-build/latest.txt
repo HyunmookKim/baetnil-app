@@ -1,10 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #274
-결과: failure
-커밋: 72748af 새 앱 빌드
-시작: 2026-12-24T11:30:02Z · 끝: 2026-12-24T11:48:20Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51575700928
-
-── 작업: ios → cancelled
+워크플로: 새 앱 빌드 (native-build) #280
+결과: cancelled
+커밋: 9dd8426 새 앱: 옛 wxGetJson · wxCacheUsable · wxStubFromMarine — 날씨 받기 실패면 한 번 더…
+시작: 2026-12-24T11:45:56Z · 끝: 2026-12-24T11:50:05Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51578256051
 
 ── 작업: android → success
   1. Set up job → success
@@ -16,3 +14,5 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → cancelled
+
