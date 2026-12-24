@@ -11,6 +11,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.em
 import kotlinx.serialization.json.*
 import kr.baetnil.app.data.*
 import kr.baetnil.app.t
@@ -284,14 +288,20 @@ private fun Line(tag: String, c: Color, text: String) = Row(verticalAlignment = 
 
 @Composable
 private fun HomeCard(title: String, btn: String, onClick: () -> Unit, body: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = LocalSem.current.card)) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, modifier = Modifier.weight(1f))
-                OutlinedButton(onClick) { Text(btn) }
-            }
-            body()
+    // 옛 homeCard · 마지막 .hcard{바탕 rgba(9,24,39,.55); 테두리 없음; 모서리 18; 안쪽 17×18} · .hct b{14.5px; 500; -.02em; var(--th); 아래 10}
+    //   .minib.blu{높이 40↑; 7×14; 모서리 11; 12.5px 450; 바탕 rgba(22,58,86,.82); 글 #CFE6F7; 안쪽 선 rgba(156,198,232,.45)}
+    val look = lookOf(Store.theme.collectAsState().value)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+    Column(Modifier.fillMaxWidth().clip(sh).background(OldColor.of(0x091827, 0.55, look), sh).clickable(onClick = onClick)
+        .padding(horizontal = 18.dp, vertical = 17.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, fontWeight = FontWeight.Medium, fontSize = 14.5.sp, letterSpacing = (-0.02).em, color = OldColor.of(0xF1F7FC, look), modifier = Modifier.weight(1f))
+            val bs = androidx.compose.foundation.shape.RoundedCornerShape(11.dp)
+            Text(btn, Modifier.heightIn(min = 40.dp).clip(bs).background(OldColor.of(0x163A56, 0.82, look), bs)
+                .border(1.dp, OldColor.of(0x9CC6E8, 0.45, look), bs).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
+                fontSize = 12.5.sp, fontWeight = FontWeight(450), color = OldColor.of(0xCFE6F7, look))
         }
+        body()
     }
 }
 

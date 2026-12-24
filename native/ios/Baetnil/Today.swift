@@ -289,12 +289,19 @@ struct TodayView: View {
         return out
     }
     private func card<C: View>(_ title: String, _ btn: String, _ action: @escaping () -> Void, @ViewBuilder _ body: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack { Text(title).font(.title3.weight(.semibold)); Spacer(); Button(btn, action: action).buttonStyle(.bordered) }
+        // 옛 homeCard · 마지막 .hcard{바탕 rgba(9,24,39,.55); 테두리 없음; 모서리 18; 안쪽 17×18} · .hct b{14.5px; 500; -.02em; var(--th); 아래 10}
+        //   .minib.blu — .tab.on 과 같은 바탕 · 글 · 안쪽 선, 12.5px
+        let look = Store.shared.theme
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(title).font(.system(size: 14.5, weight: .medium)).kerning(-0.02 * 14.5).foregroundStyle(OldColor.of(0xF1F7FC, look))
+                Spacer()
+                Button(btn, action: action).buttonStyle(OldTab(on: true, look: look, size: 12.5))
+            }.padding(.bottom, 4)
             body()
         }
-        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Sem.cur.card))
+        .padding(.horizontal, 18).padding(.vertical, 17).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18).fill(OldColor.of(0x091827, 0.55, look)))
         .onTapGesture(perform: action)
     }
 }
