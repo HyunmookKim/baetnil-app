@@ -206,9 +206,14 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
             }
             // 언어 · Language
             Sec(t("언어 · Language")) {
+                // 옛 openLang — 말 이름 · 「사용 중」(초록) / 「바꾸기」(파랑) 단추
                 I18n.LANGS.forEach { l ->
-                    Row(Modifier.fillMaxWidth().clickable { I18n.setLang(l); lang = l }, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(lang == l, { I18n.setLang(l); lang = l }); Text(LANG_NAMES[l]!!)
+                    val on = lang == l
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(LANG_NAMES[l]!!, Modifier.weight(1f))
+                        OutlinedButton({ I18n.setLang(l); lang = l }) {
+                            Text(t(if (on) "사용 중" else "바꾸기"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, lookOf(Store.theme.collectAsState().value)))
+                        }
                     }
                 }
                 // 옛 openLang 아래 글

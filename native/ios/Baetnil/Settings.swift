@@ -163,9 +163,15 @@ struct SettingsView: View {
                     Text(I18n.t("앱 전체에 바로 적용됩니다."))     // 옛 openLook 아래 글
                 }
                 Section {
+                    // 옛 openLang — 말 이름 · 「사용 중」(초록) / 「바꾸기」(파랑) 단추
                     ForEach(I18n.langs, id: \.self) { l in
-                        Button { I18n.setLang(l); lang = l; st.objectWillChange.send() } label: {
-                            HStack { Image(systemName: lang == l ? "largecircle.fill.circle" : "circle"); Text(LANG_NAMES[l]!).foregroundStyle(Sem.cur.text) }
+                        let on = lang == l
+                        HStack {
+                            Text(LANG_NAMES[l]!).foregroundStyle(Sem.cur.text)
+                            Spacer()
+                            Button { I18n.setLang(l); lang = l; st.objectWillChange.send() } label: {
+                                Text(I18n.t(on ? "사용 중" : "바꾸기")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
+                            }.buttonStyle(.bordered)
                         }
                     }
                 } header: {
