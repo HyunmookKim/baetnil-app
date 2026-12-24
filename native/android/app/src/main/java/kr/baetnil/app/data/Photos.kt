@@ -351,9 +351,27 @@ object Photos {
         return moved
     }
 
+    // 옛 oldPhotoCount — 옛 사진(글 안에 든 사진)이 몇 장 남아 있나. ★ 4.137 사람이 볼 것이 아니라 고객센터 문의에 붙는다(「옛사진 n」).
+    //   「사진이 안 보인다」 는 문의가 왔을 때 옮기다 만 것인지 바로 안다. 동기화 뒤 옮기기를 마치고 센다.
+    @Volatile var oldN = 0
+    suspend fun countOld(boat: String): Int {
+        var n = 0
+        for (coll in listOf("items", "maint", "repair", "voyage", "vdocs", "posts")) {
+            for (r in Store.db.recs().all(boat, coll).filter { !it.deleted }) {
+                val o = runCatching { Json.parse(r.json).jsonObject }.getOrNull() ?: continue
+                n += strs(o["photos"]).count { isInline(it) }
+            }
+        }
+        runCatching {
+            val b = Store.db.recs().boats().firstOrNull { it.id == boat }?.let { Json.parse(it.json).jsonObject }
+            (b?.get("intro") as? JsonArray)?.forEach { x -> val xo = x as? JsonObject; if (xo?.s("t") == "photo" && isInline(xo.s("v"))) n++ }
+        }
+        oldN = n
+        return n
+    }
     // 동기화 뒤 — 사진 챙기기 1.5초 뒤, 옛 사진 옮기기 4초 뒤 (옛 앱 그대로, 기다리지 않는다)
     fun afterSync(boat: String) {
         scope.launch { delay(1500); keepBoat(boat) }
-        scope.launch { delay(4000); fixOld(boat) }
+        scope.launch { delay(4000); fixOld(boat); runCatching { countOld(boat) } }
     }
 }

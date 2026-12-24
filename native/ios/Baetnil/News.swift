@@ -652,8 +652,10 @@ final class News: ObservableObject {
     func supportInfo(_ wh: String) -> String {
         let sz = UIScreen.main.bounds.size
         let ver = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""
-        return ["앱 " + ver, "화면 \(Int(sz.width.rounded()))×\(Int(sz.height.rounded()))", "보던 곳 " + wh, Photos.isOnline ? "온라인" : "오프라인",
-                "iOS " + UIDevice.current.systemVersion + " · " + UIDevice.current.model].joined(separator: " · ")
+        let old: [String] = Photos.oldN > 0 ? ["옛사진 \(Photos.oldN)"] : []      // ★ 4.137 옛 oldPhotoCount — 없으면 안 적는다
+        let head: [String] = ["앱 " + ver, "화면 \(Int(sz.width.rounded()))×\(Int(sz.height.rounded()))", "보던 곳 " + wh, Photos.isOnline ? "온라인" : "오프라인"]
+        let tail: [String] = ["iOS " + UIDevice.current.systemVersion + " · " + UIDevice.current.model]
+        return (head + old + tail).joined(separator: " · ")
     }
     // 옛 sendSupport — 보냈으면 nil, 앱으로 보낼 수 없으면(로그인 전) "", 실패하면 그 까닭
     func supportSend(kind: String, text: String, where wh: String) async -> String? {

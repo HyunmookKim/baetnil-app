@@ -351,9 +351,24 @@ enum Photos {
         return moved
     }
 
+    // 옛 oldPhotoCount — 옛 사진(글 안에 든 사진)이 몇 장 남아 있나. ★ 4.137 사람이 볼 것이 아니라 고객센터 문의에 붙는다(「옛사진 n」).
+    //   「사진이 안 보인다」 는 문의가 왔을 때 옮기다 만 것인지 바로 안다. 동기화 뒤 옮기기를 마치고 센다.
+    @MainActor static var oldN = 0
+    @MainActor static func countOld(_ boat: String) {
+        var n = 0
+        for coll in ["items", "maint", "repair", "voyage", "vdocs", "posts"] {
+            for o in rows(boat, coll) { n += strs(o.o["photos"]).filter { isInline($0) }.count }
+        }
+        if let b = Store.shared.boats.first(where: { $0.id == boat }) {
+            for x in (b.o["intro"] as? [Any] ?? []) {
+                if let xo = x as? [String: Any], (xo["t"] as? String) == "photo", isInline(xo["v"] as? String) { n += 1 }
+            }
+        }
+        oldN = n
+    }
     // 동기화 뒤 — 사진 챙기기 1.5초 뒤, 옛 사진 옮기기 4초 뒤 (옛 앱 그대로, 기다리지 않는다)
     @MainActor static func afterSync(_ boat: String) {
         Task { try? await Task.sleep(nanoseconds: 1_500_000_000); _ = await keepBoat(boat) }
-        Task { try? await Task.sleep(nanoseconds: 4_000_000_000); _ = await fixOld(boat) }
+        Task { try? await Task.sleep(nanoseconds: 4_000_000_000); _ = await fixOld(boat); countOld(boat) }
     }
 }

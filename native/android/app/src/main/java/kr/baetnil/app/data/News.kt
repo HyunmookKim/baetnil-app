@@ -557,7 +557,9 @@ object News {
     fun supportInfo(where: String): String {
         val dm = app.resources.displayMetrics
         return listOf("앱 " + BuildConfig.VERSION_NAME, "화면 " + Math.round(dm.widthPixels / dm.density) + "×" + Math.round(dm.heightPixels / dm.density),
-            "보던 곳 $where", if (netOn()) "온라인" else "오프라인", "Android " + android.os.Build.VERSION.RELEASE + " · " + android.os.Build.MODEL).joinToString(" · ")
+            "보던 곳 $where", if (netOn()) "온라인" else "오프라인",
+            Photos.oldN.takeIf { it > 0 }?.let { "옛사진 $it" },      // ★ 4.137 옛 oldPhotoCount — 없으면 안 적는다
+            "Android " + android.os.Build.VERSION.RELEASE + " · " + android.os.Build.MODEL).filterNotNull().joinToString(" · ")
     }
 
     // 옛 sendSupport — 보냈으면 null, 앱으로 보낼 수 없으면(로그인 전) "", 실패하면 그 까닭
