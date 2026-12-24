@@ -193,7 +193,7 @@ fun Today(onNewBoat: () -> Unit = {}, onLogin: () -> Unit = {}, go: (main: Main,
         val mine = Tasks.mine(maint, checkt, vr)
         if (mine.isNotEmpty()) item {
             HomeCard(t("내 할 일"), t("할 일"), { Go.tab.value = "tasks" }) {
-                mine.take(4).forEach { Text(it.name) }
+                mine.take(4).forEach { Text(it.name, fontSize = 13.5.sp, lineHeight = 25.6.sp, color = OldColor.of(0xD6E2EC, lookOf(Store.theme.collectAsState().value))) }     // .hrow2
             }
         }
         val rp = repair.filter { it.s("status") != "done" }
@@ -282,8 +282,11 @@ private fun IntroCards(side: String, setSide: (String) -> Unit, onNewBoat: () ->
 private fun num(d: Double) = if (d % 1.0 == 0.0) d.toLong().toString() else d.toString()
 
 @Composable
+// 옛 마지막 .hrow2{13.5px; 400; line-height 1.9; var(--tx)} — 앞 말은 굵게 제 색
 private fun Line(tag: String, c: Color, text: String) = Row(verticalAlignment = Alignment.CenterVertically) {
-    Text(tag, color = c, fontWeight = FontWeight.Bold); Spacer(Modifier.width(8.dp)); Text(text)
+    val tx = OldColor.of(0xD6E2EC, lookOf(Store.theme.collectAsState().value))
+    Text(tag, color = c, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, lineHeight = 25.6.sp); Spacer(Modifier.width(6.dp))
+    Text(text, color = tx, fontSize = 13.5.sp, lineHeight = 25.6.sp)
 }
 
 @Composable
