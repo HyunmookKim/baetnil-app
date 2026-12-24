@@ -253,6 +253,16 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
         if (k.kind == "repair" && (x.s("title") ?: "").isBlank()) return "title" to t("내용을 입력해 주세요")
         if (k.kind == "maint" && (x.s("name") ?: "").isBlank()) return "name" to t("점검 항목을 입력해 주세요")
         if (k.kind == "sched" && (x.s("title") ?: "").isBlank()) return "title" to t("제목을 입력해 주세요")
+        // 옛 NUM_FIELD — 숫자여야 하는 칸과 그 성한 범위 (엔진 가동 -5시간, 주유 999999L 가 그대로 들어갔다)
+        for ((key, spec) in NUM_FIELD) {
+            val raw = (x[key] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content?.trim() ?: continue
+            if (raw.isEmpty() || (k.fieldsOf?.invoke(x) ?: k.fields).none { it.key == key }) continue
+            val n = raw.toDoubleOrNull()
+            val nm = t(spec.second) + " — "
+            if (n == null || !n.isFinite()) return key to nm + t("숫자를 입력해 주세요.")
+            if (n < 0) return key to nm + t("0보다 작은 값은 입력할 수 없습니다.")
+            if (n > spec.first) return key to nm + kr.baetnil.app.I18n.tsub("{n}까지 입력할 수 있습니다.", mapOf("n" to spec.first.toLong()))
+        }
         if (k.coll == "reviews") {
             val raw = (x.s("price") ?: "").trim()
             if (raw.isNotEmpty() && Pub.rvPrice(JsonPrimitive(raw)) == null)
@@ -295,7 +305,9 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
         Photos.scope.launch { val db = Store.getRec(bid, k.coll, vid); if (db == null) PlanNoti.drop(PlanNoti.id(bid, vid)) else PlanNoti.sync(Store.boatDoc(bid), db) }
     }
     fun cancel() { live[0] = false; Photos.drop(Photos.urlsOf(o) - startUrls.toSet()); planBack(); onClose() }
-    BackHandler { cancel() } // 옛 앱처럼 뒤로 가기 = 취소
+    // 옛 mrLeaveOk (5.36) — 바뀐 것이 있으면 묻는다 (「수정한 내용을 저장하지 않고 나갈까요?」 · 계속 수정 / 나가기)
+    fun askLeave() { actScope.launch { if (o != start && !Say.ask(t("수정한 내용을 저장하지 않고 나갈까요?"), t("나가기"), t("계속 수정"), warn = true)) return@launch; cancel() } }
+    BackHandler { askLeave() } // 옛 앱처럼 뒤로 가기 = 취소
     fun addPhotos(slot: String, files: List<ByteArray>) {
         if (voy && Photos.slotGet(o, slot).size + files.size > Photos.VPH_MAX) {
             Say.tell(kr.baetnil.app.I18n.tsub("사진은 한 곳에 최대 {n}장까지 추가할 수 있습니다.", mapOf("n" to Photos.VPH_MAX))); return
@@ -324,11 +336,11 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
         Store.put(k.coll, o); onClose()
     }
     fun delPhoto(slot: String, i: Int) { val l = Photos.slotGet(o, slot); if (i in l.indices) o = Photos.slotSet(o, slot, l.filterIndexed { j, _ -> j != i }) }
-    Dialog({ cancel() }, DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog({ askLeave() }, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton({ cancel() }) { Text(t("취소")) }
+                    TextButton({ askLeave() }) { Text(t("취소")) }
                     Text(t(k.title), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                     if (!isNew && !locked) TextButton({ actScope.launch {
                         // 옛 mrDelete — 묻고 휴지통으로 옮긴 뒤 「되돌리기」 를 단다
@@ -480,6 +492,8 @@ private fun VoyEngNote(o: JsonObject, edit: Boolean, fill: (String) -> Unit) {
 
 // ★ 옛 planLate('set') — 「시각 직접 입력」 이면 출발 시각 칸으로 데려가 바로 고치게 한다 (Medisafe 「Set Time」).
 //   기록 창이 그 칸 열쇠를 보면 그 칸을 화면 가운데로 가져와 글자판을 띄운다.
+private val NUM_FIELD = mapOf("liters" to (100000.0 to "주유량"), "cost" to (100000000.0 to "금액"), "hours" to (10000.0 to "시간"),
+    "engineH" to (10000.0 to "엔진 시간"), "nm" to (100000.0 to "거리"), "soonDays" to (365.0 to "임박"))
 object RecFocus { val want = kotlinx.coroutines.flow.MutableStateFlow<String?>(null) }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)

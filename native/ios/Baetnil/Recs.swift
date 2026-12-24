@@ -301,7 +301,30 @@ struct RecEditView: View {
     }
     // ★★★ 5.36 옛 mrNeedTitle · mrTitleErr — 이름(내용) 없는 기록은 저장하지 않는다. 칸 바로 아래에 알린다.
     //   옛 rvSetPrice — 산 값은 숫자만 받는다 (「50만원쯤」 을 그대로 담으면 값을 견주는 자리에서 못 쓴다)
+    // 옛 mrLeaveOk (5.36) — 바뀐 것이 있으면 묻는다 (「수정한 내용을 저장하지 않고 나갈까요?」 · 계속 수정 / 나가기)
+    private func askLeave() async {
+        if JSONText.str(o.o) != JSONText.str(start.o) {
+            if !(await Say.ask(I18n.t("수정한 내용을 저장하지 않고 나갈까요?"), ok: I18n.t("나가기"), no: I18n.t("계속 수정"), warn: true)) { return }
+        }
+        cancel(); planBack(); onClose()
+    }
+    // 옛 NUM_FIELD — 숫자여야 하는 칸과 그 성한 범위 (엔진 가동 -5시간, 주유 999999L 가 그대로 들어갔다)
+    private static let NUM_FIELD: [(String, Double, String)] = [("liters", 100000, "주유량"), ("cost", 100000000, "금액"), ("hours", 10000, "시간"),
+        ("engineH", 10000, "엔진 시간"), ("nm", 100000, "거리"), ("soonDays", 365, "임박")]
+    private func numErr(_ x: J) -> (String, String)? {
+        let keys = Set((k.fieldsOf?(x) ?? k.fields).map { $0.key })
+        for (key, mx, name) in RecEditView.NUM_FIELD where keys.contains(key) {
+            let raw = Val.str(x.o[key]).trimmingCharacters(in: .whitespaces)
+            if raw.isEmpty { continue }
+            let pre = I18n.t(name) + " — "
+            guard let n = Double(raw), n.isFinite else { return (key, pre + I18n.t("숫자를 입력해 주세요.")) }
+            if n < 0 { return (key, pre + I18n.t("0보다 작은 값은 입력할 수 없습니다.")) }
+            if n > mx { return (key, pre + I18n.tsub("{n}까지 입력할 수 있습니다.", ["n": Int64(mx)])) }
+        }
+        return nil
+    }
     private func needErr(_ x: J) -> (String, String)? {
+        if let e = numErr(x) { return e }
         let blank = { (k0: String) -> Bool in (x.s(k0) ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
         if k.kind == "repair" && blank("title") { return ("title", I18n.t("내용을 입력해 주세요")) }
         if k.kind == "maint" && blank("name") { return ("name", I18n.t("점검 항목을 입력해 주세요")) }
@@ -457,7 +480,7 @@ struct RecEditView: View {
             .navigationTitle(I18n.t(k.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { cancel(); planBack(); onClose() } }
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { Task { await askLeave() } } }
                 if !locked { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) {
                     if let e = needErr(o) { errs = [e.0: e.1]; RecFocus.shared.want = e.0; return }
                     o = priceFix(o)
