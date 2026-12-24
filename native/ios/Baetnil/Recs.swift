@@ -214,19 +214,12 @@ struct RecScreen: View {
                     Text(I18n.t(noHit)).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 12)
                 } else if rows.isEmpty && k.emptyTitle.isEmpty {
                     // 옛 .mrnone — 머리글이 없는 빈 화면(항해일지 · 연락처 · 문서)은 가운데 안내 한 줄뿐, 단추는 오른쪽 아래 + 하나
-                    VStack(spacing: 6) { ForEach(k.emptyLines, id: \.self) { Text(emptyLine($0)).multilineTextAlignment(.center).foregroundStyle(.secondary) } }
-                        .frame(maxWidth: .infinity).padding(.vertical, 12)
+                    // 옛 마지막 .mrnone{#7C93A8; 12.5px; 가운데; margin-top 26; line-height 1.7}
+                    VStack(spacing: 6) { ForEach(k.emptyLines, id: \.self) { Text(emptyLine($0)).font(.system(size: 12.5)).lineSpacing(8).multilineTextAlignment(.center)
+                        .foregroundStyle(OldColor.of(0x7C93A8, st.theme)) } }
+                        .frame(maxWidth: .infinity).padding(.top, 26).padding(.bottom, 12)
                 } else if rows.isEmpty {
-                    VStack(spacing: 8) {
-                        if !k.emptyTitle.isEmpty { Text(I18n.t(k.emptyTitle)).font(.headline) }
-                        ForEach(k.emptyLines, id: \.self) { Text(emptyLine($0)).multilineTextAlignment(.center) }
-                        // 옛 빈 화면 단추 — 보기 전용이면 감춘다 (옛 body.locked [onclick*="needEdit("]). 리뷰는 「+ 내 배 리뷰」 도 (옛 renderReviews)
-                        // 옛 renderContacts — 연락처 · 문서는 빈 줄 안내만 (단추는 오른쪽 아래 + 하나)
-                        if !st.locked && !k.addLabel.isEmpty && k.kind != "contact" && k.kind != "vdoc" {
-                            Button(I18n.t(k.addLabel)) { add() }.buttonStyle(.bordered)
-                            if k.kind == "review" { Button(I18n.t("+ 내 배 리뷰")) { addBoatReview() }.buttonStyle(.bordered) }
-                        }
-                    }.frame(maxWidth: .infinity).padding(.vertical, 12)
+                    EmptyBox(k: k, locked: st.locked, look: st.theme, add: { add() }, addBoat: { addBoatReview() })
                 }
                 if let sf = sections {
                     ForEach(sf(rows)) { sec in
@@ -259,6 +252,33 @@ struct RecSec: Identifiable {
     var name = ""; var closed = false; var red = 0; var yel = 0; var n = 0; var note = ""
     var rows: [J] = []
     var tap: (@MainActor () -> Void)? = nil
+}
+
+// 옛 마지막 .emptybox — 바탕 rgba(255,255,255,.05) · 점선 1px rgba(255,255,255,.14) · 모서리 12 · 안쪽 22×16 · line-height 1.85
+//   > b 15px var(--th) 아래 10 · > div 12.5px var(--tx) · .emptysub(끝 줄) 11.5px var(--tm) 위 8 · .mrbtn 위 14
+//   옛 빈 화면 단추 — 보기 전용이면 감춘다 (옛 body.locked [onclick*="needEdit("]). 리뷰는 「+ 내 배 리뷰」 도 (옛 renderReviews)
+//   옛 renderContacts — 연락처 · 문서는 빈 줄 안내만 (단추는 오른쪽 아래 + 하나)
+struct EmptyBox: View {
+    let k: Kind; let locked: Bool; let look: String; let add: () -> Void; let addBoat: () -> Void
+    var body: some View {
+        let last = (!k.emptyTitle.isEmpty && k.emptyLines.count >= 2) ? k.emptyLines.count - 1 : -1
+        VStack(spacing: 0) {
+            if !k.emptyTitle.isEmpty { Text(I18n.t(k.emptyTitle)).font(.system(size: 15, weight: .bold)).foregroundStyle(OldColor.of(0xF1F7FC, look)).padding(.bottom, 10) }
+            ForEach(Array(k.emptyLines.enumerated()), id: \.offset) { i, s in
+                if i == last { Text(emptyLine(s)).font(.system(size: 11.5)).lineSpacing(9).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.top, 8) }
+                else { Text(emptyLine(s)).font(.system(size: 12.5)).lineSpacing(10).foregroundStyle(OldColor.of(0xD6E2EC, look)) }
+            }
+            if !locked && !k.addLabel.isEmpty && k.kind != "contact" && k.kind != "vdoc" {
+                Button(I18n.t(k.addLabel)) { add() }.buttonStyle(OldTab(on: false, look: look)).padding(.top, 14)
+                if k.kind == "review" { Button(I18n.t("+ 내 배 리뷰")) { addBoat() }.buttonStyle(OldTab(on: false, look: look)).padding(.top, 8) }
+            }
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 16).padding(.vertical, 22).frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 12).fill(OldColor.of(0xFFFFFF, 0.05, look)))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OldColor.of(0xFFFFFF, 0.14, look), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+        .padding(.vertical, 6)
+    }
 }
 
 struct RecSecHead: View {

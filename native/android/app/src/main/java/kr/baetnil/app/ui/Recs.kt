@@ -206,20 +206,33 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
             }
             // 옛 .mrnone — 머리글이 없는 빈 화면(항해일지 · 연락처 · 문서)은 가운데 안내 한 줄뿐, 단추는 오른쪽 아래 + 하나
             else if (rows.isEmpty() && k.emptyTitle.isEmpty()) item {
-                Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    k.emptyLines.forEach { Text(emptyLine(it), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                // 옛 마지막 .mrnone{#7C93A8; 12.5px; 가운데; margin-top 26; line-height 1.7}
+                val lk = lookOf(Store.theme.collectAsState().value)
+                Column(Modifier.fillMaxWidth().padding(top = 26.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    k.emptyLines.forEach { Text(emptyLine(it), textAlign = TextAlign.Center, color = OldColor.of(0x7C93A8, lk), fontSize = 12.5.sp, lineHeight = 21.25.sp) }
                 }
             }
             else if (rows.isEmpty()) item {
-                Card(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                    Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (k.emptyTitle.isNotEmpty()) Text(t(k.emptyTitle), fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                        k.emptyLines.forEach { Text(emptyLine(it), textAlign = TextAlign.Center) }
+                // 옛 마지막 .emptybox — 바탕 rgba(255,255,255,.05) · 점선 1px rgba(255,255,255,.14) · 모서리 12 · 안쪽 22×16 · line-height 1.85
+                //   > b 15px var(--th) 아래 10 · > div 12.5px var(--tx) · .emptysub(끝 줄) 11.5px var(--tm) 위 8 · .mrbtn 위 14
+                val lk = lookOf(Store.theme.collectAsState().value)
+                val dash = OldColor.of(0xFFFFFF, 0.14, lk)
+                Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).background(OldColor.of(0xFFFFFF, 0.05, lk), RoundedCornerShape(12.dp))
+                    .drawBehind { drawRoundRect(dash, cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))) }
+                    .padding(horizontal = 16.dp, vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (k.emptyTitle.isNotEmpty()) Text(t(k.emptyTitle), Modifier.padding(bottom = 10.dp), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xF1F7FC, lk))
+                        val last = if (k.emptyTitle.isNotEmpty() && k.emptyLines.size >= 2) k.emptyLines.size - 1 else -1
+                        k.emptyLines.forEachIndexed { i, s -> if (i == last) Text(emptyLine(s), Modifier.padding(top = 8.dp), textAlign = TextAlign.Center,
+                                fontSize = 11.5.sp, lineHeight = 21.3.sp, color = OldColor.of(0x8AA0B4, lk))
+                            else Text(emptyLine(s), textAlign = TextAlign.Center, fontSize = 12.5.sp, lineHeight = 23.1.sp, color = OldColor.of(0xD6E2EC, lk)) }
+                        Spacer(Modifier.height(6.dp))
                         // 옛 빈 화면 단추 — 보기 전용이면 감춘다 (옛 body.locked [onclick*="needEdit("]). 리뷰는 「+ 내 배 리뷰」 도 (옛 renderReviews)
                         // 옛 renderContacts — 연락처 · 문서는 빈 줄 안내만 (단추는 오른쪽 아래 + 하나)
                         if (!locked && k.addLabel.isNotEmpty() && k.kind != "contact" && k.kind != "vdoc") {
-                            OutlinedButton({ add() }) { Text(t(k.addLabel)) }
-                            if (k.kind == "review") OutlinedButton({ addBoatReview() }) { Text(t("+ 내 배 리뷰")) }
+                            Text(t(k.addLabel), Modifier.padding(top = 8.dp).oldTab(false, lk) { add() }, fontSize = 13.sp, color = OldColor.of(0xD6E2EC, lk))
+                            if (k.kind == "review") Text(t("+ 내 배 리뷰"), Modifier.padding(top = 8.dp).oldTab(false, lk) { addBoatReview() }, fontSize = 13.sp, color = OldColor.of(0xD6E2EC, lk))
                         }
                     }
                 }
