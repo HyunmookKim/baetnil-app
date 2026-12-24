@@ -549,12 +549,14 @@ enum Kinds {
         chip: { o, b in voyChips(o, b) })
 
     static let contact = Kind(kind: "contact", coll: "contacts", title: "연락처",
-        name: { $0.s("name") ?? "" }, sub: { o in [nz(o.s("phone")), nz(o.s("email"))].compactMap { $0 }.joined(separator: " · ") },
+        // 옛 renderContacts — 둘째 줄은 전화 · 없으면 메일 · 없으면 사이트, 메모가 있으면 앞 30자
+        name: { $0.s("name") ?? "" }, sub: { o in (nz(o.s("phone")) ?? nz(o.s("email")) ?? nz(o.s("site")) ?? "") + (nz(o.s("note")).map { " · " + String($0.prefix(30)) } ?? "") },
         fields: [F(key: "name", label: "이름"), F(key: "phone", label: "전화"), F(key: "email", label: "메일"), F(key: "site", label: "사이트"), F(key: "note", label: "메모", type: .multi)],
         fresh: { J(o: ["id": Store.newId(), "name": "", "phone": "", "email": "", "site": "", "note": ""]) },
         emptyLines: ["마리나 · VTS · 해경 · 보험 · 부품상 번호를 저장해 두세요"],     // 옛 renderContacts 빈 줄
         addLabel: "+ 연락처",
-        after: { f, o, _, _ in f.key == "site" ? AnyView(ContactLinks(o: o)) : AnyView(EmptyView()) })
+        after: { f, o, _, _ in f.key == "site" ? AnyView(ContactLinks(o: o)) : AnyView(EmptyView()) },
+        rowEnd: { o in AnyView(ContactRowBtns(o: o)) })
 
     static let vdoc = Kind(kind: "vdoc", coll: "vdocs", title: "문서",
         name: { $0.s("title") ?? "" },

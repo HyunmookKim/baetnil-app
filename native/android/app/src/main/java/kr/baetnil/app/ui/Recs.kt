@@ -91,6 +91,8 @@ data class Kind(
     val actAsk: ((JsonObject, String) -> String?)? = null,
     // 창 맨 아래 (옛 앱 정기점검의 이력 · 이 항목의 정비수첩)
     val foot: (@Composable (JsonObject, Boolean, (JsonObject) -> Unit) -> Unit)? = null,
+    // 목록 한 줄 오른쪽 끝 (옛 renderContacts — 「전화 걸기」 · 「메일」 · 「사이트」, 눌러도 줄은 안 열린다)
+    val rowEnd: (@Composable (JsonObject) -> Unit)? = null,
 )
 
 // 빈 화면 글 — 사전 글자 그대로 (<b>…</b> 는 굵게). boldJoin 으로 이은 줄은 앞 글자를 굵게, 뒤 글자를 이어 붙인다 (옛 emptybox)
@@ -225,7 +227,8 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
 @Composable
 private fun RecRow(k: Kind, o: JsonObject, boatNow: JsonObject?, vr: Any?, gdb: Any?, onOpen: () -> Unit) {
     val sem = LocalSem.current
-    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(vertical = 10.dp)) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(k.name(o).ifBlank { t("(이름 없음)") }, Modifier.weight(1f, fill = false), fontWeight = FontWeight.SemiBold)
             // 옛 앱 정기점검 목록 — 이름 옆 「초안」 (seedb)
@@ -241,6 +244,8 @@ private fun RecRow(k: Kind, o: JsonObject, boatNow: JsonObject?, vr: Any?, gdb: 
             }
         }
         k.sub(o).takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+    k.rowEnd?.invoke(o)
     }
     HorizontalDivider()
 }

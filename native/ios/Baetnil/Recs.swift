@@ -56,6 +56,8 @@ struct Kind {
     var actAsk: ((J, String) -> String?)? = nil
     // 창 맨 아래 (옛 앱 정기점검의 이력 · 이 항목의 정비수첩)
     var foot: (@MainActor (J, Bool, @escaping (J) -> Void) -> AnyView)? = nil
+    // 목록 한 줄 오른쪽 끝 (옛 renderContacts — 「전화 걸기」 · 「메일」 · 「사이트」, 눌러도 줄은 안 열린다)
+    var rowEnd: (@MainActor (J) -> AnyView)? = nil
 }
 
 // 빈 화면 글 — 사전 글자 그대로 (<b>…</b> 는 굵게). boldJoin 으로 이은 줄은 앞 글자를 굵게, 뒤 글자를 이어 붙인다 (옛 emptybox)
@@ -144,6 +146,7 @@ struct RecScreen: View {
 
     // 목록 한 줄 (이름 · 칩 · 상태 글자 · 아래 줄)
     private func row(_ o: J) -> some View {
+        HStack(spacing: 6) {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Text(k.name(o).isEmpty ? I18n.t("(이름 없음)") : k.name(o)).fontWeight(.semibold)
@@ -162,8 +165,11 @@ struct RecScreen: View {
             let s = k.subB?(o, st.boat) ?? k.sub(o)
             if !s.isEmpty { Text(s).font(.footnote).foregroundStyle(.secondary) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture { isNew = false; open = o }
+        if let re = k.rowEnd { re(o) }
+        }
     }
 
     var body: some View {

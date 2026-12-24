@@ -31,3 +31,17 @@ fun ContactLinks(o: JsonObject) {
         }) { Text(t("사이트 열기")) }
     }
 }
+
+// 옛 renderContacts — 목록 한 줄 오른쪽 「전화 걸기」 · 「메일」 · 「사이트」 (.mrbtn.callb, 적힌 것만)
+@Composable
+fun ContactRowBtns(o: JsonObject) {
+    val ctx = LocalContext.current
+    val ph = o.s("phone").orEmpty(); val em = o.s("email").orEmpty(); val st = o.s("site").orEmpty()
+    fun go(i: Intent) { runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    val pad = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (ph.isNotEmpty()) OutlinedButton({ go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + ph))) }, contentPadding = pad) { Text(t("전화 걸기")) }
+        if (em.isNotEmpty()) OutlinedButton({ go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + em))) }, contentPadding = pad) { Text(t("메일")) }
+        if (st.isNotEmpty()) OutlinedButton({ openLink(ctx, if (st.startsWith("http://") || st.startsWith("https://")) st else "https://" + st) }, contentPadding = pad) { Text(t("사이트")) }
+    }
+}

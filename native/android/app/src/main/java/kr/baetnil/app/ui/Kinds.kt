@@ -451,11 +451,14 @@ object Kinds {
         addLabel = "+", onSet = pubSet)
 
     val contact = Kind("contact", "contacts", "연락처",
-        name = { it.s("name") ?: "" }, sub = { o -> listOfNotNull(o.s("phone")?.ifBlank { null }, o.s("email")?.ifBlank { null }).joinToString(" · ") },
+        // 옛 renderContacts — 둘째 줄은 전화 · 없으면 메일 · 없으면 사이트, 메모가 있으면 앞 30자
+        name = { it.s("name") ?: "" }, sub = { o -> (listOf("phone", "email", "site").firstNotNullOfOrNull { o.s(it)?.ifEmpty { null } } ?: "") +
+            (o.s("note")?.ifEmpty { null }?.let { " · " + it.take(30) } ?: "") },
         fields = listOf(F("name", "이름"), F("phone", "전화"), F("email", "메일"), F("site", "사이트"), F("note", "메모", FT.Multi)),
         fresh = { obj("id" to Store.newId(), "name" to "", "phone" to "", "email" to "", "site" to "", "note" to "") },
         emptyLines = listOf("마리나 · VTS · 해경 · 보험 · 부품상 번호를 저장해 두세요"),     // 옛 renderContacts 빈 줄
         after = { f, o, _, _ -> if (f.key == "site") ContactLinks(o) },
+        rowEnd = { o -> ContactRowBtns(o) },
         addLabel = "+ 연락처")
 
     val vdoc = Kind("vdoc", "vdocs", "문서",
