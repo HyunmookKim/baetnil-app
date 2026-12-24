@@ -618,15 +618,20 @@ private fun VoyageMap(o: JsonObject, onLine: ((Double, Double, String) -> String
     LaunchedEffect(vid) { st.fit() }
     // 옛 logShowOnMap — 목록의 중간 기록에서 「지도에서 보기」 를 누르면 지도를 그 자리로 옮기고 깃발을 도드라지게
     val go by VoyMapGo.want.collectAsState()
-    LaunchedEffect(go) { go?.let { (key, ll) -> st.go(ll.lat, ll.lon); st.hot = key; VoyMapGo.want.value = null } }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    //   지도가 화면 밖이면 지도 쪽으로 데려간다 (trkMap.scrollIntoView)
+    val mapBiv = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    LaunchedEffect(go) { go?.let { (key, ll) -> st.go(ll.lat, ll.lon); st.hot = key; VoyMapGo.want.value = null; runCatching { mapBiv.bringIntoView() } } }
+    Column(Modifier.bringIntoViewRequester(mapBiv), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t("항적"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(t(if (has) "끌어서 이동 · 두 손가락으로 확대" else "저장된 위치가 없습니다"), color = OldColor.of(0x7B8794, look))
         }
         // ★ 항적 선 위를 누르면 그 자리에 중간 기록을 꽂는다 — 사람은 몇 시였는지 기억 못 한다. 어디쯤이었는지를 기억한다 (옛 mapS.mode==='view' → trkNearOnLine → logAddAt)
+        // 옛 mapFlagTap — 깃발을 누르면 목록의 그 줄로 · 옛 logAddAt — 방금 꽂은 것도 그 줄로 (logFocus)
         SeaMap(st, Modifier.fillMaxWidth().height((h * 0.44f).dp), pts, line, track = true,
-            onTap = onLine?.let { add -> { q -> trkNearOnLine(o, st, q.x.toDouble(), q.y.toDouble())?.let { hit -> st.hot = add(hit.first, hit.second, hit.third) } } })
+            onFlag = { k -> if (k.startsWith("log:")) VoyMapGo.focus.value = k.removePrefix("log:") },
+            onTap = onLine?.let { add -> { q -> trkNearOnLine(o, st, q.x.toDouble(), q.y.toDouble())?.let { hit ->
+                val k = add(hit.first, hit.second, hit.third); st.hot = k; if (k.startsWith("log:")) VoyMapGo.focus.value = k.removePrefix("log:") } } })
         if (has) {
             val gaps = remember(o) { TrkView.gaps(o) }
             if (gaps.isNotEmpty()) Text(

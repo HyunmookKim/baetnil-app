@@ -263,6 +263,7 @@ struct RecEditView: View {
     @State private var o: J
     @State private var errs: [String: String] = [:]
     @ObservedObject private var tick = TrkTick.shared
+    @ObservedObject private var vgo = VoyMapGo.shared
     @State private var live = PhotoLive()
     init(k: Kind, start: J, isNew: Bool, locked: Bool, onClose: @escaping () -> Void) {
         self.k = k; self.start = start; self.isNew = isNew; self.locked = locked; self.onClose = onClose
@@ -416,6 +417,8 @@ struct RecEditView: View {
     }
     var body: some View {
         NavigationStack {
+            // 옛 logFocus · logShowOnMap — 목록의 그 줄로 · 지도 쪽으로 옮겨 간다 (scrollIntoView)
+            ScrollViewReader { proxy in
             Form {
                 if let top = k.top { top(o) { x in o = x } }
                 let fields = k.fieldsOf?(o) ?? k.fields
@@ -426,7 +429,7 @@ struct RecEditView: View {
                     // 옛 앱 — 낚시배일 때만 출발 칸 위에 물때와 조과가 붙는다 (tideRow · catchBox). 요트 · 보트 항해일지는 그대로다
                     if voy && !Ride.isPlan(o) && f.key == "from" && Fish.isFishing(Store.shared.boat) { TideRow(o: o, edit: !locked); CatchBox(o: o, edit: !locked) }
                     // 옛 앱 — 출발 칸과 도착 칸 사이에 중간 기록 (출발 → 중간 기록 → 도착 순서로 읽힌다)
-                    if voy && !Ride.isPlan(o) && f.key == "to" { LogsBox(o: o, edit: !locked) { x in o = x } }
+                    if voy && !Ride.isPlan(o) && f.key == "to" { LogsBox(o: o, edit: !locked) { x in o = x }.id("vlogs") }
                     // ★ 옛 앱 4.99 — 항해 전체를 말하는 숫자들도 제 묶음 「이 항해」
                     if voy && !Ride.isPlan(o) && f.key == "nm" { Text(I18n.t("이 항해")).fontWeight(.bold).foregroundStyle(Sem.cur.muted).padding(.top, 8) }
                     FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint", err: errs[f.key]) { v in
@@ -455,7 +458,7 @@ struct RecEditView: View {
                     //   기록 중이면 아직 저장 안 된 점까지 그린다 (옛 trkRaw)
                     if voy && f.key == "engineH" {
                         // 옛 logAddAt — 항적 선을 짚으면 그 자리 · 그 시각으로 중간 기록 하나 (종류: 낚시배는 포인트, 아니면 세일), 날씨도 받아 둔다
-                        VoyageMap(o: Trk.withLive(o), onLine: locked ? nil : { la, lo, tm in voyLogAt(la, lo, tm) })
+                        VoyageMap(o: Trk.withLive(o), onLine: locked ? nil : { la, lo, tm in voyLogAt(la, lo, tm) }).id("trkMap")
                         // ★ 옛 앱 4.99 — 자리와 상관없는 사진은 지도 밑 「이 항해 사진」
                         VStack(alignment: .leading, spacing: 6) {
                             Text(I18n.t("이 항해 사진")).fontWeight(.bold).foregroundStyle(Sem.cur.muted)
@@ -482,6 +485,9 @@ struct RecEditView: View {
                 } } }
                 if let foot = k.foot { foot(o, !locked) { x in o = x } }
                 if !isNew && !locked { Button(I18n.t("삭제"), role: .destructive) { Task { await del() } } }
+            }
+            .onChange(of: vgo.focus) { f in if voy && f != nil { withAnimation { proxy.scrollTo("vlogs", anchor: .top) } } }
+            .onChange(of: vgo.want) { w in if voy && w != nil { withAnimation { proxy.scrollTo("trkMap", anchor: .center) } } }
             }
             .navigationTitle(I18n.t(k.title))
             .navigationBarTitleDisplayMode(.inline)
@@ -617,8 +623,12 @@ private struct VoyageMap: View {
                 Text(I18n.t(has ? "끌어서 이동 · 두 손가락으로 확대" : "저장된 위치가 없습니다")).foregroundStyle(OldColor.of(0x7B8794, look))
             }
             // ★ 항적 선 위를 누르면 그 자리에 중간 기록을 꽂는다 — 사람은 몇 시였는지 기억 못 한다. 어디쯤이었는지를 기억한다 (옛 trkNearOnLine → logAddAt)
+            // 옛 mapFlagTap — 깃발을 누르면 목록의 그 줄로 · 옛 logAddAt — 방금 꽂은 것도 그 줄로 (logFocus)
             SeaMap(st: st, pts: pts, line: line, track: true,
-                   onTap: onLine.map { add in { q in if let hit = trkNearOnLine(o, st, Double(q.x), Double(q.y)) { st.hot = add(hit.lat, hit.lon, hit.time) } } })
+                   onFlag: { k in if k.hasPrefix("log:") { VoyMapGo.shared.focus = String(k.dropFirst(4)) } },
+                   onTap: onLine.map { add in { q in if let hit = trkNearOnLine(o, st, Double(q.x), Double(q.y)) {
+                       let k = add(hit.lat, hit.lon, hit.time); st.hot = k
+                       if k.hasPrefix("log:") { VoyMapGo.shared.focus = String(k.dropFirst(4)) } } } })
                 .frame(height: UIScreen.main.bounds.height * 0.44)
                 // 옛 logShowOnMap — 목록의 중간 기록에서 「지도에서 보기」 를 누르면 지도를 그 자리로 옮기고 깃발을 도드라지게
                 .onChange(of: go.want) { w in guard let w else { return }; st.go(w.lat, w.lon); st.hot = w.key; go.want = nil }

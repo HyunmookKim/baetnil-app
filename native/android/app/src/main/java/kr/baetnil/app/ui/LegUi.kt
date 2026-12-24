@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -395,7 +396,11 @@ private fun VoyGaugeRow(o: JsonObject, leg: String, edit: Boolean) {
 }
 
 // 옛 logShowOnMap — 목록의 한 줄에서 항적 지도를 그 자리로 옮긴다 (지도가 이것을 본다)
-object VoyMapGo { val want = kotlinx.coroutines.flow.MutableStateFlow<Pair<String, LL>?>(null) }
+//   옛 mapFlagTap · logAddAt → logFocus — 지도에서 깃발을 누르거나 선을 짚어 꽂으면 목록의 그 줄로 옮겨 가 잠깐(1.6초) 도드라지게
+object VoyMapGo {
+    val want = kotlinx.coroutines.flow.MutableStateFlow<Pair<String, LL>?>(null)
+    val focus = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)     // 중간 기록 id
+}
 
 /**
  * 옛 logRows — 출발과 도착 사이의 「중간 기록」 칸들 + 「+ 중간 기록 추가」
@@ -432,7 +437,17 @@ fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
             val eng = Leg.logEngine(g)
             // 옛 .legc.mid — 왼쪽 노란 띠 (지도의 중간 기록 깃발과 같은 색)
             val yel = OldColor.of(0xFFD24A, look)
-            Column(Modifier.fillMaxWidth().background(OldColor.of(0x0C1E30, 0.55, look), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            // 옛 logFocus — 그 줄로 옮겨 가 .loghot (rgba(156,198,232,.14)) 을 1.6초
+            val biv = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+            var hot by remember { mutableStateOf(false) }
+            val fo by VoyMapGo.focus.collectAsState()
+            LaunchedEffect(fo) {
+                if (fo == id) { VoyMapGo.focus.value = null; runCatching { biv.bringIntoView() }; hot = true; kotlinx.coroutines.delay(1600); hot = false }
+            }
+            val hotC by androidx.compose.animation.animateColorAsState(if (hot) androidx.compose.ui.graphics.Color(156, 198, 232).copy(alpha = .14f)
+                else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.animation.core.tween(250), label = "loghot")
+            Column(Modifier.fillMaxWidth().bringIntoViewRequester(biv).background(OldColor.of(0x0C1E30, 0.55, look), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .background(hotC, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                 .border(1.dp, OldColor.of(0x1E4060, look), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                 .drawBehind { drawRect(yel, size = androidx.compose.ui.geometry.Size(5.dp.toPx(), size.height)) }
                 .padding(start = 15.dp, end = 10.dp, top = 2.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {

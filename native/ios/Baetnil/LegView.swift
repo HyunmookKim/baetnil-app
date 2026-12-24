@@ -446,6 +446,8 @@ private struct VoyGaugeRow: View {
     static let shared = VoyMapGo()
     struct Want: Equatable { let key: String; let lat: Double; let lon: Double }
     @Published var want: Want? = nil
+    // 옛 mapFlagTap · logAddAt → logFocus — 지도에서 깃발을 누르거나 선을 짚어 꽂으면 목록의 그 줄로 옮겨 가 잠깐(1.6초) 도드라지게
+    @Published var focus: String? = nil      // 중간 기록 id
 }
 
 /**
@@ -460,8 +462,14 @@ struct LogsBox: View {
     let set: (J) -> Void
     @ObservedObject private var store = Store.shared
     @StateObject private var gate = FixGate("항해일지 중간 기록 위치")
+    @ObservedObject private var go = VoyMapGo.shared
+    @State private var hotId: String? = nil      // 옛 .loghot
     @State private var ref = LegRef()
     private var cur: J { ref.o ?? o }
+    private func light(_ id: String) {
+        go.focus = nil; hotId = id
+        Task { @MainActor in try? await Task.sleep(nanoseconds: 1_600_000_000); if hotId == id { hotId = nil } }
+    }
     private func put(_ x: J) { ref.o = x; set(x) }
 
     // 옛 logField — 종류 · 시각 · 엔진이 바뀌면 엔진 시간도 따라 바뀐다 (사람이 두 번 계산하게 두면 반드시 어긋난다)
@@ -579,6 +587,11 @@ struct LogsBox: View {
                 .overlay(alignment: .leading) { Rectangle().fill(yel).frame(width: 5) }
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(OldColor.of(0x1E4060, look), lineWidth: 1))
+                // 옛 logFocus — .loghot (rgba(156,198,232,.14)) 을 1.6초
+                .background(Color(red: 156 / 255, green: 198 / 255, blue: 232 / 255).opacity(hotId == id ? 0.14 : 0), in: RoundedRectangle(cornerRadius: 12))
+                .animation(.easeInOut(duration: 0.25), value: hotId)
+                .onChange(of: go.focus) { f in if f == id { light(id) } }
+                .onAppear { if go.focus == id { light(id) } }
             }
             // 옛 .legadd — 출발과 도착 사이에, 크게 (사장님 지적: 「중간기록 버튼도 찾기어렵고」)
             if edit {
