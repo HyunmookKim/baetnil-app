@@ -50,7 +50,21 @@ final class Wx: ObservableObject {
         return Date() < t0.addingTimeInterval(Double(times.count - 1) * 3600)
     }
 
-    func load(_ lat: Double, _ lon: Double) async {
+    // 옛 ensureWx — 들고 있는 것이 이 자리 것이고 한 시간 안이면 다시 안 부른다(WX_FRESH_MS).
+    //   ★ 5.58 — 예보를 못 받아 물결만 들고 있으면 15초에 한 번까지 다시 묻는다. 「다시 시도」 는 언제나 묻는다(force).
+    private var tryAt: Double = 0
+    func load(_ lat: Double, _ lon: Double, force: Bool = false) async {
+        let now = Date().timeIntervalSince1970 * 1000
+        if !force && Wx.isFor(wx, lat, lon) {
+            let real = wx?["w"] is [String: Any]
+            let at = (wx?["at"] as? NSNumber)?.doubleValue ?? 0
+            if real && now - at < 3_600_000 { return }
+            if !real && now - tryAt < 15_000 { return }
+        }
+        tryAt = now
+        await load1(lat, lon)
+    }
+    private func load1(_ lat: Double, _ lon: Double) async {
         loading = true
         defer { loading = false }
         let ll = String(format: "latitude=%.4f&longitude=%.4f", lat, lon)

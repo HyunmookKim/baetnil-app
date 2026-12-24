@@ -135,14 +135,14 @@ fun WxScreen(onLogin: () -> Unit) {
             if (!err || loadingWx) Text(t("날씨 불러오는 중…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(t("날씨를 불러오지 못했습니다.") + "\n" + t("인터넷 연결을 확인한 뒤 다시 시도해 주세요."), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton({ scope.launch { Wx.load(place.lat, place.lon) } }) { Text(t("다시 시도")) }
+                OutlinedButton({ scope.launch { Wx.load(place.lat, place.lon, force = true) } }) { Text(t("다시 시도")) }
             }
             return@Column
         }
         // 옛 W._noWx — 해상만 받고 날씨는 못 받았다
         if (wx?.get("w") !is JsonObject) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(t("날씨 데이터를 받지 못했습니다"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton({ scope.launch { Wx.load(place.lat, place.lon) } }) { Text(t("다시 시도")) }
+            OutlinedButton({ scope.launch { Wx.load(place.lat, place.lon, force = true) } }) { Text(t("다시 시도")) }
         }
         // 옛 wxAgeText — 한 시간 넘은 예보면 몇 시간 전 것인지, 뒤에서 새로 받는 중이면 그것도
         Wx.ageH(wx)?.let { h ->

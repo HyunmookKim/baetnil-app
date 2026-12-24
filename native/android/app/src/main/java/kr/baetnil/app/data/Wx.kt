@@ -62,7 +62,20 @@ object Wx {
         System.currentTimeMillis() < t0 + (times.size - 1) * 3600_000L
     }.getOrDefault(false)
 
-    suspend fun load(lat: Double, lon: Double) = withContext(Dispatchers.IO) {
+    // 옛 ensureWx — 들고 있는 것이 이 자리 것이고 한 시간 안이면 다시 안 부른다(WX_FRESH_MS).
+    //   ★ 5.58 — 예보를 못 받아 물결만 들고 있으면 15초에 한 번까지 다시 묻는다. 「다시 시도」 는 언제나 묻는다(force).
+    private var tryAt = 0L
+    suspend fun load(lat: Double, lon: Double, force: Boolean = false) {
+        val o = wx.value; val now = System.currentTimeMillis()
+        if (!force && isFor(o, lat, lon)) {
+            val real = o?.get("w") is JsonObject
+            if (real && now - (o?.n("at") ?: 0.0).toLong() < 3600_000L) return
+            if (!real && now - tryAt < 15_000L) return
+        }
+        tryAt = now
+        load1(lat, lon)
+    }
+    private suspend fun load1(lat: Double, lon: Double) = withContext(Dispatchers.IO) {
         val ll = "latitude=" + "%.4f".format(java.util.Locale.US, lat) + "&longitude=" + "%.4f".format(java.util.Locale.US, lon)
         val base = "https://api.open-meteo.com/v1/forecast?$ll" +
             "&hourly=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility" +

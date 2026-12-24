@@ -129,7 +129,7 @@ struct WxView: View {
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 Text(I18n.t("날씨를 불러오지 못했습니다.") + "\n" + I18n.t("인터넷 연결을 확인한 뒤 다시 시도해 주세요.")).foregroundStyle(Sem.cur.muted)
-                Button(I18n.t("다시 시도")) { Task { await Wx.shared.load(p.lat, p.lon) } }.buttonStyle(.bordered)
+                Button(I18n.t("다시 시도")) { Task { await Wx.shared.load(p.lat, p.lon, force: true) } }.buttonStyle(.bordered)
             }
         }
     }
@@ -138,7 +138,7 @@ struct WxView: View {
         if !(w.wx?["w"] is [String: Any]) {
             HStack(spacing: 10) {
                 Text(I18n.t("날씨 데이터를 받지 못했습니다")).foregroundStyle(Sem.cur.muted)
-                Button(I18n.t("다시 시도")) { Task { await Wx.shared.load(p.lat, p.lon) } }.buttonStyle(.bordered)
+                Button(I18n.t("다시 시도")) { Task { await Wx.shared.load(p.lat, p.lon, force: true) } }.buttonStyle(.bordered)
             }
         }
         if let h = Wx.ageH(w.wx) {
