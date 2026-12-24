@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #276
-결과: cancelled
-커밋: b734847 새 앱: 옛 migrateRanks — 옛 3역할(owner/admin/viewer)로 저장된 배를 등급으로 옮김 (켤 때 …
-시작: 2026-12-24T11:36:29Z · 끝: 2026-12-24T11:46:15Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51576760521
+워크플로: 새 앱 빌드 (native-build) #274
+결과: failure
+커밋: 72748af 새 앱 빌드
+시작: 2026-12-24T11:30:02Z · 끝: 2026-12-24T11:48:20Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51575700928
 
 ── 작업: ios → cancelled
 

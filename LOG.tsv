@@ -641,3 +641,4 @@
 2026-12-24T11:45:40Z	success	ios-check #658	68a88da
 2026-12-24T11:46:15Z	cancelled	native-build #276	b734847
 2026-12-24T11:46:28Z	cancelled	ios-check #659	8baf344
+2026-12-24T11:48:20Z	failure	native-build #274	72748af
