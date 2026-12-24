@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #671
+결과: cancelled
+커밋: b259c9b 새 앱: 옛 날씨 시간표 날짜 머리 줄(8칸 이상이면 일출·일몰) · 밤 칸 칠하기(그날 일출·일몰), 아이폰 고른 시각 일…
+시작: 2026-12-24T15:33:37Z · 끝: 2026-12-24T15:44:06Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51615765442
+
+── 작업: build → cancelled
+
