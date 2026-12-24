@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #275
+결과: success
+커밋: db151c3 새 앱: 옛 seedLockersIfNeeded — 칸이 없는데 옛 71칸을 가리키는 물품이 있는 배는 예전 칸을 되살림 (…
+시작: 2026-12-24T11:33:17Z · 끝: 2026-12-24T11:56:49Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51576245151
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
