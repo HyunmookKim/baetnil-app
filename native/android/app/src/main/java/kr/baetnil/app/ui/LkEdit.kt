@@ -157,6 +157,8 @@ fun LkTools(lockers: List<JsonObject>, shapes: List<JsonObject>) {
         val plan = shapes.filter { !it.b("gone") }
         if (redo) LkEdit.redo(lockers, plan) else LkEdit.undo(lockers, plan)
     }
+    // 옛 navBackKind 1) — 그리기 중에 되돌릴 것이 있으면 뒤로 가기는 한 걸음 되돌리기다 (undoRun)
+    androidx.activity.compose.BackHandler(depth.first > 0) { runUndo(false) }
     FlowRow(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedButton({ runUndo(false) }, enabled = depth.first > 0) { Text("↶") }
         OutlinedButton({ runUndo(true) }, enabled = depth.second > 0) { Text("↷") }
