@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #684
+결과: cancelled
+커밋: 6e07f66 새 앱: 옛 renderContacts — 연락처 목록 한 줄에 「전화 걸기 · 메일 · 사이트」 단추(적힌 것만), 둘째 …
+시작: 2026-12-24T17:13:58Z · 끝: 2026-12-24T17:16:51Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51632241280
+
+── 작업: build → cancelled
+
