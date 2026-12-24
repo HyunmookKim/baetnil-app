@@ -1,10 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #281
-결과: cancelled
-커밋: b9a9310 새 앱: 옛 ensureCheckLists — 점검표 화면을 열 때 목록이 없는 예전 형식이면 쓰던 항목을 '출항 전'에 얹…
-시작: 2026-12-24T11:49:37Z · 끝: 2026-12-24T11:59:44Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51578822712
-
-── 작업: ios → cancelled
+워크플로: 새 앱 빌드 (native-build) #282
+결과: success
+커밋: 72748af 새 앱 빌드
+시작: 2026-12-24T11:50:38Z · 끝: 2026-12-24T12:17:33Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51578988925
 
 ── 작업: android → success
   1. Set up job → success
@@ -16,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
