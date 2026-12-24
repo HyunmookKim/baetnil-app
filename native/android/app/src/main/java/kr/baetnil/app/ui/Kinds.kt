@@ -235,9 +235,11 @@ object Kinds {
         val cyc = if (Logic.mHasMonths(o)) kr.baetnil.app.I18n.tsub("주기 {n}{u}", mapOf("n" to (Logic.pi(o, "months") ?: 0), "u" to t(UNIT[o.s("unit")?.ifEmpty { null } ?: "m"] ?: "개월")))
             else if (hrsOn(o)) t("주기") + " " + kr.baetnil.app.I18n.tsub("엔진 {n}시간", mapOf("n" to num(Logic.pf(o, "hrs")!!)))
             else t("주기") + " —"
-        return listOfNotNull(o.s("grp")?.ifEmpty { null }?.let { t(it) }, cyc,
+        // 옛 renderMaintList 둘째 줄 — [이어진 장비 ·] 주기 · 마지막 · 다음 · 핀 · 사진 (계통은 묶음 머리에 있어 안 적는다)
+        return listOfNotNull(Gear.gearOf(Gear.db.value, o.s("gearId"))?.let { Gear.label(it) }, cyc,
             kr.baetnil.app.I18n.tsub("마지막 {d}", mapOf("d" to (o.s("lastDate")?.ifEmpty { null } ?: "—"))),
             s.next?.let { kr.baetnil.app.I18n.tsub("다음 {d}", mapOf("d" to it.toString())) },
+            if (o["pin"] is JsonObject) t("핀") else null,
             Photos.slotGet(o, "all").size.takeIf { it > 0 }?.let { kr.baetnil.app.I18n.tsub("사진 {n}", mapOf("n" to it)) }).joinToString(" · ")
     }
     private fun num(d: Double) = if (d % 1.0 == 0.0) d.toLong().toString() else d.toString()

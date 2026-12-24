@@ -296,9 +296,11 @@ enum Kinds {
         else if hrsOn(o) { cyc = t("주기") + " " + I18n.tsub("엔진 {n}시간", ["n": num(Logic.pf(o, "hrs")!)]) }
         else { cyc = t("주기") + " —" }
         let ph = Photos.slotGet(o, "all").count
-        return [nz(o.s("grp")).map { t($0) }, cyc,
+        // 옛 renderMaintList 둘째 줄 — 주기 · 마지막 · 다음 · 핀 · 사진 (계통은 묶음 머리에 있어 안 적는다, 이어진 장비는 subB 가 앞에 붙인다)
+        return [cyc,
                 I18n.tsub("마지막 {d}", ["d": nz(o.s("lastDate")) ?? "—"]),
                 Logic.mNext(o).map { I18n.tsub("다음 {d}", ["d": ymd($0)]) },
+                o.o["pin"] is [String: Any] ? t("핀") : nil,
                 ph > 0 ? I18n.tsub("사진 {n}", ["n": ph]) : nil].compactMap { $0 }.joined(separator: " · ")
     }
     static func maintAfter(_ f: F, _ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
@@ -324,6 +326,7 @@ enum Kinds {
     static let maint = Kind(kind: "maint", coll: "maint", title: "정기점검", match: { ($0.s("typ") ?? "").isEmpty },
         name: { $0.s("name") ?? "" },
         sub: maintSub,
+        subB: { o, _ in (Gear.gearOf(GearHub.shared.db, o.s("gearId")).map { Gear.label($0) + " · " } ?? "") + maintSub(o) },
         fields: [F(key: "name", label: "이름", ph: "점검 항목 이름"),
                  F(key: "grp", label: "계통"),
                  F(key: "months", label: "주기", type: .num, int: true, help: "cycle"),
