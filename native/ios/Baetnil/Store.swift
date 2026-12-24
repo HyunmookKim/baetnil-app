@@ -403,6 +403,28 @@ final class Store: ObservableObject {
             for (id, j, dirty) in all { guard var r = try BoatRow.fetchOne(d, key: id) else { continue }; r.json = j; r.dirty = dirty; try r.save(d) }
         }
     }
+    // 옛 fixOldLikes — 내가 올린 옛 글에 반응 숫자 자리를 채운다.
+    //   ★ 이것이 없으면 '도움이 된 순' 으로 줄 세울 때 그 칸이 없는 글이 통째로 빠진다.
+    static func fixOldLikes() async -> Int {
+        guard FirebaseApp.app() != nil, let me2 = FirebaseAuth.Auth.auth().currentUser?.uid else { return 0 }
+        var n = 0
+        for name in ["talk", "spots", "market"] {
+            for o in Lists.rows(name) {
+                if Val.str(o.o["by"]) != me2 { continue }
+                if o.o["likeN"] is NSNumber { continue }
+                let id = Val.str(o.o["id"]); if id.isEmpty { continue }
+                do {
+                    switch name {
+                    case "talk": try await Talk.edit(id, ["likeN": 0])
+                    case "spots": try await Berth.edit(id, ["likeN": 0])
+                    default: try await Market.edit(id, ["likeN": 0])
+                    }
+                    n += 1
+                } catch {}
+            }
+        }
+        return n
+    }
     func kick() {
         migrateRanksAll()
         dropDuesAll()
@@ -427,6 +449,8 @@ final class Store: ObservableObject {
                 else { s.status = out.status; s.lastErr = out.err.map { Store.errLine($0) }; s.syncTell(out) }
                 // 배 사진을 폰에 챙겨 두고, 옛 사진이 아직 기록 안에 있으면 조금씩 창고로 옮긴다 (옛 앱 — 기다리지 않는다)
                 if out.ok, let b = s.boat?.id { Photos.afterSync(b) }
+                // 옛 __initCloud 끝 — 내가 쓴 옛 글에 반응 숫자 자리를 채운다 ('도움이 된 순' 에서 빠지지 않게), 6초 뒤
+                if out.ok { Task { @MainActor in try? await Task.sleep(nanoseconds: 6_000_000_000); _ = await Store.fixOldLikes() } }
                 if s.again { s.kick(); return }
                 let fs = s.whenDone; s.whenDone = []
                 for f in fs { f(out.ok) }

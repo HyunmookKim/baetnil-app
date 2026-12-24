@@ -533,6 +533,28 @@ object Store {
         // 배 사진을 폰에 챙겨 두고, 옛 사진이 아직 기록 안에 있으면 조금씩 창고로 옮긴다 (옛 앱 — 기다리지 않는다)
         cur.value?.let { Photos.afterSync(it) }
         if (warn == null) { lastErr = null; status.value = "동기화됨" }     // 옛 cloudPull 끝 setSync('동기화됨')
+        // 옛 __initCloud 끝 — 내가 쓴 옛 글에 반응 숫자 자리를 채운다 ('도움이 된 순' 에서 빠지지 않게), 6초 뒤
+        scope.launch { delay(6000); runCatching { fixOldLikes() } }
+    }
+
+    // 옛 fixOldLikes — 내가 올린 옛 글에 반응 숫자 자리를 채운다.
+    //   ★ 이것이 없으면 '도움이 된 순' 으로 줄 세울 때 그 칸이 없는 글이 통째로 빠진다.
+    private suspend fun fixOldLikes(): Int {
+        val me2 = uidSafe() ?: return 0
+        var n = 0
+        for (name in listOf("talk", "spots", "market")) {
+            for (o in Lists.rows(name)) {
+                if (o.s("by") != me2) continue
+                if ((o["likeN"] as? JsonPrimitive)?.let { !it.isString && it.doubleOrNull != null } == true) continue
+                val id = o.s("id") ?: continue
+                val p = buildJsonObject { put("likeN", 0) }
+                try {
+                    when (name) { "talk" -> Talk.edit(id, p); "spots" -> Berth.edit(id, p); else -> Market.edit(id, p) }
+                    n++
+                } catch (e: CancellationException) { throw e } catch (_: Exception) {}
+            }
+        }
+        return n
     }
 
     // ══ 옛 FORMAT_FIXERS · runFormatFixers — 「형식을 바꿨으면 반드시 올린다」 를 한 곳에서.
