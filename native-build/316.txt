@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #316
+결과: cancelled
+커밋: dfd27e4 새 앱: 옛 .statrow · .stat · statDur — 연료 · 항해일지 머리 숫자를 상자 없이 가는 선으로 나눈 …
+시작: 2026-12-24T23:20:23Z · 끝: 2026-12-24T23:29:19Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51685337250
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+

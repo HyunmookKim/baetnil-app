@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #315
+워크플로: 새 앱 빌드 (native-build) #316
 결과: cancelled
-커밋: 128d85f 새 앱: 옛 renderRepairList 한 줄 — 「(제목 없음)」 · 계통 칩 · 오른쪽 상태(고장 · 진행중 · 완료…
-시작: 2026-12-24T23:11:57Z · 끝: 2026-12-24T23:20:46Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51684208872
+커밋: dfd27e4 새 앱: 옛 .statrow · .stat · statDur — 연료 · 항해일지 머리 숫자를 상자 없이 가는 선으로 나눈 …
+시작: 2026-12-24T23:20:23Z · 끝: 2026-12-24T23:29:19Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51685337250
 
 ── 작업: android → success
   1. Set up job → success
