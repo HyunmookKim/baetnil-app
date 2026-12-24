@@ -87,7 +87,7 @@ fun Stow() {
                 // ★ 그리기를 켜면 고르기는 그만둔다. 같은 손가락 끌기를 둘이 나눠 가질 수 없다 (옛 toggleLkEdit)
                 if (StowMv.pick.value != null) StowMv.cancel()
                 if (lkOn) LkEdit.clear()     // 편집을 끝내면 되돌리기 기록도 비운다
-                LkEdit.on.value = !lkOn
+                LkEdit.on.value = !lkOn; LkEdit.toolHint.value = false
             }, { Text(t(if (lkOn) "그리기 완료" else "칸 그리기")) })
         }
         if (lkOn && !locked && view == "map") LkTools(lockers, Store.recs("shapes").collectAsState(initial = emptyList()).value)

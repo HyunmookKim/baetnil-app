@@ -11,6 +11,8 @@ struct LkDrag { var mode: String; var id: String?; var x0: Double; var y0: Doubl
     static let shared = LkEdit()
     @Published var on = false                 // 옛 lkEdit
     @Published var tool = "locker"            // 옛 lkTool — locker · line · rect · tri
+    // 옛 #hint — 그리기를 켠 직후에는 두 줄 안내(toggleLkEdit), 도구 · 잠금을 바꾼 뒤에는 setLkTool 의 한 줄 안내
+    @Published var toolHint = false
     // 옛 lkLocked — 기기에 기억한다 (bt_lklock)
     @Published var lkLocked = UserDefaults.standard.string(forKey: "bt_lklock") == "1"
     func setLock(_ v: Bool) { lkLocked = v; UserDefaults.standard.set(v ? "1" : "0", forKey: "bt_lklock") }
@@ -124,6 +126,7 @@ struct LkToolsView: View {
         if k == "locker" && lkL { k = dgL ? "locker" : "rect" }
         else if k != "locker" && dgL { k = lkL ? k : "locker" }
         lk.tool = k
+        lk.toolHint = true
     }
     // 옛 undoRun · redoRun — 잠근 것을 되돌리기로 우회할 수 없게 한다
     private func runUndo(_ redo: Bool) {
@@ -275,8 +278,9 @@ struct LkHint: View {
     @ObservedObject private var lk = LkEdit.shared
     @ObservedObject private var drw = MrDraw.shared
     private var text: String {
-        if lk.lkLocked && drw.locked { return I18n.t("수납칸과 도형이 모두 잠겨 있습니다 · 자물쇠를 눌러 잠금을 해제하세요") }
-        if lk.tool != "locker" { return I18n.t("빈 곳을 끌어 도형 추가 · 도형을 끌어 이동 · 오른쪽 아래 모서리로 크기 조절 · 눌러서 삭제") }
+        if lk.toolHint && lk.lkLocked && drw.locked { return I18n.t("수납칸과 도형이 모두 잠겨 있습니다 · 자물쇠를 눌러 잠금을 해제하세요") }
+        if lk.toolHint && lk.tool == "locker" { return I18n.t("빈 곳을 끌어 수납칸 추가 · 칸을 끌어 이동 · 파란 모서리로 크기 조절 · 눌러서 이름 변경·삭제") }
+        if lk.toolHint && lk.tool != "locker" { return I18n.t("빈 곳을 끌어 도형 추가 · 도형을 끌어 이동 · 오른쪽 아래 모서리로 크기 조절 · 눌러서 삭제") }
         var s: String = I18n.t("빈 곳을 끌면 <b>새 수납칸</b> · 수납칸을 끌면 <b>이동</b> · 파란 모서리는 <b>크기</b>")
         s += "\n" + I18n.t("<b>수납칸을 누르면</b> 이름 · 구역 · <b>모양(네모·동그라미·세모)</b> · 크기 · 삭제")
         return s

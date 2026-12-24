@@ -42,7 +42,7 @@ struct StowView: View {
         let tc: Color? = on ? OldColor.of(0x4AD9FF, st.theme) : nil
         return Button(I18n.t(on ? "그리기 완료" : "칸 그리기")) {
             if !on { mv.cancel() } else { LkEdit.shared.clear() }
-            LkEdit.shared.on = !on
+            LkEdit.shared.on = !on; LkEdit.shared.toolHint = false
         }.buttonStyle(.bordered).tint(tc)
     }
 

@@ -364,6 +364,7 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val lkOn by LkEdit.on.collectAsState()
     val lkTool by LkEdit.tool.collectAsState()
+    val toolHint by LkEdit.toolHint.collectAsState()
     val shStyle by MrDraw.style.collectAsState()
     val lkLockS by LkEdit.lkLocked.collectAsState(); val lkLock = lkLockS ?: LkEdit.lockOf(ctx)
     val dgLockS by MrDraw.locked.collectAsState(); val dgLock = dgLockS ?: MrDraw.lockOf(ctx)
@@ -655,8 +656,9 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (lkOn) {
                     // 옛 setLkTool · toggleLkEdit 의 #hint
-                    Text(Rich.safe(if (lkLock && dgLock) t("수납칸과 도형이 모두 잠겨 있습니다 · 자물쇠를 눌러 잠금을 해제하세요")
-                        else if (lkTool == "locker") t("빈 곳을 끌면 <b>새 수납칸</b> · 수납칸을 끌면 <b>이동</b> · 파란 모서리는 <b>크기</b>") + "\n" +
+                    Text(Rich.safe(if (toolHint && lkLock && dgLock) t("수납칸과 도형이 모두 잠겨 있습니다 · 자물쇠를 눌러 잠금을 해제하세요")
+                        else if (toolHint && lkTool == "locker") t("빈 곳을 끌어 수납칸 추가 · 칸을 끌어 이동 · 파란 모서리로 크기 조절 · 눌러서 이름 변경·삭제")
+                        else if (!toolHint || lkTool == "locker") t("빈 곳을 끌면 <b>새 수납칸</b> · 수납칸을 끌면 <b>이동</b> · 파란 모서리는 <b>크기</b>") + "\n" +
                             t("<b>수납칸을 누르면</b> 이름 · 구역 · <b>모양(네모·동그라미·세모)</b> · 크기 · 삭제")
                         else t("빈 곳을 끌어 도형 추가 · 도형을 끌어 이동 · 오른쪽 아래 모서리로 크기 조절 · 눌러서 삭제")),
                         color = base, fontSize = px(11f), lineHeight = px(11f * 1.7f), textAlign = TextAlign.Center)

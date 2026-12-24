@@ -27,6 +27,8 @@ import kr.baetnil.app.t
 object LkEdit {
     val on = MutableStateFlow(false)          // 옛 lkEdit
     val tool = MutableStateFlow("locker")     // 옛 lkTool — locker · line · rect · tri
+    // 옛 #hint — 그리기를 켠 직후에는 두 줄 안내(toggleLkEdit), 도구 · 잠금을 바꾼 뒤에는 setLkTool 의 한 줄 안내
+    val toolHint = MutableStateFlow(false)
     val lkLocked = MutableStateFlow<Boolean?>(null)   // 옛 lkLocked — 기기에 기억한다 (bt_lklock)
     fun lockOf(c: Context): Boolean =
         lkLocked.value ?: (c.getSharedPreferences("baetnil", 0).getString("bt_lklock", "0") == "1").also { lkLocked.value = it }
@@ -142,6 +144,7 @@ fun LkTools(lockers: List<JsonObject>, shapes: List<JsonObject>) {
         if (k == "locker" && lkL) k = if (dgL) "locker" else "rect"
         else if (k != "locker" && dgL) k = if (lkL) k else "locker"
         LkEdit.tool.value = k
+        LkEdit.toolHint.value = true
     }
     // 옛 undoRun · redoRun — 잠근 것을 되돌리기로 우회할 수 없게 한다
     fun runUndo(redo: Boolean) {
