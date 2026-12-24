@@ -1,8 +1,10 @@
-워크플로: 새 앱 빌드 (native-build) #275
-결과: success
-커밋: db151c3 새 앱: 옛 seedLockersIfNeeded — 칸이 없는데 옛 71칸을 가리키는 물품이 있는 배는 예전 칸을 되살림 (…
-시작: 2026-12-24T11:33:17Z · 끝: 2026-12-24T11:56:49Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51576245151
+워크플로: 새 앱 빌드 (native-build) #281
+결과: cancelled
+커밋: b9a9310 새 앱: 옛 ensureCheckLists — 점검표 화면을 열 때 목록이 없는 예전 형식이면 쓰던 항목을 '출항 전'에 얹…
+시작: 2026-12-24T11:49:37Z · 끝: 2026-12-24T11:59:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51578822712
+
+── 작업: ios → cancelled
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,9 +16,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
