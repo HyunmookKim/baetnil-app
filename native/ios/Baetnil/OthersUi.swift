@@ -18,19 +18,19 @@ struct OChip: View {
                 .fixedSize()
         } else { chip }
     }
+    // 옛 마지막 규칙 — .chip{border:none; 11px; weight 500; padding 3px 9px; 바탕 rgba(9,24,39,.62); 글 var(--tm) #8AA0B4;
+    //   box-shadow inset 1px rgba(255,255,255,.09)} · .nchip 도 같음 · .chip.late/.notice/.good/… 는 바탕·글색만 제 것
     private var chip: some View {
         let look = Store.shared.theme
-        let (bg, fg, bd): (Int, Int, Int) = kind == "notice" ? (0x7A5A2A, 0xFFE0B0, 0x7A5A2A)
-            : kind == "good" ? (0x17453A, 0x7AEFAA, 0x2A6A58)
-            : kind == "engon" ? (0x14304A, 0x7AEFAA, 0x24486C)
-            : kind == "engoff" ? (0x2A1A1A, 0xFF9A8A, 0x2A1A1A)
-            : kind == "mute" ? (0x1A2430, 0x7B8794, 0x26323F)
-            : kind == "nchip" ? (0x1A2430, 0xC4C8CD, 0x26323F)
-            : kind == "late" ? (0x7A3A30, 0xFF9A8A, 0x7A3A30) : (0x14304A, 0x9ED0F5, 0x24486C)
-        return Text(s).font(.system(size: 11, weight: .heavy)).foregroundStyle(OldColor.of(fg, look)).lineLimit(1)
+        let fg: Int = kind == "notice" ? 0xFFE0B0 : (kind == "late" || kind == "engoff") ? 0xFF9A8A
+            : (kind == "good" || kind == "engon") ? 0x7AEFAA : kind == "mute" ? 0x7B8794 : kind == "who" ? 0x9ED0F5 : 0x8AA0B4
+        let bg: Color = kind == "notice" ? OldColor.of(0x7A5A2A, look) : kind == "late" ? OldColor.of(0x7A3A30, look)
+            : kind == "good" ? OldColor.of(0x17453A, look) : (kind == "engon" || kind == "who") ? OldColor.of(0x14304A, look)
+            : kind == "engoff" ? OldColor.of(0x2A1A1A, look) : kind == "mute" ? OldColor.of(0x1A2430, look) : OldColor.of(0x091827, 0.62, look)
+        return Text(s).font(.system(size: 11, weight: .medium)).foregroundStyle(OldColor.of(fg, look)).lineLimit(1)
             .padding(.horizontal, 9).padding(.vertical, 3)
-            .background(OldColor.of(bg, look), in: Capsule())
-            .overlay(Capsule().stroke(OldColor.of(bd, look), lineWidth: 1))
+            .background(bg, in: Capsule())
+            .overlay(Capsule().strokeBorder(OldColor.of(0xFFFFFF, 0.09, look), lineWidth: 1))
             .fixedSize()
     }
 }

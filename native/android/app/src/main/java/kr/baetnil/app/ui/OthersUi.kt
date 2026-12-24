@@ -51,18 +51,19 @@ fun OChip(s: String, kind: String = "") {
             modifier = Modifier.background(bg, RoundedCornerShape(999.dp)).padding(horizontal = 9.dp, vertical = 3.dp))
         return
     }
-    val (bg, fg, bd) = when (kind) {
-        "notice" -> Triple(0x7A5A2A, 0xFFE0B0, 0x7A5A2A)
-        "late" -> Triple(0x7A3A30, 0xFF9A8A, 0x7A3A30)
-        "good" -> Triple(0x17453A, 0x7AEFAA, 0x2A6A58)
-        "engon" -> Triple(0x14304A, 0x7AEFAA, 0x24486C)
-        "engoff" -> Triple(0x2A1A1A, 0xFF9A8A, 0x2A1A1A)
-        "mute" -> Triple(0x1A2430, 0x7B8794, 0x26323F)
-        "nchip" -> Triple(0x1A2430, 0xC4C8CD, 0x26323F)     // 옛 .nchip — 사진 수
-        else -> Triple(0x14304A, 0x9ED0F5, 0x24486C)
+    // 옛 마지막 규칙 — .chip{border:none; 11px; weight 500; padding 3px 9px; 바탕 rgba(9,24,39,.62); 글 var(--tm) #8AA0B4;
+    //   box-shadow inset 1px rgba(255,255,255,.09)} · .nchip 도 같음 · .chip.late/.notice/.good/… 는 바탕·글색만 제 것
+    val fg = when (kind) {
+        "notice" -> 0xFFE0B0; "late", "engoff" -> 0xFF9A8A; "good", "engon" -> 0x7AEFAA; "mute" -> 0x7B8794; "who" -> 0x9ED0F5
+        else -> 0x8AA0B4
     }
-    Text(s, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(fg, look), maxLines = 1,
-        modifier = Modifier.background(OldColor.of(bg, look), RoundedCornerShape(999.dp)).border(1.dp, OldColor.of(bd, look), RoundedCornerShape(999.dp))
+    val bg = when (kind) {
+        "notice" -> OldColor.of(0x7A5A2A, look); "late" -> OldColor.of(0x7A3A30, look); "good" -> OldColor.of(0x17453A, look)
+        "engon", "who" -> OldColor.of(0x14304A, look); "engoff" -> OldColor.of(0x2A1A1A, look); "mute" -> OldColor.of(0x1A2430, look)
+        else -> OldColor.of(0x091827, 0.62, look)
+    }
+    Text(s, fontSize = 11.sp, fontWeight = FontWeight.Medium, color = OldColor.of(fg, look), maxLines = 1,
+        modifier = Modifier.background(bg, RoundedCornerShape(999.dp)).border(1.dp, OldColor.of(0xFFFFFF, 0.09, look), RoundedCornerShape(999.dp))
             .padding(horizontal = 9.dp, vertical = 3.dp))
 }
 @Composable
