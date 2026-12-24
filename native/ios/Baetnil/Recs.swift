@@ -207,7 +207,8 @@ struct RecScreen: View {
                         if !k.emptyTitle.isEmpty { Text(I18n.t(k.emptyTitle)).font(.headline) }
                         ForEach(k.emptyLines, id: \.self) { Text(emptyLine($0)).multilineTextAlignment(.center) }
                         // 옛 빈 화면 단추 — 보기 전용이면 감춘다 (옛 body.locked [onclick*="needEdit("]). 리뷰는 「+ 내 배 리뷰」 도 (옛 renderReviews)
-                        if !st.locked && !k.addLabel.isEmpty {
+                        // 옛 renderContacts — 연락처 · 문서는 빈 줄 안내만 (단추는 오른쪽 아래 + 하나)
+                        if !st.locked && !k.addLabel.isEmpty && k.kind != "contact" && k.kind != "vdoc" {
                             Button(I18n.t(k.addLabel)) { add() }.buttonStyle(.bordered)
                             if k.kind == "review" { Button(I18n.t("+ 내 배 리뷰")) { addBoatReview() }.buttonStyle(.bordered) }
                         }

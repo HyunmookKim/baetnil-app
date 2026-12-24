@@ -209,7 +209,8 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
                         if (k.emptyTitle.isNotEmpty()) Text(t(k.emptyTitle), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                         k.emptyLines.forEach { Text(emptyLine(it), textAlign = TextAlign.Center) }
                         // 옛 빈 화면 단추 — 보기 전용이면 감춘다 (옛 body.locked [onclick*="needEdit("]). 리뷰는 「+ 내 배 리뷰」 도 (옛 renderReviews)
-                        if (!locked && k.addLabel.isNotEmpty()) {
+                        // 옛 renderContacts — 연락처 · 문서는 빈 줄 안내만 (단추는 오른쪽 아래 + 하나)
+                        if (!locked && k.addLabel.isNotEmpty() && k.kind != "contact" && k.kind != "vdoc") {
                             OutlinedButton({ add() }) { Text(t(k.addLabel)) }
                             if (k.kind == "review") OutlinedButton({ addBoatReview() }) { Text(t("+ 내 배 리뷰")) }
                         }
