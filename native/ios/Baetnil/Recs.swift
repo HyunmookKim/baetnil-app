@@ -277,6 +277,21 @@ struct RecEditView: View {
         Store.shared.put(k.coll, o)
         onClose()
     }
+    // 옛 mrDelete — 묻고 휴지통으로 옮긴 뒤 「되돌리기」 를 단다
+    private func del() async {
+        let n0 = k.name(start)
+        let nm = !n0.isEmpty ? n0 : (start.s("name") ?? start.s("title") ?? "").isEmpty ? I18n.t("항목") : (start.s("name") ?? start.s("title") ?? "")
+        let q = I18n.tsub("\"{name}\"을(를) 휴지통으로 옮길까요?\n\n휴지통에서 되돌릴 수 있습니다.", ["name": nm])
+        if !(await Say.ask(q, ok: I18n.t("휴지통으로"))) { return }
+        cancel()
+        // ★★★ 4.139 — 기록 중인 항해를 지우면 먼저 멈춘다. 그래야 여태 모은 점이 휴지통 사본에도 들어간다 (옛 trkStopFor)
+        let s0 = start, c = k.coll, kd = k.kind
+        if voy { Trk.beforeDelete(s0.id) { Store.shared.deleteRec(c, kd, s0) } }
+        else { Store.shared.deleteRec(c, kd, s0) }
+        onClose()
+        let te = J(o: ["id": kd + "_" + s0.id, "kind": kd, "data": s0.o])
+        Say.snack(I18n.t("휴지통으로 옮겼습니다"), "good", act: (I18n.t("되돌리기"), { Store.shared.mrRestore(te) }))
+    }
     private func cancel() {
         guard live.open else { return }
         live.open = false
@@ -392,12 +407,7 @@ struct RecEditView: View {
                     } else { o = a.1(o) }
                 } } }
                 if let foot = k.foot { foot(o, !locked) { x in o = x } }
-                if !isNew && !locked { Button(I18n.t("삭제"), role: .destructive) {
-                    cancel()
-                    // ★★★ 4.139 — 기록 중인 항해를 지우면 먼저 멈춘다. 그래야 여태 모은 점이 휴지통 사본에도 들어간다 (옛 trkStopFor)
-                    if voy { let s0 = start, c = k.coll, kd = k.kind; Trk.beforeDelete(s0.id) { Store.shared.deleteRec(c, kd, s0) } }
-                    else { Store.shared.deleteRec(k.coll, k.kind, start) }
-                    onClose() } }
+                if !isNew && !locked { Button(I18n.t("삭제"), role: .destructive) { Task { await del() } } }
             }
             .navigationTitle(I18n.t(k.title))
             .navigationBarTitleDisplayMode(.inline)

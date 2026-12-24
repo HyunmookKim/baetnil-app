@@ -285,11 +285,17 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton({ cancel() }) { Text(t("취소")) }
                     Text(t(k.title), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                    if (!isNew && !locked) TextButton({
+                    if (!isNew && !locked) TextButton({ actScope.launch {
+                        // 옛 mrDelete — 묻고 휴지통으로 옮긴 뒤 「되돌리기」 를 단다
+                        val nm = k.name(start).ifBlank { start.s("name") ?: start.s("title") ?: "" }.ifBlank { t("항목") }
+                        if (!Say.ask(kr.baetnil.app.I18n.tsub("\"{name}\"을(를) 휴지통으로 옮길까요?\n\n휴지통에서 되돌릴 수 있습니다.", mapOf("name" to nm)), ok = t("휴지통으로"))) return@launch
                         live[0] = false; Photos.drop(Photos.urlsOf(o) - startUrls.toSet())
                         // ★★★ 4.139 — 기록 중인 항해를 지우면 먼저 멈춘다. 그래야 여태 모은 점이 휴지통 사본에도 들어간다 (옛 trkStopFor)
                         if (voy) kr.baetnil.app.Trk.beforeDelete(start.s("id") ?: "") { Store.deleteRec(k.coll, k.kind, start) }
-                        else Store.deleteRec(k.coll, k.kind, start); onClose() }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
+                        else Store.deleteRec(k.coll, k.kind, start); onClose()
+                        val te = buildJsonObject { put("id", k.kind + "_" + (start.s("id") ?: "")); put("kind", k.kind); put("data", start) }
+                        Say.snack(t("휴지통으로 옮겼습니다"), "good", t("되돌리기")) { Store.mrRestore(te) }
+                    } }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
                     if (!locked) TextButton({
                         live[0] = false; live[1] = true; Photos.drop(startUrls - Photos.urlsOf(o).toSet())
                         if (voy) { kr.baetnil.app.Trk.saveVoyage(o); planSave(o) } else Store.put(k.coll, o); onClose() }) { Text(t("저장")) }
