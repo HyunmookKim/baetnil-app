@@ -270,3 +270,5 @@ News.kt	옛사진 $it
 News.swift	옛사진 \(Photos.oldN)
 WxScreen.kt	국립해양조사원
 WxView.swift	국립해양조사원
+Store.kt	^(\\d{1,2})\\s*[:시]\\s*(\\d{2})
+Store.swift	^(\\d{1,2})\\s*[:시]\\s*(\\d{2})

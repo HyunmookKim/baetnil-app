@@ -398,6 +398,48 @@ final class Store: ObservableObject {
         if let n = a as? NSNumber { return n.doubleValue != 0 }
         return true
     }
+    // 옛 normTime · migrateVoyage — 출발·도착 칸에 시각만 적은 옛 항해는 그 시각을 출항·입항 시각 칸으로 옮긴다 (안드로이드 Store.migrateVoyage 와 같다).
+    //   이미 시각이 있으면 건드리지 않는다. 열 때 한 번, 잠금과 상관없이 저장한다 (형식 변환).
+    static func normTime(_ v: String?) -> String? {
+        let t = (v ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.isEmpty { return nil }
+        func grp(_ pat: String) -> [String]? {
+            guard let re = try? NSRegularExpression(pattern: pat),
+                  let m = re.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)) else { return nil }
+            return (1..<m.numberOfRanges).map { i in Range(m.range(at: i), in: t).map { String(t[$0]) } ?? "" }
+        }
+        if let g = grp("^(\\d{1,2})\\s*[:시]\\s*(\\d{2})") {
+            let h = Int(g[0]) ?? 99, mi = Int(g[1]) ?? 99
+            return (h < 24 && mi < 60) ? String(format: "%02d", h) + ":" + g[1] : nil
+        }
+        if let g = grp("^(\\d{3,4})$") {
+            let n = String(repeating: "0", count: 4 - g[0].count) + g[0]
+            let h = Int(n.prefix(2)) ?? 99, mi = Int(n.suffix(2)) ?? 99
+            return (h < 24 && mi < 60) ? String(n.prefix(2)) + ":" + String(n.suffix(2)) : nil
+        }
+        return nil
+    }
+    static func migrateVoyage(_ o0: [String: Any]) -> [String: Any]? {
+        var o = o0; var moved = false
+        if !(o["logs"] is [Any]) { o["logs"] = [Any](); moved = true }
+        for (pk, tk) in [("from", "timeOut"), ("to", "timeIn")] {
+            if !Val.str(o0[tk]).isEmpty { continue }
+            guard let t = normTime(Val.str(o0[pk])) else { continue }
+            o[tk] = t; o[pk] = ""; moved = true
+        }
+        return moved ? o : nil
+    }
+    private var voyMigrated = false
+    private func migrateVoyageAll() {
+        if voyMigrated { return }; voyMigrated = true
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        try? db.q.write { d in
+            for var r in try Rec.filter(Column("coll") == "voyage" && Column("deleted") == false).fetchAll(d) {
+                guard let n = Store.migrateVoyage(JSONText.obj(r.json)) else { continue }
+                r.json = JSONText.str(n); r.updatedAt = now; r.dirty = true; try r.save(d)
+            }
+        }
+    }
     private var duesDone = false
     private func dropDuesAll() {
         if duesDone { return }; duesDone = true
@@ -438,6 +480,7 @@ final class Store: ObservableObject {
     func kick() {
         migrateRanksAll()
         dropDuesAll()
+        migrateVoyageAll()
         // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
         // ★ 옛 5.72 setSync — 로그인 안 한 사람에게 인터넷이 멀쩡한데 「오프라인」 이라고 하면 고장처럼 보인다 → 「로그인」 (누르면 계정 화면)
         // ★ 옛 5.24 — 혼자 쓰는 배(동기화하지 않는다)는 받아올 것이 없으니 여기서 채운다 (fuelMarkAt → voyHoursFill)

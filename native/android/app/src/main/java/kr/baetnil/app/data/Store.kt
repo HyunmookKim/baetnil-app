@@ -432,9 +432,39 @@ object Store {
         }
     }
 
+    // 옛 normTime · migrateVoyage — 출발·도착 칸에 시각만 적은 옛 항해는 그 시각을 출항·입항 시각 칸으로 옮긴다.
+    //   이미 시각이 있으면 건드리지 않는다. 열 때 한 번, 잠금과 상관없이 저장한다 (형식 변환).
+    internal fun normTime(v: String?): String? {
+        val t = (v ?: "").trim()
+        if (t.isEmpty()) return null
+        Regex("^(\\d{1,2})\\s*[:시]\\s*(\\d{2})").find(t)?.let { m ->
+            val h = m.groupValues[1].toInt(); val mi = m.groupValues[2].toInt()
+            return if (h < 24 && mi < 60) h.toString().padStart(2, '0') + ":" + m.groupValues[2] else null }
+        Regex("^(\\d{3,4})$").find(t)?.let { m ->
+            val n = m.groupValues[1].padStart(4, '0'); val h = n.take(2).toInt(); val mi = n.drop(2).toInt()
+            return if (h < 24 && mi < 60) n.take(2) + ":" + n.drop(2) else null }
+        return null
+    }
+    internal fun migrateVoyage(o: JsonObject): JsonObject? {
+        val m = o.toMutableMap(); var moved = false
+        if (o["logs"] !is JsonArray) { m["logs"] = JsonArray(emptyList()); moved = true }
+        for ((pk, tk) in listOf("from" to "timeOut", "to" to "timeIn")) {
+            if (!(o.s(tk) ?: "").isEmpty()) continue
+            val t = normTime(o.s(pk)) ?: continue
+            m[tk] = JsonPrimitive(t); m[pk] = JsonPrimitive(""); moved = true
+        }
+        return if (moved) JsonObject(m) else null
+    }
+    private var voyMigrated = false
+    private suspend fun migrateVoyageAll() {
+        if (voyMigrated) return; voyMigrated = true
+        for (b in db.recs().boats()) for ((r, o) in live(b.id, "voyage")) migrateVoyage(o)?.let { fixPut(b.id, "voyage", r, it) }
+    }
+
     suspend fun refresh() {
         migrateRanksAll()
         dropDuesAll()
+        migrateVoyageAll()
         // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
         // ★ 옛 5.24 — 혼자 쓰는 배(동기화하지 않는다)는 받아올 것이 없으니 여기서 채운다 (fuelMarkAt → voyHoursFill)
         if (cloud() == null || uidSafe() == null) cur.value?.let { id -> runCatching { fuelMarkAt(id); voyHoursFill(id) } }
