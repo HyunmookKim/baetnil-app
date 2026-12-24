@@ -451,6 +451,7 @@ final class Store: ObservableObject {
     @discardableResult static func runFormatFixers(_ boat: String) async -> Bool {
         let s = Store.shared
         var fixed = false
+        if s.seedLockersIfNeeded(boat) { fixed = true }
         if s.ckRepair(boat) { fixed = true }
         if s.itemRepair(boat) { fixed = true }
         if await s.fuelMarkAt(boat) { fixed = true }
@@ -464,6 +465,22 @@ final class Store: ObservableObject {
         var n = r; n.json = JSONText.str(o); n.updatedAt = Int64(Date().timeIntervalSince1970 * 1000); n.dirty = true
         let row = n
         try? db.q.write { d in try row.save(d) }
+    }
+    // 옛 seedLockersIfNeeded — 칸이 없는데 물품은 있는 배는, 예전에 71칸이 코드에 박혀 있던 시절의 기록이다.
+    //   그 물품들이 갈 곳을 잃지 않도록 예전 칸을 그대로 되살린다. 물품이 하나도 없는 새 배에는 넣지 않는다 — 남의 배 도면이 되기 때문이다.
+    private func seedLockersIfNeeded(_ boat: String) -> Bool {
+        if !liveRows(boat, "lockers").isEmpty { return false }
+        var used = Set<String>()
+        for r in liveRows(boat, "items") + liveRows(boat, "trash") { let l = Val.str(JSONText.obj(r.json)["lockerId"]); if !l.isEmpty { used.insert(l) } }
+        if used.isEmpty { return false }
+        let seed = Dg.lockerSeed()
+        if !seed.contains(where: { used.contains(Val.str($0["id"])) }) { return false }   // 옛 71칸과 무관한 기록이면 건드리지 않는다
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        let rows = seed.compactMap { l -> Rec? in
+            let id = Val.str(l["id"]); return id.isEmpty ? nil : Rec(boatId: boat, coll: "lockers", id: id, json: JSONText.str(l), updatedAt: now, dirty: true, deleted: false)
+        }
+        try? db.q.write { d in for r in rows { try r.save(d) } }
+        return true
     }
     // 옛 ckRepair — 제자리를 잃은 기본 항목을 원래 목록으로 되돌린다 (기본 항목만 제자리를 안다: CK_HOME)
     private func ckRepair(_ boat: String) -> Bool {

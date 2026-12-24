@@ -489,6 +489,7 @@ object Store {
     private suspend fun runFormatFixers(boat: String): Boolean {
         var fixed = false
         for ((name, f) in listOf<Pair<String, suspend () -> Boolean>>(
+            "seedLockersIfNeeded" to { seedLockersIfNeeded(boat) },
             "ckRepair" to { ckRepair(boat) }, "itemRepair" to { itemRepair(boat) },
             "fuelMarkAt" to { fuelMarkAt(boat) }, "voyHoursFill" to { voyHoursFill(boat) })) {
             try { if (f()) fixed = true } catch (e: CancellationException) { throw e } catch (e: Exception) {
@@ -497,6 +498,18 @@ object Store {
         return fixed
     }
     private suspend fun live(boat: String, coll: String) = db.recs().all(boat, coll).filter { !it.deleted }.map { it to Json.parse(it.json).jsonObject }
+    // 옛 seedLockersIfNeeded — 칸이 없는데 물품은 있는 배는, 예전에 71칸이 코드에 박혀 있던 시절의 기록이다.
+    //   그 물품들이 갈 곳을 잃지 않도록 예전 칸을 그대로 되살린다. 물품이 하나도 없는 새 배에는 넣지 않는다 — 남의 배 도면이 되기 때문이다.
+    private suspend fun seedLockersIfNeeded(boat: String): Boolean {
+        if (live(boat, "lockers").isNotEmpty()) return false
+        val used = (live(boat, "items") + live(boat, "trash")).mapNotNull { it.second.s("lockerId")?.takeIf { s -> s.isNotEmpty() } }.toSet()
+        if (used.isEmpty()) return false
+        val seed = kr.baetnil.app.ui.Dg.lockerSeed(kr.baetnil.app.I18n.app())
+        if (seed.none { it.s("id") in used }) return false        // 옛 71칸과 무관한 기록이면 건드리지 않는다
+        val now = System.currentTimeMillis()
+        db.recs().putAll(seed.mapNotNull { l -> l.s("id")?.let { Rec(boat, "lockers", it, Json.str(l), now, dirty = true) } })
+        return true
+    }
     // 옛 ckRepair — 제자리를 잃은 기본 항목을 원래 목록으로 되돌린다 (기본 항목만 제자리를 안다: CK_HOME)
     private suspend fun ckRepair(boat: String): Boolean {
         val rows = live(boat, "checkt")
