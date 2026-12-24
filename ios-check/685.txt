@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #685
+결과: cancelled
+커밋: d7004c7 새 앱: 옛 renderContacts 문서 줄 — 이름 옆 「{n}일 지남」(빨강) · 「{n}일 남음」(노랑) · 사진 …
+시작: 2026-12-24T17:16:49Z · 끝: 2026-12-24T17:19:02Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51632704468
+
+── 작업: build → cancelled
+
