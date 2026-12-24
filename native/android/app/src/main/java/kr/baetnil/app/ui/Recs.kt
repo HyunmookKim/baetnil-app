@@ -406,7 +406,8 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         live[0] = false; live[1] = true; Photos.drop(startUrls - Photos.urlsOf(o).toSet())
                         if (voy) { kr.baetnil.app.Trk.saveVoyage(o); planSave(o) } else Store.put(k.coll, o); onClose() }) { Text(t("저장")) }
                 }
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // 옛 #mrPanel.full{padding:14px 20px} · .mrrow{margin:9px 0}
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     k.top?.invoke(o) { x -> o = x }
                     val fields = k.fieldsOf?.invoke(o) ?: k.fields
                     fields.forEach { f ->
@@ -545,26 +546,66 @@ object RecFocus { val want = kotlinx.coroutines.flow.MutableStateFlow<String?>(n
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
+// 옛 마지막 #mrPanel.full .mrrow — 바탕 rgba(9,24,39,.5) · 모서리 14 · 안쪽 13×15 · 사이 12 · 높이 70↑(기록 창 .rec)
+//   .mrlbl{58px(영 76 · 러 100); 10.5px; 600; .12em; #8398AC} · 입력 칸은 바탕 없이 15px 450 var(--th) (글자 크기는 16 — 사장님 규칙)
+//   자리글 #7C93A8 · 안내 · 틀린 곳은 줄 밑에
+@Composable
+fun MrRow(label: String, help: String = "", under: (@Composable () -> Unit)? = null, body: @Composable RowScope.() -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val lw = when (remember { kr.baetnil.app.I18n.lang() }) { "ru" -> 100.dp; "en" -> 76.dp; else -> 58.dp }
+    Column {
+        Row(Modifier.fillMaxWidth().heightIn(min = 70.dp).background(OldColor.of(0x091827, 0.5, look), RoundedCornerShape(14.dp))
+            .padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (label.isNotEmpty()) Row(Modifier.width(lw), verticalAlignment = Alignment.CenterVertically) {
+                Text(label, Modifier.weight(1f, fill = false), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.12.em,
+                    color = OldColor.of(0x8398AC, look), lineHeight = 14.sp)
+                if (help.isNotEmpty()) HelpBtn(help)
+            }
+            body()
+        }
+        under?.invoke()
+    }
+}
+
+/** 옛 #mrPanel.full input — 바탕 · 테두리 없는 칸 (글자 16, var(--th) · 자리글 #7C93A8) */
+@Composable
+fun MrInput(v: String, onV: (String) -> Unit, mod: Modifier, edit: Boolean, ph: String = "", multi: Boolean = false, num: Boolean = false) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val th = OldColor.of(0xF1F7FC, look)
+    androidx.compose.foundation.text.BasicTextField(v, onV, mod, enabled = edit, singleLine = !multi, minLines = if (multi) 3 else 1,
+        textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, fontWeight = FontWeight(450), color = th, lineHeight = if (multi) 25.6.sp else 20.sp),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(th),
+        keyboardOptions = if (num) androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal)
+            else androidx.compose.foundation.text.KeyboardOptions.Default,
+        decorationBox = { inner -> Box(Modifier.heightIn(min = 44.dp).padding(vertical = 4.dp), contentAlignment = Alignment.CenterStart) {
+            if (v.isEmpty() && ph.isNotEmpty()) Text(ph, fontSize = 16.sp, color = OldColor.of(0x7C93A8, look), maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            inner()
+        } })
+}
+
+@Composable
 private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err: String? = null, set: (JsonElement) -> Unit) {
     val cur = o.s(f.key) ?: ""
     val label = t(f.label)
+    val look = lookOf(Store.theme.collectAsState().value)
+    val tm = OldColor.of(0x8AA0B4, look); val th = OldColor.of(0xF1F7FC, look)
+    @Composable fun note() {
+        if (err != null) Text(err, Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = OldColor.of(0xE4756A, look))
+        else if (f.hint.isNotEmpty() && (edit || f.type != FT.Check)) Text(t(f.hint), Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = tm)
+    }
     when (f.type) {
-        FT.Check -> Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(label, Modifier.weight(1f)); Switch(o.b(f.key), { set(JsonPrimitive(it)) }, enabled = edit)
-            }
-            if (edit && f.hint.isNotEmpty()) Text(t(f.hint), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FT.Check -> MrRow(label, f.help, { note() }) {
+            Spacer(Modifier.weight(1f)); Switch(o.b(f.key), { set(JsonPrimitive(it)) }, enabled = edit)
         }
         FT.Select -> {
             var open by remember { mutableStateOf(false) }
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (f.help.isNotEmpty()) HelpBtn(f.help)
-                }
-                Box {
-                    OutlinedButton({ if (edit) open = true }, Modifier.fillMaxWidth()) {
-                        Text(t(f.opts.firstOrNull { it.first == cur }?.second ?: f.opts.firstOrNull()?.second ?: ""))
+            MrRow(label, f.help, { note() }) {
+                Box(Modifier.weight(1f)) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(enabled = edit) { open = true }, verticalAlignment = Alignment.CenterVertically) {
+                        Text(t(f.opts.firstOrNull { it.first == cur }?.second ?: f.opts.firstOrNull()?.second ?: ""), Modifier.weight(1f),
+                            fontSize = 16.sp, fontWeight = FontWeight(450), color = th, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text("⌄", color = OldColor.of(0x6E8497, look), fontSize = 14.sp)       // 옛 select 오른쪽 꺾쇠
                     }
                     DropdownMenu(open, { open = false }) {
                         f.opts.forEach { (v, l) -> DropdownMenuItem({ Text(t(l)) }, {
@@ -574,17 +615,17 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
                 }
             }
         }
-        FT.Stars -> Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f))
+        FT.Stars -> MrRow(label, f.help) {
+            Spacer(Modifier.weight(1f))
             val n = o.n(f.key)?.toInt() ?: 0
             (1..5).forEach { i -> TextButton({ if (edit) set(JsonPrimitive(i)) }, contentPadding = PaddingValues(2.dp)) { Text(if (i <= n) "★" else "☆", fontSize = 22.sp) } }
         }
-        FT.YesNo -> Column {
-            Text(label, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FT.YesNo -> MrRow(label, f.help, { note() }) {
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 f.opts.forEach { (v, l) ->
                     val on = (o[f.key] as? JsonPrimitive)?.let { if (it is JsonNull) null else it.content } == v
-                    if (on) OkButton({ }) { Text(t(l)) } else OutlinedButton({ if (edit) set(JsonPrimitive(v.toBooleanStrict())) }) { Text(t(l)) }
+                    Text(t(l), Modifier.oldTab(on, look) { if (edit) set(JsonPrimitive(v.toBooleanStrict())) }, fontSize = 13.sp,
+                        fontWeight = if (on) FontWeight(550) else FontWeight(450), color = OldColor.of(if (on) 0xCFE6F7 else 0xD6E2EC, look))
                 }
             }
         }
@@ -600,15 +641,14 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
                 if (b >= 60) { a += b / 60; b %= 60; hh = a.toString(); mm = b.toString() }
                 set(if (a == 0 && b == 0) JsonPrimitive("") else JsonPrimitive(Math.round((a + b / 60.0) * 100) / 100.0))
             }
-            Column {
-                Text(label, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedTextField(hh, { hh = it; push() }, Modifier.width(90.dp), enabled = edit, singleLine = true); Text(t("시간"))
-                    OutlinedTextField(mm, { mm = it; push() }, Modifier.width(90.dp), enabled = edit, singleLine = true); Text(t("분"))
+            MrRow(label, f.help, { note() }) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MrInput(hh, { hh = it; push() }, Modifier.width(56.dp), edit, num = true); Text(t("시간"), color = tm, fontSize = 14.sp)
+                    MrInput(mm, { mm = it; push() }, Modifier.width(56.dp), edit, num = true); Text(t("분"), color = tm, fontSize = 14.sp)
                 }
             }
         }
-        else -> Row(verticalAlignment = Alignment.CenterVertically) {
+        else -> {
             val fr = remember { androidx.compose.ui.focus.FocusRequester() }
             val biv = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
             val want by RecFocus.want.collectAsState()
@@ -619,20 +659,19 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
                     RecFocus.want.value = null
                 }
             }
-            OutlinedTextField(cur, { v ->
-                set(when (f.type) {
-                    FT.Num -> if (v.isBlank()) JsonPrimitive("") else v.toDoubleOrNull()?.let { d -> if (f.int || d % 1.0 == 0.0) JsonPrimitive(d.toLong()) else JsonPrimitive(d) } ?: JsonPrimitive(v)
-                    else -> JsonPrimitive(if (f.cells > 0 && wCells(v) > f.cells) wClip(v, f.cells) else v)
-                })
-            }, Modifier.weight(1f).focusRequester(fr).bringIntoViewRequester(biv), enabled = edit,
-                label = { Text(label) }, placeholder = if (f.ph.isNotEmpty()) ({ Text(t(f.ph)) }) else null,
-                isError = err != null,
-                supportingText = if (err != null) ({ Text(err) }) else if (f.hint.isNotEmpty()) ({ Text(t(f.hint)) }) else null,
-                suffix = if (f.unit.isNotEmpty()) ({ Text(t(f.unit)) }) else if (f.cells > 0) ({ Text(wCells(cur).toString() + "/" + f.cells) }) else null,
-                singleLine = f.type != FT.Multi, minLines = if (f.type == FT.Multi) 3 else 1)
-            if (f.help.isNotEmpty()) HelpBtn(f.help)
-            // 옛 앱 openMR('maint') 이름 줄 — 초안이면 「초안」 + helpBtn('seed')
-            if (seed && f.key == "name" && o.b("seed")) { Spacer(Modifier.width(6.dp)); SeedBadge(); HelpBtn("seed") }
+            MrRow(label, f.help, { note() }) {
+                MrInput(cur, { v ->
+                    set(when (f.type) {
+                        FT.Num -> if (v.isBlank()) JsonPrimitive("") else v.toDoubleOrNull()?.let { d -> if (f.int || d % 1.0 == 0.0) JsonPrimitive(d.toLong()) else JsonPrimitive(d) } ?: JsonPrimitive(v)
+                        else -> JsonPrimitive(if (f.cells > 0 && wCells(v) > f.cells) wClip(v, f.cells) else v)
+                    })
+                }, Modifier.weight(1f).focusRequester(fr).bringIntoViewRequester(biv), edit, if (f.ph.isNotEmpty()) t(f.ph) else "",
+                    multi = f.type == FT.Multi, num = f.type == FT.Num)
+                if (f.unit.isNotEmpty()) Text(t(f.unit), color = tm, fontSize = 14.sp)
+                else if (f.cells > 0) Text(wCells(cur).toString() + "/" + f.cells, color = tm, fontSize = 12.sp)
+                // 옛 앱 openMR('maint') 이름 줄 — 초안이면 「초안」 + helpBtn('seed')
+                if (seed && f.key == "name" && o.b("seed")) { SeedBadge(); HelpBtn("seed") }
+            }
         }
     }
 }

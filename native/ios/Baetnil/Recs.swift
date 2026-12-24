@@ -718,6 +718,35 @@ final class RecFocus: ObservableObject {
     @Published var want: String? = nil
 }
 
+// 옛 마지막 #mrPanel.full .mrrow — 바탕 rgba(9,24,39,.5) · 모서리 14 · 안쪽 13×15 · 사이 12 · 높이 70↑(기록 창 .rec)
+//   .mrlbl{58px(영 76 · 러 100); 10.5px; 600; .12em; #8398AC} · 입력 칸은 바탕 없이 var(--th) (글자 크기는 16 — 사장님 규칙) · 자리글 #7C93A8
+struct MrRowV<B: View, U: View>: View {
+    let label: String; var help = ""; let look: String
+    @ViewBuilder let body0: () -> B
+    @ViewBuilder let under: () -> U
+    init(label: String, help: String = "", look: String, @ViewBuilder _ body0: @escaping () -> B, @ViewBuilder under: @escaping () -> U) {
+        self.label = label; self.help = help; self.look = look; self.body0 = body0; self.under = under
+    }
+    var body: some View {
+        let lw: CGFloat = I18n.lang() == "ru" ? 100 : I18n.lang() == "en" ? 76 : 58
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 12) {
+                if !label.isEmpty {
+                    HStack(spacing: 0) {
+                        Text(label).font(.system(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, look))
+                            .fixedSize(horizontal: false, vertical: true)
+                        if !help.isEmpty { HelpBtn(key: help) }
+                    }.frame(width: lw, alignment: .leading)
+                }
+                body0()
+            }
+            .padding(.horizontal, 15).padding(.vertical, 13).frame(maxWidth: .infinity, minHeight: 70, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 14).fill(OldColor.of(0x091827, 0.5, look)))
+            under()
+        }
+    }
+}
+
 private struct FieldView: View {
     let f: F; let o: J; let edit: Bool; var seed = false; var err: String? = nil; let set: (Any) -> Void
     @State private var hh = ""
@@ -733,72 +762,89 @@ private struct FieldView: View {
         }
     }
     var body: some View {
+        content
+            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 4.5, leading: 0, bottom: 4.5, trailing: 0))
+    }
+    // 틀린 곳 · 안내 — 줄 밑에
+    @ViewBuilder private func note(_ look: String) -> some View {
+        if let err { Text(err).font(.system(size: 12)).foregroundStyle(OldColor.of(0xE4756A, look)).padding(.leading, 15) }
+        else if !f.hint.isEmpty && (edit || f.type != .check) { Text(I18n.t(f.hint)).font(.system(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.leading, 15) }
+    }
+    @ViewBuilder private var content: some View {
         let label = I18n.t(f.label)
         let cur = o.s(f.key) ?? ""
+        let look = Store.shared.theme
+        let th = OldColor.of(0xF1F7FC, look), tm = OldColor.of(0x8AA0B4, look)
         switch f.type {
         case .check:
-            VStack(alignment: .leading, spacing: 2) {
-                Toggle(label, isOn: Binding(get: { o.b(f.key) }, set: { set($0) })).disabled(!edit)
-                if edit && !f.hint.isEmpty { Text(I18n.t(f.hint)).font(.caption).foregroundStyle(.secondary) }
-            }
+            MrRowV(label: label, help: f.help, look: look) {
+                Spacer(minLength: 0)
+                Toggle("", isOn: Binding(get: { o.b(f.key) }, set: { set($0) })).labelsHidden().disabled(!edit)
+            } under: { note(look) }
         case .select:
-            HStack(spacing: 0) {
-                Picker(label, selection: Binding(get: { cur }, set: { v in set(f.int ? (Int(v) ?? 0) as Any : v as Any) })) {
-                    ForEach(f.opts, id: \.0) { v, l in Text(I18n.t(l)).tag(v) }
+            MrRowV(label: label, help: f.help, look: look) {
+                Menu {
+                    ForEach(f.opts, id: \.0) { v, l in Button(I18n.t(l)) { set(f.int ? (Int(v) ?? 0) as Any : v as Any) } }
+                } label: {
+                    HStack {
+                        Text(I18n.t(f.opts.first(where: { $0.0 == cur })?.1 ?? f.opts.first?.1 ?? "")).font(.system(size: 16)).foregroundStyle(th).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(OldColor.of(0x6E8497, look))   // 옛 select 오른쪽 꺾쇠
+                    }.frame(minHeight: 44).contentShape(Rectangle())
                 }.disabled(!edit)
-                if !f.help.isEmpty { HelpBtn(key: f.help) }
-            }
+            } under: { note(look) }
         case .stars:
-            HStack {
-                Text(label); Spacer()
+            MrRowV(label: label, help: f.help, look: look) {
+                Spacer(minLength: 0)
                 let n = Int(o.n(f.key) ?? 0)
                 ForEach(1...5, id: \.self) { i in Button(i <= n ? "★" : "☆") { if edit { set(i) } }.buttonStyle(.borderless).font(.title3) }
-            }
+            } under: { EmptyView() }
         case .yesNo:
-            VStack(alignment: .leading) {
-                Text(label).font(.footnote).foregroundStyle(.secondary)
-                HStack { ForEach(f.opts, id: \.0) { v, l in
+            MrRowV(label: label, help: f.help, look: look) {
+                HStack(spacing: 8) { ForEach(f.opts, id: \.0) { v, l in
                     let on = (o.o[f.key] as? Bool).map { $0 ? "true" : "false" } == v
-                    Button(I18n.t(l)) { if edit { set(v == "true") } }.buttonStyle(.bordered).tint(on ? Color.accentColor : Color.gray)
+                    Button(I18n.t(l)) { if edit { set(v == "true") } }.buttonStyle(OldTab(on: on, look: look))
                 } }
-            }
+                Spacer(minLength: 0)
+            } under: { note(look) }
         case .dur:
             // 옛 앱 durJoin — 시간 + 분/60, 소수 둘째 자리, 둘 다 0 이면 ''
-            VStack(alignment: .leading) {
-                Text(label).font(.footnote).foregroundStyle(.secondary)
-                HStack {
-                    TextField("", text: $hh).keyboardType(.numberPad).frame(width: 70).onChange(of: hh) { _ in push() }; Text(I18n.t("시간"))
-                    TextField("", text: $mm).keyboardType(.numberPad).frame(width: 70).onChange(of: mm) { _ in push() }; Text(I18n.t("분"))
+            MrRowV(label: label, help: f.help, look: look) {
+                HStack(spacing: 6) {
+                    TextField("", text: $hh).keyboardType(.numberPad).font(.system(size: 16)).foregroundStyle(th).frame(width: 56).onChange(of: hh) { _ in push() }
+                    Text(I18n.t("시간")).font(.system(size: 14)).foregroundStyle(tm)
+                    TextField("", text: $mm).keyboardType(.numberPad).font(.system(size: 16)).foregroundStyle(th).frame(width: 56).onChange(of: mm) { _ in push() }
+                    Text(I18n.t("분")).font(.system(size: 14)).foregroundStyle(tm)
                 }.disabled(!edit)
-            }.onAppear {
+                Spacer(minLength: 0)
+            } under: { note(look) }
+            .onAppear {
                 let h = o.n(f.key) ?? 0
                 // 옛 durParts — 전체 분으로 반올림한 뒤 나눈다 (1.999 → 2시간 0분, 1시간 60분이 되지 않게)
                 if h > 0 { let t2 = Int((h * 60).rounded()); hh = String(t2 / 60); mm = String(t2 % 60) }
             }
         default:
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 0) {
-                    Text(label).font(.footnote).foregroundStyle(.secondary)
-                    if !f.help.isEmpty { HelpBtn(key: f.help) }
-                }
-                HStack {
+            MrRowV(label: label, help: f.help, look: look) {
+                Group {
                     if f.type == .multi {
-                        TextField(I18n.t(f.ph), text: Binding(get: { cur }, set: { set($0) }), axis: .vertical).lineLimit(3...8)
+                        TextField("", text: Binding(get: { cur }, set: { set($0) }), prompt: Text(I18n.t(f.ph)).foregroundColor(OldColor.of(0x7C93A8, look)), axis: .vertical)
+                            .lineLimit(3...8).lineSpacing(6)
                     } else {
-                        TextField(I18n.t(f.ph), text: Binding(get: { cur }, set: { v in
+                        TextField("", text: Binding(get: { cur }, set: { v in
                             if f.type == .num {
                                 if v.isEmpty { set("") } else if let d = Double(v) { set(f.int || d == d.rounded() ? Int64(d) as Any : d as Any) } else { set(v) }
                             } else { set(f.cells > 0 && wCells(v) > f.cells ? wClip(v, f.cells) : v) }
-                        })).keyboardType(f.type == .num ? .decimalPad : .default).focused($focused)
+                        }), prompt: Text(I18n.t(f.ph)).foregroundColor(OldColor.of(0x7C93A8, look)))
+                        .keyboardType(f.type == .num ? .decimalPad : .default).focused($focused)
                     }
-                    if !f.unit.isEmpty { Text(I18n.t(f.unit)) }
-                    else if f.cells > 0 { Text("\(wCells(cur))/\(f.cells)").font(.caption).foregroundStyle(.secondary) }
-                }.disabled(!edit)
+                }
+                .font(.system(size: 16)).foregroundStyle(th).frame(minHeight: 44).disabled(!edit)
+                if !f.unit.isEmpty { Text(I18n.t(f.unit)).font(.system(size: 14)).foregroundStyle(tm) }
+                else if f.cells > 0 { Text("\(wCells(cur))/\(f.cells)").font(.system(size: 12)).foregroundStyle(tm) }
                 // 옛 앱 openMR('maint') 이름 줄 — 초안이면 「초안」 + helpBtn('seed')
-                if seed && f.key == "name" && o.b("seed") { HStack(spacing: 0) { SeedBadge(); HelpBtn(key: "seed") } }
-                if let err { Text(err).font(.caption).foregroundStyle(Sem.cur.red) }
-                else if !f.hint.isEmpty { Text(I18n.t(f.hint)).font(.caption).foregroundStyle(.secondary) }
-            }
+                if seed && f.key == "name" && o.b("seed") { SeedBadge(); HelpBtn(key: "seed") }
+            } under: { note(look) }
             .onAppear { takeFocus() }
             .onChange(of: rf.want) { _ in takeFocus() }
         }
