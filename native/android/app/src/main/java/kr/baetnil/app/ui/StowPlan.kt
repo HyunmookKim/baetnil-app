@@ -892,6 +892,15 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
                         val tap = if (it.b("box") && box == null) ({ StowMv.inBox.value = it.s("id"); open = null }) else ({ open = if (open == it.s("id")) null else it.s("id") })
                         ItemRow(it, false, open == it.s("id"), locked, items, lockers, tap, { edit = it })
                     }
+                    // 옛 bindHold 둘째 갈래 — 빈 곳에서 길게 누르면 고르기 모드 (짧은 진동 한 번). 손가락이 움직이면 넘기기다
+                    item {
+                        val hap = androidx.compose.ui.platform.LocalHapticFeedback.current
+                        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().heightIn(min = 160.dp).pointerInput(pickOn, locked) {
+                            androidx.compose.foundation.gestures.detectTapGestures(onLongPress = {
+                                if (!pickOn && !locked) { hap.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); StowMv.pickStart(null) }
+                            })
+                        })
+                    }
                 }
                 PickBar(items, lockers, locked)
                 if (!locked && !pickOn) OkButton({ add = true }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text("+ " + t("추가")) }

@@ -987,6 +987,14 @@ private struct LockerPanel: View {
                             onEdit: { isNew = false; edit = it })
                         .listRowBackground(Color.clear)
                 }
+                // 옛 bindHold 둘째 갈래 — 빈 곳에서 길게 누르면 고르기 모드 (애플 햅틱 가벼운 충돌 한 번)
+                Color.clear.frame(height: 160).contentShape(Rectangle())
+                    .onLongPressGesture(minimumDuration: 0.5) {
+                        if mv.pickOn || locked { return }
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        mv.pickStart(nil)
+                    }
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
             }.listStyle(.plain)
             PickBar(items: items, lockers: lockers, locked: locked)
             if !locked && !mv.pickOn {
