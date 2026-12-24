@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #298
+워크플로: 새 앱 빌드 (native-build) #299
 결과: cancelled
-커밋: 8686617 새 앱: 안드로이드 빌드 실패 고침 — PubUi.kt 「영업용으로 전환」 단추의 꼬리 블록이 줄 끝 설명(//) 안으로 들…
-시작: 2026-12-24T16:02:36Z · 끝: 2026-12-24T16:15:04Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51620577601
+커밋: b2b4fa8 새 앱: 옛 .edt · actSet edit — 배 게시판 「+ 글쓰기」·글 수정·댓글 쓰기·댓글 ✕, 연재 글 수정·삭제…
+시작: 2026-12-24T16:10:25Z · 끝: 2026-12-24T16:16:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51621875899
 
 ── 작업: android → success
   1. Set up job → success
@@ -15,8 +15,4 @@
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
 ── 작업: ios → cancelled
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → cancelled
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
+

@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #299
+결과: cancelled
+커밋: b2b4fa8 새 앱: 옛 .edt · actSet edit — 배 게시판 「+ 글쓰기」·글 수정·댓글 쓰기·댓글 ✕, 연재 글 수정·삭제…
+시작: 2026-12-24T16:10:25Z · 끝: 2026-12-24T16:16:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51621875899
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+
