@@ -57,18 +57,16 @@ struct FuelView: View {
         ZStack(alignment: .bottomTrailing) {
             List {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 8) {
-                        if gauge { Stat(big: mark, label: I18n.t("연료 게이지")) { editLeft() } }
-                        else {
-                            Stat(big: left.map { String(jr($0.left)) } ?? "—", label: I18n.t("추정 잔량 L"), mine: mineLeft != nil) { editLeft() }
-                            Stat(big: goH.map { Logic.durText($0) } ?? "—", label: I18n.t("항해 가능 시간"))
-                        }
-                        Stat(big: lphShow.map { f1($0) } ?? "—", label: I18n.t("L/시간"), mine: mineLph != nil) { editLph() }
-                    }
-                    HStack(spacing: 8) {
-                        Stat(big: run.map { Logic.durText($0.h) } ?? "—", label: Fuel.ehFromName(ehf) + " ▾") { form = FForm(id: "from") }
-                        Stat(big: { let s = Logic.durText(tot.h); return s.isEmpty ? I18n.t("0분") : s }(), label: tot.name + " ▾", sub: tot.sub) { form = FForm(id: "tot") }
-                    }
+                    // 옛 renderFuel head — .statrow 두 줄 (잔량 · 항해 가능 시간 · L/시간 / 가동 시간 · 총 가동)
+                    OldStatRow(cells: gauge
+                        ? [OldStatCell(big: mark, label: I18n.t("연료 게이지"), tap: true, onTap: { editLeft() }),
+                           OldStatCell(big: lphShow.map { f1($0) } ?? "—", label: I18n.t("L/시간"), tap: true, mine: mineLph != nil, onTap: { editLph() })]
+                        : [OldStatCell(big: left.map { String(jr($0.left)) } ?? "—", label: I18n.t("추정 잔량 L"), tap: true, mine: mineLeft != nil, onTap: { editLeft() }),
+                           OldStatCell(big: goH.map { Logic.durText($0) } ?? "—", label: I18n.t("항해 가능 시간"), dur: true, sl: true),
+                           OldStatCell(big: lphShow.map { f1($0) } ?? "—", label: I18n.t("L/시간"), tap: true, mine: mineLph != nil, onTap: { editLph() })])
+                    OldStatRow(cells: [
+                        OldStatCell(big: run.map { Logic.durText($0.h) } ?? "—", label: Fuel.ehFromName(ehf), dur: true, caret: true, onTap: { form = FForm(id: "from") }),
+                        OldStatCell(big: totText(tot.h), label: tot.name, dur: true, caret: true, sub: tot.sub, onTap: { form = FForm(id: "tot") })])
                     if !locked {
                         Text(I18n.t("L/시간과 잔량은 눌러서 수정할 수 있습니다.")).foregroundStyle(.secondary)
                         HStack(spacing: 8) {
@@ -256,24 +254,8 @@ private struct FuelRow: View {
     }
 }
 
-private struct Stat: View {
-    let big: String; let label: String
-    var mine = false
-    var sub = ""
-    var onTap: (() -> Void)? = nil
-    var body: some View {
-        VStack(spacing: 2) {
-            Text(big).font(.system(size: 22, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
-            Text(label).font(.system(size: 13)).multilineTextAlignment(.center).foregroundStyle(.secondary)
-            if mine { Text(I18n.t("직접 입력")).font(.system(size: 12)).foregroundStyle(Color.accentColor) }
-            if !sub.isEmpty { Text(sub).font(.system(size: 12)).foregroundStyle(.secondary) }
-        }
-        .frame(maxWidth: .infinity).padding(10)
-        .background(Sem.cur.card, in: RoundedRectangle(cornerRadius: 12))
-        .contentShape(Rectangle())
-        .onTapGesture { onTap?() }
-    }
-}
+// 옛 renderFuel — 총 가동 시간 (없으면 「0분」)
+private func totText(_ h: Double) -> String { let s = Logic.durText(h); return s.isEmpty ? I18n.t("0분") : s }
 
 private struct Tag: View {
     let s: String

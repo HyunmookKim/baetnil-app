@@ -148,11 +148,8 @@ fun VoyHead(all: List<JsonObject>) {
         PerSeg(p.k) { k -> if (k == "c") pick = true else VoyPer.set(c, k) }
         if (r != null) PerNav(p, r) { pick = true }
         val st = remember(all, p, at) { VoyPer.stats(all, p) }
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Stat(st.cnt.toString(), t("항해"), Modifier.weight(1f))
-            Stat(fmtNum(st.nm), t("거리 NM"), Modifier.weight(1f))
-            Stat(fmtNum(st.eh), t("엔진 h"), Modifier.weight(1f))
-        }
+        // 옛 renderVoyage head — .statrow (항해 · 거리 NM · 엔진 h)
+        OldStatRow(listOf(OldStatCell(st.cnt.toString(), t("항해")), OldStatCell(fmtNum(st.nm), t("거리 NM")), OldStatCell(fmtNum(st.eh), t("엔진 h"))))
         OutlinedTextField(q, { VoyPer.q.value = it }, Modifier.fillMaxWidth().padding(top = 10.dp), singleLine = true,
             placeholder = { Text(t("제목 · 날짜 · 항로로 찾기"), fontSize = 16.sp) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
     }
@@ -181,16 +178,6 @@ private fun PerNav(p: VoyPer.P, r: VoyPer.R, onPick: () -> Unit) {
         Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         TextButton({ VoyPer.move(p, 1) }, enabled = VoyPer.next(p)) { Text("›", fontSize = 20.sp) }
         Spacer(Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun Stat(v: String, l: String, m: Modifier) {
-    val sem = LocalSem.current
-    Column(m.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(v, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-        Text(l, fontSize = 12.sp, color = sem.muted, textAlign = TextAlign.Center)
     }
 }
 

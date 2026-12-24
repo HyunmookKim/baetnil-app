@@ -144,11 +144,9 @@ struct VoyHead: View {
         VStack(alignment: .leading, spacing: 10) {
             seg
             if let r { nav(r) }
-            HStack(spacing: 8) {
-                stat(String(st.cnt), "항해")
-                stat(voyNum(st.nm), "거리 NM")
-                stat(voyNum(st.eh), "엔진 h")
-            }
+            // 옛 renderVoyage head — .statrow (항해 · 거리 NM · 엔진 h)
+            OldStatRow(cells: [OldStatCell(big: String(st.cnt), label: I18n.t("항해")), OldStatCell(big: voyNum(st.nm), label: I18n.t("거리 NM")),
+                               OldStatCell(big: voyNum(st.eh), label: I18n.t("엔진 h"))])
             TextField(I18n.t("제목 · 날짜 · 항로로 찾기"), text: $vp.q)
                 .font(.system(size: 16)).textFieldStyle(.roundedBorder).autocorrectionDisabled()
         }
@@ -181,14 +179,7 @@ struct VoyHead: View {
             }
         }
     }
-    private func stat(_ v: String, _ l: String) -> some View {
-        VStack(spacing: 2) {
-            Text(v).font(.system(size: 20, weight: .heavy))
-            Text(I18n.t(l)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted).multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity).padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card.opacity(0.6)))
-    }
+
 }
 
 // 옛 voyPerPick — 시작일 · 종료일 (눌러서 고른다)

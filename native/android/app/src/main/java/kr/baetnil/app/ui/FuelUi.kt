@@ -133,18 +133,18 @@ fun FuelScreen() {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentPadding = PaddingValues(bottom = 110.dp)) {
             item {
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (gauge) Stat(mark, t("연료 게이지"), Modifier.weight(1f)) { editLeft() }
+                // 옛 renderFuel head — .statrow 두 줄 (잔량 · 항해 가능 시간 · L/시간 / 가동 시간 · 총 가동)
+                OldStatRow(buildList {
+                    if (gauge) add(OldStatCell(mark, t("연료 게이지"), tap = true, onTap = { editLeft() }))
                     else {
-                        Stat(left?.let { Math.round(it.left).toString() } ?: "—", t("추정 잔량 L"), Modifier.weight(1f), mine = mineLeft != null) { editLeft() }
-                        Stat(goH?.let { Logic.durText(it) } ?: "—", t("항해 가능 시간"), Modifier.weight(1f))
+                        add(OldStatCell(left?.let { Math.round(it.left).toString() } ?: "—", t("추정 잔량 L"), tap = true, mine = mineLeft != null, onTap = { editLeft() }))
+                        add(OldStatCell(goH?.let { Logic.durText(it) } ?: "—", t("항해 가능 시간"), dur = true, sl = true))
                     }
-                    Stat(lphShow?.let { f1(it) } ?: "—", t("L/시간"), Modifier.weight(1f), mine = mineLph != null) { editLph() }
-                }
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Stat(run?.let { Logic.durText(it.h) } ?: "—", Fuel.ehFromName(ehf) + " ▾", Modifier.weight(1f)) { form = FForm("from") }
-                    Stat(Logic.durText(tot.h).ifEmpty { t("0분") }, tot.name + " ▾", Modifier.weight(1f), sub = tot.sub) { form = FForm("tot") }
-                }
+                    add(OldStatCell(lphShow?.let { f1(it) } ?: "—", t("L/시간"), tap = true, mine = mineLph != null, onTap = { editLph() }))
+                })
+                OldStatRow(listOf(
+                    OldStatCell(run?.let { Logic.durText(it.h) } ?: "—", Fuel.ehFromName(ehf), dur = true, caret = true, onTap = { form = FForm("from") }),
+                    OldStatCell(Logic.durText(tot.h).ifEmpty { t("0분") }, tot.name, dur = true, caret = true, sub = tot.sub, onTap = { form = FForm("tot") })))
                 if (!locked) {
                     Text(t("L/시간과 잔량은 눌러서 수정할 수 있습니다."), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -227,18 +227,6 @@ fun FuelScreen() {
         "tot" -> PickForm(listOf("all" to "전체", "date" to "직접 입력"), if (totD != null) "date" else "all", totD ?: Fuel.ehFirstDay(vr).ifEmpty { today() }) { k, d ->
             form = null
             if (k != null) { Store.prefSet(Fuel.ehTotKey(bid), if (k == "date") Json.str(buildJsonObject { put("k", "date"); put("d", d) }) else null); tick++ }
-        }
-    }
-}
-
-@Composable
-private fun Stat(big: String, label: String, mod: Modifier, mine: Boolean = false, sub: String = "", onTap: (() -> Unit)? = null) {
-    Card(mod.then(if (onTap != null) Modifier.clickable { onTap() } else Modifier)) {
-        Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(big, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(label, fontSize = 13.sp, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (mine) Text(t("직접 입력"), fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
-            if (sub.isNotEmpty()) Text(sub, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
