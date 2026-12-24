@@ -418,7 +418,8 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         // 옛 앱 — 출발 칸과 도착 칸 사이에 중간 기록 (출발 → 중간 기록 → 도착 순서로 읽힌다)
                         if (voy && !Ride.isPlan(o) && f.key == "to") LogsBox(o, !locked) { x -> o = x }
                         // ★ 옛 앱 4.99 — 항해 전체를 말하는 숫자들도 제 묶음 「이 항해」 (출발·도착 칸 바로 밑에 이름표 없이 붙으면 「도착의 거리」 로 읽힌다)
-                        if (voy && !Ride.isPlan(o) && f.key == "nm") Text(t("이 항해"), Modifier.padding(top = 8.dp), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (voy && !Ride.isPlan(o) && f.key == "nm") Text(t("이 항해"), Modifier.padding(top = 20.dp, bottom = 4.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 0.15.em, color = OldColor.of(0x8398AC, lookOf(Store.theme.value)))      // 옛 마지막 #mrPanel.full .mrsecthead
                         Field(f, o, !locked, seed = k.kind == "maint", err = errs[f.key]) { v -> if (errs.containsKey(f.key)) errs = errs - f.key; set(f.key, v) }
                         if (voy && !Ride.isPlan(o) && f.key == "nm") VoyNmNote(o, !locked) { v -> set("nm", JsonPrimitive(v)) }
                         // 옛 fillSailHours · fillEngineHours — 칸 옆 계산 단추

@@ -479,7 +479,9 @@ struct RecEditView: View {
                     // 옛 앱 — 출발 칸과 도착 칸 사이에 중간 기록 (출발 → 중간 기록 → 도착 순서로 읽힌다)
                     if voy && !Ride.isPlan(o) && f.key == "to" { LogsBox(o: o, edit: !locked) { x in o = x }.id("vlogs") }
                     // ★ 옛 앱 4.99 — 항해 전체를 말하는 숫자들도 제 묶음 「이 항해」
-                    if voy && !Ride.isPlan(o) && f.key == "nm" { Text(I18n.t("이 항해")).fontWeight(.bold).foregroundStyle(Sem.cur.muted).padding(.top, 8) }
+                    if voy && !Ride.isPlan(o) && f.key == "nm" {      // 옛 마지막 #mrPanel.full .mrsecthead — 10.5px 600 .15em #8398AC
+                        Text(I18n.t("이 항해")).font(.system(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x8398AC, Store.shared.theme))
+                            .padding(.top, 20).padding(.bottom, 4).listRowBackground(Color.clear).listRowSeparator(.hidden) }
                     FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint", err: errs[f.key]) { v in
                         if errs[f.key] != nil { errs[f.key] = nil }
                         let n = k.onSet(o, f.key, v); o = n.b("seed") ? n.with(["seed": false]) : n
