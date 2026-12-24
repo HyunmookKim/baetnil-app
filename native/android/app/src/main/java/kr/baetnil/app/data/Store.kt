@@ -482,21 +482,20 @@ object Store {
         if (warn == null) { lastErr = null; status.value = "동기화됨" }     // 옛 cloudPull 끝 setSync('동기화됨')
     }
 
-    // ══ 옛 4.132 dropGuestBoats · 4.137 dropOtherBoats · stashBoat · unstashBoats · boatOwnedBy
-    //   ★ 지우는 것이 아니라 **내리는 것**이다 — 다시 로그인하면 클라우드에서 그대로 돌아온다. 내 배(선주) · 주인 없는 배는 안 건드린다.
-    @Volatile private var authUid: String? = null
-    fun signedOut(was: String?) { authUid = null; scope.launch { dropGuestBoats(was) } }      // 이번에 켠 뒤 본 계정 (옛 onAuth 가 한 번씩 부르던 자리)
-    private fun boatOwnedBy(b: JsonObject, uid: String?): Boolean {
-        if (uid == null) return true                                  // 로컬 전용
-        val mem = b["members"] as? JsonObject
-        if (mem.isNullOrEmpty()) return true                          // 아직 클라우드에 안 올라간 배
-        val rid = (mem[uid] as? JsonPrimitive)?.contentOrNull
-        // members 는 uid → 등급id 지도다. 등급의 owner 표시로 선주를 가린다. 옛 배는 등급이 없고 역할 문자열이 들어 있다
-        val rk = rid?.let { (b["ranks"] as? JsonObject)?.get(it) as? JsonObject }
-        if (rk != null) return (rk["owner"] as? JsonPrimitive)?.booleanOrNull == true
-        return rid == "owner"
+    // ══ 옛 4.132 dropGuestBoats · 4.137 dropOtherBoats · stashBoat · unstashBoats — 뜻은 BoatDrop, 여기서는 Room 을 끼우고 뒤처리만
+    @Volatile private var authUid: String? = null      // 이번에 켠 뒤 본 계정 (옛 onAuth 가 한 번씩 부르던 자리)
+    fun signedOut(was: String?) { authUid = null; scope.launch { dropGuestBoats(was) } }
+    private val dropDb = object : BoatDrop.Db {
+        override suspend fun boats() = db.recs().boats()
+        override suspend fun hasPending(boatId: String) = db.recs().pending(boatId).isNotEmpty()
+        override suspend fun dropAll(boatId: String) { db.recs().dropBoatRecs(boatId); db.recs().dropBoatState(boatId); db.recs().dropBoat(boatId) }
+        override suspend fun dropBoatRow(boatId: String) = db.recs().dropBoat(boatId)
+        override suspend fun putBoat(b: Boat) = db.recs().putBoat(b)
+        override fun stashGet(): String? = prefs.getString("bt_stash", null)
+        override fun stashSet(v: String) { prefs.edit().putString("bt_stash", v).apply() }
     }
     private suspend fun dropBoatsDone(gone: List<String>) {
+        if (gone.isEmpty()) return
         if (cur.value in gone) {
             val first = db.recs().boats().firstOrNull()?.id
             cur.value = first
@@ -505,56 +504,9 @@ object Store {
         // 다시 로그인하면 처음부터 받아오게 한다 — 안 지우면 「바뀐 것 없음」 으로 보고 안 받아온다 (옛 clearSyncBase)
         db.recs().boats().forEach { db.recs().dropBoatState(it.id) }
     }
-    // 로그아웃하면 남의 배는 이 기기에서 내린다 (옛 dropGuestBoats(lastUid)) — 내 배는 안 지운다. 이 앱은 로그인 없이도 쓴다
-    suspend fun dropGuestBoats(uid: String?): Int {
-        val gone = db.recs().boats().filter { !boatOwnedBy(Json.parse(it.json).jsonObject, uid) }.map { it.id }
-        if (gone.isEmpty()) return 0
-        gone.forEach { id -> runCatching { db.recs().dropBoatRecs(id); db.recs().dropBoatState(id); db.recs().dropBoat(id) } }
-        dropBoatsDone(gone)
-        return gone.size
-    }
-    // 들어올 때 내리기 — 주인 없는 배는 이 사람 것이 되므로 안 건드리고, 내가 구성원이 아닌 배만
-    private suspend fun dropOtherBoats(uid: String): Int {
-        val gone = ArrayList<String>()
-        for (b in db.recs().boats()) {
-            val o = Json.parse(b.json).jsonObject
-            val mem = o["members"] as? JsonObject
-            if (mem.isNullOrEmpty() || mem.containsKey(uid)) continue
-            gone.add(b.id)
-            // ★★★ 아직 클라우드에 못 올린 배는 **지우지 않는다** — 목록에서만 내리고 자료는 넣어 둔다. 주인이 다시 로그인하면 그대로 돌아온다
-            //   (새 앱은 기록마다 못 올린 표가 있다 — 배 정보든 기록이든 못 올린 것이 하나라도 있으면 넣어 둔다)
-            if (b.dirty || db.recs().pending(b.id).isNotEmpty()) { stashBoat(o, b.json); db.recs().dropBoat(b.id); continue }
-            runCatching { db.recs().dropBoatRecs(b.id); db.recs().dropBoatState(b.id); db.recs().dropBoat(b.id) }
-        }
-        if (gone.isEmpty()) return 0
-        dropBoatsDone(gone)
-        return gone.size
-    }
-    // 넣어 둔 배 — 클라우드에 못 올린 채 내려간 배를 주인 uid 밑에 적어 둔다 (옛 STASH_KEY 'bt_stash'). 기록은 기기 DB 에 그대로 있다
-    private fun stashAll(): JsonObject = runCatching { Json.parse(prefs.getString("bt_stash", null) ?: "{}").jsonObject }.getOrDefault(JsonObject(emptyMap()))
-    private fun stashBoat(o: JsonObject, json: String) {
-        val owners = (o["members"] as? JsonObject)?.keys ?: return
-        if (owners.isEmpty()) return
-        val all = stashAll().toMutableMap()
-        val id = o.s("id")
-        owners.forEach { u ->
-            val arr = ((all[u] as? JsonArray) ?: JsonArray(emptyList())).filter { (it as? JsonObject)?.s("id") != id } + Json.parse(json)
-            all[u] = JsonArray(arr)
-        }
-        prefs.edit().putString("bt_stash", Json.str(JsonObject(all))).apply()
-    }
-    // 주인이 돌아왔다. 넣어 둔 배를 도로 꺼낸다
-    private suspend fun unstashBoats(uid: String): Int {
-        val all = stashAll().toMutableMap()
-        val list = (all[uid] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: return 0
-        val have = db.recs().boats().map { it.id }.toSet()
-        var n = 0
-        list.forEach { b -> val id = b.s("id") ?: return@forEach
-            if (id !in have) { db.recs().putBoat(Boat(id, Json.str(b), System.currentTimeMillis(), dirty = true)); n++ } }
-        all.remove(uid)
-        prefs.edit().putString("bt_stash", Json.str(JsonObject(all))).apply()
-        return n
-    }
+    suspend fun dropGuestBoats(uid: String?): Int = BoatDrop.dropGuest(dropDb, uid).also { dropBoatsDone(it) }.size
+    private suspend fun dropOtherBoats(uid: String): Int = BoatDrop.dropOther(dropDb, uid).also { dropBoatsDone(it) }.size
+    private suspend fun unstashBoats(uid: String): Int = BoatDrop.unstash(dropDb, uid)
     // ══ 옛 FORMAT_FIXERS · runFormatFixers — 「형식을 바꿨으면 반드시 올린다」 를 한 곳에서.
     //   받아온 뒤에 이 차례로만 돈다: ckRepair → itemRepair → fuelMarkAt → voyHoursFill
     //   (5.24 — 옛 「지금 잔량」 의 때를 먼저 박고, 그 뒤에 빈 엔진 시간을 채운다. 거꾸로 하면 옛 잔량의 때를 엉뚱하게 되살린다)
