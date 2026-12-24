@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #663
-결과: cancelled
-커밋: 76f9260 새 앱: 옛 oldPhotoCount — 고객센터 문의의 기기 정보에 「옛사진 n」 (동기화 뒤 옮기기를 마치고 셈, 없으면…
-시작: 2026-12-24T12:22:06Z · 끝: 2026-12-24T12:24:31Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51584022018
+워크플로: iOS build check (ios-check) #664
+결과: failure
+커밋: 06a81b0 새 앱: 옛 bindHold · holdTick — 적재표 물품 줄을 길게 누르면 차림표(짧은 진동), ⋮ 는 그대로 (두 앱)
+시작: 2026-12-24T12:24:31Z · 끝: 2026-12-24T12:39:33Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51584413903
 
 ── 작업: build → cancelled
 

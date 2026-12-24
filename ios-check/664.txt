@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #664
+결과: failure
+커밋: 06a81b0 새 앱: 옛 bindHold · holdTick — 적재표 물품 줄을 길게 누르면 차림표(짧은 진동), ⋮ 는 그대로 (두 앱)
+시작: 2026-12-24T12:24:31Z · 끝: 2026-12-24T12:39:33Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51584413903
+
+── 작업: build → cancelled
+
