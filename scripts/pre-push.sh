@@ -71,6 +71,12 @@ step "코틀린 확장 함수를 꾸러미 이름째로 부름 (detectTapGesture
 qx=$(grep -nE "androidx\.compose\.[a-z0-9_.]+\.(detect[A-Za-z]*Gestures|awaitEachGesture|awaitFirstDown|awaitPointerEvent|forEachGesture)\(" native/android/app/src/main/java/kr/baetnil/app/*.kt native/android/app/src/main/java/kr/baetnil/app/*/*.kt || true)
 if [ -n "$qx" ]; then echo "$qx" | head -10; bad "확장 함수는 import 하고 이름만 쓰기"; fi
 
+# ★ 2026-12-24 — 줄 끝 설명(//)을 단추와 그 꼬리 { Text(…) } 사이에 끼워 넣어 꼬리 블록이 설명이 된 실수 (14e5078 PubUi.kt:174 「No value passed for parameter 'content'」).
+#   여기 kotlinc 는 Compose 가 없어 못 잡는다. 설명 안에 「{ Text(」 · 「{ Icon(」 가 있으면 실패.
+step "줄 끝 설명 안에 꼬리 블록이 들어감 (// … { Text( )"
+cm=$(grep -nE "\)\s*//[^\"]*\{ *(Text|Icon|Image|Label)\(" native/android/app/src/main/java/kr/baetnil/app/*.kt native/android/app/src/main/java/kr/baetnil/app/*/*.kt native/ios/Baetnil/*.swift || true)
+if [ -n "$cm" ]; then echo "$cm" | head -10; bad "설명(//)은 꼬리 블록 뒤에"; fi
+
 # 4) 코틀린 컴파일러가 있으면 문법 · 겹침 · 꼬리표 오류를 미리 봅니다.
 T=${KOTLINC_TOOLS:-/home/claude/tools}
 if [ -x "$T/kotlinc/bin/kotlinc" ]; then
