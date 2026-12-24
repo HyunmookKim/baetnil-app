@@ -498,7 +498,7 @@ enum Kinds {
     // 옛 renderVoyage row — 딱지: 예정 · 같이 타기 n자리 · 공개 단계 (★ 4.70 — 딱지가 없는 줄이 「공개」인지 「아직 안 정함」인지 알 수 없다. 둘 다 적는다)
     static func voyChips(_ o: J, _ b: J?) -> [(String, String)] {
         var l: [(String, String)] = []
-        if Ride.isPlan(o) { l.append((I18n.t("예정"), "")) }
+        if Ride.isPlan(o) { l.append((I18n.t("예정"), "pre")) }     // 옛 renderVoyage — 「예정」 은 제목 앞
         if o.b("rideOn") {
             let n = max(1, Int(o.n("rideN") ?? 1))
             l.append((I18n.t("같이 타기") + " " + I18n.tsub("{n}자리", ["n": n]), "good"))

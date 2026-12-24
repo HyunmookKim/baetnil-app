@@ -398,7 +398,7 @@ object Kinds {
     // 옛 renderVoyage row — 목록에는 제목과 날짜만 (낚시배는 잡은 수). 딱지: 예정 · 같이 타기 n자리 · 공개 단계
     private fun voyChips(o: JsonObject, b: JsonObject?): List<Pair<String, String>> {
         val l = ArrayList<Pair<String, String>>()
-        if (Ride.isPlan(o)) l.add(t("예정") to "")
+        if (Ride.isPlan(o)) l.add(t("예정") to "pre")     // 옛 renderVoyage — 「예정」 은 제목 앞
         if (o.b("rideOn")) l.add(t("같이 타기") + " " + I18n.tsub("{n}자리", mapOf("n" to ((o.n("rideN") ?: 1.0).toInt().let { if (it <= 0) 1 else it }))) to "good")
         // ★ 4.70 — 딱지가 없는 줄이 「공개」인지 「아직 안 정함」인지 알 수 없다. 둘 다 적는다
         if (Pub.pubOn(b, "voyage")) { val k = Pub.voyLv(o); l.add(t(Pub.pubLvOne(k).name) to (if (k == "com") "good" else "")) }

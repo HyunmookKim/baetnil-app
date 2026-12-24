@@ -149,12 +149,13 @@ struct RecScreen: View {
         HStack(spacing: 6) {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
+                let cs0 = k.chip?(o, st.boat) ?? []
+                // 「pre」 칩은 이름 앞 (옛 renderVoyage 의 「예정」)
+                ForEach(Array(cs0.filter { $0.1 == "pre" }.enumerated()), id: \.offset) { _, c in OChip(s: c.0) }
                 Text(k.name(o).isEmpty ? I18n.t("(이름 없음)") : k.name(o)).fontWeight(.semibold)
                 // 옛 앱 정기점검 목록 — 이름 옆 「초안」 (seedb)
                 if k.kind == "maint" && o.b("seed") { SeedBadge() }
-                if let cs = k.chip?(o, st.boat) {
-                    ForEach(Array(cs.enumerated()), id: \.offset) { _, c in OChip(s: c.0, kind: c.1) }
-                }
+                ForEach(Array(cs0.filter { $0.1 != "pre" }.enumerated()), id: \.offset) { _, c in OChip(s: c.0, kind: c.1) }
                 Spacer(minLength: 0)
                 if let b = k.badge?(o, hub.vr) {
                     let sem = Sem.cur
@@ -202,6 +203,10 @@ struct RecScreen: View {
                 }
                 if rows.isEmpty && !noHit.isEmpty {
                     Text(I18n.t(noHit)).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 12)
+                } else if rows.isEmpty && k.emptyTitle.isEmpty {
+                    // 옛 .mrnone — 머리글이 없는 빈 화면(항해일지 · 연락처 · 문서)은 가운데 안내 한 줄뿐, 단추는 오른쪽 아래 + 하나
+                    VStack(spacing: 6) { ForEach(k.emptyLines, id: \.self) { Text(emptyLine($0)).multilineTextAlignment(.center).foregroundStyle(.secondary) } }
+                        .frame(maxWidth: .infinity).padding(.vertical, 12)
                 } else if rows.isEmpty {
                     VStack(spacing: 8) {
                         if !k.emptyTitle.isEmpty { Text(I18n.t(k.emptyTitle)).font(.headline) }

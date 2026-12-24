@@ -203,6 +203,12 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
             if (rows.isEmpty() && noHit.isNotEmpty()) item {
                 Text(t(noHit), Modifier.fillMaxWidth().padding(vertical = 18.dp), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            // 옛 .mrnone — 머리글이 없는 빈 화면(항해일지 · 연락처 · 문서)은 가운데 안내 한 줄뿐, 단추는 오른쪽 아래 + 하나
+            else if (rows.isEmpty() && k.emptyTitle.isEmpty()) item {
+                Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    k.emptyLines.forEach { Text(emptyLine(it), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+            }
             else if (rows.isEmpty()) item {
                 Card(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                     Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -231,10 +237,13 @@ private fun RecRow(k: Kind, o: JsonObject, boatNow: JsonObject?, vr: Any?, gdb: 
     Row(Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
     Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            val chips = k.chip?.invoke(o, boatNow).orEmpty()
+            // 「pre」 칩은 이름 앞 (옛 renderVoyage 의 「예정」)
+            chips.filter { it.second == "pre" }.forEach { (c, _) -> OChip(c); Spacer(Modifier.width(6.dp)) }
             Text(k.name(o).ifBlank { t("(이름 없음)") }, Modifier.weight(1f, fill = false), fontWeight = FontWeight.SemiBold)
             // 옛 앱 정기점검 목록 — 이름 옆 「초안」 (seedb)
             if (k.kind == "maint" && o.b("seed")) { Spacer(Modifier.width(6.dp)); SeedBadge() }
-            k.chip?.invoke(o, boatNow)?.forEach { (c, ck) ->
+            chips.filter { it.second != "pre" }.forEach { (c, ck) ->
                 Spacer(Modifier.width(6.dp))
                 OChip(c, ck)
             }
