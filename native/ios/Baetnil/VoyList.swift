@@ -147,23 +147,15 @@ struct VoyHead: View {
             // 옛 renderVoyage head — .statrow (항해 · 거리 NM · 엔진 h)
             OldStatRow(cells: [OldStatCell(big: String(st.cnt), label: I18n.t("항해")), OldStatCell(big: voyNum(st.nm), label: I18n.t("거리 NM")),
                                OldStatCell(big: voyNum(st.eh), label: I18n.t("엔진 h"))])
-            TextField(I18n.t("제목 · 날짜 · 항로로 찾기"), text: $vp.q)
-                .font(.system(size: 16)).textFieldStyle(.roundedBorder).autocorrectionDisabled()
+            // 옛 renderVoyage qbox — 돋보기 찾기 칸
+            SearchBox(ph: I18n.t("제목 · 날짜 · 항로로 찾기"), q: $vp.q).padding(.top, 2)
         }
         .padding(.vertical, 6)
         .sheet(isPresented: $pick) { VoyPerPick(r: r) { a, b in pick = false; if let a, let b { vp.setC(a, b) } } }
     }
     private var seg: some View {
         let opts: [(String, String)] = [("d", "1일"), ("m", "1개월"), ("y", "1년"), ("all", "전체"), ("c", "직접 입력")]
-        return HStack(spacing: 4) {
-            ForEach(opts, id: \.0) { k, l in
-                Button { if k == "c" { pick = true } else { vp.set(k) } } label: {
-                    Text(I18n.t(l)).font(.system(size: 13, weight: vp.per.k == k ? .bold : .regular)).lineLimit(1).minimumScaleFactor(0.7)
-                        .frame(maxWidth: .infinity, minHeight: 34)
-                }
-                .buttonStyle(.bordered).tint(vp.per.k == k ? Color.accentColor : Color.gray)
-            }
-        }
+        return OldSeg(opts: opts, sel: vp.per.k) { k in if k == "c" { pick = true } else { vp.set(k) } }      // 옛 .seg.perseg
     }
     @ViewBuilder private func nav(_ r: VoyPer.R) -> some View {
         let title = vp.title(vp.per, r)

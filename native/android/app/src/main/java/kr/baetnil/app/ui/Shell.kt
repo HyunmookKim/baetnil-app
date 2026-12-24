@@ -393,6 +393,27 @@ private val INNER = mapOf(
     "docs" to listOf("docs" to "문서", "papers" to "이력", "contact" to "연락처"),
 )
 
+/** 옛 .seg — 막대(안쪽 2 · 모서리 9 · 바탕 rgba(255,255,255,.06) · 테두리 var(--bd)) 안 같은 폭 칸(13px 600 var(--tm) · 높이 38 · 모서리 7),
+ *  고른 칸은 바탕 var(--acs) · 글 var(--th), 고르지 않은 칸 사이에만 가는 금 */
+@Composable
+fun OldSeg(opts: List<Pair<String, String>>, sel: String, mod: Modifier = Modifier, onSel: (String) -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val bd = OldColor.of(0x1B2E3E, look)
+    Row(mod.clip(androidx.compose.foundation.shape.RoundedCornerShape(9.dp)).background(OldColor.of(0xFFFFFF, 0.06, look))
+        .border(1.dp, bd, androidx.compose.foundation.shape.RoundedCornerShape(9.dp)).padding(2.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+        verticalAlignment = Alignment.CenterVertically) {
+        opts.forEachIndexed { i, (k, l) -> val on = k == sel
+            if (i > 0 && !on && opts[i - 1].first != sel) Box(Modifier.width(1.dp).fillMaxHeight(0.44f).background(bd))
+            Box(Modifier.weight(1f).heightIn(min = 38.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(7.dp))
+                .background(if (on) OldColor.of(0x16344C, look) else androidx.compose.ui.graphics.Color.Transparent).clickable { onSel(k) }
+                .padding(horizontal = 4.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
+                Text(t(l), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = OldColor.of(if (on) 0xF1F7FC else 0x8AA0B4, look))
+            }
+        }
+    }
+}
+
 /** 옛 마지막 .tab / .tab.on 바탕 · 안쪽 선 · 여백 (글자는 부르는 쪽) */
 fun Modifier.oldTab(on: Boolean, look: Look, onClick: () -> Unit): Modifier {
     val sh = androidx.compose.foundation.shape.RoundedCornerShape(11.dp)

@@ -187,10 +187,7 @@ struct SpotsView: View {
         }
         HStack(spacing: 6) {
             Chips(list: [("", "전체")] + Berth.KINDS.map { ($0.v, $0.name) }, sel: kindNow) { setKind($0) }
-            Picker("", selection: Binding(get: { view }, set: { setView($0) })) {
-                Text(I18n.t("목록")).tag("list")
-                Text(I18n.t("지도")).tag("map")
-            }.pickerStyle(.segmented).frame(width: 140).padding(.trailing, 12)
+            OldSeg(opts: [("list", "목록"), ("map", "지도")], sel: view) { setView($0) }.frame(width: 140).padding(.trailing, 12)      // 옛 .seg
         }
         SearchBox(ph: I18n.t("정박지 이름 · 지역으로 찾기"), q: $q).padding(.horizontal, 14).padding(.vertical, 8)
         // ★ 옛 앱 정박지에는 머리줄 단추가 없다 — 떠 있는 「+ 정박지 올리기」 하나 (아래 .fabActs)

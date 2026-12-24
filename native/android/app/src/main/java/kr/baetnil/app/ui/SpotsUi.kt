@@ -249,10 +249,7 @@ fun SpotScreen() {
                         Berth.KINDS.forEach { k -> FilterChip(kindNow == k.v, { setKind(k.v) }, { Text(t(k.name)) }) }
                     }
                     Spacer(Modifier.width(6.dp))
-                    SingleChoiceSegmentedButtonRow {
-                        SegmentedButton(view == "list", { setView("list") }, SegmentedButtonDefaults.itemShape(0, 2)) { Text(t("목록")) }
-                        SegmentedButton(view == "map", { setView("map") }, SegmentedButtonDefaults.itemShape(1, 2)) { Text(t("지도")) }
-                    }
+                    OldSeg(listOf("list" to "목록", "map" to "지도"), view, Modifier.width(140.dp)) { setView(it) }      // 옛 .seg
                 }
                 Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) { SearchBox(t("정박지 이름 · 지역으로 찾기"), q) { q = it } }
             }

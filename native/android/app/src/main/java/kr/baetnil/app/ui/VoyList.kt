@@ -150,8 +150,8 @@ fun VoyHead(all: List<JsonObject>) {
         val st = remember(all, p, at) { VoyPer.stats(all, p) }
         // 옛 renderVoyage head — .statrow (항해 · 거리 NM · 엔진 h)
         OldStatRow(listOf(OldStatCell(st.cnt.toString(), t("항해")), OldStatCell(fmtNum(st.nm), t("거리 NM")), OldStatCell(fmtNum(st.eh), t("엔진 h"))))
-        OutlinedTextField(q, { VoyPer.q.value = it }, Modifier.fillMaxWidth().padding(top = 10.dp), singleLine = true,
-            placeholder = { Text(t("제목 · 날짜 · 항로로 찾기"), fontSize = 16.sp) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+        // 옛 renderVoyage qbox — 돋보기 찾기 칸
+        Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp)) { SearchBox(t("제목 · 날짜 · 항로로 찾기"), q) { VoyPer.q.value = it } }
     }
     if (pick) PerPick(r) { a, b -> pick = false; if (a != null && b != null) VoyPer.setC(c, a, b) }
 }
@@ -159,13 +159,7 @@ fun VoyHead(all: List<JsonObject>) {
 @Composable
 private fun PerSeg(k: String, on: (String) -> Unit) {
     val opts = listOf("d" to "1일", "m" to "1개월", "y" to "1년", "all" to "전체", "c" to "직접 입력")
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        opts.forEachIndexed { i, (kk, l) ->
-            SegmentedButton(k == kk, { on(kk) }, SegmentedButtonDefaults.itemShape(i, opts.size), icon = {}) {
-                Text(t(l), fontSize = 13.sp, maxLines = 1, softWrap = false)
-            }
-        }
-    }
+    OldSeg(opts, k, Modifier.fillMaxWidth()) { on(it) }       // 옛 .seg.perseg
 }
 
 @Composable

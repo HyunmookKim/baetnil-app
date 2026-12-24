@@ -398,6 +398,33 @@ struct Chips: View {
     }
 }
 
+// 옛 .seg — 막대(안쪽 2 · 모서리 9 · 바탕 rgba(255,255,255,.06) · 테두리 var(--bd)) 안 같은 폭 칸(13px 600 var(--tm) · 높이 38 · 모서리 7),
+//   고른 칸은 바탕 var(--acs) · 글 var(--th), 고르지 않은 칸 사이에만 가는 금
+struct OldSeg: View {
+    let opts: [(String, String)]; let sel: String; let onSel: (String) -> Void
+    @ObservedObject private var st = Store.shared
+    var body: some View {
+        let look = st.theme
+        let bd = OldColor.of(0x1B2E3E, look)
+        HStack(spacing: 0) {
+            ForEach(Array(opts.enumerated()), id: \.offset) { i, p in
+                let on = p.0 == sel
+                if i > 0 && !on && opts[i - 1].0 != sel { Rectangle().fill(bd).frame(width: 1, height: 16) }
+                Button { onSel(p.0) } label: {
+                    Text(I18n.t(p.1)).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        .foregroundStyle(OldColor.of(on ? 0xF1F7FC : 0x8AA0B4, look))
+                        .frame(maxWidth: .infinity, minHeight: 38).padding(.horizontal, 4)
+                        .background(RoundedRectangle(cornerRadius: 7).fill(on ? OldColor.of(0x16344C, look) : Color.clear))
+                        .contentShape(Rectangle())
+                }.buttonStyle(.plain)
+            }
+        }
+        .padding(2)
+        .background(RoundedRectangle(cornerRadius: 9).fill(OldColor.of(0xFFFFFF, 0.06, look)))
+        .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(bd, lineWidth: 1))
+    }
+}
+
 // 옛 마지막 규칙 .tab — 테두리 없음 · 13px 450 · 안쪽 9×15 · 모서리 11 · 높이 40↑ · 바탕 rgba(9,24,39,.62) · 안쪽 흰 1px(.10) · 글 var(--tx)
 //   .tab.on — 바탕 rgba(22,58,86,.82) · 글 #CFE6F7 · 550 · 안쪽 선 rgba(156,198,232,.45)
 struct OldTab: ButtonStyle {
