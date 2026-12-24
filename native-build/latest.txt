@@ -1,22 +1,224 @@
-워크플로: 새 앱 빌드 (native-build) #286
-결과: success
-커밋: 312ea04 새 앱: 옛 tidePackSync · tideAllSpots · tideSpotFrom · tideFromLine — 일본…
-시작: 2026-12-24T12:50:28Z · 끝: 2026-12-24T13:07:03Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51588628622
+워크플로: 새 앱 빌드 (native-build) #287
+결과: cancelled
+커밋: 42f8272 새 앱: 옛 toggleLock — 보기 전용으로 바꾸면 이동·합침·고르기를 끄고, 편집으로 풀면 클라우드 비었는지 다시 봄…
+시작: 2026-12-24T13:15:53Z · 끝: 2026-12-24T13:20:29Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51592756381
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
-── 작업: android → success
+── 작업: android → failure
   1. Set up job → success
   2. Run actions/checkout@v4 → success
   3. Run actions/setup-java@v4 → success
   4. Run gradle/actions/setup-gradle@v4 → success
-  5. 안드로이드 → success
+  5. 안드로이드 → failure
   8. Post Run gradle/actions/setup-gradle@v4 → success
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → cancelled
+
+
+── 실패한 작업 159461897271 — 로그 끝 200줄
+(오류 줄만 먼저)
+2026-12-24T13:18:14.2389865Z > Task :app:compileDebugKotlin FAILED
+2026-12-24T13:18:14.3438595Z BUILD FAILED in 1m 26s
+(로그 끝)
+2026-12-24T13:16:45.0851283Z STARNAME	androidx.room.concurrent	CloseBarrier
+2026-12-24T13:16:45.0851542Z STARNAME	androidx.room.concurrent	ExclusiveLock
+2026-12-24T13:16:45.0851783Z STARNAME	androidx.room.concurrent	FileLock
+2026-12-24T13:16:45.0852075Z STARNAME	androidx.room.concurrent	ThreadLocal$annotations
+2026-12-24T13:16:45.0852343Z STARNAME	androidx.room.concurrent	asContextElement
+2026-12-24T13:16:45.0852604Z STARNAME	androidx.room.concurrent	currentThreadId
+2026-12-24T13:16:45.0852853Z STARNAME	androidx.room.concurrent	ifNotClosed
+2026-12-24T13:16:45.0853088Z STARNAME	androidx.room.concurrent	loop
+2026-12-24T13:16:45.0853343Z STARNAME	androidx.room.concurrent	synchronized
+2026-12-24T13:16:45.0853577Z STARNAME	androidx.room.concurrent	withLock
+2026-12-24T13:16:45.0853846Z STARNAME	androidx.room.coroutines	ConnectionElement
+2026-12-24T13:16:45.0854225Z STARNAME	androidx.room.coroutines	ConnectionElementKey
+2026-12-24T13:16:45.0854492Z STARNAME	androidx.room.coroutines	ConnectionPool
+2026-12-24T13:16:45.0854764Z STARNAME	androidx.room.coroutines	ConnectionPoolImpl
+2026-12-24T13:16:45.0855030Z STARNAME	androidx.room.coroutines	ConnectionWithLock
+2026-12-24T13:16:45.0855404Z STARNAME	androidx.room.coroutines	FlowUtil
+2026-12-24T13:16:45.0855691Z STARNAME	androidx.room.coroutines	LOG_TIMEOUT_EXCEPTION
+2026-12-24T13:16:45.0855986Z STARNAME	androidx.room.coroutines	PassthroughConnection
+2026-12-24T13:16:45.0856297Z STARNAME	androidx.room.coroutines	PassthroughConnectionPool
+2026-12-24T13:16:45.0856536Z STARNAME	androidx.room.coroutines	Pool
+2026-12-24T13:16:45.0856819Z STARNAME	androidx.room.coroutines	PooledConnectionImpl
+2026-12-24T13:16:45.0857100Z STARNAME	androidx.room.coroutines	RawConnectionAccessor
+2026-12-24T13:16:45.0857388Z STARNAME	androidx.room.coroutines	THROW_TIMEOUT_EXCEPTION
+2026-12-24T13:16:45.0857830Z STARNAME	androidx.room.coroutines	newConnectionPool
+2026-12-24T13:16:45.0858138Z STARNAME	androidx.room.coroutines	newConnectionPool$default
+2026-12-24T13:16:45.0858427Z STARNAME	androidx.room.coroutines	newSingleConnectionPool
+2026-12-24T13:16:45.0858760Z STARNAME	androidx.room.coroutines	newSingleConnectionPool$default
+2026-12-24T13:16:45.0859073Z STARNAME	androidx.room.coroutines	runBlockingUninterruptible
+2026-12-24T13:16:45.0859344Z STARNAME	androidx.room.migration	AutoMigrationSpec
+2026-12-24T13:16:45.0859584Z STARNAME	androidx.room.migration	Migration
+2026-12-24T13:16:45.0859841Z STARNAME	androidx.room.migration	MigrationImpl
+2026-12-24T13:16:45.0860112Z STARNAME	androidx.room.paging	CursorSQLiteStatement
+2026-12-24T13:16:45.0860379Z STARNAME	androidx.room.paging	LimitOffsetDataSource
+2026-12-24T13:16:45.0860627Z STARNAME	androidx.room.support	AutoCloser
+2026-12-24T13:16:45.0860924Z STARNAME	androidx.room.support	AutoClosingRoomOpenHelper
+2026-12-24T13:16:45.0861265Z STARNAME	androidx.room.support	AutoClosingRoomOpenHelperFactory
+2026-12-24T13:16:45.0861555Z STARNAME	androidx.room.support	PrePackagedCopyOpenHelper
+2026-12-24T13:16:45.0861872Z STARNAME	androidx.room.support	PrePackagedCopyOpenHelperFactory
+2026-12-24T13:16:45.0862155Z STARNAME	androidx.room.support	QueryInterceptorDatabase
+2026-12-24T13:16:45.0862444Z STARNAME	androidx.room.support	QueryInterceptorOpenHelper
+2026-12-24T13:16:45.0862773Z STARNAME	androidx.room.support	QueryInterceptorOpenHelperFactory
+2026-12-24T13:16:45.0863048Z STARNAME	androidx.room.support	QueryInterceptorProgram
+2026-12-24T13:16:45.0863327Z STARNAME	androidx.room.support	QueryInterceptorStatement
+2026-12-24T13:16:45.0863577Z STARNAME	androidx.room.util	ByteArrayWrapper
+2026-12-24T13:16:45.0863810Z STARNAME	androidx.room.util	CursorUtil
+2026-12-24T13:16:45.0864043Z STARNAME	androidx.room.util	DBUtil
+2026-12-24T13:16:45.0864380Z STARNAME	androidx.room.util	FileUtil
+2026-12-24T13:16:45.0864644Z STARNAME	androidx.room.util	ForeignKeyWithSequence
+2026-12-24T13:16:45.0864884Z STARNAME	androidx.room.util	FtsTableInfo
+2026-12-24T13:16:45.0865115Z STARNAME	androidx.room.util	KClassUtil
+2026-12-24T13:16:45.0865435Z STARNAME	androidx.room.util	MappedColumnsSQLiteStatementWrapper
+2026-12-24T13:16:45.0865678Z STARNAME	androidx.room.util	MigrationUtil
+2026-12-24T13:16:45.0865924Z STARNAME	androidx.room.util	RelationUtil
+2026-12-24T13:16:45.0866194Z STARNAME	androidx.room.util	SQLiteConnectionUtil
+2026-12-24T13:16:45.0866440Z STARNAME	androidx.room.util	SQLiteResultCode
+2026-12-24T13:16:45.0866700Z STARNAME	androidx.room.util	SQLiteStatementUtil
+2026-12-24T13:16:45.0866933Z STARNAME	androidx.room.util	StringUtil
+2026-12-24T13:16:45.0867166Z STARNAME	androidx.room.util	TableInfo
+2026-12-24T13:16:45.0867398Z STARNAME	androidx.room.util	UUIDUtil
+2026-12-24T13:16:45.0867624Z STARNAME	androidx.room.util	ViewInfo
+2026-12-24T13:16:45.0867862Z STARNAME	androidx.room.util	columnIndex
+2026-12-24T13:16:45.0868100Z STARNAME	androidx.room.util	columnIndexOf
+2026-12-24T13:16:45.0868365Z STARNAME	androidx.room.util	columnIndexOfCommon
+2026-12-24T13:16:45.0868623Z STARNAME	androidx.room.util	columnIndexOrThrow
+2026-12-24T13:16:45.0868877Z STARNAME	androidx.room.util	coroutineContext
+2026-12-24T13:16:45.0869152Z STARNAME	androidx.room.util	createCancellationSignal
+2026-12-24T13:16:45.0869424Z STARNAME	androidx.room.util	defaultValueEqualsCommon
+2026-12-24T13:16:45.0869817Z STARNAME	androidx.room.util	dropFtsSyncTriggers
+2026-12-24T13:16:45.0870058Z STARNAME	androidx.room.util	equalsCommon
+2026-12-24T13:16:45.0870295Z STARNAME	androidx.room.util	findAffinity
+2026-12-24T13:16:45.0870546Z STARNAME	androidx.room.util	foreignKeyCheck
+2026-12-24T13:16:45.0870777Z STARNAME	androidx.room.util	formatString
+2026-12-24T13:16:45.0871017Z STARNAME	androidx.room.util	hashCodeCommon
+2026-12-24T13:16:45.0871253Z STARNAME	androidx.room.util	internalPerform
+2026-12-24T13:16:45.0871490Z STARNAME	androidx.room.util	parseFtsOptions
+2026-12-24T13:16:45.0871729Z STARNAME	androidx.room.util	performBlocking
+2026-12-24T13:16:45.0872148Z STARNAME	androidx.room.util	performInTransactionSuspending
+2026-12-24T13:16:45.0872412Z STARNAME	androidx.room.util	performSuspending
+2026-12-24T13:16:45.0872640Z STARNAME	androidx.room.util	query
+2026-12-24T13:16:45.0872876Z STARNAME	androidx.room.util	readFtsColumns
+2026-12-24T13:16:45.0873110Z STARNAME	androidx.room.util	readFtsOptions
+2026-12-24T13:16:45.0873349Z STARNAME	androidx.room.util	readTableInfo
+2026-12-24T13:16:45.0873587Z STARNAME	androidx.room.util	readVersion
+2026-12-24T13:16:45.0873818Z STARNAME	androidx.room.util	readViewInfo
+2026-12-24T13:16:45.0874197Z STARNAME	androidx.room.util	recursiveFetchArrayMap
+2026-12-24T13:16:45.0874465Z STARNAME	androidx.room.util	recursiveFetchHashMap
+2026-12-24T13:16:45.0874760Z STARNAME	androidx.room.util	recursiveFetchLongSparseArray
+2026-12-24T13:16:45.0875013Z STARNAME	androidx.room.util	recursiveFetchMap
+2026-12-24T13:16:45.0875272Z STARNAME	androidx.room.util	toSQLiteConnection
+2026-12-24T13:16:45.0875509Z STARNAME	androidx.room.util	toStringCommon
+2026-12-24T13:16:45.0875767Z STARNAME	androidx.room.util	wrapMappedColumns
+2026-12-24T13:16:46.4527534Z 이름 겹침 검사: 실패 0 · 경고 0
+2026-12-24T13:16:46.7228915Z en 3500 줄
+2026-12-24T13:16:46.7361189Z ru 3500 줄
+2026-12-24T13:16:46.7434705Z ja 3500 줄
+2026-12-24T13:16:46.8811499Z seeds: MAINT_COMMON 16 · MAINT_BY_TYPE 4 · GRP_MAP 15 · CHECK_DEFAULTS 28 · CONTACT_COMMON 1 · CONTACT_BY_CC 3 · SPOT_SEED 152 · HAT_BUILTIN 7 · SPOT_NM 565 · SPOT_NOTE 482 · JP_PREF 47 · BORDER 3 · KANA_어두 122 · KANA_어중 15
+2026-12-24T13:16:46.9621815Z legal: ver 2.2 terms · privacy · location ko 4674/5725/3407 · en 10511/11945/7999 · ru 11010/12586/8164 · ja 4754/7065/3249
+2026-12-24T13:16:47.0330488Z dg: first45 png 104950 · sail svg 1113 · power svg 959 · fishing svg 878
+2026-12-24T13:16:47.1174317Z hc.js 943372 bytes
+2026-12-24T13:16:47.1838261Z cc.json 249 나라 ko,en,ja,ru
+2026-12-24T13:16:47.7469039Z google-services.json 넣음
+2026-12-24T13:16:48.8406880Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-24T13:16:52.8387489Z Daemon will be stopped at the end of the build 
+2026-12-24T13:17:05.3403964Z > Task :app:preBuild UP-TO-DATE
+2026-12-24T13:17:05.3424578Z > Task :app:preDebugBuild UP-TO-DATE
+2026-12-24T13:17:05.4405559Z > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+2026-12-24T13:17:05.4426087Z > Task :app:generateDebugBuildConfig
+2026-12-24T13:17:05.5387642Z > Task :app:generateDebugResources
+2026-12-24T13:17:05.5393993Z > Task :app:processDebugGoogleServices
+2026-12-24T13:17:05.6405667Z > Task :app:packageDebugResources
+2026-12-24T13:17:06.6388845Z > Task :app:processDebugNavigationResources
+2026-12-24T13:17:08.1406199Z > Task :app:generateDebugAssets UP-TO-DATE
+2026-12-24T13:17:08.1425965Z > Task :app:javaPreCompileDebug
+2026-12-24T13:17:08.2395945Z > Task :app:parseDebugLocalResources
+2026-12-24T13:17:08.2397814Z > Task :app:mergeDebugAssets
+2026-12-24T13:17:08.3392284Z > Task :app:generateDebugRFile
+2026-12-24T13:17:08.4386533Z > Task :app:compressDebugAssets
+2026-12-24T13:17:11.0395302Z > Task :app:generateDebugGlobalSynthetics
+2026-12-24T13:17:11.9406824Z > Task :app:desugarDebugFileDependencies
+2026-12-24T13:17:12.0396184Z > Task :app:checkDebugDuplicateClasses
+2026-12-24T13:17:12.1405567Z > Task :app:checkDebugAarMetadata
+2026-12-24T13:17:12.3393755Z > Task :app:mapDebugSourceSetPaths
+2026-12-24T13:17:12.4387425Z > Task :app:mergeLibDexDebug
+2026-12-24T13:17:12.4390404Z > Task :app:compileDebugNavigationResources
+2026-12-24T13:17:16.0396453Z > Task :app:createDebugCompatibleScreenManifests
+2026-12-24T13:17:16.0417123Z > Task :app:extractDeepLinksDebug
+2026-12-24T13:17:17.1438423Z > Task :app:processDebugMainManifest
+2026-12-24T13:17:17.4405532Z > Task :app:processDebugManifest
+2026-12-24T13:17:18.7399931Z > Task :app:processDebugManifestForPackage
+2026-12-24T13:17:18.8395619Z > Task :app:mergeDebugJniLibFolders
+2026-12-24T13:17:19.0396450Z > Task :app:mergeDebugResources
+2026-12-24T13:17:19.3407289Z > Task :app:mergeDebugNativeLibs
+2026-12-24T13:17:20.2534692Z 
+2026-12-24T13:17:20.2625276Z > Task :app:stripDebugDebugSymbols
+2026-12-24T13:17:20.2627075Z Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+2026-12-24T13:17:21.0394590Z 
+2026-12-24T13:17:21.0427043Z > Task :app:processDebugResources
+2026-12-24T13:17:23.1405455Z > Task :app:validateSigningDebug
+2026-12-24T13:17:23.1434938Z > Task :app:writeDebugAppMetadata
+2026-12-24T13:17:23.2395470Z > Task :app:writeDebugSigningConfigVersions
+2026-12-24T13:17:23.2414979Z > Task :app:preDebugUnitTestBuild UP-TO-DATE
+2026-12-24T13:17:23.2415978Z > Task :app:javaPreCompileDebugUnitTest
+2026-12-24T13:17:31.5395363Z > Task :app:mergeExtDexDebug
+2026-12-24T13:17:34.4386975Z > Task :app:kspDebugKotlin
+2026-12-24T13:18:04.4386665Z > Task :app:compileDebugKotlin
+2026-12-24T13:18:14.1406916Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/StowPlan.kt:899:66 Unresolved reference 'detectTapGestures'.
+2026-12-24T13:18:14.2385775Z 
+2026-12-24T13:18:14.2389865Z > Task :app:compileDebugKotlin FAILED
+2026-12-24T13:18:14.2391520Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798118216739.json
+2026-12-24T13:18:14.3384606Z 
+2026-12-24T13:18:14.3406561Z FAILURE: Build failed with an exception.
+2026-12-24T13:18:14.3411254Z 
+2026-12-24T13:18:14.3411883Z * What went wrong:
+2026-12-24T13:18:14.3413457Z Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+2026-12-24T13:18:14.3415920Z > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+2026-12-24T13:18:14.3417656Z    > Compilation error. See log for more details
+2026-12-24T13:18:14.3418456Z 
+2026-12-24T13:18:14.3418962Z * Try:
+2026-12-24T13:18:14.3420034Z > Run with --stacktrace option to get the stack trace.
+2026-12-24T13:18:14.3421341Z > Run with --info or --debug option to get more log output.
+2026-12-24T13:18:14.3424425Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-12-24T13:18:14.3426059Z > Get more help at https://help.gradle.org.
+2026-12-24T13:18:14.3427006Z 
+2026-12-24T13:18:14.3438595Z BUILD FAILED in 1m 26s
+2026-12-24T13:18:14.3439777Z 34 actionable tasks: 34 executed
+2026-12-24T13:18:14.7731901Z ##[error***Process completed with exit code 1.
+2026-12-24T13:18:14.8019202Z Post job cleanup.
+2026-12-24T13:18:15.0808787Z In post-action step
+2026-12-24T13:18:15.0822983Z ##[group***Stopping Gradle daemons
+2026-12-24T13:18:15.0824373Z Stopping Gradle daemons for /usr/share/gradle-9.9.4
+2026-12-24T13:18:15.0842291Z [command***/usr/share/gradle-9.9.4/bin/gradle --stop
+2026-12-24T13:18:15.8259506Z No Gradle daemons are running.
+2026-12-24T13:18:15.8478583Z ##[endgroup***
+2026-12-24T13:18:15.8479733Z Not performing cache-cleanup due to build failure
+2026-12-24T13:18:15.8481208Z ##[group***Caching Gradle state
+2026-12-24T13:18:18.4564554Z [command***/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/baetnil-app/baetnil-app --files-from manifest.txt --use-compress-program zstdmt
+2026-12-24T13:18:19.9085378Z Sent 10330745 of 10330745 (100.0%), 10.0 MBs/sec
+2026-12-24T13:18:20.2445646Z Saved cache entry with key gradle-home-v1|Linux-X64|android[ba100222c7db15beeebe19a1254c3140***-42f82720098a68e579c16e1b73fd6cc7be986273 from /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 1806ms
+2026-12-24T13:18:20.2448700Z ##[endgroup***
+2026-12-24T13:18:20.2453203Z Generating Job Summary
+2026-12-24T13:18:20.2466503Z Completed post-action step
+2026-12-24T13:18:20.2727538Z Post job cleanup.
+2026-12-24T13:18:20.4152958Z (node:4106) [DEP0040*** DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-24T13:18:20.4154453Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-24T13:18:20.4456583Z Post job cleanup.
+2026-12-24T13:18:20.5461822Z [command***/usr/bin/git version
+2026-12-24T13:18:20.5510608Z git version 2.56.1
+2026-12-24T13:18:20.5556019Z Temporarily overriding HOME='/home/runner/work/_temp/29941278-30c3-4505-b0e3-8230183505c2' before making global git config changes
+2026-12-24T13:18:20.5558375Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T13:18:20.5563425Z [command***/usr/bin/git config --global --add safe.directory /home/runner/work/baetnil-app/baetnil-app
+2026-12-24T13:18:20.5610417Z [command***/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T13:18:20.5659343Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T13:18:20.6022791Z [command***/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T13:18:20.6070734Z http.https://github.com/.extraheader
+2026-12-24T13:18:20.6107123Z [command***/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-24T13:18:20.6176893Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T13:18:20.6566843Z [command***/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T13:18:20.6609664Z [command***/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T13:18:20.7091334Z Cleaning up orphan processes
+2026-12-24T13:18:20.7497352Z ##[warning***Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
