@@ -27,6 +27,15 @@ struct WxView: View {
     private var place: WxPlace? { _ = sp.ver; return wxPlace(st.boat) }
 
     // 옛 앱 wxUseGPS — 받으면 「현재 위치」 를 보는 곳으로 둔다(목록에는 넣지 않는다). 못 받으면 화면이 까닭을 말한다.
+    // 옛 renderWxSel — 예보를 못 받은 칸(null)은 「—」 로 둔다 (파고 칸과 같게)
+    private func selLine(_ n: Wx.Now) -> String {
+        let wind = n.wind.map { "\(Int($0.rounded()))kt" } ?? "—"
+        let dir = n.dir.map { " " + dirName($0) } ?? ""
+        let gust = I18n.tsub("돌풍 {g}", ["g": n.gust.map { "\(Int($0.rounded()))" } ?? "—"])
+        let wave = n.wave.map { String(format: "%.1fm", $0) } ?? "—"
+        let temp = n.temp.map { " · \(Int($0.rounded()))°" } ?? ""
+        return I18n.t("바람") + " " + wind + dir + " · " + gust + " · " + I18n.t("파고") + " " + wave + temp
+    }
     private func useGps() {
         busy = true
         gate.fix(false, 300000) { ll in
@@ -161,9 +170,7 @@ struct WxView: View {
                     let tv = Wx.tideAt(ts, tp)
                     Text("\(comp.month!)/\(comp.day!)(\(I18n.t(WD[(comp.weekday! + 5) % 7]))) \(String(format: "%02d", comp.hour!))" + I18n.t("시")
                          + (tv.map { " · " + I18n.t("조위") + " \(Int(($0 * 100).rounded()))cm" } ?? "")).bold()
-                    Text([n.wind.map { I18n.t("바람") + " \(Int($0.rounded()))kt" + (n.dir.map { " " + dirName($0) } ?? "") },
-                          n.gust.map { I18n.t("돌풍") + " \(Int($0.rounded()))" }, n.wave.map { I18n.t("파고") + String(format: " %.1fm", $0) },
-                          n.temp.map { "\(Int($0.rounded()))°" }].compactMap { $0 }.joined(separator: " · ")).font(.footnote)
+                    Text(selLine(n)).font(.footnote)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Button("▶") { sel = min(hours.count - 1, i + 1) }.buttonStyle(.bordered)
             }.padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))

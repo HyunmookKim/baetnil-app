@@ -173,9 +173,11 @@ fun WxScreen(onLogin: () -> Unit) {
                 Text("${d.monthValue}/${d.dayOfMonth}(${t(WD[d.dayOfWeek.value - 1])}) ${"%02d".format(d.hour)}" + t("시") +
                     (tv?.let { " · " + t("조위") + " " + Math.round(it * 100) + "cm" } ?: ""), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 sun(wx, d.toLocalDate())?.let { (a, b) -> Text(t("일출") + " " + a + " · " + t("일몰") + " " + b, fontSize = 13.sp) }
-                Text(listOfNotNull(n.wind?.let { t("바람") + " " + Math.round(it) + "kt" + (n.dir?.let { x -> " " + dirName(x) } ?: "") },
-                    n.gust?.let { t("돌풍") + " " + Math.round(it) }, n.wave?.let { t("파고") + " " + "%.1f".format(it) + "m" },
-                    n.temp?.let { Math.round(it).toString() + "°" }).joinToString(" · "), fontSize = 13.sp)
+                // 옛 renderWxSel — 예보를 못 받은 칸(null)은 「—」 로 둔다 (파고 칸과 같게)
+                val wl = t("바람") + " " + (n.wind?.let { Math.round(it).toString() + "kt" } ?: "—") + (n.dir?.let { x -> " " + dirName(x) } ?: "") +
+                    " · " + I18n.tsub("돌풍 {g}", mapOf("g" to (n.gust?.let { Math.round(it).toString() } ?: "—"))) +
+                    " · " + t("파고") + " " + (n.wave?.let { "%.1f".format(it) + "m" } ?: "—") + (n.temp?.let { " · " + Math.round(it) + "°" } ?: "")
+                Text(wl, fontSize = 13.sp)
             }
             OutlinedButton({ if (sel < hours.size - 1) sel++ }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(44.dp)) { Text("▶") }
         } }
