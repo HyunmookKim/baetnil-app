@@ -397,8 +397,36 @@ object Store {
         }
     }
 
+    // 옛 dropDues — 이미 적어 둔 회비 금액을 지운다. 화면에서 감추기만 하면 값은 그대로 남는다. 열 때 한 번 훑어서 지운다.
+    //   ★ 사람이 고치는 일이 아니라 뒷정리다 — 보기 전용 잠금과 상관없다. 클라우드에는 회비를 쓸 수 있는 사람만 올린다.
+    internal fun dropDues(o: JsonObject): JsonObject? {
+        val ro = (o["roster"] as? JsonObject) ?: return null
+        var hit = false
+        val nr = ro.mapValues { (_, v) ->
+            val r = v as? JsonObject ?: return@mapValues v
+            val m = r.toMutableMap()
+            val amt = (r["duesAmount"] as? JsonPrimitive)?.takeIf { it !is JsonNull }
+            val truthy = amt != null && (if (amt.isString) amt.content.isNotEmpty() else amt.booleanOrNull ?: ((amt.doubleOrNull ?: 0.0) != 0.0))   // 옛 if(r.duesAmount)
+            if (truthy) { m["duesAmount"] = JsonPrimitive(0); hit = true }
+            (r["pays"] as? JsonArray)?.let { ps -> m["pays"] = JsonArray(ps.map { p ->
+                val po = p as? JsonObject
+                if (po != null && po["amount"] != null && po["amount"] !is JsonNull) { hit = true; JsonObject(po - "amount") } else p }) }
+            JsonObject(m)
+        }
+        return if (hit) JsonObject(o + ("roster" to JsonObject(nr))) else null
+    }
+    private var duesDone = false
+    private suspend fun dropDuesAll() {
+        if (duesDone) return; duesDone = true
+        for (b in db.recs().boats()) {
+            val nb = runCatching { dropDues(Json.parse(b.json).jsonObject) }.getOrNull() ?: continue
+            db.recs().putBoat(b.copy(json = Json.str(nb), dirty = b.dirty || Perm.can(nb, "dues", "write")))
+        }
+    }
+
     suspend fun refresh() {
         migrateRanksAll()
+        dropDuesAll()
         // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
         // ★ 옛 5.24 — 혼자 쓰는 배(동기화하지 않는다)는 받아올 것이 없으니 여기서 채운다 (fuelMarkAt → voyHoursFill)
         if (cloud() == null || uidSafe() == null) cur.value?.let { id -> runCatching { fuelMarkAt(id); voyHoursFill(id) } }

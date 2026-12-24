@@ -363,8 +363,49 @@ final class Store: ObservableObject {
             for (id, j) in all { guard var r = try BoatRow.fetchOne(d, key: id) else { continue }; r.json = j; try r.save(d) }
         }
     }
+    // 옛 dropDues — 이미 적어 둔 회비 금액을 지운다. 화면에서 감추기만 하면 값은 그대로 남는다. 열 때 한 번 훑어서 지운다.
+    //   ★ 사람이 고치는 일이 아니라 뒷정리다 — 보기 전용 잠금과 상관없다. 클라우드에는 회비를 쓸 수 있는 사람만 올린다.
+    static func dropDues(_ o0: [String: Any]) -> [String: Any]? {
+        guard var ro = o0["roster"] as? [String: Any] else { return nil }
+        var hit = false
+        for (uid, v) in ro {
+            guard var r = v as? [String: Any] else { continue }
+            if let a = r["duesAmount"], !(a is NSNull), Store.truthy(a) { r["duesAmount"] = 0; hit = true }
+            if let ps = r["pays"] as? [Any] {
+                r["pays"] = ps.map { p -> Any in
+                    guard var po = p as? [String: Any], let a = po["amount"], !(a is NSNull) else { return p }
+                    po.removeValue(forKey: "amount"); hit = true; return po
+                }
+            }
+            ro[uid] = r
+        }
+        if !hit { return nil }
+        var o = o0; o["roster"] = ro
+        return o
+    }
+    private static func truthy(_ a: Any) -> Bool {
+        if let s = a as? String { return !s.isEmpty }
+        if let n = a as? NSNumber { return n.doubleValue != 0 }
+        return true
+    }
+    private var duesDone = false
+    private func dropDuesAll() {
+        if duesDone { return }; duesDone = true
+        let rows = (try? db.q.read { d in try BoatRow.fetchAll(d) }) ?? []
+        var put: [(String, String, Bool)] = []
+        for r in rows {
+            guard let nb = Store.dropDues(JSONText.obj(r.json)) else { continue }
+            put.append((r.id, JSONText.str(nb), r.dirty || Perm.can(J(o: nb), "dues", "write")))
+        }
+        if put.isEmpty { return }
+        let all = put
+        try? db.q.write { d in
+            for (id, j, dirty) in all { guard var r = try BoatRow.fetchOne(d, key: id) else { continue }; r.json = j; r.dirty = dirty; try r.save(d) }
+        }
+    }
     func kick() {
         migrateRanksAll()
+        dropDuesAll()
         // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
         // ★ 옛 5.72 setSync — 로그인 안 한 사람에게 인터넷이 멀쩡한데 「오프라인」 이라고 하면 고장처럼 보인다 → 「로그인」 (누르면 계정 화면)
         // ★ 옛 5.24 — 혼자 쓰는 배(동기화하지 않는다)는 받아올 것이 없으니 여기서 채운다 (fuelMarkAt → voyHoursFill)
