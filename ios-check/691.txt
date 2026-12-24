@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #691
+결과: cancelled
+커밋: dfd27e4 새 앱: 옛 .statrow · .stat · statDur — 연료 · 항해일지 머리 숫자를 상자 없이 가는 선으로 나눈 …
+시작: 2026-12-24T23:20:23Z · 끝: 2026-12-24T23:29:20Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51685337196
+
+── 작업: build → cancelled
+
