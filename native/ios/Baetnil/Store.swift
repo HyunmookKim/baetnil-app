@@ -327,7 +327,44 @@ final class Store: ObservableObject {
     private var running = false
     private var again = false      // 도는 사이에 또 불렸다(배를 바꿨거나 또 고쳤다) — 끝나면 한 번 더
     private var whenDone: [@MainActor (Bool) -> Void] = []      // 손으로 누른 올리기 · 가져오기 — 다 돌고 나서 결과를 말한다
+    // 옛 migrateRanks — 등급 체계로 바뀌었다. 옛 3역할(owner/admin/viewer)로 저장된 배도 앱을 열 때 등급으로 옮겨 준다 — 기존 사용자가 잠기면 안 된다.
+    //   (옛 앱: 켤 때 모든 배 · 클라우드에서 받은 배마다)
+    static func migrateRanks(_ o0: [String: Any]) -> [String: Any]? {
+        var o = o0
+        var changed = false
+        var ranks = (o["ranks"] as? [String: Any]) ?? [:]
+        if ranks.isEmpty { ranks = Seeds.ranks(); changed = true }
+        func pos(_ x: [String: Any]) -> Double { (x["pos"] as? NSNumber)?.doubleValue ?? 0 }
+        let ls = ranks.values.compactMap { $0 as? [String: Any] }.sorted { pos($0) < pos($1) }
+        let own = ls.first { ($0["owner"] as? Bool) == true }
+        let adm = ls.first { pos($0) == 1 } ?? own
+        let view = ls.last
+        let map: [String: [String: Any]?] = ["owner": own, "admin": adm, "viewer": view]
+        var mem = (o["members"] as? [String: Any]) ?? [:]
+        for (uid, v) in mem {
+            let s = v as? String
+            var to: String?
+            if let s, let r = map[s] ?? nil { to = Val.str(r["id"]) }        // 옛 역할 이름 → 등급 id
+            else if let s, ranks[s] is [String: Any] { to = s }
+            else { to = view.map { Val.str($0["id"]) } }                       // 모르는 값이면 맨 아래로
+            if let to, !to.isEmpty, to != s { mem[uid] = to; changed = true }
+        }
+        if !changed { return nil }
+        o["ranks"] = ranks; o["members"] = mem
+        return o
+    }
+    private func migrateRanksAll() {
+        let rows = (try? db.q.read { d in try BoatRow.fetchAll(d) }) ?? []
+        var put: [(String, String)] = []
+        for r in rows { if let nb = Store.migrateRanks(JSONText.obj(r.json)) { put.append((r.id, JSONText.str(nb))) } }
+        if put.isEmpty { return }
+        let all = put
+        try? db.q.write { d in
+            for (id, j) in all { guard var r = try BoatRow.fetchOne(d, key: id) else { continue }; r.json = j; try r.save(d) }
+        }
+    }
     func kick() {
+        migrateRanksAll()
         // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
         // ★ 옛 5.72 setSync — 로그인 안 한 사람에게 인터넷이 멀쩡한데 「오프라인」 이라고 하면 고장처럼 보인다 → 「로그인」 (누르면 계정 화면)
         // ★ 옛 5.24 — 혼자 쓰는 배(동기화하지 않는다)는 받아올 것이 없으니 여기서 채운다 (fuelMarkAt → voyHoursFill)
@@ -342,6 +379,7 @@ final class Store: ObservableObject {
             await MainActor.run {
                 let s = Store.shared
                 s.running = false
+                s.migrateRanksAll()      // 옛 mergeCloudBoats — 받은 배마다 migrateRanks
                 // ★ 옛 __initCloud — 받기가 안 되면 까닭을 정확히 말한다(옛 cloudErrText · cloudErrHelp).
                 //   「오프라인」 한 마디로 뭉개면 사람이 엉뚱한 곳을 고친다(옛 앱: 한도 초과를 오프라인이라 띄웠던 일).
                 if !out.ok, let e = out.err { s.status = Store.cloudErrText(e); s.lastErr = I18n.t(Store.cloudErrHelp(e)) }

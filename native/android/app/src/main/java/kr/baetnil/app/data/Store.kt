@@ -372,7 +372,33 @@ object Store {
         ((e as? com.google.firebase.firestore.FirebaseFirestoreException)?.code?.name?.lowercase()?.replace('_', '-')?.let { "$it — " } ?: "") +
             (e.message ?: kr.baetnil.app.I18n.t("알 수 없는 오류"))
 
+    // 옛 migrateRanks — 등급 체계로 바뀌었다. 옛 3역할(owner/admin/viewer)로 저장된 배도 앱을 열 때 등급으로 옮겨 준다 — 기존 사용자가 잠기면 안 된다.
+    //   (옛 앱: 켤 때 모든 배 · 클라우드에서 받은 배마다)
+    internal fun migrateRanks(o: JsonObject): JsonObject? {
+        var changed = false
+        val ranks = (o["ranks"] as? JsonObject)?.takeIf { it.isNotEmpty() } ?: Seeds.ranks().also { changed = true }
+        val ls = ranks.values.mapNotNull { it as? JsonObject }.sortedBy { it.n("pos") ?: 0.0 }
+        val own = ls.firstOrNull { it.b("owner") }
+        val adm = ls.firstOrNull { it.n("pos") == 1.0 } ?: own
+        val view = ls.lastOrNull()
+        val map = mapOf("owner" to own, "admin" to adm, "viewer" to view)
+        val mem = (o["members"] as? JsonObject) ?: JsonObject(emptyMap())
+        val nm = mem.mapValues { (_, v) ->
+            val s = (v as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content
+            val to = map[s]?.s("id") ?: if (s != null && ranks[s] is JsonObject) s else view?.s("id")   // 옛 역할 이름 → 등급 id · 모르는 값이면 맨 아래로
+            if (to != null && to != s) { changed = true; JsonPrimitive(to) } else v
+        }
+        return if (changed) JsonObject(o + mapOf("ranks" to ranks, "members" to JsonObject(nm))) else null
+    }
+    private suspend fun migrateRanksAll() {
+        for (b in db.recs().boats()) {
+            val nb = runCatching { migrateRanks(Json.parse(b.json).jsonObject) }.getOrNull() ?: continue
+            db.recs().putBoat(b.copy(json = Json.str(nb)))
+        }
+    }
+
     suspend fun refresh() {
+        migrateRanksAll()
         // 옛 앱 — 로그인 안 한 상태의 말은 「오프라인 · 로컬」 이다 (옛 onAuth 4.132)
         // ★ 옛 5.24 — 혼자 쓰는 배(동기화하지 않는다)는 받아올 것이 없으니 여기서 채운다 (fuelMarkAt → voyHoursFill)
         if (cloud() == null || uidSafe() == null) cur.value?.let { id -> runCatching { fuelMarkAt(id); voyHoursFill(id) } }
@@ -417,6 +443,7 @@ object Store {
             o["memberNames"] = JsonObject((cb["memberNames"]?.jsonObjectOrNull() ?: emptyMap()) + (o["memberNames"]?.jsonObjectOrNull() ?: emptyMap()))
             db.recs().putBoat(old.copy(json = Json.str(JsonObject(o))))
         }
+        migrateRanksAll()      // 옛 mergeCloudBoats — 받은 배마다 migrateRanks
         // ② 폰에서 고친 배 올리기 (옛 __saveBoat — BOAT_FIELDS 만, merge)
         for (b in db.recs().boats().filter { it.dirty }) {
             val o = Json.parse(b.json).jsonObject
