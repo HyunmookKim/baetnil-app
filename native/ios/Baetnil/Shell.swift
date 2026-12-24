@@ -391,10 +391,25 @@ struct Chips: View {
             HStack(spacing: 8) {
                 ForEach(list, id: \.0) { k, l in
                     Button { onSel(k) } label: { HStack(spacing: 5) { Text(I18n.t(l)); if let g = tags[k] { DueBadge(g: g) } } }
-                        .buttonStyle(.bordered).tint(k == sel ? Color.accentColor : Color.gray)
+                        .buttonStyle(OldTab(on: k == sel, look: Store.shared.theme))
                 }
-            }.padding(.horizontal, 12).padding(.vertical, 4)
+            }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 4)
         }
+    }
+}
+
+// 옛 마지막 규칙 .tab — 테두리 없음 · 13px 450 · 안쪽 9×15 · 모서리 11 · 높이 40↑ · 바탕 rgba(9,24,39,.62) · 안쪽 흰 1px(.10) · 글 var(--tx)
+//   .tab.on — 바탕 rgba(22,58,86,.82) · 글 #CFE6F7 · 550 · 안쪽 선 rgba(156,198,232,.45)
+struct OldTab: ButtonStyle {
+    let on: Bool; let look: String      // 테마는 부르는 쪽(메인 스레드)에서 넘긴다
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label
+            .font(.system(size: 13, weight: on ? .semibold : .regular))
+            .foregroundStyle(on ? OldColor.of(0xCFE6F7, look) : OldColor.of(0xD6E2EC, look))
+            .padding(.horizontal, 15).padding(.vertical, 9).frame(minHeight: 40)
+            .background(RoundedRectangle(cornerRadius: 11).fill(on ? OldColor.of(0x163A56, 0.82, look) : OldColor.of(0x091827, 0.62, look)))
+            .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(on ? OldColor.of(0x9CC6E8, 0.45, look) : OldColor.of(0xFFFFFF, 0.10, look), lineWidth: 1))
+            .opacity(c.isPressed ? 0.7 : 1)
     }
 }
 

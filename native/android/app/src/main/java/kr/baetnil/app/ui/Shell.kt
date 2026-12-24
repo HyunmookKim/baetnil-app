@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.border
+import androidx.compose.ui.unit.em
 import kr.baetnil.app.Auth
 import kr.baetnil.app.I18n
 import kr.baetnil.app.data.Store
@@ -393,9 +395,18 @@ private val INNER = mapOf(
 
 @Composable
 fun Chips(list: List<Pair<String, String>>, sel: String, tags: Map<String, Pair<Int, Boolean>> = emptyMap(), onSel: (String) -> Unit) {
-    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        list.forEach { (k, l) -> FilterChip(k == sel, { onSel(k) }, { Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(t(l))
+    // 옛 마지막 규칙 .tab — 테두리 없음 · 13px 450 · 안쪽 9×15 · 모서리 11 · 높이 40↑ · 바탕 rgba(9,24,39,.62) · 안쪽 흰 1px(.10) · 글 var(--tx)
+    //   .tab.on — 바탕 rgba(22,58,86,.82) · 글 #CFE6F7 · 550 · 안쪽 선 rgba(156,198,232,.45)
+    val look = lookOf(Store.theme.collectAsState().value)
+    val tabShape = androidx.compose.foundation.shape.RoundedCornerShape(11.dp)
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        list.forEach { (k, l) -> val on = k == sel
+            Row(Modifier.heightIn(min = 40.dp).clip(tabShape)
+                .background(if (on) OldColor.of(0x163A56, 0.82, look) else OldColor.of(0x091827, 0.62, look))
+                .border(1.dp, if (on) OldColor.of(0x9CC6E8, 0.45, look) else OldColor.of(0xFFFFFF, 0.10, look), tabShape)
+                .clickable { onSel(k) }.padding(horizontal = 15.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(t(l), fontSize = 13.sp, fontWeight = if (on) FontWeight(550) else FontWeight(450), letterSpacing = (-0.01).em,
+                color = if (on) OldColor.of(0xCFE6F7, look) else OldColor.of(0xD6E2EC, look))
             // 옛 .dcnt — 지남은 빨강 바탕 흰 글자, 임박은 노랑 바탕 검은 글자
             tags[k]?.let { (n, late) ->
                 Text(n.toString(), Modifier.padding(start = 5.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
@@ -403,7 +414,7 @@ fun Chips(list: List<Pair<String, String>>, sel: String, tags: Map<String, Pair<
                     color = androidx.compose.ui.graphics.Color(if (late) 0xFFFFFFFF else 0xFF1B1B1B), fontSize = 10.5.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
             }
-        } }) }
+        } }
     }
 }
 
