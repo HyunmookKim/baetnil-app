@@ -413,7 +413,7 @@ object Kinds {
         sub = { o -> voySub(o, Store.boatNowOrNull()) },
         chip = { o, b -> voyChips(o, b) },
         fields = listOf(
-            F("title", "제목", ph = "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다"),
+            F("title", "제목", ph = "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다", cells = 60),
             F("date", "날짜", FT.Date),
             F("kind", "종류", ph = "선택하거나 직접 입력하세요"),
             F("crew", "동승자"),
@@ -441,7 +441,7 @@ object Kinds {
             PosLvRow(o, edit, set) } } },
         // ★ 옛 앱 — 예정 항해에는 「나간 뒤」 칸(도착·거리·시간·항적)을 안 보여 준다. 시각은 날짜 바로 밑 (4.132)
         fieldsOf = { o -> if (!Ride.isPlan(o)) null else listOf(
-            F("title", "제목", ph = "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다"),
+            F("title", "제목", ph = "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다", cells = 60),
             F("date", "날짜", FT.Date),
             F("timeOut", "출항 시각", FT.Time),
             F("kind", "종류", ph = "선택하거나 직접 입력하세요"),

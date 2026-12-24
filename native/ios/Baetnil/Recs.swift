@@ -7,6 +7,27 @@ struct F {
     let key: String; let label: String; var type: FT = .text; var opts: [(String, String)] = []
     var ph = ""; var unit = ""; var hint = ""; var int = false
     var help = ""  // 옛 helpBtn(key) — 칸 이름 옆 「?」
+    var cells = 0  // 옛 TITLE_CELLS · wClip — 칸(한글 2 · 로마자 1)으로 재서 넘으면 자르고 「n/60」 을 보인다
+}
+// ★ 옛 wCells · wClip — 글자 수로 자르면 언어마다 폭이 딴판이 된다. 그래서 '칸' 으로 센다 — 한글·한자·가나는 2칸, 로마자·숫자·키릴은 1칸.
+func wCells(_ str: String) -> Int {
+    var n = 0
+    for u in str.unicodeScalars {
+        let c = u.value
+        let wide = c >= 0x1100 && (c <= 0x115F || (0x2E80...0xA4CF).contains(c) || (0xAC00...0xD7A3).contains(c) || (0xF900...0xFAFF).contains(c)
+            || (0xFE30...0xFE6F).contains(c) || (0xFF00...0xFF60).contains(c) || (0xFFE0...0xFFE6).contains(c) || (0x1F300...0x1FAFF).contains(c))
+        n += wide ? 2 : 1
+    }
+    return n
+}
+func wClip(_ str: String, _ max: Int = 60) -> String {
+    var n = 0; var out = String.UnicodeScalarView()
+    for u in str.unicodeScalars {
+        let w = wCells(String(u))
+        if n + w > max { break }
+        n += w; out.append(u)
+    }
+    return String(out)
 }
 
 struct Kind {
@@ -679,10 +700,11 @@ private struct FieldView: View {
                         TextField(I18n.t(f.ph), text: Binding(get: { cur }, set: { v in
                             if f.type == .num {
                                 if v.isEmpty { set("") } else if let d = Double(v) { set(f.int || d == d.rounded() ? Int64(d) as Any : d as Any) } else { set(v) }
-                            } else { set(v) }
+                            } else { set(f.cells > 0 && wCells(v) > f.cells ? wClip(v, f.cells) : v) }
                         })).keyboardType(f.type == .num ? .decimalPad : .default).focused($focused)
                     }
                     if !f.unit.isEmpty { Text(I18n.t(f.unit)) }
+                    else if f.cells > 0 { Text("\(wCells(cur))/\(f.cells)").font(.caption).foregroundStyle(.secondary) }
                 }.disabled(!edit)
                 // 옛 앱 openMR('maint') 이름 줄 — 초안이면 「초안」 + helpBtn('seed')
                 if seed && f.key == "name" && o.b("seed") { HStack(spacing: 0) { SeedBadge(); HelpBtn(key: "seed") } }

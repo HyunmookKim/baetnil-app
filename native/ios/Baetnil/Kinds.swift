@@ -516,7 +516,7 @@ enum Kinds {
     static let voyage = Kind(kind: "voyage", coll: "voyage", title: "항해일지",
         name: voyName,
         subB: { o, b in voySub(o, b) },
-        fields: [F(key: "title", label: "제목", ph: "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다"),
+        fields: [F(key: "title", label: "제목", ph: "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다", cells: 60),
                  F(key: "date", label: "날짜", type: .date),
                  F(key: "kind", label: "종류", ph: "선택하거나 직접 입력하세요"),
                  F(key: "crew", label: "동승자"),
@@ -537,7 +537,7 @@ enum Kinds {
         // ★ 옛 앱 — 예정 항해에는 「나간 뒤」 칸(도착·거리·시간·항적)을 안 보여 준다. 시각은 날짜 바로 밑 (4.132)
         fieldsOf: { o in
             if (o.o["plan"] as? Bool) != true { return nil }
-            return [F(key: "title", label: "제목", ph: "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다"),
+            return [F(key: "title", label: "제목", ph: "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다", cells: 60),
                     F(key: "date", label: "날짜", type: .date),
                     F(key: "timeOut", label: "출항 시각", type: .time),
                     F(key: "kind", label: "종류", ph: "선택하거나 직접 입력하세요"),

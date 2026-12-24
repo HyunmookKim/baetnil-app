@@ -39,7 +39,31 @@ enum class FT { Text, Multi, Date, Time, Num, Check, Select, Stars, YesNo, Dur }
 
 data class F(val key: String, val label: String, val type: FT = FT.Text, val opts: List<Pair<String, String>> = emptyList(),
              val ph: String = "", val unit: String = "", val hint: String = "", val int: Boolean = false,
-             val help: String = "")  // 옛 helpBtn(key) — 칸 이름 옆 「?」
+             val help: String = "",  // 옛 helpBtn(key) — 칸 이름 옆 「?」
+             val cells: Int = 0)     // 옛 TITLE_CELLS · wClip — 칸(한글 2 · 로마자 1)으로 재서 넘으면 자르고 「n/60」 을 보인다
+
+// ★ 옛 wCells · wClip — 글자 수로 자르면 언어마다 폭이 딴판이 된다. 그래서 '칸' 으로 센다 — 한글·한자·가나는 2칸, 로마자·숫자·키릴은 1칸.
+//   한글 30자 = 영문 60자 = 60칸. 어느 말로 써도 같은 폭이 된다.
+fun wCells(str: String): Int {
+    var n = 0; var i = 0
+    while (i < str.length) {
+        val c = str.codePointAt(i)
+        n += if (c >= 0x1100 && (c <= 0x115F || (c in 0x2E80..0xA4CF) || (c in 0xAC00..0xD7A3) || (c in 0xF900..0xFAFF) ||
+                (c in 0xFE30..0xFE6F) || (c in 0xFF00..0xFF60) || (c in 0xFFE0..0xFFE6) || (c in 0x1F300..0x1FAFF))) 2 else 1
+        i += Character.charCount(c)
+    }
+    return n
+}
+fun wClip(str: String, max: Int = 60): String {
+    var n = 0; val out = StringBuilder(); var i = 0
+    while (i < str.length) {
+        val c = str.codePointAt(i); val ch = String(Character.toChars(c))
+        val w = wCells(ch)
+        if (n + w > max) return out.toString()
+        n += w; out.append(ch); i += Character.charCount(c)
+    }
+    return out.toString()
+}
 
 data class Kind(
     val kind: String, val coll: String, val title: String,
@@ -535,13 +559,13 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
             OutlinedTextField(cur, { v ->
                 set(when (f.type) {
                     FT.Num -> if (v.isBlank()) JsonPrimitive("") else v.toDoubleOrNull()?.let { d -> if (f.int || d % 1.0 == 0.0) JsonPrimitive(d.toLong()) else JsonPrimitive(d) } ?: JsonPrimitive(v)
-                    else -> JsonPrimitive(v)
+                    else -> JsonPrimitive(if (f.cells > 0 && wCells(v) > f.cells) wClip(v, f.cells) else v)
                 })
             }, Modifier.weight(1f).focusRequester(fr).bringIntoViewRequester(biv), enabled = edit,
                 label = { Text(label) }, placeholder = if (f.ph.isNotEmpty()) ({ Text(t(f.ph)) }) else null,
                 isError = err != null,
                 supportingText = if (err != null) ({ Text(err) }) else if (f.hint.isNotEmpty()) ({ Text(t(f.hint)) }) else null,
-                suffix = if (f.unit.isNotEmpty()) ({ Text(t(f.unit)) }) else null,
+                suffix = if (f.unit.isNotEmpty()) ({ Text(t(f.unit)) }) else if (f.cells > 0) ({ Text(wCells(cur).toString() + "/" + f.cells) }) else null,
                 singleLine = f.type != FT.Multi, minLines = if (f.type == FT.Multi) 3 else 1)
             if (f.help.isNotEmpty()) HelpBtn(f.help)
             // 옛 앱 openMR('maint') 이름 줄 — 초안이면 「초안」 + helpBtn('seed')
