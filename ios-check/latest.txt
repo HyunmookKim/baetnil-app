@@ -1,21 +1,8 @@
-워크플로: iOS build check (ios-check) #662
-결과: success
-커밋: 882406a 새 앱: 남의 배 내리기(옛 dropGuestBoats · dropOtherBoats · unstashBoats) main …
-시작: 2026-12-24T12:18:49Z · 끝: 2026-12-24T12:23:31Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51583488393
+워크플로: iOS build check (ios-check) #663
+결과: cancelled
+커밋: 76f9260 새 앱: 옛 oldPhotoCount — 고객센터 문의의 기기 정보에 「옛사진 n」 (동기화 뒤 옮기기를 마치고 셈, 없으면…
+시작: 2026-12-24T12:22:06Z · 끝: 2026-12-24T12:24:31Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51584022018
 
-── 작업: build → success
-  1. Set up job → success
-  2. checkout → success
-  3. select Xcode → success
-  4. setup node → success
-  5. npm install → success
-  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
-  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
-  8. cap sync ios → success
-  9. pod install → success
-  10. build (no signing) → success
-  11. done → success
-  21. Post setup node → success
-  22. Post checkout → success
-  23. Complete job → success
+── 작업: build → cancelled
+
