@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #677
+워크플로: iOS build check (ios-check) #679
 결과: cancelled
-커밋: 2f762af 새 앱: 옛 comSub · expSub · mntSub · gearView · docSub — 커뮤니티 · 남의 배 · 정…
-시작: 2026-12-24T16:16:42Z · 끝: 2026-12-24T16:29:32Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51622942831
+커밋: 5cf482c 새 앱: 옛 mapFlagTap · logAddAt → logFocus · logShowOnMap — 항적 지도의 깃발을 누…
+시작: 2026-12-24T16:29:28Z · 끝: 2026-12-24T16:34:20Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51625049024
 
 ── 작업: build → cancelled
 
