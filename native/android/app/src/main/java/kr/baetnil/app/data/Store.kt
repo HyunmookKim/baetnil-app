@@ -641,6 +641,18 @@ object Store {
         } else def.forEach { d -> d.s("id")?.let { put.add(Rec(boat, "checkt", it, Json.str(d), now, dirty = true)) } }
         if (put.isNotEmpty()) db.recs().putAll(put)
     }
+    // 옛 normalizeMaint · GRP_MAP — 계통이 비어 있는 옛 정기점검 줄에 계통을 채운다 (정기점검 목록을 그릴 때)
+    private val GRP_MAP = mapOf("m01" to "엔진", "m02" to "엔진", "m03" to "엔진", "m04" to "엔진", "m06" to "엔진", "m07" to "엔진",
+        "m10" to "전기", "m05" to "선체·수중", "m08" to "선체·수중", "m09" to "선체·수중", "m13" to "선체·수중", "m15" to "선체·수중",
+        "m11" to "리깅·세일", "m12" to "리깅·세일", "m14" to "안전장비")
+    fun normalizeMaint() = scope.launch {
+        val boat = boatNow?.s("id") ?: cur.value ?: return@launch
+        val now = System.currentTimeMillis()
+        val put = live(boat, "maint").filter { (_, o) -> o.s("typ").isNullOrEmpty() && o.s("grp").isNullOrEmpty() }.map { (r, o) ->
+            r.copy(json = Json.str(JsonObject(o + ("grp" to JsonPrimitive(GRP_MAP[o.s("id") ?: r.id] ?: "기타")))), updatedAt = now, dirty = true)
+        }
+        if (put.isNotEmpty()) db.recs().putAll(put)
+    }
     // 옛 ckRepair — 제자리를 잃은 기본 항목을 원래 목록으로 되돌린다 (기본 항목만 제자리를 안다: CK_HOME)
     private suspend fun ckRepair(boat: String): Boolean {
         val rows = live(boat, "checkt")

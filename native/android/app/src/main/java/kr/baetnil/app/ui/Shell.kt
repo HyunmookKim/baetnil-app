@@ -436,6 +436,7 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
             "maint" -> {
                 // 옛 renderMaintList — 전체 · 기한 초과 · 임박 · 찾기 · 계통마다 묶음(접기)
                 val mAll by Store.recs("maint").collectAsState(initial = emptyList())
+                LaunchedEffect(Unit) { Store.normalizeMaint() }     // 옛 renderMaintList — normalizeMaint()
                 val mm by MrList.mode.collectAsState(); val mq by MrList.q.collectAsState(); val fd by MrList.fold.collectAsState()
                 val q = mq["maint"] ?: ""
                 RecScreen(Kinds.maint, header = { MaintHead(mAll.filter(Kinds.maint.match)) }, hit = { MrList.hitMaint(it, mm, q) },

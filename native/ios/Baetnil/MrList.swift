@@ -114,6 +114,7 @@ struct MaintRecScreen: View {
         RecScreen(k: Kinds.maint, header: { all in AnyView(MaintHead(all: all.filter(Kinds.maint.match))) }, hit: { MrList.hitMaint($0, m, q) },
                   noHit: !q.isEmpty ? "검색 결과 없음" : m != "all" ? "해당하는 항목이 없습니다" : "",
                   sections: { MrList.shared.maintSecs($0) })
+            .onAppear { Store.shared.normalizeMaint() }      // 옛 renderMaintList — normalizeMaint()
     }
 }
 

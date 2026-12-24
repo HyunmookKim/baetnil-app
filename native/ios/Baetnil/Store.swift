@@ -620,6 +620,25 @@ final class Store: ObservableObject {
         let all = put
         try? db.q.write { d in for r in all { try r.save(d) } }
     }
+    // 옛 normalizeMaint · GRP_MAP — 계통이 비어 있는 옛 정기점검 줄에 계통을 채운다 (정기점검 목록을 그릴 때)
+    private static let GRP_MAP: [String: String] = ["m01": "엔진", "m02": "엔진", "m03": "엔진", "m04": "엔진", "m06": "엔진", "m07": "엔진",
+        "m10": "전기", "m05": "선체·수중", "m08": "선체·수중", "m09": "선체·수중", "m13": "선체·수중", "m15": "선체·수중",
+        "m11": "리깅·세일", "m12": "리깅·세일", "m14": "안전장비"]
+    func normalizeMaint() {
+        guard let boat = self.boat?.id ?? cur else { return }
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        var put: [Rec] = []
+        for r in liveRows(boat, "maint") {
+            var o = JSONText.obj(r.json)
+            if !Val.str(o["typ"]).isEmpty || !Val.str(o["grp"]).isEmpty { continue }
+            let id = Val.str(o["id"]).isEmpty ? r.id : Val.str(o["id"])
+            o["grp"] = Store.GRP_MAP[id] ?? "기타"
+            var n = r; n.json = JSONText.str(o); n.updatedAt = now; n.dirty = true; put.append(n)
+        }
+        if put.isEmpty { return }
+        let all = put
+        try? db.q.write { d in for x in all { try x.save(d) } }
+    }
     // 옛 ckRepair — 제자리를 잃은 기본 항목을 원래 목록으로 되돌린다 (기본 항목만 제자리를 안다: CK_HOME)
     private func ckRepair(_ boat: String) -> Bool {
         let rows = liveRows(boat, "checkt").map { ($0, JSONText.obj($0.json)) }
