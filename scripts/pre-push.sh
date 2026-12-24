@@ -65,6 +65,10 @@ step "스위프트 한 파일 안 같은 func 두 번 (swift-dup-func-check.py)"
 out=$(python3 scripts/swift-dup-func-check.py 2>&1); echo "$out" | tail -3
 echo "$out" | grep -q "실패 0" || bad "swift-dup-func-check.py"
 
+step "스위프트 some View 몸통에 let 이 있는데 return 없음 (swift-opaque-return-check.py)"
+out=$(python3 scripts/swift-opaque-return-check.py 2>&1); echo "$out" | tail -3
+echo "$out" | grep -q "실패 0" || bad "swift-opaque-return-check.py"
+
 # ★ 2026-12-24 — 손가락 입력 함수(PointerInputScope 의 확장 함수)를 꾸러미 이름째로 부른 실수 (42f8272 StowPlan.kt detectTapGestures).
 #   확장 함수는 「androidx.….detectTapGestures(」 처럼 부를 수 없다 — import 하고 이름만 쓴다. 여기 kotlinc 는 Compose 가 없어 못 잡는다.
 step "코틀린 확장 함수를 꾸러미 이름째로 부름 (detectTapGestures 등)"
