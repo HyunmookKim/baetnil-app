@@ -209,7 +209,7 @@ struct BoatPubRows: View {
             HStack {
                 Text(I18n.t("영업용")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
                 Text(I18n.t(biz ? "영업용 배입니다" : "개인 배입니다")).frame(maxWidth: .infinity, alignment: .leading)
-                if canPub { Button(I18n.t(biz ? "개인용으로 전환" : "영업용으로 전환")) { PubUi.setBiz(b, !biz) }.buttonStyle(.bordered) }
+                if canPub && !st.locked { Button(I18n.t(biz ? "개인용으로 전환" : "영업용으로 전환")) { PubUi.setBiz(b, !biz) }.buttonStyle(.bordered) }   // 옛 .edt
             }
             Text(Rich.safe(I18n.t(biz ? "커뮤니티 <b>배 둘러보기 › 영업</b> 에 게시되어 있습니다. 손님이 검색해 볼 수 있습니다."
                 : "낚싯배·유어선·체험처럼 손님을 받는 배라면 켜 주세요. <b>배 둘러보기 › 영업</b> 에 게시됩니다.") + "<br>"

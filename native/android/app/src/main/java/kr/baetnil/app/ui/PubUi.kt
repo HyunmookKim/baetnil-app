@@ -162,6 +162,7 @@ fun TrkPubBox(o: JsonObject, set: (JsonObject) -> Unit) {
 fun BoatPubRows(b: JsonObject, onPublish: () -> Unit) {
     val canPub = Perm.can(b, "publish", "write")
     val biz = Pub.pubOn(b, "biz")
+    val locked by Store.locked.collectAsState()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(t("배 둘러보기"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(t(if (Pub.isPublic(b)) "켜짐" else "꺼짐"), Modifier.weight(1f))
@@ -170,7 +171,7 @@ fun BoatPubRows(b: JsonObject, onPublish: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(t("영업용"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(t(if (biz) "영업용 배입니다" else "개인 배입니다"), Modifier.weight(1f))
-        if (canPub) OutlinedButton({ setBiz(b, !biz) }) { Text(t(if (biz) "개인용으로 전환" else "영업용으로 전환")) }
+        if (canPub && !locked) OutlinedButton({ setBiz(b, !biz) })   // 옛 .edt — 보기 전용이면 감춘다 { Text(t(if (biz) "개인용으로 전환" else "영업용으로 전환")) }
     }
     Text(Rich.safe(t(if (biz) "커뮤니티 <b>배 둘러보기 › 영업</b> 에 게시되어 있습니다. 손님이 검색해 볼 수 있습니다."
         else "낚싯배·유어선·체험처럼 손님을 받는 배라면 켜 주세요. <b>배 둘러보기 › 영업</b> 에 게시됩니다.") + "\n" +
