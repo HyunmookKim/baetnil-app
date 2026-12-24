@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
@@ -231,16 +232,27 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
 }
 
 // 목록 한 줄 (이름 · 칩 · 상태 글자 · 아래 줄)
+//   옛 마지막 규칙 — .mr{padding:17px 2px; border-bottom:1px solid rgba(255,255,255,.055)} · 급한 줄은 왼쪽 가는 띠(.mr.late/.soon::before 2.5px)
+//   .cn{16.5px; weight 450; var(--th); -.02em} · .mrm{12px; #8098AD; margin-top 7px; line-height 1.55}
+//   .st{12.5px; 500} · .st.late{var(--red); 600} · .st.soon{var(--yel)} · .st.ok/.none{var(--td)}
 @Composable
 private fun RecRow(k: Kind, o: JsonObject, boatNow: JsonObject?, vr: Any?, gdb: Any?, onOpen: () -> Unit) {
-    val sem = LocalSem.current
-    Row(Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
-    Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val red = OldColor.of(0xE4756A, look); val yel = OldColor.of(0xD9AE63, look); val td = OldColor.of(0x6B8298, look)
+    val bad = remember(o, vr, gdb) { k.badge?.invoke(o) }
+    val bar = when (bad?.second) { "late" -> red; "soon" -> yel; else -> null }
+    Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).drawBehind {
+            if (bar != null) drawRoundRect(bar, topLeft = androidx.compose.ui.geometry.Offset(-8.dp.toPx(), 14.dp.toPx()),
+                size = androidx.compose.ui.geometry.Size(2.5.dp.toPx(), size.height - 28.dp.toPx()),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
+        }, verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f).padding(horizontal = 2.dp, vertical = 17.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val chips = k.chip?.invoke(o, boatNow).orEmpty()
             // 「pre」 칩은 이름 앞 (옛 renderVoyage 의 「예정」)
             chips.filter { it.second == "pre" }.forEach { (c, _) -> OChip(c); Spacer(Modifier.width(6.dp)) }
-            Text(k.name(o).ifBlank { t("(이름 없음)") }, Modifier.weight(1f, fill = false), fontWeight = FontWeight.SemiBold)
+            Text(k.name(o).ifBlank { t("(이름 없음)") }, Modifier.weight(1f, fill = false), fontSize = 16.5.sp, fontWeight = FontWeight(450),
+                color = OldColor.of(0xF1F7FC, look), letterSpacing = (-0.02).em)
             // 옛 앱 정기점검 목록 — 이름 옆 「초안」 (seedb)
             if (k.kind == "maint" && o.b("seed")) { Spacer(Modifier.width(6.dp)); SeedBadge() }
             chips.filter { it.second != "pre" }.forEach { (c, ck) ->
@@ -248,16 +260,17 @@ private fun RecRow(k: Kind, o: JsonObject, boatNow: JsonObject?, vr: Any?, gdb: 
                 OChip(c, ck)
             }
             Spacer(Modifier.weight(1f))
-            remember(o, vr, gdb) { k.badge?.invoke(o) }?.let { (txt, kk) ->
-                Text(txt, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    color = when (kk) { "late" -> sem.red; "soon" -> sem.amber; "ok" -> sem.green; else -> sem.muted })
+            bad?.let { (txt, kk) ->
+                Text(txt, fontSize = 12.5.sp, fontWeight = if (kk == "late") FontWeight.SemiBold else FontWeight.Medium, maxLines = 1,
+                    color = when (kk) { "late" -> red; "soon" -> yel; else -> td })
             }
         }
-        k.sub(o).takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        k.sub(o).takeIf { it.isNotBlank() }?.let { Text(it, Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x8098AD, look),
+            letterSpacing = (-0.005).em, lineHeight = 18.6.sp) }
     }
     k.rowEnd?.invoke(o)
     }
-    HorizontalDivider()
+    HorizontalDivider(color = OldColor.of(0xFFFFFF, 0.055, look))
 }
 
 @Composable

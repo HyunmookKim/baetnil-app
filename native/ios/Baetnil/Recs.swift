@@ -145,32 +145,41 @@ struct RecScreen: View {
     }
 
     // 목록 한 줄 (이름 · 칩 · 상태 글자 · 아래 줄)
+    //   옛 마지막 규칙 — .mr{padding:17px 2px; border-bottom rgba(255,255,255,.055)} · 급한 줄은 왼쪽 가는 띠(2.5px)
+    //   .cn{16.5px; weight 450; var(--th)} · .mrm{12px; #8098AD; margin-top 7px} · .st{12.5px; 500} late 빨강 600 · soon 노랑 · ok/none var(--td)
     private func row(_ o: J) -> some View {
-        HStack(spacing: 6) {
-        VStack(alignment: .leading, spacing: 2) {
+        let look = st.theme
+        let red = OldColor.of(0xE4756A, look), yel = OldColor.of(0xD9AE63, look), td = OldColor.of(0x6B8298, look)
+        let b = k.badge?(o, hub.vr)
+        let bar: Color? = b?.1 == "late" ? red : b?.1 == "soon" ? yel : nil
+        return HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack {
                 let cs0 = k.chip?(o, st.boat) ?? []
                 // 「pre」 칩은 이름 앞 (옛 renderVoyage 의 「예정」)
                 ForEach(Array(cs0.filter { $0.1 == "pre" }.enumerated()), id: \.offset) { _, c in OChip(s: c.0) }
-                Text(k.name(o).isEmpty ? I18n.t("(이름 없음)") : k.name(o)).fontWeight(.semibold)
+                Text(k.name(o).isEmpty ? I18n.t("(이름 없음)") : k.name(o)).font(.system(size: 16.5, weight: .regular))
+                    .foregroundStyle(OldColor.of(0xF1F7FC, look)).kerning(-0.02 * 16.5)
                 // 옛 앱 정기점검 목록 — 이름 옆 「초안」 (seedb)
                 if k.kind == "maint" && o.b("seed") { SeedBadge() }
                 ForEach(Array(cs0.filter { $0.1 != "pre" }.enumerated()), id: \.offset) { _, c in OChip(s: c.0, kind: c.1) }
                 Spacer(minLength: 0)
-                if let b = k.badge?(o, hub.vr) {
-                    let sem = Sem.cur
-                    Text(b.0).font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(b.1 == "late" ? sem.red : b.1 == "soon" ? sem.amber : b.1 == "ok" ? sem.green : sem.muted)
+                if let b {
+                    Text(b.0).font(.system(size: 12.5, weight: b.1 == "late" ? .semibold : .medium)).lineLimit(1)
+                        .foregroundStyle(b.1 == "late" ? red : b.1 == "soon" ? yel : td)
                 }
             }
             let s = k.subB?(o, st.boat) ?? k.sub(o)
-            if !s.isEmpty { Text(s).font(.footnote).foregroundStyle(.secondary) }
+            if !s.isEmpty { Text(s).font(.system(size: 12)).foregroundStyle(OldColor.of(0x8098AD, look)).lineSpacing(3).padding(.top, 7) }
         }
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture { isNew = false; open = o }
         if let re = k.rowEnd { re(o) }
         }
+        .overlay(alignment: .leading) { if let bar { RoundedRectangle(cornerRadius: 2).fill(bar).frame(width: 2.5).padding(.vertical, 14).offset(x: -10) } }
+        .listRowSeparatorTint(OldColor.of(0xFFFFFF, 0.055, look))
     }
 
     var body: some View {

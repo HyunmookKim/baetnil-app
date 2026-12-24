@@ -30,7 +30,8 @@ struct OldStatRow: View {
     @ObservedObject private var st = Store.shared
     var body: some View {
         let look = st.theme
-        let bd = OldColor.of(0x132433, look), th = OldColor.of(0xF1F7FC, look), td = OldColor.of(0x6B8298, look)
+        let bd = OldColor.of(0xFFFFFF, 0.055, look)     // 옛 마지막 규칙 .statrow · .stat+.stat::before — rgba(255,255,255,.055)
+        let th = OldColor.of(0xF1F7FC, look), td = OldColor.of(0x6B8298, look)
         let ul = OldColor.of(0x2A5A8A, look), yel = OldColor.of(0xE8B33C, look)
         HStack(spacing: 0) {
             ForEach(Array(cells.enumerated()), id: \.offset) { i, c in

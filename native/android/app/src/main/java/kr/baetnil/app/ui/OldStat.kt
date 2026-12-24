@@ -45,7 +45,7 @@ fun statDur(s: String): AnnotatedString = buildAnnotatedString {
 @Composable
 fun OldStatRow(cells: List<OldStatCell>, modifier: Modifier = Modifier) {
     val look = lookOf(Store.theme.collectAsState().value)
-    val bd = OldColor.of(0x132433, look)
+    val bd = OldColor.of(0xFFFFFF, 0.055, look)     // 옛 마지막 규칙 .statrow · .stat+.stat::before — rgba(255,255,255,.055)
     val th = OldColor.of(0xF1F7FC, look); val td = OldColor.of(0x6B8298, look)
     val ul = OldColor.of(0x2A5A8A, look); val yel = OldColor.of(0xE8B33C, look)
     Row(modifier.fillMaxWidth().padding(top = 16.dp, bottom = 6.dp).height(IntrinsicSize.Min)
