@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #680
+결과: cancelled
+커밋: ae92a56 새 앱: 옛 seriesHtml · seriesShowName · openSeries — 뉴스 연재 목록 · 연재 이름 · …
+시작: 2026-12-24T16:34:19Z · 끝: 2026-12-24T16:39:00Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51625867062
+
+── 작업: build → cancelled
+
