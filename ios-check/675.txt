@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #675
+결과: cancelled
+커밋: 8686617 새 앱: 안드로이드 빌드 실패 고침 — PubUi.kt 「영업용으로 전환」 단추의 꼬리 블록이 줄 끝 설명(//) 안으로 들…
+시작: 2026-12-24T16:02:36Z · 끝: 2026-12-24T16:10:28Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51620577530
+
+── 작업: build → cancelled
+
