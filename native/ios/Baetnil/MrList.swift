@@ -106,18 +106,19 @@ struct MaintHead: View {
             let late = all.filter { MrList.late($0) }.count, soon = all.filter { MrList.soon($0) }.count
             VStack(alignment: .leading, spacing: 8) {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        chip(I18n.t("전체") + " \(all.count)", "all", .primary)
-                        if late > 0 { chip(I18n.t("기한 초과") + " \(late)", "late", Sem.cur.red) }
-                        if soon > 0 { chip(I18n.t("임박") + " \(soon)", "soon", Sem.cur.amber) }
+                    HStack(spacing: 8) {
+                        chip(I18n.t("전체") + " \(all.count)", "all", 0xD6E2EC)
+                        if late > 0 { chip(I18n.t("기한 초과") + " \(late)", "late", 0xFF9A8A) }
+                        if soon > 0 { chip(I18n.t("임박") + " \(soon)", "soon", 0xF0C98A) }
                     }
                 }
                 MrFindBox(kind: "maint")
             }.padding(.top, 8)
         }
     }
-    private func chip(_ s: String, _ m: String, _ c: Color) -> some View {
-        Button { ml.mode = m } label: { Text(s).foregroundStyle(c) }.buttonStyle(.bordered).tint(ml.mode == m ? Color.accentColor : Color.gray)
+    // 옛 renderMaintList — .subrow 안 .tab.mflt (.red 글 #FF9A8A · .yel 글 #F0C98A, 고르면 .tab.on), .subrow button 15px
+    private func chip(_ s: String, _ m: String, _ fg: Int) -> some View {
+        Button { ml.mode = m } label: { Text(s) }.buttonStyle(OldTab(on: ml.mode == m, look: Store.shared.theme, size: 15, fg: fg))
     }
 }
 
@@ -126,8 +127,9 @@ struct MrFindBox: View {
     let kind: String
     @ObservedObject private var ml = MrList.shared
     var body: some View {
-        TextField(I18n.t("찾기"), text: Binding(get: { ml.q[kind] ?? "" }, set: { ml.q[kind] = $0 }))
-            .font(.system(size: 16)).textFieldStyle(.roundedBorder)
+        // 옛 .qbox — 돋보기 · 바탕 rgba(0,0,0,.30) · 테두리 rgba(255,255,255,.10) · 모서리 13 · 위 12 아래 10 (글자는 16 — 사장님 규칙)
+        SearchBox(ph: I18n.t("찾기"), q: Binding(get: { ml.q[kind] ?? "" }, set: { ml.q[kind] = $0 }))
+            .padding(.top, 12).padding(.bottom, 10)
     }
 }
 

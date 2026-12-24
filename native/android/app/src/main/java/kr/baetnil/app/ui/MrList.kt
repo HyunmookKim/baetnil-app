@@ -140,12 +140,16 @@ fun MaintHead(all: List<JsonObject>) {
     val vr by Logic.vrFlow.collectAsState()
     val late = remember(all, vr) { all.count(MrList::late) }
     val soon = remember(all, vr) { all.count(MrList::soon) }
-    val sem = LocalSem.current
+    // 옛 renderMaintList — .subrow 안 .tab.mflt (.red 글 #FF9A8A · .yel 글 #F0C98A, 고르면 .tab.on), .subrow button 15px 450 (on 550)
+    val look = lookOf(Store.theme.collectAsState().value)
     Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(m == "all", { MrList.mode.value = "all" }, { Text(t("전체") + " " + all.size) })
-            if (late > 0) FilterChip(m == "late", { MrList.mode.value = "late" }, { Text(t("기한 초과") + " " + late, color = sem.red) })
-            if (soon > 0) FilterChip(m == "soon", { MrList.mode.value = "soon" }, { Text(t("임박") + " " + soon, color = sem.amber) })
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            @Composable fun mf(key: String, label: String, fg: Int) { val on = m == key
+                Text(label, Modifier.oldTab(on, look) { MrList.mode.value = key }, fontSize = 15.sp, maxLines = 1, letterSpacing = (-0.015).em,
+                    fontWeight = if (on) FontWeight(550) else FontWeight(450), color = OldColor.of(if (on) 0xCFE6F7 else fg, look)) }
+            mf("all", t("전체") + " " + all.size, 0xD6E2EC)
+            if (late > 0) mf("late", t("기한 초과") + " " + late, 0xFF9A8A)
+            if (soon > 0) mf("soon", t("임박") + " " + soon, 0xF0C98A)
         }
         MrFindBox("maint")
     }
@@ -155,6 +159,6 @@ fun MaintHead(all: List<JsonObject>) {
 @Composable
 fun MrFindBox(kind: String) {
     val q by MrList.q.collectAsState()
-    OutlinedTextField(q[kind] ?: "", { MrList.setQ(kind, it) }, Modifier.fillMaxWidth().padding(top = 8.dp), singleLine = true,
-        placeholder = { Text(t("찾기"), fontSize = 16.sp) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+    // 옛 .qbox — 돋보기 · 바탕 rgba(0,0,0,.30) · 테두리 rgba(255,255,255,.10) · 모서리 13 · 위 12 아래 10 (글자는 16 — 사장님 규칙)
+    Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp)) { SearchBox(t("찾기"), q[kind] ?: "") { MrList.setQ(kind, it) } }
 }

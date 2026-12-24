@@ -402,10 +402,11 @@ struct Chips: View {
 //   .tab.on — 바탕 rgba(22,58,86,.82) · 글 #CFE6F7 · 550 · 안쪽 선 rgba(156,198,232,.45)
 struct OldTab: ButtonStyle {
     let on: Bool; let look: String      // 테마는 부르는 쪽(메인 스레드)에서 넘긴다
+    var size: CGFloat = 13; var fg = 0xD6E2EC
     func makeBody(configuration c: Configuration) -> some View {
         c.label
-            .font(.system(size: 13, weight: on ? .semibold : .regular))
-            .foregroundStyle(on ? OldColor.of(0xCFE6F7, look) : OldColor.of(0xD6E2EC, look))
+            .font(.system(size: size, weight: on ? .semibold : .regular)).lineLimit(1)
+            .foregroundStyle(OldColor.of(on ? 0xCFE6F7 : fg, look))
             .padding(.horizontal, 15).padding(.vertical, 9).frame(minHeight: 40)
             .background(RoundedRectangle(cornerRadius: 11).fill(on ? OldColor.of(0x163A56, 0.82, look) : OldColor.of(0x091827, 0.62, look)))
             .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(on ? OldColor.of(0x9CC6E8, 0.45, look) : OldColor.of(0xFFFFFF, 0.10, look), lineWidth: 1))

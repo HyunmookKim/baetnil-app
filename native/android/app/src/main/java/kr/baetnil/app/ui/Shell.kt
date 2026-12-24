@@ -393,18 +393,23 @@ private val INNER = mapOf(
     "docs" to listOf("docs" to "문서", "papers" to "이력", "contact" to "연락처"),
 )
 
+/** 옛 마지막 .tab / .tab.on 바탕 · 안쪽 선 · 여백 (글자는 부르는 쪽) */
+fun Modifier.oldTab(on: Boolean, look: Look, onClick: () -> Unit): Modifier {
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(11.dp)
+    return this.heightIn(min = 40.dp).clip(sh)
+        .background(if (on) OldColor.of(0x163A56, 0.82, look) else OldColor.of(0x091827, 0.62, look))
+        .border(1.dp, if (on) OldColor.of(0x9CC6E8, 0.45, look) else OldColor.of(0xFFFFFF, 0.10, look), sh)
+        .clickable(onClick = onClick).padding(horizontal = 15.dp, vertical = 9.dp)
+}
+
 @Composable
 fun Chips(list: List<Pair<String, String>>, sel: String, tags: Map<String, Pair<Int, Boolean>> = emptyMap(), onSel: (String) -> Unit) {
     // 옛 마지막 규칙 .tab — 테두리 없음 · 13px 450 · 안쪽 9×15 · 모서리 11 · 높이 40↑ · 바탕 rgba(9,24,39,.62) · 안쪽 흰 1px(.10) · 글 var(--tx)
     //   .tab.on — 바탕 rgba(22,58,86,.82) · 글 #CFE6F7 · 550 · 안쪽 선 rgba(156,198,232,.45)
     val look = lookOf(Store.theme.collectAsState().value)
-    val tabShape = androidx.compose.foundation.shape.RoundedCornerShape(11.dp)
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         list.forEach { (k, l) -> val on = k == sel
-            Row(Modifier.heightIn(min = 40.dp).clip(tabShape)
-                .background(if (on) OldColor.of(0x163A56, 0.82, look) else OldColor.of(0x091827, 0.62, look))
-                .border(1.dp, if (on) OldColor.of(0x9CC6E8, 0.45, look) else OldColor.of(0xFFFFFF, 0.10, look), tabShape)
-                .clickable { onSel(k) }.padding(horizontal = 15.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.oldTab(on, look) { onSel(k) }, verticalAlignment = Alignment.CenterVertically) {
             Text(t(l), fontSize = 13.sp, fontWeight = if (on) FontWeight(550) else FontWeight(450), letterSpacing = (-0.01).em,
                 color = if (on) OldColor.of(0xCFE6F7, look) else OldColor.of(0xD6E2EC, look))
             // 옛 .dcnt — 지남은 빨강 바탕 흰 글자, 임박은 노랑 바탕 검은 글자
