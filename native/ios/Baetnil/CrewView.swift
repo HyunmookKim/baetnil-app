@@ -388,7 +388,9 @@ private struct RankEdit: View {
                     Text(I18n.t(n)).font(.system(size: 14))
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
-                            ForEach(Crew.LEVELS, id: \.v) { l in
+                            // 옛 .lkro — 보기 전용이면 고른 것 하나만 글자로 남긴다
+                            ForEach(Crew.LEVELS.filter { !locked || $0.v == cur }, id: \.v) { l in
+                                if locked { Text(I18n.t(l.name)).font(.system(size: 14)).padding(.vertical, 6) } else {
                                 Button {
                                     if own || locked || l.v == cur { return }
                                     Task {
@@ -401,6 +403,7 @@ private struct RankEdit: View {
                                         .background(l.v == cur ? Sem.cur.accent.opacity(0.3) : Color.clear, in: Capsule())
                                         .overlay(Capsule().stroke(l.v == cur ? Sem.cur.accent : Sem.cur.line, lineWidth: 1))
                                 }.buttonStyle(.plain).disabled(own)
+                                }
                             }
                         }
                     }

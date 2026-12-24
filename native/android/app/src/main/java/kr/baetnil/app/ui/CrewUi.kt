@@ -296,6 +296,8 @@ private fun RankEdit(boatId: String, id: String, onClose: () -> Unit) {
                     Text(t(n), fontSize = 14.sp)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Crew.LEVELS.forEach { l ->
+                            // 옛 .lkro — 보기 전용이면 고른 것 하나만 글자로 남긴다
+                            if (locked) { if (l.v == cur) Text(t(l.name), fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp)); return@forEach }
                             FilterChip(l.v == cur, {
                                 if (own || locked || l.v == cur) return@FilterChip
                                 scope.launch {

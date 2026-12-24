@@ -126,10 +126,11 @@ fun PosLvRow(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
 
 // ── 이 항해의 항적 공개 (옛 앱 trkPubBox · trkPubToggle — www/index.html 35299~35328)
 //   ★ 공개 항해일지에 지나온 길을 보일지 항해마다 고른다. 출발·도착 근처는 가린다 (trkPublicLine).
-//   보기 전용이어도 스위치는 보인다 (옛 data-lkro) — 누르면 편집 모드로 바꿀지 묻는다 (옛 guardEdit).
+//   보기 전용이면 스위치는 흐리게 남고 눌리지 않는다 (옛 body.locked .notisw[data-lkro] — pointer-events:none · opacity .45).
 @Composable
 fun TrkPubBox(o: JsonObject, set: (JsonObject) -> Unit) {
     val b by Store.boat.collectAsState(initial = null)
+    val locked by Store.locked.collectAsState()
     if (Ride.isPlan(o)) return
     if (b == null || !Pub.pubOn(b, "voyage")) return
     val pts = (o["trk"] as? JsonArray)?.size ?: 0
@@ -150,7 +151,7 @@ fun TrkPubBox(o: JsonObject, set: (JsonObject) -> Unit) {
                 val x = JsonObject(o + ("pubTrk" to JsonPrimitive(!on)))
                 set(x); kr.baetnil.app.Trk.saveVoyage(x)      // 저장하면 공개 자료도 다시 올라간다 (옛 pushPublic)
             }
-        })
+        }, enabled = !locked)
     }
     if (on) Text(t("배의 계류 위치는 공개되지 않습니다. 가림 반경은 메뉴 › 계류장 › 공개설정에서 변경할 수 있습니다."),
         fontSize = 13.sp, lineHeight = 20.sp, color = greyColor())

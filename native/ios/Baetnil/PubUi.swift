@@ -182,7 +182,7 @@ struct TrkPubBox: View {
                             let x = cur.with(["pubTrk": !on])
                             set(x); Trk.saveVoyage(x)      // 저장하면 공개 자료도 다시 올라간다 (옛 pushPublic)
                         }
-                    })).labelsHidden()
+                    })).labelsHidden().disabled(st.locked).opacity(st.locked ? 0.45 : 1)   // 옛 body.locked .notisw[data-lkro]
                 }
                 if on {
                     Text(I18n.t("배의 계류 위치는 공개되지 않습니다. 가림 반경은 메뉴 › 계류장 › 공개설정에서 변경할 수 있습니다."))
