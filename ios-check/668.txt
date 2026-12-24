@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #668
+결과: failure
+커밋: 84a912c 새 앱: 옛 mrLeaveOk · NUM_FIELD — 기록 창 취소·뒤로는 고친 것이 있으면 묻고, 주유량·금액·시간·엔진…
+시작: 2026-12-24T14:00:15Z · 끝: 2026-12-24T14:15:17Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51599975795
+
+── 작업: build → cancelled
+
