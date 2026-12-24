@@ -437,6 +437,8 @@ object Store {
         var warn: String? = null      // 받기는 됐는데 일부가 안 된 것 — 끝에 「동기화됨」 대신 이것을 남긴다
         // 옛 retryBoatDels — 전에 지우다 만 배부터 (클라우드에 주인 없는 배 문서가 남지 않게)
         BoatDel.retry()
+        // ★★★ 옛 4.137 — 들어올 때 앞사람 배를 내린다. 반드시 받아오기 · 올리기보다 **먼저** (나중에 하면 앞사람 배를 내 것으로 올린다)
+        if (authUid != me) { authUid = me; unstashBoats(me); dropOtherBoats(me) }
         // ⓪ 로그인 전에 만든 배는 주인이 없다. 처음 로그인한 사람을 선주로 잡는다 (옛 앱 onAuth — 등급이 없으면 기본 등급을 깐다)
         for (b in db.recs().boats()) {
             val o = Json.parse(b.json).jsonObject
@@ -557,6 +559,31 @@ object Store {
         return n
     }
 
+    // ══ 옛 4.132 dropGuestBoats · 4.137 dropOtherBoats · stashBoat · unstashBoats — 뜻은 BoatDrop, 여기서는 Room 을 끼우고 뒤처리만
+    @Volatile private var authUid: String? = null      // 이번에 켠 뒤 본 계정 (옛 onAuth 가 한 번씩 부르던 자리)
+    fun signedOut(was: String?) { authUid = null; scope.launch { dropGuestBoats(was) } }
+    private val dropDb = object : BoatDrop.Db {
+        override suspend fun boats() = db.recs().boats()
+        override suspend fun hasPending(boatId: String) = db.recs().pending(boatId).isNotEmpty()
+        override suspend fun dropAll(boatId: String) { db.recs().dropBoatRecs(boatId); db.recs().dropBoatState(boatId); db.recs().dropBoat(boatId) }
+        override suspend fun dropBoatRow(boatId: String) = db.recs().dropBoat(boatId)
+        override suspend fun putBoat(b: Boat) = db.recs().putBoat(b)
+        override fun stashGet(): String? = prefs.getString("bt_stash", null)
+        override fun stashSet(v: String) { prefs.edit().putString("bt_stash", v).apply() }
+    }
+    private suspend fun dropBoatsDone(gone: List<String>) {
+        if (gone.isEmpty()) return
+        if (cur.value in gone) {
+            val first = db.recs().boats().firstOrNull()?.id
+            cur.value = first
+            prefs.edit().apply { if (first != null) putString("bt_curboat", first) else remove("bt_curboat") }.apply()
+        }
+        // 다시 로그인하면 처음부터 받아오게 한다 — 안 지우면 「바뀐 것 없음」 으로 보고 안 받아온다 (옛 clearSyncBase)
+        db.recs().boats().forEach { db.recs().dropBoatState(it.id) }
+    }
+    suspend fun dropGuestBoats(uid: String?): Int = BoatDrop.dropGuest(dropDb, uid).also { dropBoatsDone(it) }.size
+    private suspend fun dropOtherBoats(uid: String): Int = BoatDrop.dropOther(dropDb, uid).also { dropBoatsDone(it) }.size
+    private suspend fun unstashBoats(uid: String): Int = BoatDrop.unstash(dropDb, uid)
     // ══ 옛 FORMAT_FIXERS · runFormatFixers — 「형식을 바꿨으면 반드시 올린다」 를 한 곳에서.
     //   받아온 뒤에 이 차례로만 돈다: ckRepair → itemRepair → fuelMarkAt → voyHoursFill
     //   (5.24 — 옛 「지금 잔량」 의 때를 먼저 박고, 그 뒤에 빈 엔진 시간을 채운다. 거꾸로 하면 옛 잔량의 때를 엉뚱하게 되살린다)

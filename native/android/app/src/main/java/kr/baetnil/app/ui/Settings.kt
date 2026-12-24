@@ -133,7 +133,10 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     // ★ 8d — 내 프로필 · 회원번호 (옛 앱 openAccount · profCard · copyMyUid)
                     ProfCard()
                     OutlinedButton({
+                        val was = Auth.user()?.uid
                         Auth.out()
+                        // ★★★ 옛 4.132 — 로그아웃하면 남의 배는 이 기기에서 내린다 (내 배는 그대로)
+                        kr.baetnil.app.data.Store.signedOut(was)
                         kr.baetnil.app.data.Prof.drop()
                         kr.baetnil.app.data.Spots.wipeDevice()
                         kr.baetnil.app.Trk.boatChanged()

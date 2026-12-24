@@ -74,7 +74,10 @@ struct SettingsView: View {
                         Text(u.email ?? u.displayName ?? "")
                         ProfCard()
                         Button(I18n.t("로그아웃")) {
+                            let was = Login.user?.uid
                             Login.out()
+                            // ★★★ 옛 4.132 — 로그아웃하면 남의 배는 이 기기에서 내린다 (내 배는 그대로)
+                            Store.shared.signedOut(was)
                             Prof.drop()
                             Spots.shared.wipeDevice()
                             Trk.boatChanged()

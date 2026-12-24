@@ -434,6 +434,8 @@ final class Store: ObservableObject {
         if uid == nil, let b = cur { Task { @MainActor in _ = await Store.shared.fuelMarkAt(b); _ = Store.shared.voyHoursFill(b) } }
         guard let me = uid else { status = Photos.isOnline ? "로그인" : "오프라인 · 로컬"; lastErr = nil; return }
         if running { again = true; return }
+        // ★★★ 옛 4.137 — 들어올 때 앞사람 배를 내린다. 반드시 받아오기 · 올리기보다 **먼저**
+        if authUid != me { authUid = me; unstashBoats(me); dropOtherBoats(me) }
         claimSolo(me)
         running = true; again = false; status = "연결 중…"
         let cur = self.cur
@@ -747,6 +749,22 @@ final class Store: ObservableObject {
         }
     }
 
+    // ══ 옛 4.132 dropGuestBoats · 4.137 dropOtherBoats · stashBoat · unstashBoats — 뜻은 BoatDrop, 여기서는 GRDB 를 끼우고 뒤처리만
+    private var authUid: String?      // 이번에 켠 뒤 본 계정 (옛 onAuth 가 한 번씩 부르던 자리)
+    func signedOut(_ was: String?) { authUid = nil; dropGuestBoats(was) }
+    private func dropBoatsDone(_ gone: [String]) {
+        if gone.isEmpty { return }
+        let rows = (try? db.q.read { d in try BoatRow.fetchAll(d) }) ?? []
+        if let c = cur, gone.contains(c) {
+            cur = rows.first?.id
+            if let f = cur { UserDefaults.standard.set(f, forKey: "bt_curboat") } else { UserDefaults.standard.removeObject(forKey: "bt_curboat") }
+        }
+        // 다시 로그인하면 처음부터 받아오게 한다 (옛 clearSyncBase)
+        try? db.q.write { d in try d.execute(sql: "DELETE FROM syncstate") }
+    }
+    @discardableResult func dropGuestBoats(_ uid: String?) -> Int { let g = BoatDrop.dropGuest(BoatDropLocal(db), uid); dropBoatsDone(g); return g.count }
+    @discardableResult private func dropOtherBoats(_ uid: String) -> Int { let g = BoatDrop.dropOther(BoatDropLocal(db), uid); dropBoatsDone(g); return g.count }
+    @discardableResult private func unstashBoats(_ uid: String) -> Int { BoatDrop.unstash(BoatDropLocal(db), uid) }
     // ⓪ 로그인 전에 만든 배는 주인이 없다. 처음 로그인한 사람을 선주로 잡는다 (옛 앱 onAuth — 등급이 없으면 기본 등급을 깐다)
     private func claimSolo(_ me: String) {
         let nm = MyName.get()
