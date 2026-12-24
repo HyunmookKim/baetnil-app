@@ -215,11 +215,14 @@ struct WxView: View {
                                     cell(String(format: "%02d", cal.component(.hour, from: Date(timeIntervalSince1970: x.0 / 1000))))
                                         .frame(maxWidth: .infinity).background(isNight(x.0, cal) ? Color.black.opacity(0.22) : Color.clear)
                                     Text("➤").rotationEffect(.degrees((h.dir ?? 0) + 90)).foregroundStyle(windColor(h.wind ?? 0)).frame(height: 28).opacity(h.dir == nil ? 0 : 1)
-                                    cell(h.wind.map { "\(Int($0.rounded()))" } ?? "—", h.wind.map { windColor($0) })
-                                    cell(h.gust.map { "\(Int($0.rounded()))" } ?? "—")
-                                    cell(h.wave.map { String(format: "%.1f", $0) } ?? "—", h.wave.map { waveColor($0) })
-                                    cell(h.temp.map { "\(Int($0.rounded()))°" } ?? "—")
-                                    cell((h.rain ?? 0) > 0 ? String(format: "%.1f", h.rain!) : "·")
+                                    // 옛 표 — 값 칸은 굵게(.wcv), 돌풍·기온은 흐리게(.wcv.dim), 빈 칸은 「·」, 풍속은 그 색을 옅게 바탕에
+                                    if let k = h.wind { cell("\(Int(k.rounded()))", windColor(k), bold: true).frame(maxWidth: .infinity).background(windColor(k).opacity(Double(0x22) / 255.0)) }
+                                    else { cell("·", Self.noneC) }
+                                    cell(h.gust.map { "\(Int($0.rounded()))" } ?? "·", Self.dimC)
+                                    cell(h.wave.map { Oth.decL(String(format: "%.1f", $0)) } ?? "·", h.wave.map { waveColor($0) } ?? Self.noneC, bold: true)
+                                    cell(h.temp.map { "\(Int($0.rounded()))°" } ?? "·", Self.dimC)
+                                    // 옛 wxRainStyle — 안 오면 흐리게, 1mm · 5mm 를 넘을수록 짙게 (5mm 넘으면 바탕까지)
+                                    rainCell(h.rain ?? 0)
                                     if curOn { curCells(curs[k]) }
                                     cell(Wx.tideAt(x.0, tp).map { "\(Int(($0 * 100).rounded()))" } ?? "—")
                                 }
@@ -351,6 +354,15 @@ struct WxView: View {
             } else if !out.isEmpty { out[out.count - 1].n += 1 }
         }
         return out
+    }
+    private static let dimC = Color(red: Double(0x84) / 255.0, green: Double(0x89) / 255.0, blue: Double(0x8F) / 255.0)
+    private static let noneC = Color(red: Double(0x5A) / 255.0, green: Double(0x5F) / 255.0, blue: Double(0x66) / 255.0)
+    private func rainCell(_ rn: Double) -> some View {
+        let c: UInt32 = rn <= 0 ? 0x3A4652 : rn < 1 ? 0x7FA8C9 : rn < 5 ? 0x4FA3E3 : 0x2E86D4
+        let col = Color(red: Double((c >> 16) & 0xFF) / 255, green: Double((c >> 8) & 0xFF) / 255, blue: Double(c & 0xFF) / 255)
+        return cell(rn > 0 ? Oth.decL(String(format: "%.1f", rn)) : "·", col, bold: rn >= 1)
+            .padding(.horizontal, 4)
+            .background(rn >= 5 ? Color(red: 46.0 / 255.0, green: 134.0 / 255.0, blue: 212.0 / 255.0).opacity(0.16) : Color.clear, in: RoundedRectangle(cornerRadius: 5))
     }
     private func cell(_ s: String, _ c: Color? = nil, bold: Bool = false) -> some View {
         Text(s).font(.system(size: 13, weight: bold ? .bold : .regular)).foregroundStyle(c ?? .primary).lineLimit(1).frame(height: 28)

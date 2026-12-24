@@ -233,11 +233,19 @@ fun WxScreen(onLogin: () -> Unit) {
                         Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
                             h.dir?.let { Text("➤", Modifier.rotate((it + 90).toFloat()), color = windColor(h.wind ?: 0.0)) }
                         }
-                        Cell(h.wind?.let { Math.round(it).toString() } ?: "—", color = h.wind?.let { windColor(it) })
-                        Cell(h.gust?.let { Math.round(it).toString() } ?: "—")
-                        Cell(h.wave?.let { "%.1f".format(it) } ?: "—", color = h.wave?.let { waveColor(it) })
-                        Cell(h.temp?.let { Math.round(it).toString() + "°" } ?: "—")
-                        Cell(h.rain?.takeIf { it > 0 }?.let { "%.1f".format(it) } ?: "·")
+                        // 옛 표 — 값 칸은 굵게(.wcv), 돌풍·기온은 흐리게(.wcv.dim), 빈 칸은 「·」, 풍속은 그 색을 옅게 바탕에
+                        val dimC = Color(0xFF84898F); val noneC = Color(0xFF5A5F66)
+                        h.wind?.let { k -> Box(Modifier.background(windColor(k).copy(alpha = 0x22 / 255f))) { Cell(Math.round(k).toString(), color = windColor(k), w = FontWeight.Bold) } }
+                            ?: Cell("·", color = noneC)
+                        Cell(h.gust?.let { Math.round(it).toString() } ?: "·", color = dimC, w = FontWeight.SemiBold)
+                        Cell(h.wave?.let { Oth.decL("%.1f".format(java.util.Locale.US, it)) } ?: "·", color = h.wave?.let { waveColor(it) } ?: noneC, w = FontWeight.Bold)
+                        Cell(h.temp?.let { Math.round(it).toString() + "°" } ?: "·", color = dimC, w = FontWeight.SemiBold)
+                        // 옛 wxRainStyle — 안 오면 흐리게, 1mm · 5mm 를 넘을수록 짙게 (5mm 넘으면 바탕까지)
+                        val rn = h.rain ?: 0.0
+                        Box(Modifier.padding(horizontal = 4.dp).then(if (rn >= 5) Modifier.background(Color(0x292E86D4), RoundedCornerShape(5.dp)) else Modifier)) {
+                            Cell(if (rn > 0) Oth.decL("%.1f".format(java.util.Locale.US, rn)) else "·", w = if (rn >= 1) FontWeight.Bold else FontWeight.SemiBold,
+                                color = Color(if (rn <= 0) 0xFF3A4652 else if (rn < 1) 0xFF7FA8C9 else if (rn < 5) 0xFF4FA3E3 else 0xFF2E86D4))
+                        }
                         if (curOn) {
                             val cc = curs[i]
                             Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
@@ -289,9 +297,9 @@ fun WxScreen(onLogin: () -> Unit) {
 }
 
 @Composable
-private fun Cell(s: String, bold: Boolean = false, color: Color? = null) =
+private fun Cell(s: String, bold: Boolean = false, color: Color? = null, w: FontWeight? = null) =
     Box(Modifier.height(28.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Text(s, fontSize = 13.sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, color = color ?: MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 1)
+        Text(s, fontSize = 13.sp, fontWeight = w ?: if (bold) FontWeight.Bold else FontWeight.Normal, color = color ?: MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 1)
     }
 
 private fun isNight(wx: JsonObject?, x: LocalDateTime): Boolean {
