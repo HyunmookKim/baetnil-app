@@ -38,11 +38,29 @@ object Wx {
         runCatching { tide.value = Json.parse(File(dir, "tide.json").readText()).jsonObject }
     }
 
-    private fun get(u: String): JsonElement? = runCatching {
-        val c = URL(u).openConnection() as HttpURLConnection
-        c.connectTimeout = 15000; c.readTimeout = 30000
-        c.inputStream.bufferedReader().use { Json.parse(it.readText()) }
-    }.getOrNull()
+    // 옛 wxGetJson — 예보 서버가 한참 대답이 없다가 몇 분 뒤 오는 일이 있다. 실패하면 **한 번 더** 묻는다.
+    //   400번대(429 너무 많이 물음 제외)는 다시 물어도 같으니 안 묻는다.
+    private fun get(u: String): JsonElement? {
+        for (i in 0 until 2) {
+            try {
+                val c = URL(u).openConnection() as HttpURLConnection
+                c.connectTimeout = 15000; c.readTimeout = 30000
+                val code = c.responseCode
+                if (code in 200..299) return c.inputStream.bufferedReader().use { Json.parse(it.readText()) }
+                if (code in 400..499 && code != 429) return null
+            } catch (_: Exception) {}
+        }
+        return null
+    }
+    // 옛 wxCacheUsable — 담아 둔 예보는 그 예보가 다룬 시각이 남아 있는 동안 쓴다 (껍데기는 안 쓴다)
+    private fun usable(o: JsonObject?): Boolean = runCatching {
+        val w = o?.get("w") as? JsonObject ?: return false
+        val times = ((w["hourly"] as? JsonObject)?.get("time") as? JsonArray)?.map { it.jsonPrimitive.content } ?: return false
+        if (times.isEmpty()) return false
+        val off = (w["utc_offset_seconds"] as? JsonPrimitive)?.intOrNull ?: 0
+        val t0 = LocalDateTime.parse(times[0]).toEpochSecond(ZoneOffset.ofTotalSeconds(off)) * 1000
+        System.currentTimeMillis() < t0 + (times.size - 1) * 3600_000L
+    }.getOrDefault(false)
 
     suspend fun load(lat: Double, lon: Double) = withContext(Dispatchers.IO) {
         val ll = "latitude=" + "%.4f".format(java.util.Locale.US, lat) + "&longitude=" + "%.4f".format(java.util.Locale.US, lon)
@@ -55,7 +73,11 @@ object Wx {
     }
     private fun load0(lat: Double, lon: Double, base: String, mar: String) {
         val a = get(base); var b = get(mar)
-        if (a == null && b == null) { err.value = true; return }
+        // 옛 wxStubFromMarine — 예보는 못 받았어도 물결을 받았으면 물결·물때는 보여 준다 (시간 축이 없으면 못 받은 것이다)
+        val bTimes = (((b as? JsonObject)?.get("hourly") as? JsonObject)?.get("time") as? JsonArray)?.size ?: 0
+        if (a == null && bTimes == 0) { err.value = true; return }
+        // ★ 5.58 — 예보를 못 받았다. 보여 주던(담아 둔) 진짜 예보가 이 자리 것이고 아직 쓸 수 있으면 그대로 둔다(껍데기로 바꾸지 않는다)
+        if (a == null && isFor(wx.value, lat, lon) && usable(wx.value)) { err.value = false; return }
         err.value = false
         // ★ 옛 wxFetch — 그 자리에 물결 칸이 비어 오면 둘레에서 가장 가까운 바다 칸을 쓴다 (옛 wxMarineNear)
         if (!hasWave(b)) runCatching { marineNear(lat, lon) }.getOrNull()?.let { b = it }
@@ -66,7 +88,7 @@ object Wx {
         }
         val o = buildJsonObject { put("w", a ?: JsonNull); put("m", b ?: JsonNull); put("lat", lat); put("lon", lon); put("at", System.currentTimeMillis()) }
         wx.value = o
-        runCatching { File(dir, "wx.json").writeText(Json.str(o)) }
+        if (a != null) runCatching { File(dir, "wx.json").writeText(Json.str(o)) }      // ★ 5.58 — 껍데기는 안 담는다
     }
 
     // ★ 옛 WX_RING_R · wxRingPts · wxHasWave · wxMarineNear — 도(°) 대략 4·9·14·22km 둘레, 30° 마다

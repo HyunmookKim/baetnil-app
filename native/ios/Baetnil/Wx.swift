@@ -30,8 +30,24 @@ final class Wx: ObservableObject {
 
     nonisolated private static func get(_ u: String) async -> Data? {
         if u.hasPrefix(DataFetch.SITE) { return await DataFetch.data(u).1 }      // 옛 5.69 dataFetch — 늦으면 깃허브 원본에서도
-        guard let url = URL(string: u), let (d, r) = try? await URLSession.shared.data(from: url), (r as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return d
+        // 옛 wxGetJson — 예보 서버가 한참 대답이 없다가 몇 분 뒤 오는 일이 있다. 실패하면 **한 번 더** 묻는다.
+        //   400번대(429 너무 많이 물음 제외)는 다시 물어도 같으니 안 묻는다.
+        guard let url = URL(string: u) else { return nil }
+        for _ in 0..<2 {
+            guard let (d, r) = try? await URLSession.shared.data(from: url) else { continue }
+            let code = (r as? HTTPURLResponse)?.statusCode ?? 0
+            if (200..<300).contains(code) { return d }
+            if (400..<500).contains(code) && code != 429 { return nil }
+        }
+        return nil
+    }
+    // 옛 wxCacheUsable — 담아 둔 예보는 그 예보가 다룬 시각이 남아 있는 동안 쓴다 (껍데기는 안 쓴다)
+    nonisolated private static func usable(_ o: [String: Any]?) -> Bool {
+        guard let w = o?["w"] as? [String: Any], let times = (w["hourly"] as? [String: Any])?["time"] as? [String], let first = times.first else { return false }
+        let off = (w["utc_offset_seconds"] as? NSNumber)?.intValue ?? 0
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd'T'HH:mm"; f.timeZone = TimeZone(secondsFromGMT: off)
+        guard let t0 = f.date(from: first) else { return false }
+        return Date() < t0.addingTimeInterval(Double(times.count - 1) * 3600)
     }
 
     func load(_ lat: Double, _ lon: Double) async {
@@ -44,7 +60,11 @@ final class Wx: ObservableObject {
         let (da, db) = await (a, b)
         let ja = da.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
         let jb = db.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
-        if ja == nil && jb == nil { err = true; return }
+        // 옛 wxStubFromMarine — 예보는 못 받았어도 물결을 받았으면 물결·물때는 보여 준다 (시간 축이 없으면 못 받은 것이다)
+        let bTimes = ((jb?["hourly"] as? [String: Any])?["time"] as? [Any])?.count ?? 0
+        if ja == nil && bTimes == 0 { err = true; return }
+        // ★ 5.58 — 예보를 못 받았다. 보여 주던(담아 둔) 진짜 예보가 이 자리 것이고 아직 쓸 수 있으면 그대로 둔다(껍데기로 바꾸지 않는다)
+        if ja == nil && Wx.isFor(wx, lat, lon) && Wx.usable(wx) { err = false; return }
         err = false
         var jm: [String: Any]? = jb
         // ★ 옛 wxFetch — 그 자리에 물결 칸이 비어 오면 둘레에서 가장 가까운 바다 칸을 쓴다 (옛 wxMarineNear)
@@ -61,7 +81,7 @@ final class Wx: ObservableObject {
         let mv: Any = jm ?? NSNull()
         let o: [String: Any] = ["w": wv, "m": mv, "lat": lat, "lon": lon, "at": Date().timeIntervalSince1970 * 1000]
         wx = o
-        if let d = try? JSONSerialization.data(withJSONObject: o) { try? d.write(to: dir.appendingPathComponent("wx.json")) }
+        if ja != nil, let d = try? JSONSerialization.data(withJSONObject: o) { try? d.write(to: dir.appendingPathComponent("wx.json")) }      // ★ 5.58 — 껍데기는 안 담는다
     }
 
     // ★ 옛 WX_RING_R · wxRingPts · wxHasWave · wxMarineNear — 도(°) 대략 4·9·14·22km 둘레, 30° 마다
