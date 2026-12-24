@@ -241,7 +241,7 @@ internal fun ItemEdit(e: JsonObject, all: List<JsonObject>, isNew: Boolean = fal
                 else FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     photos.forEachIndexed { i, p -> Thumb(p, 42, { view = i }, { photos = photos.filterIndexed { j, _ -> j != i } }) }
                 }
-                if (!inBox) Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(box, { box = it }); Text(t("상자")) }
+                if (!inBox) Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(box, { box = it }); Text(t("📦 상자/공구함 (안에 물품 추가 가능)")) }     // 옛 #boxChkWrap
                 err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },

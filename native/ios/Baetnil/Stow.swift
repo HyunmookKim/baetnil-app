@@ -209,7 +209,7 @@ struct ItemEditView: View {
                         }
                     }
                 }
-                if e.s("parentId") == nil { Toggle(I18n.t("상자"), isOn: $box) }
+                if e.s("parentId") == nil { Toggle(I18n.t("📦 상자/공구함 (안에 물품 추가 가능)"), isOn: $box) }     // 옛 #boxChkWrap
                 if let err { Text(err).foregroundStyle(.red) }
                 if !isNew { Button(I18n.t("삭제"), role: .destructive) { Store.shared.deleteItems([e.id], all: all); onClose() } }
             }
