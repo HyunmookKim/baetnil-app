@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #307
+워크플로: 새 앱 빌드 (native-build) #308
 결과: cancelled
-커밋: 6e07f66 새 앱: 옛 renderContacts — 연락처 목록 한 줄에 「전화 걸기 · 메일 · 사이트」 단추(적힌 것만), 둘째 …
-시작: 2026-12-24T17:13:58Z · 끝: 2026-12-24T17:17:01Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51632241268
+커밋: d7004c7 새 앱: 옛 renderContacts 문서 줄 — 이름 옆 「{n}일 지남」(빨강) · 「{n}일 남음」(노랑) · 사진 …
+시작: 2026-12-24T17:16:49Z · 끝: 2026-12-24T17:19:18Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51632704497
 
 ── 작업: android → cancelled
   1. Set up job → success
