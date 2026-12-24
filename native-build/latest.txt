@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #312
+워크플로: 새 앱 빌드 (native-build) #313
 결과: failure
-커밋: 3b776d5 새 앱: 옛 renderContacts — 연락처 · 문서가 비었을 때는 안내 한 줄만, 추가 단추는 오른쪽 아래 + 하나 …
-시작: 2026-12-24T18:07:39Z · 끝: 2026-12-24T18:22:41Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51640673027
+커밋: 3b776d5 새 앱 빌드
+시작: 2026-12-24T18:33:18Z · 끝: 2026-12-24T18:48:21Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51644673260
 
 ── 작업: ios → cancelled
 
