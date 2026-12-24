@@ -29,7 +29,6 @@ struct StowView: View {
     @ObservedObject private var lkOn = LkEdit.shared
     @State private var q = ""
     @State private var srShow = false     // 옛 sRes.style.display — 결과를 누르면 닫히고, 글을 고치면 다시 뜬다
-    @State private var sort = "name"
     @State private var edit: J?
     @State private var isNew = false
 
@@ -60,8 +59,8 @@ struct StowView: View {
                     if view == "map" { mv.cancel(); mv.open = nil; mv.inBox = nil }
                     mv.view = view == "map" ? "list" : "map"
                 }.buttonStyle(.bordered)
-                Menu { ForEach(SORT_MODES, id: \.0) { k, v in Button(I18n.t(v)) { sort = k } } }
-                    label: { Text(I18n.t(SORT_MODES.first { $0.0 == sort }!.1) + " ▾") }.buttonStyle(.bordered)
+                Menu { ForEach(SORT_MODES, id: \.0) { k, v in Button(I18n.t(v)) { mv.sort = k } } }
+                    label: { Text(I18n.t(SORT_MODES.first { $0.0 == mv.sort }!.1) + " ▾") }.buttonStyle(.bordered)
                 // 옛 #pickTab · #lkEditTab — 편집 중일 때만 (.edt)
                 if !st.locked { Button(I18n.t("선택")) { mv.pickStart(nil) }.buttonStyle(.bordered) }
                 if !st.locked && view == "map" { lkTab() }
@@ -101,11 +100,11 @@ struct StowView: View {
                                 // 옛 renderList [+ 추가] — 도면으로 가서 그 칸을 연다
                                 Button("+ " + I18n.t("추가")) { mv.inBox = nil; mv.open = l.id; mv.view = "map" }.buttonStyle(.borderless)
                             }
-                            let top = sortItems(its.filter { $0.s("lockerId") == l.id && $0.s("parentId") == nil }, sort)
+                            let top = sortItems(its.filter { $0.s("lockerId") == l.id && $0.s("parentId") == nil }, mv.sort)
                             if top.isEmpty { Text("—").foregroundStyle(.secondary) }
                             ForEach(top) { it in
                                 ListRow(it: it, child: false, locked: st.locked, items: its) { isNew = false; edit = it }
-                                if it.b("box") { ForEach(sortItems(its.filter { $0.s("parentId") == it.id }, sort)) { c in
+                                if it.b("box") { ForEach(sortItems(its.filter { $0.s("parentId") == it.id }, mv.sort)) { c in
                                     ListRow(it: c, child: true, locked: st.locked, items: its) { isNew = false; edit = c }
                                 } }
                             }
@@ -119,9 +118,9 @@ struct StowView: View {
                     Section {
                         Text("▸ " + I18n.t("수납칸을 찾지 못한 물품"))
                         Text(I18n.t("기록은 그대로 있습니다. 도면에서 칸을 만든 뒤 [이동]으로 옮겨 주세요.")).font(.caption)
-                        ForEach(sortItems(strayTop, sort)) { it in
+                        ForEach(sortItems(strayTop, mv.sort)) { it in
                             ListRow(it: it, child: false, locked: st.locked, items: its) { isNew = false; edit = it }
-                            if it.b("box") { ForEach(sortItems(its.filter { $0.s("parentId") == it.id }, sort)) { c in
+                            if it.b("box") { ForEach(sortItems(its.filter { $0.s("parentId") == it.id }, mv.sort)) { c in
                                 ListRow(it: c, child: true, locked: st.locked, items: its) { isNew = false; edit = c }
                             } }
                         }

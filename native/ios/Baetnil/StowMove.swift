@@ -15,6 +15,7 @@ final class StowMv: ObservableObject {
     @Published var moveId: String? = nil        // 옛 moveId — 칸 차림에서 이름으로 옮기는 중
     @Published var mergeId: String? = nil       // 옛 mergeId
     @Published var pickOn = false               // 옛 pickOn — 선택 모드
+    @Published var sort = "name"                // 옛 sortMode — 목록과 칸 차림이 같은 줄 세우기를 쓴다 (sortMenu → renderPanelItems · renderList)
     @Published var pickSet: [String] = []       // 고른 차례대로 (합치기는 맨 처음 것이 남는다)
     @Published var focus: MvFocus? = nil        // 옛 mapFocusLocker — 확대할 칸
     @Published var hl: String? = nil            // 옛 hlId — 검색에서 고른 물품을 칸 차림에서 2.5초 노랗게

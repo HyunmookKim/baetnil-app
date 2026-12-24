@@ -40,6 +40,7 @@ object StowMv {
     val moveId = MutableStateFlow<String?>(null)     // 옛 moveId — 칸 차림에서 이름으로 옮기는 중
     val mergeId = MutableStateFlow<String?>(null)    // 옛 mergeId
     val pickOn = MutableStateFlow(false)             // 옛 pickOn — 선택 모드
+    val sort = MutableStateFlow("name")              // 옛 sortMode — 목록과 칸 차림이 같은 줄 세우기를 쓴다 (sortMenu → renderPanelItems · renderList)
     val pickSet = MutableStateFlow<List<String>>(emptyList())   // 고른 차례대로 (합치기는 맨 처음 것이 남는다)
     val focus = MutableStateFlow<Pair<String, Long>?>(null)    // 옛 mapFocusLocker — 확대할 칸
     val hl = MutableStateFlow<String?>(null)          // 옛 hlId — 검색에서 고른 물품을 칸 차림에서 2.5초 노랗게

@@ -861,7 +861,8 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
     var add by remember { mutableStateOf(false) }
     val box = inBox?.let { b -> items.firstOrNull { it.s("id") == b } }
     if (inBox != null && box == null) StowMv.inBox.value = null
-    val list = sortItems(if (box != null) items.filter { it.s("parentId") == inBox } else items.filter { it.s("lockerId") == lid && it.s("parentId") == null }, "name")
+    val sortMode by StowMv.sort.collectAsState()      // 옛 renderPanelItems — sortItems(currentList()) 는 지금 고른 줄 세우기를 쓴다
+    val list = sortItems(if (box != null) items.filter { it.s("parentId") == inBox } else items.filter { it.s("lockerId") == lid && it.s("parentId") == null }, sortMode)
     val zl = t(l.s("zone") ?: "") + " · " + t(l.s("label") ?: "")
     val stray = items.count { val k = it.s("lockerId"); k == null || lockers.none { x -> x.s("id") == k } }
     fun path(it: JsonObject): String {

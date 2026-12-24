@@ -960,7 +960,7 @@ private struct LockerPanel: View {
         let inBox = mv.inBox
         let look = store.theme
         let box = inBox.flatMap { b in items.first { $0.id == b } }
-        let list = sortItems(box != nil ? items.filter { $0.s("parentId") == inBox } : items.filter { $0.s("lockerId") == l.id && $0.s("parentId") == nil }, "name")
+        let list = sortItems(box != nil ? items.filter { $0.s("parentId") == inBox } : items.filter { $0.s("lockerId") == l.id && $0.s("parentId") == nil }, mv.sort)   // 옛 renderPanelItems — 지금 고른 줄 세우기
         let zl = I18n.t(l.s("zone") ?? "") + " · " + I18n.t(l.s("label") ?? "")
         let stray = items.filter { x in guard let k = x.s("lockerId") else { return true }; return !lockers.contains { $0.id == k } }.count
         VStack(alignment: .leading, spacing: 0) {

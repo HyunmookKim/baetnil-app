@@ -47,7 +47,7 @@ fun Stow() {
     val lockers by Store.recs("lockers").collectAsState(initial = emptyList())
     val locked by Store.locked.collectAsState()
     var q by remember { mutableStateOf("") }
-    var sort by remember { mutableStateOf("name") }
+    val sort by StowMv.sort.collectAsState()
     var sortOpen by remember { mutableStateOf(false) }
     var edit by remember { mutableStateOf<JsonObject?>(null) }
     var addTo by remember { mutableStateOf<JsonObject?>(null) }
@@ -78,7 +78,7 @@ fun Stow() {
             Box {
                 OutlinedButton({ sortOpen = true }) { Text(t(SORT_MODES.first { it.first == sort }.second) + " ▾") }
                 DropdownMenu(sortOpen, { sortOpen = false }) {
-                    SORT_MODES.forEach { (k, v) -> DropdownMenuItem({ Text(t(v)) }, { sort = k; sortOpen = false }) }
+                    SORT_MODES.forEach { (k, v) -> DropdownMenuItem({ Text(t(v)) }, { StowMv.sort.value = k; sortOpen = false }) }
                 }
             }
             // 옛 #pickTab · #lkEditTab — 편집 중일 때만 (.edt)
