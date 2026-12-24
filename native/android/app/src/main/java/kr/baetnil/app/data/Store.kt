@@ -56,7 +56,13 @@ object Store {
         // ★ 항적은 지금 배의 항해에만 적힌다 — 배를 바꾸기 전에 멈춰야 점이 남는다 (옛 앱 switchBoat)
         if (cur.value != null && cur.value != id) kr.baetnil.app.Trk.boatPicking(id)
         cur.value = id; prefs.edit().putString("bt_curboat", id).apply(); kick() }
-    fun setLocked(v: Boolean) { locked.value = v; prefs.edit().putBoolean("bt_locked", v).apply() }
+    // ★★★ 옛 toggleLock 4.100 — 보기 전용으로 바꾸면 하던 수정이 다 취소된다 (이동 · 합침 · 고르기가 켜진 채 남으면 도면을 누를 때 엉뚱하게 옮겨진다).
+    //   편집으로 풀면 옛 cloudSeedCheck — 클라우드가 비었는지 다시 본다 (서버 맞추기가 묻는다)
+    fun setLocked(v: Boolean) {
+        locked.value = v; prefs.edit().putBoolean("bt_locked", v).apply()
+        if (v) kr.baetnil.app.ui.StowMv.run { pick.value = null; moveId.value = null; mergeId.value = null; pickOn.value = false; pickSet.value = emptyList() }
+        else kick()
+    }
     fun setLook(k: String, v: String) {
         if (k == "theme") { theme.value = v; prefs.edit().putString("bt_theme", v).apply() }
         if (k == "size") { size.value = v; prefs.edit().putString("bt_fs", v).apply() }

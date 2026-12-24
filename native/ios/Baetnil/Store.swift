@@ -70,7 +70,13 @@ final class Store: ObservableObject {
         // ★ 항적은 지금 배의 항해에만 적힌다 — 배를 바꾸기 전에 멈춰야 점이 남는다 (옛 앱 switchBoat)
         if let c = cur, c != id { Trk.boatPicking(id) }
         cur = id; UserDefaults.standard.set(id, forKey: "bt_curboat"); kick() }
-    func setLocked(_ v: Bool) { locked = v; UserDefaults.standard.set(v, forKey: "bt_locked") }
+    // ★★★ 옛 toggleLock 4.100 — 보기 전용으로 바꾸면 하던 수정이 다 취소된다 (이동 · 합침 · 고르기가 켜진 채 남으면 도면을 누를 때 엉뚱하게 옮겨진다).
+    //   편집으로 풀면 옛 cloudSeedCheck — 클라우드가 비었는지 다시 본다 (서버 맞추기가 묻는다)
+    func setLocked(_ v: Bool) {
+        locked = v; UserDefaults.standard.set(v, forKey: "bt_locked")
+        if v { let m = StowMv.shared; m.pick = nil; m.moveId = nil; m.mergeId = nil; m.pickOn = false; m.pickSet = [] }
+        else { kick() }
+    }
 
     private var uid: String? { FirebaseApp.app() != nil ? FirebaseAuth.Auth.auth().currentUser?.uid : nil }
 
