@@ -51,7 +51,7 @@ struct MaintFoot: View {
     }
 }
 
-// ★ 옛 앱 runOnBox — 엔진이 돌고 있을 때 창 맨 위. 보기 전용이어도 단추를 감추지 않는다 (누르면 편집 중으로 바꿀지 묻는다)
+// ★ 옛 앱 runOnBox — 엔진이 돌고 있을 때 창 맨 위. 「지금 껐습니다」 는 class edt 라 보기 전용이면 감춰진다 (옛 body.locked .edt) — 예전 설명: (누르면 편집 중으로 바꿀지 묻는다)
 struct RunOnBox: View {
     let o: J
     let set: (J) -> Void
@@ -72,7 +72,7 @@ struct RunOnBox: View {
                     Text(I18n.tsub("{h}시간이 넘었습니다. 엔진 끄는 것을 잊으셨다면 시각을 수정해 주세요.", ["h": Kinds.RUN_MAXH]))
                         .foregroundStyle(OldColor.of(0xE4756A, look)).multilineTextAlignment(.center)
                 }
-                Button {
+                if !store.locked { Button {
                     let start = o, done = set
                     Task { @MainActor in
                         if !(await needEdit("엔진 가동을 마칩니다.")) { return }
@@ -81,7 +81,7 @@ struct RunOnBox: View {
                         Store.shared.put("runs", x); done(x)
                         if let m = Logic.runMins(x) { Say.tell(I18n.tsub("엔진을 껐습니다. 가동 시간 {v}", ["v": Logic.durText(m / 60)]), kind: "good") }
                     }
-                } label: { Text(I18n.t("지금 껐습니다")).frame(maxWidth: .infinity) }.buttonStyle(.ok)
+                } label: { Text(I18n.t("지금 껐습니다")).frame(maxWidth: .infinity) }.buttonStyle(.ok) }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)

@@ -52,12 +52,13 @@ fun MaintFoot(o: JsonObject) {
     if (h.isNotEmpty()) Text(t("이력") + ": " + h.joinToString(" · "), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-// ★ 옛 앱 runOnBox — 엔진이 돌고 있을 때 창 맨 위. 보기 전용이어도 단추를 감추지 않는다 (누르면 편집 중으로 바꿀지 묻는다)
+// ★ 옛 앱 runOnBox — 엔진이 돌고 있을 때 창 맨 위. 「지금 껐습니다」 는 class edt 라 보기 전용이면 감춰진다 (옛 body.locked .edt)
 @Composable
 fun RunOnBox(o: JsonObject, set: (JsonObject) -> Unit) {
     if (!Logic.runOn(o)) return
     val look = lookOf(Store.theme.collectAsState().value)
     val scope = rememberCoroutineScope()
+    val locked by Store.locked.collectAsState()
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() } }
     val min = Logic.runMins(o, now)
@@ -68,7 +69,7 @@ fun RunOnBox(o: JsonObject, set: (JsonObject) -> Unit) {
             Text(if (min != null) Logic.durText(min / 60.0).ifEmpty { t("0분") } else "—", fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Text(I18n.tsub("{d} {t}부터", mapOf("d" to (o.s("date") ?: ""), "t" to Logic.hm(o.s("time") ?: ""))), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (long) Text(I18n.tsub("{h}시간이 넘었습니다. 엔진 끄는 것을 잊으셨다면 시각을 수정해 주세요.", mapOf("h" to Kinds.RUN_MAXH)), color = OldColor.of(0xE4756A, look))
-            OkButton({ scope.launch {
+            if (!locked) OkButton({ scope.launch {
                 if (!needEdit("엔진 가동을 마칩니다.")) return@launch
                 // 옛 앱 runStop — 끈 시각을 찍고 가동시간을 셈해 넣고 바로 저장한다
                 val x = Kinds.runSync(JsonObject(o + mapOf("endDate" to JsonPrimitive(today()), "endTime" to JsonPrimitive(nowHM()), "on" to JsonPrimitive(false))))

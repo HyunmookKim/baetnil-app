@@ -116,9 +116,10 @@ struct WxView: View {
                 } else {
                     Button { useGps() } label: { Text(I18n.t("현재 위치 다시 시도")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.bordered)
                 }
-                Button {
+                // 옛 body.locked [onclick*="needEdit("] — 보기 전용이면 감춘다
+                if !st.locked { Button {
                     Task { @MainActor in if await needEdit("날씨 지점을 추가합니다.") { editing = nil; page = "pick" } }
-                } label: { Text(I18n.t("지점 직접 추가")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.bordered)
+                } label: { Text(I18n.t("지점 직접 추가")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.bordered) }
             }.padding(.top, 6)
         }.padding(16).frame(maxWidth: .infinity).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
     }

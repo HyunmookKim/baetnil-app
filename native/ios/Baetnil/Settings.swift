@@ -114,7 +114,8 @@ struct SettingsView: View {
                             // 배 정보 — 이름 · 종류 · 홈포트 · 지도 위치 · 제조사 · 모델 · 연식
                             Button(I18n.t("정보")) { info = b.id }.buttonStyle(.borderless)
                             // 옛 openFleet — 선주에게만 [삭제] (감추지 않는다 — 누르면 잠금을 되묻는다)
-                            if BoatDel.canDel(b) { Button { askDel(b) } label: { Text(I18n.t("삭제")).foregroundStyle(Sem.cur.red) }.buttonStyle(.borderless) }
+                            // 옛 openFleet — class edt 라 보기 전용이면 감춰진다 (옛 body.locked .edt)
+                            if BoatDel.canDel(b) && !st.locked { Button { askDel(b) } label: { Text(I18n.t("삭제")).foregroundStyle(Sem.cur.red) }.buttonStyle(.borderless) }
                         }
                     }
                     Button(I18n.t("+ 배 등록하기")) { onNewBoat() }

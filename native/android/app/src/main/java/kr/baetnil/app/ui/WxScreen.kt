@@ -117,7 +117,8 @@ fun WxScreen(onLogin: () -> Unit) {
                         noYes -> OkButton({ useGps() }, Modifier.heightIn(min = 48.dp)) { Text(t("동의하기"), fontSize = 16.sp) }
                         else -> OutlinedButton({ useGps() }, Modifier.heightIn(min = 48.dp)) { Text(t("현재 위치 다시 시도"), fontSize = 16.sp) }
                     }
-                    OutlinedButton({ scope.launch { if (needEdit("날씨 지점을 추가합니다.")) { editing = null; page = "pick" } } },
+                    // 옛 body.locked [onclick*="needEdit("] — 보기 전용이면 감춘다
+                    if (!locked) OutlinedButton({ scope.launch { if (needEdit("날씨 지점을 추가합니다.")) { editing = null; page = "pick" } } },
                         Modifier.heightIn(min = 48.dp)) { Text(t("지점 직접 추가"), fontSize = 16.sp) }
                 }
             } }

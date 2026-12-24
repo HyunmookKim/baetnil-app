@@ -71,8 +71,9 @@ fun FuelScreen() {
     val mark = if (last == null) "—" else if (last.kind == "full") "F"
         else if (last.gauge.isNotEmpty()) Fuel.gaugeShow(last.gauge) else Math.round(last.level ?: 0.0).toString() + " L"
 
-    fun editLeft() = scope.launch { if (needEdit("현재 잔량을 입력합니다.")) form = FForm("left") }
-    fun editLph() = scope.launch { if (needEdit("연료 소비량을 수정합니다.")) form = FForm("lph") }
+    // 옛 body.locked .stat.tapstat — 보기 전용이면 숫자 칸은 눌리지 않는다
+    fun editLeft() { if (locked) return; scope.launch { if (needEdit("현재 잔량을 입력합니다.")) form = FForm("left") } }
+    fun editLph() { if (locked) return; scope.launch { if (needEdit("연료 소비량을 수정합니다.")) form = FForm("lph") } }
 
     // 셈 설명 줄들 (옛 notes)
     val notes = remember(m, boat, voy, mineLph, mineLeft, gauge, goH) {

@@ -89,6 +89,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
     val scope = rememberCoroutineScope()
     val restore = rememberRestore()
     var delName by remember { mutableStateOf<JsonObject?>(null) }
+    val lockedNow by Store.locked.collectAsState()
     // 옛 askDelBoat — 되돌릴 수 없으므로 무엇이 사라지는지 정확히 알린다. 그 뒤 배 이름을 그대로 적어야 지운다
     fun askDel(b: JsonObject) = scope.launch {
         val id = b.s("id") ?: return@launch
@@ -166,8 +167,8 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                         }
                         if (b.s("id") == cur) Text(t("보는 중"), fontSize = 12.sp)
                         TextButton({ Store.pick(b.s("id")!!); page = "info:" + b.s("id") }) { Text(t("정보")) }
-                        // 옛 openFleet — 선주에게만 [삭제] (감추지 않는다 — 누르면 잠금을 되묻는다)
-                        if (kr.baetnil.app.data.BoatDel.canDel(b)) TextButton({ askDel(b) }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
+                        // 옛 openFleet — 선주에게만 [삭제]. class edt 라 보기 전용이면 감춰진다 (옛 body.locked .edt)
+                        if (kr.baetnil.app.data.BoatDel.canDel(b) && !lockedNow) TextButton({ askDel(b) }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

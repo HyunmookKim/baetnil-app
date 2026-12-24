@@ -149,8 +149,9 @@ struct FuelView: View {
         }
     }
 
-    private func editLeft() { Task { @MainActor in if await needEdit("현재 잔량을 입력합니다.") { form = FForm(id: "left") } } }
-    private func editLph() { Task { @MainActor in if await needEdit("연료 소비량을 수정합니다.") { form = FForm(id: "lph") } } }
+    // 옛 body.locked .stat.tapstat — 보기 전용이면 숫자 칸은 눌리지 않는다
+    private func editLeft() { if st.locked { return }; Task { @MainActor in if await needEdit("현재 잔량을 입력합니다.") { form = FForm(id: "left") } } }
+    private func editLph() { if st.locked { return }; Task { @MainActor in if await needEdit("연료 소비량을 수정합니다.") { form = FForm(id: "lph") } } }
 
     // 셈 설명 줄들 (옛 notes) — 0 보통 · 1 굵은 주의 · 2 L/시간 되돌리기 · 3 잔량 되돌리기 · 4 연료 탱크 입력
     private static func notes(_ m: Fuel.Model, _ voy: [J], _ vr: Logic.VR, _ mineLph: Double?, _ mineLeft: Fuel.MarkNow?, _ gauge: Bool, _ goH: Double?) -> [(String, Int)] {
