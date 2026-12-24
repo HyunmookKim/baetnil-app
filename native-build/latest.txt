@@ -1,11 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #292
-결과: failure
-커밋: fd0ef06 새 앱 빌드
-시작: 2026-12-24T14:38:18Z · 끝: 2026-12-24T14:53:21Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51606426646
+워크플로: 새 앱 빌드 (native-build) #293
+결과: success
+커밋: e57b337 새 앱: 옛 normTime · migrateVoyage — 출발·도착 칸에 시각만 적힌 옛 항해는 출항·입항 시각 칸으로 …
+시작: 2026-12-24T14:53:50Z · 끝: 2026-12-24T15:10:24Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51609010082
 
-── 작업: ios → cancelled
-
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
