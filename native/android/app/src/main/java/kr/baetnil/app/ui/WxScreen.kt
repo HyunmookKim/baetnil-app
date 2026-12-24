@@ -72,6 +72,7 @@ fun WxScreen(onLogin: () -> Unit) {
     val locked by Store.locked.collectAsState()
     val wx by Wx.wx.collectAsState()
     val tide by Wx.tide.collectAsState()
+    val tpk by Wx.tidePack.collectAsState()      // 옛 tidePackSpots — 나라 물때 (일본)
     val err by Wx.err.collectAsState()
     val loadingWx by Wx.loading.collectAsState()
     val place = remember(boat, ver) { wxPlace(c, boat) }
@@ -85,7 +86,8 @@ fun WxScreen(onLogin: () -> Unit) {
     val fix = rememberFix("현재 위치 날씨·물때")
     // 옛 앱 wxUseGPS — 받으면 「현재 위치」 를 보는 곳으로 둔다(목록에는 넣지 않는다). 못 받으면 화면이 까닭을 말한다.
     fun useGps() { busy = true; fix(false, 300000L) { ll -> busy = false; if (ll != null) Spots.useGps(ll.lat, ll.lon, t("현재 위치")) } }
-    LaunchedEffect(place) { place?.let { p -> scope.launch { Wx.load(p.lat, p.lon) }; if (Wx.needKr(p.lat, p.lon, Store.boatNowOrNull())) scope.launch { Wx.loadTide() }; scope.launch { Cur.load(p.lat, p.lon) } } }
+    LaunchedEffect(place) { place?.let { p -> scope.launch { Wx.load(p.lat, p.lon) }; if (Wx.needKr(p.lat, p.lon, Store.boatNowOrNull())) scope.launch { Wx.loadTide() }; scope.launch { Cur.load(p.lat, p.lon) }
+        scope.launch { Wx.tidePackSync(p.lat, p.lon) } } }     // ★★★ 5.10 — 보고 있는 날씨 지점이 그 나라 물이면 그 나라 물때도 받는다
     LaunchedEffect(place == null) { if (place == null && !wxGeoTried) { wxGeoTried = true; useGps() } }
 
     if (page == "list") { SpotList(locked, place?.id, spots, onBack = { page = "" }, onAdd = { editing = null; page = "pick" },
@@ -153,10 +155,10 @@ fun WxScreen(onLogin: () -> Unit) {
         WxAlertBox(place.lat, place.lon, boat)
         // ★ 옛 tideSource — 관 물때표는 가까운 관측소(150km 안)만, 없으면 손으로 넣은 오늘 물때. 먼 관측소 물때를 이 자리 것으로 보이면 안 된다
         val hcv by HcJs.ver.collectAsState()
-        val src = remember(tide, place, btick, hcv) { place?.let { Bridge.source(c, it.lat, it.lon) } }
+        val src = remember(tide, tpk, place, btick, hcv) { place?.let { Bridge.source(c, it.lat, it.lon) } }
         // 관 물때표도 손입력도 없으면 조화상수 셈을 부탁한다 (옛 tideSource 의 셋째 갈래)
         LaunchedEffect(place, src == null) { val p = place; if (src == null && p != null && !HcJs.tried(p.lat, p.lon)) HcJs.want(c, p.lat, p.lon) }
-        val spot = remember(tide, place, src) { if (src != null && !src.manual && !src.hc && !src.est) place?.let { Wx.nearestSpot(it.lat, it.lon) } else null }
+        val spot = remember(tide, tpk, place, src) { if (src != null && !src.manual && !src.hc && !src.est) place?.let { Wx.nearestSpot(it.lat, it.lon) } else null }
         val tp = src?.pts ?: emptyList()
         val nowIdx = hours.indexOfLast { it.first <= System.currentTimeMillis() }.coerceAtLeast(0)
         var sel by remember(wx) { mutableIntStateOf(nowIdx) }
@@ -244,7 +246,11 @@ fun WxScreen(onLogin: () -> Unit) {
                 val x = LocalDateTime.ofEpochSecond(p.t / 1000, 0, ZoneOffset.of(spot.first.s("tz") ?: "+09:00"))
                 Text("${x.monthValue}/${x.dayOfMonth} ${"%02d:%02d".format(x.hour, x.minute)}  " + t(if (p.hi) "만조" else "간조") + "  " + Math.round(p.v * 100) + "cm")
             }
-            (tide?.s("source"))?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            // ★ 옛 tideFromLine — 지금 보고 있는 자리의 물때가 어느 자료에서 왔는지 밝힌다. 라이선스 의무다. 지우지 마십시오.
+            //   한국 자료는 「국립해양조사원」 한 줄 그대로, 나라 물때(일본 気象庁)는 「지점 · 출처」 (政府標準利用規約)
+            val from = Wx.tideSpotFrom(spot.first)
+            if (from.isEmpty() || from.contains("국립해양조사원")) (tide?.s("source"))?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            else Text(Names.nameFor(spot.first.s("name")) + " · " + from, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } }
         // 옛 bridgeCard — 표 밑 「다리 통과높이」 (기본 시각은 고른 시각)
         BridgeCard(place, src, hours[sel].first, boat, locked) { specOpen = true }

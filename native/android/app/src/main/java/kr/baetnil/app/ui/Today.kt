@@ -37,7 +37,7 @@ fun Today(onNewBoat: () -> Unit = {}, onLogin: () -> Unit = {}, go: (main: Main,
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val spotVer by kr.baetnil.app.data.Spots.ver.collectAsState()
     val place = remember(boat, spotVer) { wxPlace(ctx, boat) }
-    LaunchedEffect(place) { place?.let { Wx.load(it.lat, it.lon); Cur.load(it.lat, it.lon) } }
+    LaunchedEffect(place) { place?.let { Wx.load(it.lat, it.lon); Cur.load(it.lat, it.lon); Wx.tidePackSync(it.lat, it.lon) } }   // 옛 tidePackSync — 나라별 물때도 같이 챙긴다
     val voyages by Store.recs("voyage").collectAsState(initial = emptyList())
     // 옛 앱 introSide — 고르는 줄의 쪽이 크루 걸음(crewCard)을 펼지 정한다 (bt_introside, 이 기기에만)
     var side by remember { mutableStateOf(if (Store.prefGet("bt_introside") == "crew") "crew" else "own") }

@@ -57,7 +57,8 @@ struct WxView: View {
         }
         .loginAsk(gate)
         .task(id: place) {
-            if let p = place { await w.load(p.lat, p.lon); if Wx.needKr(p.lat, p.lon, st.boat) { await w.loadTide() }; await cur.load(p.lat, p.lon) }
+            if let p = place { await w.load(p.lat, p.lon); if Wx.needKr(p.lat, p.lon, st.boat) { await w.loadTide() }; await cur.load(p.lat, p.lon)
+                await w.tidePackSync(p.lat, p.lon) }     // ★★★ 5.10 — 보고 있는 날씨 지점이 그 나라 물이면 그 나라 물때도 받는다
             else if !wxGeoTried { wxGeoTried = true; tried = true; useGps() }
         }
     }
@@ -216,7 +217,12 @@ struct WxView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(spotTitle(spot)).bold()
                     ForEach(Array(tideNext(tp).enumerated()), id: \.offset) { _, p in Text(tideLine(p)) }
-                    if let s = w.tide?["source"] as? String { Text(s).font(.caption2).foregroundStyle(.secondary) }
+                    // ★ 옛 tideFromLine — 지금 보고 있는 자리의 물때가 어느 자료에서 왔는지 밝힌다. 라이선스 의무다. 지우지 마십시오.
+                    //   한국 자료는 「국립해양조사원」 한 줄 그대로, 나라 물때(일본 気象庁)는 「지점 · 출처」 (政府標準利用規約)
+                    let from = w.tideSpotFrom(spot.0)
+                    if from.isEmpty || from.contains("국립해양조사원") {
+                        if let s = w.tide?["source"] as? String { Text(s).font(.caption2).foregroundStyle(.secondary) }
+                    } else { Text(Names.nameFor(spot.0["name"] as? String) + " · " + from).font(.caption2).foregroundStyle(.secondary) }
                 }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
             }
             // 옛 bridgeCard — 표 밑 「다리 통과높이」 (기본 시각은 고른 시각)

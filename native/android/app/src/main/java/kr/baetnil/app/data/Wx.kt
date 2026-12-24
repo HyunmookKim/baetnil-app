@@ -251,9 +251,50 @@ object Wx {
         if (high - low < OM_TIDE_MIN_RANGE) return null
         ex.map { (t0, vv, hi) -> TP(t0.toLong(), vv - low, hi) }
     }.getOrNull()
-    fun nearestSpot(lat: Double, lon: Double): Pair<JsonObject, Double>? =
-        ((tide.value?.get("spots") as? JsonArray) ?: return null).mapNotNull { it as? JsonObject }
+    // ★ 옛 tideAllSpots — 물때 지점을 찾는 곳은 여기 하나다. 두 곳에서 모으면 한 곳은 반드시 나라 것을 빠뜨린다.
+    //   한 통에 담아 두면 한국에서는 한국 지점이, 일본에서는 일본 지점이 저절로 이긴다.
+    fun nearestSpot(lat: Double, lon: Double): Pair<JsonObject, Double>? {
+        val all = ((tide.value?.get("spots") as? JsonArray) ?: JsonArray(emptyList())) +
+            tidePack.value.values.flatMap { (it["spots"] as? JsonArray) ?: JsonArray(emptyList()) }
+        return all.mapNotNull { it as? JsonObject }
             .map { it to hav(lat, lon, it.n("lat") ?: 0.0, it.n("lon") ?: 0.0) }.minByOrNull { it.second }
+    }
+    // ══ 옛 tidePackLoadLocal · tidePackGet · tidePackSync — 나라 물때(일본 気象庁 tide-jp.json, 325KB).
+    //   물때는 「거기 갔을 때」 보는 것이라, 물때만 「지금 그 나라에 있거나 그 말을 쓸 때」 받는다.
+    private val TIDE_FILE = mapOf("jp" to "tide-jp.json")
+    val tidePack = MutableStateFlow<Map<String, JsonObject>>(emptyMap())
+    private val tidePackTried = HashSet<String>()
+    private fun tidePackLoadLocal() {
+        for (k in TIDE_FILE.keys) {
+            if (tidePack.value[k] != null) continue
+            runCatching {
+                val f = File(dir, "bt_tidepack_$k.json"); if (!f.exists()) return@runCatching
+                (Json.parse(f.readText()) as? JsonObject)?.takeIf { it["spots"] is JsonArray }?.let { tidePack.value = tidePack.value + (k to it) }
+            }
+        }
+    }
+    suspend fun tidePackSync(lat: Double?, lon: Double?) = withContext(Dispatchers.IO) {
+        tidePackLoadLocal()
+        val lang = kr.baetnil.app.I18n.lang()
+        for (pk in Berth.PACKS) {
+            val file = TIDE_FILE[pk.k] ?: continue
+            val inIt = pk.lang == lang || (lat != null && lon != null && pk.boxes.any { b -> lat >= b[0] && lat <= b[2] && lon >= b[1] && lon <= b[3] })
+            if (!inIt || !tidePackTried.add(pk.k)) continue
+            val j = runCatching { DataFetch.text(News.DATA_BASE + file).second?.let { Json.parse(it) as? JsonObject } }.getOrNull() ?: continue
+            val spots = j["spots"] as? JsonArray
+            if (spots.isNullOrEmpty()) continue
+            val o = buildJsonObject { put("spots", spots); put("source", j.s("source") ?: "") }
+            tidePack.value = tidePack.value + (pk.k to o)
+            runCatching { File(dir, "bt_tidepack_${pk.k}.json").writeText(Json.str(o)) }
+        }
+    }
+    // 옛 tideSpotFrom — 그 지점이 어느 자료에서 왔나 (화면에 출처를 적어야 한다 — 政府標準利用規約)
+    fun tideSpotFrom(sp: JsonObject?): String {
+        if (sp == null) return ""
+        val id = sp.s("id")
+        tidePack.value.values.firstOrNull { p -> (p["spots"] as? JsonArray)?.any { (it as? JsonObject)?.s("id") == id } == true }?.let { return it.s("source") ?: "" }
+        return tide.value?.s("source") ?: ""
+    }
     fun tidePts(sp: JsonObject): List<TP> {
         val tz = sp.s("tz")?.takeIf { Regex("^[+-]\\d{2}:\\d{2}$").matches(it) } ?: "+09:00"
         val off = ZoneOffset.of(tz)

@@ -80,3 +80,4 @@ Today.kt	suspend fun revList(id: String): List<JsonObject>
 Today.kt	suspend fun want(c: <ERROR TYPE REF: Symbol not found for Context>, lat: Double, lon: Double): Unit
 Today.kt	suspend fun load(lat: Double, lon: Double): Unit
 Today.kt	suspend fun load(lat: Double, lon: Double, force: Boolean = ...): Unit
+Today.kt	suspend fun tidePackSync(lat: Double?, lon: Double?): Unit

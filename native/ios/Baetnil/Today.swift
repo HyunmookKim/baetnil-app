@@ -81,7 +81,7 @@ struct TodayView: View {
                 }
                 .task(id: wxPlace(st.boat)) {
                     if let p = wxPlace(st.boat) {
-                        await wx.load(p.lat, p.lon); await Cur.shared.load(p.lat, p.lon)
+                        await wx.load(p.lat, p.lon); await Cur.shared.load(p.lat, p.lon); await wx.tidePackSync(p.lat, p.lon)   // 옛 tidePackSync
                         if br.source(p.lat, p.lon) == nil && !hcj.tried(p.lat, p.lon) { await hcj.want(p.lat, p.lon) }
                     }
                 }

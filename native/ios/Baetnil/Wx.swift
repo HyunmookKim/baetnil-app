@@ -268,10 +268,50 @@ final class Wx: ObservableObject {
         if high - low < Wx.OM_TIDE_MIN_RANGE { return nil }
         return ex.map { TP(t: $0.t, v: $0.v - low, hi: $0.hi) }
     }
+    // ★ 옛 tideAllSpots — 물때 지점을 찾는 곳은 여기 하나다. 두 곳에서 모으면 한 곳은 반드시 나라 것을 빠뜨린다.
+    //   한 통에 담아 두면 한국에서는 한국 지점이, 일본에서는 일본 지점이 저절로 이긴다.
     func nearestSpot(_ lat: Double, _ lon: Double) -> ([String: Any], Double)? {
-        ((tide?["spots"] as? [Any]) ?? []).compactMap { $0 as? [String: Any] }
+        var all: [Any] = (tide?["spots"] as? [Any]) ?? []
+        for p in tidePack.values { all += (p["spots"] as? [Any]) ?? [] }
+        return all.compactMap { $0 as? [String: Any] }
             .map { ($0, Wx.hav(lat, lon, ($0["lat"] as? NSNumber)?.doubleValue ?? 0, ($0["lon"] as? NSNumber)?.doubleValue ?? 0)) }
             .min { $0.1 < $1.1 }
+    }
+    // ══ 옛 tidePackLoadLocal · tidePackGet · tidePackSync — 나라 물때(일본 気象庁 tide-jp.json, 325KB).
+    //   물때는 「거기 갔을 때」 보는 것이라, 물때만 「지금 그 나라에 있거나 그 말을 쓸 때」 받는다.
+    private static let TIDE_FILE: [String: String] = ["jp": "tide-jp.json"]
+    @Published var tidePack: [String: [String: Any]] = [:]
+    private var tidePackTried: Set<String> = []
+    private func tidePackLoadLocal() {
+        for k in Wx.TIDE_FILE.keys where tidePack[k] == nil {
+            let f = dir.appendingPathComponent("bt_tidepack_\(k).json")
+            if let d = try? Data(contentsOf: f), let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any], j["spots"] is [Any] { tidePack[k] = j }
+        }
+    }
+    func tidePackSync(_ lat: Double?, _ lon: Double?) async {
+        tidePackLoadLocal()
+        let lang = I18n.lang()
+        for pk in Berth.PACKS {
+            guard let file = Wx.TIDE_FILE[pk.k] else { continue }
+            var inIt = pk.lang == lang
+            if let lat, let lon, pk.boxes.contains(where: { lat >= $0[0] && lat <= $0[2] && lon >= $0[1] && lon <= $0[3] }) { inIt = true }
+            if !inIt || tidePackTried.contains(pk.k) { continue }
+            tidePackTried.insert(pk.k)
+            guard let d = await Wx.get(News.DATA_BASE + file), let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any],
+                  let spots = j["spots"] as? [Any], !spots.isEmpty else { continue }
+            let o: [String: Any] = ["spots": spots, "source": (j["source"] as? String) ?? ""]
+            tidePack[pk.k] = o
+            if let od = try? JSONSerialization.data(withJSONObject: o) { try? od.write(to: dir.appendingPathComponent("bt_tidepack_\(pk.k).json")) }
+        }
+    }
+    // 옛 tideSpotFrom — 그 지점이 어느 자료에서 왔나 (화면에 출처를 적어야 한다 — 政府標準利用規約)
+    func tideSpotFrom(_ sp: [String: Any]?) -> String {
+        guard let sp else { return "" }
+        let id = Val.str(sp["id"])
+        for p in tidePack.values where ((p["spots"] as? [Any]) ?? []).contains(where: { Val.str(($0 as? [String: Any])?["id"]) == id }) {
+            return (p["source"] as? String) ?? ""
+        }
+        return (tide?["source"] as? String) ?? ""
     }
     // 옛 앱 tidePtsOf — 시각은 +09:00 (지점 tz 가 있으면 그것)
     static func tidePts(_ sp: [String: Any]) -> [TP] {
