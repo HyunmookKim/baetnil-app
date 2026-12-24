@@ -144,11 +144,14 @@ fun NewsScreen() {
                     // 연재자면 올리는 단추(플로팅), 아니면 신청하는 길
                     if (!can) ApplyBox(asked, look) { apply = true }
                     val rows = series ?: emptyList()
+                    // 옛 seriesHtml — 연재 목록도 보는 사람 말로 (trListAuto('series') · trRow · seriesShowName)
+                    if (rows.isNotEmpty()) LaunchedEffect(rows, lang) { Tr.listAuto("series", rows) { x -> (x.s("title") ?: "") + " " + (x.s("sname") ?: "") } }
                     if (rows.isEmpty()) None(t("아직 올라온 연재가 없습니다."), look, left = true)
                     else News.seriesGroups(rows).forEach { g ->
                         Column(Modifier.padding(top = 18.dp, bottom = 6.dp)) {
                             Row(Modifier.padding(horizontal = 22.dp).padding(bottom = 6.dp), verticalAlignment = Alignment.Bottom) {
-                                Text(g.name.ifEmpty { t("연재에 포함되지 않은 글") }, Modifier.weight(1f), fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(0xD6E2EC, look))
+                                val gName = g.items.firstOrNull()?.let { Tr.row("series", it.s("id") ?: "", "sname", g.name) } ?: g.name
+                                Text(gName.ifEmpty { t("연재에 포함되지 않은 글") }, Modifier.weight(1f), fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(0xD6E2EC, look))
                                 Text(tsub("{n}편@@개수", mapOf("n" to g.items.size)), fontSize = 11.sp, color = td)
                                 SubBtn(g.name)
                             }
@@ -156,7 +159,7 @@ fun NewsScreen() {
                                 Column(Modifier.fillMaxWidth().clickable { open = x }.padding(horizontal = 18.dp, vertical = 15.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         x.s("no")?.takeIf { it.isNotEmpty() && it != "0" }?.let { Chip(tsub("{n}편", mapOf("n" to noStr(it))), look) }
-                                        Text(x.s("title") ?: "", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = th)
+                                        Text(Tr.row("series", x.s("id") ?: "", "title", x.s("title")), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = th)
                                     }
                                     val meta = listOf(x.s("author") ?: "", x.s("source") ?: "", (x.s("date") ?: "").take(10)).filter { it.isNotEmpty() }.joinToString(" · ")
                                     if (meta.isNotEmpty()) Text(meta, Modifier.padding(top = 4.dp), fontSize = 12.5.sp, color = OldColor.of(0x8098AD, look))
@@ -346,11 +349,15 @@ private fun SeriesView(x: JsonObject, rows: List<JsonObject>, look: Look, onOpen
                        onEdit: (() -> Unit)? = null, onDel: (() -> Unit)? = null, onClose: () -> Unit) {
     val c = LocalContext.current
     val th = OldColor.of(0xF1F7FC, look); val tm = OldColor.of(0x8AA0B4, look); val td = OldColor.of(0x6B8298, look)
+    // 옛 openSeries — trView('series') · trPick 제목 · trBar · trBlocks 본문
+    Tr.ver.collectAsState().value
+    val sid = x.s("id") ?: ""
+    val tv = Tr.view("series", sid)
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(x.s("title") ?: "", Modifier.weight(1f).padding(start = 8.dp), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = th)
+                    Text(Tr.row("series", sid, "title", x.s("title")), Modifier.weight(1f).padding(start = 8.dp), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = th)
                     // ★ 4.120 — 할 일은 머리줄에 모은다. 긴 글 끝까지 내려가지 않아도 닿는다
                     onEdit?.let { f -> TextButton(f) { Text(t("수정")) } }
                     onDel?.let { f -> TextButton(f) { Text(t("삭제"), color = LocalSem.current.red) } }
@@ -363,12 +370,13 @@ private fun SeriesView(x: JsonObject, rows: List<JsonObject>, look: Look, onOpen
                     }
                     // 옛 앱 notiSubBar — 어느 연재인지와 구독 단추
                     SubBar(News.seriesName(x))
+                    Column(Modifier.padding(horizontal = 14.dp)) { TrBar("series", sid, (x.s("title") ?: "") + " " + (x.s("body") ?: "")) }
                     if (!News.seriesMine(x)) AlertCard(false, t("원문"), look) {
                         x.s("origTitle")?.takeIf { it.isNotEmpty() }?.let { Text(it, fontSize = 13.sp, color = OldColor.of(0xD6E2EC, look)) }
                         x.s("link")?.takeIf { it.isNotEmpty() }?.let { l -> Text(l, Modifier.padding(top = 7.dp).clickable { openLink(c, l) }, fontSize = 11.sp, color = OldColor.of(0x9CC6E8, look), textDecoration = TextDecoration.Underline) }
                         Text(t("저작권자의 허락을 받아 게재했습니다. 무단 전재를 금합니다."), Modifier.padding(top = 7.dp), fontSize = 11.sp, color = tm)
                     }
-                    Blocks(News.seriesBody(x))
+                    Blocks(if (tv != null) Tr.blocks(News.seriesBody(x), tv.s("body")) else News.seriesBody(x))
                     // 이 연재의 다른 글 — 혼자면 붙일 것이 없다
                     val name = News.seriesName(x)
                     val g = News.seriesGroups(rows).firstOrNull { it.name == name }

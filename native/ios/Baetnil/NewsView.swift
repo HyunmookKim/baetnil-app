@@ -267,10 +267,13 @@ struct NewsView: View {
         let rows = nw.series ?? []
         if rows.isEmpty { NoneText(s: I18n.t("아직 올라온 연재가 없습니다."), look: look, left: true) }
         else {
+            // 옛 seriesHtml — 연재 목록도 보는 사람 말로 (trListAuto('series') · trRow · seriesShowName)
+            Color.clear.frame(height: 0).task(id: rows.count) { tr.listAuto("series", rows) { x in (x.s("title") ?? "") + " " + (x.s("sname") ?? "") } }
             ForEach(Array(News.seriesGroups(rows).enumerated()), id: \.offset) { _, g in
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .bottom) {
-                        Text(g.name.isEmpty ? I18n.t("연재에 포함되지 않은 글") : g.name).font(.system(size: 13.5, weight: .heavy)).foregroundStyle(OldColor.of(0xD6E2EC, look))
+                        let gName = g.items.first.map { tr.row("series", $0.id, "sname", g.name) } ?? g.name
+                        Text(gName.isEmpty ? I18n.t("연재에 포함되지 않은 글") : gName).font(.system(size: 13.5, weight: .heavy)).foregroundStyle(OldColor.of(0xD6E2EC, look))
                         Spacer()
                         Text(I18n.tsub("{n}편@@개수", ["n": g.items.count])).font(.system(size: 11)).foregroundStyle(td)
                         SubBtn(name: g.name)
@@ -280,7 +283,7 @@ struct NewsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 6) {
                                     if let no = x.s("no"), !no.isEmpty, no != "0" { NChip(s: I18n.tsub("{n}편", ["n": noStr(no)]), look: look) }
-                                    Text(x.s("title") ?? "").font(.system(size: 16, weight: .semibold)).foregroundStyle(OldColor.of(0xF1F7FC, look)).multilineTextAlignment(.leading)
+                                    Text(tr.row("series", x.id, "title", x.s("title"))).font(.system(size: 16, weight: .semibold)).foregroundStyle(OldColor.of(0xF1F7FC, look)).multilineTextAlignment(.leading)
                                 }
                                 let meta = [x.s("author") ?? "", x.s("source") ?? "", String((x.s("date") ?? "").prefix(10))].filter { !$0.isEmpty }.joined(separator: " · ")
                                 if !meta.isEmpty { Text(meta).font(.system(size: 12.5)).foregroundStyle(OldColor.of(0x8098AD, look)) }
@@ -405,14 +408,16 @@ private struct SeriesView: View {
     var onDel: (() -> Void)? = nil
     let onClose: () -> Void
     @ObservedObject private var st = Store.shared
+    @ObservedObject private var tr = Tr.shared     // 옛 openSeries — trView('series') · trPick 제목 · trBar · trBlocks 본문
     var body: some View {
         let look = st.theme
+        let tv = tr.view("series", x.id)
         let th = OldColor.of(0xF1F7FC, look)
         let tm = OldColor.of(0x8AA0B4, look)
         let td = OldColor.of(0x6B8298, look)
         VStack(spacing: 0) {
             HStack {
-                Text(x.s("title") ?? "").font(.system(size: 17, weight: .bold)).foregroundStyle(th).padding(.leading, 8)
+                Text(tr.row("series", x.id, "title", x.s("title"))).font(.system(size: 17, weight: .bold)).foregroundStyle(th).padding(.leading, 8)
                 Spacer()
                 // ★ 4.120 — 할 일은 머리줄에 모은다. 긴 글 끝까지 내려가지 않아도 닿는다
                 if let onEdit { Button(I18n.t("수정"), action: onEdit) }
@@ -428,6 +433,7 @@ private struct SeriesView: View {
                     }.padding(.horizontal, 14).padding(.vertical, 10)
                     // 옛 앱 notiSubBar — 어느 연재인지와 구독 단추
                     SubBar(name: News.seriesName(x))
+                    TrBar(coll: "series", id: x.id, src: (x.s("title") ?? "") + " " + (x.s("body") ?? "")).padding(.horizontal, 14)
                     if !News.seriesMine(x) {
                         AlertCard(warn: false, title: I18n.t("원문")) {
                             if let ot = x.s("origTitle"), !ot.isEmpty { Text(ot).font(.system(size: 13)).foregroundStyle(OldColor.of(0xD6E2EC, look)) }
@@ -438,7 +444,7 @@ private struct SeriesView: View {
                             Text(I18n.t("저작권자의 허락을 받아 게재했습니다. 무단 전재를 금합니다.")).font(.system(size: 11)).foregroundStyle(tm).padding(.top, 7)
                         }
                     }
-                    Blocks(blocks: News.seriesBody(x))
+                    Blocks(blocks: tv != nil ? tr.blocks(News.seriesBody(x), tv?.s("body")) : News.seriesBody(x))
                     // 이 연재의 다른 글 — 혼자면 붙일 것이 없다
                     let name = News.seriesName(x)
                     if let g = News.seriesGroups(rows).first(where: { $0.name == name }), g.items.count >= 2 {
