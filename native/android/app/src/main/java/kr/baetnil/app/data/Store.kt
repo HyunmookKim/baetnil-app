@@ -140,6 +140,8 @@ object Store {
         val b = cur.value ?: return@launch
         val dead = HashSet(ids)
         all.filter { it.s("parentId") in ids }.forEach { dead.add(it.s("id")!!) }
+        // 옛 deleteItem — 옮기던 것 · 합치던 것이 지워지면 그 일도 끝낸다
+        kr.baetnil.app.ui.StowMv.run { if (moveId.value in dead) { moveId.value = null; pick.value = null }; if (mergeId.value in dead) mergeId.value = null }
         val now = System.currentTimeMillis()
         all.filter { it.s("id") in dead }.forEach { it2 ->
             val id = it2.s("id")!!

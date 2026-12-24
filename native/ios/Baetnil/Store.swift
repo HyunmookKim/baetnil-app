@@ -131,6 +131,10 @@ final class Store: ObservableObject {
         guard let b = boat?.id else { return }
         var dead = Set(ids)
         for x in all where x.s("parentId").map({ ids.contains($0) }) == true { dead.insert(x.id) }
+        // 옛 deleteItem — 옮기던 것 · 합치던 것이 지워지면 그 일도 끝낸다
+        let mv = StowMv.shared
+        if let m = mv.moveId, dead.contains(m) { mv.moveId = nil; mv.pick = nil }
+        if let m = mv.mergeId, dead.contains(m) { mv.mergeId = nil }
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         let moved = all.filter { dead.contains($0.id) }.map { ($0.id, JSONText.str($0.o.merging(["_delAt": now]) { _, x in x })) }
         Task.detached { [db] in
