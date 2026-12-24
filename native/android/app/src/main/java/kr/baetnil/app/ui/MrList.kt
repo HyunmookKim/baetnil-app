@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.*
 import kr.baetnil.app.data.*
@@ -110,15 +111,24 @@ object MrList {
 
 @Composable
 private fun GrpHead(name: String, closed: Boolean, red: Int, yel: Int, n: Int, onTap: () -> Unit) {
-    val sem = LocalSem.current
-    Row(Modifier.fillMaxWidth().clickable(onClick = onTap).padding(top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(if (closed) "▸" else "▾", color = sem.muted)
-        Text(name, fontWeight = FontWeight.Bold)
-        if (red > 0) { Box(Modifier.size(8.dp).background(sem.red, CircleShape)); Text(red.toString(), fontSize = 12.sp) }
-        if (yel > 0) { Box(Modifier.size(8.dp).background(sem.amber, CircleShape)); Text(yel.toString(), fontSize = 12.sp) }
-        Spacer(Modifier.weight(1f))
-        Text(n.toString(), fontSize = 12.sp, color = sem.muted)
+    // 옛 마지막 규칙 — .ghead{margin:32px 20px 2px; padding:0 2px 9px; gap 8px; border-bottom rgba(255,255,255,.055)}
+    //   b{10.5px; 600; #8FA6BA; .15em} · .garr{#7089A0; 10px} · .gsum{11px; 700; var(--tm); .8} · .gdot{5px} · .gcnt{10.5px; #8AA0B4}
+    val look = lookOf(Store.theme.collectAsState().value)
+    val tm = OldColor.of(0x8AA0B4, look)
+    Column(Modifier.fillMaxWidth().clickable(onClick = onTap).padding(top = 32.dp, bottom = 2.dp)) {
+        Row(Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(if (closed) "▸" else "▾", Modifier.width(10.dp), color = OldColor.of(0x7089A0, look), fontSize = 10.sp)
+            Text(name, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x8FA6BA, look), letterSpacing = 0.15.em)
+            if (red > 0 || yel > 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                val gs = tm.copy(alpha = tm.alpha * 0.8f)
+                if (red > 0) { Box(Modifier.size(5.dp).background(OldColor.of(0xF05B52, look), CircleShape)); Text(red.toString(), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = gs) }
+                if (yel > 0) { Box(Modifier.size(5.dp).background(OldColor.of(0xE8B33C, look), CircleShape)); Text(yel.toString(), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = gs) }
+            }
+            Spacer(Modifier.weight(1f))
+            Text(n.toString(), fontSize = 10.5.sp, color = tm)
+        }
+        HorizontalDivider(color = OldColor.of(0xFFFFFF, 0.055, look))
     }
 }
 

@@ -264,16 +264,23 @@ struct RecSec: Identifiable {
 struct RecSecHead: View {
     let sec: RecSec
     var body: some View {
-        let sem = Sem.cur
-        HStack(spacing: 6) {
-            Text(sec.closed ? "▸" : "▾").foregroundStyle(sem.muted)
-            Text(sec.name).fontWeight(.bold)
-            if sec.red > 0 { Circle().fill(sem.red).frame(width: 8, height: 8); Text(String(sec.red)).font(.system(size: 12)) }
-            if sec.yel > 0 { Circle().fill(sem.amber).frame(width: 8, height: 8); Text(String(sec.yel)).font(.system(size: 12)) }
+        // 옛 마지막 규칙 — .ghead{margin-top 32px; padding-bottom 9px; gap 8px} · b{10.5px; 600; #8FA6BA; .15em}
+        //   .garr{#7089A0; 10px} · .gsum{11px; 700; var(--tm); .8} · .gdot{5px} · .gcnt{10.5px; #8AA0B4}
+        let look = Store.shared.theme
+        let tm = OldColor.of(0x8AA0B4, look)
+        HStack(spacing: 8) {
+            Text(sec.closed ? "▸" : "▾").font(.system(size: 10)).foregroundStyle(OldColor.of(0x7089A0, look)).frame(width: 10)
+            Text(sec.name).font(.system(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x8FA6BA, look))
+            if sec.red > 0 || sec.yel > 0 {
+                HStack(spacing: 4) {
+                    if sec.red > 0 { Circle().fill(OldColor.of(0xF05B52, look)).frame(width: 5, height: 5); Text(String(sec.red)).font(.system(size: 11, weight: .bold)).foregroundStyle(tm.opacity(0.8)) }
+                    if sec.yel > 0 { Circle().fill(OldColor.of(0xE8B33C, look)).frame(width: 5, height: 5); Text(String(sec.yel)).font(.system(size: 11, weight: .bold)).foregroundStyle(tm.opacity(0.8)) }
+                }
+            }
             Spacer()
-            Text(String(sec.n)).font(.system(size: 12)).foregroundStyle(sem.muted)
+            Text(String(sec.n)).font(.system(size: 10.5)).foregroundStyle(tm)
         }
-        .padding(.top, 8)
+        .padding(.top, 24).padding(.bottom, 1)
         .contentShape(Rectangle())
         .onTapGesture { sec.tap?() }
     }
