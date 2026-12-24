@@ -6,14 +6,15 @@ import SwiftUI
 //   한 번 해 본 것은 그대로 한 것으로 둔다 (bt_startmark · bt_crewmark). 「다시 보지 않기」 는 bt_start = hide.
 //   다 마치면 마무리 말을 한 번 하고 사라진다 (bt_startend). 기록이 셋을 넘으면 배 이력서를 한 번 권한다 (bt_cvoff · bt_cvdone).
 
+@MainActor
 enum StartMarks {
-    static func get(_ key: String) -> [String: Any] { JSONText.obj(UserDefaults.standard.string(forKey: key) ?? "{}") }
+    static func get(_ key: String) -> [String: Any] { JSONText.obj(PStore.get(key) ?? "{}") }   // 옛 pGet — 계정마다 따로 (PERSONAL_KEYS)
     static func has(_ key: String, _ k: String) -> Bool { get(key)[k] != nil }
     static func mark(_ key: String, _ k: String) {
         var o = get(key)
         if o[k] != nil { return }
         o[k] = 1
-        UserDefaults.standard.set(JSONText.str(o), forKey: key)
+        PStore.set(key, JSONText.str(o))
     }
     // 옛 앱 — 정비 한 건: 정비수첩 줄 + 한 번이라도 한 정기점검
     static func mlogN(_ maint: [J]) -> Int {
@@ -80,8 +81,8 @@ struct StartCard: View {
     var onMlog: () -> Void
     var onLogin: () -> Void = {}
     @ObservedObject private var ck = CheckState.shared
-    @AppStorage("bt_start") private var start = ""
-    @AppStorage("bt_startend") private var ended = ""
+    @State private var start = PStore.get("bt_start") ?? ""   // 옛 pGet — 계정마다 따로
+    @State private var ended = PStore.get("bt_startend") ?? ""
 
     var body: some View {
         if start != "hide" { content }
@@ -107,7 +108,7 @@ struct StartCard: View {
                 StartBox(title: I18n.t("첫 단계를 모두 마치셨습니다"), count: "4/4") {
                     Text(I18n.t("이제 뱃일에 이 배가 등록되었습니다.")).font(.system(size: 13.5))
                     Text(I18n.t("다음은 출항입니다. 출항을 기록하면 항적이 지도에 남습니다.")).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
-                    Button { ended = "done" } label: { Text(I18n.t("알겠습니다")).frame(maxWidth: .infinity) }.buttonStyle(.ok).padding(.top, 12)
+                    Button { ended = "done"; PStore.set("bt_startend", "done") } label: { Text(I18n.t("알겠습니다")).frame(maxWidth: .infinity) }.buttonStyle(.ok).padding(.top, 12)
                 }
             }
         } else {
@@ -134,7 +135,7 @@ struct StartCard: View {
                                   : I18n.t("사진 한 장과 한 줄이면 됩니다. 예전에 한 작업이어도 괜찮습니다"), first: false) {
                     if next == "mlog" { Button(I18n.t("기록하기"), action: onMlog).buttonStyle(MiniStyle(blu: true)) }
                 }
-                SkipLine(say: I18n.t("이 앱의 기본 사용법은 여기까지입니다. 나머지는 기록이 쌓이면서 자동으로 채워집니다.")) { start = "hide" }
+                SkipLine(say: I18n.t("이 앱의 기본 사용법은 여기까지입니다. 나머지는 기록이 쌓이면서 자동으로 채워집니다.")) { start = "hide"; PStore.set("bt_start", "hide") }
             }
         }
     }
@@ -146,7 +147,7 @@ struct CrewCard: View {
     var onWx: () -> Void
     var onRide: () -> Void
     var onJoin: () -> Void
-    @AppStorage("bt_start") private var start = ""
+    @State private var start = PStore.get("bt_start") ?? ""   // 옛 pGet — 계정마다 따로
     @State private var tick = 0      // 「보러 가기」 를 눌러 표를 남기면 다시 그린다
 
     var body: some View {
@@ -174,7 +175,7 @@ struct CrewCard: View {
             Text(I18n.t("배에 참여하시면 승선한 항해가 「내 승선 이력」에 기록됩니다.")).font(.system(size: 13.5)).padding(.top, 10)
             Text(I18n.t("언제, 어느 배로, 몇 해리를 항해했는지 한 장으로 출력할 수 있습니다. 직접 입력하는 것이 아니라 배의 항해일지에서 그대로 가져옵니다."))
                 .font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
-            SkipLine(say: I18n.t("배가 생기면 그때 등록하시면 됩니다. 여기까지는 배가 없어도 모두 사용하실 수 있습니다.")) { start = "hide" }
+            SkipLine(say: I18n.t("배가 생기면 그때 등록하시면 됩니다. 여기까지는 배가 없어도 모두 사용하실 수 있습니다.")) { start = "hide"; PStore.set("bt_start", "hide") }
         }
     }
 }
@@ -185,8 +186,8 @@ struct CvOfferCard: View {
     let repairN: Int
     let voyages: [J]
     var onGo: () -> Void
-    @AppStorage("bt_cvoff") private var off = ""
-    @AppStorage("bt_cvdone") private var made = ""
+    @State private var off = PStore.get("bt_cvoff") ?? ""
+    @State private var made = PStore.get("bt_cvdone") ?? ""
 
     var body: some View {
         let plan: (J) -> Bool = { v in let p = v.s("plan") ?? ""; return !(p.isEmpty || p == "false" || p == "0") }
@@ -197,7 +198,7 @@ struct CvOfferCard: View {
                 Text(I18n.t("이제 장비·정비·수리·항해 기록을 한 장의 문서로 출력할 수 있습니다. 배를 넘길 때 그대로 전해 주시면 됩니다."))
                     .font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
                 Button(action: onGo) { Text(I18n.t("만들어 보기")).frame(maxWidth: .infinity) }.buttonStyle(.ok).padding(.top, 12)
-                Button { off = "hide" } label: { Text(I18n.t("다시 보지 않기")).font(.system(size: 11.5)).underline().foregroundStyle(Sem.cur.muted).frame(minHeight: 44) }
+                Button { off = "hide"; PStore.set("bt_cvoff", "hide") } label: { Text(I18n.t("다시 보지 않기")).font(.system(size: 11.5)).underline().foregroundStyle(Sem.cur.muted).frame(minHeight: 44) }
                     .buttonStyle(.plain)
             }
         }

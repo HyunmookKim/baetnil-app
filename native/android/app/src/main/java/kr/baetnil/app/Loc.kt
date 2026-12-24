@@ -36,13 +36,13 @@ object Loc {
 
     fun init(c: Context) { prefs = c.applicationContext.getSharedPreferences("baetnil", Context.MODE_PRIVATE) }
 
-    private fun agree(): JsonObject? = runCatching { prefs.getString("bt_agree", null)?.let { Json.parse(it) as? JsonObject } }.getOrNull()
+    private fun agree(): JsonObject? = runCatching { kr.baetnil.app.data.PStore.get("bt_agree")?.let { Json.parse(it) as? JsonObject } }.getOrNull()
     /** 옛 needAgree — 동의한 판을 기억한다. 판이 올라가면 다시 받는다 */
     fun need(): Boolean = agree()?.s("ver") != LEGAL_VER
     /** 옛 doAgree — { ver, at, loc } 를 그대로 남긴다 */
     fun agreeSave(loc: Boolean) {
         val o = buildJsonObject { put("ver", LEGAL_VER); put("at", iso(System.currentTimeMillis())); put("loc", loc) }
-        prefs.edit().putString("bt_agree", Json.str(o)).apply()
+        kr.baetnil.app.data.PStore.set("bt_agree", Json.str(o))
     }
     /** 옛 locOK — 동의 기록에 loc 가 켜져 있나 */
     fun ok(): Boolean = (agree()?.get("loc") as? JsonPrimitive)?.booleanOrNull == true
@@ -52,7 +52,7 @@ object Loc {
         val a = agree()
         val m = LinkedHashMap<String, JsonElement>(a ?: buildJsonObject { put("ver", LEGAL_VER); put("at", now) })
         m["loc"] = JsonPrimitive(on); m["locAt"] = JsonPrimitive(now)
-        prefs.edit().putString("bt_agree", Json.str(JsonObject(m))).apply()
+        kr.baetnil.app.data.PStore.set("bt_agree", Json.str(JsonObject(m)))
         runCatching { lgAdd("동의·철회", if (on) "위치정보 수집에 동의" else "위치정보 수집 동의 철회") }
         main.launch { runCatching { pushAgree() } }
         return on
@@ -80,14 +80,14 @@ object Loc {
     private fun iso(ms: Long) = kr.baetnil.app.data.Track.iso(ms)
     private fun ms(s: String?): Long? = runCatching { Instant.parse(s ?: return null).toEpochMilli() }.getOrNull()
     private fun load(): MutableList<JsonObject> = runCatching {
-        (Json.parse(prefs.getString("bt_loclog", null) ?: "[]") as? JsonArray)?.mapNotNull { it as? JsonObject }?.toMutableList()
+        (Json.parse(kr.baetnil.app.data.PStore.get("bt_loclog") ?: "[]") as? JsonArray)?.mapNotNull { it as? JsonObject }?.toMutableList()
     }.getOrNull() ?: mutableListOf()
     // 오래된 것을 버리고 최근 것부터 놓는다 — 날짜가 없는 줄은 버린다(언제 것인지 모르는 기록은 확인자료가 못 된다)
     private fun prune(rows: List<JsonObject>, now: Long): List<JsonObject> {
         val cut = now - LG_KEEP_D * 864e5.toLong()
         return rows.filter { (ms(it.s("ts")) ?: Long.MIN_VALUE) >= cut }.sortedByDescending { it.s("ts") ?: "" }
     }
-    private fun save(rows: List<JsonObject>) { prefs.edit().putString("bt_loclog", Json.str(JsonArray(rows))).apply() }
+    private fun save(rows: List<JsonObject>) { kr.baetnil.app.data.PStore.set("bt_loclog", Json.str(JsonArray(rows))) }
     // ★ 수집요청인 — 이 앱은 남의 위치를 받아 오지 않는다. 언제나 본인이다 (옛 lgWho)
     private fun who(): String {
         val u = Auth.user() ?: return t("본인").ifEmpty { "본인" }

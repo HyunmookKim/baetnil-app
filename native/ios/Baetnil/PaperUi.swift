@@ -30,7 +30,7 @@ struct PapersView: View {
     private func cv() {
         guard let bid = st.cur, !bid.isEmpty, st.boatDoc(bid) != nil else { Say.tell(I18n.t("배를 먼저 등록해 주세요.")); return }
         let p = Paper.cvHtml(bid)
-        UserDefaults.standard.set("1", forKey: "bt_cvdone")   // ★ 뽑아 보신 것으로 친다
+        PStore.set("bt_cvdone", "1")   // ★ 뽑아 보신 것으로 친다
         paper = PaperDoc(name: p.0, html: p.1)
     }
     // 옛 crewCvExport

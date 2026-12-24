@@ -536,8 +536,8 @@ object News {
         FirebaseFirestore.getInstance().collection("series").document(body.s("id") ?: "").set(Json.toFs(Txt.fsSafe(body)) as Map<String, Any?>).await()
     }
     suspend fun seriesDel(id: String) { FirebaseFirestore.getInstance().collection("series").document(id).delete().await() }
-    fun seriesAsked(): String = prefs().getString("bt_seriesreq", "") ?: ""
-    fun setSeriesAsked() = prefs().edit().putString("bt_seriesreq", isoNow()).apply()
+    fun seriesAsked(): String = PStore.get("bt_seriesreq") ?: ""
+    fun setSeriesAsked() = PStore.set("bt_seriesreq", isoNow())
 
     // 옛 supportInfo 의 navigator.onLine ? '온라인' : '오프라인'
     private fun netOn(): Boolean = runCatching {

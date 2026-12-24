@@ -38,7 +38,7 @@ fun PapersScreen() {
         if (bid.isNullOrEmpty() || Store.boatDoc(bid) == null) { Say.tell(t("배를 먼저 등록해 주세요.")); return@launch }
         val p = runCatching { Paper.cvHtml(bid) }.getOrElse { e ->
             Say.tell(t("이력서를 만들지 못했습니다.") + "\n\n" + (e.message ?: e.toString()), kind = "bad"); return@launch }
-        Store.prefSet("bt_cvdone", "1")   // ★ 뽑아 보신 것으로 친다
+        PStore.set("bt_cvdone", "1")   // ★ 뽑아 보신 것으로 친다
         paper = p
     }
     // 옛 crewCvExport

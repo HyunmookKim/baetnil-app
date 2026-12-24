@@ -27,12 +27,12 @@ import kr.baetnil.app.t
 //   「다시 보지 않기」 는 bt_start = hide. 다 마치면 마무리 말을 한 번 하고 사라진다 (bt_startend).
 //   기록이 셋을 넘으면 배 이력서를 한 번 권한다 (bt_cvoff · bt_cvdone).
 
-private fun marks(key: String): JsonObject = runCatching { Json.parse(Store.prefGet(key) ?: "{}").jsonObject }.getOrDefault(JsonObject(emptyMap()))
+private fun marks(key: String): JsonObject = runCatching { Json.parse(PStore.get(key) ?: "{}").jsonObject }.getOrDefault(JsonObject(emptyMap()))
 private fun marked(key: String, k: String) = marks(key)[k] != null
 private fun mark(key: String, k: String) {
     val o = marks(key)
     if (o[k] != null) return
-    Store.prefSet(key, Json.str(JsonObject(o + (k to JsonPrimitive(1)))))
+    PStore.set(key, Json.str(JsonObject(o + (k to JsonPrimitive(1)))))
 }
 fun crewMark(k: String) = mark("bt_crewmark", k)
 
@@ -84,8 +84,8 @@ private fun SkipLine(say: String, onSkip: () -> Unit) {
 /** 옛 앱 startCard — 배가 있을 때 (배가 없을 때 크루 쪽은 CrewCard) */
 @Composable
 fun StartCard(boat: JsonObject, maint: List<JsonObject>, checkt: List<JsonObject>, onPort: () -> Unit, onCheck: () -> Unit, onMlog: () -> Unit, onLogin: () -> Unit = {}) {
-    var hide by remember { mutableStateOf(Store.prefGet("bt_start") == "hide") }
-    var ended by remember { mutableStateOf(Store.prefGet("bt_startend") == "done") }
+    var hide by remember { mutableStateOf(PStore.get("bt_start") == "hide") }
+    var ended by remember { mutableStateOf(PStore.get("bt_startend") == "done") }
     if (hide) return
     // 옛 앱 startState
     val 자리0 = boat.n("lat") != null && boat.n("lon") != null
@@ -110,7 +110,7 @@ fun StartCard(boat: JsonObject, maint: List<JsonObject>, checkt: List<JsonObject
             Text(t("이제 뱃일에 이 배가 등록되었습니다."), fontSize = 13.5.sp)
             Text(t("다음은 출항입니다. 출항을 기록하면 항적이 지도에 남습니다."), fontSize = 12.sp, color = LocalSem.current.muted)
             Spacer(Modifier.height(12.dp))
-            OkButton({ Store.prefSet("bt_startend", "done"); ended = true }, Modifier.fillMaxWidth()) { Text(t("알겠습니다")) }
+            OkButton({ PStore.set("bt_startend", "done"); ended = true }, Modifier.fillMaxWidth()) { Text(t("알겠습니다")) }
         }
         return
     }
@@ -134,14 +134,14 @@ fun StartCard(boat: JsonObject, maint: List<JsonObject>, checkt: List<JsonObject
             if (정비) I18n.tsub("{n}건 · 다음에도 그대로 따라 하실 수 있습니다", mapOf("n" to 정비N))
             else t("사진 한 장과 한 줄이면 됩니다. 예전에 한 작업이어도 괜찮습니다"), false,
             if (next == "mlog") ({ MiniBtn(t("기록하기"), blu = true, onClick = onMlog) }) else null)
-        SkipLine(t("이 앱의 기본 사용법은 여기까지입니다. 나머지는 기록이 쌓이면서 자동으로 채워집니다.")) { Store.prefSet("bt_start", "hide"); hide = true }
+        SkipLine(t("이 앱의 기본 사용법은 여기까지입니다. 나머지는 기록이 쌓이면서 자동으로 채워집니다.")) { PStore.set("bt_start", "hide"); hide = true }
     }
 }
 
 /** 옛 앱 crewCard — 배가 없고 「타기만 합니다」 를 고르셨을 때 */
 @Composable
 fun CrewCard(hasWx: Boolean, onWx: () -> Unit, onRide: () -> Unit, onJoin: () -> Unit) {
-    var hide by remember { mutableStateOf(Store.prefGet("bt_start") == "hide") }
+    var hide by remember { mutableStateOf(PStore.get("bt_start") == "hide") }
     if (hide) return
     if (hasWx) crewMark("wx")
     val 날씨 = marked("bt_crewmark", "wx"); val 타기 = marked("bt_crewmark", "ride")
@@ -162,14 +162,14 @@ fun CrewCard(hasWx: Boolean, onWx: () -> Unit, onRide: () -> Unit, onJoin: () ->
         Spacer(Modifier.height(10.dp))
         Text(t("배에 참여하시면 승선한 항해가 「내 승선 이력」에 기록됩니다."), fontSize = 13.5.sp)
         Text(t("언제, 어느 배로, 몇 해리를 항해했는지 한 장으로 출력할 수 있습니다. 직접 입력하는 것이 아니라 배의 항해일지에서 그대로 가져옵니다."), fontSize = 12.sp, color = sem.muted)
-        SkipLine(t("배가 생기면 그때 등록하시면 됩니다. 여기까지는 배가 없어도 모두 사용하실 수 있습니다.")) { Store.prefSet("bt_start", "hide"); hide = true }
+        SkipLine(t("배가 생기면 그때 등록하시면 됩니다. 여기까지는 배가 없어도 모두 사용하실 수 있습니다.")) { PStore.set("bt_start", "hide"); hide = true }
     }
 }
 
 /** 옛 앱 cvOfferCard — 기록이 셋을 넘으면 배 이력서를 한 번 권한다 (CV_OFFER_MIN = 3) */
 @Composable
 fun CvOfferCard(maint: List<JsonObject>, repairN: Int, voyages: List<JsonObject>, onGo: () -> Unit) {
-    var hide by remember { mutableStateOf(Store.prefGet("bt_cvoff") == "hide" || Store.prefGet("bt_cvdone") == "1") }
+    var hide by remember { mutableStateOf(PStore.get("bt_cvoff") == "hide" || PStore.get("bt_cvdone") == "1") }
     if (hide) return
     val n = maint.count { it.s("typ") == "log" } + repairN + voyages.count { v -> (v["plan"] as? JsonPrimitive)?.content.let { it == null || it == "false" || it == "" || it == "0" || it == "null" } } +
         maint.count { it.s("typ").isNullOrEmpty() && (!it.s("lastDate").isNullOrEmpty() || ((it["history"] as? kotlinx.serialization.json.JsonArray)?.size ?: 0) > 0) }
@@ -179,7 +179,7 @@ fun CvOfferCard(maint: List<JsonObject>, repairN: Int, voyages: List<JsonObject>
         Text(t("이제 장비·정비·수리·항해 기록을 한 장의 문서로 출력할 수 있습니다. 배를 넘길 때 그대로 전해 주시면 됩니다."), fontSize = 12.sp, color = LocalSem.current.muted)
         Spacer(Modifier.height(12.dp))
         OkButton(onGo, Modifier.fillMaxWidth()) { Text(t("만들어 보기")) }
-        TextButton({ Store.prefSet("bt_cvoff", "hide"); hide = true }, Modifier.heightIn(min = 44.dp)) {
+        TextButton({ PStore.set("bt_cvoff", "hide"); hide = true }, Modifier.heightIn(min = 44.dp)) {
             Text(t("다시 보지 않기"), fontSize = 11.5.sp, color = LocalSem.current.muted, textDecoration = TextDecoration.Underline)
         }
     }

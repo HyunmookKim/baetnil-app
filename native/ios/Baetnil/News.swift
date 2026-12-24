@@ -632,8 +632,8 @@ final class News: ObservableObject {
         try await fsSeriesPut(Val.str(body["id"]), JSONText.str(FsSafe.of(body) as? [String: Any] ?? [:]))
     }
     static func seriesDel(_ id: String) async throws { try await fsSeriesDel(id) }
-    func seriesAsked() -> String { ud.string(forKey: "bt_seriesreq") ?? "" }
-    func setSeriesAsked() { ud.set(News.isoNow(), forKey: "bt_seriesreq") }
+    func seriesAsked() -> String { PStore.get("bt_seriesreq") ?? "" }
+    func setSeriesAsked() { PStore.set("bt_seriesreq", News.isoNow()) }
 
     // ══ 고객센터로 보내기 (옛 앱 sendSupport · supportInfo) — 고객센터 화면(SupportView)과 연재자 신청이 이 길을 쓴다 ══
     // 옛 SUPPORT_KINDS — 고객센터 화면에서 고르는 것은 앞의 넷(SUPPORT_ASK). 연재 · 메일은 접수함에서 이름만 쓴다

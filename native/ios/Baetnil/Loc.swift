@@ -16,7 +16,7 @@ enum Loc {
 
     private static func now() -> String { Track.iso(Int64((Date().timeIntervalSince1970 * 1000).rounded(.down))) }
     private static func agree() -> [String: Any]? {
-        guard let s = UserDefaults.standard.string(forKey: "bt_agree") else { return nil }
+        guard let s = PStore.get("bt_agree") else { return nil }
         return (try? JSONSerialization.jsonObject(with: Data(s.utf8))) as? [String: Any]
     }
     /// 옛 needAgree — 동의한 판을 기억한다. 판이 올라가면 다시 받는다
@@ -24,7 +24,7 @@ enum Loc {
     /// 옛 doAgree — { ver, at, loc } 를 그대로 남긴다
     static func agreeSave(_ loc: Bool) {
         let a: [String: Any] = ["ver": LEGAL_VER, "at": now(), "loc": loc]
-        UserDefaults.standard.set(JSONText.str(a), forKey: "bt_agree")
+        PStore.set("bt_agree", JSONText.str(a))
     }
     /// 옛 locOK
     static func ok() -> Bool { (agree()?["loc"] as? Bool) == true }
@@ -33,7 +33,7 @@ enum Loc {
         let t = now()
         var a = agree() ?? ["ver": LEGAL_VER, "at": t]
         a["loc"] = on; a["locAt"] = t
-        UserDefaults.standard.set(JSONText.str(a), forKey: "bt_agree")
+        PStore.set("bt_agree", JSONText.str(a))
         lgAdd("동의·철회", on ? "위치정보 수집에 동의" : "위치정보 수집 동의 철회")
         Task { await pushAgree() }
         return on
@@ -58,7 +58,7 @@ enum Loc {
 
     // ══ 확인자료 (옛 lgLoad · lgSave · lgPrune · lgAdd · lgTrack · lgPush)
     private static func load() -> [[String: Any]] {
-        guard let s = UserDefaults.standard.string(forKey: "bt_loclog"),
+        guard let s = PStore.get("bt_loclog"),
               let a = (try? JSONSerialization.jsonObject(with: Data(s.utf8))) as? [Any] else { return [] }
         return a.compactMap { $0 as? [String: Any] }
     }
@@ -70,7 +70,7 @@ enum Loc {
     }
     private static func save(_ rows: [[String: Any]]) {
         let d = (try? JSONSerialization.data(withJSONObject: rows)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
-        UserDefaults.standard.set(d, forKey: "bt_loclog")
+        PStore.set("bt_loclog", d)
     }
     // ★ 수집요청인 — 언제나 본인이다 (옛 lgWho)
     private static func who() -> String {
