@@ -142,6 +142,15 @@ struct MaintRecScreen: View {
     }
 }
 
+// 옛 renderMLog — 찾기 칸 (mrFindBox('mlog'))
+struct MlogRecScreen: View {
+    @ObservedObject private var ml = MrList.shared
+    var body: some View {
+        let q = ml.q["mlog"] ?? ""
+        RecScreen(k: Kinds.mlog, header: { _ in AnyView(MrFindBox(kind: "mlog")) }, hit: { MrList.hitQ($0, q) },
+                  noHit: q.isEmpty ? "" : "검색 결과 없음")
+    }
+}
 // 옛 renderGear — 찾기 · 계통마다 묶음(접기, bt_gfold_gear)
 struct GearRecScreen: View {
     @ObservedObject private var ml = MrList.shared

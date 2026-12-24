@@ -433,7 +433,12 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
         val tags = dueTags()
         if (opts != null) Chips(opts, cur, tags) { inner[sub] = it }
         when (cur) {
-            "mlog" -> RecScreen(Kinds.mlog)
+            "mlog" -> {
+                // 옛 renderMLog — 찾기 칸 (mrFindBox('mlog')) · 날짜 차례
+                val mq by MrList.q.collectAsState()
+                val q = mq["mlog"] ?: ""
+                RecScreen(Kinds.mlog, header = { MrFindBox("mlog") }, hit = { MrList.hitQ(it, q) }, noHit = if (q.isNotBlank()) "검색 결과 없음" else "")
+            }
             "repair" -> {
                 // 옛 renderRepairList — 찾기 · 고장/진행 중이 위 · 완료된 수리는 접어 둔다
                 val mq by MrList.q.collectAsState(); val sd by PinMv.showDone.collectAsState()

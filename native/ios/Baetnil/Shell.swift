@@ -412,7 +412,7 @@ struct BoatSubView: View {
         VStack(spacing: 0) {
             if let opts { BoatChips(list: opts, sel: cur) { inner[sub] = $0 } }
             switch cur {
-            case "mlog": RecScreen(k: Kinds.mlog)
+            case "mlog": MlogRecScreen()        // 옛 renderMLog — 찾기 칸
             case "repair": RepairRecScreen()       // 옛 renderRepairList — 찾기 · 완료된 수리 접기
             case "fuel": FuelView()
             case "gear": GearRecScreen()        // 옛 renderGear — 찾기 · 계통 묶음(접기)
