@@ -70,8 +70,16 @@ object Kinds {
 
     private val STATUS = listOf("open" to "고장", "progress" to "진행중", "done" to "완료")
     val repair = Kind("repair", "repair", "수리목록",
-        name = { it.s("title") ?: "" },
-        sub = { o -> t(STATUS.firstOrNull { it.first == o.s("status") }?.second ?: "고장") + (o.s("created")?.let { " · $it" } ?: "") },
+        // 옛 renderRepairList 한 줄 — 제목(없으면 「(제목 없음)」) · 계통 칩 · 오른쪽 상태(고장 빨강 · 진행중 노랑 · 완료 초록)
+        //   둘째 줄 — 발견 {date} · 완료 {date} · 핀 · 사진 n · 메모 앞 30자
+        name = { it.s("title")?.ifEmpty { null } ?: t("(제목 없음)") },
+        sub = { o -> listOfNotNull(kr.baetnil.app.I18n.tsub("발견 {date}", mapOf("date" to (o.s("created")?.ifEmpty { null } ?: "—"))),
+            o.s("doneDate")?.ifEmpty { null }?.let { kr.baetnil.app.I18n.tsub("완료 {date}", mapOf("date" to it)) },
+            if (o["pin"] is JsonObject) t("핀") else null,
+            o.arr("photos").size.takeIf { it > 0 }?.let { kr.baetnil.app.I18n.tsub("사진 {n}", mapOf("n" to it)) },
+            o.s("note")?.ifEmpty { null }?.take(30)).joinToString(" · ") },
+        badge = { o -> when (o.s("status")) { "progress" -> t("진행중") to "soon"; "done" -> t("완료") to "ok"; else -> t("고장") to "late" } },
+        chip = { o, _ -> listOfNotNull(o.s("grp")?.ifEmpty { null }?.let { t(it) to "nchip" }) },
         fields = listOf(
             F("title", "내용", ph = "고장·수리 내용"),
             F("status", "상태", FT.Select, STATUS, help = "status"),

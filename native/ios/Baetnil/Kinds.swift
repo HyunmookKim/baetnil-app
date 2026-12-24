@@ -83,8 +83,16 @@ enum Kinds {
         })
     }
     static let repair = Kind(kind: "repair", coll: "repair", title: "수리목록",
-        name: { $0.s("title") ?? "" },
-        sub: { o in t(STATUS.first { $0.0 == o.s("status") }?.1 ?? "고장") + (o.s("created").map { " · " + $0 } ?? "") },
+        // 옛 renderRepairList 한 줄 — 제목(없으면 「(제목 없음)」) · 계통 칩 · 오른쪽 상태(고장 빨강 · 진행중 노랑 · 완료 초록)
+        //   둘째 줄 — 발견 {date} · 완료 {date} · 핀 · 사진 n · 메모 앞 30자
+        name: { nz($0.s("title")) ?? t("(제목 없음)") },
+        sub: { o in
+            let n = o.arr("photos").count
+            return [I18n.tsub("발견 {date}", ["date": nz(o.s("created")) ?? "—"]),
+                    nz(o.s("doneDate")).map { I18n.tsub("완료 {date}", ["date": $0]) },
+                    o.o["pin"] is [String: Any] ? t("핀") : nil,
+                    n > 0 ? I18n.tsub("사진 {n}", ["n": n]) : nil,
+                    nz(o.s("note")).map { String($0.prefix(30)) }].compactMap { $0 }.joined(separator: " · ") },
         fields: [F(key: "title", label: "내용", ph: "고장·수리 내용"),
                  F(key: "status", label: "상태", type: .select, opts: STATUS, help: "status"),
                  F(key: "created", label: "발견", type: .date),
@@ -100,7 +108,9 @@ enum Kinds {
         // 옛 앱 mrStatus — 완료로 바꾸면 완료일을 오늘로, 아니면 비운다
         onSet: { o, k, v in k == "status" ? o.with(["status": v, "doneDate": (v as? String) == "done" ? today() : ""]) : o.with([k: v]) },
         fieldsOf: repairFields,
-        after: repairAfter)
+        after: repairAfter,
+        badge: { o, _ in o.s("status") == "progress" ? (t("진행중"), "soon") : o.s("status") == "done" ? (t("완료"), "ok") : (t("고장"), "late") },
+        chip: { o, _ in nz(o.s("grp")).map { [(t($0), "nchip")] } ?? [] })
 
     static let fuel = Kind(kind: "fuel", coll: "fuel", title: "연료 기록",
         name: { o in (o.s("kind") == "level" ? t("{d} 잔량 확인") : t("{d} 주유")).replacingOccurrences(of: "{d}", with: o.s("date") ?? "") },
