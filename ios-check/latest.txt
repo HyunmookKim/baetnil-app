@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #682
-결과: cancelled
-커밋: ef60faa 새 앱: 옛 openSettings 차례 · openLook · openLang — 설정 첫 화면을 알림 · 화면 · 언어 …
-시작: 2026-12-24T16:43:02Z · 끝: 2026-12-24T16:46:36Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51627278371
+워크플로: iOS build check (ios-check) #683
+결과: failure
+커밋: 8da8c66 새 앱: 옛 renderMaintList · renderMLog · renderGear — 기록이 하나도 없으면 머리줄 · …
+시작: 2026-12-24T16:46:34Z · 끝: 2026-12-24T17:01:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51627852644
 
 ── 작업: build → cancelled
 
