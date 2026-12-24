@@ -41,10 +41,19 @@ enum class Main(val label: String, val icon: ImageVector, val subs: List<Pair<St
 fun Shell(onSignOut: () -> Unit) {
     var main by rememberSaveable { mutableStateOf(Main.Home) }
     // ★ 옛 boatSubTab — 내 배는 마지막에 보던 칸(bt_boatsub)부터. 처음 여는 분은 정비 (옛 5.72)
+    // ★ 옛 comSub · expSub — 커뮤니티(bt_comsub, 옛 「뉴스」 는 오늘 탭으로 갔으니 게시판) · 남의 배(bt_expsub)도 마지막에 보던 칸부터
     val subSel = remember { mutableStateMapOf<Main, String>().apply {
-        Store.prefGet("bt_boatsub")?.takeIf { k -> Main.Boat.subs.any { it.first == k } }?.let { put(Main.Boat, it) } } }
+        Store.prefGet("bt_boatsub")?.takeIf { k -> Main.Boat.subs.any { it.first == k } }?.let { put(Main.Boat, it) }
+        Store.prefGet("bt_comsub")?.let { if (it == "news") "talk" else if (it == "biz") "explore" else it }
+            ?.takeIf { k -> Main.Community.subs.any { it.first == k } }?.let { put(Main.Community, it) }
+        Store.prefGet("bt_expsub")?.takeIf { k -> Main.Others.subs.any { it.first == k } }?.let { put(Main.Others, it) } } }
     LaunchedEffect(subSel[Main.Boat]) { subSel[Main.Boat]?.let { Store.prefSet("bt_boatsub", it) } }
-    val innerSel = remember { mutableStateMapOf<String, String>() }
+    LaunchedEffect(subSel[Main.Community]) { subSel[Main.Community]?.let { Store.prefSet("bt_comsub", it) } }
+    LaunchedEffect(subSel[Main.Others]) { subSel[Main.Others]?.let { Store.prefSet("bt_expsub", it) } }
+    // ★ 옛 mntSub · gearView · docSub — 정비 · 장비 · 문서 안의 갈래도 마지막에 보던 것부터 (bt_mntsub · bt_gearsub · bt_docsub)
+    val innerSel = remember { mutableStateMapOf<String, String>().apply {
+        INNER_KEYS.forEach { (k, key) -> Store.prefGet(key)?.takeIf { v -> INNER[k]?.any { it.first == v } == true }?.let { put(k, it) } } } }
+    INNER_KEYS.forEach { (k, key) -> LaunchedEffect(innerSel[k]) { innerSel[k]?.let { Store.prefSet(key, it) } } }
     var setup by remember { mutableStateOf(false) }
     val boats by Store.boats.collectAsState(initial = emptyList())
     val boat by Store.boat.collectAsState(initial = null)
@@ -375,6 +384,7 @@ fun BoatSetup(onDone: () -> Unit) {
 }
 
 // ★ 내 배 갈래 안의 작은 갈래 — 옛 앱 그대로: 정비(정비수첩·수리·연료) · 장비(장비 목록·정기점검·리뷰) · 문서(문서·이력·연락처)
+private val INNER_KEYS = listOf("maint" to "bt_mntsub", "gear" to "bt_gearsub", "docs" to "bt_docsub")
 private val INNER = mapOf(
     "maint" to listOf("mlog" to "정비수첩", "repair" to "수리", "fuel" to "연료"),
     "gear" to listOf("gear" to "장비 목록", "maint" to "정기점검", "review" to "리뷰"),

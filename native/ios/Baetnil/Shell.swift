@@ -35,9 +35,26 @@ enum MainTab: String, CaseIterable, Identifiable {
 }
 
 struct ShellView: View {
+    // ★ 옛 boatSubTab · comSub · expSub — 내 배(bt_boatsub) · 커뮤니티(bt_comsub, 옛 「뉴스」 는 오늘 탭으로 갔으니 게시판) · 남의 배(bt_expsub)
     nonisolated static func boatSub0() -> [MainTab: String] {
-        guard let k = UserDefaults.standard.string(forKey: "bt_boatsub"), MainTab.boat.subs.contains(where: { $0.0 == k }) else { return [:] }
-        return [.boat: k]
+        var out: [MainTab: String] = [:]
+        let d = UserDefaults.standard
+        if let k = d.string(forKey: "bt_boatsub"), MainTab.boat.subs.contains(where: { $0.0 == k }) { out[.boat] = k }
+        if var k = d.string(forKey: "bt_comsub") {
+            if k == "news" { k = "talk" } else if k == "biz" { k = "explore" }
+            if MainTab.community.subs.contains(where: { $0.0 == k }) { out[.community] = k }
+        }
+        if let k = d.string(forKey: "bt_expsub"), MainTab.others.subs.contains(where: { $0.0 == k }) { out[.others] = k }
+        return out
+    }
+    // ★ 옛 mntSub · gearView · docSub — 정비 · 장비 · 문서 안의 갈래도 마지막에 보던 것부터
+    nonisolated static let INNER_KEYS: [(String, String)] = [("maint", "bt_mntsub"), ("gear", "bt_gearsub"), ("docs", "bt_docsub")]
+    nonisolated static func inner0() -> [String: String] {
+        var out: [String: String] = [:]
+        for (k, key) in INNER_KEYS {
+            if let v = UserDefaults.standard.string(forKey: key), BoatSubView.INNER[k]?.contains(where: { $0.0 == v }) == true { out[k] = v }
+        }
+        return out
     }
     var onSignOut: () -> Void
     @StateObject private var st = Store.shared
@@ -47,7 +64,7 @@ struct ShellView: View {
     @State private var main: MainTab = ["boat": .boat, "others": .others, "community": .community][UserDefaults.standard.string(forKey: "bt_shot_tab") ?? ""] ?? .home
     // ★ 옛 boatSubTab — 내 배는 마지막에 보던 칸(bt_boatsub)부터 (옛 5.72)
     @State private var sub: [MainTab: String] = ShellView.boatSub0()
-    @State private var inner: [String: String] = [:]
+    @State private var inner: [String: String] = ShellView.inner0()
     @State private var setup = false
     // 사진 찍기만 -bt_shot_open menu 로 ☰ 메뉴를 연 채 시작한다(옛 openDrawer 와 대조). 인자는 그 실행에만 있다.
     @State private var settings = false
@@ -109,6 +126,9 @@ struct ShellView: View {
         .onAppear { seen.insert(main) }
         .onChange(of: main) { m in seen.insert(m) }
         .onChange(of: sub[.boat] ?? "") { v in if !v.isEmpty { UserDefaults.standard.set(v, forKey: "bt_boatsub") } }
+        .onChange(of: sub[.community] ?? "") { v in if !v.isEmpty { UserDefaults.standard.set(v, forKey: "bt_comsub") } }
+        .onChange(of: sub[.others] ?? "") { v in if !v.isEmpty { UserDefaults.standard.set(v, forKey: "bt_expsub") } }
+        .onChange(of: inner) { m in for (k, key) in ShellView.INNER_KEYS { if let v = m[k] { UserDefaults.standard.set(v, forKey: key) } } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in kbd = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in kbd = false }
         .environment(\.toLogin, onSignOut)
@@ -381,7 +401,7 @@ struct Chips: View {
 struct BoatSubView: View {
     let sub: String
     @Binding var inner: [String: String]
-    private static let INNER: [String: [(String, String)]] = [
+    nonisolated static let INNER: [String: [(String, String)]] = [
         "maint": [("mlog","정비수첩"),("repair","수리"),("fuel","연료")],
         "gear": [("gear","장비 목록"),("maint","정기점검"),("review","리뷰")],
         "docs": [("docs","문서"),("papers","이력"),("contact","연락처")],
