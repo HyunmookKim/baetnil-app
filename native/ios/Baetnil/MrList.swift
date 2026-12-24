@@ -10,6 +10,30 @@ final class MrList: ObservableObject {
     @Published var q: [String: String] = [:]         // 옛 mrFindQ — 칸마다 찾는 말
     @Published var fold: Set<String> = MrList.load() // 옛 grpFold (bt_gfold)
 
+    // 옛 gearFold · toggleGearGrp — 장비 목록의 접기는 정비 목록과 따로 기억한다 (bt_gfold_gear)
+    @Published var gfold: Set<String> = MrList.loadG()
+    private static func loadG() -> Set<String> {
+        let o = JSONText.obj(UserDefaults.standard.string(forKey: "bt_gfold_gear") ?? "{}")
+        return Set(o.filter { ($0.value as? Bool) == true }.map { $0.key })
+    }
+    func toggleGear(_ g: String) {
+        if gfold.contains(g) { gfold.remove(g) } else { gfold.insert(g) }
+        var o: [String: Any] = [:]
+        for g in gfold { o[g] = true }
+        UserDefaults.standard.set(JSONText.str(o), forKey: "bt_gfold_gear")
+    }
+    // 옛 renderGear — 계통마다 묶음(GEAR_SYS 차례, 맨 끝 「기타」), 안은 이름 차례. 찾는 중에는 접어 둔 계통도 편다
+    func gearSecs(_ rows: [J]) -> [RecSec] {
+        let q = (self.q["gear"] ?? "").trimmingCharacters(in: .whitespaces)
+        let d = GearHub.shared.db, vr = VRHub.shared.vr
+        return (Gear.SYS + ["기타"]).filter { sy in rows.contains { Gear.sysOf($0) == sy } }.map { sy in
+            let arr = rows.filter { Gear.sysOf($0) == sy }.sorted { Gear.label($0).compare(Gear.label($1), locale: Locale(identifier: "ko")) == .orderedAscending }
+            let st = arr.map { Gear.state(d, $0.id, vr).k }
+            let closed = q.isEmpty && gfold.contains(sy)
+            return RecSec(id: "gs:" + sy, name: I18n.t(sy), closed: closed, red: st.filter { $0 == "late" }.count,
+                          yel: st.filter { $0 == "soon" }.count, n: arr.count, rows: closed ? [] : arr, tap: { MrList.shared.toggleGear(sy) })
+        }
+    }
     private static func load() -> Set<String> {
         let o = JSONText.obj(UserDefaults.standard.string(forKey: "bt_gfold") ?? "{}")
         return Set(o.filter { ($0.value as? Bool) == true }.map { $0.key })
@@ -118,6 +142,15 @@ struct MaintRecScreen: View {
     }
 }
 
+// 옛 renderGear — 찾기 · 계통마다 묶음(접기, bt_gfold_gear)
+struct GearRecScreen: View {
+    @ObservedObject private var ml = MrList.shared
+    var body: some View {
+        let q = ml.q["gear"] ?? ""
+        RecScreen(k: Kinds.gear, header: { _ in AnyView(MrFindBox(kind: "gear")) }, hit: { MrList.hitQ($0, q) },
+                  noHit: q.isEmpty ? "" : "검색 결과 없음", sections: { MrList.shared.gearSecs($0) })
+    }
+}
 struct RepairRecScreen: View {
     @ObservedObject private var ml = MrList.shared
     @ObservedObject private var pm = PinMv.shared

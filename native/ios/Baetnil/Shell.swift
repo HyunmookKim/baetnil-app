@@ -415,7 +415,7 @@ struct BoatSubView: View {
             case "mlog": RecScreen(k: Kinds.mlog)
             case "repair": RepairRecScreen()       // 옛 renderRepairList — 찾기 · 완료된 수리 접기
             case "fuel": FuelView()
-            case "gear": RecScreen(k: Kinds.gear)
+            case "gear": GearRecScreen()        // 옛 renderGear — 찾기 · 계통 묶음(접기)
             case "maint": MaintRecScreen()       // 옛 renderMaintList — 전체 · 기한 초과 · 임박 · 계통 묶음 · 찾기
             case "review": ReviewRecScreen()       // 옛 renderReviews — 찾아 들어오는 문
             case "voyage": VoyRecScreen()

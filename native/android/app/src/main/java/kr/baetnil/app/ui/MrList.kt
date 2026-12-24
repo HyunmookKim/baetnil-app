@@ -35,6 +35,30 @@ object MrList {
         fold.value = n
         Store.prefSet("bt_gfold", Json.str(JsonObject(n.associateWith { JsonPrimitive(true) })))
     }
+    // 옛 gearFold · toggleGearGrp — 장비 목록의 접기는 정비 목록과 따로 기억한다 (bt_gfold_gear)
+    //   「전기」 를 정비에서 접었다고 장비까지 접히면 안 된다
+    val gfold = MutableStateFlow(loadG())
+    private fun loadG(): Set<String> = runCatching {
+        (Json.parse(Store.prefGet("bt_gfold_gear") ?: "{}") as JsonObject).filter { (it.value as? JsonPrimitive)?.booleanOrNull == true }.keys
+    }.getOrDefault(emptySet())
+    fun toggleGear(g: String) {
+        val n = if (g in gfold.value) gfold.value - g else gfold.value + g
+        gfold.value = n
+        Store.prefSet("bt_gfold_gear", Json.str(JsonObject(n.associateWith { JsonPrimitive(true) })))
+    }
+    // 옛 renderGear — 계통마다 묶음(GEAR_SYS 차례, 맨 끝 「기타」), 안은 이름 차례. 머리줄은 접기 · 빨강(고장·기한 지남) · 노랑(임박) · 개수.
+    //   찾는 중에는 접어 둔 계통도 편다 — 걸렸는데 안 보이면 못 찾은 줄 안다
+    fun gearBody(scope: LazyListScope, rows: List<JsonObject>, q: String, folded: Set<String>, row: @Composable (JsonObject) -> Unit) {
+        val ko = java.text.Collator.getInstance(java.util.Locale.KOREAN)
+        val d = Gear.db.value; val vr = Logic.vrFlow.value
+        (Gear.SYS + "기타").filter { sy -> rows.any { Gear.sysOf(it) == sy } }.forEach { sy ->
+            val arr = rows.filter { Gear.sysOf(it) == sy }.sortedWith { a, b -> ko.compare(Gear.label(a), Gear.label(b)) }
+            val st = arr.map { Gear.state(d, it.s("id") ?: "", vr).k }
+            val closed = q.isBlank() && sy in folded
+            scope.item(key = "gs:$sy") { GrpHead(t(sy), closed, st.count { it == "late" }, st.count { it == "soon" }, arr.size) { toggleGear(sy) } }
+            if (!closed) scope.items(arr, key = { it.s("id") ?: "" }) { row(it) }
+        }
+    }
     fun setQ(kind: String, v: String) { q.value = q.value + (kind to v) }
     private fun norm(s: String) = s.lowercase().trim()
     // 옛 mrFindHit — 이름 · 제목 · 메모 · 제조사 · 모델 · 계통 … 과 이어진 장비 이름. 띄어 쓴 말이 다 걸려야 한다

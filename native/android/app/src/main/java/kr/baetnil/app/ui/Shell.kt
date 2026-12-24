@@ -442,7 +442,13 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
                     body = { rows, row -> MrList.repairBody(this, rows, q, sd, row) })
             }
             "fuel" -> FuelScreen()
-            "gear" -> RecScreen(Kinds.gear)
+            "gear" -> {
+                // 옛 renderGear — 찾기 · 계통마다 묶음(접기, bt_gfold_gear)
+                val mq by MrList.q.collectAsState(); val gf by MrList.gfold.collectAsState()
+                val q = mq["gear"] ?: ""
+                RecScreen(Kinds.gear, header = { MrFindBox("gear") }, hit = { MrList.hitQ(it, q) }, noHit = if (q.isNotBlank()) "검색 결과 없음" else "",
+                    body = { rows, row -> MrList.gearBody(this, rows, q, gf, row) })
+            }
             "maint" -> {
                 // 옛 renderMaintList — 전체 · 기한 초과 · 임박 · 찾기 · 계통마다 묶음(접기)
                 val mAll by Store.recs("maint").collectAsState(initial = emptyList())
