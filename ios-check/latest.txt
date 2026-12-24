@@ -1,21 +1,226 @@
-워크플로: iOS build check (ios-check) #659
-결과: cancelled
-커밋: 8baf344 새 앱: 옛 trimTiles — 지도 타일은 3000장까지만 두고 오래된 것부터 지움, 기한 지난 오픈스트리트맵 타일도 지…
-시작: 2026-12-24T11:43:41Z · 끝: 2026-12-24T11:46:28Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51577896333
+워크플로: iOS build check (ios-check) #661
+결과: failure
+커밋: b9a9310 새 앱: 옛 ensureCheckLists — 점검표 화면을 열 때 목록이 없는 예전 형식이면 쓰던 항목을 '출항 전'에 얹…
+시작: 2026-12-24T11:49:37Z · 끝: 2026-12-24T11:50:10Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51578822684
 
-── 작업: build → cancelled
+── 작업: build → failure
   1. Set up job → success
   2. checkout → success
   3. select Xcode → success
-  4. setup node → cancelled
-  5. npm install → skipped
-  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → skipped
-  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → skipped
-  8. cap sync ios → skipped
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → failure
   9. pod install → skipped
   10. build (no signing) → skipped
   11. done → skipped
   21. Post setup node → skipped
   22. Post checkout → success
   23. Complete job → success
+
+── 실패한 작업 159415475628 — 로그 끝 200줄
+(오류 줄만 먼저)
+2026-12-24T11:49:55.4536610Z [36;1mgrep -q "const APP_VER = '" www/index.html || { echo "::error::내보낸 파일에 APP_VER 줄이 없습니다"; exit 1; }[0m
+(로그 끝)
+2026-12-24T11:49:42.6475580Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-24T11:49:42.9668900Z Download action repository 'maxim-lobanov/setup-xcode@v1' (SHA:ed7a3b1fda3918c0306d1b724322adc0b8cc0a90)
+2026-12-24T11:49:43.3259900Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-24T11:49:43.5705700Z Complete job name: build
+2026-12-24T11:49:43.6492700Z ##[group]Run actions/checkout@v4
+2026-12-24T11:49:43.6493670Z with:
+2026-12-24T11:49:43.6495160Z   repository: HyunmookKim/baetnil-app
+2026-12-24T11:49:43.6500750Z   token: ***
+2026-12-24T11:49:43.6501400Z   ssh-strict: true
+2026-12-24T11:49:43.6502120Z   ssh-user: git
+2026-12-24T11:49:43.6502880Z   persist-credentials: true
+2026-12-24T11:49:43.6503520Z   clean: true
+2026-12-24T11:49:43.6504210Z   sparse-checkout-cone-mode: true
+2026-12-24T11:49:43.6504940Z   fetch-depth: 1
+2026-12-24T11:49:43.6505520Z   fetch-tags: false
+2026-12-24T11:49:43.6506200Z   show-progress: true
+2026-12-24T11:49:43.6506790Z   lfs: false
+2026-12-24T11:49:43.6507430Z   submodules: false
+2026-12-24T11:49:43.6508140Z   set-safe-directory: true
+2026-12-24T11:49:43.6508880Z   allow-unsafe-pr-checkout: false
+2026-12-24T11:49:43.6510370Z ##[endgroup]
+2026-12-24T11:49:44.2396800Z Syncing repository: HyunmookKim/baetnil-app
+2026-12-24T11:49:44.2404360Z ##[group]Getting Git version info
+2026-12-24T11:49:44.2407480Z Working directory is '/Users/runner/work/baetnil-app/baetnil-app'
+2026-12-24T11:49:44.2411490Z [command]/opt/homebrew/bin/git version
+2026-12-24T11:49:44.2644760Z git version 2.56.1
+2026-12-24T11:49:44.2679890Z ##[endgroup]
+2026-12-24T11:49:44.2695290Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/f780c46e-c653-46a8-9003-d71e6a295b77/.gitconfig'
+2026-12-24T11:49:44.2700430Z Temporarily overriding HOME='/Users/runner/work/_temp/f780c46e-c653-46a8-9003-d71e6a295b77' before making global git config changes
+2026-12-24T11:49:44.2704950Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T11:49:44.2709010Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/baetnil-app/baetnil-app
+2026-12-24T11:49:44.2879090Z Deleting the contents of '/Users/runner/work/baetnil-app/baetnil-app'
+2026-12-24T11:49:44.2887370Z ##[group]Initializing the repository
+2026-12-24T11:49:44.2892280Z [command]/opt/homebrew/bin/git init /Users/runner/work/baetnil-app/baetnil-app
+2026-12-24T11:49:44.3217880Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-24T11:49:44.3220800Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-24T11:49:44.3222040Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-24T11:49:44.3223030Z hint: call:
+2026-12-24T11:49:44.3223840Z hint:
+2026-12-24T11:49:44.3226720Z hint: 	git config --global init.defaultBranch <name>
+2026-12-24T11:49:44.3229240Z hint:
+2026-12-24T11:49:44.3230840Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-24T11:49:44.3232240Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-24T11:49:44.3233370Z hint:
+2026-12-24T11:49:44.3234390Z hint: 	git branch -m <name>
+2026-12-24T11:49:44.3235240Z hint:
+2026-12-24T11:49:44.3236170Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-24T11:49:44.3237470Z Initialized empty Git repository in /Users/runner/work/baetnil-app/baetnil-app/.git/
+2026-12-24T11:49:44.3240820Z [command]/opt/homebrew/bin/git remote add origin https://github.com/HyunmookKim/baetnil-app
+2026-12-24T11:49:44.3407870Z ##[endgroup]
+2026-12-24T11:49:44.3411310Z ##[group]Disabling automatic garbage collection
+2026-12-24T11:49:44.3414960Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-24T11:49:44.3531760Z ##[endgroup]
+2026-12-24T11:49:44.3533360Z ##[group]Setting up auth
+2026-12-24T11:49:44.3535440Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T11:49:44.3637720Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T11:49:44.5038180Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T11:49:44.5156400Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T11:49:44.7363150Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T11:49:44.7460700Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T11:49:44.8762210Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-24T11:49:44.8847440Z ##[endgroup]
+2026-12-24T11:49:44.8865060Z ##[group]Fetching the repository
+2026-12-24T11:49:44.8871280Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b9a931011d78c3b3137240ff9894547aeb9fb554:refs/remotes/origin/main
+2026-12-24T11:49:45.9668620Z From https://github.com/HyunmookKim/baetnil-app
+2026-12-24T11:49:45.9673120Z  * [new ref]         b9a931011d78c3b3137240ff9894547aeb9fb554 -> origin/main
+2026-12-24T11:49:45.9681770Z ##[endgroup]
+2026-12-24T11:49:45.9685540Z ##[group]Determining the checkout info
+2026-12-24T11:49:45.9689680Z ##[endgroup]
+2026-12-24T11:49:45.9692990Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-24T11:49:45.9780750Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-24T11:49:45.9903790Z ##[group]Checking out the ref
+2026-12-24T11:49:45.9910390Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-24T11:49:46.4412650Z Switched to a new branch 'main'
+2026-12-24T11:49:46.4491230Z branch 'main' set up to track 'origin/main'.
+2026-12-24T11:49:46.4543800Z ##[endgroup]
+2026-12-24T11:49:46.4640080Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-24T11:49:46.4738420Z b9a931011d78c3b3137240ff9894547aeb9fb554
+2026-12-24T11:49:46.5067330Z ##[group]Run maxim-lobanov/setup-xcode@v1
+2026-12-24T11:49:46.5067730Z with:
+2026-12-24T11:49:46.5068000Z   xcode-version: latest-stable
+2026-12-24T11:49:46.5068300Z ##[endgroup]
+2026-12-24T11:49:46.6365160Z Switching Xcode to version 'latest-stable'...
+2026-12-24T11:49:46.7634990Z Xcode is set to 26.6.0 (17F113)
+2026-12-24T11:49:46.7897610Z ##[group]Run actions/setup-node@v4
+2026-12-24T11:49:46.7898000Z with:
+2026-12-24T11:49:46.7898360Z   node-version: 20
+2026-12-24T11:49:46.7898720Z   always-auth: false
+2026-12-24T11:49:46.7899040Z   check-latest: false
+2026-12-24T11:49:46.7901940Z   token: ***
+2026-12-24T11:49:46.7902350Z env:
+2026-12-24T11:49:46.7902740Z   MD_APPLE_SDK_ROOT: /Applications/Xcode_26.6.app
+2026-12-24T11:49:46.7904160Z ##[endgroup]
+2026-12-24T11:49:46.9989790Z Attempting to download 20...
+2026-12-24T11:49:47.0230270Z (node:1244) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-24T11:49:47.0246380Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-24T11:49:47.6896340Z Acquiring 20.20.2 - arm64 from https://github.com/actions/node-versions/releases/download/20.20.2-23521894959/node-20.20.2-darwin-arm64.tar.gz
+2026-12-24T11:49:48.2830110Z Extracting ...
+2026-12-24T11:49:48.2987870Z [command]/usr/bin/tar xz --strip 1 -C /Users/runner/work/_temp/be8f73d6-7092-470b-9be9-0846158ed57e -f /Users/runner/work/_temp/ee635600-1de5-4f7a-b418-ae57724b5b2b
+2026-12-24T11:49:49.7212600Z Adding to the cache ...
+2026-12-24T11:49:52.4667960Z ##[group]Environment details
+2026-12-24T11:49:52.8536550Z node: v20.20.2
+2026-12-24T11:49:52.8537690Z npm: 10.8.2
+2026-12-24T11:49:52.8543710Z yarn: 1.22.22
+2026-12-24T11:49:52.8544680Z ##[endgroup]
+2026-12-24T11:49:52.8743210Z ##[group]Run npm ci || npm install
+2026-12-24T11:49:52.8743950Z [36;1mnpm ci || npm install[0m
+2026-12-24T11:49:52.8825120Z shell: /bin/bash -e {0}
+2026-12-24T11:49:52.8826360Z env:
+2026-12-24T11:49:52.8827360Z   MD_APPLE_SDK_ROOT: /Applications/Xcode_26.6.app
+2026-12-24T11:49:52.8828500Z ##[endgroup]
+2026-12-24T11:49:55.2852310Z 
+2026-12-24T11:49:55.2859690Z added 105 packages, and audited 106 packages in 2s
+2026-12-24T11:49:55.2860100Z 
+2026-12-24T11:49:55.2860590Z 13 packages are looking for funding
+2026-12-24T11:49:55.2861250Z   run `npm fund` for details
+2026-12-24T11:49:55.3198920Z 
+2026-12-24T11:49:55.3210330Z 8 vulnerabilities (3 moderate, 2 high, 3 critical)
+2026-12-24T11:49:55.3210980Z 
+2026-12-24T11:49:55.3211440Z To address all issues, run:
+2026-12-24T11:49:55.3212120Z   npm audit fix
+2026-12-24T11:49:55.3212570Z 
+2026-12-24T11:49:55.3212980Z Run `npm audit` for details.
+2026-12-24T11:49:55.3515640Z ##[group]Run # ★ 5.7 — 이 파일이 Xcode 프로젝트에 들어간 뒤로(빌드 19) 여기서 늘 「파일이 없다」 로 멈췄다.
+2026-12-24T11:49:55.3516400Z [36;1m# ★ 5.7 — 이 파일이 Xcode 프로젝트에 들어간 뒤로(빌드 19) 여기서 늘 「파일이 없다」 로 멈췄다.[0m
+2026-12-24T11:49:55.3516970Z [36;1m#   올리는 일감(ios-release)과 같은 비밀값을 쓰고, 비밀값이 없으면 컴파일만 되게 빈 틀을 둔다.[0m
+2026-12-24T11:49:55.3517950Z [36;1mF=ios/App/App/GoogleService-Info.plist[0m
+2026-12-24T11:49:55.3518460Z [36;1mif [ -n "$PLIST" ]; then[0m
+2026-12-24T11:49:55.3518970Z [36;1m  printf '%s' "$PLIST" > /tmp/gs.raw[0m
+2026-12-24T11:49:55.3519600Z [36;1m  if head -c 5 /tmp/gs.raw | grep -q '<?xml'; then cp /tmp/gs.raw "$F"; else base64 --decode -i /tmp/gs.raw -o "$F"; fi[0m
+2026-12-24T11:49:55.3520180Z [36;1melse[0m
+2026-12-24T11:49:55.3521480Z [36;1m  printf '***\n***\n***<dict/>***\n' > "$F"[0m
+2026-12-24T11:49:55.3521870Z [36;1mfi[0m
+2026-12-24T11:49:55.3522350Z [36;1mplutil -lint "$F"[0m
+2026-12-24T11:49:55.3571470Z shell: /bin/bash -e {0}
+2026-12-24T11:49:55.3571950Z env:
+2026-12-24T11:49:55.3572430Z   MD_APPLE_SDK_ROOT: /Applications/Xcode_26.6.app
+2026-12-24T11:49:55.3576820Z   PLIST: ***
+2026-12-24T11:49:55.3577170Z ##[endgroup]
+2026-12-24T11:49:55.4448770Z ios/App/App/GoogleService-Info.plist: OK
+2026-12-24T11:49:55.4523290Z ##[group]Run set -e
+2026-12-24T11:49:55.4533160Z [36;1mset -e[0m
+2026-12-24T11:49:55.4534010Z [36;1mnpm i --no-save esbuild@0.24.0[0m
+2026-12-24T11:49:55.4535130Z [36;1mnode tools/ship.js www/index.html www/index.html[0m
+2026-12-24T11:49:55.4536610Z [36;1mgrep -q "const APP_VER = '" www/index.html || { echo "::error::내보낸 파일에 APP_VER 줄이 없습니다"; exit 1; }[0m
+2026-12-24T11:49:55.4618380Z shell: /bin/bash -e {0}
+2026-12-24T11:49:55.4618770Z env:
+2026-12-24T11:49:55.4619160Z   MD_APPLE_SDK_ROOT: /Applications/Xcode_26.6.app
+2026-12-24T11:49:55.4619560Z ##[endgroup]
+2026-12-24T11:49:57.1854860Z 
+2026-12-24T11:49:57.1856260Z added 2 packages, and audited 108 packages in 2s
+2026-12-24T11:49:57.1856640Z 
+2026-12-24T11:49:57.1856890Z 13 packages are looking for funding
+2026-12-24T11:49:57.1857380Z   run `npm fund` for details
+2026-12-24T11:49:57.2291100Z 
+2026-12-24T11:49:57.2321150Z 9 vulnerabilities (4 moderate, 2 high, 3 critical)
+2026-12-24T11:49:57.2321880Z 
+2026-12-24T11:49:57.2323060Z To address issues that do not require attention, run:
+2026-12-24T11:49:57.2323830Z   npm audit fix
+2026-12-24T11:49:57.2324210Z 
+2026-12-24T11:49:57.2324610Z To address all issues (including breaking changes), run:
+2026-12-24T11:49:57.2325310Z   npm audit fix --force
+2026-12-24T11:49:57.2325620Z 
+2026-12-24T11:49:57.2325900Z Run `npm audit` for details.
+2026-12-24T11:49:57.3382270Z 내보낸 파일 = 원본 그대로 (줄이지 않음) · 5,370,717 바이트
+2026-12-24T11:49:57.3784410Z ##[group]Run npx cap sync ios
+2026-12-24T11:49:57.3785000Z [36;1mnpx cap sync ios[0m
+2026-12-24T11:49:57.3839590Z shell: /bin/bash -e {0}
+2026-12-24T11:49:57.3840030Z env:
+2026-12-24T11:49:57.3840500Z   MD_APPLE_SDK_ROOT: /Applications/Xcode_26.6.app
+2026-12-24T11:49:57.3840930Z ##[endgroup]
+2026-12-24T11:49:58.0977920Z ✔ Copying web assets from www to ios/App/App/public in 17.18ms
+2026-12-24T11:49:58.0986950Z ✔ Creating capacitor.config.json in ios/App/App in 792.08μs
+2026-12-24T11:49:58.1201820Z ✔ copy ios in 47.24ms
+2026-12-24T11:49:58.1299130Z ✔ Updating iOS plugins in 929.21μs
+2026-12-24T11:50:05.6985630Z ✖ Updating iOS native dependencies with pod install - failed!
+2026-12-24T11:50:05.6989490Z ✖ update ios - failed!
+2026-12-24T11:50:05.7312730Z [error] Analyzing dependencies
+2026-12-24T11:50:05.7316210Z         Adding spec repo `trunk` with CDN `https://cdn.cocoapods.org/`
+2026-12-24T11:50:05.7322650Z         [!] CDN: trunk URL couldn't be downloaded: https://raw.githubusercontent.com/CocoaPods/Specs/master/Specs/6/3/6/FirebaseAuth/11.7.0/FirebaseAuth.podspec.json Response: 429 429: Too Many Requests
+2026-12-24T11:50:05.7328870Z         For more on scraping GitHub and how it may affect your rights, please review our Terms of Service (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service).
+2026-12-24T11:50:05.7332300Z         
+2026-12-24T11:50:05.7633940Z ##[error]Process completed with exit code 1.
+2026-12-24T11:50:05.7967880Z Post job cleanup.
+2026-12-24T11:50:06.0214540Z [command]/opt/homebrew/bin/git version
+2026-12-24T11:50:06.0333460Z git version 2.56.1
+2026-12-24T11:50:06.0356960Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/0b1cb5db-32f8-437e-aebb-237fb9a8442e/.gitconfig'
+2026-12-24T11:50:06.0371580Z Temporarily overriding HOME='/Users/runner/work/_temp/0b1cb5db-32f8-437e-aebb-237fb9a8442e' before making global git config changes
+2026-12-24T11:50:06.0372610Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T11:50:06.0381730Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/baetnil-app/baetnil-app
+2026-12-24T11:50:06.0518510Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T11:50:06.0620670Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T11:50:06.2001400Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T11:50:06.2076930Z http.https://github.com/.extraheader
+2026-12-24T11:50:06.2091350Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-24T11:50:06.2181890Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T11:50:06.3629990Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T11:50:06.3711810Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T11:50:06.5186150Z Cleaning up orphan processes
+2026-12-24T11:50:06.7153810Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
