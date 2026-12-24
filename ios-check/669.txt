@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #669
+결과: failure
+커밋: fd0ef06 새 앱: 옛 deleteItem — 옮기던 물품 · 합치던 물품을 지우면 그 일도 끝낸다 (두 앱)
+시작: 2026-12-24T14:22:56Z · 끝: 2026-12-24T14:37:58Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51603850875
+
+── 작업: build → cancelled
+
