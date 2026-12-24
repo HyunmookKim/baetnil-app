@@ -62,8 +62,9 @@ final class MrList: ObservableObject {
     }
     // 계통마다 묶음 — 머리줄(접기 · 빨강 · 노랑 · 개수), 안은 남은 날이 적은 것부터
     func maintSecs(_ rows: [J]) -> [RecSec] {
-        var order: [String] = []
-        for r in rows { let g = r.s("grp") ?? ""; if !order.contains(g) { order.append(g) } }
+        // 옛 renderMaintList — 계통 차례는 allGrps (선종 차례 → 기록에만 있는 것 → 기타), 계통이 빈 것은 맨 끝
+        var order = BoatType.allGrps(Store.shared.boat?.s("type"), rows).filter { g in rows.contains { ($0.s("grp") ?? "") == g } }
+        if rows.contains(where: { ($0.s("grp") ?? "").isEmpty }) { order.append("") }
         return order.map { g in
             let arr = rows.filter { ($0.s("grp") ?? "") == g }.sorted { a, b in
                 let da = MrList.days(a), db = MrList.days(b)

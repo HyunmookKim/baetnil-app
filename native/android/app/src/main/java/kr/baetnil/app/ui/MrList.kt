@@ -76,7 +76,9 @@ object MrList {
 
     // 계통마다 묶음 — 머리줄(접기 · 빨강 · 노랑 · 개수), 안은 남은 날이 적은 것부터
     fun maintBody(scope: LazyListScope, rows: List<JsonObject>, m: String, folded: Set<String>, row: @Composable (JsonObject) -> Unit) {
-        val order = rows.map { it.s("grp") ?: "" }.distinct()
+        // 옛 renderMaintList — 계통 차례는 allGrps (선종 차례 → 기록에만 있는 것 → 기타), 계통이 빈 것은 맨 끝
+        val order = BoatType.allGrps(Store.boatNowOrNull()?.s("type"), rows).filter { g -> rows.any { (it.s("grp") ?: "") == g } } +
+            (if (rows.any { (it.s("grp") ?: "").isEmpty() }) listOf("") else emptyList())
         order.forEach { g ->
             val arr = rows.filter { (it.s("grp") ?: "") == g }.sortedWith(Comparator { a, b ->
                 val da = days(a); val db = days(b)

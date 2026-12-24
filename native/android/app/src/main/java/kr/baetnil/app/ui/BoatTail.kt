@@ -42,6 +42,13 @@ object BoatType {
         "power" to listOf("엔진", "전기", "선체·수중", "안전장비"),
         "fishing" to listOf("엔진", "전기", "선체·수중", "어로장비", "안전장비"),
         "other" to listOf("엔진", "전기", "선체·수중", "안전장비"))
+    // 옛 allGrps — 그 선종의 계통 차례, 그다음 기록에만 있는 계통(나온 차례), 맨 끝 「기타」
+    fun allGrps(type: String?, rows: List<kotlinx.serialization.json.JsonObject>): List<String> {
+        val s = (GRPS[typeBase(type)] ?: GRPS.getValue("other")).toMutableList()
+        rows.forEach { val g = it.s("grp") ?: ""; if (g.isNotEmpty() && g !in s) s.add(g) }
+        if ("기타" !in s) s.add("기타")
+        return s
+    }
     fun changed(before: String?, after: String, maint: List<kotlinx.serialization.json.JsonObject>) {
         if (before == after) return
         val grps = GRPS[typeBase(after)] ?: GRPS.getValue("other")

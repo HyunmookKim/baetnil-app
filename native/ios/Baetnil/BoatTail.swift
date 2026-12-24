@@ -51,6 +51,13 @@ enum BoatType {
         "power": ["엔진", "전기", "선체·수중", "안전장비"],
         "fishing": ["엔진", "전기", "선체·수중", "어로장비", "안전장비"],
         "other": ["엔진", "전기", "선체·수중", "안전장비"]]
+    // 옛 allGrps — 그 선종의 계통 차례, 그다음 기록에만 있는 계통(나온 차례), 맨 끝 「기타」
+    static func allGrps(_ type: String?, _ rows: [J]) -> [String] {
+        var s = GRPS[typeBase(type)] ?? GRPS["other"]!
+        for r in rows { let g = r.s("grp") ?? ""; if !g.isEmpty && !s.contains(g) { s.append(g) } }
+        if !s.contains("기타") { s.append("기타") }
+        return s
+    }
     static func changed(_ before: String?, _ after: String, _ maint: [J]) {
         if before == after { return }
         let grps = GRPS[after == "fishery" ? "fishing" : after] ?? GRPS["other"]!
