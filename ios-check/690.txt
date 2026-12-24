@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #690
+결과: cancelled
+커밋: 128d85f 새 앱: 옛 renderRepairList 한 줄 — 「(제목 없음)」 · 계통 칩 · 오른쪽 상태(고장 · 진행중 · 완료…
+시작: 2026-12-24T23:11:57Z · 끝: 2026-12-24T23:20:45Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51684208915
+
+── 작업: build → cancelled
+
