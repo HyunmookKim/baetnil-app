@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #657
+워크플로: iOS build check (ios-check) #658
 결과: success
-커밋: 6713fc5 새 앱: 옛 dropDues — 켤 때 한 번 옛 배에 남은 회비 금액을 지움 (회비 쓰기 권한이 있으면 올림, 두 앱)
-시작: 2026-12-24T11:38:30Z · 끝: 2026-12-24T11:44:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51577077797
+커밋: 68a88da 새 앱: 옛 fixOldLikes — 동기화 6초 뒤 내가 쓴 옛 글(게시판·정박지·장터)에 likeN 0 을 채움 (두 앱)
+시작: 2026-12-24T11:41:25Z · 끝: 2026-12-24T11:45:40Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51577537141
 
 ── 작업: build → success
   1. Set up job → success
