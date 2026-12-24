@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #285
+워크플로: 새 앱 빌드 (native-build) #286
 결과: success
-커밋: 06a81b0 새 앱: 옛 bindHold · holdTick — 적재표 물품 줄을 길게 누르면 차림표(짧은 진동), ⋮ 는 그대로 (두 앱)
-시작: 2026-12-24T12:24:31Z · 끝: 2026-12-24T12:45:23Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51584413965
+커밋: 312ea04 새 앱: 옛 tidePackSync · tideAllSpots · tideSpotFrom · tideFromLine — 일본…
+시작: 2026-12-24T12:50:28Z · 끝: 2026-12-24T13:07:03Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51588628622
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
