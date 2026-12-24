@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #304
+워크플로: 새 앱 빌드 (native-build) #306
 결과: success
-커밋: ae6028e 새 앱: 옛 openLang — 언어 고르기를 동그라미 대신 말 이름 · 「사용 중」/「바꾸기」 단추로 (두 앱)
-시작: 2026-12-24T16:38:59Z · 끝: 2026-12-24T16:56:18Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51626626336
+커밋: 8da8c66 새 앱: 옛 renderMaintList · renderMLog · renderGear — 기록이 하나도 없으면 머리줄 · …
+시작: 2026-12-24T16:46:34Z · 끝: 2026-12-24T17:09:21Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51627852614
 
 ── 작업: ios → success
   1. Set up job → success
