@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #677
+결과: cancelled
+커밋: 2f762af 새 앱: 옛 comSub · expSub · mntSub · gearView · docSub — 커뮤니티 · 남의 배 · 정…
+시작: 2026-12-24T16:16:42Z · 끝: 2026-12-24T16:29:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51622942831
+
+── 작업: build → cancelled
+
