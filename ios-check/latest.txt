@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #691
+워크플로: iOS build check (ios-check) #692
 결과: cancelled
-커밋: dfd27e4 새 앱: 옛 .statrow · .stat · statDur — 연료 · 항해일지 머리 숫자를 상자 없이 가는 선으로 나눈 …
-시작: 2026-12-24T23:20:23Z · 끝: 2026-12-24T23:29:20Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51685337196
+커밋: 24fcbbc 새 앱: 옛 마지막 .ghead 규칙 — 묶음 머리(정기점검·장비·수리 등) 글 크기·색·점 크기·옅은 밑줄을 옛 모양으로 …
+시작: 2026-12-24T23:28:48Z · 끝: 2026-12-24T23:31:53Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51686429977
 
 ── 작업: build → cancelled
 
