@@ -708,7 +708,8 @@ private struct FieldView: View {
                 }.disabled(!edit)
             }.onAppear {
                 let h = o.n(f.key) ?? 0
-                if h > 0 { hh = String(Int(h)); mm = String(Int(((h - Double(Int(h))) * 60).rounded())) }
+                // 옛 durParts — 전체 분으로 반올림한 뒤 나눈다 (1.999 → 2시간 0분, 1시간 60분이 되지 않게)
+                if h > 0 { let t2 = Int((h * 60).rounded()); hh = String(t2 / 60); mm = String(t2 % 60) }
             }
         default:
             VStack(alignment: .leading, spacing: 2) {

@@ -544,8 +544,10 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
         FT.Dur -> {
             // 옛 앱 durJoin — 시간 + 분/60, 소수 둘째 자리, 둘 다 0 이면 ''
             val h = o.n(f.key) ?: 0.0
-            var hh by remember { mutableStateOf(if (h > 0) h.toInt().toString() else "") }
-            var mm by remember { mutableStateOf(if (h > 0) Math.round((h - h.toInt()) * 60).toString() else "") }
+            // 옛 durParts — 전체 분으로 반올림한 뒤 나눈다 (1.999 → 2시간 0분, 1시간 60분이 되지 않게)
+            val t2 = Math.round(h * 60)
+            var hh by remember { mutableStateOf(if (h > 0) (t2 / 60).toString() else "") }
+            var mm by remember { mutableStateOf(if (h > 0) (t2 % 60).toString() else "") }
             fun push() {
                 var a = hh.toIntOrNull()?.coerceAtLeast(0) ?: 0; var b = mm.toIntOrNull()?.coerceAtLeast(0) ?: 0
                 if (b >= 60) { a += b / 60; b %= 60; hh = a.toString(); mm = b.toString() }

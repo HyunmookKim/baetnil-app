@@ -171,6 +171,8 @@ struct WxView: View {
                     let tv = Wx.tideAt(ts, tp)
                     Text("\(comp.month!)/\(comp.day!)(\(I18n.t(WD[(comp.weekday! + 5) % 7]))) \(String(format: "%02d", comp.hour!))" + I18n.t("시")
                          + (tv.map { " · " + I18n.t("조위") + " \(Int(($0 * 100).rounded()))cm" } ?? "")).bold()
+                    // 옛 renderWxSel wsunsel — 고른 시각이 든 날의 일출·일몰
+                    if let s = sun(dayKey(cal, ts)) { Text(I18n.t("일출") + " " + s.0 + " · " + I18n.t("일몰") + " " + s.1).font(.footnote) }
                     Text(selLine(n)).font(.footnote)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Button("▶") { sel = min(hours.count - 1, i + 1) }.buttonStyle(.bordered)
@@ -183,6 +185,7 @@ struct WxView: View {
             if let b = st.boat { BoatWxCard(boat: b, n: n, comp: comp, cur: curKt(ts, cn), curNear: cn != nil, onSpec: { specOpen = true }) }
             HStack(alignment: .top, spacing: 0) {
                 VStack(spacing: 0) {
+                    Color.clear.frame(height: 22)   // 날짜 머리 줄 자리
                     ForEach(["시각","바람","풍속 kt","돌풍","파고 m","기온","비 mm"], id: \.self) { cell(I18n.t($0), bold: true) }
                     // ── 조류 (5.10): 10km 안에 조류예보 지점이 있고, 값이 하나라도 있을 때만
                     if curOn { cell(I18n.t("조류"), bold: true); cell(Oth.uSym("kt"), bold: true) }
@@ -190,11 +193,26 @@ struct WxView: View {
                 }.frame(width: 58)
                 ScrollViewReader { pr in
                     ScrollView(.horizontal, showsIndicators: false) {
+                      VStack(alignment: .leading, spacing: 0) {
+                        // 옛 rowDate — 날짜 머리 (0시마다 새 칸). 8칸 이상이면 그날 일출·일몰을 곁들인다
+                        HStack(spacing: 0) {
+                            ForEach(Array(daySpans(hours, cal).enumerated()), id: \.offset) { _, s in
+                                HStack(spacing: 8) {
+                                    Text(s.label).font(.system(size: 10, weight: .heavy))
+                                    if s.n >= 8, let su = sun(s.key) {
+                                        Text(I18n.t("일출") + " " + su.0 + " · " + I18n.t("일몰") + " " + su.1).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                                    }
+                                }.padding(.leading, 6).frame(width: CGFloat(s.n * 54), height: 22, alignment: .leading)
+                                .overlay(Rectangle().frame(width: 1).foregroundStyle(Color.primary.opacity(0.15)), alignment: .leading)
+                                .clipped()
+                            }
+                        }
                         HStack(spacing: 0) {
                             ForEach(Array(hours.enumerated()), id: \.offset) { k, x in
                                 let h = x.1
                                 VStack(spacing: 0) {
                                     cell(String(format: "%02d", cal.component(.hour, from: Date(timeIntervalSince1970: x.0 / 1000))))
+                                        .frame(maxWidth: .infinity).background(isNight(x.0, cal) ? Color.black.opacity(0.22) : Color.clear)
                                     Text("➤").rotationEffect(.degrees((h.dir ?? 0) + 90)).foregroundStyle(windColor(h.wind ?? 0)).frame(height: 28).opacity(h.dir == nil ? 0 : 1)
                                     cell(h.wind.map { "\(Int($0.rounded()))" } ?? "—", h.wind.map { windColor($0) })
                                     cell(h.gust.map { "\(Int($0.rounded()))" } ?? "—")
@@ -210,6 +228,7 @@ struct WxView: View {
                                 .id(k)
                             }
                         }
+                      }
                     }.onAppear { pr.scrollTo(nowIdx, anchor: .leading) }
                 }
             }
@@ -294,6 +313,43 @@ struct WxView: View {
         s += " · " + Val.str(spot.0["name"])
         s += " (" + String(Int(spot.1.rounded())) + "km)"
         return s
+    }
+    // 옛 wxSunDays · wxSunOf — 예보의 daily.sunrise / sunset (그 자리 시각 「HH:MM」)
+    private func sun(_ day: String) -> (String, String)? {
+        guard let d = (w.wx?["w"] as? [String: Any])?["daily"] as? [String: Any],
+              let days = d["time"] as? [String], let i = days.firstIndex(of: day) else { return nil }
+        func hm(_ k: String) -> String? {
+            guard let a = d[k] as? [Any], i < a.count, let s = a[i] as? String, let r = s.range(of: "T") else { return nil }
+            return String(s[r.upperBound...].prefix(5))
+        }
+        guard let a = hm("sunrise"), let b = hm("sunset") else { return nil }
+        return (a, b)
+    }
+    private func dayKey(_ cal: Calendar, _ ms: Double) -> String {
+        let c = cal.dateComponents([.year, .month, .day], from: Date(timeIntervalSince1970: ms / 1000))
+        return String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
+    }
+    // ★ 5.36 — 밤 칸은 그 날 실제 일출·일몰로 칠한다. 일출·일몰을 못 받았으면 6시 전·20시 뒤로 어림
+    private func isNight(_ ms: Double, _ cal: Calendar) -> Bool {
+        let c = cal.dateComponents([.hour, .minute], from: Date(timeIntervalSince1970: ms / 1000))
+        let m = c.hour! * 60 + c.minute! + 30
+        guard let s = sun(dayKey(cal, ms)) else { return c.hour! < 6 || c.hour! >= 20 }
+        func mins(_ x: String) -> Int { let p = x.split(separator: ":"); return (Int(p.first ?? "") ?? 0) * 60 + (Int(p.count > 1 ? p[1] : "") ?? 0) }
+        return m < mins(s.0) || m >= mins(s.1)
+    }
+    private struct DaySpan { let label: String; let key: String; var n: Int }
+    // 옛 rowDate · fmtMD — 러시아어 일.월 (요일), 영어 월/일 (요일), 그 밖 월/일(요일)
+    private func daySpans(_ hours: [(Double, Wx.Now)], _ cal: Calendar) -> [DaySpan] {
+        var out: [DaySpan] = []
+        for (i, x) in hours.enumerated() {
+            let c = cal.dateComponents([.month, .day, .hour, .weekday], from: Date(timeIntervalSince1970: x.0 / 1000))
+            if c.hour == 0 || i == 0 {
+                let wd = I18n.t(WD[(c.weekday! + 5) % 7]), L = I18n.lang()
+                let lab = L == "ru" ? "\(c.day!).\(c.month!) (\(wd))" : L == "en" ? "\(c.month!)/\(c.day!) (\(wd))" : "\(c.month!)/\(c.day!)(\(wd))"
+                out.append(DaySpan(label: lab, key: dayKey(cal, x.0), n: 1))
+            } else if !out.isEmpty { out[out.count - 1].n += 1 }
+        }
+        return out
     }
     private func cell(_ s: String, _ c: Color? = nil, bold: Bool = false) -> some View {
         Text(s).font(.system(size: 13, weight: bold ? .bold : .regular)).foregroundStyle(c ?? .primary).lineLimit(1).frame(height: 28)

@@ -1,6 +1,7 @@
 package kr.baetnil.app.ui
 
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -197,16 +199,36 @@ fun WxScreen(onLogin: () -> Unit) {
         LaunchedEffect(wx) { hs.scrollTo((nowIdx * 54 * c.resources.displayMetrics.density).toInt()) }
         Row {
             Column(Modifier.width(58.dp)) {
+                Spacer(Modifier.height(22.dp))   // 날짜 머리 줄 자리
                 listOf("시각", "바람", "풍속 kt", "돌풍", "파고 m", "기온", "비 mm").forEach { Cell(t(it), bold = true) }
                 if (curOn) { Cell(t("조류"), bold = true); Cell(Oth.uSym("kt"), bold = true) }
                 listOf("조위", "cm").forEach { Cell(t(it), bold = true) }
             }
-            Row(Modifier.horizontalScroll(hs)) {
+            Column(Modifier.horizontalScroll(hs)) {
+            // 옛 rowDate — 날짜 머리 (0시마다 새 칸). 8칸 이상이면 그날 일출·일몰을 곁들인다
+            val spans = remember(hours, off) {
+                val out = ArrayList<Triple<LocalDateTime, Int, Int>>()
+                hours.forEachIndexed { i, (tt, _) -> val x = ldt(tt); if (x.hour == 0 || i == 0) out.add(Triple(x, i, 1)) else if (out.isNotEmpty()) out[out.size - 1] = out.last().let { Triple(it.first, it.second, it.third + 1) } }
+                out
+            }
+            Row {
+                spans.forEach { (x, _, cnt) ->
+                    Row(Modifier.width((cnt * 54).dp).height(22.dp).drawBehind { drawLine(Color.Gray.copy(alpha = .3f), Offset(0f, 0f), Offset(0f, size.height), 1f) }
+                        .padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(mdW(x), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                        if (cnt >= 8) sun(wx, x.toLocalDate())?.let { (a, b) ->
+                            Text("  " + t("일출") + " " + a + " · " + t("일몰") + " " + b, fontSize = 10.sp, color = LocalSem.current.muted, maxLines = 1)
+                        }
+                    }
+                }
+            }
+            Row {
                 hours.forEachIndexed { i, (tt, h) ->
                     Column(Modifier.width(54.dp).clickable { sel = i }
                         .then(if (i == sel) Modifier.border(1.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(8.dp)) else Modifier),
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        Cell("%02d".format(ldt(tt).hour))
+                        // ★ 5.36 — 밤 칸은 그 날 실제 일출·일몰로 칠한다. 일출·일몰을 못 받았으면 6시 전·20시 뒤로 어림
+                        Box(Modifier.background(if (isNight(wx, ldt(tt))) Color.Black.copy(alpha = .22f) else Color.Transparent)) { Cell("%02d".format(ldt(tt).hour)) }
                         Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
                             h.dir?.let { Text("➤", Modifier.rotate((it + 90).toFloat()), color = windColor(h.wind ?: 0.0)) }
                         }
@@ -236,6 +258,7 @@ fun WxScreen(onLogin: () -> Unit) {
                         Cell(tv?.let { Math.round(it * 100).toString() } ?: "—")
                     }
                 }
+            }
             }
         }
         // 물때 — 가까운 관측소의 만조·간조 (오늘·내일)
@@ -270,6 +293,12 @@ private fun Cell(s: String, bold: Boolean = false, color: Color? = null) =
         Text(s, fontSize = 13.sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, color = color ?: MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 1)
     }
 
+private fun isNight(wx: JsonObject?, x: LocalDateTime): Boolean {
+    val m = x.hour * 60 + x.minute + 30
+    val s = sun(wx, x.toLocalDate()) ?: return x.hour < 6 || x.hour >= 20
+    fun mins(v: String) = v.split(":").let { (it.getOrNull(0)?.toIntOrNull() ?: 0) * 60 + (it.getOrNull(1)?.toIntOrNull() ?: 0) }
+    return m < mins(s.first) || m >= mins(s.second)
+}
 // 그날 일출·일몰 (옛 앱 — 예보의 daily.sunrise / sunset)
 private fun sun(wx: JsonObject?, day: LocalDate): Pair<String, String>? {
     val d = (wx?.get("w") as? JsonObject)?.get("daily") as? JsonObject ?: return null
