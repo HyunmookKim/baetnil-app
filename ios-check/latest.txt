@@ -1,8 +1,21 @@
-워크플로: iOS build check (ios-check) #688
-결과: failure
-커밋: 3b776d5 새 앱: 옛 renderContacts — 연락처 · 문서가 비었을 때는 안내 한 줄만, 추가 단추는 오른쪽 아래 + 하나 …
-시작: 2026-12-24T18:07:39Z · 끝: 2026-12-24T18:22:41Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51640673112
+워크플로: iOS build check (ios-check) #689
+결과: success
+커밋: 3b776d5 iOS build check
+시작: 2026-12-24T18:23:00Z · 끝: 2026-12-24T18:33:06Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51643083648
 
-── 작업: build → cancelled
-
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success
