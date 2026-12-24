@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #303
-결과: cancelled
-커밋: ae92a56 새 앱: 옛 seriesHtml · seriesShowName · openSeries — 뉴스 연재 목록 · 연재 이름 · …
-시작: 2026-12-24T16:34:19Z · 끝: 2026-12-24T16:39:01Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51625867101
+워크플로: 새 앱 빌드 (native-build) #302
+결과: success
+커밋: 5cf482c 새 앱: 옛 mapFlagTap · logAddAt → logFocus · logShowOnMap — 항적 지도의 깃발을 누…
+시작: 2026-12-24T16:29:28Z · 끝: 2026-12-24T16:46:49Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51625049073
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,5 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → cancelled
-
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
