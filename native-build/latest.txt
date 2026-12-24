@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #295
-결과: cancelled
-커밋: 32f28e0 새 앱: 옛 guardEdit/needEdit — 정기점검·수리·장비·정비수첩·리뷰 빈 화면 단추를 보기 전용에도 두고 묻고…
-시작: 2026-12-24T15:44:05Z · 끝: 2026-12-24T15:49:38Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51617521673
+워크플로: 새 앱 빌드 (native-build) #294
+결과: success
+커밋: b259c9b 새 앱: 옛 날씨 시간표 날짜 머리 줄(8칸 이상이면 일출·일몰) · 밤 칸 칠하기(그날 일출·일몰), 아이폰 고른 시각 일…
+시작: 2026-12-24T15:33:37Z · 끝: 2026-12-24T15:54:03Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51615765423
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,5 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → cancelled
-
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
