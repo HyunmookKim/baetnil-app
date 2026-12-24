@@ -123,8 +123,8 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
     }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
-            Text(t(when (page) { "acct" -> "계정"; "berth" -> "계류장"; else -> "설정" }), style = MaterialTheme.typography.titleLarge)
+            IconButton({ up() }) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
+            Text(t(when (page) { "acct" -> "계정"; "berth" -> "계류장"; "look" -> "화면"; "lang" -> "언어"; else -> "설정" }), style = MaterialTheme.typography.titleLarge)
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             // 계정 (옛 openAccount — 서랍 「로그인」)
@@ -185,16 +185,19 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                 Text(t("배는 여러 척 등록할 수 있습니다. 위에서 배를 누르면 그 배로 바뀌고, 기록·날씨·물때가 모두 그 배 기준이 됩니다."),
                     fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            // 운영자는 옛 앱처럼 서랍에만 있다 (dAdmin)
-            if (page == "") {
-            // 화면 — 옛 앱 LOOK_THEMES · LOOK_SIZES
-            Sec(t("화면")) {
+            // 옛 openLook — 테마(이름 · 설명 · 「선택됨」/「선택」) · 글자 크기 · 보기 줄 · 아래 글
+            if (page == "look") Sec(t("테마")) {
                 THEMES.forEach { (k, n) ->
-                    Row(Modifier.fillMaxWidth().clickable { Store.setLook("theme", k) }, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(theme == k, { Store.setLook("theme", k) })
-                        Column { Text(t(n)); Text(t(THEME_SUB[k]!!), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    val on = theme == k
+                    Row(Modifier.fillMaxWidth().clickable { Store.setLook("theme", k) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) { Text(t(n), fontWeight = FontWeight.SemiBold); Text(t(THEME_SUB[k]!!), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        OutlinedButton({ Store.setLook("theme", k) }) {
+                            Text(t(if (on) "선택됨" else "선택"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, lookOf(theme)))
+                        }
                     }
                 }
+            }
+            if (page == "look") Sec(t("글자 크기")) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SIZES.forEach { (k, px) ->
                         val on = size == k
@@ -202,23 +205,50 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                         else OutlinedButton({ Store.setLook("size", k) }, Modifier.weight(1f).height(56.dp)) { Text(t("가"), fontSize = (px * 1.0).sp) }
                     }
                 }
+                // 옛 openLook — 고른 크기를 바로 보는 줄 (바람 12kt · 파고 0.8m · 간조 16:21)
+                Text(androidx.compose.ui.text.buildAnnotatedString {
+                    append(t("바람") + " "); pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(Oth.nU("12", "kt")); pop()
+                    append(" · " + t("파고") + " "); pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(Oth.nU("0.8", "m")); pop()
+                    append(" · " + t("간조") + " "); pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append("16:21"); pop()
+                })
                 Text(t("앱 전체에 바로 적용됩니다."), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)     // 옛 openLook 아래 글
             }
-            // 언어 · Language
-            Sec(t("언어 · Language")) {
-                // 옛 openLang — 말 이름 · 「사용 중」(초록) / 「바꾸기」(파랑) 단추
+            // 옛 openLang — 말 이름 · 「사용 중」(초록) / 「바꾸기」(파랑) 단추 · 아래 글
+            if (page == "lang") Sec(t("언어")) {
                 I18n.LANGS.forEach { l ->
                     val on = lang == l
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(LANG_NAMES[l]!!, Modifier.weight(1f))
                         OutlinedButton({ I18n.setLang(l); lang = l }) {
-                            Text(t(if (on) "사용 중" else "바꾸기"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, lookOf(Store.theme.collectAsState().value)))
+                            Text(t(if (on) "사용 중" else "바꾸기"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, lookOf(theme)))
                         }
                     }
                 }
-                // 옛 openLang 아래 글
                 Text(t("앱 화면에 표시되는 언어가 바뀝니다.") + " " + t("다른 사람이 올린 글은 작성한 언어 그대로 표시됩니다. 글을 열면 번역 버튼이 나옵니다."),
                     fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            // 운영자는 옛 앱처럼 서랍에만 있다 (dAdmin)
+            if (page == "") {
+            // ★ 옛 openSettings 차례 — 알림 · 화면 · 언어 · 국가 … 한 줄씩, 누르면 그 화면 (openNoti · openLook · openLang · openCc)
+            // 옛 앱 설정 「알림」 줄 (openNoti)
+            Sec(t("알림")) {
+                Column(Modifier.fillMaxWidth().clickable { page = "noti" }.padding(vertical = 6.dp)) {
+                    Text(t("알림"), fontWeight = FontWeight.SemiBold)
+                    Text(t("댓글 · 정비 기한 · 관심 있는 글"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Sec(t("화면")) {
+                Row(Modifier.fillMaxWidth().clickable { page = "look" }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t("화면"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                    Text(t(THEMES.firstOrNull { it.first == theme }?.second ?: ""), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            // 옛 앱 — 고를 말이 둘 이상일 때만 (many)
+            if (I18n.LANGS.size > 1) Sec(t("언어 · Language")) {
+                Row(Modifier.fillMaxWidth().clickable { page = "lang" }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t("언어 · Language"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                    Text(LANG_NAMES[lang] ?: "", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             // 국가 — 옛 앱 COUNTRIES (긴급 연락처·법 안내·통화가 이것을 따른다)
             //   ★ 4.102 — 나라는 말과 따로 고른다. 긴급 연락처·출항 전 점검표가 이것을 본다 (옛 앱 row(t('국가'), …, 'openCc()'))
@@ -226,13 +256,6 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                 Row(Modifier.fillMaxWidth().clickable { page = "cc" }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(t("국가"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                     Text(COUNTRIES.firstOrNull { it.first == cc }?.let { t(it.second) } ?: Cc.name(cc).ifEmpty { t("선택 안 함") }, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            // 옛 앱 설정 「알림」 줄 (openNoti)
-            Sec(t("알림")) {
-                Column(Modifier.fillMaxWidth().clickable { page = "noti" }.padding(vertical = 6.dp)) {
-                    Text(t("알림"), fontWeight = FontWeight.SemiBold)
-                    Text(t("댓글 · 정비 기한 · 관심 있는 글"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             // ★ 5.40 — 항적 기록 간격 (옛 앱 「설정 › 항적 › 기록 간격」 — OsmAnd 「여행 레코딩 › 기록 간격」)

@@ -136,49 +136,36 @@ struct SettingsView: View {
                 }
                 // 운영자는 옛 앱처럼 서랍에만 있다 (dAdmin)
                 if start == "" {
-                // 화면 — 옛 앱 LOOK_THEMES · LOOK_SIZES
-                Section {
-                    ForEach(THEMES, id: \.0) { k, n, sub in
-                        Button { st.setLook("theme", k) } label: {
-                            HStack {
-                                Image(systemName: st.theme == k ? "largecircle.fill.circle" : "circle")
-                                VStack(alignment: .leading) {
-                                    Text(I18n.t(n)).foregroundStyle(Sem.cur.text)
-                                    Text(I18n.t(sub)).font(.caption).foregroundStyle(Sem.cur.muted)
-                                }
-                            }
+                // ★ 옛 openSettings 차례 — 알림 · 화면 · 언어 · 국가 … 한 줄씩, 누르면 그 화면 (openNoti · openLook · openLang · openCc)
+                // 옛 앱 설정 「알림」 줄 (openNoti)
+                Section(I18n.t("알림")) {
+                    NavigationLink { NotiScreen() } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(I18n.t("알림")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
+                            Text(I18n.t("댓글 · 정비 기한 · 관심 있는 글")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                         }
                     }
-                    HStack(spacing: 8) {
-                        ForEach(SIZES, id: \.0) { k, px in
-                            Button { st.setLook("size", k) } label: {
-                                Text(I18n.t("가")).font(.system(size: px)).frame(maxWidth: .infinity, minHeight: 44)
-                            }
-                            .buttonStyle(.bordered).tint(st.size == k ? Sem.cur.accent : .gray)
-                        }
-                    }
-                } header: {
-                    Text(I18n.t("화면"))
-                } footer: {
-                    Text(I18n.t("앱 전체에 바로 적용됩니다."))     // 옛 openLook 아래 글
                 }
-                Section {
-                    // 옛 openLang — 말 이름 · 「사용 중」(초록) / 「바꾸기」(파랑) 단추
-                    ForEach(I18n.langs, id: \.self) { l in
-                        let on = lang == l
+                Section(I18n.t("화면")) {
+                    NavigationLink { LookView() } label: {
                         HStack {
-                            Text(LANG_NAMES[l]!).foregroundStyle(Sem.cur.text)
+                            Text(I18n.t("화면")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
                             Spacer()
-                            Button { I18n.setLang(l); lang = l; st.objectWillChange.send() } label: {
-                                Text(I18n.t(on ? "사용 중" : "바꾸기")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
-                            }.buttonStyle(.bordered)
+                            Text(I18n.t(THEMES.first { $0.0 == st.theme }?.1 ?? "")).foregroundStyle(Sem.cur.muted)
                         }
                     }
-                } header: {
-                    Text(I18n.t("언어 · Language"))
-                } footer: {
-                    // 옛 openLang 아래 글
-                    Text(I18n.t("앱 화면에 표시되는 언어가 바뀝니다.") + " " + I18n.t("다른 사람이 올린 글은 작성한 언어 그대로 표시됩니다. 글을 열면 번역 버튼이 나옵니다."))
+                }
+                // 옛 앱 — 고를 말이 둘 이상일 때만 (many)
+                if I18n.langs.count > 1 {
+                    Section(I18n.t("언어 · Language")) {
+                        NavigationLink { LangView { l in lang = l } } label: {
+                            HStack {
+                                Text(I18n.t("언어 · Language")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
+                                Spacer()
+                                Text(LANG_NAMES[lang] ?? "").foregroundStyle(Sem.cur.muted)
+                            }
+                        }
+                    }
                 }
                 // 국가 — 옛 앱 COUNTRIES (긴급 연락처·법 안내·통화가 이것을 따른다)
                 //   ★ 4.102 — 나라는 말과 따로 고른다. 긴급 연락처·출항 전 점검표가 이것을 본다 (옛 앱 row(t('국가'), …, 'openCc()'))
@@ -188,15 +175,6 @@ struct SettingsView: View {
                             Text(I18n.t("국가")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
                             Spacer()
                             Text(COUNTRIES.first { $0.0 == st.cc }.map { I18n.t($0.1) } ?? (Cc.name(st.cc).isEmpty ? I18n.t("선택 안 함") : Cc.name(st.cc))).foregroundStyle(Sem.cur.muted)
-                        }
-                    }
-                }
-                // 옛 앱 설정 「알림」 줄 (openNoti)
-                Section(I18n.t("알림")) {
-                    NavigationLink { NotiScreen() } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(I18n.t("알림")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
-                            Text(I18n.t("댓글 · 정비 기한 · 관심 있는 글")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                         }
                     }
                 }
@@ -547,5 +525,75 @@ private struct TrashRowLabel: View {
             Text(n > 0 ? I18n.tsub("{n}개", ["n": n]) : I18n.t("휴지통이 비어 있습니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
         }
         .onAppear { tr.watch(st.boat?.id, "trash"); mt.watch(st.boat?.id, "mrtrash") }
+    }
+}
+
+// 옛 openLook — 테마(이름 · 설명 · 「선택됨」/「선택」) · 글자 크기 · 보기 줄 · 아래 글
+private struct LookView: View {
+    @ObservedObject private var st = Store.shared
+    var body: some View {
+        Form {
+            Section(I18n.t("테마")) {
+                ForEach(THEMES, id: \.0) { k, n, sub in
+                    let on = st.theme == k
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(I18n.t(n)).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
+                            Text(I18n.t(sub)).font(.caption).foregroundStyle(Sem.cur.muted)
+                        }
+                        Spacer()
+                        Button { st.setLook("theme", k) } label: {
+                            Text(I18n.t(on ? "선택됨" : "선택")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
+                        }.buttonStyle(.bordered)
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture { st.setLook("theme", k) }
+                }
+            }
+            Section {
+                HStack(spacing: 8) {
+                    ForEach(SIZES, id: \.0) { k, px in
+                        Button { st.setLook("size", k) } label: {
+                            Text(I18n.t("가")).font(.system(size: px)).frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.bordered).tint(st.size == k ? Sem.cur.accent : .gray)
+                    }
+                }
+                // 옛 openLook — 고른 크기를 바로 보는 줄 (바람 12kt · 파고 0.8m · 간조 16:21)
+                Text(I18n.t("바람") + " ") + Text(Oth.nU("12", "kt")).bold() + Text(" · " + I18n.t("파고") + " ") + Text(Oth.nU("0.8", "m")).bold()
+                    + Text(" · " + I18n.t("간조") + " ") + Text("16:21").bold()
+            } header: {
+                Text(I18n.t("글자 크기"))
+            } footer: {
+                Text(I18n.t("앱 전체에 바로 적용됩니다."))     // 옛 openLook 아래 글
+            }
+        }
+        .navigationTitle(I18n.t("화면"))
+    }
+}
+
+// 옛 openLang — 말 이름 · 「사용 중」(초록) / 「바꾸기」(파랑) 단추 · 아래 글
+private struct LangView: View {
+    var picked: (String) -> Void
+    @ObservedObject private var st = Store.shared
+    @State private var lang = I18n.lang()
+    var body: some View {
+        Form {
+            Section {
+                ForEach(I18n.langs, id: \.self) { l in
+                    let on = lang == l
+                    HStack {
+                        Text(LANG_NAMES[l]!).foregroundStyle(Sem.cur.text)
+                        Spacer()
+                        Button { I18n.setLang(l); lang = l; picked(l); st.objectWillChange.send() } label: {
+                            Text(I18n.t(on ? "사용 중" : "바꾸기")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
+                        }.buttonStyle(.bordered)
+                    }
+                }
+            } footer: {
+                Text(I18n.t("앱 화면에 표시되는 언어가 바뀝니다.") + " " + I18n.t("다른 사람이 올린 글은 작성한 언어 그대로 표시됩니다. 글을 열면 번역 버튼이 나옵니다."))
+            }
+        }
+        .navigationTitle(I18n.t("언어"))
     }
 }
