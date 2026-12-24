@@ -162,6 +162,21 @@ object Tiles {
         val u = runCatching { File(f.path + ".at").readText().trim().toLong() }.getOrNull() ?: (f.lastModified() + WEEK)
         return System.currentTimeMillis() < u
     }
+    // 옛 trimTiles — 타일에도 끝이 있어야 한다 (옛 TILE_KEEP 3000장 — 한 장 20KB 남짓, 60MB 쯤). 넘으면 오래된 것부터 지운다.
+    //   ★ 5.69 — 기한 지난 오픈스트리트맵 타일도 지운다
+    private const val TILE_KEEP = 3000
+    private val trimming = java.util.concurrent.atomic.AtomicBoolean(false)
+    private fun trim(dir: File) {
+        if (!trimming.compareAndSet(false, true)) return
+        try {
+            val ks = (dir.listFiles { x -> x.name.endsWith(".png") } ?: emptyArray()).sortedBy { it.lastModified() }
+            if (ks.size > TILE_KEEP) for (k in ks.take(ks.size - TILE_KEEP)) { k.delete(); File(k.path + ".at").delete() }
+            for (k in dir.listFiles { x -> x.name.endsWith(".png") } ?: emptyArray()) {
+                if (!File(k.path + ".at").exists()) continue      // 기한 표가 붙은 것이 오픈스트리트맵 타일이다
+                if (!fresh(k, true)) { k.delete(); File(k.path + ".at").delete() }
+            }
+        } catch (_: Throwable) {} finally { trimming.set(false) }
+    }
     fun get(url: String): ImageBitmap? = mem.get(url)
     fun isBad(url: String) = synchronized(bad) { url in bad }
     fun want(c: Context, url: String) {
@@ -185,7 +200,7 @@ object Tiles {
                         if (cn.responseCode == 200) {
                             val bytes = cn.inputStream.use { it.readBytes() }
                             bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-                            if (bmp != null) runCatching { f.writeBytes(bytes); if (osm) File(f.path + ".at").writeText(untilOf(cn).toString()) }
+                            if (bmp != null) { runCatching { f.writeBytes(bytes); if (osm) File(f.path + ".at").writeText(untilOf(cn).toString()) }; trim(dir) }
                         } else if (cn.responseCode == 404) synchronized(bad) { bad.add(url) }
                     } finally { cn.disconnect() }
                 }

@@ -161,6 +161,26 @@ final class Tiles: ObservableObject {
             .map { Date(timeIntervalSince1970: $0 / 1000) } ?? at.addingTimeInterval(WEEK)
         return Date() < u
     }
+    // 옛 trimTiles — 타일에도 끝이 있어야 한다 (옛 TILE_KEEP 3000장 — 한 장 20KB 남짓, 60MB 쯤). 넘으면 오래된 것부터 지운다.
+    //   ★ 5.69 — 기한 지난 오픈스트리트맵 타일도 지운다
+    nonisolated private static let TILE_KEEP = 3000
+    nonisolated private static let trimLock = NSLock()
+    nonisolated(unsafe) private static var trimming = false
+    nonisolated private static func trim(_ dir: URL) {
+        trimLock.lock(); if trimming { trimLock.unlock(); return }; trimming = true; trimLock.unlock()
+        defer { trimLock.lock(); trimming = false; trimLock.unlock() }
+        let fm = FileManager.default
+        func pngs() -> [URL] {
+            ((try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []).filter { $0.pathExtension == "png" }
+        }
+        func mt(_ u: URL) -> Date { ((try? u.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate) ?? .distantPast }
+        let ks = pngs().sorted { mt($0) < mt($1) }
+        if ks.count > TILE_KEEP { for k in ks.prefix(ks.count - TILE_KEEP) { try? fm.removeItem(at: k); try? fm.removeItem(at: k.appendingPathExtension("at")) } }
+        for k in pngs() {
+            if !fm.fileExists(atPath: k.appendingPathExtension("at").path) { continue }      // 기한 표가 붙은 것이 오픈스트리트맵 타일이다
+            if !fresh(k, true) { try? fm.removeItem(at: k); try? fm.removeItem(at: k.appendingPathExtension("at")) }
+        }
+    }
     nonisolated static func load(_ url: String) async -> (TileImg?, Bool) {
         let f = file(url)
         let osm = isOsm(url)
@@ -177,6 +197,7 @@ final class Tiles: ObservableObject {
                 if code == 200, let im = decode(data) {
                     try? data.write(to: f)
                     if osm { try? String(Int64(untilOf(resp as? HTTPURLResponse).timeIntervalSince1970 * 1000)).write(to: f.appendingPathExtension("at"), atomically: true, encoding: .utf8) }
+                    trim(f.deletingLastPathComponent())
                     return (im, false)
                 }
                 if code == 404 { return (nil, true) }
