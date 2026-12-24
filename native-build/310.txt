@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #310
+결과: failure
+커밋: 211e5f3 새 앱 빌드
+시작: 2026-12-24T17:34:25Z · 끝: 2026-12-24T17:49:28Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51635514118
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+

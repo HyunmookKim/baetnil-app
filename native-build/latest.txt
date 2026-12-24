@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #309
+워크플로: 새 앱 빌드 (native-build) #310
 결과: failure
-커밋: 211e5f3 새 앱: 옛 renderContacts — 연락처는 이름, 문서는 제목 가나다순 (두 앱)
-시작: 2026-12-24T17:19:01Z · 끝: 2026-12-24T17:34:03Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51633054807
+커밋: 211e5f3 새 앱 빌드
+시작: 2026-12-24T17:34:25Z · 끝: 2026-12-24T17:49:28Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51635514118
 
 ── 작업: android → success
   1. Set up job → success
