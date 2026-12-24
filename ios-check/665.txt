@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #665
+결과: failure
+커밋: 312ea04 새 앱: 옛 tidePackSync · tideAllSpots · tideSpotFrom · tideFromLine — 일본…
+시작: 2026-12-24T12:50:28Z · 끝: 2026-12-24T13:05:30Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51588628624
+
+── 작업: build → cancelled
+
