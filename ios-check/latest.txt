@@ -1,8 +1,21 @@
-워크플로: iOS build check (ios-check) #666
-결과: cancelled
-커밋: 42f8272 새 앱: 옛 toggleLock — 보기 전용으로 바꾸면 이동·합침·고르기를 끄고, 편집으로 풀면 클라우드 비었는지 다시 봄…
-시작: 2026-12-24T13:15:53Z · 끝: 2026-12-24T13:20:29Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51592756414
+워크플로: iOS build check (ios-check) #667
+결과: success
+커밋: a10d6ac 새 앱: 안드로이드 빌드 실패 고침 — StowPlan.kt detectTapGestures 를 꾸러미 이름째로 불렀음(확장…
+시작: 2026-12-24T13:20:28Z · 끝: 2026-12-24T13:26:27Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51593510234
 
-── 작업: build → cancelled
-
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success
