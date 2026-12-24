@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #304
+결과: success
+커밋: ae6028e 새 앱: 옛 openLang — 언어 고르기를 동그라미 대신 말 이름 · 「사용 중」/「바꾸기」 단추로 (두 앱)
+시작: 2026-12-24T16:38:59Z · 끝: 2026-12-24T16:56:18Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51626626336
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
