@@ -172,8 +172,8 @@ fun NewsScreen() {
     }
     open?.let { x ->
         SeriesView(x, series ?: emptyList(), look, onOpen = { open = it },
-            onEdit = if (News.canEditSeries(x)) ({ scope.launch { if (needEdit("연재 글을 올리거나 수정합니다.")) write = SW(x) } }) else null,
-            onDel = if (News.canDelSeries(x)) ({ scope.launch { if (seriesDelUI(x)) open = null } }) else null) { open = null }
+            onEdit = if (News.canEditSeries(x) && !lockedNow) ({ scope.launch { if (needEdit("연재 글을 올리거나 수정합니다.")) write = SW(x) } }) else null,
+            onDel = if (News.canDelSeries(x) && !lockedNow) ({ scope.launch { if (seriesDelUI(x)) open = null } }) else null) { open = null }
     }
     write?.let { w ->
         SeriesWrite(w.x, series ?: emptyList(), onClose = { write = null }) { body -> write = null; open = body }

@@ -21,7 +21,7 @@ struct PostView: View {
     private func writeCmt() { Task { @MainActor in if await needEdit("배 게시판 글에 댓글을 씁니다.") { cmt = true } } }
 
     private func inner(_ b: J, _ p: J) -> some View {
-        let canW = Perm.can(b, "board", "write")
+        let canW = Perm.can(b, "board", "write") && !st.locked   // 옛 .edt · actSet edit
         let cs = Board.comments(p)
         return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
@@ -52,7 +52,7 @@ struct PostView: View {
     }
 
     @ViewBuilder private func tools(_ b: J, _ p: J, _ canW: Bool) -> some View {
-        if Board.canEdit(b, p) { Button(I18n.t("수정")) { edit = true } }
+        if Board.canEdit(b, p) && !st.locked { Button(I18n.t("수정")) { edit = true } }
         if canW { Button(I18n.t("댓글 쓰기"), action: writeCmt) }
         // 남이 쓴 글만 신고한다. 신고는 안전장치라 보기 전용이어도 된다.
         if let by = p.s("by"), !by.isEmpty, by != Board.me {
@@ -96,9 +96,10 @@ private struct PostMeta: View {
 
 private struct PostCmt: View {
     let b: J; let postId: String; let c: J
+    @ObservedObject private var st = Store.shared
     var body: some View {
         let mine = c.s("by") == Board.me
-        let canDel = mine ? Perm.can(b, "board", "write") : Perm.can(b, "board", "full")
+        let canDel = !st.locked && (mine ? Perm.can(b, "board", "write") : Perm.can(b, "board", "full"))
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 // 옛 whoLink — 이름을 누르면 그 사람 프로필

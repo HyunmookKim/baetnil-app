@@ -76,7 +76,7 @@ struct BoardScreen: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 TextField(I18n.t("제목 · 올린 사람으로 찾기"), text: $q).font(.system(size: 16)).textFieldStyle(.roundedBorder)
-                if Perm.can(b, "board", "write") {
+                if Perm.can(b, "board", "write") && !st.locked {   // 옛 .edt
                     HStack {
                         Spacer()
                         Button(I18n.t("+ 글쓰기")) { Task { @MainActor in if await needEdit("배 게시판에 글을 씁니다.") { write = true } } }

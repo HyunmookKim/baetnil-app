@@ -70,7 +70,9 @@ fun BoardScreen(boatId: String, onClose: () -> Unit) {
     if (b == null) { LaunchedEffect(Unit) { onClose() }; return }
     if (write != null) { PostWrite(b, write!!.ifEmpty { null }, { write = null }) { id -> write = null; open = id }; return }
     open?.let { id -> PostView(b, id, { open = null }) { write = id }; return }
-    val canW = Perm.can(b, "board", "write")
+    // 옛 .edt · actSet edit — 보기 전용이면 쓰는 단추는 감춘다
+    val lockedL by Store.locked.collectAsState()
+    val canW = Perm.can(b, "board", "write") && !lockedL
     val rows = Board.list(b).filter { Board.hit(it, q) }
     FullPane(t("게시판"), onClose) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -107,11 +109,13 @@ private fun PostView(b: JsonObject, id: String, onClose: () -> Unit, onEdit: () 
     var report by remember { mutableStateOf(false) }
     Like.ver.collectAsState().value
     if (p == null) { LaunchedEffect(Unit) { onClose() }; return }
-    val canW = Perm.can(b, "board", "write")
+    // 옛 .edt · actSet edit — 보기 전용이면 수정 · 댓글 쓰기 · 댓글 ✕ 는 감춘다
+    val lockedNow by Store.locked.collectAsState()
+    val canW = Perm.can(b, "board", "write") && !lockedNow
     val me = Board.me()
     fun writeCmt() = scope.launch { if (needEdit("배 게시판 글에 댓글을 씁니다.")) cmt = true }
     FullPane(p.s("title") ?: "", onClose, right = {
-        if (Board.canEdit(b, p)) TextButton(onEdit) { Text(t("수정")) }
+        if (Board.canEdit(b, p) && !lockedNow) TextButton(onEdit) { Text(t("수정")) }
         if (canW) TextButton({ writeCmt() }) { Text(t("댓글 쓰기")) }
         // 남이 쓴 글만 신고한다. 신고는 안전장치라 보기 전용이어도 된다.
         if (!p.s("by").isNullOrEmpty() && p.s("by") != me) TextButton({
@@ -138,7 +142,7 @@ private fun PostView(b: JsonObject, id: String, onClose: () -> Unit, onEdit: () 
             }
             cs.forEach { c ->
                 val mine = c.s("by") == me
-                val canDel = if (mine) canW else Perm.can(b, "board", "full")
+                val canDel = !lockedNow && (if (mine) canW else Perm.can(b, "board", "full"))
                 Column(Modifier.fillMaxWidth().border(1.dp, sem.line, RoundedCornerShape(8.dp)).padding(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // 옛 whoLink — 이름을 누르면 그 사람 프로필

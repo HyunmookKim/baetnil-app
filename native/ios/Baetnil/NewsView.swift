@@ -167,10 +167,10 @@ struct NewsView: View {
         .task(id: sub) { if sub == "sr" { await nw.loadAdmin(); await nw.loadSeries() } }
         .fullScreenCover(item: Binding(get: { open.map { OpenJ(j: $0) } }, set: { open = $0?.j })) { o in
             SeriesView(x: o.j, rows: nw.series ?? [], onOpen: { open = $0 },
-                       onEdit: nw.canEditSeries(o.j) ? { Task { @MainActor in if await needEdit("연재 글을 올리거나 수정합니다.") {
+                       onEdit: nw.canEditSeries(o.j) && !st.locked ? { Task { @MainActor in if await needEdit("연재 글을 올리거나 수정합니다.") {
                            // 보던 글 창이 다 닫힌 뒤에 쓰는 창을 연다 (두 창을 한꺼번에 바꾸면 아이폰이 둘째 창을 안 연다)
                            open = nil; try? await Task.sleep(nanoseconds: 450_000_000); write = SWOpen(x: o.j) } } } : nil,
-                       onDel: nw.canDelSeries(o.j) ? { Task { @MainActor in if await seriesDelUI(o.j) { open = nil } } } : nil,
+                       onDel: nw.canDelSeries(o.j) && !st.locked ? { Task { @MainActor in if await seriesDelUI(o.j) { open = nil } } } : nil,
                        onClose: { open = nil })
                 .modifier(LookRoot(theme: st.theme, size: st.size))
         }
