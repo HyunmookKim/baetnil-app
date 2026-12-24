@@ -150,7 +150,9 @@ fun SpotScreen() {
     val here = Berth.here(boat)
     // 받아 둔 것 + 서버에서 찾은 것 (옛 앱 spotsForList)
     val forList = remember(lv, hv, pv, found) {
-        val all = Berth.all(Hide.filterMuted(Lists.rows("spots")))
+        // ★★ 옛 muteListOn (4.106) — 정박지 자리 자체는 차단으로 안 뺀다. 여럿이 함께 채우는 자리라서, 처음 올린 사람 하나
+        //   때문에 지우면 남들이 쓸 수심·요금·연락처가 통째로 사라진다. 그 사람이 남긴 다녀온 이야기만 뺀다 (MUTE_LISTS = talk · market · explore)
+        val all = Berth.all(Lists.rows("spots"))
         val f = found ?: emptyList()
         if (f.isEmpty()) all else {
             val have = all.map { it.s("id") }.toSet()
