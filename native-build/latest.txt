@@ -1,18 +1,22 @@
-워크플로: 새 앱 빌드 (native-build) #317
-결과: cancelled
-커밋: 24fcbbc 새 앱: 옛 마지막 .ghead 규칙 — 묶음 머리(정기점검·장비·수리 등) 글 크기·색·점 크기·옅은 밑줄을 옛 모양으로 …
-시작: 2026-12-24T23:28:48Z · 끝: 2026-12-24T23:32:09Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51686429910
+워크플로: 새 앱 빌드 (native-build) #318
+결과: success
+커밋: 2c22621 아이폰 빌드 실패 고침 (3b776d5 · OthersUi.swift OChip chip — let 뒤 return 빠짐) …
+시작: 2026-12-24T23:31:31Z · 끝: 2026-12-25T00:01:09Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51686791604
 
-── 작업: android → cancelled
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
   3. Run actions/setup-java@v4 → success
   4. Run gradle/actions/setup-gradle@v4 → success
-  5. 안드로이드 → cancelled
-  8. Post Run gradle/actions/setup-gradle@v4 → skipped
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → cancelled
-
