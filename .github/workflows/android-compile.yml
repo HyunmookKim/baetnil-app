@@ -1,0 +1,25 @@
+# ★ 2026-12-26 — 새 앱 안드로이드 코드를 main 에 올리기 전에 브랜치(claude/…)에서 진짜로 컴파일만 해 본다.
+#   pre-push 의 kotlinc 에는 안드로이드 · Compose 가 없어서 Compose 오류(같은 꼬리표 두 번 · import 빠짐 · by 속성 굳히기)를
+#   못 잡았다 (3598f37 · 039ae80 빌드 실패). 리눅스 기계 하나만 쓰고, 맥(아이폰) 줄은 건드리지 않는다.
+name: 안드로이드 컴파일 (브랜치)
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['native/android/**', 'ci/native-android.sh']
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+      - name: 컴파일
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: bash ci/native-android.sh compile

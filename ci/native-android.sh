@@ -32,6 +32,9 @@ gradle_retry() {
   return 1
 }
 case "${1:-build}" in
+  # ★ 2026-12-26 — 묶음을 main 에 올리기 전에 브랜치에서 진짜 컴파일만 먼저 (android-compile.yml).
+  #   이 컨테이너에는 안드로이드 SDK 를 받을 수 없어(dl.google.com 막힘) pre-push 의 kotlinc 는 Compose 오류를 못 본다.
+  compile) gradle_retry :app:compileDebugKotlin ;;
   build) gradle_retry :app:assembleDebug :app:testDebugUnitTest; ls -la app/build/outputs/apk/debug/
          grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml || true ;;
   shots)
