@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #320
+워크플로: 새 앱 빌드 (native-build) #321
 결과: success
-커밋: 9f175ae 안드로이드 빌드 실패 고침 (3598f37 · Recs.kt @Composable 두 번 · Shell.kt FontWeig…
-시작: 2026-12-26T06:30:19Z · 끝: 2026-12-26T06:47:39Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51909471765
+커밋: 88b169c 새 앱: 정박지 줄 옛 .fleet .fname · .fsub · .tnum (두 앱)
+시작: 2026-12-26T06:49:37Z · 끝: 2026-12-26T07:08:43Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51911503582
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
