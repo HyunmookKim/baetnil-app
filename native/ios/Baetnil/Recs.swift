@@ -536,6 +536,7 @@ struct RecEditView: View {
                 if let foot = k.foot { foot(o, !locked) { x in o = x } }
                 if !isNew && !locked { Button(I18n.t("삭제"), role: .destructive) { Task { await del() } } }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .onChange(of: vgo.focus) { f in if voy && f != nil { withAnimation { proxy.scrollTo("vlogs", anchor: .top) } } }
             .onChange(of: vgo.want) { w in if voy && w != nil { withAnimation { proxy.scrollTo("trkMap", anchor: .center) } } }
             }

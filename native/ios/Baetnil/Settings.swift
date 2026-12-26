@@ -510,6 +510,7 @@ private struct LookView: View {
                 Text(I18n.t("앱 전체에 바로 적용됩니다."))     // 옛 openLook 아래 글
             }
         }
+        .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
         .navigationTitle(I18n.t("화면"))
     }
 }
@@ -536,6 +537,7 @@ private struct LangView: View {
                 Text(I18n.t("앱 화면에 표시되는 언어가 바뀝니다.") + " " + I18n.t("다른 사람이 올린 글은 작성한 언어 그대로 표시됩니다. 글을 열면 번역 버튼이 나옵니다."))
             }
         }
+        .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
         .navigationTitle(I18n.t("언어"))
     }
 }

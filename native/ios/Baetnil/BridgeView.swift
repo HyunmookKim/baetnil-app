@@ -366,6 +366,7 @@ private struct HatFormSheet: View {
                 TextField("3.62", text: $hat).keyboardType(.decimalPad).font(.bt(size: 16))
                 if !errH.isEmpty { Text(errH).foregroundStyle(.red).font(.footnote) }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil); dismiss() } }
@@ -404,6 +405,7 @@ private struct TideInputSheet: View {
                 }
                 if !err.isEmpty { Text(err).foregroundStyle(.red).font(.footnote) }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("오늘 물때 입력")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { dismiss() } }

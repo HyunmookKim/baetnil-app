@@ -134,6 +134,7 @@ struct CiEditScreen: View {
             }
             if draft.count < Ci.MAX { Button(I18n.t("+ 연락처 추가")) { draft.append(Ci.D()) } }
         }
+        .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
         .navigationTitle(I18n.t("연락처 수정")).navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) { save() } } }
         .onAppear { load() }

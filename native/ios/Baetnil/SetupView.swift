@@ -39,6 +39,7 @@ struct SetupView: View {
                         .buttonStyle(.borderedProminent)
                 }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("뱃일"))
             .id(lang)
         }

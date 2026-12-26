@@ -426,6 +426,7 @@ private struct MarketReportForm: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("물건 신고"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

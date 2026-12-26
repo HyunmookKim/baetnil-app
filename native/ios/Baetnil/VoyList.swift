@@ -186,6 +186,7 @@ struct VoyPerPick: View {
                 DatePicker(I18n.t("시작일"), selection: $a, displayedComponents: .date)
                 DatePicker(I18n.t("종료일"), selection: $b, displayedComponents: .date)
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("직접 입력")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { done(nil, nil) } }

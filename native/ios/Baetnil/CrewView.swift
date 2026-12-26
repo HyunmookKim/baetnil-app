@@ -241,6 +241,7 @@ private struct RosterEdit: View {
                 CrewField(label: "부재 사유", ph: I18n.t("예: 출장"), v: $awayNote)
                 CrewField(label: "메모", ph: I18n.t("메모"), v: $memo, multi: true)
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .onChange(of: from) { _ in errFrom = "" }
             .onChange(of: awayTo) { _ in errAway = "" }
             .navigationTitle(m.name)
@@ -607,6 +608,7 @@ private struct MemberEdit: View {
                     }
                 } label: { Text(I18n.t("내보내기")).foregroundStyle(Sem.cur.red).frame(maxWidth: .infinity) }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(m.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -637,6 +639,7 @@ struct JoinByCode: View {
             CrewField(label: "참여 코드", ph: "b1723…", v: $code, err: errCode)
             CrewField(label: "선장님께 한마디", ph: I18n.t("누구인지, 어떻게 알게 되었는지 입력해 주세요"), v: $msg, err: errMsg, multi: true)
         }
+        .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
         .onChange(of: code) { _ in errCode = "" }
         .onChange(of: msg) { _ in errMsg = "" }
         .navigationTitle(I18n.t("참여 코드로 신청"))

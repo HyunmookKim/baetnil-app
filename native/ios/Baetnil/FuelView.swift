@@ -284,6 +284,7 @@ private struct LphForm: View {
                     if !err.isEmpty { Text(err).font(.caption).foregroundStyle(Sem.cur.red) }
                 }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("L/시간")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onClose() } }
@@ -340,6 +341,7 @@ private struct LeftForm: View {
                     if !err.isEmpty { Text(err).font(.caption).foregroundStyle(Sem.cur.red) }
                 }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("현재 잔량")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onClose() } }
@@ -385,6 +387,7 @@ private struct PickForm: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t(step == 0 ? "시작 시점" : "직접 입력")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil, "") } }

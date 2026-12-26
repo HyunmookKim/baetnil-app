@@ -220,6 +220,7 @@ struct LkFormSheet: View {
                 }
                 if !err.isEmpty { Text(err).foregroundStyle(.red).font(.footnote) }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t(edit == nil ? "새 수납칸" : "수납칸 수정")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil); dismiss() } }
@@ -260,6 +261,7 @@ struct ShFormSheet: View {
                 }
                 Button(I18n.t("도형 삭제"), role: .destructive) { dismiss(); onDel() }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("도형 수정")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil); dismiss() } }

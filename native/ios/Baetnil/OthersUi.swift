@@ -319,6 +319,7 @@ struct ReportForm: View {
                     TextField(I18n.t("상황 설명"), text: $note, axis: .vertical).lineLimit(3...8).font(.bt(size: 16))
                 }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("신고하기"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
@@ -353,6 +354,7 @@ struct JoinForm: View {
                     if err { Text(I18n.t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.")).foregroundStyle(Sem.cur.red) }
                 }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("참여 신청@@보내기"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }

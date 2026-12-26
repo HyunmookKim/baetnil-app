@@ -142,6 +142,7 @@ private struct ListEdit: View {
                 Section(I18n.t("반복")) { ForEach(CK_OPTS, id: \.0) { o in opt(o) } }
                 if !isNew { Button(I18n.t("목록 삭제"), role: .destructive) { del() } }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t(isNew ? "새 체크리스트" : "체크리스트 수정"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onClose(nil) } }
@@ -217,6 +218,7 @@ private struct ItemEdit: View {
                 }
                 if !isNew { Button(I18n.t("항목 삭제"), role: .destructive) { del() } }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t(isNew ? "점검 항목 추가" : "점검 항목 수정"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }

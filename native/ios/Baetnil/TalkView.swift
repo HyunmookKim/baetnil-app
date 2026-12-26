@@ -870,6 +870,7 @@ private struct TalkCommentForm: View {
                     if !err.isEmpty { Text(err).foregroundStyle(Sem.cur.red) }
                 }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .onChange(of: text) { _ in err = "" }
             .navigationTitle(I18n.t("댓글"))
             .navigationBarTitleDisplayMode(.inline)
@@ -919,6 +920,7 @@ private struct TalkReportForm: View {
                     TextField(I18n.t("없으면 비워 두세요"), text: $memo, axis: .vertical).lineLimit(3...8).font(.bt(size: 16))
                 }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("글 신고"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

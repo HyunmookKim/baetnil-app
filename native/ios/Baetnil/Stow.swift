@@ -213,6 +213,7 @@ struct ItemEditView: View {
                 if let err { Text(err).foregroundStyle(.red) }
                 if !isNew { Button(I18n.t("삭제"), role: .destructive) { Store.shared.deleteItems([e.id], all: all); onClose() } }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t(isNew ? "물품 추가" : "물품 수정 (아래에서 사진 추가 가능)"))   // 옛 startEdit · formTitle
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }

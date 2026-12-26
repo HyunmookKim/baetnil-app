@@ -128,6 +128,7 @@ struct AskSheet: View {
                     if !err.isEmpty { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
                 }
             }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .onChange(of: v) { _ in err = "" }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
