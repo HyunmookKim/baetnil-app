@@ -483,13 +483,16 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
             // 표에 적힌 이름으로 보일 때는 원래 이름을 밑에 둔다 — 현지 표지판 · 해도와 맞춰야 한다
             if (Berth.nmRow(s) != null && name != (s.s("name") ?: "")) Text(s.s("name") ?: "", color = sem.muted, fontSize = 14.sp)
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // 옛 .postmeta{padding:10px 14px; #8a97a8; 12.5px; border-bottom #12283e}
+            val slook = lookOf(Store.theme.collectAsState().value)
+            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OChip(Berth.kindName(s.s("kind")))
                 s.s("region")?.takeIf { it.isNotEmpty() }?.let { OChip(Berth.regionName(it)) }
-                Text((s.s("byName") ?: "") + " · " + sDay10(s), fontSize = 13.sp, color = sem.muted)
+                Text((s.s("byName") ?: "") + " · " + sDay10(s), fontSize = 12.5.sp, color = OldColor.of(0x8A97A8, slook))
                 if (Berth.canEdit(s) && !locked) PlainButton({ writeSpot() }) { Text(t("수정")) }
             }
+            HorizontalDivider(color = OldColor.of(0x12283E, slook))
             if (!seed) TrBar("spots", id, (s.s("name") ?: "") + " " + (s.s("note") ?: ""), all.joinToString(" ") { it.s("text") ?: "" })
             if (Berth.isHidden(s)) Text(t("신고가 누적되어 목록에서 숨겨진 자리입니다."), color = sem.amber, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
             if (Berth.unsure(s)) Column(Modifier.padding(vertical = 6.dp)) {

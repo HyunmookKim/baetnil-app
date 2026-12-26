@@ -431,6 +431,7 @@ private struct SeriesView: View {
                         Text([x.s("author") ?? "", x.s("source") ?? "", String((x.s("date") ?? "").prefix(10))].filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, look))
                     }.padding(.horizontal, 14).padding(.vertical, 10)
+                    Rectangle().fill(OldColor.of(0x12283E, look)).frame(height: 1)      // 옛 .postmeta border-bottom
                     // 옛 앱 notiSubBar — 어느 연재인지와 구독 단추
                     SubBar(name: News.seriesName(x))
                     TrBar(coll: "series", id: x.id, src: (x.s("title") ?? "") + " " + (x.s("body") ?? "")).padding(.horizontal, 14)

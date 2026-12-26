@@ -332,10 +332,12 @@ private struct BerthOpenView: View {
                         HStack(spacing: 6) {
                             OChip(s: Berth.kindName(x.s("kind")))
                             if let r = x.s("region"), !r.isEmpty { OChip(s: Berth.regionName(r)) }
-                            Text((x.s("byName") ?? "") + " · " + bDay10(x)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).lineLimit(1)
+                            // 옛 .postmeta{padding:10px 14px; #8a97a8; 12.5px; border-bottom #12283e}
+                            Text((x.s("byName") ?? "") + " · " + bDay10(x)).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, st.theme)).lineLimit(1)
                             Spacer(minLength: 0)
                             if Berth.canEdit(x) && !st.locked { Button(I18n.t("수정")) { Task { await writeSpot() } }.buttonStyle(.mr) }
-                        }.padding(.vertical, 6)
+                        }.padding(.vertical, 10)
+                        Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1)
                         if !seed { TrBar(coll: "spots", id: id, src: (x.s("name") ?? "") + " " + (x.s("note") ?? ""), cmt: all.map { $0.s("text") ?? "" }.joined(separator: " ")) }
                         if Berth.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 자리입니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber).padding(.vertical, 6) }
                         if Berth.unsure(x) {

@@ -368,6 +368,7 @@ private fun SeriesView(x: JsonObject, rows: List<JsonObject>, look: Look, onOpen
                         x.s("no")?.takeIf { it.isNotEmpty() && it != "0" }?.let { Chip(tsub("{n}편", mapOf("n" to noStr(it))), look) }
                         Text(listOf(x.s("author") ?: "", x.s("source") ?: "", (x.s("date") ?: "").take(10)).filter { it.isNotEmpty() }.joinToString(" · "), fontSize = 12.5.sp, color = OldColor.of(0x8A97A8, look))
                     }
+                    HorizontalDivider(color = OldColor.of(0x12283E, look))      // 옛 .postmeta border-bottom
                     // 옛 앱 notiSubBar — 어느 연재인지와 구독 단추
                     SubBar(News.seriesName(x))
                     Column(Modifier.padding(horizontal = 14.dp)) { TrBar("series", sid, (x.s("title") ?: "") + " " + (x.s("body") ?: "")) }
