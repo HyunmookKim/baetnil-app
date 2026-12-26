@@ -247,3 +247,31 @@ struct OldFieldStyle: TextFieldStyle {
     }
 }
 extension TextFieldStyle where Self == OldFieldStyle { static var oldBox: OldFieldStyle { OldFieldStyle() } }
+
+
+// 옛 flex-wrap — 한 줄에 안 들어가면 다음 줄로 (iOS 16 Layout)
+struct FlowWrap: Layout {
+    var sp: CGFloat = 6
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxW = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0, w: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > 0 && x + s.width > maxW { x = 0; y += rowH + sp; rowH = 0 }
+            x += s.width + sp
+            rowH = max(rowH, s.height)
+            w = max(w, x - sp)
+        }
+        return CGSize(width: min(w, maxW), height: y + rowH)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > 0 && x + s.width > bounds.width { x = 0; y += rowH + sp; rowH = 0 }
+            v.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + y), proposal: ProposedViewSize(s))
+            x += s.width + sp
+            rowH = max(rowH, s.height)
+        }
+    }
+}

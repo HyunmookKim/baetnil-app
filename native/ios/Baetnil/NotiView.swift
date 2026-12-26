@@ -285,14 +285,23 @@ private struct NotiPick: View {
     let name: (Int) -> String
     let pick: (Int) -> Void
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(lbl).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(opts, id: \.self) { v in NotiChip(s: name(v), on: cur == v) { pick(v) } }
+        // 옛 maintWhenRows — .mrrow.optrow{gap 6px; 넘치면 다음 줄; padding-bottom 10px} · .lbl{12px; #7b8794; 74px}
+        //   .optb{높이 38 · 모서리 19 · 13px · #1B2733 · 선 #2A3B4C · #C6D3DF} · .optb.on{#173A2C · 선 #2E6B4F · #8FD9B4 · 700}
+        let lk = Store.shared.theme
+        HStack(alignment: .top, spacing: 6) {
+            Text(lbl).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, lk)).frame(width: 74, alignment: .leading).padding(.top, 10)
+            FlowWrap(sp: 6) {
+                ForEach(opts, id: \.self) { v in
+                    let on = cur == v
+                    Button { pick(v) } label: {
+                        Text(name(v)).font(.bt(size: 13, weight: on ? .bold : .regular)).foregroundStyle(OldColor.of(on ? 0x8FD9B4 : 0xC6D3DF, lk))
+                            .padding(.horizontal, 13).padding(.vertical, 8).frame(minHeight: 38)
+                            .background(Capsule().fill(OldColor.of(on ? 0x173A2C : 0x1B2733, lk)))
+                            .overlay(Capsule().stroke(OldColor.of(on ? 0x2E6B4F : 0x2A3B4C, lk), lineWidth: 1))
+                    }.buttonStyle(.plain)
                 }
-            }
-        }.padding(.horizontal, 20).padding(.vertical, 4)
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }.padding(.horizontal, 20).padding(.top, 2).padding(.bottom, 10)
     }
 }
 

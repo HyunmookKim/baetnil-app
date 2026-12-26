@@ -4,6 +4,9 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -250,11 +253,24 @@ private fun NotiGo(title: String, sub: String, n: Int, onOpen: () -> Unit) {
 
 // 눌러서 고르는 줄 (옛 앱 maintWhenRows pick) — 숫자를 손으로 찍게 하지 않는다
 @Composable
+// 옛 maintWhenRows — .mrrow.optrow{gap 6px; 넘치면 다음 줄; padding-bottom 10px} · .lbl{12px; #7b8794; 74px}
+//   .optb{높이 38 · 모서리 19 · 13px · #1B2733 · 선 #2A3B4C · #C6D3DF} · .optb.on{#173A2C · 선 #2E6B4F · #8FD9B4 · 700}
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 private fun NotiPick(lbl: String, opts: List<Int>, cur: Int, name: (Int) -> String, onPick: (Int) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
-        Text(lbl, fontSize = 13.sp, color = LocalSem.current.muted)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            opts.forEach { v -> OldFilter(cur == v, { onPick(v) }, label = { Text(name(v), fontSize = 16.sp) }) }
+    val look = lookOf(Store.theme.collectAsState().value)
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(lbl, Modifier.width(74.dp).padding(top = 10.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, look))
+        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            opts.forEach { v ->
+                val on = cur == v
+                val sh = androidx.compose.foundation.shape.RoundedCornerShape(19.dp)
+                Box(Modifier.heightIn(min = 38.dp).clip(sh).background(OldColor.of(if (on) 0x173A2C else 0x1B2733, look))
+                    .border(1.dp, OldColor.of(if (on) 0x2E6B4F else 0x2A3B4C, look), sh).clickable { onPick(v) }.padding(horizontal = 13.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text(name(v), fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, color = OldColor.of(if (on) 0x8FD9B4 else 0xC6D3DF, look))
+                }
+            }
         }
     }
 }
