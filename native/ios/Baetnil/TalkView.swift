@@ -320,8 +320,8 @@ struct TalkOpenView: View {
                         Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1)
                     }
                     if !st.locked {
-                        Button { Task { await writeCmt() } } label: { Text(I18n.t("댓글 쓰기")).frame(maxWidth: .infinity, minHeight: 36) }
-                            .buttonStyle(.ok).padding(.vertical, 12)
+                        Button { Task { await writeCmt() } } label: { Text(I18n.t("댓글 쓰기")).frame(maxWidth: .infinity) }
+                            .buttonStyle(MiniStyle(big: true))   /* 옛 .mrbtn.big */.padding(.vertical, 12)
                     }
                     Spacer().frame(height: 30)
                 }.padding(.horizontal, 14)

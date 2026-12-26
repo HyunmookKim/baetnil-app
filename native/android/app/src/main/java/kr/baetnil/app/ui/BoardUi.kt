@@ -177,7 +177,7 @@ private fun PostView(b: JsonObject, id: String, onClose: () -> Unit, onEdit: () 
                     Text(c.s("text") ?: "", fontSize = 14.sp, lineHeight = 1.6.em, color = OldColor.of(0xDFE8F2, plook))
                 }
             }
-            if (canW) OkButton({ writeCmt() }, Modifier.fillMaxWidth()) { Text(t("댓글 쓰기")) }
+            if (canW) MiniBtn(t("댓글 쓰기"), Modifier.fillMaxWidth(), big = true) { writeCmt() }   /* 옛 .mrbtn.big */
             Spacer(Modifier.height(40.dp))
         }
     }

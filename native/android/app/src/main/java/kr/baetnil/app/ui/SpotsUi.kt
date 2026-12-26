@@ -565,7 +565,7 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
                 }
                 HorizontalDivider(color = OldColor.of(0x12283E, clook))
             }
-            if (!locked) OkButton({ writeCmt() }, Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 48.dp)) { Text(t("글 남기기")) }
+            if (!locked) MiniBtn(t("글 남기기"), Modifier.fillMaxWidth().padding(vertical = 12.dp), big = true) { writeCmt() }   /* 옛 .mrbtn.big */
             Spacer(Modifier.height(30.dp))
         }
     }

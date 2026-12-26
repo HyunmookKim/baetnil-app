@@ -322,7 +322,7 @@ fun BpSocial(boatId: String, recId: String) {
             }
             HorizontalDivider(color = OldColor.of(0x12283E, clook))
         }
-        if (!locked) OkButton({
+        if (!locked) MiniBtn(t("댓글 남기기"), Modifier.fillMaxWidth().padding(vertical = 12.dp), big = true) {
             scope.launch {
                 if (!needEdit("댓글을 남깁니다.")) return@launch
                 if (me.isEmpty()) {
@@ -335,7 +335,7 @@ fun BpSocial(boatId: String, recId: String) {
                 }
                 write = true
             }
-        }, Modifier.fillMaxWidth().padding(vertical = 12.dp)) { Text(t("댓글 남기기")) }
+        }   /* 옛 .mrbtn.big */
     }
     if (write) BpComment({ write = false }) { text ->
         write = false

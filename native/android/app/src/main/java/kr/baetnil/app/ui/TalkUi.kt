@@ -462,7 +462,7 @@ fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit)
                 }
                 HorizontalDivider(color = OldColor.of(0x12283E, tlook))
             }
-            if (!locked) OkButton({ writeCmt() }, Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 48.dp)) { Text(t("댓글 쓰기")) }
+            if (!locked) MiniBtn(t("댓글 쓰기"), Modifier.fillMaxWidth().padding(vertical = 12.dp), big = true) { writeCmt() }   /* 옛 .mrbtn.big */
             Spacer(Modifier.height(30.dp))
         }
     }

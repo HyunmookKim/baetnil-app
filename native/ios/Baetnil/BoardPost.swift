@@ -30,7 +30,7 @@ struct PostView: View {
                 Button(Like.text("post", id, p.n("likeN"))) { toggleLike(b, p) }.buttonStyle(.mr)
                 OldGHead(name: I18n.t("댓글"), n: cs.count)
                 ForEach(cs, id: \.id) { c in PostCmt(b: b, postId: id, c: c) }
-                if canW { Button(action: writeCmt) { Text(I18n.t("댓글 쓰기")).frame(maxWidth: .infinity) }.buttonStyle(.ok) }
+                if canW { Button(action: writeCmt) { Text(I18n.t("댓글 쓰기")).frame(maxWidth: .infinity) }.buttonStyle(MiniStyle(big: true))   /* 옛 .mrbtn.big */ }
                 Spacer().frame(height: 40)
             }.padding(.horizontal, 16)
         }
