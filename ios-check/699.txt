@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #699
+결과: failure
+커밋: e265c17 새 앱(안드로이드): 039ae80 빌드 실패 고침 — 머리줄 배 이름 줄에서 by 위임 속성 boat 를 ?. 뒤에 그냥 …
+시작: 2026-12-26T07:43:26Z · 끝: 2026-12-26T07:58:28Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51917125600
+
+── 작업: build → cancelled
+
