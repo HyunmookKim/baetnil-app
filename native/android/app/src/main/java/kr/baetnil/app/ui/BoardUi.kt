@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.draw.drawBehind
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
 import kr.baetnil.app.Auth
@@ -115,19 +117,35 @@ private fun PostView(b: JsonObject, id: String, onClose: () -> Unit, onEdit: () 
     val canW = Perm.can(b, "board", "write") && !lockedNow
     val me = Board.me()
     fun writeCmt() = scope.launch { if (needEdit("배 게시판 글에 댓글을 씁니다.")) cmt = true }
-    FullPane(p.s("title") ?: "", onClose, right = {
-        if (Board.canEdit(b, p) && !lockedNow) TextButton(onEdit) { Text(t("수정")) }
-        if (canW) TextButton({ writeCmt() }) { Text(t("댓글 쓰기")) }
+    // ★ 4.120 — 할 일은 머리줄에 모은다 (옛 actSet — 하나뿐이면 그 단추, 여럿이면 [⋯])
+    val acts: List<Pair<String, () -> Unit>> = listOfNotNull(
+        if (Board.canEdit(b, p) && !lockedNow) ("수정" to { onEdit() }) else null,
+        if (canW) ("댓글 쓰기" to { writeCmt(); Unit }) else null,
         // 남이 쓴 글만 신고한다. 신고는 안전장치라 보기 전용이어도 된다.
-        if (!p.s("by").isNullOrEmpty() && p.s("by") != me) TextButton({
+        if (!p.s("by").isNullOrEmpty() && p.s("by") != me) ("신고" to {
             if (Auth.user() == null) Say.tell(t("신고하려면 로그인이 필요합니다")) else report = true
-        }) { Text(t("신고")) }
+        }) else null
+    )
+    var menu by remember { mutableStateOf(false) }
+    FullPane(p.s("title") ?: "", onClose, right = {
+        if (acts.size == 1) TextButton(acts[0].second) { Text(t(acts[0].first)) }
+        else if (acts.isNotEmpty()) Box {
+            TextButton({ menu = true }) { Text("⋯") }
+            DropdownMenu(menu, { menu = false }) {
+                acts.forEach { a -> DropdownMenuItem({ Text(t(a.first)) }, { menu = false; a.second() }) }
+            }
+        }
     }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OChip(t(Board.kindName(p.s("kind"))), if (p.s("kind") == "notice") "notice" else "")
-                if (p["pub"]?.jsonPrimitive?.booleanOrNull == true) OChip(t("공개"))
-                Text((p.s("byName") ?: "") + " · " + Board.date(p), fontSize = 12.sp, color = sem.muted)
+            // 옛 .postmeta{padding:10px 14px; #8a97a8; 12.5px; border-bottom #12283e}
+            val plook = lookOf(Store.theme.collectAsState().value)
+            Column {
+                Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OChip(t(Board.kindName(p.s("kind"))), if (p.s("kind") == "notice") "notice" else "")
+                    if (p["pub"]?.jsonPrimitive?.booleanOrNull == true) OChip(t("공개"))
+                    Text((p.s("byName") ?: "") + " · " + Board.date(p), fontSize = 12.5.sp, color = OldColor.of(0x8A97A8, plook))
+                }
+                HorizontalDivider(color = OldColor.of(0x12283E, plook))
             }
             Blocks(Board.blocksOf(p))
             // 옛 likeBtn('post') — 배 게시판은 배 자료라 배 문서에 숫자를 둔다
@@ -138,25 +156,25 @@ private fun PostView(b: JsonObject, id: String, onClose: () -> Unit, onEdit: () 
                 Board.save(b, Board.posts(b).map { x -> if (x.s("id") == id) JsonObject(x + ("likeN" to JsonPrimitive(maxOf(0.0, n)))) else x })
             }) { Text(Like.text("post", id, (p["likeN"] as? JsonPrimitive)?.doubleOrNull)) }
             val cs = Board.comments(p)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(t("댓글"), fontWeight = FontWeight.Bold); Text(cs.size.toString(), color = sem.muted)
-            }
+            OldGHead(t("댓글"), cs.size)
             cs.forEach { c ->
                 val mine = c.s("by") == me
                 val canDel = !lockedNow && (if (mine) canW else Perm.can(b, "board", "full"))
-                Column(Modifier.fillMaxWidth().border(1.dp, sem.line, RoundedCornerShape(8.dp)).padding(10.dp)) {
+                // 옛 .cmt{padding:10px 14px; border-bottom #12283e} · .cmthead{12.5px 600; span #93AABD} · .cmtbody{#dfe8f2; 14px; 1.6} · .ckdel{var(--td); 15px}
+                Column(Modifier.fillMaxWidth().drawBehind { drawLine(OldColor.of(0x12283E, plook), androidx.compose.ui.geometry.Offset(0f, size.height),
+                    androidx.compose.ui.geometry.Offset(size.width, size.height), 1.dp.toPx()) }.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // 옛 whoLink — 이름을 누르면 그 사람 프로필
-                        WhoLink(c.s("by"), c.s("byName"), c["gone"]?.jsonPrimitive?.booleanOrNull == true, fontSize = 13.sp)
-                        Text("  " + Board.date(c), fontSize = 12.sp, color = sem.muted, modifier = Modifier.weight(1f))
+                        WhoLink(c.s("by"), c.s("byName"), c["gone"]?.jsonPrimitive?.booleanOrNull == true, fontSize = 12.5.sp)
+                        Text("  " + Board.date(c), fontSize = 12.5.sp, color = OldColor.of(0x93AABD, plook), modifier = Modifier.weight(1f))
                         if (canDel) TextButton({ scope.launch {
                             if (!needEdit("댓글을 삭제합니다.")) return@launch
                             if (!Say.ask(t("이 댓글을 삭제할까요?"), ok = t("삭제"), warn = true)) return@launch
                             Board.save(b, Board.posts(b).map { x -> if (x.s("id") == id)
                                 JsonObject(x + ("comments" to JsonArray(Board.comments(x).filter { it.s("id") != c.s("id") }))) else x })
-                        } }) { Text("✕", color = sem.red) }
+                        } }) { Text("✕", color = OldColor.of(0x6B8298, plook), fontSize = 15.sp) }
                     }
-                    Text(c.s("text") ?: "")
+                    Text(c.s("text") ?: "", fontSize = 14.sp, lineHeight = 1.6.em, color = OldColor.of(0xDFE8F2, plook))
                 }
             }
             if (canW) OkButton({ writeCmt() }, Modifier.fillMaxWidth()) { Text(t("댓글 쓰기")) }

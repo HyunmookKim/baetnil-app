@@ -456,7 +456,7 @@ fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit)
                         WhoOf(c, 12.5.sp, FontWeight.SemiBold)
                         Text(day10(c), fontSize = 12.5.sp, color = OldColor.of(0x93AABD, tlook))
                         Spacer(Modifier.weight(1f))
-                        if ((cm || News.isAdmin("postDel")) && !locked) TextButton({ delCmt(c) }) { Text("✕", color = sem.muted) }
+                        if ((cm || News.isAdmin("postDel")) && !locked) TextButton({ delCmt(c) }) { Text("✕", color = OldColor.of(0x6B8298, tlook), fontSize = 15.sp) }
                     }
                     Text(Tr.cmt(tv, c.s("id") ?: "", c.s("text")), fontSize = 14.sp, lineHeight = 1.6.em, color = OldColor.of(0xDFE8F2, tlook))
                 }

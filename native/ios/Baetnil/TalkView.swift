@@ -312,7 +312,7 @@ struct TalkOpenView: View {
                                 Text(day10(c)).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x93AABD, st.theme))
                                 Spacer()
                                 if (cm || news.isAdmin("postDel")) && !st.locked {
-                                    Button("✕") { Task { await delCmt(c) } }.foregroundStyle(Sem.cur.muted)
+                                    Button { Task { await delCmt(c) } } label: { Text(verbatim: "✕").font(.bt(size: 15)).foregroundStyle(OldColor.of(0x6B8298, st.theme)) }
                                 }
                             }
                             Text(tr.cmt(tv, c.id, c.s("text"))).font(.bt(size: 14)).lineSpacing(14 * 0.6 - 4).foregroundStyle(OldColor.of(0xDFE8F2, st.theme))

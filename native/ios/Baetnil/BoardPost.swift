@@ -28,10 +28,7 @@ struct PostView: View {
                 PostMeta(p: p)
                 Blocks(blocks: Board.blocksOf(p))
                 Button(Like.text("post", id, p.n("likeN"))) { toggleLike(b, p) }.buttonStyle(.mr)
-                HStack(spacing: 6) {
-                    Text(I18n.t("댓글")).fontWeight(.bold)
-                    Text(String(cs.count)).foregroundStyle(Sem.cur.muted)
-                }
+                OldGHead(name: I18n.t("댓글"), n: cs.count)
                 ForEach(cs, id: \.id) { c in PostCmt(b: b, postId: id, c: c) }
                 if canW { Button(action: writeCmt) { Text(I18n.t("댓글 쓰기")).frame(maxWidth: .infinity) }.buttonStyle(.ok) }
                 Spacer().frame(height: 40)
@@ -51,14 +48,25 @@ struct PostView: View {
         }
     }
 
-    @ViewBuilder private func tools(_ b: J, _ p: J, _ canW: Bool) -> some View {
-        if Board.canEdit(b, p) && !st.locked { Button(I18n.t("수정")) { edit = true } }
-        if canW { Button(I18n.t("댓글 쓰기"), action: writeCmt) }
+    // ★ 4.120 — 할 일은 머리줄에 모은다 (옛 actSet — 하나뿐이면 그 단추, 여럿이면 [⋯])
+    private func actList(_ b: J, _ p: J, _ canW: Bool) -> [(String, () -> Void)] {
+        var a: [(String, () -> Void)] = []
+        if Board.canEdit(b, p) && !st.locked { a.append(("수정", { edit = true })) }
+        if canW { a.append(("댓글 쓰기", writeCmt)) }
         // 남이 쓴 글만 신고한다. 신고는 안전장치라 보기 전용이어도 된다.
         if let by = p.s("by"), !by.isEmpty, by != Board.me {
-            Button(I18n.t("신고")) {
-                if Login.user == nil { Say.tell(I18n.t("신고하려면 로그인이 필요합니다")) } else { report = true }
-            }
+            a.append(("신고", { if Login.user == nil { Say.tell(I18n.t("신고하려면 로그인이 필요합니다")) } else { report = true } }))
+        }
+        return a
+    }
+    @ViewBuilder private func tools(_ b: J, _ p: J, _ canW: Bool) -> some View {
+        let acts = actList(b, p, canW)
+        if acts.count == 1 {
+            Button(I18n.t(acts[0].0), action: acts[0].1)
+        } else if !acts.isEmpty {
+            Menu {
+                ForEach(acts.indices, id: \.self) { i in Button(I18n.t(acts[i].0), action: acts[i].1) }
+            } label: { Image(systemName: "ellipsis") }
         }
     }
 
@@ -86,10 +94,15 @@ struct PostView: View {
 private struct PostMeta: View {
     let p: J
     var body: some View {
-        HStack(spacing: 6) {
-            OChip(s: I18n.t(Board.kindName(p.s("kind"))), kind: p.s("kind") == "notice" ? "notice" : "")
-            if p.b("pub") { OChip(s: I18n.t("공개")) }
-            Text((p.s("byName") ?? "") + " · " + Board.date(p)).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
+        // 옛 .postmeta{padding:10px 14px; #8a97a8; 12.5px; border-bottom #12283e}
+        let look = Store.shared.theme
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                OChip(s: I18n.t(Board.kindName(p.s("kind"))), kind: p.s("kind") == "notice" ? "notice" : "")
+                if p.b("pub") { OChip(s: I18n.t("공개")) }
+                Text((p.s("byName") ?? "") + " · " + Board.date(p)).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, look))
+            }.padding(.vertical, 10)
+            Rectangle().fill(OldColor.of(0x12283E, look)).frame(height: 1)
         }
     }
 }
@@ -100,18 +113,19 @@ private struct PostCmt: View {
     var body: some View {
         let mine = c.s("by") == Board.me
         let canDel = !st.locked && (mine ? Perm.can(b, "board", "write") : Perm.can(b, "board", "full"))
+        // 옛 .cmt{padding:10px 14px; border-bottom #12283e} · .cmthead{12.5px 600; span #93AABD} · .cmtbody{#dfe8f2; 14px; 1.6} · .ckdel{var(--td); 15px}
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 // 옛 whoLink — 이름을 누르면 그 사람 프로필
-                WhoLink(uid: c.s("by"), name: c.s("byName"), gone: c.b("gone"), size: 13)
-                Text(Board.date(c)).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
+                WhoLink(uid: c.s("by"), name: c.s("byName"), gone: c.b("gone"), size: 12.5)
+                Text(Board.date(c)).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x93AABD, st.theme))
                 Spacer()
-                if canDel { Button { del() } label: { Text("✕").foregroundStyle(Sem.cur.red) }.buttonStyle(.borderless) }
+                if canDel { Button { del() } label: { Text("✕").font(.bt(size: 15)).foregroundStyle(OldColor.of(0x6B8298, st.theme)) }.buttonStyle(.borderless) }
             }
-            Text(c.s("text") ?? "")
+            Text(c.s("text") ?? "").font(.bt(size: 14)).lineSpacing(14 * 0.6 - 4).foregroundStyle(OldColor.of(0xDFE8F2, st.theme))
         }
-        .padding(10)
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.secondary.opacity(0.3), lineWidth: 1))
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1) }
     }
     private func del() {
         Task { @MainActor in
