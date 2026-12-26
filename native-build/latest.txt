@@ -1,15 +1,9 @@
-워크플로: 새 앱 빌드 (native-build) #324
+워크플로: 새 앱 빌드 (native-build) #325
 결과: success
-커밋: e265c17 새 앱(안드로이드): 039ae80 빌드 실패 고침 — 머리줄 배 이름 줄에서 by 위임 속성 boat 를 ?. 뒤에 그냥 …
-시작: 2026-12-26T07:43:26Z · 끝: 2026-12-26T08:00:43Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51917125599
+커밋: 1fa89d5 새 앱: 등급 권한 줄도 옛 editRankUI .permrow · .permb (한 줄에 이름 · 단계 단추, 선주 등급은…
+시작: 2026-12-26T08:05:36Z · 끝: 2026-12-26T08:23:50Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51919418221
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -20,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
