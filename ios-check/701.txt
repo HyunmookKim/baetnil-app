@@ -1,0 +1,21 @@
+워크플로: iOS build check (ios-check) #701
+결과: success
+커밋: 5b5cca3 새 앱: 계류장 배 줄 [정보][삭제] · 날씨 지점 줄 [수정][삭제] 옛 .minib.blu / .minib.red (두 앱)
+시작: 2026-12-26T08:31:18Z · 끝: 2026-12-26T08:42:23Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51922155620
+
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success

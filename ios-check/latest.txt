@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #700
+워크플로: iOS build check (ios-check) #701
 결과: success
-커밋: 1fa89d5 새 앱: 등급 권한 줄도 옛 editRankUI .permrow · .permb (한 줄에 이름 · 단계 단추, 선주 등급은…
-시작: 2026-12-26T08:05:36Z · 끝: 2026-12-26T08:09:57Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51919418216
+커밋: 5b5cca3 새 앱: 계류장 배 줄 [정보][삭제] · 날씨 지점 줄 [수정][삭제] 옛 .minib.blu / .minib.red (두 앱)
+시작: 2026-12-26T08:31:18Z · 끝: 2026-12-26T08:42:23Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51922155620
 
 ── 작업: build → success
   1. Set up job → success
