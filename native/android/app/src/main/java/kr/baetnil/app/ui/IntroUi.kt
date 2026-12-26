@@ -50,20 +50,20 @@ fun IntroScreen(boatId: String, onPublish: () -> Unit, onClose: () -> Unit) {
                 Column(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp)).padding(8.dp)) {
                     Blocks(listOf(x))
                     if (canEd) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-                        PlainButton({ scope.launch {
+                        MiniBtn("↑") { scope.launch {
                             if (!needEdit("배 소개 순서를 변경합니다.") || i == 0) return@launch
                             save(intro.toMutableList().also { val k = it[i]; it[i] = it[i - 1]; it[i - 1] = k })
-                        } }) { Text("↑") }
-                        PlainButton({ scope.launch {
+                        } }
+                        MiniBtn("↓") { scope.launch {
                             if (!needEdit("배 소개 순서를 변경합니다.") || i >= intro.size - 1) return@launch
                             save(intro.toMutableList().also { val k = it[i]; it[i] = it[i + 1]; it[i + 1] = k })
-                        } }) { Text("↓") }
-                        PlainButton({ scope.launch {
+                        } }
+                        MiniBtn(t("삭제"), red = true) { scope.launch {
                             if (!needEdit("배 소개에서 삭제합니다.")) return@launch
                             if (!Say.ask(t("이 부분을 삭제할까요?"), ok = t("삭제"), warn = true)) return@launch
                             save(intro.filterIndexed { j, _ -> j != i })
                             if (x.s("t") == "photo") x.s("v")?.let { Photos.drop(listOf(it)) }
-                        } }) { Text(t("삭제"), color = sem.red) }
+                        } }
                     }
                 }
             }

@@ -94,12 +94,12 @@ private struct IntroPageRow: View {
                     Button("↑") { Task { @MainActor in
                         guard await needEdit("배 소개 순서를 변경합니다."), i > 0 else { return }
                         var l = intro; l.swapAt(i, i - 1); save(l)
-                    } }.buttonStyle(.mr)
+                    } }.buttonStyle(MiniStyle())
                     Button("↓") { Task { @MainActor in
                         guard await needEdit("배 소개 순서를 변경합니다."), i < intro.count - 1 else { return }
                         var l = intro; l.swapAt(i, i + 1); save(l)
-                    } }.buttonStyle(.mr)
-                    Button { del() } label: { Text(I18n.t("삭제")).foregroundStyle(Sem.cur.red) }.buttonStyle(.mr)
+                    } }.buttonStyle(MiniStyle())
+                    Button { del() } label: { Text(I18n.t("삭제")) }.buttonStyle(MiniStyle(red: true))   /* 옛 .introbtns .minib.red */
                 }
             }
         }
