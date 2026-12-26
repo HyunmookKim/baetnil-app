@@ -65,6 +65,10 @@ step "스위프트 한 파일 안 같은 func 두 번 (swift-dup-func-check.py)"
 out=$(python3 scripts/swift-dup-func-check.py 2>&1); echo "$out" | tail -3
 echo "$out" | grep -q "실패 0" || bad "swift-dup-func-check.py"
 
+step "코틀린 Compose 이름 import 빠짐 · 꼬리표 두 번 (kt-compose-import-check.py)"
+out=$(python3 scripts/kt-compose-import-check.py 2>&1); echo "$out" | tail -3
+echo "$out" | grep -q "실패 0" || bad "kt-compose-import-check.py"
+
 step "스위프트 some View 몸통에 let 이 있는데 return 없음 (swift-opaque-return-check.py)"
 out=$(python3 scripts/swift-opaque-return-check.py 2>&1); echo "$out" | tail -3
 echo "$out" | grep -q "실패 0" || bad "swift-opaque-return-check.py"

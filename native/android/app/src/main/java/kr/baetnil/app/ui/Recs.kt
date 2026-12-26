@@ -545,8 +545,6 @@ private val NUM_FIELD = mapOf("liters" to (100000.0 to "주유량"), "cost" to (
     "engineH" to (10000.0 to "엔진 시간"), "nm" to (100000.0 to "거리"), "soonDays" to (365.0 to "임박"))
 object RecFocus { val want = kotlinx.coroutines.flow.MutableStateFlow<String?>(null) }
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
 // 옛 마지막 #mrPanel.full .mrrow — 바탕 rgba(9,24,39,.5) · 모서리 14 · 안쪽 13×15 · 사이 12 · 높이 70↑(기록 창 .rec)
 //   .mrlbl{58px(영 76 · 러 100); 10.5px; 600; .12em; #8398AC} · 입력 칸은 바탕 없이 15px 450 var(--th) (글자 크기는 16 — 사장님 규칙)
 //   자리글 #7C93A8 · 안내 · 틀린 곳은 줄 밑에
@@ -585,6 +583,7 @@ fun MrInput(v: String, onV: (String) -> Unit, mod: Modifier, edit: Boolean, ph: 
         } })
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err: String? = null, set: (JsonElement) -> Unit) {
     val cur = o.s(f.key) ?: ""
