@@ -29,15 +29,16 @@ for f in sorted(glob.glob('native/android/app/src/main/java/**/*.kt', recursive=
     body = re.sub(r'^import[^\n]*', '', body, flags=re.M)
     L = src.split('\n')
     # (가) 꼬리표 두 번
-    last = None
+    # ★ 2026-12-26 (브랜치 컴파일이 잡음) — 사이에 다른 꼬리표(@OptIn 등)가 끼어도 같은 선언 앞이면 두 번이다
+    seen = {}
     for i, l in enumerate(L, 1):
         t = l.strip()
         if not t or t.startswith('//'): continue
         m = re.match(r'^@(Composable|OptIn\([^)]*\)|Preview)\s*$', t)
         if m:
-            if last and last[0] == m.group(1): bad.append(f'{f}:{i} — @{m.group(1)} 가 {last[1]}줄에 이어 또 붙었습니다 (설명만 사이에 둠)')
-            last = (m.group(1), i); continue
-        last = None
+            if m.group(1) in seen: bad.append(f'{f}:{i} — @{m.group(1)} 가 {seen[m.group(1)]}줄에 이어 또 붙었습니다 (같은 선언 앞)')
+            seen[m.group(1)] = i; continue
+        seen = {}
     for n, p in NEED.items():
         if re.search(r'(?<![\w.])' + n + r'\b', body) and not has(n, p) and not pkg.startswith(p):
             bad.append(f'{f} — {n} 를 쓰는데 import {p}.{n} 이 없습니다')

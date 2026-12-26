@@ -252,7 +252,6 @@ private fun NotiGo(title: String, sub: String, n: Int, onOpen: () -> Unit) {
 }
 
 // 눌러서 고르는 줄 (옛 앱 maintWhenRows pick) — 숫자를 손으로 찍게 하지 않는다
-@Composable
 // 옛 maintWhenRows — .mrrow.optrow{gap 6px; 넘치면 다음 줄; padding-bottom 10px} · .lbl{12px; #7b8794; 74px}
 //   .optb{높이 38 · 모서리 19 · 13px · #1B2733 · 선 #2A3B4C · #C6D3DF} · .optb.on{#173A2C · 선 #2E6B4F · #8FD9B4 · 700}
 @OptIn(ExperimentalLayoutApi::class)
