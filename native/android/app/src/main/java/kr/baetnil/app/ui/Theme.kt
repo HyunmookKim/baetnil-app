@@ -185,3 +185,15 @@ fun PlainButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boo
         // 옛 마지막 .tab,.mrbtn{font-size:13px; font-weight:450; letter-spacing:-.01em}
         ProvideTextStyle(MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight(450), letterSpacing = (-0.01).em)) { rs.content() } }
 }
+
+
+// ★ 옛 앱 .mrbtn.warn — 마지막 규칙(2236줄) background:rgba(52,24,26,.7); color:#F0958C; box-shadow:inset 0 0 0 1px rgba(228,117,106,.35)
+@Composable
+fun WarnButton(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val lk = lookOf(kr.baetnil.app.data.Store.theme.collectAsState().value)
+    val bg = OldColor.of(0x34181A, 0.7, lk); val bd = OldColor.of(0xE4756A, 0.35, lk); val fg = OldColor.of(0xF0958C, lk)
+    Button(onClick, modifier, shape = androidx.compose.foundation.shape.RoundedCornerShape(11.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = fg),
+        border = androidx.compose.foundation.BorderStroke(1.dp, bd), elevation = null) { val rs = this
+        ProvideTextStyle(MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight(450), letterSpacing = (-0.01).em)) { rs.content() } }
+}

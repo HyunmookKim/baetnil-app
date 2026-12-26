@@ -135,7 +135,8 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     Text(user.email ?: user.displayName ?: "")
                     // ★ 8d — 내 프로필 · 회원번호 (옛 앱 openAccount · profCard · copyMyUid)
                     ProfCard()
-                    PlainButton({
+                    // 옛 openAccount — 오른쪽 [로그아웃] .mrbtn.warn
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { WarnButton({
                         val was = Auth.user()?.uid
                         Auth.out()
                         // ★★★ 옛 4.132 — 로그아웃하면 남의 배는 이 기기에서 내린다 (내 배는 그대로)
@@ -144,7 +145,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                         kr.baetnil.app.data.Spots.wipeDevice()
                         kr.baetnil.app.Trk.boatChanged()
                         onSignOut()
-                    }) { Text(t("로그아웃")) }
+                    }) { Text(t("로그아웃")) } }
                     // 옛 wipeLink — 계정 지우기는 한 겹 안으로. 단추가 아니라 글씨 하나로 두어 손이 미끄러져 눌리는 자리에서 뺀다
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         TextButton({ page = "wipe" }) { Text(t("계정 삭제"), color = MaterialTheme.colorScheme.error) }

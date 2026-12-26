@@ -123,12 +123,15 @@ extension ButtonStyle where Self == OkStyle { static var ok: OkStyle { OkStyle()
 struct WarnStyle: ButtonStyle {
     @Environment(\.font) private var envFont
     func makeBody(configuration c: Configuration) -> some View {
+        // 옛 .mrbtn.warn 마지막 규칙(2236줄) — rgba(52,24,26,.7) · #F0958C · 안쪽 rgba(228,117,106,.35) · 13px 450 · 높이 40↑
         let s = Sem.cur
+        let lk = !s.dark ? "light" : (s.bg == Sem.black.bg ? "black" : "sunset")
         return c.label
-            .font(envFont ?? .bt(size: 13, weight: .semibold))
-            .foregroundStyle(s.red)
-            .padding(.horizontal, 15).padding(.vertical, 9)
-            .background(RoundedRectangle(cornerRadius: 11).strokeBorder(Color(hex: 0x4A2A28)))
+            .font(envFont ?? .bt(size: 13))
+            .foregroundStyle(OldColor.of(0xF0958C, lk))
+            .padding(.horizontal, 15).padding(.vertical, 9).frame(minHeight: 40)
+            .background(RoundedRectangle(cornerRadius: 11).fill(OldColor.of(0x34181A, 0.7, lk)))
+            .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(OldColor.of(0xE4756A, 0.35, lk), lineWidth: 1))
             .opacity(c.isPressed ? 0.7 : 1)
     }
 }

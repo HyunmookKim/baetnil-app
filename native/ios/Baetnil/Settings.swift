@@ -73,16 +73,20 @@ struct SettingsView: View {
                     if let u = Login.user {
                         Text(u.email ?? u.displayName ?? "")
                         ProfCard()
-                        Button(I18n.t("로그아웃")) {
-                            let was = Login.user?.uid
-                            Login.out()
-                            // ★★★ 옛 4.132 — 로그아웃하면 남의 배는 이 기기에서 내린다 (내 배는 그대로)
-                            Store.shared.signedOut(was)
-                            Prof.drop()
-                            Spots.shared.wipeDevice()
-                            Trk.boatChanged()
-                            onClose()
-                            onSignOut()
+                        // 옛 openAccount — 오른쪽 [로그아웃] .mrbtn.warn
+                        HStack {
+                            Spacer()
+                            Button(I18n.t("로그아웃")) {
+                                let was = Login.user?.uid
+                                Login.out()
+                                // ★★★ 옛 4.132 — 로그아웃하면 남의 배는 이 기기에서 내린다 (내 배는 그대로)
+                                Store.shared.signedOut(was)
+                                Prof.drop()
+                                Spots.shared.wipeDevice()
+                                Trk.boatChanged()
+                                onClose()
+                                onSignOut()
+                            }.buttonStyle(.warn)
                         }
                         // 옛 wipeLink — 계정 지우기는 한 겹 안으로. 단추가 아니라 글씨 하나로 두어 손이 미끄러져 눌리는 자리에서 뺀다
                         VStack(spacing: 4) {
