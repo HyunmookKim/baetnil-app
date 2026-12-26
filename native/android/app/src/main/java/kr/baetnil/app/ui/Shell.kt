@@ -176,7 +176,11 @@ fun Shell(onSignOut: () -> Unit) {
                     val dotOn = m == Main.Home && newsDot
                     NavigationBarItem(selected = main == m, onClick = { main = m },
                         icon = { BadgedBox(badge = { if (dotOn) Badge(Modifier.size(7.dp), containerColor = androidx.compose.ui.graphics.Color(0xFFE0574C)) }) {
-                            Icon(m.icon, contentDescription = t(m.label)) } }, label = { Text(t(m.label)) },
+                            Icon(m.icon, contentDescription = t(m.label)) } },
+                        // 옛 #tabbar button{9.5px; 500; .02em} — 글자를 키워도 탭 줄은 11px 로만 (옛 btLook: 「아래 탭 줄은 키우지 않는다」).
+                        //   글자 크기 표(OldDensity)를 거쳐 11 이 되는 값: 크게 9.5 · 아주 크게 8.5
+                        label = { Text(t(m.label), fontSize = (if (Store.size.collectAsState().value == "bigger") 8.5 else 9.5).sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, letterSpacing = 0.02.em, maxLines = 1) },
                         // 옛 앱 #tabbar button{color:var(--td)} · .on{color:var(--ac);background:transparent} — 고른 탭에 알약 바탕이 없다
                         colors = NavigationBarItemDefaults.colors(indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
                             selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
