@@ -66,20 +66,24 @@ private struct MemRow<R: View>: View {
     let m: CrewMem
     let sub: String?
     @ViewBuilder let right: () -> R
+    // 옛 openRoster .fleet{한 줄: 왼쪽 .fmain · 오른쪽 .fbtns; padding 11px 12px; 아래 선 #12283e}
+    //   .fname{14.5px; 700; #dfe8f2; 칩 사이 6px} · .fsub{12px; #8a97a8; 위 3px}
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                Text(m.name).fontWeight(.semibold)
-                if m.me { OChip(s: I18n.t("나")) }
-                OChip(s: m.rankName)
-            }
-            if let sub { Text(sub).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
-            HStack(spacing: 6) {
-                Spacer()
-                right()
-            }
-        }.padding(.vertical, 8)
-        Divider()
+        let lk = Store.shared.theme
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(m.name).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, lk))
+                        if m.me { OChip(s: I18n.t("나")) }
+                        OChip(s: m.rankName)
+                    }
+                    if let sub { Text(sub).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, lk)) }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 6) { right() }
+            }.padding(.horizontal, 12).padding(.vertical, 11)
+            Rectangle().fill(OldColor.of(0x12283E, lk)).frame(height: 1)
+        }
     }
 }
 

@@ -59,16 +59,24 @@ fun CrewTabs(b: JsonObject, onOpen: (String) -> Unit) {
 // 한 사람 줄 (옛 앱 .fleet)
 @Composable
 private fun MemRow(m: Crew.Mem, sub: String?, right: @Composable RowScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(m.name, fontWeight = FontWeight.SemiBold)
-            if (m.me) OChip(t("나"))
-            OChip(m.rankName)
+    // 옛 openRoster .fleet{한 줄: 왼쪽 .fmain · 오른쪽 .fbtns; padding 11px 12px; 아래 선 #12283e}
+    //   .fname{14.5px; 700; #dfe8f2; 칩 사이 6px} · .fsub{12px; #8a97a8; 위 3px}
+    val look = lookOf(Store.theme.collectAsState().value)
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(m.name, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xDFE8F2, look))
+                    if (m.me) OChip(t("나"))
+                    OChip(m.rankName)
+                }
+                if (sub != null) Text(sub, Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8A97A8, look))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically, content = right)
         }
-        if (sub != null) Text(sub, fontSize = 13.sp, color = LocalSem.current.muted)
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End), content = right)
+        HorizontalDivider(color = OldColor.of(0x12283E, look))
     }
-    HorizontalDivider()
 }
 
 private fun rankOpts(b: JsonObject): List<Opt> = Crew.lower(b).map { Opt(it.s("id") ?: "", it.s("name") ?: "", Crew.summary(it), tr = false) }
