@@ -228,13 +228,26 @@ private fun NotiLbl(s: String) = Text(s, Modifier.padding(start = 20.dp, end = 2
     fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x7B8794, lookOf(Store.theme.value)))
 
 // 켜고 끄는 줄 (옛 앱 openNoti row)
+// 옛 #mrPanel.full .mrrow.notirow — 유리 칸(rgba(9,24,39,.5) · 모서리 14 · 13px 15px) · b.mrv{450; var(--th)} · .mrm{12px; #7b8794}
+@Composable
+private fun NotiCell(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.5.dp).clip(sh).background(OldColor.of(0x091827, 0.5, look), sh).clickable(onClick = onClick)
+        .heightIn(min = 56.dp).padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+}
+@Composable
+private fun NotiText(title: String, sub: String, mod: Modifier) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    Column(mod) {
+        Text(title, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))
+        if (sub.isNotEmpty()) Text(sub, fontSize = 12.sp, color = OldColor.of(0x7B8794, look))
+    }
+}
 @Composable
 private fun NotiRow(title: String, sub: String, on: Boolean, onFlip: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onFlip() }.padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.Bold)
-            if (sub.isNotEmpty()) Text(sub, fontSize = 13.sp, color = LocalSem.current.muted)
-        }
+    NotiCell(onFlip) {
+        NotiText(title, sub, Modifier.weight(1f))
         Switch(on, { onFlip() })
     }
 }
@@ -242,13 +255,10 @@ private fun NotiRow(title: String, sub: String, on: Boolean, onFlip: () -> Unit)
 // 골라 둔 것이 몇 개인가를 보여 주고 고르러 가는 줄 (옛 앱 openNoti go)
 @Composable
 private fun NotiGo(title: String, sub: String, n: Int, onOpen: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onOpen() }.padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.Bold)
-            Text(sub, fontSize = 13.sp, color = LocalSem.current.muted)
-        }
+    NotiCell(onOpen) {
+        NotiText(title, sub, Modifier.weight(1f))
         if (n > 0) OChip(I18n.tsub("{n}개", mapOf("n" to n)))
-        Text("›", Modifier.padding(start = 8.dp), fontSize = 18.sp, color = LocalSem.current.muted)
+        Text("›", Modifier.padding(start = 8.dp), fontSize = 18.sp, color = OldColor.of(0x7B8794, lookOf(Store.theme.value)))
     }
 }
 

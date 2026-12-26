@@ -248,12 +248,9 @@ private struct NotiRow: View {
     let flip: () -> Void
     var body: some View {
         HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).fontWeight(.bold)
-                if !sub.isEmpty { Text(sub).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
-            }.frame(maxWidth: .infinity, alignment: .leading)
+            NotiText(title: title, sub: sub)
             Toggle("", isOn: Binding(get: { on }, set: { _ in flip() })).labelsHidden()
-        }.padding(.horizontal, 20).padding(.vertical, 10)
+        }.modifier(NotiCell())
     }
 }
 
@@ -266,14 +263,11 @@ private struct NotiGo: View {
     var body: some View {
         Button(action: open) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).fontWeight(.bold)
-                    Text(sub).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                }.frame(maxWidth: .infinity, alignment: .leading)
+                NotiText(title: title, sub: sub)
                 if n > 0 { OChip(s: I18n.tsub("{n}개", ["n": n])) }
-                Text("›").font(.bt(size: 18)).foregroundStyle(Sem.cur.muted).padding(.leading, 8)
-            }.contentShape(Rectangle())
-        }.buttonStyle(.plain).padding(.horizontal, 20).padding(.vertical, 10)
+                Text("›").font(.bt(size: 18)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).padding(.leading, 8)
+            }.modifier(NotiCell())
+        }.buttonStyle(.plain)
     }
 }
 
@@ -501,5 +495,25 @@ struct OptB: View {
                 .background(Capsule().fill(OldColor.of(on ? 0x173A2C : cat ? 0x14304A : 0x1B2733, lk)))
                 .overlay(Capsule().stroke(OldColor.of(on ? 0x2E6B4F : cat ? 0x2A5A8A : 0x2A3B4C, lk), lineWidth: 1))
         }.buttonStyle(.plain)
+    }
+}
+
+
+// 옛 #mrPanel.full .mrrow.notirow — 유리 칸(rgba(9,24,39,.5) · 모서리 14 · 13px 15px) · b.mrv{450; var(--th)} · .mrm{12px; #7b8794}
+private struct NotiCell: ViewModifier {
+    func body(content: Content) -> some View {
+        content.padding(.horizontal, 15).padding(.vertical, 13).frame(minHeight: 56)
+            .background(RoundedRectangle(cornerRadius: 14).fill(OldColor.of(0x091827, 0.5, Store.shared.theme)))
+            .contentShape(Rectangle())
+            .padding(.horizontal, 20).padding(.vertical, 4.5)
+    }
+}
+private struct NotiText: View {
+    let title: String; let sub: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme))
+            if !sub.isEmpty { Text(sub).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)) }
+        }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }
