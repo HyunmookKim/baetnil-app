@@ -203,21 +203,23 @@ private struct MarketRowV: View {
         let ptx = Place.text(m)
         let pl: String = ptx.isEmpty ? "" : " · " + ptx
         let sub: String = " · " + Market.catName(m.s("cat")) + pl + " · " + mDay10(m)
-        HStack(spacing: 10) {
+        // 옛 .fleet{padding:11px 12px; gap 8} · .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8} · 값은 굵게 #dfe8f2
+        let look = Store.shared.theme
+        return HStack(spacing: 8) {
             if !tsrc.isEmpty { PhotoImg(src: tsrc, want: 160).frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 8)) }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     if Market.isHidden(m) { OChip(s: I18n.t("숨김"), kind: "notice") }
                     if !stt.isEmpty && stt != "sale" { OChip(s: Market.stateName(stt), kind: stt == "done" ? "late" : "notice") }
-                    Text(t0.isEmpty ? I18n.t("제목 없음") : t0).fontWeight(.bold).lineLimit(2)
+                    Text(t0.isEmpty ? I18n.t("제목 없음") : t0).font(.system(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, look)).lineLimit(2)
                 }
-                (Text(Market.priceText(m).isEmpty ? I18n.t("가격 미정") : Market.priceText(m)).fontWeight(.bold).foregroundColor(Sem.cur.text)
+                (Text(Market.priceText(m).isEmpty ? I18n.t("가격 미정") : Market.priceText(m)).fontWeight(.bold).foregroundColor(OldColor.of(0xDFE8F2, look))
                  + Text(sub))
-                    .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    .font(.system(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, look))
             }
             Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 10).contentShape(Rectangle())
+        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 11).contentShape(Rectangle())
     }
 }
 

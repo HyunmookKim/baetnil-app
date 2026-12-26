@@ -232,8 +232,10 @@ private fun MarketRow(m: JsonObject, onOpen: () -> Unit) {
     val id = m.s("id") ?: ""
     // ★ 56픽셀 자리에 원본을 내려받지 않는다
     val tsrc = thumbOf(m, 0)
-    Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // 옛 .fleet{padding:11px 12px; gap 8} · .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8} · 값은 굵게 #dfe8f2
+    val look = lookOf(Store.theme.collectAsState().value)
+    Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (tsrc.isNotEmpty()) PhotoImg(tsrc, Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)), want = 160)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -241,16 +243,16 @@ private fun MarketRow(m: JsonObject, onOpen: () -> Unit) {
                 val st = m.s("state") ?: ""
                 if (st.isNotEmpty() && st != "sale") OChip(Market.stateName(st), if (st == "done") "late" else "notice")
                 Text(Tr.row("market", id, "title", m.s("title")).ifEmpty { t("제목 없음") }, fontWeight = FontWeight.Bold, maxLines = 2,
-                    overflow = TextOverflow.Ellipsis)
+                    overflow = TextOverflow.Ellipsis, fontSize = 14.5.sp, color = OldColor.of(0xDFE8F2, look))
             }
             Text(buildAnnotatedString {
-                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface))
+                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = OldColor.of(0xDFE8F2, look)))
                 append(Market.priceText(m).ifEmpty { t("가격 미정") })
                 pop()
                 append(" · " + Market.catName(m.s("cat")))
                 Place.text(m).takeIf { it.isNotEmpty() }?.let { append(" · " + it) }      // 옛 5.69 placeText
                 append(" · " + mDay10(m))
-            }, fontSize = 13.sp, color = sem.muted)
+            }, fontSize = 12.sp, color = OldColor.of(0x8A97A8, look))
         }
     }
 }
