@@ -420,10 +420,12 @@ fun OldSeg(opts: List<Pair<String, String>>, sel: String, mod: Modifier = Modifi
 
 /** 옛 .tab / .tchip 고르는 단추 (마지막 규칙 — .tchip 은 .tab 과 같은 유리 바탕 · 안쪽 선 · 고르면 .tab.on). 받는 값은 FilterChip 과 같은 차례 */
 @Composable
-fun OldFilter(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun OldFilter(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+              onBg: Int = 0x163A56, onA: Double = 0.82, onFg: Int = 0xCFE6F7, offAlpha: Float = 0.45f) {
+    // onBg · onFg — 옛 #lkEditTab.on(#2a5a8a · #dff2ff) · .lkt.lock.on(#3a2a14 · #f0c98a) 처럼 .tab.on 바탕만 바꾸는 것. offAlpha — 옛 .lkt:disabled .35
     val look = lookOf(Store.theme.collectAsState().value)
-    Box(modifier.alpha(if (enabled) 1f else 0.45f).oldTab(selected, look) { if (enabled) onClick() }, contentAlignment = Alignment.Center) {
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides OldColor.of(if (selected) 0xCFE6F7 else 0xD6E2EC, look)) {
+    Box(modifier.alpha(if (enabled) 1f else offAlpha).oldTab(selected, look, onBg, onA) { if (enabled) onClick() }, contentAlignment = Alignment.Center) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides OldColor.of(if (selected) onFg else 0xD6E2EC, look)) {
             androidx.compose.material3.ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontSize = 13.sp, letterSpacing = (-0.01).em,
                 fontWeight = if (selected) FontWeight(550) else FontWeight(450))) { label() }
         }
@@ -431,10 +433,10 @@ fun OldFilter(selected: Boolean, onClick: () -> Unit, label: @Composable () -> U
 }
 
 /** 옛 마지막 .tab / .tab.on 바탕 · 안쪽 선 · 여백 (글자는 부르는 쪽) */
-fun Modifier.oldTab(on: Boolean, look: Look, onClick: () -> Unit): Modifier {
+fun Modifier.oldTab(on: Boolean, look: Look, onBg: Int = 0x163A56, onA: Double = 0.82, onClick: () -> Unit): Modifier {
     val sh = androidx.compose.foundation.shape.RoundedCornerShape(11.dp)
     return this.heightIn(min = 40.dp).clip(sh)
-        .background(if (on) OldColor.of(0x163A56, 0.82, look) else OldColor.of(0x091827, 0.62, look))
+        .background(if (on) OldColor.of(onBg, onA, look) else OldColor.of(0x091827, 0.62, look))
         .border(1.dp, if (on) OldColor.of(0x9CC6E8, 0.45, look) else OldColor.of(0xFFFFFF, 0.10, look), sh)
         .clickable(onClick = onClick).padding(horizontal = 15.dp, vertical = 9.dp)
 }

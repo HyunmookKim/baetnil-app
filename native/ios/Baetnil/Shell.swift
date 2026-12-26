@@ -431,15 +431,19 @@ struct OldSeg: View {
 struct OldTab: ButtonStyle {
     let on: Bool; let look: String      // 테마는 부르는 쪽(메인 스레드)에서 넘긴다
     var size: CGFloat = 13; var fg = 0xD6E2EC
+    // onBg · onFg — 옛 #lkEditTab.on(#2a5a8a · #dff2ff) · .lkt.lock.on(#3a2a14 · #f0c98a) 처럼 .tab.on 바탕만 바꾸는 것
+    var onBg = 0x163A56; var onA = 0.82; var onFg = 0xCFE6F7
+    var offA = 0.45                                // 못 누를 때 흐리게 (옛 .lkt:disabled 는 .35, 안드로이드 OldFilter 와 같다)
     @Environment(\.font) private var envFont      // 밖에서 .font 를 주면 그것을 따른다
+    @Environment(\.isEnabled) private var enabled
     func makeBody(configuration c: Configuration) -> some View {
         c.label
             .font(envFont ?? .bt(size: size, weight: on ? .semibold : .regular)).lineLimit(1)
-            .foregroundStyle(OldColor.of(on ? 0xCFE6F7 : fg, look))
+            .foregroundStyle(OldColor.of(on ? onFg : fg, look))
             .padding(.horizontal, 15).padding(.vertical, 9).frame(minHeight: 40)
-            .background(RoundedRectangle(cornerRadius: 11).fill(on ? OldColor.of(0x163A56, 0.82, look) : OldColor.of(0x091827, 0.62, look)))
+            .background(RoundedRectangle(cornerRadius: 11).fill(on ? OldColor.of(onBg, onA, look) : OldColor.of(0x091827, 0.62, look)))
             .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(on ? OldColor.of(0x9CC6E8, 0.45, look) : OldColor.of(0xFFFFFF, 0.10, look), lineWidth: 1))
-            .opacity(c.isPressed ? 0.7 : 1)
+            .opacity(c.isPressed ? 0.7 : 1).opacity(enabled ? 1 : offA)
     }
 }
 

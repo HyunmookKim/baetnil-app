@@ -10,6 +10,8 @@ struct LkDrag { var mode: String; var id: String?; var x0: Double; var y0: Doubl
 @MainActor final class LkEdit: ObservableObject {
     static let shared = LkEdit()
     @Published var on = false                 // 옛 lkEdit
+    // 옛 toggleLkEdit — 그리기를 한 번 끄고 나면 단추 글이 data-t 「칸 그리기」가 아니라 「도면 그리기」가 된다 (앱을 다시 열 때까지)
+    @Published var wasOn = false
     @Published var tool = "locker"            // 옛 lkTool — locker · line · rect · tri
     // 옛 #hint — 그리기를 켠 직후에는 두 줄 안내(toggleLkEdit), 도구 · 잠금을 바꾼 뒤에는 setLkTool 의 한 줄 안내
     @Published var toolHint = false
@@ -141,11 +143,12 @@ struct LkToolsView: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                Button("↶") { runUndo(false) }.buttonStyle(.mr).disabled(lk.depth.0 == 0)
-                Button("↷") { runUndo(true) }.buttonStyle(.mr).disabled(lk.depth.1 == 0)
-                Button(I18n.t("수납칸")) { setTool("locker", lk.lkLocked, drw.locked) }.buttonStyle(OldTab(on: lk.tool == "locker", look: Store.shared.theme)).disabled(lk.lkLocked)
+                // 옛 .tab.lkt.undo — 마지막 규칙 18px · 높이 40↑, 못 누를 때(:disabled) .35
+                Button("↶") { runUndo(false) }.buttonStyle(OldTab(on: false, look: Store.shared.theme, size: 18, offA: 0.35)).disabled(lk.depth.0 == 0)
+                Button("↷") { runUndo(true) }.buttonStyle(OldTab(on: false, look: Store.shared.theme, size: 18, offA: 0.35)).disabled(lk.depth.1 == 0)
+                Button(I18n.t("수납칸")) { setTool("locker", lk.lkLocked, drw.locked) }.buttonStyle(OldTab(on: lk.tool == "locker", look: Store.shared.theme, offA: 0.35)).disabled(lk.lkLocked)
                 ForEach(["line", "rect", "tri"], id: \.self) { k in
-                    Button(I18n.t(k == "line" ? "선" : k == "rect" ? "사각형" : "삼각형")) { setTool(k, lk.lkLocked, drw.locked) }.buttonStyle(OldTab(on: lk.tool == k, look: Store.shared.theme)).disabled(drw.locked)
+                    Button(I18n.t(k == "line" ? "선" : k == "rect" ? "사각형" : "삼각형")) { setTool(k, lk.lkLocked, drw.locked) }.buttonStyle(OldTab(on: lk.tool == k, look: Store.shared.theme, offA: 0.35)).disabled(drw.locked)
                 }
                 if lk.tool != "locker" {
                     ForEach(["wall", "part", "dash", "warn", "note"], id: \.self) { id in
@@ -156,11 +159,11 @@ struct LkToolsView: View {
                 Button(lockLbl("수납칸@@잠금", lk.lkLocked)) {
                     let v = !lk.lkLocked; lk.setLock(v)
                     if v && lk.tool == "locker" && !drw.locked { setTool("rect", v, drw.locked) } else { setTool(lk.tool, v, drw.locked) }
-                }.buttonStyle(OldTab(on: lk.lkLocked, look: Store.shared.theme))
+                }.buttonStyle(OldTab(on: lk.lkLocked, look: Store.shared.theme, onBg: 0x3A2A14, onA: 1, onFg: 0xF0C98A))   // 옛 .lkt.lock.on
                 Button(lockLbl("도형", drw.locked)) {
                     let v = !drw.locked; drw.setLock(v)
                     if v && lk.tool != "locker" && !lk.lkLocked { setTool("locker", lk.lkLocked, v) } else { setTool(lk.tool, lk.lkLocked, v) }
-                }.buttonStyle(OldTab(on: drw.locked, look: Store.shared.theme))
+                }.buttonStyle(OldTab(on: drw.locked, look: Store.shared.theme, onBg: 0x3A2A14, onA: 1, onFg: 0xF0C98A))
             }.padding(.horizontal, 2)
         }
     }

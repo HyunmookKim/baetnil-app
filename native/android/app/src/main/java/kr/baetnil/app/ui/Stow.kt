@@ -73,6 +73,7 @@ fun Stow() {
 
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         val lkOn by LkEdit.on.collectAsState()
+        val lkWas by LkEdit.wasOn.collectAsState()
         Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PlainButton({ StowMv.toggleView() }) { Text(t(if (view == "map") "목록" else "도면")) }
             Box {
@@ -83,12 +84,13 @@ fun Stow() {
             }
             // 옛 #pickTab · #lkEditTab — 편집 중일 때만 (.edt)
             if (!locked) PlainButton({ StowMv.pickStart(null) }) { Text(t("선택")) }
-            if (!locked && view == "map") OldFilter(lkOn, {
+            // 옛 #lkEditTab.on — 바탕 #2a5a8a · 글 #dff2ff (.tab.on 보다 앞선다)
+            if (!locked && view == "map") OldFilter(lkOn, onBg = 0x2A5A8A, onA = 1.0, onFg = 0xDFF2FF, onClick = {
                 // ★ 그리기를 켜면 고르기는 그만둔다. 같은 손가락 끌기를 둘이 나눠 가질 수 없다 (옛 toggleLkEdit)
                 if (StowMv.pick.value != null) StowMv.cancel()
-                if (lkOn) LkEdit.clear()     // 편집을 끝내면 되돌리기 기록도 비운다
+                if (lkOn) { LkEdit.clear(); LkEdit.wasOn.value = true }     // 편집을 끝내면 되돌리기 기록도 비운다
                 LkEdit.on.value = !lkOn; LkEdit.toolHint.value = false
-            }, { Text(t(if (lkOn) "그리기 완료" else "칸 그리기")) })
+            }, label = { Text(t(if (lkOn) "그리기 완료" else if (lkWas) "도면 그리기" else "칸 그리기")) })
         }
         if (lkOn && !locked && view == "map") LkTools(lockers, Store.recs("shapes").collectAsState(initial = emptyList()).value)
         var srShow by remember { mutableStateOf(false) }   // 옛 sRes.style.display — 결과를 누르면 닫히고, 글을 고치면 다시 뜬다
