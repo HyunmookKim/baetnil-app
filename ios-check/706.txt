@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #706
+결과: failure
+커밋: f454b95 새 앱: 회원번호 · 참여 코드 [복사] 옛 .minib.blu (두 앱)
+시작: 2026-12-26T11:32:43Z · 끝: 2026-12-26T11:47:45Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51941658756
+
+── 작업: build → cancelled
+
