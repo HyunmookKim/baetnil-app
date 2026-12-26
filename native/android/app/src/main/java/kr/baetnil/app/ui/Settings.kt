@@ -485,8 +485,10 @@ fun Trash(onClose: () -> Unit) {
                             }
                             if (r.sub.isNotEmpty()) Text(r.sub, fontSize = 11.sp, color = OldColor.of(0x5A5F66, look))
                         }
-                        TextButton(r.restore) { Text(t("복원")) }
-                        TextButton({ ask = r.purgeMsg to r.purge }) { Text(t("완전삭제"), color = MaterialTheme.colorScheme.error) }
+                        // 옛 .trestore (초록 바탕 #13351f · 테두리 #2faa6a · 글 #7aefaa) · .tdelp (바탕 없음 · 테두리 #5a2a2a · 글 #c87a7a) — 12px · 안쪽 6×10 · 모서리 5
+                        TrashBtn(t("복원"), true, look, r.restore)
+                        Spacer(Modifier.width(6.dp))
+                        TrashBtn(t("완전삭제"), false, look) { ask = r.purgeMsg to r.purge }
                     }
                 }
             }
@@ -508,4 +510,15 @@ fun Trash(onClose: () -> Unit) {
             confirmButton = { TextButton({ fn(); ask = null }) { Text(t("완전삭제"), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton({ ask = null }) { Text(t("취소")) } })
     }
+}
+
+/** 옛 휴지통 줄 .trestore · .tdelp */
+@Composable
+private fun TrashBtn(label: String, restore: Boolean, look: Look, onClick: () -> Unit) {
+    val sh = RoundedCornerShape(5.dp)
+    Text(label, Modifier.clip(sh)
+        .background(if (restore) OldColor.of(0x13351F, look) else androidx.compose.ui.graphics.Color.Transparent)
+        .border(1.dp, OldColor.of(if (restore) 0x2FAA6A else 0x5A2A2A, look), sh)
+        .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp),
+        fontSize = 12.sp, color = OldColor.of(if (restore) 0x7AEFAA else 0xC87A7A, look), maxLines = 1)
 }
