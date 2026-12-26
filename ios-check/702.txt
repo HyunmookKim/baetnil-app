@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #702
+결과: failure
+커밋: 3c6167e 새 앱: 작은 단추 .minib 를 옛 마지막 규칙 색으로 (유리 바탕 · 안쪽 선, blu = .tab.on, red #F…
+시작: 2026-12-26T08:58:34Z · 끝: 2026-12-26T09:13:36Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51925005908
+
+── 작업: build → cancelled
+
