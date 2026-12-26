@@ -54,7 +54,8 @@ struct SetupView: View {
         HStack {
             Text(name).font(.bt(size: 16))
             Spacer()
-            Button(I18n.t(on ? "선택됨" : "선택"), action: pick).buttonStyle(.bordered).tint(on ? .green : .blue)
+            // 옛 setup — 고른 것은 .mrbtn.ok 「선택됨」, 나머지는 .mrbtn 「선택」 (안드로이드와 같게)
+            if on { Button(I18n.t("선택됨"), action: pick).buttonStyle(.ok) } else { Button(I18n.t("선택"), action: pick).buttonStyle(.mr) }
         }
     }
 }
