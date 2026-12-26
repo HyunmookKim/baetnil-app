@@ -534,7 +534,6 @@ struct RecEditView: View {
                     } else { o = a.1(o) }
                 } } }
                 if let foot = k.foot { foot(o, !locked) { x in o = x } }
-                if !isNew && !locked { Button(I18n.t("삭제"), role: .destructive) { Task { await del() } } }
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .onChange(of: vgo.focus) { f in if voy && f != nil { withAnimation { proxy.scrollTo("vlogs", anchor: .top) } } }
@@ -544,6 +543,9 @@ struct RecEditView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { Task { await askLeave() } } }
+                // 옛 openMR .mrtop.nvbar — [취소] · 제목 · [삭제](.tab.acthead.warn) · [저장](.tab.on.nvsave 800). 삭제는 맨 아래가 아니라 머리줄에 (옛 4.120)
+                if !isNew && !locked { ToolbarItem(placement: .navigationBarTrailing) { Button { Task { await del() } } label: {
+                    Text(I18n.t("삭제")).foregroundColor(OldColor.of(0xF0958C, Store.shared.theme)) } } }
                 if !locked { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) {
                     if let e = needErr(o) { errs = [e.0: e.1]; RecFocus.shared.want = e.0; return }
                     o = priceFix(o)
