@@ -71,7 +71,17 @@ private fun MemRow(m: Crew.Mem, sub: String?, right: @Composable RowScope.() -> 
                     if (m.me) OChip(t("나"))
                     OChip(m.rankName)
                 }
-                if (sub != null) Text(sub, Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8A97A8, look))
+                // 옛 .fleet .due{#FF9A8A} — 「회비 미납」 만 빨갛게
+                if (sub != null) {
+                    val due = t("회비 미납"); val k = sub.indexOf(due)
+                    Text(androidx.compose.ui.text.buildAnnotatedString {
+                        if (k < 0) append(sub) else {
+                            append(sub.substring(0, k))
+                            pushStyle(androidx.compose.ui.text.SpanStyle(color = OldColor.of(0xFF9A8A, look))); append(due); pop()
+                            append(sub.substring(k + due.length))
+                        }
+                    }, Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8A97A8, look))
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically, content = right)
         }

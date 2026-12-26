@@ -78,7 +78,8 @@ private struct MemRow<R: View>: View {
                         if m.me { OChip(s: I18n.t("나")) }
                         OChip(s: m.rankName)
                     }
-                    if let sub { Text(sub).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, lk)) }
+                    // 옛 .fleet .due{#FF9A8A} — 「회비 미납」 만 빨갛게
+                    if let sub { SubDue(s: sub, lk: lk) }
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 6) { right() }
             }.padding(.horizontal, 12).padding(.vertical, 11)
@@ -667,6 +668,22 @@ struct JoinByCode: View {
             } catch {
                 Say.tell(I18n.t("신청하지 못했습니다") + ": " + error.localizedDescription, kind: "bad")
             }
+        }
+    }
+}
+
+
+private struct SubDue: View {
+    let s: String; let lk: String
+    var body: some View {
+        let due = I18n.t("회비 미납")
+        let grey = OldColor.of(0x8A97A8, lk)
+        if let r = s.range(of: due) {
+            (Text(String(s[s.startIndex..<r.lowerBound])).foregroundColor(grey)
+             + Text(due).foregroundColor(OldColor.of(0xFF9A8A, lk))
+             + Text(String(s[r.upperBound...])).foregroundColor(grey)).font(.bt(size: 12))
+        } else {
+            Text(s).font(.bt(size: 12)).foregroundStyle(grey)
         }
     }
 }
