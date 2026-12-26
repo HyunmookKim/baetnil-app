@@ -300,21 +300,25 @@ private struct TrkHideRows: View {
     let b: J; let edit: Bool; let grey: Color
     var body: some View {
         let cur = Pub.trkHideNm(b)
-        VStack(alignment: .leading, spacing: 6) {
-            Text(I18n.t("항적 숨기기")).fontWeight(.bold)
-            HStack(spacing: 6) {
-                Text(I18n.t("가림 반경"))
-                ForEach(Pub.TRK_HIDE.filter { edit || cur == $0 }, id: \.self) { v in
-                    if !edit { Text(PubUi.hideLabel(v)).font(.bt(size: 13)) } else {
-                        LvButton(label: PubUi.hideLabel(v), on: cur == v) {
-                            guard edit, PubUi.need(b) else { return }
-                            Store.shared.saveBoat(b.with(["trkHide": Pub.numOut(v)]))
+        let lk = Store.shared.theme
+        // 옛 trkHideRows — .notilbl 「항적 숨기기」 · .optrow.lkro 「가림 반경」 + .optb · .mrnone 설명
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(I18n.t("항적 숨기기")).font(.bt(size: 12, weight: .semibold)).foregroundStyle(OldColor.of(0x7B8794, lk))
+            HStack(alignment: .top, spacing: 6) {
+                Text(I18n.t("가림 반경")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, lk)).frame(width: 74, alignment: .leading).padding(.top, 10)
+                FlowWrap(sp: 6) {
+                    ForEach(Pub.TRK_HIDE.filter { edit || cur == $0 }, id: \.self) { v in
+                        if !edit { Text(PubUi.hideLabel(v)).font(.bt(size: 13)).padding(.top, 10) } else {
+                            OptB(label: PubUi.hideLabel(v), on: cur == v) {
+                                guard edit, PubUi.need(b) else { return }
+                                Store.shared.saveBoat(b.with(["trkHide": Pub.numOut(v)]))
+                            }
                         }
                     }
-                }
+                }.frame(maxWidth: .infinity, alignment: .leading)
             }
             Text(I18n.t("항적을 켠 항해는 출발·도착 지점에서 이 반경 안의 항적을 잘라내고 표시합니다. 배의 계류 위치를 가리기 위한 것입니다."))
-                .font(.bt(size: 13)).lineSpacing(4).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
+                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, lk)).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

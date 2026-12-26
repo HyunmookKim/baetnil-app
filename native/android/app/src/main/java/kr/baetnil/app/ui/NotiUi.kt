@@ -262,16 +262,19 @@ private fun NotiPick(lbl: String, opts: List<Int>, cur: Int, name: (Int) -> Stri
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(lbl, Modifier.width(74.dp).padding(top = 10.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, look))
         FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            opts.forEach { v ->
-                val on = cur == v
-                val sh = androidx.compose.foundation.shape.RoundedCornerShape(19.dp)
-                Box(Modifier.heightIn(min = 38.dp).clip(sh).background(OldColor.of(if (on) 0x173A2C else 0x1B2733, look))
-                    .border(1.dp, OldColor.of(if (on) 0x2E6B4F else 0x2A3B4C, look), sh).clickable { onPick(v) }.padding(horizontal = 13.dp, vertical = 8.dp),
-                    contentAlignment = Alignment.Center) {
-                    Text(name(v), fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, color = OldColor.of(if (on) 0x8FD9B4 else 0xC6D3DF, look))
-                }
-            }
+            opts.forEach { v -> OptB(name(v), cur == v) { onPick(v) } }
         }
+    }
+}
+
+@Composable
+fun OptB(label: String, on: Boolean, onClick: () -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(19.dp)
+    Box(Modifier.heightIn(min = 38.dp).clip(sh).background(OldColor.of(if (on) 0x173A2C else 0x1B2733, look))
+        .border(1.dp, OldColor.of(if (on) 0x2E6B4F else 0x2A3B4C, look), sh).clickable(onClick = onClick).padding(horizontal = 13.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center) {
+        Text(label, fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, color = OldColor.of(if (on) 0x8FD9B4 else 0xC6D3DF, look))
     }
 }
 

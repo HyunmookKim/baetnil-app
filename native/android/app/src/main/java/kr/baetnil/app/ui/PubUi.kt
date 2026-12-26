@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package kr.baetnil.app.ui
 
 import androidx.activity.compose.BackHandler
@@ -18,6 +19,7 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
@@ -246,20 +248,22 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
             // 옛 앱 trkHideRows — 항해일지를 켰을 때만
             if (Pub.pubOn(b, "voyage")) {
                 HorizontalDivider()
-                Text(t("항적 숨기기"), fontWeight = FontWeight.Bold)
+                // 옛 trkHideRows — .notilbl 「항적 숨기기」 · .optrow.lkro 「가림 반경」 + .optb · .mrnone 설명
+                val tlk = lookOf(Store.theme.value)
+                Text(t("항적 숨기기"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x7B8794, tlk))
                 val cur = Pub.trkHideNm(b)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(t("가림 반경"))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(t("가림 반경"), Modifier.width(74.dp).padding(top = 10.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, tlk))
+                    FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Pub.TRK_HIDE.forEach { v ->
                         val label = if (v > 0) I18n.tsub("{n}해리", mapOf("n" to (if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()))) else t("없음")
-                        if (!edit) { if (cur == v) Text(label, fontSize = 13.sp); return@forEach }   // 옛 .lkro
-                        val go = { if (edit && need()) Store.saveBoat(JsonObject(b + ("trkHide" to (if (v % 1.0 == 0.0) JsonPrimitive(v.toLong()) else JsonPrimitive(v))))) }
-                        if (cur == v) OkButton(go, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(label, fontSize = 13.sp) }
-                        else PlainButton(go, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(label, fontSize = 13.sp) }
+                        if (!edit) { if (cur == v) Text(label, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp)); return@forEach }   // 옛 .lkro
+                        OptB(label, cur == v) { if (edit && need()) Store.saveBoat(JsonObject(b + ("trkHide" to (if (v % 1.0 == 0.0) JsonPrimitive(v.toLong()) else JsonPrimitive(v))))) }
+                    }
                     }
                 }
                 Text(t("항적을 켠 항해는 출발·도착 지점에서 이 반경 안의 항적을 잘라내고 표시합니다. 배의 계류 위치를 가리기 위한 것입니다."),
-                    fontSize = 13.sp, lineHeight = 20.sp, color = grey)
+                    fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, tlk))
             }
             // 옛 openPublish 맨 아래 — 「소개 페이지 작성」 (옛 openIntro — 쓸 권한이 없으면 열지 않고 말해 준다)
             Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center) {

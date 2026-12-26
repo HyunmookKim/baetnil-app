@@ -291,15 +291,7 @@ private struct NotiPick: View {
         HStack(alignment: .top, spacing: 6) {
             Text(lbl).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, lk)).frame(width: 74, alignment: .leading).padding(.top, 10)
             FlowWrap(sp: 6) {
-                ForEach(opts, id: \.self) { v in
-                    let on = cur == v
-                    Button { pick(v) } label: {
-                        Text(name(v)).font(.bt(size: 13, weight: on ? .bold : .regular)).foregroundStyle(OldColor.of(on ? 0x8FD9B4 : 0xC6D3DF, lk))
-                            .padding(.horizontal, 13).padding(.vertical, 8).frame(minHeight: 38)
-                            .background(Capsule().fill(OldColor.of(on ? 0x173A2C : 0x1B2733, lk)))
-                            .overlay(Capsule().stroke(OldColor.of(on ? 0x2E6B4F : 0x2A3B4C, lk), lineWidth: 1))
-                    }.buttonStyle(.plain)
-                }
+                ForEach(opts, id: \.self) { v in OptB(label: name(v), on: cur == v) { pick(v) } }
             }.frame(maxWidth: .infinity, alignment: .leading)
         }.padding(.horizontal, 20).padding(.top, 2).padding(.bottom, 10)
     }
@@ -494,5 +486,20 @@ private struct FcmLine: View {
                 }
             }.buttonStyle(.mr)
         }.padding(.horizontal, 20).padding(.bottom, 4)
+    }
+}
+
+
+struct OptB: View {
+    let label: String; let on: Bool; let go: () -> Void
+    @ObservedObject private var st = Store.shared
+    var body: some View {
+        let lk = st.theme
+        Button(action: go) {
+            Text(label).font(.bt(size: 13, weight: on ? .bold : .regular)).foregroundStyle(OldColor.of(on ? 0x8FD9B4 : 0xC6D3DF, lk))
+                .padding(.horizontal, 13).padding(.vertical, 8).frame(minHeight: 38)
+                .background(Capsule().fill(OldColor.of(on ? 0x173A2C : 0x1B2733, lk)))
+                .overlay(Capsule().stroke(OldColor.of(on ? 0x2E6B4F : 0x2A3B4C, lk), lineWidth: 1))
+        }.buttonStyle(.plain)
     }
 }
