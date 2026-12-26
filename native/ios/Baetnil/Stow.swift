@@ -39,11 +39,11 @@ struct StowView: View {
     // 옛 #lkEditTab — 「칸 그리기」 ↔ 「그리기 완료」. 그리기를 켜면 옮기기 고르기는 그만둔다
     private func lkTab() -> some View {
         let on = lkOn.on
-        let tc: Color? = on ? OldColor.of(0x4AD9FF, st.theme) : nil
-        return Button(I18n.t(on ? "그리기 완료" : "칸 그리기")) {
-            if !on { mv.cancel() } else { LkEdit.shared.clear() }
+        // 옛 .tab.edt #lkEditTab — 켜면 #lkEditTab.on 바탕 #2a5a8a · 글 #dff2ff (.tab.on 보다 앞선다). 한 번 끄면 글이 「도면 그리기」
+        return Button(I18n.t(on ? "그리기 완료" : lkOn.wasOn ? "도면 그리기" : "칸 그리기")) {
+            if !on { mv.cancel() } else { LkEdit.shared.clear(); LkEdit.shared.wasOn = true }
             LkEdit.shared.on = !on; LkEdit.shared.toolHint = false
-        }.buttonStyle(.bordered).tint(tc)
+        }.buttonStyle(OldTab(on: on, look: st.theme, onBg: 0x2A5A8A, onA: 1, onFg: 0xDFF2FF))
     }
 
     var body: some View {

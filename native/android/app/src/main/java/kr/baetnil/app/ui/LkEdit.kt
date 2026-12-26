@@ -26,6 +26,8 @@ import kr.baetnil.app.t
  */
 object LkEdit {
     val on = MutableStateFlow(false)          // 옛 lkEdit
+    // 옛 toggleLkEdit — 그리기를 한 번 끄고 나면 단추 글이 data-t 「칸 그리기」가 아니라 「도면 그리기」가 된다 (앱을 다시 열 때까지)
+    val wasOn = MutableStateFlow(false)
     val tool = MutableStateFlow("locker")     // 옛 lkTool — locker · line · rect · tri
     // 옛 #hint — 그리기를 켠 직후에는 두 줄 안내(toggleLkEdit), 도구 · 잠금을 바꾼 뒤에는 setLkTool 의 한 줄 안내
     val toolHint = MutableStateFlow(false)
@@ -160,21 +162,22 @@ fun LkTools(lockers: List<JsonObject>, shapes: List<JsonObject>) {
     // 옛 navBackKind 1) — 그리기 중에 되돌릴 것이 있으면 뒤로 가기는 한 걸음 되돌리기다 (undoRun)
     androidx.activity.compose.BackHandler(depth.first > 0) { runUndo(false) }
     FlowRow(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        PlainButton({ runUndo(false) }, enabled = depth.first > 0) { Text("↶") }
-        PlainButton({ runUndo(true) }, enabled = depth.second > 0) { Text("↷") }
-        OldFilter(tool == "locker", { setTool("locker") }, { Text(t("수납칸")) }, enabled = !lkLock)
-        listOf("line" to "선", "rect" to "사각형", "tri" to "삼각형").forEach { (k, l) -> OldFilter(tool == k, { setTool(k) }, { Text(t(l)) }, enabled = !dgLock) }
+        // 옛 .tab.lkt.undo — 마지막 규칙 18px · 안쪽 0×15 · 높이 40↑, 못 누를 때(:disabled) .35
+        OldFilter(false, { runUndo(false) }, { Text("↶", fontSize = 18.sp, lineHeight = 18.sp) }, enabled = depth.first > 0, offAlpha = 0.35f)
+        OldFilter(false, { runUndo(true) }, { Text("↷", fontSize = 18.sp, lineHeight = 18.sp) }, enabled = depth.second > 0, offAlpha = 0.35f)
+        OldFilter(tool == "locker", { setTool("locker") }, { Text(t("수납칸")) }, enabled = !lkLock, offAlpha = 0.35f)
+        listOf("line" to "선", "rect" to "사각형", "tri" to "삼각형").forEach { (k, l) -> OldFilter(tool == k, { setTool(k) }, { Text(t(l)) }, enabled = !dgLock, offAlpha = 0.35f) }
         // 도형 도구를 쓰고 있을 때만 모양 칩을 보여준다 (옛 paintShStyles)
+        // 옛 .tab.lkt.st — paintShStyles 가 고른 것에 테두리 색을 주지만 마지막 .tab 은 border:none 이라 보이는 것은 .tab / .tab.on 뿐이다
         if (tool != "locker") listOf("wall" to "벽", "part" to "칸막이", "dash" to "점선", "warn" to "주의", "note" to "표시").forEach { (id, l) ->
-            val col = OldColor.of(SH_STYLES[id]!!.color, look)
-            FilterChip(style == id, { MrDraw.style.value = id }, { Text(t(l)) },
-                border = if (style == id) androidx.compose.foundation.BorderStroke(1.dp, col) else null)
+            OldFilter(style == id, { MrDraw.style.value = id }, { Text(t(l)) })
         }
         // 옛 toggleLkLock · toggleDgLock — 잠근 도구를 쓰고 있었으면 열려 있는 쪽으로 옮긴다
-        OldFilter(lkLock, { val v = !lkLock; LkEdit.setLock(c, v); if (v && tool == "locker" && !dgLock) setTool("rect", v, dgLock) else setTool(tool, v, dgLock) },
-            { Text(t("수납칸@@잠금") + " " + if (lkLock) "🔒" else "🔓") })
-        OldFilter(dgLock, { val v = !dgLock; MrDraw.setLock(c, v); if (v && tool != "locker" && !lkLock) setTool("locker", lkLock, v) else setTool(tool, lkLock, v) },
-            { Text(t("도형") + " " + if (dgLock) "🔒" else "🔓") })
+        // 옛 .lkt.lock.on — 잠갔을 때 바탕 #3a2a14 · 글 #f0c98a (.tab.on 보다 앞선다)
+        OldFilter(lkLock, onBg = 0x3A2A14, onA = 1.0, onFg = 0xF0C98A, onClick = { val v = !lkLock; LkEdit.setLock(c, v); if (v && tool == "locker" && !dgLock) setTool("rect", v, dgLock) else setTool(tool, v, dgLock) },
+            label = { Text(t("수납칸@@잠금") + " " + if (lkLock) "🔒" else "🔓") })
+        OldFilter(dgLock, onBg = 0x3A2A14, onA = 1.0, onFg = 0xF0C98A, onClick = { val v = !dgLock; MrDraw.setLock(c, v); if (v && tool != "locker" && !lkLock) setTool("locker", lkLock, v) else setTool(tool, lkLock, v) },
+            label = { Text(t("도형") + " " + if (dgLock) "🔒" else "🔓") })
     }
 }
 
