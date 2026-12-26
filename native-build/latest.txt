@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #326
+워크플로: 새 앱 빌드 (native-build) #327
 결과: success
-커밋: 5b5cca3 새 앱: 계류장 배 줄 [정보][삭제] · 날씨 지점 줄 [수정][삭제] 옛 .minib.blu / .minib.red (두 앱)
-시작: 2026-12-26T08:31:18Z · 끝: 2026-12-26T08:56:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51922155617
+커밋: 3c6167e 새 앱: 작은 단추 .minib 를 옛 마지막 규칙 색으로 (유리 바탕 · 안쪽 선, blu = .tab.on, red #F…
+시작: 2026-12-26T08:58:34Z · 끝: 2026-12-26T09:19:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51925005916
 
 ── 작업: ios → success
   1. Set up job → success
