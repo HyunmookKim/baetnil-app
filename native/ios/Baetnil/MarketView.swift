@@ -262,10 +262,12 @@ private struct MarketOpenView: View {
                         if !stt.isEmpty && stt != "sale" { OChip(s: Market.stateName(stt), kind: stt == "done" ? "late" : "notice") }
                         OChip(s: Market.catName(x.s("cat")))
                         if !Place.text(x).isEmpty { OChip(s: Place.text(x)) }      // 옛 5.69 placeText
-                        Text((x.s("byName") ?? "") + " · " + mDay10(x)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                        // 옛 .postmeta{padding:10px 14px; #8a97a8; 12.5px; border-bottom #12283e}
+                        Text((x.s("byName") ?? "") + " · " + mDay10(x)).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, st.theme))
                         Spacer(minLength: 0)
                         if mine && !st.locked { Button(I18n.t("수정")) { onEdit(x) }.buttonStyle(.mr) }
-                    }.padding(.vertical, 6)
+                    }.padding(.vertical, 10)
+                    Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1)
                     TrBar(coll: "market", id: x.id, src: (x.s("title") ?? "") + " " + (x.s("note") ?? ""))
                     if Market.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).foregroundStyle(Sem.cur.amber).font(.bt(size: 14)) }
                     MRow(label: I18n.t("가격")) {

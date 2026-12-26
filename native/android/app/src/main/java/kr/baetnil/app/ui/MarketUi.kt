@@ -352,14 +352,17 @@ private fun MarketOpen(m0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject)
         }
     }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // 옛 .postmeta{padding:10px 14px; #8a97a8; 12.5px; border-bottom #12283e}
+            val mlook = lookOf(Store.theme.collectAsState().value)
+            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val st = m.s("state") ?: ""
                 if (st.isNotEmpty() && st != "sale") OChip(Market.stateName(st), if (st == "done") "late" else "notice")
                 OChip(Market.catName(m.s("cat")))
                 Place.text(m).takeIf { it.isNotEmpty() }?.let { OChip(it) }
-                Text((m.s("byName") ?: "") + " · " + mDay10(m), fontSize = 13.sp, color = sem.muted, modifier = Modifier.weight(1f))
+                Text((m.s("byName") ?: "") + " · " + mDay10(m), fontSize = 12.5.sp, color = OldColor.of(0x8A97A8, mlook), modifier = Modifier.weight(1f))
                 if (mine && !locked) PlainButton({ onEdit(m) }) { Text(t("수정")) }
             }
+            HorizontalDivider(color = OldColor.of(0x12283E, mlook))
             TrBar("market", id, (m.s("title") ?: "") + " " + (m.s("note") ?: ""))
             if (Market.isHidden(m)) Text(t("신고가 누적되어 목록에서 숨겨진 글입니다."), color = sem.amber, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
             MRow(t("가격")) { Text(Market.priceText(m).ifEmpty { t("가격 미정") }, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
