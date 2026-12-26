@@ -1,15 +1,9 @@
-워크플로: 새 앱 빌드 (native-build) #321
+워크플로: 새 앱 빌드 (native-build) #322
 결과: success
-커밋: 88b169c 새 앱: 정박지 줄 옛 .fleet .fname · .fsub · .tnum (두 앱)
-시작: 2026-12-26T06:49:37Z · 끝: 2026-12-26T07:08:43Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51911503582
+커밋: 7c3faa1 새 앱(아이폰): 창(시트) 바탕 옛 판 색 — 노을에서 #071522 불투명 (앱 뿌리만 노을 그림)
+시작: 2026-12-26T07:10:16Z · 끝: 2026-12-26T07:29:29Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51913634287
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -20,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
