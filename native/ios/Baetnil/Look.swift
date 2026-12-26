@@ -51,7 +51,8 @@ extension Font {
 }
 
 // 글자 크기 — 옛 앱 LOOK_SIZES 15 · 19 · 23px. 아이폰 글자 단계에서 가장 가까운 것(본문 17 → 21 · 28).
-func typeSize(_ k: String) -> DynamicTypeSize { k == "big" ? .xxLarge : k == "bigger" ? .accessibility1 : .large }
+//   ★ 옛 본문 16px 은 표를 거쳐 크게 18.1 · 아주 크게 20.2 (1.13 · 1.26배) — 아이폰 본문 17 에 맞추면 19(xLarge) · 21(xxLarge)
+func typeSize(_ k: String) -> DynamicTypeSize { k == "big" ? .xLarge : k == "bigger" ? .xxLarge : .large }
 
 // 앱 뿌리에 거는 것 — 바탕 · 글자 색 · 강조색 · 밝음/어둠 · 글자 크기
 struct LookRoot: ViewModifier {
