@@ -137,85 +137,40 @@ struct SettingsView: View {
                 // 운영자는 옛 앱처럼 서랍에만 있다 (dAdmin)
                 if start == "" {
                 // ★ 옛 openSettings 차례 — 알림 · 화면 · 언어 · 국가 … 한 줄씩, 누르면 그 화면 (openNoti · openLook · openLang · openCc)
-                // 옛 앱 설정 「알림」 줄 (openNoti)
-                Section(I18n.t("알림")) {
-                    NavigationLink { NotiScreen() } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(I18n.t("알림")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
-                            Text(I18n.t("댓글 · 정비 기한 · 관심 있는 글")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                        }
+                // 옛 앱 설정 첫 네 줄 — 묶음 이름 없이 한 줄씩 (row(제목, 곁말) · 곁말은 제목 밑 .mrm #7b8794)
+                Section {
+                    NavigationLink { NotiScreen() } label: { SetLabel(title: I18n.t("알림"), sub: I18n.t("댓글 · 정비 기한 · 관심 있는 글")) }
+                    NavigationLink { LookView() } label: { SetLabel(title: I18n.t("화면"), sub: I18n.t(THEMES.first { $0.0 == st.theme }?.1 ?? "")) }
+                    // 옛 앱 — 고를 말이 둘 이상일 때만 (many)
+                    if I18n.langs.count > 1 {
+                        NavigationLink { LangView { l in lang = l } } label: { SetLabel(title: I18n.t("언어 · Language"), sub: LANG_NAMES[lang] ?? "") }
                     }
-                }
-                Section(I18n.t("화면")) {
-                    NavigationLink { LookView() } label: {
-                        HStack {
-                            Text(I18n.t("화면")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
-                            Spacer()
-                            Text(I18n.t(THEMES.first { $0.0 == st.theme }?.1 ?? "")).foregroundStyle(Sem.cur.muted)
-                        }
-                    }
-                }
-                // 옛 앱 — 고를 말이 둘 이상일 때만 (many)
-                if I18n.langs.count > 1 {
-                    Section(I18n.t("언어 · Language")) {
-                        NavigationLink { LangView { l in lang = l } } label: {
-                            HStack {
-                                Text(I18n.t("언어 · Language")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
-                                Spacer()
-                                Text(LANG_NAMES[lang] ?? "").foregroundStyle(Sem.cur.muted)
-                            }
-                        }
-                    }
-                }
-                // 국가 — 옛 앱 COUNTRIES (긴급 연락처·법 안내·통화가 이것을 따른다)
-                //   ★ 4.102 — 나라는 말과 따로 고른다. 긴급 연락처·출항 전 점검표가 이것을 본다 (옛 앱 row(t('국가'), …, 'openCc()'))
-                Section(I18n.t("국가")) {
+                    // 국가 — 옛 앱 COUNTRIES (긴급 연락처·법 안내·통화가 이것을 따른다)
+                    //   ★ 4.102 — 나라는 말과 따로 고른다. 긴급 연락처·출항 전 점검표가 이것을 본다 (옛 앱 row(t('국가'), …, 'openCc()'))
                     NavigationLink { CcView() } label: {
-                        HStack {
-                            Text(I18n.t("국가")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
-                            Spacer()
-                            Text(COUNTRIES.first { $0.0 == st.cc }.map { I18n.t($0.1) } ?? (Cc.name(st.cc).isEmpty ? I18n.t("선택 안 함") : Cc.name(st.cc))).foregroundStyle(Sem.cur.muted)
-                        }
+                        SetLabel(title: I18n.t("국가"), sub: COUNTRIES.first { $0.0 == st.cc }.map { I18n.t($0.1) } ?? (Cc.name(st.cc).isEmpty ? I18n.t("선택 안 함") : Cc.name(st.cc)))
                     }
                 }
                 // ★ 5.40 — 항적 기록 간격 (옛 앱 「설정 › 항적 › 기록 간격」 — OsmAnd 「여행 레코딩 › 기록 간격」)
                 Section(I18n.t("항적")) {
-                    NavigationLink { TrkIntView() } label: {
-                        HStack {
-                            Text(I18n.t("기록 간격")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
-                            Spacer()
-                            Text(Trk.intLabel(Trk.intSec())).foregroundStyle(Sem.cur.muted)
-                        }
-                    }
+                    NavigationLink { TrkIntView() } label: { SetLabel(title: I18n.t("기록 간격"), sub: Trk.intLabel(Trk.intSec())) }
                 }
                 Section(I18n.t("클라우드")) {
                     // 옛 act(…, 'syncUp()') · act(…, 'syncDown()') — 로그인 안 했으면 누를 때 까닭을 말한다
                     Button { st.syncUp() } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(I18n.t("클라우드에 올리기"))
-                            Text(I18n.t("이 기기의 기록을 클라우드로 보냅니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
-                        }
+                        SetLabel(title: I18n.t("클라우드에 올리기"), sub: I18n.t("이 기기의 기록을 클라우드로 보냅니다"))
                     }
                     Button { Task { await st.syncDown() } } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(I18n.t("클라우드에서 가져오기"))
-                            Text(I18n.t("클라우드 기록을 이 기기로 가져옵니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
-                        }
+                        SetLabel(title: I18n.t("클라우드에서 가져오기"), sub: I18n.t("클라우드 기록을 이 기기로 가져옵니다"))
                     }
                 }
                 // ★ 옛 앱 — 클라우드와 파일은 하는 일이 다르다. 묶음을 갈라 놓는다 (「동기화」와 「백업」을 같은 층에 안 둔다)
                 Section(I18n.t("파일")) {
                     Button { backupData() } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(I18n.t("파일로 저장"))
-                            Text(I18n.t("휴대폰의 Baetnil 폴더에 기록을 파일 하나로 저장합니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
-                        }
+                        SetLabel(title: I18n.t("파일로 저장"), sub: I18n.t("휴대폰의 Baetnil 폴더에 기록을 파일 하나로 저장합니다"))
                     }
                     Button { pickFile = true } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(I18n.t("파일에서 불러오기"))
-                            Text(I18n.t("저장해 둔 파일로 이 기기의 기록을 대체합니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
-                        }
+                        SetLabel(title: I18n.t("파일에서 불러오기"), sub: I18n.t("저장해 둔 파일로 이 기기의 기록을 대체합니다"))
                     }
                 }
                 // ★ 옛 앱 4.132 — 「삭제한 기록」 › 휴지통 (곁말 trashSay — 몇 개인지, 없으면 비어 있다고)
@@ -227,19 +182,13 @@ struct SettingsView: View {
                 // 옛 앱 「커뮤니티 › 차단한 사람」 (openMuted) — 되돌릴 길이 없으면 막는 기능을 아무도 안 쓴다
                 Section(I18n.t("커뮤니티")) {
                     NavigationLink { MutedView() } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(I18n.t("차단한 사람"))
-                            Text(I18n.t("차단을 해제하면 그 사람의 글이 다시 보입니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
-                        }
+                        SetLabel(title: I18n.t("차단한 사람"), sub: I18n.t("차단을 해제하면 그 사람의 글이 다시 보입니다"))
                     }
                 }
                 // ★ 앱 — 옛 앱 「약관 · 개인정보」 (openLegal). 법이 「언제든 볼 수 있게」 하라는 것이라 감추지 않는다
                 Section(I18n.t("앱")) {
                     NavigationLink { LegalView("terms") } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(I18n.t("약관 · 개인정보"))
-                            Text(I18n.t("이용약관 · 개인정보 처리방침")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
-                        }
+                        SetLabel(title: I18n.t("약관 · 개인정보"), sub: I18n.t("이용약관 · 개인정보 처리방침"))
                     }
                 }
                 }
@@ -494,12 +443,8 @@ private struct KeptPhotoRow: View {
         Button {
             Task { if let b = Store.shared.boat?.id { _ = await Photos.keepBoat(b) }; stat = Photos.keptStat() }
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(I18n.t("이 기기에 저장한 사진")).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
-                let mb = { (b: Int64) in Int((Double(b) / 1048576).rounded()) }
-                Text(I18n.tsub("{n}장", ["n": stat.0]) + " · " + I18n.tsub("{a}MB / {b}MB", ["a": mb(stat.1), "b": mb(stat.1 + Photos.freeBytes())]))
-                    .font(.footnote).foregroundStyle(Sem.cur.muted)
-            }
+            let mb = { (b: Int64) in Int((Double(b) / 1048576).rounded()) }
+            SetLabel(title: I18n.t("이 기기에 저장한 사진"), sub: I18n.tsub("{n}장", ["n": stat.0]) + " · " + I18n.tsub("{a}MB / {b}MB", ["a": mb(stat.1), "b": mb(stat.1 + Photos.freeBytes())]))
         }
     }
 }
@@ -520,10 +465,7 @@ private struct TrashRowLabel: View {
     @ObservedObject private var st = Store.shared
     var body: some View {
         let n = tr.rows.filter { !$0.b("gone") }.count + mt.rows.filter { !$0.b("gone") }.count
-        VStack(alignment: .leading) {
-            Text(I18n.t("휴지통"))
-            Text(n > 0 ? I18n.tsub("{n}개", ["n": n]) : I18n.t("휴지통이 비어 있습니다")).font(.caption).foregroundStyle(OldColor.of(0x7B8794, st.theme))
-        }
+        SetLabel(title: I18n.t("휴지통"), sub: n > 0 ? I18n.tsub("{n}개", ["n": n]) : I18n.t("휴지통이 비어 있습니다"))
         .onAppear { tr.watch(st.boat?.id, "trash"); mt.watch(st.boat?.id, "mrtrash") }
     }
 }
@@ -595,5 +537,17 @@ private struct LangView: View {
             }
         }
         .navigationTitle(I18n.t("언어"))
+    }
+}
+
+// 옛 openSettings 한 줄 — 제목 .mrv{15px; 450; var(--th)} · 곁말 .mrm{12px; #7b8794; 위 6}
+struct SetLabel: View {
+    let title: String; let sub: String
+    @ObservedObject private var st = Store.shared
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.system(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, st.theme))
+            if !sub.isEmpty { Text(sub).font(.system(size: 12)).foregroundStyle(OldColor.of(0x7B8794, st.theme)) }
+        }.padding(.vertical, 4)
     }
 }

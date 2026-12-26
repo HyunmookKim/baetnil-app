@@ -2,6 +2,7 @@ package kr.baetnil.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
@@ -230,104 +231,48 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
             // 운영자는 옛 앱처럼 서랍에만 있다 (dAdmin)
             if (page == "") {
             // ★ 옛 openSettings 차례 — 알림 · 화면 · 언어 · 국가 … 한 줄씩, 누르면 그 화면 (openNoti · openLook · openLang · openCc)
-            // 옛 앱 설정 「알림」 줄 (openNoti)
-            Sec(t("알림")) {
-                Column(Modifier.fillMaxWidth().clickable { page = "noti" }.padding(vertical = 6.dp)) {
-                    Text(t("알림"), fontWeight = FontWeight.SemiBold)
-                    Text(t("댓글 · 정비 기한 · 관심 있는 글"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            Sec(t("화면")) {
-                Row(Modifier.fillMaxWidth().clickable { page = "look" }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(t("화면"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    Text(t(THEMES.firstOrNull { it.first == theme }?.second ?: ""), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            //   옛 row(제목, 곁말, …) — 한 줄 판(.mrrow.setrow) · 제목 .mrv · 곁말 .mrm #7b8794 · 다음 화면이면 › · 묶음 이름은 .notilbl
+            SetRow(t("알림"), t("댓글 · 정비 기한 · 관심 있는 글")) { page = "noti" }
+            SetRow(t("화면"), t(THEMES.firstOrNull { it.first == theme }?.second ?: "")) { page = "look" }
             // 옛 앱 — 고를 말이 둘 이상일 때만 (many)
-            if (I18n.LANGS.size > 1) Sec(t("언어 · Language")) {
-                Row(Modifier.fillMaxWidth().clickable { page = "lang" }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(t("언어 · Language"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    Text(LANG_NAMES[lang] ?: "", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            if (I18n.LANGS.size > 1) SetRow(t("언어 · Language"), LANG_NAMES[lang] ?: "") { page = "lang" }
             // 국가 — 옛 앱 COUNTRIES (긴급 연락처·법 안내·통화가 이것을 따른다)
             //   ★ 4.102 — 나라는 말과 따로 고른다. 긴급 연락처·출항 전 점검표가 이것을 본다 (옛 앱 row(t('국가'), …, 'openCc()'))
-            Sec(t("국가")) {
-                Row(Modifier.fillMaxWidth().clickable { page = "cc" }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(t("국가"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    Text(COUNTRIES.firstOrNull { it.first == cc }?.let { t(it.second) } ?: Cc.name(cc).ifEmpty { t("선택 안 함") }, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            SetRow(t("국가"), COUNTRIES.firstOrNull { it.first == cc }?.let { t(it.second) } ?: Cc.name(cc).ifEmpty { t("선택 안 함") }) { page = "cc" }
             // ★ 5.40 — 항적 기록 간격 (옛 앱 「설정 › 항적 › 기록 간격」 — OsmAnd 「여행 레코딩 › 기록 간격」)
-            Sec(t("항적")) {
-                Row(Modifier.fillMaxWidth().clickable { page = "trkint" }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(t("기록 간격"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    Text(kr.baetnil.app.Trk.intLabel(kr.baetnil.app.Trk.intSec()), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            // 클라우드
-            Sec(t("클라우드")) {
-                // 옛 act(…, 'syncUp()') · act(…, 'syncDown()') — 로그인 안 했으면 누를 때 까닭을 말한다
-                Column(Modifier.fillMaxWidth().clickable { Store.syncUp() }.padding(vertical = 6.dp)) {
-                    Text(t("클라우드에 올리기"), fontWeight = FontWeight.SemiBold)
-                    Text(t("이 기기의 기록을 클라우드로 보냅니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Column(Modifier.fillMaxWidth().clickable { scope.launch { Store.syncDown() } }.padding(vertical = 6.dp)) {
-                    Text(t("클라우드에서 가져오기"), fontWeight = FontWeight.SemiBold)
-                    Text(t("클라우드 기록을 이 기기로 가져옵니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            SetLbl(t("항적"))
+            SetRow(t("기록 간격"), kr.baetnil.app.Trk.intLabel(kr.baetnil.app.Trk.intSec())) { page = "trkint" }
             // ★ 옛 앱 — 클라우드와 파일은 하는 일이 다르다. 묶음을 갈라 놓는다 (「동기화」와 「백업」을 같은 층에 안 둔다)
-            Sec(t("파일")) {
-                Column(Modifier.fillMaxWidth().clickable { scope.launch { backupData() } }.padding(vertical = 6.dp)) {
-                    Text(t("파일로 저장"), fontWeight = FontWeight.SemiBold)
-                    Text(t("휴대폰의 Baetnil 폴더에 기록을 파일 하나로 저장합니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Column(Modifier.fillMaxWidth().clickable { restore() }.padding(vertical = 6.dp)) {
-                    Text(t("파일에서 불러오기"), fontWeight = FontWeight.SemiBold)
-                    Text(t("저장해 둔 파일로 이 기기의 기록을 대체합니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            //   옛 act(…) — 그 자리에서 일이 일어나는 줄이라 › 를 안 붙인다. 로그인 안 했으면 누를 때 까닭을 말한다
+            SetLbl(t("클라우드"))
+            SetRow(t("클라우드에 올리기"), t("이 기기의 기록을 클라우드로 보냅니다"), arrow = false) { Store.syncUp() }
+            SetRow(t("클라우드에서 가져오기"), t("클라우드 기록을 이 기기로 가져옵니다"), arrow = false) { scope.launch { Store.syncDown() } }
+            SetLbl(t("파일"))
+            SetRow(t("파일로 저장"), t("휴대폰의 Baetnil 폴더에 기록을 파일 하나로 저장합니다"), arrow = false) { scope.launch { backupData() } }
+            SetRow(t("파일에서 불러오기"), t("저장해 둔 파일로 이 기기의 기록을 대체합니다"), arrow = false) { restore() }
             // ★ 옛 앱 4.132 — 「삭제한 기록」 › 휴지통 (곁말 trashSay — 몇 개인지, 없으면 비어 있다고)
-            Sec(t("삭제한 기록")) {
+            SetLbl(t("삭제한 기록"))
+            run {
                 val tr by Store.recs("trash").collectAsState(initial = emptyList())
                 val mt by Store.recs("mrtrash").collectAsState(initial = emptyList())
                 val n = tr.count { !it.b("gone") } + mt.count { !it.b("gone") }
-                Row(Modifier.fillMaxWidth().clickable { page = "trash" }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(t("휴지통"), fontWeight = FontWeight.SemiBold)
-                        Text(if (n > 0) I18n.tsub("{n}개", mapOf("n" to n)) else t("휴지통이 비어 있습니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Text("›", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                SetRow(t("휴지통"), if (n > 0) I18n.tsub("{n}개", mapOf("n" to n)) else t("휴지통이 비어 있습니다")) { page = "trash" }
             }
             // ★ 이 기기 — 옛 앱 「이 기기에 저장한 사진」 (장수 · 쓰는 자리). 누르면 내 배 사진을 지금 챙긴다 (keepBoatPhotos)
-            Sec(t("이 기기")) {
+            SetLbl(t("이 기기"))
+            run {
                 var stat by remember { mutableStateOf(kr.baetnil.app.data.Photos.keptStat()) }
-                Column(Modifier.fillMaxWidth().clickable {
-                    scope.launch { Store.cur.value?.let { kr.baetnil.app.data.Photos.keepBoat(it) }; stat = kr.baetnil.app.data.Photos.keptStat() }
-                }.padding(vertical = 6.dp)) {
-                    Text(t("이 기기에 저장한 사진"), fontWeight = FontWeight.SemiBold)
-                    val free = remember { runCatching { android.os.StatFs(kr.baetnil.app.data.Photos.app.filesDir.path).availableBytes }.getOrDefault(0L) }
-                    val mb = { b: Long -> Math.round(b / (1024.0 * 1024.0)) }
-                    Text(I18n.tsub("{n}장", mapOf("n" to stat.first)) + " · " + I18n.tsub("{a}MB / {b}MB", mapOf("a" to mb(stat.second), "b" to mb(stat.second + free))),
-                        fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                val free = remember { runCatching { android.os.StatFs(kr.baetnil.app.data.Photos.app.filesDir.path).availableBytes }.getOrDefault(0L) }
+                val mb = { b: Long -> Math.round(b / (1024.0 * 1024.0)) }
+                SetRow(t("이 기기에 저장한 사진"), I18n.tsub("{n}장", mapOf("n" to stat.first)) + " · " + I18n.tsub("{a}MB / {b}MB", mapOf("a" to mb(stat.second), "b" to mb(stat.second + free))),
+                    arrow = false) { scope.launch { Store.cur.value?.let { kr.baetnil.app.data.Photos.keepBoat(it) }; stat = kr.baetnil.app.data.Photos.keptStat() } }
             }
             // ★ 커뮤니티 — 옛 앱 「차단한 사람」 (openMuted). 되돌릴 길이 없으면 막는 기능을 아무도 안 쓴다
-            Sec(t("커뮤니티")) {
-                Column(Modifier.fillMaxWidth().clickable { page = "muted" }.padding(vertical = 6.dp)) {
-                    Text(t("차단한 사람"), fontWeight = FontWeight.SemiBold)
-                    Text(t("차단을 해제하면 그 사람의 글이 다시 보입니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            SetLbl(t("커뮤니티"))
+            SetRow(t("차단한 사람"), t("차단을 해제하면 그 사람의 글이 다시 보입니다")) { page = "muted" }
             // ★ 앱 — 옛 앱 「약관 · 개인정보」 (openLegal). 법이 「언제든 볼 수 있게」 하라는 것이라 감추지 않는다
-            Sec(t("앱")) {
-                Column(Modifier.fillMaxWidth().clickable { page = "legal" }.padding(vertical = 6.dp)) {
-                    Text(t("약관 · 개인정보"), fontWeight = FontWeight.SemiBold)
-                    Text(t("이용약관 · 개인정보 처리방침"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            SetLbl(t("앱"))
+            SetRow(t("약관 · 개인정보"), t("이용약관 · 개인정보 처리방침")) { page = "legal" }
             }
             Spacer(Modifier.height(40.dp))
         }
@@ -425,6 +370,26 @@ private fun TrkInt(onClose: () -> Unit) {
         }
     }
 }
+
+// 옛 openSettings 의 row · act — 한 줄 판(마지막 #mrPanel.full .mrrow{rgba(9,24,39,.5); 모서리 14; 13×15; 사이 9}) ·
+//   제목 .mrv{15px; 450; var(--th)} · 곁말 .mrm{12px; #7b8794} · 다음 화면이면 오른쪽 › (18px #7b8794)
+@Composable
+private fun SetRow(title: String, sub: String, arrow: Boolean = true, onClick: () -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.5.dp).clip(sh).background(OldColor.of(0x091827, 0.5, look), sh).clickable(onClick = onClick)
+        .padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))
+            if (sub.isNotEmpty()) Text(sub, Modifier.padding(top = 6.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, look))
+        }
+        if (arrow) Text("›", Modifier.padding(start = 8.dp), fontSize = 18.sp, color = OldColor.of(0x7B8794, look))
+    }
+}
+// 옛 .notilbl{12px; #7b8794; 600; padding 14px 12px 2px} — 묶음 이름
+@Composable
+private fun SetLbl(s: String) = Text(s, Modifier.padding(start = 12.dp, top = 14.dp, bottom = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+    color = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value)))
 
 @Composable
 private fun Sec(title: String, body: @Composable ColumnScope.() -> Unit) {
