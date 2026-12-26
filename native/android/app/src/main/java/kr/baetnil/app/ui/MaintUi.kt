@@ -63,7 +63,7 @@ fun RunOnBox(o: JsonObject, set: (JsonObject) -> Unit) {
     LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() } }
     val min = Logic.runMins(o, now)
     val long = min != null && min > Kinds.RUN_MAXH * 60
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) {
         Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(t("엔진 가동 중"), color = OldColor.of(0xD9AE63, look), fontWeight = FontWeight.Bold)
             Text(if (min != null) Logic.durText(min / 60.0).ifEmpty { t("0분") } else "—", fontSize = 30.sp, fontWeight = FontWeight.Bold)

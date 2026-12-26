@@ -241,7 +241,7 @@ private fun IntroCards(side: String, setSide: (String) -> Unit, onNewBoat: () ->
     val own = side == "own"
     val ja = kr.baetnil.app.I18n.lang() == "ja"
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = sem.card)) {
+        Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) {
             Column(Modifier.padding(18.dp)) {
                 Text(t("어느 쪽에 해당하시나요?"), color = sem.muted, fontSize = 14.sp)
                 Spacer(Modifier.height(8.dp))
@@ -256,7 +256,7 @@ private fun IntroCards(side: String, setSide: (String) -> Unit, onNewBoat: () ->
                 Text(t("아무것도 저장하지 않습니다. 언제든 바꿔 보실 수 있습니다."), color = sem.muted, fontSize = 14.sp)
             }
         }
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = sem.card)) {
+        Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) {
             Column(Modifier.padding(18.dp)) {
                 Text(t(if (!own) "배가 없어도" else if (ja) "출항 전 점검부터 정비와 항해까지" else "배 한 척의 기록을 한 곳에"), fontWeight = FontWeight.Medium, fontSize = 18.sp) // 옛 .hct b{font-weight:500}
                 if (own) { Spacer(Modifier.height(4.dp)); Text(t(if (ja) "출항 전 점검은 법으로 정해진 의무입니다." else "정비수첩이 중심입니다.")) }

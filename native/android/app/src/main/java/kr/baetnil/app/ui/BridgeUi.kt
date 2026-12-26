@@ -174,7 +174,7 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
     val quickClr = quick.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
     val good = OldColor.of(0x5FB894, look); val warn = OldColor.of(0xD9AE63, look); val bad = OldColor.of(0xE4756A, look)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t("다리 통과높이"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
             if (cur != null) Text(t("기준") + " " + cur.first.name + " " + f2(cur.first.hat) + (if (cur.second) t("(자동)") else ""), fontSize = 13.sp, color = muted)

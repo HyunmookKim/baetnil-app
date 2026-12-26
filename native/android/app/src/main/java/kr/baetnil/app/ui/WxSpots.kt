@@ -62,7 +62,7 @@ fun SpotList(locked: Boolean, curId: String?, spots: List<JsonObject>, onBack: (
             spots.forEach { s2 ->
                 val id = s2.s("id") ?: ""
                 val auto = id.startsWith("port@")
-                Card(Modifier.fillMaxWidth()) { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).clickable { Spots.pick(id) }) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(s2.s("name") ?: "", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)

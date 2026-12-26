@@ -120,6 +120,15 @@ fun OkButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolea
         ProvideTextStyle(MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight(550), letterSpacing = (-0.01).em)) { rs.content() } }
 }
 
+// ★ 옛 마지막 .hcard,.wxbox,…{background:rgba(9,24,39,.55)} · 모서리 18 (.hcard)
+val OldCardShape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+@Composable
+fun oldCardColors(): CardColors {
+    val lk = LocalSem.current.look
+    val bg = when (lk) { Look.Light -> Color(0x8CEBF0F6); Look.Black -> Color(0xEB1D1E20); else -> Color(0x8C091827) }
+    return CardDefaults.cardColors(containerColor = bg, contentColor = MaterialTheme.colorScheme.onSurface)
+}
+
 // ★ 옛 앱 #mrPanel input · #panel input (창 안 입력칸): 바탕 rgba(0,0,0,.28) · 테두리 1px var(--bd) · 모서리 10 ·
 //   고르면 테두리 rgba(156,198,232,.55) (#searchWrap input:focus) — 아이폰 OldFieldStyle 과 같다
 val OldFieldShape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)

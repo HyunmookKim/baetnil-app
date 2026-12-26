@@ -59,7 +59,7 @@ private fun StepRow(done: Boolean, name: String, sub: String, first: Boolean, bt
 
 @Composable
 private fun StartBox(title: String, count: String, body: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = LocalSem.current.card)) {
+    Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) {
         Column(Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))

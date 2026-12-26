@@ -428,7 +428,7 @@ private fun TrkInt(onClose: () -> Unit) {
 
 @Composable
 private fun Sec(title: String, body: @Composable ColumnScope.() -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = LocalSem.current.card)) {
+    Card(shape = OldCardShape, colors = oldCardColors()) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, fontWeight = FontWeight.Bold); body()
         }

@@ -141,7 +141,7 @@ fun CiEditScreen(b: JsonObject, onClose: () -> Unit) {
 
 @Composable
 private fun CiLine(draft: SnapshotStateList<Ci.D>, i: Int, c: Ci.D, err: String?) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 CiMenu(t(Oth.ciKindName(c.t)), Oth.CI_KINDS, Modifier.weight(1f)) { draft[i] = c.copy(t = it) }

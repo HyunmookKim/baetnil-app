@@ -103,7 +103,7 @@ fun WxScreen(onLogin: () -> Unit) {
             // ★ 옛 앱 — 못 받은 까닭이 셋이다(로그인 · 앱 안 동의 · 기기 권한). 까닭이 다르면 하는 말도 단추도 달라야 한다.
             val noIn = Auth.user() == null
             val noYes = !noIn && !kr.baetnil.app.Loc.ok()
-            Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+            Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) { Column(Modifier.padding(16.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(t("날씨 · 물때"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Text(when {
