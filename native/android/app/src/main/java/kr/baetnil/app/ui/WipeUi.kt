@@ -92,28 +92,28 @@ fun WipeScreen(onClose: () -> Unit, onSignOut: () -> Unit) {
                     Text(t("클라우드에 저장된 배 기록은 이미 삭제했고, 커뮤니티 글·댓글은 「탈퇴한 회원」으로 표시됩니다."))
                     Text(t("로그아웃했다가 다시 로그인하신 뒤 한 번 더 눌러 주세요."))
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        OkButton({
+                        MiniBtn(t("로그아웃"), big = true) {   // 옛 .mrbtn.big
                             Auth.out(); Prof.drop(); Spots.wipeDevice(); kr.baetnil.app.Trk.boatChanged(); onSignOut()
-                        }) { Text(t("로그아웃")) }
+                        }
                     }
                 }
                 "fail" -> {
                     // ★ 5.40 — 계정을 못 지웠으면 지웠다고 하지 않는다. 앞 단계는 여러 번 해도 같다
                     Text(t("삭제하지 못했습니다.\n\n").trim() + "\n\n" + t("인터넷 연결을 확인한 뒤 다시 시도해 주세요."))
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Button({ doWipe() }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(t("다시 시도")) }
+                        MiniBtn(t("다시 시도"), big = true, red = true) { doWipe() }   /* 옛 .mrbtn.big.warn */
                     }
                 }
                 "done" -> {
                     Text(t("계정을 지웠습니다.") + "\n\n" + t("그동안 이용해 주셔서 감사합니다."))
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { OkButton({ restart() }) { Text(t("새로고침")) } }
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { MiniBtn(t("새로고침"), big = true) { restart() }   /* 옛 .mrbtn.big */ }
                 }
                 else -> {
                     Text(Rich.safe(wEsc(t("삭제하면")) + " <b>" + wEsc(t("되돌릴 수 없습니다.")) + "</b> " +
                         wEsc(t("먼저 파일로 저장해 두시길 권합니다.")), MaterialTheme.colorScheme.onSurface))
                     // 옛 openWipe — <button class="mrbtn big" onclick="backupData()">파일로 먼저 저장하기</button> (가운데)
                     Box(Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                        PlainButton({ scope.launch { backupData() } }, Modifier.heightIn(min = 52.dp)) { Text(t("파일로 먼저 저장하기"), fontSize = 16.sp) }
+                        MiniBtn(t("파일로 먼저 저장하기"), big = true) { scope.launch { backupData() } }
                     }
                     Text(t("삭제되는 항목"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                     Line(t("내 배"), if (mine.isNotEmpty()) mine.joinToString(", ") { it.s("name") ?: "" } else t("없음"),
@@ -134,7 +134,7 @@ fun WipeScreen(onClose: () -> Unit, onSignOut: () -> Unit) {
                     Text(t("탈퇴해도 커뮤니티에 쓴 글과 댓글은 삭제되지 않습니다. 삭제하고 싶은 글·댓글은 탈퇴하기 전에 직접 삭제해 주세요."), color = muted)
                     Text(t("문의·신고 기록 등은 정한 기간 동안 따로 보관합니다 (개인정보처리방침 참고)."), color = muted)
                     Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                        Button({ ask = true }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(t("계정 삭제")) }
+                        MiniBtn(t("계정 삭제"), big = true, red = true) { ask = true }   /* 옛 .mrbtn.big.warn */
                     }
                 }
             }
