@@ -1,15 +1,11 @@
-워크플로: 새 앱 빌드 (native-build) #330
-결과: success
-커밋: 26eaf4d 새 앱: 계정 삭제 화면 묶음 이름 옛 .mrsecthead (10.5px 600 .15em #7C93A8) · 안내 글 .…
-시작: 2026-12-26T10:49:45Z · 끝: 2026-12-26T11:20:28Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51937010848
+워크플로: 새 앱 빌드 (native-build) #331
+결과: failure
+커밋: f454b95 새 앱: 회원번호 · 참여 코드 [복사] 옛 .minib.blu (두 앱)
+시작: 2026-12-26T11:32:43Z · 끝: 2026-12-26T11:47:45Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51941658754
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
+── 작업: ios → cancelled
+
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
