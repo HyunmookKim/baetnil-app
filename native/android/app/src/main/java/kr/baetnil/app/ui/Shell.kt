@@ -135,7 +135,7 @@ fun Shell(onSignOut: () -> Unit) {
         topBar = {
             Column(Modifier.statusBarsPadding()) {
                 // 옛 applyBoatName — 「배 이름 · 홈포트 ▾」, 배가 없으면 「배 등록하기 ▸」. 누르면 계류장 (옛 #boatSub onclick="openFleet()")
-                Header(boat?.s("name")?.let { n -> n + (boat.s("port")?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "") },
+                Header(boat?.let { b -> b.s("name")?.let { n -> n + (b.s("port")?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "") } },
                     onFleet = { setStart = "berth"; settings = true }, onMenu = { drawer = true }, onAcct = { setStart = "acct"; settings = true })
                 if (main.subs.isNotEmpty()) {
                     val sel = subSel[main] ?: main.subs.first().first

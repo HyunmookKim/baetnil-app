@@ -10,6 +10,17 @@ for f in files:
     for i, ln in enumerate(src, 1):
         if ln.strip().startswith('//'):
             continue
+        # ★ 2026-12-26 (039ae80 빌드 실패) — `x?.…let { … x.… }` 처럼 ?. 뒤 같은 줄에서 x 를 그냥 . 으로 쓴 것도 잡는다
+        for m in re.finditer(r'\b(\w+)\?\.(.*)', ln):
+            x, rest = m.group(1), m.group(2)
+            if not re.search(r'(?<![\w.?])' + re.escape(x) + r'\.(?!\.)', rest):
+                continue
+            for up in reversed(src[:i - 1]):
+                if re.search(r'\b(?:val|var)\s+' + x + r'\s+by\b', up):
+                    print(f'{f}:{i}: {ln.strip()[:140]}  ← {x} 는 by 위임 속성이라 ?. 뒤에서도 굳지 않음 ({x}?.let {{ b -> … }} 로)')
+                    bad += 1
+                    break
+                if re.search(r'(\b(?:val|var)\s+' + x + r'\s*[=:])|([(,]\s*' + x + r'\s*:)|(\{\s*' + x + r'\s*->)', up): break
         for m in re.finditer(r'if \((\w+) != null\)(.*)', ln):
             x, rest = m.group(1), m.group(2)
             if not re.search(r'[(,]\s*' + re.escape(x) + r'\s*[,)]', rest):
