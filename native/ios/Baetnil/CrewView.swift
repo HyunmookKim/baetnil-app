@@ -385,30 +385,21 @@ private struct RankEdit: View {
             }
             ForEach(Crew.PERMS, id: \.0) { k, n in
                 let cur = Perm.permOf(r, k)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(I18n.t(n)).font(.bt(size: 14))
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            // 옛 .lkro — 보기 전용이면 고른 것 하나만 글자로 남긴다
-                            ForEach(Crew.LEVELS.filter { !locked || $0.v == cur }, id: \.v) { l in
-                                if locked { Text(I18n.t(l.name)).font(.bt(size: 14)).padding(.vertical, 6) } else {
-                                Button {
-                                    if own || locked || l.v == cur { return }
-                                    Task {
-                                        if !(await needEdit("등급의 권한을 바꿉니다.")) { return }
-                                        if let nb = Crew.setPerm(b, id, k, l.v) { st.saveBoat(nb) }
-                                    }
-                                } label: {
-                                    Text(I18n.t(l.name)).font(.bt(size: 14))
-                                        .padding(.horizontal, 12).padding(.vertical, 6)
-                                        .background(l.v == cur ? Sem.cur.accent.opacity(0.3) : Color.clear, in: Capsule())
-                                        .overlay(Capsule().stroke(l.v == cur ? Sem.cur.accent : Sem.cur.line, lineWidth: 1))
-                                }.buttonStyle(.plain).disabled(own)
+                // 옛 editRankUI — .permrow · .permname · 오른쪽 .permbtns.lkro 에 단계 .permb (선주 등급이면 disabled)
+                PermRow(name: I18n.t(n), sub: "") {
+                    // 옛 .lkro — 보기 전용이면 고른 것 하나만 글자로 남긴다
+                    ForEach(Crew.LEVELS.filter { !locked || $0.v == cur }, id: \.v) { l in
+                        if locked { Text(I18n.t(l.name)).font(.bt(size: 12)).padding(.horizontal, 6) } else {
+                            LvButton(label: I18n.t(l.name), on: l.v == cur, off: own) {
+                                if own || locked || l.v == cur { return }
+                                Task {
+                                    if !(await needEdit("등급의 권한을 바꿉니다.")) { return }
+                                    if let nb = Crew.setPerm(b, id, k, l.v) { st.saveBoat(nb) }
                                 }
                             }
                         }
                     }
-                }.padding(.vertical, 4)
+                }
             }
             if !own && !locked {
                 Button {

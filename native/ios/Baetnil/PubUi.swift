@@ -320,8 +320,8 @@ private struct TrkHideRows: View {
 }
 
 // 옛 .permb{#0c1e30; 선 #24486c; 모서리 7; #8ab4d8; 11.5px; 6px 9px} · .permb.on{#2a5a8a; 선 #4ad9ff; #dff2ff}
-private struct LvButton: View {
-    let label: String; let on: Bool; let go: () -> Void
+struct LvButton: View {
+    let label: String; let on: Bool; var off = false; let go: () -> Void
     @ObservedObject private var st = Store.shared
     var body: some View {
         let lk = st.theme
@@ -330,14 +330,14 @@ private struct LvButton: View {
                 .padding(.horizontal, 9).padding(.vertical, 6).frame(minHeight: 32)
                 .background(RoundedRectangle(cornerRadius: 7).fill(OldColor.of(on ? 0x2A5A8A : 0x0C1E30, lk)))
                 .overlay(RoundedRectangle(cornerRadius: 7).stroke(OldColor.of(on ? 0x4AD9FF : 0x24486C, lk), lineWidth: 1))
-        }.buttonStyle(.plain)
+        }.buttonStyle(.plain).disabled(off).opacity(off ? 0.4 : 1)
     }
 }
 
 // 옛 앱 permrow — 이름 · 밑에 설명 · 오른쪽 [끄기][켜기] (잠겨 있으면 「켜짐」/「꺼짐」 글자만)
 //   .permrow{padding:9px 12px; border-bottom #12283e} · .permname{#dfe8f2; 13.5px} · .permsub{#93AABD; 11.5px; margin-top 2px}
 //   맨 위 「배 둘러보기에 표시」 는 .pubmaster .permname{16px; 800}
-private struct PermRow<B: View>: View {
+struct PermRow<B: View>: View {
     let name: String; let sub: String; var master = false
     @ViewBuilder let btns: () -> B
     @ObservedObject private var st = Store.shared

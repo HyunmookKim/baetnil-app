@@ -285,7 +285,7 @@ private fun OnOffRow(name: String, sub: String, on: Boolean, edit: Boolean, mast
 }
 
 @Composable
-private fun PermRow(name: String, sub: String, master: Boolean = false, btns: @Composable RowScope.() -> Unit) {
+fun PermRow(name: String, sub: String, master: Boolean = false, btns: @Composable RowScope.() -> Unit) {
     val look = lookOf(Store.theme.collectAsState().value)
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -301,11 +301,11 @@ private fun PermRow(name: String, sub: String, master: Boolean = false, btns: @C
 
 // 옛 .permb{#0c1e30; 선 #24486c; 모서리 7; #8ab4d8; 11.5px; 6px 9px} · .permb.on{#2a5a8a; 선 #4ad9ff; #dff2ff}
 @Composable
-private fun PermB(label: String, on: Boolean, onClick: () -> Unit) {
+fun PermB(label: String, on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     val look = lookOf(Store.theme.collectAsState().value)
     val sh = androidx.compose.foundation.shape.RoundedCornerShape(7.dp)
-    Box(Modifier.heightIn(min = 32.dp).clip(sh).background(OldColor.of(if (on) 0x2A5A8A else 0x0C1E30, look))
-        .border(1.dp, OldColor.of(if (on) 0x4AD9FF else 0x24486C, look), sh).clickable(onClick = onClick).padding(horizontal = 9.dp, vertical = 6.dp),
+    Box(Modifier.alpha(if (enabled) 1f else 0.4f).heightIn(min = 32.dp).clip(sh).background(OldColor.of(if (on) 0x2A5A8A else 0x0C1E30, look))
+        .border(1.dp, OldColor.of(if (on) 0x4AD9FF else 0x24486C, look), sh).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 9.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center) {
         Text(label, fontSize = 11.5.sp, color = OldColor.of(if (on) 0xDFF2FF else 0x8AB4D8, look), maxLines = 1)
     }

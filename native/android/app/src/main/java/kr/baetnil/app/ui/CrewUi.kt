@@ -292,21 +292,18 @@ private fun RankEdit(boatId: String, id: String, onClose: () -> Unit) {
                 t("오른쪽 권한은 왼쪽 권한을 모두 포함합니다. 「쓰기」 권한이 있으면 보기도 가능합니다."), fontSize = 13.sp, color = sem.muted)
             Crew.PERMS.forEach { (k, n) ->
                 val cur = Perm.permOf(r, k)
-                Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    Text(t(n), fontSize = 14.sp)
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // 옛 editRankUI — .permrow · .permname · 오른쪽 .permbtns.lkro 에 단계 .permb (선주 등급이면 disabled)
+                PermRow(t(n), "") {
                         Crew.LEVELS.forEach { l ->
                             // 옛 .lkro — 보기 전용이면 고른 것 하나만 글자로 남긴다
-                            if (locked) { if (l.v == cur) Text(t(l.name), fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp)); return@forEach }
-                            OldFilter(l.v == cur, {
-                                if (own || locked || l.v == cur) return@OldFilter
-                                scope.launch {
+                            if (locked) { if (l.v == cur) Text(t(l.name), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 6.dp)); return@forEach }
+                            PermB(t(l.name), l.v == cur, enabled = !own) {
+                                if (!(own || locked || l.v == cur)) scope.launch {
                                     if (!needEdit("등급의 권한을 바꿉니다.")) return@launch
                                     Crew.setPerm(b, id, k, l.v)?.let { Store.saveBoat(it) }
                                 }
-                            }, { Text(t(l.name)) }, enabled = !own)
+                            }
                         }
-                    }
                 }
             }
             if (!own && !locked) PlainButton({
