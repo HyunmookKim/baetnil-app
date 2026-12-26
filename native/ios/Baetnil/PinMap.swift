@@ -305,17 +305,18 @@ struct MrMap: View {
     @ViewBuilder private func drawTools(_ kind: String, _ look: String) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                Button("↶") { if drw.locked { _ = shCanEdit() } else { lkE.undo(lockers.rows, allSh()) } }.buttonStyle(.mr).disabled(lkE.depth.0 == 0)
-                Button("↷") { if drw.locked { _ = shCanEdit() } else { lkE.redo(lockers.rows, allSh()) } }.buttonStyle(.mr).disabled(lkE.depth.1 == 0)
+                // 옛 #mrUndoBtn · #mrRedoBtn .tab.lkt.undo — 18px, 못 누를 때 .35 (적재표 칸 그리기와 같다)
+                Button("↶") { if drw.locked { _ = shCanEdit() } else { lkE.undo(lockers.rows, allSh()) } }.buttonStyle(OldTab(on: false, look: Store.shared.theme, size: 18, offA: 0.35)).disabled(lkE.depth.0 == 0)
+                Button("↷") { if drw.locked { _ = shCanEdit() } else { lkE.redo(lockers.rows, allSh()) } }.buttonStyle(OldTab(on: false, look: Store.shared.theme, size: 18, offA: 0.35)).disabled(lkE.depth.1 == 0)
                 ForEach(["line", "rect", "tri"], id: \.self) { k in
-                    Button(I18n.t(k == "line" ? "선" : k == "rect" ? "사각형" : "삼각형")) { drw.tool = k }.buttonStyle(OldTab(on: drw.tool == k, look: Store.shared.theme)).disabled(drw.locked)
+                    Button(I18n.t(k == "line" ? "선" : k == "rect" ? "사각형" : "삼각형")) { drw.tool = k }.buttonStyle(OldTab(on: drw.tool == k, look: Store.shared.theme, offA: 0.35)).disabled(drw.locked)
                 }
+                // 옛 .tab.lkt.st — 마지막 .tab 은 border:none 이라 고른 것의 테두리 색은 보이지 않는다
                 ForEach(["wall", "part", "dash", "warn", "note"], id: \.self) { id in
-                    let col = OldColor.of(SH_STYLES[id]?.color ?? 0xDFE8F2, look)
                     Button(I18n.t(SH_NAME[id] ?? "")) { drw.style = id }.buttonStyle(OldTab(on: drw.style == id, look: Store.shared.theme))
-                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(drw.style == id ? col : Color.clear, lineWidth: 1))
                 }
-                Button(I18n.t("도면") + " " + (drw.locked ? "🔒" : "🔓")) { drw.setLock(!drw.locked) }.buttonStyle(OldTab(on: drw.locked, look: Store.shared.theme))
+                // 옛 #mrLockBtn .lkt.lock.on — 바탕 #3a2a14 · 글 #f0c98a
+                Button(I18n.t("도면") + " " + (drw.locked ? "🔒" : "🔓")) { drw.setLock(!drw.locked) }.buttonStyle(OldTab(on: drw.locked, look: Store.shared.theme, onBg: 0x3A2A14, onA: 1, onFg: 0xF0C98A))
             }.padding(.horizontal, 2)
         }.padding(.bottom, 8)
     }
