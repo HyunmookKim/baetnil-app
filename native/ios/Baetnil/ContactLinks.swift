@@ -19,7 +19,7 @@ struct ContactLinks: View {
             HStack(spacing: 8) {
                 if !ph.isEmpty {
                     Button(I18n.t("전화 걸기")) { go("tel:" + ph.replacingOccurrences(of: " ", with: "")) }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.ok)      // 옛 .mrbtn.ok
                 }
                 if !em.isEmpty {
                     Button(I18n.t("메일 쓰기")) { go("mailto:" + em) }.buttonStyle(.mr)

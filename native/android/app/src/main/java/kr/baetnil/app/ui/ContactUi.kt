@@ -23,7 +23,7 @@ fun ContactLinks(o: JsonObject) {
     if (ph.isEmpty() && em.isEmpty() && st.isEmpty()) return
     fun go(i: Intent) { runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (ph.isNotEmpty()) Button({ go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + ph))) }) { Text(t("전화 걸기")) }
+        if (ph.isNotEmpty()) OkButton({ go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + ph))) }) { Text(t("전화 걸기")) }   // 옛 .mrbtn.ok
         if (em.isNotEmpty()) PlainButton({ go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + em))) }) { Text(t("메일 쓰기")) }
         if (st.isNotEmpty()) PlainButton({
             openLink(ctx, if (st.startsWith("http://") || st.startsWith("https://")) st else "https://" + st)

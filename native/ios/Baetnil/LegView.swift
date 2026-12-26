@@ -319,7 +319,7 @@ struct LegBox: View {
             if !log && edit && time.isEmpty {
                 Button { slot == "out" ? departNow() : arriveNow() } label: {
                     Text(I18n.t(slot == "out" ? "지금 출발 (시각·위치·날씨)" : "지금 도착 (시각·위치·날씨)")).frame(maxWidth: .infinity, minHeight: 44)
-                }.buttonStyle(.borderedProminent)
+                }.buttonStyle(.ok)      // 옛 .mrbtn.big.ok
             }
             // 옛 voyCanResume — 오늘 도착한 것이면 도착을 되돌리고 항적을 다시 켠다
             let dIn = String(((o.s("dateIn") ?? "").isEmpty ? (o.s("date") ?? "") : (o.s("dateIn") ?? "")).prefix(10))
