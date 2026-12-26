@@ -226,7 +226,8 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
             val listedOff = ((b["pub"] as? JsonObject)?.get("listed") as? JsonPrimitive)?.booleanOrNull == false
             val head = if (shown) "<b>" + t("지금 공개 중입니다.") + "</b> " + t("배 이름과 선종은 항상 함께 보입니다.")
                 else "<b>" + t("지금은 비공개입니다.") + "</b> " + (if (listedOff) "" else t("하나라도 켜면 배 둘러보기에 표시됩니다."))
-            Text(Rich.safe(head + "<br>" + t("물품 위치, 좌표, 회비, 개인 메모는 <b>켜도 공개되지 않습니다.</b>")), fontSize = 14.sp, lineHeight = 22.sp, color = grey)
+            Text(Rich.safe(head + "<br>" + t("물품 위치, 좌표, 회비, 개인 메모는 <b>켜도 공개되지 않습니다.</b>")),
+                Modifier.padding(top = 26.dp), fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))   /* 옛 .mrnone 왼쪽 */
             HorizontalDivider()
             Pub.KEYS.forEach { k ->
                 if (k.k == "spec") {
@@ -267,7 +268,7 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
             }
             // 옛 openPublish 맨 아래 — 「소개 페이지 작성」 (옛 openIntro — 쓸 권한이 없으면 열지 않고 말해 준다)
             Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center) {
-                OkButton({ if (Perm.can(b, "publish", "write")) intro = true else Say.tell(t("권한이 없습니다")) }) { Text(t("소개 페이지 작성")) }
+                MiniBtn(t("소개 페이지 작성"), big = true) { if (Perm.can(b, "publish", "write")) intro = true else Say.tell(t("권한이 없습니다")) }   /* 옛 .mrbtn.big */
             }
             Spacer(Modifier.height(40.dp))
         }

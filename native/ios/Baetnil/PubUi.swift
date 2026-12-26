@@ -245,7 +245,8 @@ struct PublishScreen: View {
                         : "지금 배 둘러보기에 이 배가 보이지 않습니다. 아래 항목 설정은 그대로 남아 있어, 다시 켜면 그대로 공개됩니다."),
                      on: shown, edit: edit, master: true) { on in if PubUi.need(b) { st.saveBoat(Pub.setListed(b, on)) } }
             Text(Rich.safe(head + "<br>" + I18n.t("물품 위치, 좌표, 회비, 개인 메모는 <b>켜도 공개되지 않습니다.</b>")))
-                .font(.bt(size: 14)).lineSpacing(6).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
+                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)   // 옛 .mrnone 왼쪽
             Divider()
             ForEach(Pub.KEYS, id: \.k) { k in
                 if k.k == "spec" { SpecRow(b: b, name: k.name, edit: edit, grey: grey) }
@@ -266,7 +267,7 @@ struct PublishScreen: View {
                 Spacer()
                 Button(I18n.t("소개 페이지 작성")) {
                     if Perm.can(b, "publish", "write") { intro = true } else { Say.tell(I18n.t("권한이 없습니다")) }
-                }.buttonStyle(.ok)
+                }.buttonStyle(MiniStyle(big: true))   // 옛 .mrbtn.big
                 Spacer()
             }.padding(.vertical, 14)
             Spacer(minLength: 40)
