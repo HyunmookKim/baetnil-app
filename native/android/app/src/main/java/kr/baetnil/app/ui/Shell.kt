@@ -236,7 +236,8 @@ private fun Drawer(boatName: String?, onClose: () -> Unit, onPick: (String) -> U
     BoxWithConstraints(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xAA000000)).clickable(
         interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { onClose() }) {
         val w = minOf(290.dp, maxWidth * 0.82f)
-        Column(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(w).background(MaterialTheme.colorScheme.surface)
+        Column(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(w).background(OldColor.of(0x071522, lookOf(Store.theme.collectAsState().value)))      // 옛 마지막 #drawer{background:#071522} · 왼쪽 선 var(--bd)
+            .drawBehind { drawLine(OldColor.of(0x1B2E3E, lookOf(Store.theme.value)), androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(0f, size.height), 1.dp.toPx()) }
             .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {}
             .statusBarsPadding().navigationBarsPadding().padding(vertical = 14.dp).verticalScroll(rememberScrollState())) {
             // .dhead — 배 이름(옛 updateHeader 가 서랍 머리에도 적는다), 배가 없으면 「뱃일」

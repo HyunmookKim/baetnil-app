@@ -520,7 +520,9 @@ struct DrawerView: View {
                 }
                 .frame(width: min(290, g.size.width * 0.82))
                 .frame(maxHeight: .infinity)
-                .background(Sem.cur.bg.ignoresSafeArea())
+                // 옛 마지막 #drawer{background:#071522; border-left:1px solid var(--bd)}
+                .background(OldColor.of(0x071522, Store.shared.theme).ignoresSafeArea())
+                .overlay(alignment: .leading) { Rectangle().fill(OldColor.of(0x1B2E3E, Store.shared.theme)).frame(width: 1).ignoresSafeArea() }
             }
         }
     }
