@@ -260,19 +260,19 @@ struct ItemRow: View {
                     ZStack {
                         Circle().fill(picked ? OldColor.of(0x7FD1AC, look) : .clear)
                         Circle().stroke(picked ? OldColor.of(0x7FD1AC, look) : OldColor.of(0xFFFFFF, 0.3, look), lineWidth: 1.5)
-                        if picked { Text("✓").font(.system(size: 13)).foregroundStyle(OldColor.of(0x0E1B24, look)) }
+                        if picked { Text("✓").font(.bt(size: 13)).foregroundStyle(OldColor.of(0x0E1B24, look)) }
                     }.frame(width: 24, height: 24)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     (Text((box ? "📦 " : "") + ((it.s("name") ?? "").trimmingCharacters(in: .whitespaces).isEmpty ? I18n.t("(이름 없음)") : it.s("name")!))
                         .foregroundColor(box ? OldColor.of(0xE4C58E, look) : Sem.cur.text)
                      + (box ? Text(" " + I18n.tsub("({n}개)", ["n": items.filter { $0.s("parentId") == id }.count]))
-                        .font(.system(size: 11)).foregroundColor(OldColor.of(0xB58A3A, look)) : Text("")))
-                        .font(.system(size: 14.5)).lineLimit(2)
+                        .font(.bt(size: 11)).foregroundColor(OldColor.of(0xB58A3A, look)) : Text("")))
+                        .font(.bt(size: 14.5)).lineLimit(2)
                     if gear != nil || note != nil {
                         (Text(gear.map { Gear.label($0) } ?? "").foregroundColor(OldColor.of(0x9CC6E8, look)).italic()
                          + Text(gear != nil && note != nil ? " " : "") + Text(note ?? "").italic())
-                            .font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                            .font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                     }
                 }
                 Spacer(minLength: 4)
@@ -285,7 +285,7 @@ struct ItemRow: View {
                 if let p0 = photos.first {
                     ZStack(alignment: .bottomTrailing) {
                         Thumb(src: p0, size: 36, onOpen: { view = ViewAt(id: 0) }, onDel: nil)
-                        if photos.count > 1 { Text("+\(photos.count - 1)").font(.system(size: 10)).foregroundStyle(OldColor.of(0xFFFFFF, look)) }
+                        if photos.count > 1 { Text("+\(photos.count - 1)").font(.bt(size: 10)).foregroundStyle(OldColor.of(0xFFFFFF, look)) }
                     }
                 }
                 // ★ 4.93 — 줄마다 ⋮ (길게 누르기가 유일한 길이면 안 된다)
@@ -306,13 +306,13 @@ struct ItemRow: View {
             if opened && !mv.pickOn {
                 VStack(alignment: .leading, spacing: 3) {
                     let line = Sem.cur.muted
-                    if let n = note { Text(n).font(.system(size: 13)).foregroundStyle(line) }
-                    if let g = gear { Text(I18n.t("장비") + " · " + Gear.label(g)).font(.system(size: 13)).foregroundStyle(line) }
+                    if let n = note { Text(n).font(.bt(size: 13)).foregroundStyle(line) }
+                    if let g = gear { Text(I18n.t("장비") + " · " + Gear.label(g)).font(.bt(size: 13)).foregroundStyle(line) }
                     if let m = it.s("min"), !m.isEmpty {
                         Text(I18n.tsub("최소 수량 {n}", ["n": m + (it.s("unit") ?? "")]) + (Logic.stockLow([it]).isEmpty ? "" : " · " + I18n.t("재고 부족")))
-                            .font(.system(size: 13)).foregroundStyle(line)
+                            .font(.bt(size: 13)).foregroundStyle(line)
                     }
-                    Text(locPath(it, items, lockers)).font(.system(size: 13)).foregroundStyle(line)
+                    Text(locPath(it, items, lockers)).font(.bt(size: 13)).foregroundStyle(line)
                     if let p0 = photos.first { Thumb(src: p0, size: 120, onOpen: { view = ViewAt(id: 0) }, onDel: nil) }
                     HStack(spacing: 6) {
                         Button(I18n.t("도면 보기")) { mv.showOnMap(it, items) }.buttonStyle(.mr)
@@ -381,7 +381,7 @@ private struct MergePanel: View {
         if !same.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 (Text(I18n.tsub("같은 이름 {n}개 중 선택한 항목을", ["n": same.count]) + " ") + Text(I18n.t("이곳으로")).bold()
-                 + Text(" " + I18n.t("합치기 (수량 합산·사진 통합)"))).font(.system(size: 12))
+                 + Text(" " + I18n.t("합치기 (수량 합산·사진 통합)"))).font(.bt(size: 12))
                 ForEach(same) { o in
                     let np = Photos.strs(o.o["photos"]).count
                     let qty: String = (o.s("qty") ?? "") + (o.s("unit") ?? "")
@@ -393,7 +393,7 @@ private struct MergePanel: View {
                         HStack {
                             Image(systemName: sel.contains(o.id) ? "checkmark.square.fill" : "square")
                             Text(line)
-                                .font(.system(size: 13)).multilineTextAlignment(.leading)
+                                .font(.bt(size: 13)).multilineTextAlignment(.leading)
                         }
                     }.buttonStyle(.borderless)
                 }
@@ -451,7 +451,7 @@ struct MvAskBox: View {
                     Button { v = k } label: {
                         HStack {
                             Image(systemName: cur == k ? "largecircle.fill.circle" : "circle")
-                            VStack(alignment: .leading) { Text(name).fontWeight(.semibold); Text(sub).font(.system(size: 12)).foregroundStyle(Sem.cur.muted) }
+                            VStack(alignment: .leading) { Text(name).fontWeight(.semibold); Text(sub).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted) }
                         }
                     }.buttonStyle(.plain)
                 }
@@ -480,7 +480,7 @@ struct SearchResults: View {
         ScrollView {
             VStack(spacing: 0) {
                 if hits.isEmpty {
-                    Text(I18n.t("검색 결과 없음")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x3A5A7A, look)).frame(maxWidth: .infinity).padding(11)
+                    Text(I18n.t("검색 결과 없음")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x3A5A7A, look)).frame(maxWidth: .infinity).padding(11)
                 }
                 ForEach(hits) { it in
                     Button { onPick(it) } label: {
@@ -490,11 +490,11 @@ struct SearchResults: View {
                                     .overlay(RoundedRectangle(cornerRadius: 4).stroke(OldColor.of(0x2A5A8A, look), lineWidth: 1))
                             }
                             VStack(alignment: .leading, spacing: 1) {
-                                Text((it.b("box") ? "📦 " : "") + (it.s("name") ?? "")).font(.system(size: 13, weight: .semibold)).foregroundStyle(OldColor.of(0xC8DFF0, look))
-                                Text(locPath(it, items, lockers)).font(.system(size: 11)).foregroundStyle(OldColor.of(0x5A9AC0, look))
+                                Text((it.b("box") ? "📦 " : "") + (it.s("name") ?? "")).font(.bt(size: 13, weight: .semibold)).foregroundStyle(OldColor.of(0xC8DFF0, look))
+                                Text(locPath(it, items, lockers)).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x5A9AC0, look))
                             }
                             Spacer(minLength: 4)
-                            Text("×" + (it.s("qty") ?? "") + (it.s("unit") ?? "")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x7AEFAA, look))
+                            Text("×" + (it.s("qty") ?? "") + (it.s("unit") ?? "")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7AEFAA, look))
                         }
                         .padding(.horizontal, 13).padding(.vertical, 11).contentShape(Rectangle())
                     }.buttonStyle(.plain)

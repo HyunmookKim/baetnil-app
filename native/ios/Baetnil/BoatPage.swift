@@ -21,7 +21,7 @@ private struct LRow: View {
             let look = Store.shared.theme
             let w: CGFloat = I18n.lang() == "ru" ? 100 : I18n.lang() == "en" ? 76 : 58
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if !lbl.isEmpty { Text(I18n.t(lbl)).font(.system(size: 11)).foregroundStyle(OldColor.of(0x8FB6D2, look)).frame(width: w, alignment: .leading) }
+                if !lbl.isEmpty { Text(I18n.t(lbl)).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8FB6D2, look)).frame(width: w, alignment: .leading) }
                 Text(v).fontWeight(.semibold).foregroundStyle(color ?? Sem.cur.text).frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }.padding(.vertical, 4)
@@ -31,14 +31,14 @@ private struct LRow: View {
 private struct Para: View {
     let s: String; var color: Color? = nil
     var body: some View {
-        Text(s).font(.system(size: 14.5)).lineSpacing(5).foregroundStyle(color ?? OldColor.of(0xDFE8F2, Store.shared.theme))
+        Text(s).font(.bt(size: 14.5)).lineSpacing(5).foregroundStyle(color ?? OldColor.of(0xDFE8F2, Store.shared.theme))
             .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true).padding(.vertical, 6)
     }
 }
 private struct SecL: View {
     let s: String
     var body: some View {
-        Text(I18n.t(s)).font(.system(size: 11.5, weight: .heavy)).tracking(1.1).foregroundStyle(Sem.cur.muted)
+        Text(I18n.t(s)).font(.bt(size: 11.5, weight: .heavy)).tracking(1.1).foregroundStyle(Sem.cur.muted)
             .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 16)
     }
 }
@@ -216,7 +216,7 @@ struct BoatPageCover: View {
                             HStack(spacing: 8) {
                                 OChip(s: I18n.t(x.s("typeName") ?? ""))
                                 if Pub.truthy(x.o["biz"]) { OChip(s: I18n.t("영업"), kind: "notice") }
-                                Text(Names.nameFor(x.s("port"))).font(.system(size: 13)).foregroundStyle(OldColor.of(0x8A97A8, st.theme))
+                                Text(Names.nameFor(x.s("port"))).font(.bt(size: 13)).foregroundStyle(OldColor.of(0x8A97A8, st.theme))
                             }.padding(.top, 10)
                             // ★ 4.70 — 내 말이 아닌 배 소개는 알아서 옮긴다. 단추는 「원문 보기」
                             if k == "intro" && !x.arr("intro").isEmpty { let _ = tr.keepDoc("boatPublic", x.id, x); TrBar(coll: "boatPublic", id: x.id, src: tr.pubBoatText(x)) }
@@ -247,7 +247,7 @@ struct BoatPageCover: View {
             HStack(spacing: 6) {
                 ForEach(secs, id: \.0) { s in
                     Button { setTab(s.0) } label: {
-                        Text(I18n.t(s.1)).font(.system(size: 14, weight: s.0 == k ? .bold : .regular))
+                        Text(I18n.t(s.1)).font(.bt(size: 14, weight: s.0 == k ? .bold : .regular))
                             .padding(.horizontal, 12).padding(.vertical, 8)
                             .foregroundStyle(s.0 == k ? Sem.cur.accent : Sem.cur.muted)
                             .overlay(alignment: .bottom) { if s.0 == k { Rectangle().fill(Sem.cur.accent).frame(height: 2) } }
@@ -303,10 +303,10 @@ struct BoatPageCover: View {
                 Button { voyOpen(v.id) } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {
-                            Text(trIn("voyage", v.id, "title", nm.isEmpty ? (v.s("date") ?? "") : nm)).font(.system(size: 15.5, weight: .semibold))
+                            Text(trIn("voyage", v.id, "title", nm.isEmpty ? (v.s("date") ?? "") : nm)).font(.bt(size: 15.5, weight: .semibold))
                             if !v.arr("photos").isEmpty { OChip(s: I18n.tsub("사진 {n}", ["n": v.arr("photos").count])) }
                         }
-                        if !nm.isEmpty { Text(v.s("date") ?? "").font(.system(size: 12)).foregroundStyle(Sem.cur.muted) }
+                        if !nm.isEmpty { Text(v.s("date") ?? "").font(.bt(size: 12)).foregroundStyle(Sem.cur.muted) }
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10).contentShape(Rectangle())
                 }.buttonStyle(.plain)
                 Divider()
@@ -326,13 +326,13 @@ struct BoatPageCover: View {
             HStack(spacing: 0) {
                 Text(s).fontWeight(.bold).foregroundStyle(OldColor.of(0xDFE6EE, st.theme))
                 if !at.isEmpty { Text(" · " + at).foregroundStyle(OldColor.of(0x7B8794, st.theme)) }
-            }.font(.system(size: 12)).padding(.bottom, 4)
+            }.font(.bt(size: 12)).padding(.bottom, 4)
         }
     }
     @ViewBuilder private func posView(_ q: Any?) -> some View {
         let s = posLine(q)
         if !s.isEmpty {
-            Text(s).font(.system(size: 12)).foregroundStyle(OldColor.of(s.hasPrefix("📍") ? 0xB9C6D2 : 0x7B8794, st.theme)).padding(.bottom, 4)
+            Text(s).font(.bt(size: 12)).foregroundStyle(OldColor.of(s.hasPrefix("📍") ? 0xB9C6D2 : 0x7B8794, st.theme)).padding(.bottom, 4)
         }
     }
     private func logPos(_ g: J) -> Any? {
@@ -355,9 +355,9 @@ struct BoatPageCover: View {
     private func legHead(_ c: String, _ name: String, _ sub: String) -> some View {
         HStack(spacing: 8) {
             Circle().fill(legColor(c)).frame(width: 11, height: 11)
-            Text(name).font(.system(size: 16, weight: .heavy)).foregroundStyle(OldColor.of(0xDFE6EE, st.theme))
+            Text(name).font(.bt(size: 16, weight: .heavy)).foregroundStyle(OldColor.of(0xDFE6EE, st.theme))
             Spacer()
-            Text(sub).font(.system(size: 11.5)).foregroundStyle(OldColor.of(0x7B8794, st.theme))
+            Text(sub).font(.bt(size: 11.5)).foregroundStyle(OldColor.of(0x7B8794, st.theme))
         }.padding(.top, 9).padding(.bottom, 6).padding(.leading, 2)
     }
     @ViewBuilder private func endLeg(_ v: J, _ c: String, _ name: String, _ place: String?, _ time: String?, _ wx: Any?, _ pos: Any?, _ slot: String) -> some View {
@@ -388,19 +388,19 @@ struct BoatPageCover: View {
         VStack(alignment: .leading, spacing: 0) {
             // ★ 4.128 — 「뒤로」 가 아니라 「이 배 안에서 한 걸음 위로」 다. 가는 곳을 이름으로 적는다
             Button(I18n.t("이 배의 항해일지")) { voyBack() }.buttonStyle(.mr).padding(.vertical, 8)
-            Text(trIn("voyage", v.id, "title", nm.isEmpty ? (v.s("date") ?? "") : nm)).font(.system(size: 17, weight: .bold)).padding(.top, 6)
-            Text(v.s("date") ?? "").font(.system(size: 13)).foregroundStyle(OldColor.of(0x8A97A8, st.theme)).padding(.vertical, 6)
+            Text(trIn("voyage", v.id, "title", nm.isEmpty ? (v.s("date") ?? "") : nm)).font(.bt(size: 17, weight: .bold)).padding(.top, 6)
+            Text(v.s("date") ?? "").font(.bt(size: 13)).foregroundStyle(OldColor.of(0x8A97A8, st.theme)).padding(.vertical, 6)
             if line.count >= 2 {
                 SeaMap(st: map, pts: pts, line: line, track: true).frame(height: 260).clipShape(RoundedRectangle(cornerRadius: 10))
-                Text(I18n.t("계류 위치 주변은 가려져 있습니다.")).font(.system(size: 11.5)).foregroundStyle(Sem.cur.muted).padding(.top, 2).padding(.bottom, 10)
+                Text(I18n.t("계류 위치 주변은 가려져 있습니다.")).font(.bt(size: 11.5)).foregroundStyle(Sem.cur.muted).padding(.top, 2).padding(.bottom, 10)
             }
             endLeg(v, "out", "출발", v.s("from"), v.s("timeOut"), v.o["wxOut"], v.o["posOut"], "out")
             ForEach(logs) { g in
                 legBox("mid") {
                     HStack(spacing: 8) {
                         Circle().fill(legColor("mid")).frame(width: 11, height: 11)
-                        Text((g.s("time") ?? "").isEmpty ? I18n.t("시각 없음") : Logic.hm(g.s("time"))).font(.system(size: 16, weight: .heavy))
-                        Text(I18n.t(g.s("kind") ?? "")).font(.system(size: 13.5, weight: .bold)).foregroundStyle(OldColor.of(0x9ED0F5, st.theme))
+                        Text((g.s("time") ?? "").isEmpty ? I18n.t("시각 없음") : Logic.hm(g.s("time"))).font(.bt(size: 16, weight: .heavy))
+                        Text(I18n.t(g.s("kind") ?? "")).font(.bt(size: 13.5, weight: .bold)).foregroundStyle(OldColor.of(0x9ED0F5, st.theme))
                         if g.s("eng") == "on" { OChip(s: I18n.t("엔진") + " " + I18n.t("켜짐"), kind: "engon") }
                         if g.s("eng") == "off" { OChip(s: I18n.t("엔진") + " " + I18n.t("꺼짐"), kind: "engoff") }
                     }.padding(.top, 9).padding(.bottom, 6).padding(.leading, 2)
@@ -434,7 +434,7 @@ struct BoatPageCover: View {
         let pics = steps.compactMap { nz($0.s("p")) }
         VStack(alignment: .leading, spacing: 0) {
             Button(backName, action: back).buttonStyle(.mr).padding(.vertical, 8)
-            Text(trIn("mlog", m.id, "title", m.s("title") ?? "")).font(.system(size: 17, weight: .bold)).padding(.vertical, 8)
+            Text(trIn("mlog", m.id, "title", m.s("title") ?? "")).font(.bt(size: 17, weight: .bold)).padding(.vertical, 8)
             LRow(lbl: "완료일", v: m.s("date") ?? "")
             LRow(lbl: "장비", v: gname)
             LRow(lbl: "부품 종류", v: nz(m.s("kind")).flatMap { $0 != gname ? I18n.t($0) : nil } ?? "")
@@ -446,7 +446,7 @@ struct BoatPageCover: View {
             SecL(s: "정비 절차")
             ForEach(Array(steps.enumerated()), id: \.offset) { i, s2 in
                 HStack(alignment: .top, spacing: 10) {
-                    Text("\(i + 1)").font(.system(size: 13, weight: .bold)).frame(width: 26, height: 26)
+                    Text("\(i + 1)").font(.bt(size: 13, weight: .bold)).frame(width: 26, height: 26)
                         .background(Sem.cur.card, in: Circle())
                     VStack(alignment: .leading, spacing: 6) {
                         if let p = nz(s2.s("p")) {
@@ -454,7 +454,7 @@ struct BoatPageCover: View {
                                 .contentShape(Rectangle())
                                 .onTapGesture { pv = PV(list: pics, start: max(0, steps.prefix(i + 1).filter { nz($0.s("p")) != nil }.count - 1)) }
                         }
-                        if let tx = nz(s2.s("v")) { Text(trIn("mlog", m.id, "h\(i)", tx)).font(.system(size: 14.5)).lineSpacing(4).fixedSize(horizontal: false, vertical: true) }
+                        if let tx = nz(s2.s("v")) { Text(trIn("mlog", m.id, "h\(i)", tx)).font(.bt(size: 14.5)).lineSpacing(4).fixedSize(horizontal: false, vertical: true) }
                     }
                 }.padding(.vertical, 10)
                 Divider()
@@ -480,11 +480,11 @@ struct BoatPageCover: View {
                 Button { howOpen(m.id) } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {
-                            Text(trIn("mlog", m.id, "title", m.s("title") ?? "")).font(.system(size: 15.5, weight: .semibold))
+                            Text(trIn("mlog", m.id, "title", m.s("title") ?? "")).font(.bt(size: 15.5, weight: .semibold))
                             if n > 0 { OChip(s: I18n.tsub("{n}단계", ["n": n])) }
-                            if Pub.truthy(m.o["hard"]) { Text(Gear.hardText(Int(Pub.num(m.o["hard"]) ?? 0))).font(.system(size: 13)) }
+                            if Pub.truthy(m.o["hard"]) { Text(Gear.hardText(Int(Pub.num(m.o["hard"]) ?? 0))).font(.bt(size: 13)) }
                         }
-                        Text(sub).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                        Text(sub).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10).contentShape(Rectangle())
                 }.buttonStyle(.plain)
                 Divider()
@@ -506,13 +506,13 @@ struct BoatPageCover: View {
                 let n = m.arr("how").count
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
-                        Text(m.s("name") ?? "").font(.system(size: 15.5, weight: .semibold))
+                        Text(m.s("name") ?? "").font(.bt(size: 15.5, weight: .semibold))
                         if n > 0 { OChip(s: I18n.tsub("{n}단계", ["n": n])) }
                         Spacer()
-                        Text(m.s("lastDate") ?? "").font(.system(size: 12)).foregroundStyle(Sem.cur.green)
+                        Text(m.s("lastDate") ?? "").font(.bt(size: 12)).foregroundStyle(Sem.cur.green)
                     }
                     Text((nz(m.s("grp")).map { I18n.t($0) } ?? "") + (n > 0 ? " · " + I18n.t("눌러서 절차 보기") : ""))
-                        .font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                        .font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10).contentShape(Rectangle())
                 .onTapGesture { if n > 0 { howOpen(m.id) } }
                 Divider()
@@ -535,8 +535,8 @@ struct BoatPageCover: View {
         let again = Pub.isBool(r.o["again"])
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
-                Text(trIn("review", r.id, "title", title)).font(.system(size: 15.5, weight: .semibold))
-                if (Pub.num(r.o["stars"]) ?? 0) > 0 { Text(Oth.rvStarText(r.o["stars"])).font(.system(size: 13)) }
+                Text(trIn("review", r.id, "title", title)).font(.bt(size: 15.5, weight: .semibold))
+                if (Pub.num(r.o["stars"]) ?? 0) > 0 { Text(Oth.rvStarText(r.o["stars"])).font(.bt(size: 13)) }
                 if isB { OChip(s: I18n.t("배")) }
             }.padding(.bottom, 4)
             LRow(lbl: "제품", v: !prod.isEmpty && prod != r.s("title") ? prod : "")
@@ -594,10 +594,10 @@ struct BoatPageCover: View {
             let kn = Oth.POST_KINDS.first { $0.0 == p.s("kind") }?.1 ?? ""
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
-                    Text(p.s("title") ?? "").font(.system(size: 15.5, weight: .semibold))
+                    Text(p.s("title") ?? "").font(.bt(size: 15.5, weight: .semibold))
                     if !kn.isEmpty { OChip(s: I18n.t(kn), kind: p.s("kind") == "notice" ? "notice" : "") }
                 }
-                Text(joinDot([p.s("byName"), nz(p.s("ts")).map { String($0.prefix(10)) }])).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                Text(joinDot([p.s("byName"), nz(p.s("ts")).map { String($0.prefix(10)) }])).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                 if !p.arr("blocks").isEmpty { Blocks(blocks: objs(p.arr("blocks"))) }
                 else {
                     Para(s: p.s("body") ?? "")
@@ -615,7 +615,7 @@ struct BoatPageCover: View {
             let lab = Oth.ciLabName(c)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
-                    Text(I18n.t(Oth.ciKindName(Val.str(c["t"]))) + (lab.isEmpty ? "" : " · " + lab)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t(Oth.ciKindName(Val.str(c["t"]))) + (lab.isEmpty ? "" : " · " + lab)).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                     if i == 0 && list.count > 1 { OChip(s: I18n.t("대표"), kind: "good") }
                 }
                 if let u = Oth.ciHref(c) { Link(Oth.ciShow(c), destination: u).fontWeight(.semibold) }

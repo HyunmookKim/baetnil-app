@@ -109,7 +109,7 @@ struct Thumb: View {
             .overlay(alignment: .topTrailing) {
                 if let onDel {
                     Button(action: onDel) {
-                        Text("✕").font(.system(size: 12)).foregroundStyle(OldColor.of(0xE89090, look))
+                        Text("✕").font(.bt(size: 12)).foregroundStyle(OldColor.of(0xE89090, look))
                             .frame(width: 24, height: 24).background(Circle().fill(OldColor.of(0x3A1010, look)))
                             .overlay(Circle().stroke(OldColor.of(0x7A3A3A, look), lineWidth: 1))
                     }.buttonStyle(.borderless).offset(x: 7, y: -7)
@@ -206,7 +206,7 @@ struct PhotoViewer: View {
                         if s > 1.02 { Text(I18n.tsub("{n}배", ["n": Logic.n1(Double(s))])).font(.subheadline.bold()).foregroundStyle(Color(red: 0.87, green: 0.91, blue: 0.95)) }
                         Spacer()
                         Button(action: onClose) {
-                            Text("×").font(.system(size: 22)).foregroundStyle(.white).frame(width: 44, height: 44)
+                            Text("×").font(.bt(size: 22)).foregroundStyle(.white).frame(width: 44, height: 44)
                                 .background(Circle().fill(Color.white.opacity(0.08))).overlay(Circle().stroke(Color.white.opacity(0.19), lineWidth: 1))
                         }.buttonStyle(.plain)
                     }.padding(14)
@@ -226,7 +226,7 @@ struct PhotoViewer: View {
     }
     private func vbtn(_ t: String, _ a: @escaping () -> Void) -> some View {
         Button(action: a) {
-            Text(t).font(.system(size: 26)).foregroundStyle(.white).frame(width: 48, height: 48)
+            Text(t).font(.bt(size: 26)).foregroundStyle(.white).frame(width: 48, height: 48)
                 .background(Circle().fill(Color.white.opacity(0.08))).overlay(Circle().stroke(Color.white.opacity(0.19), lineWidth: 1))
         }.buttonStyle(.plain)
     }

@@ -20,11 +20,11 @@ struct WhoLink: View {
     @State private var open = false
     var body: some View {
         if gone {
-            Text(I18n.t("탈퇴한 회원")).font(.system(size: size)).foregroundStyle(Sem.cur.muted)
+            Text(I18n.t("탈퇴한 회원")).font(.bt(size: size)).foregroundStyle(Sem.cur.muted)
         } else if (uid ?? "").isEmpty {
-            Text(nm).font(.system(size: size, weight: weight))
+            Text(nm).font(.bt(size: size, weight: weight))
         } else {
-            Text(nm).font(.system(size: size, weight: weight)).underline()
+            Text(nm).font(.bt(size: size, weight: weight)).underline()
                 .foregroundStyle(OldColor.of(0x8AB4D8, st.theme))
                 .onTapGesture { open = true }
                 .fullScreenCover(isPresented: $open) {
@@ -54,7 +54,7 @@ private struct ProfRow: View {
     var body: some View {
         if !v.isEmpty || dash {
             HStack(alignment: .top, spacing: 10) {
-                Text(I18n.t(lbl)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(width: 96, alignment: .leading)
+                Text(I18n.t(lbl)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(width: 96, alignment: .leading)
                 Text(v.isEmpty ? "—" : v).fontWeight(v.isEmpty ? .regular : .semibold)
                     .foregroundStyle(v.isEmpty ? Sem.cur.muted : Sem.cur.text).frame(maxWidth: .infinity, alignment: .leading)
             }.padding(.vertical, 6)
@@ -150,7 +150,7 @@ struct ProfCard: View {
     var body: some View {
         let p = prof.mine ?? Prof.blank()
         VStack(alignment: .leading, spacing: 0) {
-            Text(I18n.t("이 계정으로 로그인한 다른 기기에서도 같은 기록을 볼 수 있습니다.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(I18n.t("이 계정으로 로그인한 다른 기기에서도 같은 기록을 볼 수 있습니다.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
             Divider().padding(.vertical, 8)
             HStack {
                 Text(I18n.t("내 프로필")).fontWeight(.bold)
@@ -162,14 +162,14 @@ struct ProfCard: View {
             ProfRow(lbl: "자주 타는 바다", v: p.s("seas") ?? "", dash: true)
             ProfRow(lbl: "가고 싶은 곳", v: p.s("want") ?? "", dash: true)
             ProfRow(lbl: "공개 범위", v: I18n.t(Prof.lvOne(p.s("lv")).name))
-            Text(Prof.lvWho(p)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).padding(.leading, 4).padding(.bottom, 8)
+            Text(Prof.lvWho(p)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.leading, 4).padding(.bottom, 8)
             Divider().padding(.vertical, 8)
             HStack(spacing: 10) {
-                Text(I18n.t("회원번호")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(width: 96, alignment: .leading)
-                Text(Me.uid().isEmpty ? "—" : Me.uid()).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                Text(I18n.t("회원번호")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(width: 96, alignment: .leading)
+                Text(Me.uid().isEmpty ? "—" : Me.uid()).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
                 Button(I18n.t("복사")) { copyUid() }.buttonStyle(.mr)
             }
-            Text(I18n.t("운영자 지정을 요청할 때 이 번호를 알려 주세요.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(I18n.t("운영자 지정을 요청할 때 이 번호를 알려 주세요.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
         }
         .buttonStyle(.borderless)
         .task { if Prof.shared.mine == nil { await Prof.load() } }
@@ -224,31 +224,31 @@ struct ProfEdit: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(I18n.t("이름@@사람")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                    TextField(MyName.get(), text: $name).font(.system(size: 16)).textFieldStyle(.oldBox)
+                    Text(I18n.t("이름@@사람")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    TextField(MyName.get(), text: $name).font(.bt(size: 16)).textFieldStyle(.oldBox)
                         .onChange(of: name) { v in if v.count > 20 { name = String(v.prefix(20)) } }
-                    Text(I18n.t("배 명부와 게시판에 이 이름으로 표시됩니다. 비워 두면 계정 이름을 사용합니다.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                    Text(I18n.t("소개")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("배 명부와 게시판에 이 이름으로 표시됩니다. 비워 두면 계정 이름을 사용합니다.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("소개")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     TextField(I18n.t("어떤 배를 얼마나 탔는지, 무엇을 잘하는지"), text: $intro, axis: .vertical).lineLimit(3...10)
-                        .font(.system(size: 16)).textFieldStyle(.oldBox)
+                        .font(.bt(size: 16)).textFieldStyle(.oldBox)
                         .onChange(of: intro) { v in if v.count > 200 { intro = String(v.prefix(200)) } }
-                    Text(I18n.t("자주 타는 바다")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                    TextField(I18n.t("여수 · 남해"), text: $seas).font(.system(size: 16)).textFieldStyle(.oldBox)
+                    Text(I18n.t("자주 타는 바다")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    TextField(I18n.t("여수 · 남해"), text: $seas).font(.bt(size: 16)).textFieldStyle(.oldBox)
                         .onChange(of: seas) { v in if v.count > 60 { seas = String(v.prefix(60)) } }
-                    Text(I18n.t("가고 싶은 곳")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                    TextField(I18n.t("제주 · 대마도"), text: $want).font(.system(size: 16)).textFieldStyle(.oldBox)
+                    Text(I18n.t("가고 싶은 곳")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    TextField(I18n.t("제주 · 대마도"), text: $want).font(.bt(size: 16)).textFieldStyle(.oldBox)
                         .onChange(of: want) { v in if v.count > 60 { want = String(v.prefix(60)) } }
                     // 공개 범위 — 눌러서 고른다
                     PickField(label: "공개 범위", opts: Prof.LEVELS.map { GOpt(v: $0.k, name: $0.name, sub: $0.sub) }, cur: lv) { lv = $0 }
-                    Text(Prof.lvWho(J(o: ["lv": lv]))).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(Prof.lvWho(J(o: ["lv": lv]))).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     if lv == "boat" {
-                        Text(I18n.t("어느 배의 구성원에게 보일지 선택하세요.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                        if st.boats.isEmpty { Text(I18n.t("아직 배가 없습니다.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                        Text(I18n.t("어느 배의 구성원에게 보일지 선택하세요.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                        if st.boats.isEmpty { Text(I18n.t("아직 배가 없습니다.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                         ForEach(st.boats) { b in
                             let on = picked.contains(b.id)
                             Button { toggle(b.id) } label: {
                                 HStack(spacing: 10) {
-                                    Image(systemName: on ? "checkmark.square.fill" : "square").font(.system(size: 20))
+                                    Image(systemName: on ? "checkmark.square.fill" : "square").font(.bt(size: 20))
                                     Text((b.s("name") ?? "").isEmpty ? I18n.t("이름 없음") : (b.s("name") ?? "")).foregroundStyle(Sem.cur.text)
                                     Spacer()
                                 }.padding(.vertical, 6).contentShape(Rectangle())
@@ -336,20 +336,20 @@ struct BpSocial: View {
                     Text("\(all.count)").foregroundStyle(Sem.cur.muted)
                 }.padding(.top, 12).padding(.bottom, 4)
                 if all.isEmpty {
-                    Text(I18n.t("아직 댓글이 없습니다. 해 보셨다면 경험을 남겨 주세요.")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("아직 댓글이 없습니다. 해 보셨다면 경험을 남겨 주세요.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                 }
                 ForEach(all) { c in
                     let cm = !me.isEmpty && c.s("by") == me
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 8) {
                             WhoOf(x: c)
-                            Text(String((c.s("ts") ?? "").prefix(10))).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                            Text(String((c.s("ts") ?? "").prefix(10))).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                             Spacer()
                             if (cm || (news.admin != nil && news.isAdmin("postDel"))) && !st.locked {
                                 Button { Task { await delCmt(c) } } label: { Text("✕").foregroundStyle(Sem.cur.muted) }.buttonStyle(.borderless)
                             }
                         }
-                        Text(c.s("text") ?? "").font(.system(size: 15))
+                        Text(c.s("text") ?? "").font(.bt(size: 15))
                     }.padding(.vertical, 8)
                     Divider()
                 }
@@ -428,11 +428,11 @@ private struct BpComment: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(I18n.t("해 보셨거나 가 보셨다면 경험을 남겨 주세요")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                    Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("해 보셨거나 가 보셨다면 경험을 남겨 주세요")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     TextField("", text: $text, axis: .vertical).lineLimit(4...12)
-                        .font(.system(size: 16)).textFieldStyle(.oldBox)
-                    if !err.isEmpty { Text(err).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
+                        .font(.bt(size: 16)).textFieldStyle(.oldBox)
+                    if !err.isEmpty { Text(err).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
                 }.padding(16)
             }
             .onChange(of: text) { _ in err = "" }

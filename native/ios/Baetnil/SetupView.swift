@@ -34,8 +34,8 @@ struct SetupView: View {
                 }
                 Section {
                     Text(I18n.t("선택하신 국가에 맞는 긴급 연락처와 출항 전 점검표가 기본으로 입력됩니다. 나중에 자유롭게 수정할 수 있습니다.") + "\n"
-                         + I18n.t("나중에 언어를 바꾸셔도 이 기록들은 그대로 유지됩니다.")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
-                    Button { save() } label: { Text(I18n.t("시작하기")).font(.system(size: 17, weight: .bold)).frame(maxWidth: .infinity, minHeight: 44) }
+                         + I18n.t("나중에 언어를 바꾸셔도 이 기록들은 그대로 유지됩니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
+                    Button { save() } label: { Text(I18n.t("시작하기")).font(.bt(size: 17, weight: .bold)).frame(maxWidth: .infinity, minHeight: 44) }
                         .buttonStyle(.borderedProminent)
                 }
             }
@@ -51,7 +51,7 @@ struct SetupView: View {
     }
     private func row(_ name: String, _ on: Bool, _ pick: @escaping () -> Void) -> some View {
         HStack {
-            Text(name).font(.system(size: 16))
+            Text(name).font(.bt(size: 16))
             Spacer()
             Button(I18n.t(on ? "선택됨" : "선택"), action: pick).buttonStyle(.bordered).tint(on ? .green : .blue)
         }

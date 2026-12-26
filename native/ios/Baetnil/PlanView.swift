@@ -65,7 +65,7 @@ struct PlanNotiBox: View {
                     }
                 }
                 Text(I18n.t("선택한 분의 휴대폰으로 전송됩니다. 받는 분이 설정에서 알림을 끄면 전송되지 않습니다."))
-                    .font(.system(size: 13)).foregroundStyle(grey)
+                    .font(.bt(size: 13)).foregroundStyle(grey)
             }
             .sheet(item: $pick) { p in
                 WhoPicker(o: o, start: p, onClose: { pick = nil }) { who in
@@ -116,7 +116,7 @@ struct CrewPickRow: View {
                     else {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 70), spacing: 5)], alignment: .leading, spacing: 5) {
                             ForEach(Array(rode.enumerated()), id: \.offset) { _, nm in
-                                Text(nm).font(.system(size: 14)).padding(.horizontal, 10).padding(.vertical, 4)
+                                Text(nm).font(.bt(size: 14)).padding(.horizontal, 10).padding(.vertical, 4)
                                     .background(RoundedRectangle(cornerRadius: 12).fill(MiniStyle.sf2(Sem.cur)))
                             }
                         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -126,7 +126,7 @@ struct CrewPickRow: View {
                 }
                 if edit {
                     Text(I18n.t("여기서 선택한 사람의 앱 「내 승선 이력」에 이 항해가 기록됩니다. 명부에 없는 손님은 아래 「동승」에 이름을 입력해 주세요."))
-                        .font(.system(size: 13)).foregroundStyle(grey)
+                        .font(.bt(size: 13)).foregroundStyle(grey)
                 }
             }
             // 옛 planWhoDone (crew) — 「탄 사람」 은 기록에 바로 넣는다. 알림 예약과는 상관이 없다.
@@ -165,7 +165,7 @@ private struct WhoPicker: View {
         NavigationStack {
             List {
                 Text(I18n.tsub("{n}명 선택됨", ["n": String(who.count)]) + (crew ? "\n" + I18n.t("선택한 분들의 앱 「내 승선 이력」에 이 항해가 기록됩니다.") : ""))
-                    .font(.system(size: 14)).foregroundStyle(grey)
+                    .font(.bt(size: 14)).foregroundStyle(grey)
                 if !(o.s("ridePost") ?? "").isEmpty {
                     Section(I18n.t("같이 타기 신청한 분")) {
                         HStack(spacing: 8) {

@@ -55,7 +55,7 @@ struct CiRows: View {
         ForEach(Array(list.enumerated()), id: \.offset) { i, c in
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(head(c)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                    Text(head(c)).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                     if i == 0 && list.count > 1 { OChip(s: I18n.t("대표"), kind: "good") }
                 }
                 Button(Oth.ciShow(c)) { if let u = Oth.ciHref(c) { openURL(u) } }.fontWeight(.semibold)
@@ -83,7 +83,7 @@ struct BoatCiRow: View {
             if !list.isEmpty { CiRows(list: list) }
             Text(I18n.t(Pub.pubOn(b, "phone") ? "배 공개 설정에서 연락처가 켜져 있습니다. 「남의 배」에서 이 번호가 표시됩니다."
                         : "배 공개 설정에서 연락처를 켜야 다른 사람에게 표시됩니다. 켜지 않으면 공개되지 않습니다."))
-                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
         }
     }
 }
@@ -154,14 +154,14 @@ private struct CiLine: View {
                 Menu { ForEach(Oth.CI_KINDS, id: \.0) { k, n in Button(I18n.t(n)) { d.t = k } } } label: { box(I18n.t(Oth.ciKindName(d.t))) }
                 if d.lab == "custom" {
                     HStack(spacing: 4) {
-                        TextField(I18n.t("직접 입력"), text: $d.cl).font(.system(size: 16)).textFieldStyle(.oldBox)
+                        TextField(I18n.t("직접 입력"), text: $d.cl).font(.bt(size: 16)).textFieldStyle(.oldBox)
                         Button("▾") { d.lab = "" }      // ▾ 를 누르면 다시 목록에서 고른다
                     }
                 } else {
                     Menu { ForEach(Oth.CI_LABS, id: \.0) { k, n in Button(I18n.t(n)) { d.lab = k } } } label: { box(labName) }
                 }
             }
-            TextField(I18n.t(Ci.ph(d.t)), text: $d.v).font(.system(size: 16)).keyboardType(Ci.kb(d.t))
+            TextField(I18n.t(Ci.ph(d.t)), text: $d.v).font(.bt(size: 16)).keyboardType(Ci.kb(d.t))
                 .textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.oldBox)
             if let err { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
             HStack(spacing: 8) {
@@ -173,7 +173,7 @@ private struct CiLine: View {
     }
     private var labName: String { I18n.t(Oth.CI_LABS.first { $0.0 == d.lab }?.1 ?? "선택 안 함") }
     private func box(_ s: String) -> some View {
-        Text(s + " ▾").font(.system(size: 16)).foregroundStyle(Sem.cur.text).lineLimit(1)
+        Text(s + " ▾").font(.bt(size: 16)).foregroundStyle(Sem.cur.text).lineLimit(1)
             .frame(maxWidth: .infinity, minHeight: 44)
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Sem.cur.muted.opacity(0.6), lineWidth: 1))
     }

@@ -122,12 +122,12 @@ struct SpecScreen: View {
                             Button {
                                 let v: Any = x.k == "none" ? false : x.k == "full" ? "full" : true
                                 if let nb = Pub.setPub(b, "spec", v) { st.saveBoat(nb) }
-                            } label: { Text(I18n.t(x.name)).font(.system(size: 13)) }
+                            } label: { Text(I18n.t(x.name)).font(.bt(size: 13)) }
                             .buttonStyle(OldTab(on: on, look: Store.shared.theme))
                         }
                     }
                 }
-                Text(I18n.t(Pub.specLvOne(b).sub)).font(.system(size: 13)).foregroundStyle(grey)
+                Text(I18n.t(Pub.specLvOne(b).sub)).font(.bt(size: 13)).foregroundStyle(grey)
                 Divider()
                 ForEach(SpecDef.rows(b), id: \.0) { d in specRow(b, d, edit) }
                 if edit {
@@ -140,12 +140,12 @@ struct SpecScreen: View {
                         Spacer()
                     }.padding(.vertical, 8)
                     let note = "● " + I18n.t("표시된 칸은 <b>[날씨 한계값 다시 계산]</b> 을 누르면 배 길이·선종으로 <b>덮어써지는</b> 값입니다. 직접 입력하신 값도 바뀝니다.")
-                    Text(Rich.safe(note)).font(.system(size: 13)).foregroundStyle(grey)
+                    Text(Rich.safe(note)).font(.bt(size: 13)).foregroundStyle(grey)
                 }
                 let a = I18n.t(t0 == "sail" ? "풍속·파고 한계와 리프 풍속은 배 길이와 선종으로 <b>자동 입력된 값</b>입니다." : "풍속·파고 한계는 배 길이와 선종으로 <b>자동 입력된 값</b>입니다.")
                 let bb = I18n.t("실제 배와 다를 수 있으니 직접 타 보시고 수정해 주세요.")
                 let c = I18n.t("앱이 계산에 사용하는 것은 <b>연료 탱크</b>(잔량 추정) · <b>공기흘수</b>와 <b>교량 안전여유</b>(교량 통과) · <b>날씨 한계값</b>(출항 경고)입니다. 비워 두면 그 계산만 하지 않습니다. 나머지 제원은 <b>배 이력서</b>와 배 소개에 그대로 표시됩니다.")
-                Text(Rich.safe(a + " " + bb + "<br>" + c)).font(.system(size: 13)).foregroundStyle(grey)
+                Text(Rich.safe(a + " " + bb + "<br>" + c)).font(.bt(size: 13)).foregroundStyle(grey)
                 Spacer(minLength: 40)
             }.padding(16)
         }
@@ -161,7 +161,7 @@ struct SpecScreen: View {
             HStack {
                 // 옛 .wxauto — 다시 계산하면 덮어써지는 칸은 이름 앞에 점
                 HStack(spacing: 2) {
-                    if SpecDef.WX_AUTO.contains(k) { Text("●").font(.system(size: 9)).foregroundStyle(OldColor.of(0xE8A33A, st.theme)) }
+                    if SpecDef.WX_AUTO.contains(k) { Text("●").font(.bt(size: 9)).foregroundStyle(OldColor.of(0xE8A33A, st.theme)) }
                     Text(I18n.t(d.1)).foregroundStyle(Sem.cur.muted)
                     HelpBtn(key: "spec_" + k)
                 }.frame(width: 150, alignment: .leading)
@@ -171,16 +171,16 @@ struct SpecScreen: View {
                 } else {
                     let bind = Binding<String>(get: { vals[k] ?? "" }, set: { vals[k] = $0; errs[k] = nil })
                     if SpecDef.TEXT.contains(k) {
-                        TextField(I18n.t("예: Yanmar 4JH4E"), text: bind).font(.system(size: 16)).textFieldStyle(.oldBox)
+                        TextField(I18n.t("예: Yanmar 4JH4E"), text: bind).font(.bt(size: 16)).textFieldStyle(.oldBox)
                             .onSubmit { one(b, k) }
                     } else {
-                        TextField(SpecDef.DEF[k] ?? "", text: bind).font(.system(size: 16)).textFieldStyle(.oldBox)
+                        TextField(SpecDef.DEF[k] ?? "", text: bind).font(.bt(size: 16)).textFieldStyle(.oldBox)
                             .keyboardType(.decimalPad).frame(width: 110)
                         if !u.isEmpty { Text(u) }
                     }
                 }
             }
-            if let e = errs[k] { Text(e).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
+            if let e = errs[k] { Text(e).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
         }
         // 옛 onchange — 치다가 멈추면 그 칸만 저장
         .task(id: vals[k] ?? "") {

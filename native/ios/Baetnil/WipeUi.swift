@@ -96,7 +96,7 @@ struct WipeView: View {
                     Text(Rich.safe(esc(I18n.t("삭제하면")) + " <b>" + esc(I18n.t("되돌릴 수 없습니다.")) + "</b> " + esc(I18n.t("먼저 파일로 저장해 두시길 권합니다.")), Sem.cur.text))
                         .foregroundStyle(Sem.cur.text)
                     // 옛 openWipe — <button class="mrbtn big" onclick="backupData()">파일로 먼저 저장하기</button> (가운데)
-                    Button { backupData() } label: { Text(I18n.t("파일로 먼저 저장하기")).font(.system(size: 16)).frame(minHeight: 44) }
+                    Button { backupData() } label: { Text(I18n.t("파일로 먼저 저장하기")).font(.bt(size: 16)).frame(minHeight: 44) }
                         .buttonStyle(.mr).frame(maxWidth: .infinity).padding(.vertical, 10).padding(.horizontal, 12)
                     Text(I18n.t("삭제되는 항목")).fontWeight(.bold).foregroundStyle(Sem.cur.text).padding(.top, 8)
                     line(I18n.t("내 배"), mine.isEmpty ? I18n.t("없음") : mine.map { $0.s("name") ?? "" }.joined(separator: ", "), I18n.tsub("{n}척", ["n": mine.count]))

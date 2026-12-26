@@ -66,7 +66,7 @@ struct RunOnBox: View {
             VStack(spacing: 6) {
                 Text(I18n.t("엔진 가동 중")).fontWeight(.bold).foregroundStyle(OldColor.of(0xD9AE63, look))
                 Text(min.map { m in let s = Logic.durText(m / 60); return s.isEmpty ? I18n.t("0분") : s } ?? "—")
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.bt(size: 30, weight: .bold))
                 Text(I18n.tsub("{d} {t}부터", ["d": o.s("date") ?? "", "t": Logic.hm(o.s("time") ?? "")])).foregroundStyle(.secondary)
                 if long {
                     Text(I18n.tsub("{h}시간이 넘었습니다. 엔진 끄는 것을 잊으셨다면 시각을 수정해 주세요.", ["h": Kinds.RUN_MAXH]))

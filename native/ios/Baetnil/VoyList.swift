@@ -161,12 +161,12 @@ struct VoyHead: View {
         let title = vp.title(vp.per, r)
         // 직접 입력은 넘기지 않는다 — 고른 기간만 보여 주고, 누르면 다시 고친다
         if vp.per.k == "c" {
-            Button(title) { pick = true }.font(.system(size: 16, weight: .bold))
+            Button(title) { pick = true }.font(.bt(size: 16, weight: .bold))
         } else {
             HStack(spacing: 12) {
-                Button("‹") { vp.move(vp.per, -1) }.font(.system(size: 22))
-                Text(title).font(.system(size: 16, weight: .bold))
-                Button("›") { vp.move(vp.per, 1) }.font(.system(size: 22)).disabled(!vp.next(vp.per))
+                Button("‹") { vp.move(vp.per, -1) }.font(.bt(size: 22))
+                Text(title).font(.bt(size: 16, weight: .bold))
+                Button("›") { vp.move(vp.per, 1) }.font(.bt(size: 22)).disabled(!vp.next(vp.per))
                 Spacer()
             }
         }
@@ -202,7 +202,7 @@ struct VoyPerPick: View {
 struct VoySec: View {
     let s: String
     var body: some View {
-        Text(I18n.t(s)).font(.system(size: 13, weight: .bold)).foregroundStyle(Sem.cur.muted).padding(.top, 8)
+        Text(I18n.t(s)).font(.bt(size: 13, weight: .bold)).foregroundStyle(Sem.cur.muted).padding(.top, 8)
     }
 }
 

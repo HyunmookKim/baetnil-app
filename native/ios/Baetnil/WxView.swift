@@ -70,11 +70,11 @@ struct WxView: View {
                     // 머리 — 옛 앱 .wxspots: 「현재 위치」 · 지점마다 하나(이름은 nameFor) · 「지점 관리」(편집 중일 때만)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
-                            Button(I18n.t("현재 위치")) { useGps() }.buttonStyle(OldTab(on: p.id == "gps", look: Store.shared.theme)).font(.system(size: 16))
+                            Button(I18n.t("현재 위치")) { useGps() }.buttonStyle(OldTab(on: p.id == "gps", look: Store.shared.theme)).font(.bt(size: 16))
                             ForEach(sp.list().map { J(o: $0) }) { s2 in
-                                Button(Names.nameFor(s2.s("name"))) { Spots.shared.pick(s2.id) }.buttonStyle(OldTab(on: p.id == s2.id, look: Store.shared.theme)).font(.system(size: 16))
+                                Button(Names.nameFor(s2.s("name"))) { Spots.shared.pick(s2.id) }.buttonStyle(OldTab(on: p.id == s2.id, look: Store.shared.theme)).font(.bt(size: 16))
                             }
-                            if !st.locked { Button(I18n.t("지점 관리")) { page = "list" }.buttonStyle(.mr).font(.system(size: 16)) }
+                            if !st.locked { Button(I18n.t("지점 관리")) { page = "list" }.buttonStyle(.mr).font(.bt(size: 16)) }
                         }
                     }
                     // 옛 wxUseGPS — 「현재 위치」 를 누르고 받는 동안
@@ -105,20 +105,20 @@ struct WxView: View {
             : noYes ? I18n.t("위치정보 이용에 아직 동의하지 않으셨습니다.") + "\n" + I18n.t("앱에서 동의하시거나, 지점을 직접 추가해 주세요.")
             : I18n.t("현재 위치를 가져오지 못했습니다.") + "\n" + I18n.t("설정에서 위치 권한을 허용하시거나, 지점을 직접 추가해 주세요.")
         return VStack(spacing: 8) {
-            Text(I18n.t("날씨 · 물때")).font(.system(size: 17, weight: .bold))
+            Text(I18n.t("날씨 · 물때")).font(.bt(size: 17, weight: .bold))
             Text(msg).multilineTextAlignment(.center)
             HStack(spacing: 8) {
                 if noIn {
-                    Button { onLogin() } label: { Text(I18n.t("로그인")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.ok)
+                    Button { onLogin() } label: { Text(I18n.t("로그인")).font(.bt(size: 16)).frame(minHeight: 44) }.buttonStyle(.ok)
                 } else if noYes {
-                    Button { useGps() } label: { Text(I18n.t("동의하기")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.ok)
+                    Button { useGps() } label: { Text(I18n.t("동의하기")).font(.bt(size: 16)).frame(minHeight: 44) }.buttonStyle(.ok)
                 } else {
-                    Button { useGps() } label: { Text(I18n.t("현재 위치 다시 시도")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.mr)
+                    Button { useGps() } label: { Text(I18n.t("현재 위치 다시 시도")).font(.bt(size: 16)).frame(minHeight: 44) }.buttonStyle(.mr)
                 }
                 // 옛 body.locked [onclick*="needEdit("] — 보기 전용이면 감춘다
                 if !st.locked { Button {
                     Task { @MainActor in if await needEdit("날씨 지점을 추가합니다.") { editing = nil; page = "pick" } }
-                } label: { Text(I18n.t("지점 직접 추가")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.mr) }
+                } label: { Text(I18n.t("지점 직접 추가")).font(.bt(size: 16)).frame(minHeight: 44) }.buttonStyle(.mr) }
             }.padding(.top, 6)
         }.padding(16).frame(maxWidth: .infinity).background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
     }
@@ -144,7 +144,7 @@ struct WxView: View {
         }
         if let h = Wx.ageH(w.wx) {
             let more = w.loading ? " · " + I18n.t("최신 예보를 불러오는 중…") : ""
-            Text(I18n.tsub("{n}시간 전 예보", ["n": h]) + more).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(I18n.tsub("{n}시간 전 예보", ["n": h]) + more).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
         }
     }
 
@@ -198,9 +198,9 @@ struct WxView: View {
                         HStack(spacing: 0) {
                             ForEach(Array(daySpans(hours, cal).enumerated()), id: \.offset) { _, s in
                                 HStack(spacing: 8) {
-                                    Text(s.label).font(.system(size: 10, weight: .heavy))
+                                    Text(s.label).font(.bt(size: 10, weight: .heavy))
                                     if s.n >= 8, let su = sun(s.key) {
-                                        Text(I18n.t("일출") + " " + su.0 + " · " + I18n.t("일몰") + " " + su.1).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                                        Text(I18n.t("일출") + " " + su.0 + " · " + I18n.t("일몰") + " " + su.1).font(.bt(size: 10)).foregroundStyle(.secondary).lineLimit(1)
                                     }
                                 }.padding(.leading, 6).frame(width: CGFloat(s.n * 54), height: 22, alignment: .leading)
                                 .overlay(Rectangle().frame(width: 1).foregroundStyle(Color.primary.opacity(0.15)), alignment: .leading)
@@ -277,7 +277,7 @@ struct WxView: View {
     @ViewBuilder private func curCells(_ c: Cur.At?) -> some View {
         let teal = Color(hex: 0x7FC8C2)
         if let d = c?.dir {
-            Text("➤").font(.system(size: 11)).rotationEffect(.degrees(d - 90)).foregroundStyle(teal).frame(height: 28)
+            Text("➤").font(.bt(size: 11)).rotationEffect(.degrees(d - 90)).foregroundStyle(teal).frame(height: 28)
         } else {
             cell("·")
         }
@@ -364,7 +364,7 @@ struct WxView: View {
             .background(rn >= 5 ? Color(red: 46.0 / 255.0, green: 134.0 / 255.0, blue: 212.0 / 255.0).opacity(0.16) : Color.clear, in: RoundedRectangle(cornerRadius: 5))
     }
     private func cell(_ s: String, _ c: Color? = nil, bold: Bool = false) -> some View {
-        Text(s).font(.system(size: 13, weight: bold ? .bold : .regular)).foregroundStyle(c ?? .primary).lineLimit(1).frame(height: 28)
+        Text(s).font(.bt(size: 13, weight: bold ? .bold : .regular)).foregroundStyle(c ?? .primary).lineLimit(1).frame(height: 28)
     }
 }
 
@@ -400,9 +400,9 @@ private struct BoatWxCard: View {
         let okAll = ws.isEmpty && rf == nil && ms.isEmpty
         let bd: Color = bad ? Color(hex: 0x7A3A30) : Color(hex: 0x24486C)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(whenLine()).font(.system(size: 11.5)).foregroundStyle(Color(hex: 0x93AABD)).padding(.horizontal, 13).padding(.top, 8)
+            Text(whenLine()).font(.bt(size: 11.5)).foregroundStyle(Color(hex: 0x93AABD)).padding(.horizontal, 13).padding(.top, 8)
             if let k = Wx.nearKm() {
-                Text(I18n.tsub("파도 값은 {km}km 떨어진 먼바다 지점의 값입니다", ["km": k])).font(.system(size: 11.5))
+                Text(I18n.tsub("파도 값은 {km}km 떨어진 먼바다 지점의 값입니다", ["km": k])).font(.bt(size: 11.5))
                     .foregroundStyle(Color(hex: 0x93AABD)).padding(.horizontal, 13).padding(.top, 8)
             }
             if okAll {
@@ -419,8 +419,8 @@ private struct BoatWxCard: View {
     }
     private func row(_ head: String, _ sub: String, _ c: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(head).font(.system(size: 14, weight: .bold)).foregroundStyle(c)
-            Text(sub).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+            Text(head).font(.bt(size: 14, weight: .bold)).foregroundStyle(c)
+            Text(sub).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
         }.padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
     }
     // 옛 fmtMD + fmtHM — 「{when} 기준」

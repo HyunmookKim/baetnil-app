@@ -88,7 +88,7 @@ struct SettingsView: View {
                         VStack(spacing: 4) {
                             Button { wipe = true } label: { Text(I18n.t("계정 삭제")).foregroundStyle(Sem.cur.red) }.buttonStyle(.borderless)
                             Text(I18n.t("계정을 삭제하면 클라우드 기록과 내가 올린 정박지·중고 장터가 함께 삭제됩니다. 커뮤니티 글·댓글은 남고, 글쓴이는 「탈퇴한 회원」으로 보입니다."))
-                                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                         }.frame(maxWidth: .infinity)
                     }
                 }
@@ -244,7 +244,7 @@ private struct CcView: View {
                 }.pickerStyle(.navigationLink)
             } footer: {
                 Text(I18n.t("이 국가의 긴급 연락처와 출항 전 점검표가 기본으로 입력됩니다.") + "\n" + I18n.t("국가를 바꿔도 이미 입력하신 내용은 그대로 유지됩니다."))
-                    .font(.system(size: 14))
+                    .font(.bt(size: 14))
             }
             Section {
                 Button { Task { await reseed("contacts") } } label: { Text(I18n.t("연락처를 기본값으로 되돌리기")).foregroundStyle(Sem.cur.red) }
@@ -252,7 +252,7 @@ private struct CcView: View {
             } header: {
                 Text(I18n.t("기본값으로 되돌리기"))
             } footer: {
-                Text(I18n.t("현재 내용을 이 국가의 기본값으로 되돌립니다. 수정하신 내용은 사라집니다.")).font(.system(size: 14))
+                Text(I18n.t("현재 내용을 이 국가의 기본값으로 되돌립니다. 수정하신 내용은 사라집니다.")).font(.bt(size: 14))
             }
         }
         .scrollContentBackground(.hidden)
@@ -372,9 +372,9 @@ struct TrashView: View {
                 HStack(spacing: 6) {
                     if !r.tag.isEmpty { OChip(s: r.tag) }
                     (Text(r.name) + Text(r.qty.isEmpty ? "" : " " + r.qty).foregroundColor(OldColor.of(0x7AEFAA, look)))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.bt(size: 13, weight: .semibold))
                 }
-                if !r.sub.isEmpty { Text(r.sub).font(.system(size: 11)).foregroundStyle(OldColor.of(0x5A5F66, look)) }
+                if !r.sub.isEmpty { Text(r.sub).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x5A5F66, look)) }
             }
             Spacer()
             Button(I18n.t("복원"), action: r.restore).buttonStyle(.borderless)
@@ -392,7 +392,7 @@ struct TrashView: View {
         let look = st.theme
         List {
             if all.isEmpty {
-                Text(I18n.t("휴지통이 비어 있습니다")).font(.system(size: 13)).foregroundStyle(OldColor.of(0x3A5A7A, look))
+                Text(I18n.t("휴지통이 비어 있습니다")).font(.bt(size: 13)).foregroundStyle(OldColor.of(0x3A5A7A, look))
                     .frame(maxWidth: .infinity).padding(.vertical, 30).listRowBackground(Color.clear)
             } else {
                 // ★ 든 것이 있는 갈래만 칩으로 — 빈 칸을 눌러 보게 하지 않는다 (옛 있는갈래)
@@ -496,7 +496,7 @@ private struct LookView: View {
                 HStack(spacing: 8) {
                     ForEach(SIZES, id: \.0) { k, px in
                         Button { st.setLook("size", k) } label: {
-                            Text(I18n.t("가")).font(.system(size: px)).frame(maxWidth: .infinity, minHeight: 44)
+                            Text(I18n.t("가")).font(.bt(size: px)).frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(OldTab(on: st.size == k, look: Store.shared.theme))
                     }
@@ -546,8 +546,8 @@ struct SetLabel: View {
     @ObservedObject private var st = Store.shared
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.system(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, st.theme))
-            if !sub.isEmpty { Text(sub).font(.system(size: 12)).foregroundStyle(OldColor.of(0x7B8794, st.theme)) }
+            Text(title).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, st.theme))
+            if !sub.isEmpty { Text(sub).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, st.theme)) }
         }.padding(.vertical, 4)
     }
 }

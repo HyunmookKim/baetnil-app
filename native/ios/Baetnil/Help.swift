@@ -103,7 +103,7 @@ struct HelpBtn: View {
     @State private var open = false
     var body: some View {
         Button { open = true } label: {
-            Text("?").font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+            Text("?").font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                 .frame(width: 24, height: 24).overlay(Circle().stroke(Sem.cur.muted.opacity(0.6), lineWidth: 1))
         }
         .buttonStyle(.borderless).padding(.leading, 5)
@@ -119,12 +119,12 @@ private struct HelpBox: View {
         let h = Help.of(key, sem.text)
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Text(h?.0 ?? "").font(.system(size: 17, weight: .bold)).frame(maxWidth: .infinity, alignment: .leading)
+                Text(h?.0 ?? "").font(.bt(size: 17, weight: .bold)).frame(maxWidth: .infinity, alignment: .leading)
                 Button(I18n.t("닫기")) { close() }.buttonStyle(.mr)
             }.padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 10)
             Divider()
             ScrollView {
-                Text(h?.1 ?? AttributedString()).font(.system(size: 15)).lineSpacing(9)
+                Text(h?.1 ?? AttributedString()).font(.bt(size: 15)).lineSpacing(9)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(14)
             }
         }
@@ -135,7 +135,7 @@ private struct HelpBox: View {
 /// 옛 .seedb — 작은 「초안」 표 (노란 글자 · 테두리)
 struct SeedBadge: View {
     var body: some View {
-        Text(I18n.t("초안")).font(.system(size: 12)).foregroundStyle(Sem.cur.amber).padding(.horizontal, 4)
+        Text(I18n.t("초안")).font(.bt(size: 12)).foregroundStyle(Sem.cur.amber).padding(.horizontal, 4)
             .overlay(RoundedRectangle(cornerRadius: 4).stroke(Sem.cur.amber.opacity(0.6), lineWidth: 1))
     }
 }

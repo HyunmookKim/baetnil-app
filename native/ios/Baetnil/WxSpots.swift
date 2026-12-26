@@ -18,7 +18,7 @@ import SwiftUI
 private struct SmallChip: View {
     let s: String
     var body: some View {
-        Text(s).font(.system(size: 12)).padding(.horizontal, 8).padding(.vertical, 2)
+        Text(s).font(.bt(size: 12)).padding(.horizontal, 8).padding(.vertical, 2)
             .background(RoundedRectangle(cornerRadius: 10).fill(Sem.cur.line))
     }
 }
@@ -35,9 +35,9 @@ struct SpotList: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button(action: onBack) { Image(systemName: "chevron.left").font(.system(size: 18, weight: .semibold)).frame(minWidth: 44, minHeight: 44) }
+                Button(action: onBack) { Image(systemName: "chevron.left").font(.bt(size: 18, weight: .semibold)).frame(minWidth: 44, minHeight: 44) }
                     .accessibilityLabel(I18n.t("뒤로"))
-                Text(I18n.t("날씨 지점")).font(.system(size: 18, weight: .bold))
+                Text(I18n.t("날씨 지점")).font(.bt(size: 18, weight: .bold))
                 Spacer()
             }.padding(.horizontal, 4)
             ScrollView {
@@ -47,7 +47,7 @@ struct SpotList: View {
                         Text(I18n.t("아직 지점이 없습니다")).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity).padding(.vertical, 16)
                     }
                     ForEach(spots) { s2 in row(s2) }
-                    Button(action: onAdd) { Text(I18n.t("+ 지도에서 선택해 추가")).font(.system(size: 16)).frame(minHeight: 44) }
+                    Button(action: onAdd) { Text(I18n.t("+ 지도에서 선택해 추가")).font(.bt(size: 16)).frame(minHeight: 44) }
                         .buttonStyle(.ok).frame(maxWidth: .infinity).padding(14)
                     Spacer(minLength: 40)
                 }.padding(.horizontal, 12)
@@ -60,14 +60,14 @@ struct SpotList: View {
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(s2.s("name") ?? "").font(.system(size: 17, weight: .semibold))
+                    Text(s2.s("name") ?? "").font(.bt(size: 17, weight: .semibold))
                     if curId == s2.id { SmallChip(s: I18n.t("보는 중")) }
                     if auto { SmallChip(s: I18n.t("홈포트")) }
                 }
                 if let la = s2.n("lat"), let lo = s2.n("lon") {
-                    Text(String(format: "%.4f, %.4f", la, lo)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(String(format: "%.4f, %.4f", la, lo)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 } else {
-                    Text("—").font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text("—").font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -78,7 +78,7 @@ struct SpotList: View {
                     // 옛 앱 wxEditSpot — 홈포트에서 저절로 생긴 지점은 배 정보를 고쳐야 바뀐다
                     if auto { Say.tell(I18n.t("홈포트에서 자동으로 만들어진 지점입니다.\n\n메뉴 › 계류장 › 기본정보에서 홈포트를 수정하면 함께 바뀝니다."), big: true) }
                     else { onEdit(s2) }
-                } label: { Text(I18n.t("수정")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.borderless)
+                } label: { Text(I18n.t("수정")).font(.bt(size: 16)).frame(minHeight: 44) }.buttonStyle(.borderless)
                 Button {
                     if auto {
                         Say.tell(I18n.t("홈포트에서 자동으로 만들어진 지점입니다.\n\n삭제해도 배를 열면 다시 생깁니다.\n")
@@ -90,7 +90,7 @@ struct SpotList: View {
                                              ok: I18n.t("삭제"), warn: true) { Spots.shared.delete(id) }
                         }
                     }
-                } label: { Text(I18n.t("삭제")).font(.system(size: 16)).foregroundStyle(Sem.cur.red).frame(minHeight: 44) }.buttonStyle(.borderless)
+                } label: { Text(I18n.t("삭제")).font(.bt(size: 16)).foregroundStyle(Sem.cur.red).frame(minHeight: 44) }.buttonStyle(.borderless)
             }
         }
         .padding(12).background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
@@ -135,14 +135,14 @@ struct SpotPick: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(spacing: 10) {
-                            Text(I18n.t("이름")).font(.system(size: 16))
-                            TextField(I18n.t("예: 안도항"), text: $name).font(.system(size: 17)).textFieldStyle(.oldBox)
+                            Text(I18n.t("이름")).font(.bt(size: 16))
+                            TextField(I18n.t("예: 안도항"), text: $name).font(.bt(size: 17)).textFieldStyle(.oldBox)
                                 .autocorrectionDisabled().onChange(of: name) { _ in nameErr = nil }
                         }
                         if let e = nameErr { Text(e).foregroundStyle(Sem.cur.red) }
                         SeaMap(st: st, pickMode: true, onPick: { picked = $0 }).frame(height: geo.size.height * 0.48)
                         Text(I18n.t("지도를 누르면 그 위치가 지정됩니다 · 끌어서 이동 · 두 손가락으로 확대")).foregroundStyle(Sem.cur.muted)
-                        Button { gps(false) } label: { Text(I18n.t("현재 위치로")).font(.system(size: 16)).frame(minHeight: 52) }
+                        Button { gps(false) } label: { Text(I18n.t("현재 위치로")).font(.bt(size: 16)).frame(minHeight: 52) }
                             .buttonStyle(.mr).frame(maxWidth: .infinity)
                         Spacer(minLength: 40)
                     }.padding(.horizontal, 12)

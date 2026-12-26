@@ -73,7 +73,7 @@ private struct MemRow<R: View>: View {
                 if m.me { OChip(s: I18n.t("나")) }
                 OChip(s: m.rankName)
             }
-            if let sub { Text(sub).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+            if let sub { Text(sub).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
             HStack(spacing: 6) {
                 Spacer()
                 right()
@@ -124,7 +124,7 @@ struct RosterScreen: View {
         let al = seeDues ? Crew.alerts(b) : []
         return VStack(alignment: .leading, spacing: 0) {
             if !al.isEmpty {
-                Text(al.joined(separator: "\n")).font(.system(size: 14)).foregroundStyle(Sem.cur.amber)
+                Text(al.joined(separator: "\n")).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10)
             }
             ForEach(Crew.rows(b)) { m in
@@ -191,9 +191,9 @@ private struct CrewField: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(I18n.t(label)).font(.footnote).foregroundStyle(Sem.cur.muted)
             if multi {
-                TextField(ph, text: $v, axis: .vertical).lineLimit(3...8).font(.system(size: 17))
+                TextField(ph, text: $v, axis: .vertical).lineLimit(3...8).font(.bt(size: 17))
             } else {
-                TextField(ph, text: $v).font(.system(size: 17)).autocorrectionDisabled()
+                TextField(ph, text: $v).font(.bt(size: 17)).autocorrectionDisabled()
             }
             if !err.isEmpty { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
         }
@@ -233,7 +233,7 @@ private struct RosterEdit: View {
             Form {
                 Text((nd.map { I18n.tsub("다음 납부일 {d}", ["d": $0]) } ?? I18n.t("회비 없음"))
                      + (paid > 0 ? " · " + I18n.tsub("납부 {n}회", ["n": paid]) : ""))
-                    .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 PickField(label: "회비 주기", opts: Crew.DUES.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: cyc) { cyc = $0 }
                 CrewField(label: "회비 시작일", ph: "2026-01-15", v: $from, err: errFrom)
                 CrewField(label: "방문 주기", ph: I18n.t("예: 한 달에 한 번, 격주 토요일"), v: $visit)
@@ -308,7 +308,7 @@ struct RanksScreen: View {
         let locked = st.locked
         return VStack(alignment: .leading, spacing: 0) {
             Text(I18n.t("위에 있을수록 높은 등급입니다. 자신보다 낮은 등급만 수정할 수 있습니다."))
-                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).padding(.vertical, 8)
+                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.vertical, 8)
             ForEach(Crew.rankList(b)) { r in
                 let own = r.b("owner")
                 VStack(alignment: .leading, spacing: 4) {
@@ -321,7 +321,7 @@ struct RanksScreen: View {
                             Button(I18n.t("수정")) { open = r.id }.buttonStyle(.mr)
                         }
                     }
-                    Text(Crew.summary(r)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(Crew.summary(r)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 }.padding(.vertical, 8)
                 Divider()
             }
@@ -363,7 +363,7 @@ private struct RankEdit: View {
             } else {
                 Text(I18n.t("등급 이름")).font(.footnote).foregroundStyle(Sem.cur.muted)
                 HStack {
-                    TextField("", text: $name).font(.system(size: 17)).textFieldStyle(.oldBox)
+                    TextField("", text: $name).font(.bt(size: 17)).textFieldStyle(.oldBox)
                     if changed {
                         Button(I18n.t("저장")) {
                             Task {
@@ -375,22 +375,22 @@ private struct RankEdit: View {
                 }
             }
             if own {
-                Text(I18n.t("선주 등급입니다. 이름만 바꿀 수 있고 권한은 낮출 수 없습니다.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                Text(I18n.t("선주 등급입니다. 이름만 바꿀 수 있고 권한은 낮출 수 없습니다.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
             } else {
                 Text(I18n.t("이 등급의 구성원이 각 화면에서 할 수 있는 일입니다.") + "\n"
                      + Crew.LEVELS.map { I18n.t($0.name) + " " + I18n.t($0.sub) }.joined(separator: " · ") + "\n"
                      + I18n.t("오른쪽 권한은 왼쪽 권한을 모두 포함합니다. 「쓰기」 권한이 있으면 보기도 가능합니다."))
-                    .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).fixedSize(horizontal: false, vertical: true)
+                    .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).fixedSize(horizontal: false, vertical: true)
             }
             ForEach(Crew.PERMS, id: \.0) { k, n in
                 let cur = Perm.permOf(r, k)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(I18n.t(n)).font(.system(size: 14))
+                    Text(I18n.t(n)).font(.bt(size: 14))
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
                             // 옛 .lkro — 보기 전용이면 고른 것 하나만 글자로 남긴다
                             ForEach(Crew.LEVELS.filter { !locked || $0.v == cur }, id: \.v) { l in
-                                if locked { Text(I18n.t(l.name)).font(.system(size: 14)).padding(.vertical, 6) } else {
+                                if locked { Text(I18n.t(l.name)).font(.bt(size: 14)).padding(.vertical, 6) } else {
                                 Button {
                                     if own || locked || l.v == cur { return }
                                     Task {
@@ -398,7 +398,7 @@ private struct RankEdit: View {
                                         if let nb = Crew.setPerm(b, id, k, l.v) { st.saveBoat(nb) }
                                     }
                                 } label: {
-                                    Text(I18n.t(l.name)).font(.system(size: 14))
+                                    Text(I18n.t(l.name)).font(.bt(size: 14))
                                         .padding(.horizontal, 12).padding(.vertical, 6)
                                         .background(l.v == cur ? Sem.cur.accent.opacity(0.3) : Color.clear, in: Capsule())
                                         .overlay(Capsule().stroke(l.v == cur ? Sem.cur.accent : Sem.cur.line, lineWidth: 1))
@@ -496,7 +496,7 @@ struct JoinReqsScreen: View {
                 OChip(s: String((v.s("uid") ?? "").suffix(6)))
             }
             if let msg = v.s("msg"), !msg.isEmpty { Text(msg).padding(.vertical, 6) }
-            Text(String((v.s("ts") ?? "").prefix(10))).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(String((v.s("ts") ?? "").prefix(10))).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
             if !st.locked {
                 HStack(spacing: 6) {
                     Spacer()
@@ -551,10 +551,10 @@ struct CrewInfoRows: View {
             Text(Rich.safe(I18n.t("함께 관리할 사람에게 참여 코드를 알려 주세요.") + "<br>"
                            + I18n.t("그 사람이 <b>메뉴 › 계류장 › 참여 코드로 신청</b>에서 코드를 입력하면 신청이 들어옵니다.") + "<br>"
                            + I18n.t("신청을 받지 않으려면 위에서 닫아 두세요.")))
-                .font(.system(size: 13)).lineSpacing(4).foregroundStyle(Sem.cur.muted).fixedSize(horizontal: false, vertical: true)
+                .font(.bt(size: 13)).lineSpacing(4).foregroundStyle(Sem.cur.muted).fixedSize(horizontal: false, vertical: true)
             // 함께 관리 (옛 앱 memberBlock)
             if Me.uid().isEmpty {
-                Text(I18n.t("로그인하면 다른 사람과 함께 관리할 수 있습니다.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                Text(I18n.t("로그인하면 다른 사람과 함께 관리할 수 있습니다.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
             } else {
                 let rows = Crew.rows(b)
                 HStack {
@@ -594,7 +594,7 @@ private struct MemberEdit: View {
     var body: some View {
         NavigationStack {
             Form {
-                Text(I18n.t("이 사람의 등급")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                Text(I18n.t("이 사람의 등급")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 PickField(label: "등급", opts: rankOpts(b), cur: role) { role = $0 }
                 Button {
                     let uid = m.uid

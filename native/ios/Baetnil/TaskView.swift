@@ -67,7 +67,7 @@ struct MyTasksScreen: View {
                 if seeAll && !free.isEmpty {
                     HStack(spacing: 8) {
                         Text(I18n.t("담당자 없는 업무")).fontWeight(.bold)
-                        Text(String(free.count)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        Text(String(free.count)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     }.padding(.top, 16).padding(.bottom, 4)
                     ForEach(free) { tk in TaskLine(tk: tk) { tap(tk) } }
                 }
@@ -113,7 +113,7 @@ private struct TaskLine: View {
                 OChip(s: I18n.t(tk.kind == "maint" ? "정기점검" : "체크리스트"))
             }
             let s = sub()
-            if !s.isEmpty { Text(s).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+            if !s.isEmpty { Text(s).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 10)

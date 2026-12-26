@@ -32,12 +32,12 @@ private struct StepRow<B: View>: View {
             if !first { Divider().overlay(Sem.cur.line) }
             HStack(spacing: 10) {
                 ZStack {
-                    if done { Circle().fill(Color(hex: 0x2C6E52)); Text("✓").font(.system(size: 12, weight: .heavy)).foregroundStyle(Color.white) }
+                    if done { Circle().fill(Color(hex: 0x2C6E52)); Text("✓").font(.bt(size: 12, weight: .heavy)).foregroundStyle(Color.white) }
                     else { Circle().strokeBorder(Sem.cur.line, lineWidth: 1.5) }
                 }.frame(width: 22, height: 22)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(I18n.t(name)).font(.system(size: 14, weight: done ? .semibold : .bold)).foregroundStyle(done ? Sem.cur.muted : Sem.cur.text)
-                    Text(sub).font(.system(size: 11.5)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t(name)).font(.bt(size: 14, weight: done ? .semibold : .bold)).foregroundStyle(done ? Sem.cur.muted : Sem.cur.text)
+                    Text(sub).font(.bt(size: 11.5)).foregroundStyle(Sem.cur.muted)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 if !done { btn() }
             }.padding(.vertical, 9)
@@ -50,7 +50,7 @@ private struct StartBox<C: View>: View {
     @ViewBuilder let body0: () -> C
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack { Text(title).font(.system(size: 16, weight: .bold)); Spacer(); Text(count).font(.system(size: 11)).foregroundStyle(Color(hex: 0x8AA0B4)) }
+            HStack { Text(title).font(.bt(size: 16, weight: .bold)); Spacer(); Text(count).font(.bt(size: 11)).foregroundStyle(Color(hex: 0x8AA0B4)) }
             body0()
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
@@ -64,8 +64,8 @@ private struct SkipLine: View {
     let skip: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(say).font(.system(size: 12)).foregroundStyle(Sem.cur.muted).padding(.top, 10)
-            Button(action: skip) { Text(I18n.t("다시 보지 않기")).font(.system(size: 11.5)).underline().foregroundStyle(Sem.cur.muted).frame(minHeight: 44) }
+            Text(say).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted).padding(.top, 10)
+            Button(action: skip) { Text(I18n.t("다시 보지 않기")).font(.bt(size: 11.5)).underline().foregroundStyle(Sem.cur.muted).frame(minHeight: 44) }
                 .buttonStyle(.plain)
         }
     }
@@ -106,8 +106,8 @@ struct StartCard: View {
         if n >= 4 {
             if ended != "done" {
                 StartBox(title: I18n.t("첫 단계를 모두 마치셨습니다"), count: "4/4") {
-                    Text(I18n.t("이제 뱃일에 이 배가 등록되었습니다.")).font(.system(size: 13.5))
-                    Text(I18n.t("다음은 출항입니다. 출항을 기록하면 항적이 지도에 남습니다.")).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("이제 뱃일에 이 배가 등록되었습니다.")).font(.bt(size: 13.5))
+                    Text(I18n.t("다음은 출항입니다. 출항을 기록하면 항적이 지도에 남습니다.")).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                     Button { ended = "done"; PStore.set("bt_startend", "done") } label: { Text(I18n.t("알겠습니다")).frame(maxWidth: .infinity) }.buttonStyle(.ok).padding(.top, 12)
                 }
             }
@@ -172,9 +172,9 @@ struct CrewCard: View {
                 if next == "join" { Button(I18n.t("코드 입력"), action: onJoin).buttonStyle(MiniStyle(blu: true)) }
             }
             // ★ 4.126 — 크루에게 남는 것 (승선 이력)
-            Text(I18n.t("배에 참여하시면 승선한 항해가 「내 승선 이력」에 기록됩니다.")).font(.system(size: 13.5)).padding(.top, 10)
+            Text(I18n.t("배에 참여하시면 승선한 항해가 「내 승선 이력」에 기록됩니다.")).font(.bt(size: 13.5)).padding(.top, 10)
             Text(I18n.t("언제, 어느 배로, 몇 해리를 항해했는지 한 장으로 출력할 수 있습니다. 직접 입력하는 것이 아니라 배의 항해일지에서 그대로 가져옵니다."))
-                .font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                .font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
             SkipLine(say: I18n.t("배가 생기면 그때 등록하시면 됩니다. 여기까지는 배가 없어도 모두 사용하실 수 있습니다.")) { start = "hide"; PStore.set("bt_start", "hide") }
         }
     }
@@ -194,11 +194,11 @@ struct CvOfferCard: View {
         let n = StartMarks.mlogN(maint) + repairN + voyages.filter { !plan($0) }.count
         if off != "hide" && made != "1" && n >= 3 {
             StartBox(title: I18n.t("배 이력서"), count: "\(n)") {
-                Text(I18n.tsub("기록이 {n}건이 되었습니다.", ["n": n])).font(.system(size: 13.5))
+                Text(I18n.tsub("기록이 {n}건이 되었습니다.", ["n": n])).font(.bt(size: 13.5))
                 Text(I18n.t("이제 장비·정비·수리·항해 기록을 한 장의 문서로 출력할 수 있습니다. 배를 넘길 때 그대로 전해 주시면 됩니다."))
-                    .font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                    .font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                 Button(action: onGo) { Text(I18n.t("만들어 보기")).frame(maxWidth: .infinity) }.buttonStyle(.ok).padding(.top, 12)
-                Button { off = "hide"; PStore.set("bt_cvoff", "hide") } label: { Text(I18n.t("다시 보지 않기")).font(.system(size: 11.5)).underline().foregroundStyle(Sem.cur.muted).frame(minHeight: 44) }
+                Button { off = "hide"; PStore.set("bt_cvoff", "hide") } label: { Text(I18n.t("다시 보지 않기")).font(.bt(size: 11.5)).underline().foregroundStyle(Sem.cur.muted).frame(minHeight: 44) }
                     .buttonStyle(.plain)
             }
         }

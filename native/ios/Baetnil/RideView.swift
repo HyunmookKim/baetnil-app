@@ -39,7 +39,7 @@ struct RideBox: View {
                             let cur = o, boat = st.boat
                             Task { @MainActor in await planStart(cur, boat) }
                         } label: {
-                            Text(I18n.t("출항했습니다")).font(.system(size: 12.5)).foregroundStyle(OldColor.of(0x5FB894, look))
+                            Text(I18n.t("출항했습니다")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x5FB894, look))
                                 .padding(.horizontal, 14).padding(.vertical, 7).frame(minHeight: 34)
                                 .background(RoundedRectangle(cornerRadius: 11).fill(OldColor.of(0x5FB894, look).opacity(0.22)))
                         }.buttonStyle(.plain)
@@ -145,8 +145,8 @@ private struct RideSummary: View {
             Text(head).fontWeight(.bold)
             Text(line1)
             Text(I18n.t("모집 대상") + " — " + want)
-            if !note.isEmpty { Text(note).font(.system(size: 14)).foregroundStyle(grey) }
-            if !until.isEmpty { Text(I18n.t("{d}까지 모집합니다").replacingOccurrences(of: "{d}", with: until)).font(.system(size: 14)).foregroundStyle(grey) }
+            if !note.isEmpty { Text(note).font(.bt(size: 14)).foregroundStyle(grey) }
+            if !until.isEmpty { Text(I18n.t("{d}까지 모집합니다").replacingOccurrences(of: "{d}", with: until)).font(.bt(size: 14)).foregroundStyle(grey) }
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(12)
         .background(RoundedRectangle(cornerRadius: 12).fill(MiniStyle.sf2(Sem.cur)))
@@ -200,9 +200,9 @@ private struct RideForm: View {
             }
         }
     }
-    private func lbl(_ s: String) -> some View { Text(I18n.t(s)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).padding(.top, 6) }
+    private func lbl(_ s: String) -> some View { Text(I18n.t(s)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.top, 6) }
     @ViewBuilder private func errText(_ k: String) -> some View {
-        if let e = err, e.0 == k { Text(e.1).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
+        if let e = err, e.0 == k { Text(e.1).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
     }
     var body: some View {
         let on = o.b("rideOn")
@@ -211,7 +211,7 @@ private struct RideForm: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(Talk.rideLaw()).font(.system(size: 13)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme))
+                    Text(Talk.rideLaw()).font(.bt(size: 13)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme))
                     lbl("모집 인원")
                     chips(seats, { $0 == n }) { n = $0 }
                     lbl("항해 종류")
@@ -228,7 +228,7 @@ private struct RideForm: View {
                     chips(Talk.RIDE_CLOSE, { $0 == close }) { close = $0 }
                     lbl("한마디")
                     TextField(I18n.t("집결 장소, 준비물, 기타 전달 사항"), text: $note, axis: .vertical)
-                        .lineLimit(4...10).font(.system(size: 16)).textFieldStyle(.oldBox)
+                        .lineLimit(4...10).font(.bt(size: 16)).textFieldStyle(.oldBox)
                         .onChange(of: note) { _ in err = nil }
                     errText("note")
                     Spacer(minLength: 40)

@@ -354,7 +354,7 @@ struct MrMap: View {
             // 옛 #pinBanner
             if pm.target != nil {
                 HStack(spacing: 8) {
-                    Text(I18n.t("도면을 누르면 핀 위치가 지정됩니다")).font(.system(size: 12)).foregroundStyle(OldColor.of(0xE8C87A, look))
+                    Text(I18n.t("도면을 누르면 핀 위치가 지정됩니다")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xE8C87A, look))
                     Button(I18n.t("취소")) { pm.cancel() }.buttonStyle(.mr)
                 }
                 .frame(maxWidth: .infinity).padding(.horizontal, 12).padding(.vertical, 8)
@@ -401,7 +401,7 @@ struct MrMap: View {
                         // 옛 pinLayer
                         ForEach(Array(groups.enumerated()), id: \.offset) { gi, g in
                             if g.items.count > 1 && pm.clu != gi {
-                                Text(String(g.items.count)).font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+                                Text(String(g.items.count)).font(.bt(size: 12, weight: .bold)).foregroundStyle(.white)
                                     .frame(width: 28, height: 28).background(OldColor.of(0x2B3A4A, look), in: Circle())
                                     .overlay(Circle().stroke(Color.white.opacity(0.92), lineWidth: 2)).shadow(color: .black.opacity(0.5), radius: 3, y: 2)
                                     .position(x: CGFloat(g.x / 100) * mw, y: CGFloat(g.y / 100) * mh)
@@ -483,7 +483,7 @@ struct MrMap: View {
             let ty2 = pinKindOf(i, cur)
             let ico = ty2 == "gear" ? gearIcon(d, i) : ty2 == "maint" ? "🔧" : (PIN_ICON[i.s("status") ?? ""] ?? "!")
             let sz: CGFloat = on ? 34 : 26
-            Text(ico).font(.system(size: on ? 16 : 13)).foregroundStyle(.white)
+            Text(ico).font(.bt(size: on ? 16 : 13)).foregroundStyle(.white)
                 .frame(width: sz, height: sz).background(OldColor.of(pinColor(d, i, cur, hub.vr), look), in: Circle())
                 .overlay(Circle().stroke(Color.white.opacity(0.92), lineWidth: 2))
                 .shadow(color: .black.opacity(on ? 0.6 : 0.5), radius: on ? 4 : 3, y: 2)
@@ -495,7 +495,7 @@ struct MrMap: View {
                     Text(nm).foregroundStyle(.white)
                     if !st.isEmpty { Text(st).foregroundStyle(Color(red: 0x9A / 255, green: 0xA8 / 255, blue: 0xB6 / 255)) }
                 }
-                .font(.system(size: 11)).lineLimit(1).fixedSize()
+                .font(.bt(size: 11)).lineLimit(1).fixedSize()
                 .padding(.horizontal, 9).padding(.vertical, 3)
                 .background(Color(red: 11 / 255, green: 16 / 255, blue: 23 / 255).opacity(0.86), in: Capsule())
                 .overlay(Capsule().stroke(Color.white.opacity(0.18), lineWidth: 1))
@@ -634,7 +634,7 @@ private struct MrZoomBtn: View {
     let label: String; let desc: String; let run: () -> Void
     var body: some View {
         Button(action: run) {
-            Text(label).font(.system(size: 16)).foregroundStyle(Color(red: 0xDF / 255, green: 0xE6 / 255, blue: 0xEE / 255))
+            Text(label).font(.bt(size: 16)).foregroundStyle(Color(red: 0xDF / 255, green: 0xE6 / 255, blue: 0xEE / 255))
                 .frame(width: 32, height: 32)
                 .background(Color(red: 11 / 255, green: 16 / 255, blue: 23 / 255).opacity(0.82), in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(red: 0x2A / 255, green: 0x3B / 255, blue: 0x4C / 255), lineWidth: 1))
@@ -656,7 +656,7 @@ struct PinRow: View {
     var body: some View {
         let pin = o.o["pin"] as? [String: Any]
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 4) { Text(I18n.t("도면")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted); HelpBtn(key: "pin") }
+            HStack(spacing: 4) { Text(I18n.t("도면")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted); HelpBtn(key: "pin") }
             HStack(spacing: 8) {
                 if edit {
                     Button(I18n.t(pin != nil ? "핀 이동" : "핀 지정")) {

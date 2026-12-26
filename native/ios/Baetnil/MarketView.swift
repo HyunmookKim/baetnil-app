@@ -26,9 +26,9 @@ private struct MarketNotice: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Divider().padding(.bottom, 8)
-            Text(I18n.t("뱃일은 거래의 당사자가 아닙니다.")).font(.system(size: 13, weight: .bold)).foregroundStyle(Sem.cur.muted)
+            Text(I18n.t("뱃일은 거래의 당사자가 아닙니다.")).font(.bt(size: 13, weight: .bold)).foregroundStyle(Sem.cur.muted)
             Text(I18n.t("뱃일은 장터 공간만 제공하는 중개자이며, 물건과 거래에 관한 책임은 판매자와 구매자에게 있습니다. 물건 정보와 거래 조건은 반드시 직접 확인해 주세요."))
-                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
         }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 10)
     }
 }
@@ -37,10 +37,10 @@ private struct MarketSafety: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(I18n.t("거래 전에 꼭 확인하세요")).fontWeight(.bold).foregroundStyle(Sem.cur.amber)
-            Text(Rich.safe(I18n.t("· 물건을 보기 전에 <b>선입금하지 마세요</b>. 계약금도 마찬가지입니다."))).font(.system(size: 14))
-            Text(Rich.safe(I18n.t("· 배·엔진은 직접 가서 <b>시운전</b>까지 보고 판단하세요."))).font(.system(size: 14))
-            Text(I18n.t("· 배는 등록·저당·압류가 남아 있을 수 있습니다. 서류를 확인하세요.")).font(.system(size: 14))
-            Text(I18n.t("· 시세보다 크게 싸면 한 번 더 의심하세요.")).font(.system(size: 14))
+            Text(Rich.safe(I18n.t("· 물건을 보기 전에 <b>선입금하지 마세요</b>. 계약금도 마찬가지입니다."))).font(.bt(size: 14))
+            Text(Rich.safe(I18n.t("· 배·엔진은 직접 가서 <b>시운전</b>까지 보고 판단하세요."))).font(.bt(size: 14))
+            Text(I18n.t("· 배는 등록·저당·압류가 남아 있을 수 있습니다. 서류를 확인하세요.")).font(.bt(size: 14))
+            Text(I18n.t("· 시세보다 크게 싸면 한 번 더 의심하세요.")).font(.bt(size: 14))
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(12)
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Sem.cur.amber, lineWidth: 1))
@@ -211,11 +211,11 @@ private struct MarketRowV: View {
                 HStack(spacing: 6) {
                     if Market.isHidden(m) { OChip(s: I18n.t("숨김"), kind: "notice") }
                     if !stt.isEmpty && stt != "sale" { OChip(s: Market.stateName(stt), kind: stt == "done" ? "late" : "notice") }
-                    Text(t0.isEmpty ? I18n.t("제목 없음") : t0).font(.system(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, look)).lineLimit(2)
+                    Text(t0.isEmpty ? I18n.t("제목 없음") : t0).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, look)).lineLimit(2)
                 }
                 (Text(Market.priceText(m).isEmpty ? I18n.t("가격 미정") : Market.priceText(m)).fontWeight(.bold).foregroundColor(OldColor.of(0xDFE8F2, look))
                  + Text(sub))
-                    .font(.system(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, look))
+                    .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, look))
             }
             Spacer(minLength: 0)
         }
@@ -262,14 +262,14 @@ private struct MarketOpenView: View {
                         if !stt.isEmpty && stt != "sale" { OChip(s: Market.stateName(stt), kind: stt == "done" ? "late" : "notice") }
                         OChip(s: Market.catName(x.s("cat")))
                         if !Place.text(x).isEmpty { OChip(s: Place.text(x)) }      // 옛 5.69 placeText
-                        Text((x.s("byName") ?? "") + " · " + mDay10(x)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        Text((x.s("byName") ?? "") + " · " + mDay10(x)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                         Spacer(minLength: 0)
                         if mine && !st.locked { Button(I18n.t("수정")) { onEdit(x) }.buttonStyle(.mr) }
                     }.padding(.vertical, 6)
                     TrBar(coll: "market", id: x.id, src: (x.s("title") ?? "") + " " + (x.s("note") ?? ""))
-                    if Market.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).foregroundStyle(Sem.cur.amber).font(.system(size: 14)) }
+                    if Market.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).foregroundStyle(Sem.cur.amber).font(.bt(size: 14)) }
                     MRow(label: I18n.t("가격")) {
-                        Text(Market.priceText(x).isEmpty ? I18n.t("가격 미정") : Market.priceText(x)).font(.system(size: 18, weight: .bold))
+                        Text(Market.priceText(x).isEmpty ? I18n.t("가격 미정") : Market.priceText(x)).font(.bt(size: 18, weight: .bold))
                     }
                     if let v = x.s("year"), !v.isEmpty { MRow(label: I18n.t("연식")) { Text(v).fontWeight(.bold) } }
                     if let v = x.s("hours"), !v.isEmpty {
@@ -283,7 +283,7 @@ private struct MarketOpenView: View {
                     }
                     if let note = x.s("note"), !note.isEmpty {
                         Text(I18n.t("설명")).fontWeight(.bold).padding(.top, 12).padding(.bottom, 4)
-                        Text(tr.pick(tv, "note", note)).font(.system(size: 15))
+                        Text(tr.pick(tv, "note", note)).font(.bt(size: 15))
                     }
                     if mine && !st.locked {
                         HStack(spacing: 6) {
@@ -498,19 +498,19 @@ private struct MarketWriteView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(I18n.t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."))
-                        .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).padding(.top, 8)
+                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.top, 8)
                     field("제목", "예: 야마하 9.9마력 선외기", $title, err: errTitle)
-                    Text(I18n.t("품목")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("품목")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     Chips(list: Market.CATS.map { ($0.v, $0.name) }, sel: cat) { cat = $0 }
                     placePicks
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(I18n.t("가격")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        Text(I18n.t("가격")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                         HStack {
-                            TextField(I18n.t("숫자만"), text: (free || offer) ? .constant("") : $price).font(.system(size: 16)).textFieldStyle(.oldBox)
+                            TextField(I18n.t("숫자만"), text: (free || offer) ? .constant("") : $price).font(.bt(size: 16)).textFieldStyle(.oldBox)
                                 .keyboardType(.decimalPad).disabled(free || offer)
                             Text(pcc.isEmpty ? Gear.curNow() : Gear.curForCc(pcc))
                         }
-                        if !errPrice.isEmpty { Text(errPrice).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
+                        if !errPrice.isEmpty { Text(errPrice).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
                     }
                     // 무료 나눔과 가격 제안은 같이 켤 수 없다
                     HStack(spacing: 6) {
@@ -527,30 +527,30 @@ private struct MarketWriteView: View {
                     }
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(I18n.t("연식")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                            Text(I18n.t("연식")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                             HStack {
-                                TextField(I18n.t("예: 2015"), text: $year).font(.system(size: 16)).textFieldStyle(.oldBox).keyboardType(.numberPad)
+                                TextField(I18n.t("예: 2015"), text: $year).font(.bt(size: 16)).textFieldStyle(.oldBox).keyboardType(.numberPad)
                                 Text(I18n.t("년"))
                             }
                         }
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(I18n.t("사용 시간")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                            Text(I18n.t("사용 시간")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                             HStack {
-                                TextField(I18n.t("예: 450"), text: $hours).font(.system(size: 16)).textFieldStyle(.oldBox).keyboardType(.decimalPad)
+                                TextField(I18n.t("예: 450"), text: $hours).font(.bt(size: 16)).textFieldStyle(.oldBox).keyboardType(.decimalPad)
                                 Text("h")
                             }
                         }
                     }
-                    Text(I18n.t("배와 엔진은 연식과 사용 시간이 가격을 좌우합니다. 아는 만큼 입력해 주세요.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("배와 엔진은 연식과 사용 시간이 가격을 좌우합니다. 아는 만큼 입력해 주세요.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     field("위치", "예: 여수 원형마리나", $place)
                     field("연락", "예: 010-0000-0000 / 게시판 쪽지", $contact)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(I18n.t("설명")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        Text(I18n.t("설명")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                         TextField(I18n.t("상태·수리 이력·구성품 등을 입력해 주세요"), text: $note, axis: .vertical).lineLimit(5...12)
-                            .font(.system(size: 16)).textFieldStyle(.oldBox)
+                            .font(.bt(size: 16)).textFieldStyle(.oldBox)
                     }
                     Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(.mr)
-                    if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                     MarketSafety()
                     Spacer().frame(height: 30)
                 }.padding(.horizontal, 16)
@@ -592,9 +592,9 @@ private struct MarketWriteView: View {
     }
     private func field(_ label: String, _ ph: String, _ v: Binding<String>, err: String = "") -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(I18n.t(label)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t(ph), text: v).font(.system(size: 16)).textFieldStyle(.oldBox)
-            if !err.isEmpty { Text(err).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
+            Text(I18n.t(label)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+            TextField(I18n.t(ph), text: v).font(.bt(size: 16)).textFieldStyle(.oldBox)
+            if !err.isEmpty { Text(err).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
         }
     }
     // 사진은 다섯 장까지 (옛 앱 itemPhoto)

@@ -14,7 +14,7 @@ struct PapersView: View {
             // ★ 배 이력서는 **배**의 종이고, 승선 이력은 **사람**의 종이다. 짝이라 나란히 둔다.
             row("내 승선 이력 출력", "언제, 어느 배로, 몇 해리를 항해했는지 한 장으로 출력합니다. 직접 입력하는 것이 아니라 배의 항해일지에서 그대로 가져옵니다.") { crew() }
             Text(I18n.t("여기 있는 문서는 보관용 서류가 아니라 앱이 만들어 주는 문서입니다. 기록이 쌓일수록 내용이 채워집니다."))
-                .font(.system(size: 12.5)).lineSpacing(8).multilineTextAlignment(.center)
+                .font(.bt(size: 12.5)).lineSpacing(8).multilineTextAlignment(.center)
                 .foregroundStyle(OldColor.of(0x7C93A8, st.theme))
                 .frame(maxWidth: .infinity).padding(.top, 26).listRowSeparator(.hidden)
         }.listStyle(.plain)
@@ -67,7 +67,7 @@ struct PaperView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.secondary.opacity(0.4), lineWidth: 1))
             Text(I18n.t("종이로 출력하거나 PDF로 만들려면 [파일로 저장]을 누른 뒤, 저장된 파일을 열어 인쇄해 주세요."))
-                .font(.system(size: 12.5)).lineSpacing(8).foregroundStyle(OldColor.of(0x7C93A8, st.theme))
+                .font(.bt(size: 12.5)).lineSpacing(8).foregroundStyle(OldColor.of(0x7C93A8, st.theme))
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
         }.padding(12)
     }

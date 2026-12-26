@@ -124,7 +124,7 @@ struct YearPick: View {
     var body: some View {
         Button { if enabled { open = true } } label: {
             Text(year.map { I18n.t("{y}년").replacingOccurrences(of: "{y}", with: String($0)) } ?? I18n.t("연식"))
-                .font(.system(size: 16)).foregroundStyle(year == nil ? Sem.cur.muted : Sem.cur.text)
+                .font(.bt(size: 16)).foregroundStyle(year == nil ? Sem.cur.muted : Sem.cur.text)
                 .frame(maxWidth: .infinity, minHeight: 56)
         }
         .buttonStyle(.mr)
@@ -132,13 +132,13 @@ struct YearPick: View {
             let years = Array((1900...2100).reversed())
             let now = Calendar.current.component(.year, from: Date())
             VStack(spacing: 0) {
-                Text(I18n.t("연식")).font(.system(size: 17, weight: .bold)).frame(maxWidth: .infinity, alignment: .leading).padding(16)
-                Button { onPick(nil); open = false } label: { Text(I18n.t("없음")).font(.system(size: 17)).frame(maxWidth: .infinity, minHeight: 52) }
+                Text(I18n.t("연식")).font(.bt(size: 17, weight: .bold)).frame(maxWidth: .infinity, alignment: .leading).padding(16)
+                Button { onPick(nil); open = false } label: { Text(I18n.t("없음")).font(.bt(size: 17)).frame(maxWidth: .infinity, minHeight: 52) }
                 Divider()
                 ScrollViewReader { r in
                     List(years, id: \.self) { y in
                         Button { onPick(y); open = false } label: {
-                            Text(String(y)).font(.system(size: 18, weight: y == year ? .bold : .regular))
+                            Text(String(y)).font(.bt(size: 18, weight: y == year ? .bold : .regular))
                                 .foregroundStyle(y == year ? Sem.cur.accent : Sem.cur.text)
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
@@ -163,7 +163,7 @@ struct TypePick: View {
             ForEach(Store.BOAT_TYPES, id: \.0) { k, v in Button(I18n.t(v)) { onPick(k) } }
         } label: {
             Text(I18n.t("종류") + " · " + I18n.t(Store.BOAT_TYPES.first { $0.0 == type }?.1 ?? ""))
-                .font(.system(size: 16)).foregroundStyle(Sem.cur.text).frame(maxWidth: .infinity, minHeight: 56)
+                .font(.bt(size: 16)).foregroundStyle(Sem.cur.text).frame(maxWidth: .infinity, minHeight: 56)
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(Sem.cur.muted.opacity(0.6), lineWidth: 1))
         }
         .disabled(!enabled)
@@ -280,7 +280,7 @@ private struct BoatText: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(I18n.t(label)).font(.caption).foregroundStyle(Sem.cur.muted)
                 TextField(I18n.t(ph), text: Binding(get: { v ?? (b.s(key) ?? "") }, set: { v = $0 }))
-                    .font(.system(size: 16)).textFieldStyle(.oldBox)
+                    .font(.bt(size: 16)).textFieldStyle(.oldBox)
             }
             .task(id: v) {
                 guard let now = v, now != (b.s(key) ?? "") else { return }
@@ -326,7 +326,7 @@ struct PortPick: View {
                         Text(I18n.t("지도를 누르면 위치가 지정됩니다 · 끌어서 이동 · 두 손가락으로 확대") + "\n" + I18n.t("정박지나 계류장 위치를 지정해 주세요."))
                             .foregroundStyle(Sem.cur.muted)
                         if let e = err { Text(e).foregroundStyle(Sem.cur.red) }
-                        Button { err = nil; gps(false) } label: { Text(I18n.t("현재 위치로")).font(.system(size: 16)).frame(minHeight: 52) }
+                        Button { err = nil; gps(false) } label: { Text(I18n.t("현재 위치로")).font(.bt(size: 16)).frame(minHeight: 52) }
                             .buttonStyle(.mr).frame(maxWidth: .infinity)
                         Spacer(minLength: 40)
                     }.padding(.horizontal, 12)

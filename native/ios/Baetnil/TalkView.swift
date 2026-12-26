@@ -141,7 +141,7 @@ struct TalkView: View {
         }
         if talk.sort == "likeN" {
             Text(I18n.t("「도움됐어요」를 많이 받은 순서입니다. 아주 오래된 글은 여기에 표시되지 않을 수 있습니다."))
-                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 14).padding(.vertical, 6)
+                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 14).padding(.vertical, 6)
         }
         if !st.locked {
             HStack {
@@ -201,7 +201,7 @@ struct TNum: View {
     let s: String; var good = false
     @ObservedObject private var st = Store.shared
     var body: some View {
-        Text(s).font(.system(size: 10)).foregroundStyle(OldColor.of(good ? 0x8EE6B4 : 0xBFE6FF, st.theme))
+        Text(s).font(.bt(size: 10)).foregroundStyle(OldColor.of(good ? 0x8EE6B4 : 0xBFE6FF, st.theme))
             .padding(.horizontal, 5).frame(minHeight: 14)
             .background(RoundedRectangle(cornerRadius: 7).fill(OldColor.of(good ? 0x143A2A : 0x1A4A7A, st.theme)))
             .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(OldColor.of(0x2A6AA0, st.theme), lineWidth: 1))
@@ -221,7 +221,7 @@ private struct TalkRowV: View {
             HStack(spacing: 6) {
                 OChip(s: Talk.kindName(po.s("kind")))
                 // 옛 .fname{14.5px; 700; #dfe8f2}
-                Text(t0.isEmpty ? I18n.t("(제목 없음)") : t0).font(.system(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme)).lineLimit(2)
+                Text(t0.isEmpty ? I18n.t("(제목 없음)") : t0).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme)).lineLimit(2)
                 if let rd {
                     if dim { OChip(s: I18n.t("마감")) }
                     else { OChip(s: I18n.tsub("{n}자리", ["n": max(1, Int(Pub.num(rd["n"]) ?? 1))]), kind: "good") }
@@ -234,7 +234,7 @@ private struct TalkRowV: View {
             HStack(spacing: 0) {
                 // 옛 .fsub{12px; #8a97a8}
                 WhoOf(x: po, size: 12, weight: .regular).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
-                Text(talkMeta(po)).font(.system(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme)).lineLimit(1)
+                Text(talkMeta(po)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme)).lineLimit(1)
             }
         }
         .opacity(dim ? 0.5 : 1)
@@ -284,18 +284,18 @@ struct TalkOpenView: View {
                         HStack(spacing: 0) {
                             WhoOf(x: p, size: 13, weight: .regular).foregroundStyle(Sem.cur.muted)
                             Text([p.s("boatName") ?? "", p.s("boatType") ?? ""].filter { !$0.isEmpty }.map { " · " + $0 }.joined() + " · " + day10(p))
-                                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                         }
                     }
                     TrBar(coll: "community", id: p.id, src: (p.s("title") ?? "") + " " + (p.s("body") ?? ""),
                           cmt: all.map { $0.s("text") ?? "" }.joined(separator: " "))
-                    if Talk.isHidden(p) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).foregroundStyle(Sem.cur.amber).font(.system(size: 14)) }
+                    if Talk.isHidden(p) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).foregroundStyle(Sem.cur.amber).font(.bt(size: 14)) }
                     RideHeadV(po: p)
                     let blocks = Talk.objs(p.o["blocks"])
                     Blocks(blocks: tv != nil ? tr.blocks(blocks, tv?.s("body")) : blocks)
                     if p.s("kind") == "ride" {
                         (Text(Rich.safe(I18n.t("승선을 원하시면 아래 <b>댓글</b>로 알려 주세요. 모집자가 보고 결정합니다."))) + Text("\n" + Talk.rideLaw()))
-                            .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).padding(.vertical, 8)
+                            .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.vertical, 8)
                     }
                     Button { Task { await likeUI() } } label: {
                         Text(Like.text("talk", p.id, Double(likeN(p)))).foregroundStyle(Like.on("talk", p.id) ? Sem.cur.green : Sem.cur.text)
@@ -309,13 +309,13 @@ struct TalkOpenView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 8) {
                                 WhoOf(x: c)
-                                Text(day10(c)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                                Text(day10(c)).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                                 Spacer()
                                 if (cm || news.isAdmin("postDel")) && !st.locked {
                                     Button("✕") { Task { await delCmt(c) } }.foregroundStyle(Sem.cur.muted)
                                 }
                             }
-                            Text(tr.cmt(tv, c.id, c.s("text"))).font(.system(size: 15))
+                            Text(tr.cmt(tv, c.id, c.s("text"))).font(.bt(size: 15))
                         }.padding(.vertical, 8)
                         Divider()
                     }
@@ -506,9 +506,9 @@ private struct RideHeadV: View {
                 }
                 Text(I18n.t("모집 대상") + " — " + (want.isEmpty ? I18n.t("누구나") : want))
                 Text(I18n.t("비용") + " — " + Talk.rideName(Talk.RIDE_COST, r.o["cost"]))
-                Text((r.s("boatType") ?? "") + ((r.s("port") ?? "").isEmpty ? "" : " · " + r.s("port")!)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                Text((r.s("boatType") ?? "") + ((r.s("port") ?? "").isEmpty ? "" : " · " + r.s("port")!)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 if !(r.s("until") ?? "").isEmpty && !dim {
-                    Text(I18n.tsub("{d}까지 모집합니다", ["d": r.s("until") ?? ""])).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.tsub("{d}까지 모집합니다", ["d": r.s("until") ?? ""])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(12)
@@ -527,10 +527,10 @@ struct PickField: View {
     @State private var open = false
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(I18n.t(label)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(I18n.t(label)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
             Button { open = true } label: {
                 HStack {
-                    Text(opts.first { $0.v == cur }.map { $0.tr ? I18n.t($0.name) : $0.name } ?? cur).font(.system(size: 16))
+                    Text(opts.first { $0.v == cur }.map { $0.tr ? I18n.t($0.name) : $0.name } ?? cur).font(.bt(size: 16))
                     Spacer()
                     Text("▾").foregroundStyle(Sem.cur.muted)
                 }.padding(12).overlay(RoundedRectangle(cornerRadius: 8).stroke(Sem.cur.line, lineWidth: 1)).contentShape(Rectangle())
@@ -583,7 +583,7 @@ private struct TalkWriteView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     // ★★★ 4.103 — 「올리면 누구나 본다」 를 올리기 전에 말한다
                     Text(I18n.t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."))
-                        .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     PickField(label: "말머리", opts: Talk.KINDS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: kind) { kind = $0 }
                     // 옛 placeFields — 국가를 바꾸면 지역 목록이 그 나라 것으로 바뀐다. 지역이 없는 나라는 지역 칸을 감춘다
                     PickField(label: "국가", opts: Cc.options(st.cc).map { GOpt(v: $0.0, name: $0.1, tr: false) }, cur: pcc) { v in pcc = v; region = Place.defaultRegion(v, st.boat) }
@@ -591,15 +591,15 @@ private struct TalkWriteView: View {
                         PickField(label: "지역", opts: Place.regions(pcc).map { GOpt(v: $0.0, name: $0.1, tr: false) }, cur: region) { region = $0 }
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(I18n.t("제목")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                        TextField(I18n.t("제목"), text: $title).font(.system(size: 16)).textFieldStyle(.oldBox)
-                        if !errTitle.isEmpty { Text(errTitle).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
+                        Text(I18n.t("제목")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                        TextField(I18n.t("제목"), text: $title).font(.bt(size: 16)).textFieldStyle(.oldBox)
+                        if !errTitle.isEmpty { Text(errTitle).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
                     }
-                    Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     RichEdit(doc: doc, placeholder: I18n.t("내용을 입력해 주세요"), isError: !errDoc.isEmpty,
-                             extra: st.boat != nil ? AnyView(Button(I18n.t("+ 내 배 정비 기록 추가")) { picking = true }.buttonStyle(.mr).font(.system(size: 14))) : nil)
-                    if !errDoc.isEmpty { Text(errDoc).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
-                    if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                             extra: st.boat != nil ? AnyView(Button(I18n.t("+ 내 배 정비 기록 추가")) { picking = true }.buttonStyle(.mr).font(.bt(size: 14))) : nil)
+                    if !errDoc.isEmpty { Text(errDoc).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                     if let po, Talk.canDel(po) {
                         Button(I18n.t("글 삭제"), role: .destructive) { Task { await delPost(po) } }
                     }
@@ -729,7 +729,7 @@ private struct RecPickView: View {
                 Button { onTake(x.k, x.rid) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(x.name).fontWeight(.bold)
-                        Text(x.sub).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        Text(x.sub).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                 }.buttonStyle(.plain)
             }
@@ -866,7 +866,7 @@ private struct TalkCommentForm: View {
         NavigationStack {
             Form {
                 Section(I18n.t("내용")) {
-                    TextField(I18n.t("댓글을 입력해 주세요"), text: $text, axis: .vertical).lineLimit(4...10).font(.system(size: 16))
+                    TextField(I18n.t("댓글을 입력해 주세요"), text: $text, axis: .vertical).lineLimit(4...10).font(.bt(size: 16))
                     if !err.isEmpty { Text(err).foregroundStyle(Sem.cur.red) }
                 }
             }
@@ -916,7 +916,7 @@ private struct TalkReportForm: View {
                     }
                 }
                 Section(I18n.t("추가 내용")) {
-                    TextField(I18n.t("없으면 비워 두세요"), text: $memo, axis: .vertical).lineLimit(3...8).font(.system(size: 16))
+                    TextField(I18n.t("없으면 비워 두세요"), text: $memo, axis: .vertical).lineLimit(3...8).font(.bt(size: 16))
                 }
             }
             .navigationTitle(I18n.t("글 신고"))

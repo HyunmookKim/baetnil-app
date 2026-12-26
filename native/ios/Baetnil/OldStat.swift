@@ -19,7 +19,7 @@ func statDurText(_ s: String, _ size: CGFloat) -> Text {
     for m in re.matches(in: s, range: NSRange(location: 0, length: ns.length)) {
         out = out + Text(ns.substring(with: NSRange(location: last, length: m.range.location - last)))
         out = out + Text(ns.substring(with: m.range(at: 1)))
-        out = out + Text("\u{200A}" + ns.substring(with: m.range(at: 2)) + "\u{2009}").font(.system(size: size * 0.48, weight: .medium))
+        out = out + Text("\u{200A}" + ns.substring(with: m.range(at: 2)) + "\u{2009}").font(.bt(size: size * 0.48, weight: .medium))
         last = m.range.location + m.range.length
     }
     return out + Text(ns.substring(from: last))
@@ -38,15 +38,15 @@ struct OldStatRow: View {
                 let size: CGFloat = c.sl ? 24 : 31
                 VStack(spacing: 0) {
                     (c.dur ? statDurText(c.big, size) : Text(c.big))
-                        .font(.system(size: size, weight: .light)).foregroundStyle(th).kerning(-0.03 * size)
+                        .font(.bt(size: size, weight: .light)).foregroundStyle(th).kerning(-0.03 * size)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .overlay(alignment: .bottom) { if c.tap { Rectangle().fill(ul).frame(height: 1).offset(y: 4) } }
                     (Text(c.label) + (c.caret ? Text(" ▾").foregroundColor(td.opacity(0.7)) : Text("")))
-                        .font(.system(size: 9.5, weight: .semibold)).kerning(0.16 * 9.5).foregroundStyle(td)
+                        .font(.bt(size: 9.5, weight: .semibold)).kerning(0.16 * 9.5).foregroundStyle(td)
                         .multilineTextAlignment(.center).lineLimit(c.caret ? 1 : 2).padding(.top, 7)
-                    if c.mine { Text(I18n.t("직접 입력")).font(.system(size: 10.5)).foregroundStyle(yel).padding(.top, 2) }
+                    if c.mine { Text(I18n.t("직접 입력")).font(.bt(size: 10.5)).foregroundStyle(yel).padding(.top, 2) }
                     if !c.sub.isEmpty {
-                        Text(c.sub).font(.system(size: 10, weight: .semibold)).kerning(0.04 * 10).foregroundStyle(td.opacity(0.8))
+                        Text(c.sub).font(.bt(size: 10, weight: .semibold)).kerning(0.04 * 10).foregroundStyle(td.opacity(0.8))
                             .lineLimit(1).padding(.top, 3)
                     }
                 }

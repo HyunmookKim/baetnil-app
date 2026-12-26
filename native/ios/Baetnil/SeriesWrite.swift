@@ -40,7 +40,7 @@ struct SeriesWriteView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(I18n.t("옮긴 글은 저자 · 매체 · 원문 링크가 반드시 있어야 합니다 (허락 조건). 직접 쓴 글은 저자만 있으면 됩니다."))
-                        .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     PickField(label: "글 종류", opts: [GOpt(v: "1", name: "직접 쓴 글", sub: "기고 · 연재"), GOpt(v: "0", name: "옮긴 글", sub: "원작자 허락을 받아 옮긴 글")],
                               cur: mine ? "1" : "0") { mine = $0 == "1" }
                     SWField(label: "연재 이름", ph: "예: 요트인을 위한 인공지능", v: $sname, err: err["sname"])
@@ -61,10 +61,10 @@ struct SeriesWriteView: View {
                     SWField(label: "원제", ph: "옮긴 글일 때만", v: $origTitle, err: err["origTitle"])
                     SWField(label: "매체", ph: "옮긴 글일 때만 · 예: Yacht Russia", v: $source, err: err["source"])
                     SWField(label: "원문 링크", ph: "옮긴 글일 때만 · https://…", v: $link, err: err["link"])
-                    Text(I18n.t("본문")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("본문")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     RichEdit(doc: doc, placeholder: I18n.t("본문"), isError: err["doc"] != nil, extra: nil)
-                    if let e = err["doc"] { Text(e).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
-                    if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                    if let e = err["doc"] { Text(e).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                     Spacer().frame(height: 30)
                 }.padding(.horizontal, 16)
             }
@@ -139,10 +139,10 @@ private struct SWField: View {
     var num = false
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(I18n.t(label)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t(ph), text: $v).font(.system(size: 16)).textFieldStyle(.oldBox)
+            Text(I18n.t(label)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+            TextField(I18n.t(ph), text: $v).font(.bt(size: 16)).textFieldStyle(.oldBox)
                 .keyboardType(num ? .decimalPad : .default)
-            if let err { Text(err).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
+            if let err { Text(err).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
         }
     }
 }

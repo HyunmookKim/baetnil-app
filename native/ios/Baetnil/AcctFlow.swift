@@ -138,7 +138,7 @@ struct AuthFlowView: View {
 private struct Note: View {
     let s: String
     var size: CGFloat = 15
-    var body: some View { Text(s).font(.system(size: size)).foregroundStyle(Sem.cur.muted).lineSpacing(5) }
+    var body: some View { Text(s).font(.bt(size: size)).foregroundStyle(Sem.cur.muted).lineSpacing(5) }
 }
 
 // 옛 .suf — 이름표 위, 칸 아래. 잘못된 것은 그 칸 바로 밑에 빨간 줄로 (옛 fieldErr)
@@ -151,14 +151,14 @@ private struct SuField: View {
     var err: String? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.system(size: 14, weight: .semibold))
+            Text(label).font(.bt(size: 14, weight: .semibold))
             if secret {
-                SecureField(ph, text: $v).font(.system(size: 16)).textFieldStyle(.oldBox)
+                SecureField(ph, text: $v).font(.bt(size: 16)).textFieldStyle(.oldBox)
             } else {
-                TextField(ph, text: $v).font(.system(size: 16)).textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField(ph, text: $v).font(.bt(size: 16)).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .keyboardType(mail ? .emailAddress : .default).textFieldStyle(.oldBox)
             }
-            if let err { Text(I18n.t(err)).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
+            if let err { Text(I18n.t(err)).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
         }
     }
 }
@@ -214,7 +214,7 @@ private struct AcctLoginView: View {
 private struct ConsentLine: View {
     let onLegal: (String) -> Void
     var body: some View {
-        Text(line()).font(.system(size: 15)).foregroundStyle(Sem.cur.muted).lineSpacing(5)
+        Text(line()).font(.bt(size: 15)).foregroundStyle(Sem.cur.muted).lineSpacing(5)
             .environment(\.openURL, OpenURLAction { u in
                 onLegal(u.host ?? "terms")
                 return .handled
@@ -338,7 +338,7 @@ private struct AgRow: View {
     private var label: some View {
         let mc: Color = must ? Color(hex: 0xF0803C) : Color(hex: 0x7B8794)
         let tag: String = "(" + (must ? I18n.t("필수") : I18n.t("선택 사항")) + ")"
-        return (Text(tag).bold().foregroundColor(mc) + Text(" " + name)).font(.system(size: 15)).multilineTextAlignment(.leading)
+        return (Text(tag).bold().foregroundColor(mc) + Text(" " + name)).font(.bt(size: 15)).multilineTextAlignment(.leading)
     }
 }
 
@@ -390,7 +390,7 @@ private struct SignupView: View {
                     Button(action: { doSignup() }) { Text(I18n.t("가입하기")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.ok)
                     if !msg.isEmpty { Note(s: I18n.t(msg), size: 14) }
                     HStack(spacing: 6) {
-                        Text(I18n.t("이미 계정이 있으신가요?")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        Text(I18n.t("이미 계정이 있으신가요?")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                         Button(I18n.t("로그인"), action: onCancel).buttonStyle(MiniStyle(blu: true))
                     }.frame(maxWidth: .infinity).padding(.top, 6)
                     Spacer().frame(height: 24)

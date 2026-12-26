@@ -97,7 +97,7 @@ struct BoardScreen: View {
     private var empty: some View {
         let s = q.trimmingCharacters(in: .whitespaces)
         let msg = s.isEmpty ? I18n.t("아직 글이 없습니다") : I18n.t("'{q}' 로 찾은 글이 없습니다").replacingOccurrences(of: "{q}", with: s)
-        return Text(msg).font(.system(size: 12)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity).padding(.top, 22)
+        return Text(msg).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity).padding(.top, 22)
     }
 }
 
@@ -111,10 +111,10 @@ private struct BoardRow: View {
                 HStack(spacing: 6) {
                     OChip(s: I18n.t(Board.kindName(p.s("kind"))), kind: p.s("kind") == "notice" ? "notice" : "")
                     // 옛 .fleet .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8}
-                    Text(p.s("title") ?? "").font(.system(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
+                    Text(p.s("title") ?? "").font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
                     if nc > 0 { OChip(s: I18n.t("댓글 {n}").replacingOccurrences(of: "{n}", with: String(nc))) }
                 }
-                Text((p.s("byName") ?? "") + " · " + Board.date(p)).font(.system(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
+                Text((p.s("byName") ?? "") + " · " + Board.date(p)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
             }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 11).contentShape(Rectangle())
         }.buttonStyle(.plain)
     }

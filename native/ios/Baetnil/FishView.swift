@@ -57,18 +57,18 @@ struct TideRow: View {
                     Text(I18n.t("물때")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
                     Text(nm.isEmpty ? "—" : nm).fontWeight(.bold)
                     if !mk.isEmpty { OChip(s: mk, kind: "notice") }
-                    Text(I18n.tsub("음력 {d}일", ["d": Moon.lunarDay(date)])).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.tsub("음력 {d}일", ["d": Moon.lunarDay(date)])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 }
                 if edit {
                     HStack(spacing: 6) {
                         ForEach([("west", "서해식"), ("south", "남해식"), ("jp", "일본식"), ("sn", "사리·조금")], id: \.0) { k, l in
                             Button(I18n.t(l)) { if let b = st.boat { st.saveBoat(b.with(["tideStyle": k])) } }
-                                .buttonStyle(OldTab(on: style == k, look: Store.shared.theme)).font(.system(size: 13))
+                                .buttonStyle(OldTab(on: style == k, look: Store.shared.theme)).font(.bt(size: 13))
                         }
                     }.padding(.leading, 80)
                     Text(I18n.t("지역마다 부르는 법이 다릅니다. 서해는 조금 다음이 무시, 남해는 바로 1물입니다.") + "\n"
                          + I18n.t("일본은 大潮·中潮·小潮·長潮·若潮 다섯 가지로 부릅니다. 공식 기준표가 없어 자료마다 하루쯤 다를 수 있습니다.") + "\n"
-                         + I18n.t("음력 날짜는 달의 삭(朔) 시각으로 계산합니다.")).font(.system(size: 12)).foregroundStyle(Sem.cur.muted).padding(.leading, 80).padding(.bottom, 8)
+                         + I18n.t("음력 날짜는 달의 삭(朔) 시각으로 계산합니다.")).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted).padding(.leading, 80).padding(.bottom, 8)
                 }
             }
         }
@@ -83,10 +83,10 @@ struct CatchBox: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Text(I18n.t("조과")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                if tot.isEmpty { Text(I18n.t(edit ? "포인트에서 어종을 누르면 여기에 표시됩니다" : "기록 없음")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                if tot.isEmpty { Text(I18n.t(edit ? "포인트에서 어종을 누르면 여기에 표시됩니다" : "기록 없음")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                 else {
                     Text(I18n.tsub("총 {n}마리", ["n": Fish.count(o)])).fontWeight(.bold)
-                    Text(I18n.tsub("{n}종", ["n": tot.count])).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.tsub("{n}종", ["n": tot.count])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 }
             }
             if !tot.isEmpty {
@@ -127,7 +127,7 @@ struct FishRows: View {
             let got = cs.filter { Fish.nOf($0) > 0 }
             if !info.isEmpty || !got.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(info.isEmpty ? "—" : info).font(.system(size: 13)).foregroundStyle(muted)
+                    Text(info.isEmpty ? "—" : info).font(.bt(size: 13)).foregroundStyle(muted)
                     if !got.isEmpty {
                         ChipGrid(items: got.map { c in I18n.t(c.s("sp") ?? "") + " " + I18n.tsub("{n}마리", ["n": Fish.nOf(c)])
                             + (Fish.cmOf(c) > 0 ? " · " + I18n.t("최대") + " " + Leg.numS(Fish.cmOf(c)) + "cm" : "") }) { OChip(s: $0) }
@@ -153,7 +153,7 @@ struct FishRows: View {
                 }
                 HStack(spacing: 8) {
                     Text(I18n.t("조과")).foregroundStyle(muted)
-                    Text(I18n.t("어종을 누르면 한 마리씩 추가 · 오른쪽 칸은 가장 큰 것의 길이(cm)")).font(.system(size: 12)).foregroundStyle(muted)
+                    Text(I18n.t("어종을 누르면 한 마리씩 추가 · 오른쪽 칸은 가장 큰 것의 길이(cm)")).font(.bt(size: 12)).foregroundStyle(muted)
                 }
                 ChipGrid(items: Fish.SPECIES) { x in
                     Button(I18n.t(x) + (x == "기타" ? " " + I18n.t("직접") : "")) { if x == "기타" { other = true } else { add(x) } }.buttonStyle(.mr)
@@ -188,6 +188,6 @@ private struct NumBox: View {
     let v: String; var ph = ""; let onSet: (String) -> Void
     var body: some View {
         TextField(ph, text: Binding(get: { v }, set: { s in onSet(s.filter { $0.isNumber || $0 == "." }) }))
-            .keyboardType(.decimalPad).font(.system(size: 16)).textFieldStyle(.oldBox).frame(width: 80)
+            .keyboardType(.decimalPad).font(.bt(size: 16)).textFieldStyle(.oldBox).frame(width: 80)
     }
 }

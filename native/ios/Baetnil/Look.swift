@@ -26,6 +26,30 @@ struct Sem {
     static var cur: Sem { of(UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset") }
 }
 
+// ★ 옛 btLook fsMap · FS_BIG · FS_BIGGER — 「크게」 · 「아주 크게」 는 글자 크기를 표대로 바꾼다 (안드로이드 14 FontScaleConverter 표).
+//   작은 글씨는 더, 큰 글씨는 덜 커지고 30 이상은 그대로. 옛 앱 처음 값은 「크게」(big) 다.
+//   .system(size:) 는 아이폰 글자 단계(dynamicTypeSize)를 안 따르므로 모든 자리를 .bt(size:) 로 부른다.
+enum FS {
+    static let big: [(CGFloat, CGFloat)] = [(8, 9.2), (10, 11.5), (12, 13.8), (14, 16.4), (18, 19.8), (20, 21.8), (24, 25.2), (30, 30)]
+    static let bigger: [(CGFloat, CGFloat)] = [(8, 10.4), (10, 13), (12, 15.6), (14, 18.8), (18, 21.6), (20, 23.6), (24, 26.4), (30, 30)]
+    static func map(_ px: CGFloat) -> CGFloat {
+        let fs = UserDefaults.standard.string(forKey: "bt_fs") ?? "big"
+        guard let T = fs == "big" ? big : fs == "bigger" ? bigger : nil else { return px }
+        if px >= 30 { return px }
+        if px <= T[0].0 { return (px * T[0].1 / T[0].0 * 2).rounded() / 2 }
+        for i in 0..<(T.count - 1) {
+            let (a0, b0) = T[i], (a1, b1) = T[i + 1]
+            if px >= a0 && px <= a1 { return ((b0 + (b1 - b0) * (px - a0) / (a1 - a0)) * 2).rounded() / 2 }
+        }
+        return px
+    }
+}
+extension Font {
+    static func bt(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
+        .system(size: FS.map(size), weight: weight, design: design)
+    }
+}
+
 // 글자 크기 — 옛 앱 LOOK_SIZES 15 · 19 · 23px. 아이폰 글자 단계에서 가장 가까운 것(본문 17 → 21 · 28).
 func typeSize(_ k: String) -> DynamicTypeSize { k == "big" ? .xxLarge : k == "bigger" ? .accessibility1 : .large }
 
@@ -60,7 +84,7 @@ struct OkStyle: ButtonStyle {
         let bd = k == "light" ? Color(hex: 0x002347).opacity(0.45) : Color(hex: 0x9CC6E8).opacity(0.45)
         let small = size == .small || size == .mini
         return c.label
-            .font(envFont ?? .system(size: small ? 12 : 13, weight: .semibold))     // 옛 .mrbtn.ok{13px; 550}
+            .font(envFont ?? .bt(size: small ? 12 : 13, weight: .semibold))     // 옛 .mrbtn.ok{13px; 550}
             .foregroundStyle(fg)
             .padding(.horizontal, small ? 10 : 15).padding(.vertical, small ? 5 : 9)
             .background(RoundedRectangle(cornerRadius: 11).fill(bg).opacity(c.isPressed ? 0.8 : 1))
@@ -80,7 +104,7 @@ struct PlainStyle: ButtonStyle {
         let bd = k == "light" ? Color(hex: 0x010101).opacity(0.10) : Color.white.opacity(0.10)
         // 옛 마지막 .tab,.mrbtn{font-size:13px; font-weight:450} · 높이 40↑ (2419줄)
         return c.label
-            .font(envFont ?? .system(size: 13))
+            .font(envFont ?? .bt(size: 13))
             .foregroundStyle(Sem.cur.text)
             .padding(.horizontal, tight ? 0 : 15).padding(.vertical, tight ? 0 : 9)
             .frame(minHeight: tight ? 0 : 40)
@@ -98,7 +122,7 @@ struct WarnStyle: ButtonStyle {
     func makeBody(configuration c: Configuration) -> some View {
         let s = Sem.cur
         return c.label
-            .font(envFont ?? .system(size: 13, weight: .semibold))
+            .font(envFont ?? .bt(size: 13, weight: .semibold))
             .foregroundStyle(s.red)
             .padding(.horizontal, 15).padding(.vertical, 9)
             .background(RoundedRectangle(cornerRadius: 11).strokeBorder(Color(hex: 0x4A2A28)))
@@ -117,7 +141,7 @@ struct MiniStyle: ButtonStyle {
         let s = Sem.cur
         let fill = blu ? (s.dark ? s.accent.opacity(0.19) : Color(hex: 0xD0EFFF)) : MiniStyle.sf2(s)
         return c.label
-            .font(.system(size: big ? 14 : 12.5, weight: big ? .semibold : .regular))
+            .font(.bt(size: big ? 14 : 12.5, weight: big ? .semibold : .regular))
             .foregroundStyle(blu ? s.accent : s.text)
             .padding(.horizontal, big ? 20 : 14).padding(.vertical, big ? 11 : 7)
             .frame(minHeight: big ? 46 : 34)
@@ -132,7 +156,7 @@ struct TabChip: ButtonStyle {
     func makeBody(configuration c: Configuration) -> some View {
         let s = Sem.cur
         return c.label
-            .font(.system(size: 13, weight: .semibold))
+            .font(.bt(size: 13, weight: .semibold))
             .foregroundStyle(on ? s.accent : s.muted)
             .padding(.horizontal, 13).padding(.vertical, 8)
             .background(Capsule().fill(on ? (s.dark ? s.accent.opacity(0.19) : Color(hex: 0xD0EFFF)) : Color.clear))
@@ -197,7 +221,7 @@ struct LockStyle: ButtonStyle {
         let fill = locked ? MiniStyle.sf2(s) : Color(hex: !s.dark ? 0xDDF7EA : black ? 0x101E18 : 0x12291F)
         let fg = locked ? s.muted : Color(hex: s.dark ? 0x86D6B0 : 0x00300A)
         return c.label
-            .font(.system(size: 12.5))
+            .font(.bt(size: 12.5))
             .foregroundStyle(fg)
             .padding(.horizontal, 12).padding(.vertical, 6)
             .frame(minHeight: 40)
@@ -212,7 +236,7 @@ struct OldFieldStyle: TextFieldStyle {
     func _body(configuration: TextField<Self._Label>) -> some View {
         let s = Sem.cur
         return configuration
-            .font(.system(size: 16))
+            .font(.bt(size: 16))
             .padding(.horizontal, 12).padding(.vertical, 8)
             .frame(minHeight: 44)
             .background(RoundedRectangle(cornerRadius: 10).fill(s.dark ? Color.black.opacity(0.28) : Color(hex: 0xFAFAFA).opacity(0.28)))

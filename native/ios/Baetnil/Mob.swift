@@ -117,7 +117,7 @@ struct MobFab: View {
         Button(action: press) {
             HStack(spacing: 8) {
                 Circle().fill(Color(hex: 0x2A0E0C)).frame(width: 11, height: 11)
-                Text(I18n.t("사람 빠짐")).font(.system(size: 16, weight: .black)).tracking(0.32).foregroundStyle(Color(hex: 0x2A0E0C))
+                Text(I18n.t("사람 빠짐")).font(.bt(size: 16, weight: .black)).tracking(0.32).foregroundStyle(Color(hex: 0x2A0E0C))
             }
             .padding(.horizontal, 20).frame(minHeight: 54)
             .background(Capsule().fill(Color(hex: 0xE4756A).opacity(0.92)))
@@ -164,13 +164,13 @@ struct MobLayer: View {
     @ViewBuilder private func box(_ a: Mob.At) -> some View {
         let dv = dir(a)
         VStack(spacing: 0) {
-            Text(I18n.t("사람 빠짐 — 이 자리")).font(.system(size: 22, weight: .black)).tracking(0.44).foregroundStyle(.white).padding(.bottom, 14)
-            Text(clock(a.at)).font(.system(size: 44, weight: .black).monospacedDigit()).foregroundStyle(.white)
-            Text(place(a)).font(.system(size: 19, weight: .bold).monospacedDigit()).foregroundStyle(Color(hex: 0xF0B9B2)).padding(.top, 8)
+            Text(I18n.t("사람 빠짐 — 이 자리")).font(.bt(size: 22, weight: .black)).tracking(0.44).foregroundStyle(.white).padding(.bottom, 14)
+            Text(clock(a.at)).font(.bt(size: 44, weight: .black).monospacedDigit()).foregroundStyle(.white)
+            Text(place(a)).font(.bt(size: 19, weight: .bold).monospacedDigit()).foregroundStyle(Color(hex: 0xF0B9B2)).padding(.top, 8)
             if !dv.isEmpty {
-                Text(dv).font(.system(size: 30, weight: .black)).foregroundStyle(.white).padding(.top, 12)
+                Text(dv).font(.bt(size: 30, weight: .black)).foregroundStyle(.white).padding(.top, 12)
             }
-            Text(I18n.t("이 위치를 확인하면서 돌아가세요. 익수자에게서 눈을 떼지 마세요.")).font(.system(size: 14)).lineSpacing(8)
+            Text(I18n.t("이 위치를 확인하면서 돌아가세요. 익수자에게서 눈을 떼지 마세요.")).font(.bt(size: 14)).lineSpacing(8)
                 .foregroundStyle(Color(hex: 0xE8AEA7)).padding(.top, 16)
             buttons.padding(.top, 22)
         }
@@ -185,7 +185,7 @@ struct MobLayer: View {
     }
     private func pill(_ s: String, _ bg: Color, _ fg: Color, _ on: @escaping () -> Void) -> some View {
         Button(action: on) {
-            Text(s).font(.system(size: 16, weight: .heavy)).foregroundStyle(fg)
+            Text(s).font(.bt(size: 16, weight: .heavy)).foregroundStyle(fg)
                 .padding(.horizontal, 22).padding(.vertical, 14).frame(minHeight: 52)
                 .background(Capsule().fill(bg))
         }

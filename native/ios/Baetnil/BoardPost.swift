@@ -89,7 +89,7 @@ private struct PostMeta: View {
         HStack(spacing: 6) {
             OChip(s: I18n.t(Board.kindName(p.s("kind"))), kind: p.s("kind") == "notice" ? "notice" : "")
             if p.b("pub") { OChip(s: I18n.t("공개")) }
-            Text((p.s("byName") ?? "") + " · " + Board.date(p)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+            Text((p.s("byName") ?? "") + " · " + Board.date(p)).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
         }
     }
 }
@@ -104,7 +104,7 @@ private struct PostCmt: View {
             HStack {
                 // 옛 whoLink — 이름을 누르면 그 사람 프로필
                 WhoLink(uid: c.s("by"), name: c.s("byName"), gone: c.b("gone"), size: 13)
-                Text(Board.date(c)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                Text(Board.date(c)).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                 Spacer()
                 if canDel { Button { del() } label: { Text("✕").foregroundStyle(Sem.cur.red) }.buttonStyle(.borderless) }
             }

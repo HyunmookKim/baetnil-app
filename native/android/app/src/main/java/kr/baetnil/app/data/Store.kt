@@ -32,7 +32,7 @@ object Store {
     @Volatile var lastErr: String? = null
     val locked = MutableStateFlow(false)    // 옛 앱 「편집 중」/「보기 전용」 (unlocked 반대)
     val theme = MutableStateFlow("sunset")  // 옛 앱 bt_theme — sunset · light · black
-    val size = MutableStateFlow("normal")   // 옛 앱 bt_fs — normal · big · bigger
+    val size = MutableStateFlow("big")   // 옛 앱 bt_fs — normal · big · bigger (옛 처음 값은 big)
 
     fun init(c: Context) {
         db = LocalDb.get(c)
@@ -40,7 +40,7 @@ object Store {
         cur.value = prefs.getString("bt_curboat", null)
         locked.value = prefs.getBoolean("bt_locked", false)
         theme.value = prefs.getString("bt_theme", "sunset")!!
-        size.value = prefs.getString("bt_fs", "normal")!!
+        size.value = prefs.getString("bt_fs", "big")!!
         scope.launch { boat.collect { boatNow = it } }
         scope.launch {
             // 고른 배가 없으면 폰에 있는 첫 배

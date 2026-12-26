@@ -22,9 +22,9 @@ private struct BPv: Identifiable { let id = UUID(); let list: [String]; let star
 private struct BerthDisclaimer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(I18n.t("뱃일은 항해용 앱이 아닙니다.")).font(.system(size: 14, weight: .bold)).foregroundStyle(Sem.cur.amber)
-            Text(I18n.t("여기에 나온 위치 · 수심 · 요금 · 연락처는 공개 자료와 이용자가 올린 정보로, 정확하지 않을 수 있습니다.")).font(.system(size: 14)).foregroundStyle(Sem.cur.amber)
-            Text(I18n.t("실제 항해와 접안 전에는 반드시 공식 해도와 해당 시설에 확인하십시오.")).font(.system(size: 14)).foregroundStyle(Sem.cur.amber)
+            Text(I18n.t("뱃일은 항해용 앱이 아닙니다.")).font(.bt(size: 14, weight: .bold)).foregroundStyle(Sem.cur.amber)
+            Text(I18n.t("여기에 나온 위치 · 수심 · 요금 · 연락처는 공개 자료와 이용자가 올린 정보로, 정확하지 않을 수 있습니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber)
+            Text(I18n.t("실제 항해와 접안 전에는 반드시 공식 해도와 해당 시설에 확인하십시오.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber)
         }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10)
     }
 }
@@ -34,7 +34,7 @@ private struct BerthFrom: View {
     var body: some View {
         let lines = Berth.fromLines(cc)
         if !lines.isEmpty {
-            Text(lines.joined(separator: "\n")).font(.system(size: 11.5)).foregroundStyle(Sem.cur.muted)
+            Text(lines.joined(separator: "\n")).font(.bt(size: 11.5)).foregroundStyle(Sem.cur.muted)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 8)
         }
     }
@@ -172,7 +172,7 @@ struct SpotsView: View {
             }
         if offline {
             Text(I18n.t("인터넷이 없습니다 — 공공 자료 정박지는 그대로 보입니다. 사람들이 올린 곳과 다녀온 이야기는 연결되면 보입니다."))
-                .font(.system(size: 14)).foregroundStyle(Sem.cur.amber).padding(.horizontal, 14).padding(.vertical, 8)
+                .font(.bt(size: 14)).foregroundStyle(Sem.cur.amber).padding(.horizontal, 14).padding(.vertical, 8)
         }
         // 지금 자료에 실제로 있는 나라만 띠에 올린다 — 한 나라뿐이면 띠를 안 보인다 (옛 앱 spotCcBar)
         if ccs.count >= 2 { Chips(list: [("", "전체")] + ccs.map { ($0.k, $0.name) }, sel: ccNow) { setCc($0) } }
@@ -180,7 +180,7 @@ struct SpotsView: View {
         // 다른 나라에서 배로 들어올 때 (옛 앱 borderLine · borderHelp)
         if Berth.border(ccNow) != nil {
             HStack {
-                Text(I18n.t("다른 국가에서 배로 입국할 때는 지정된 항구로만 입항할 수 있습니다.")).font(.system(size: 14)).foregroundStyle(Sem.cur.amber)
+                Text(I18n.t("다른 국가에서 배로 입국할 때는 지정된 항구로만 입항할 수 있습니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber)
                 Spacer(minLength: 4)
                 HelpBtn(key: "border_" + ccNow)  // 옛 borderLine — helpBtn('border_'+cc) → openHelp 상자
             }.padding(.horizontal, 14).padding(.vertical, 6)
@@ -266,13 +266,13 @@ private struct BerthRowV: View {
             HStack(spacing: 6) {
                 if Berth.isHidden(s) { OChip(s: I18n.t("숨김"), kind: "notice") }
                 // 옛 .fleet .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8} · 다녀온 이야기 수 .tnum
-                Text(nmS.isEmpty ? I18n.t("이름 없음") : nmS).font(.system(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme)).lineLimit(2)
+                Text(nmS.isEmpty ? I18n.t("이름 없음") : nmS).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme)).lineLimit(2)
                 OChip(s: Berth.kindName(s.s("kind")))
                 if Pub.truthy(s.o["plan"]) { OChip(s: I18n.t("계획"), kind: "notice") }
                 if Berth.unsure(s) { OChip(s: I18n.t("확인 안 됨"), kind: "notice") }
                 if bCmtN(s) > 0 { TNum(s: "\(bCmtN(s))") }
             }
-            if !sub.isEmpty { Text(sub).font(.system(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme)) }
+            if !sub.isEmpty { Text(sub).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme)) }
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 11).contentShape(Rectangle())
     }
@@ -328,26 +328,26 @@ private struct BerthOpenView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 4) {
                         // 표에 적힌 이름으로 보일 때는 원래 이름을 밑에 둔다 — 현지 표지판 · 해도와 맞춰야 한다
-                        if Berth.nmRow(x) != nil && name != (x.s("name") ?? "") { Text(x.s("name") ?? "").font(.system(size: 14)).foregroundStyle(Sem.cur.muted) }
+                        if Berth.nmRow(x) != nil && name != (x.s("name") ?? "") { Text(x.s("name") ?? "").font(.bt(size: 14)).foregroundStyle(Sem.cur.muted) }
                         HStack(spacing: 6) {
                             OChip(s: Berth.kindName(x.s("kind")))
                             if let r = x.s("region"), !r.isEmpty { OChip(s: Berth.regionName(r)) }
-                            Text((x.s("byName") ?? "") + " · " + bDay10(x)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).lineLimit(1)
+                            Text((x.s("byName") ?? "") + " · " + bDay10(x)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).lineLimit(1)
                             Spacer(minLength: 0)
                             if Berth.canEdit(x) && !st.locked { Button(I18n.t("수정")) { Task { await writeSpot() } }.buttonStyle(.mr) }
                         }.padding(.vertical, 6)
                         if !seed { TrBar(coll: "spots", id: id, src: (x.s("name") ?? "") + " " + (x.s("note") ?? ""), cmt: all.map { $0.s("text") ?? "" }.joined(separator: " ")) }
-                        if Berth.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 자리입니다.")).font(.system(size: 14)).foregroundStyle(Sem.cur.amber).padding(.vertical, 6) }
+                        if Berth.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 자리입니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber).padding(.vertical, 6) }
                         if Berth.unsure(x) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(I18n.t("아직 확인되지 않은 곳입니다.")).font(.system(size: 14, weight: .bold))
-                                Text(I18n.t("지도 데이터에 「마리나」로 표시되어 있어 추가한 곳입니다. 배를 댈 수 있는지, 위치가 맞는지 아직 아무도 확인하지 않았습니다.")).font(.system(size: 14))
-                                Text(I18n.t("다녀오신 분이 내용을 입력해 주시면 이 표시가 사라집니다.")).font(.system(size: 14))
+                                Text(I18n.t("아직 확인되지 않은 곳입니다.")).font(.bt(size: 14, weight: .bold))
+                                Text(I18n.t("지도 데이터에 「마리나」로 표시되어 있어 추가한 곳입니다. 배를 댈 수 있는지, 위치가 맞는지 아직 아무도 확인하지 않았습니다.")).font(.bt(size: 14))
+                                Text(I18n.t("다녀오신 분이 내용을 입력해 주시면 이 표시가 사라집니다.")).font(.bt(size: 14))
                             }.foregroundStyle(Sem.cur.amber).padding(.vertical, 6)
                         }
                         if seed { seedBox(x) }
                         let sh = Berth.shelterText(x)
-                        if !sh.isEmpty { Text(sh).font(.system(size: 14)).foregroundStyle(Sem.cur.amber).padding(.vertical, 6) }
+                        if !sh.isEmpty { Text(sh).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber).padding(.vertical, 6) }
                         BRowL(label: I18n.t("수심"), v: Berth.depthText(x))
                         BRowL(label: I18n.t("바닥"), v: x.s("bottom") ?? "")
                         BRowL(label: I18n.t("물때"), v: x.s("tideNote") ?? "")
@@ -364,11 +364,11 @@ private struct BerthOpenView: View {
                         BRowL(label: I18n.t("연락처"), v: x.s("tel") ?? "")
                         if let note = x.s("note"), !note.isEmpty {
                             Text(I18n.t("한마디")).fontWeight(.bold).padding(.top, 12).padding(.bottom, 4)
-                            Text(seed ? Berth.showNote(x) : tr.pick(tv, "note", note)).font(.system(size: 15))
+                            Text(seed ? Berth.showNote(x) : tr.pick(tv, "note", note)).font(.bt(size: 15))
                         }
                         if !photos.isEmpty {
                             Text(I18n.t("이곳 사진")).fontWeight(.bold).padding(.top, 12)
-                            Text(I18n.t("수심 · 바닥 · 접안 위치 등 이곳을 알 수 있는 사진")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                            Text(I18n.t("수심 · 바닥 · 접안 위치 등 이곳을 알 수 있는 사진")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                         }
                         ForEach(Array(photos.enumerated()), id: \.offset) { it in
                             PhotoImg(src: it.element, want: 1600, crop: false).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 8))
@@ -389,7 +389,7 @@ private struct BerthOpenView: View {
                         }
                         BerthDisclaimer()
                         let fo = Berth.fromOf(x)
-                        if !fo.isEmpty { Text(fo).font(.system(size: 11.5)).foregroundStyle(Sem.cur.muted) }
+                        if !fo.isEmpty { Text(fo).font(.bt(size: 11.5)).foregroundStyle(Sem.cur.muted) }
                         // ── 다녀온 이야기 (옛 앱 spotCmtHtml)
                         HStack(spacing: 6) {
                             Text(I18n.t("다녀온 이야기")).fontWeight(.bold)
@@ -402,13 +402,13 @@ private struct BerthOpenView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 8) {
                                     WhoOf(x: c)
-                                    Text(bDay10(c)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                                    Text(bDay10(c)).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                                     Spacer()
                                     if (cm || news.isAdmin("postDel")) && !st.locked {
                                         Button { Task { await delCmt(c) } } label: { Text("✕").foregroundStyle(Sem.cur.muted) }
                                     }
                                 }
-                                if let t0 = c.s("text"), !t0.isEmpty { Text(tr.cmt(tr.view("spots", id), c.id, t0)).font(.system(size: 15)) }
+                                if let t0 = c.s("text"), !t0.isEmpty { Text(tr.cmt(tr.view("spots", id), c.id, t0)).font(.bt(size: 15)) }
                                 ForEach(Array(cph.enumerated()), id: \.offset) { it in
                                     PhotoImg(src: it.element, want: 1600, crop: false).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 8))
                                         .padding(.vertical, 6).onTapGesture { pv = BPv(list: cph, start: it.offset) }
@@ -646,12 +646,12 @@ private struct BerthCmtForm: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(I18n.t("수심 · 바닥 · 접안 상태처럼 다음 사람에게 도움이 될 내용을 남겨 주세요")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
-                    Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("수심 · 바닥 · 접안 상태처럼 다음 사람에게 도움이 될 내용을 남겨 주세요")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     TextField(I18n.t("언제 다녀오셨는지도 함께 입력해 주시면 좋습니다"), text: $text, axis: .vertical).lineLimit(4...12)
-                        .font(.system(size: 16)).textFieldStyle(.oldBox)
-                    if !err.isEmpty { Text(err).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
-                    Text(I18n.t("사진")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        .font(.bt(size: 16)).textFieldStyle(.oldBox)
+                    if !err.isEmpty { Text(err).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
+                    Text(I18n.t("사진")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     ForEach(Array(shots.enumerated()), id: \.offset) { it in
                         ZStack(alignment: .topTrailing) {
                             PhotoImg(src: it.element, want: 800, crop: false).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 8))
@@ -661,7 +661,7 @@ private struct BerthCmtForm: View {
                     if shots.count < Berth.CMT_PH_MAX {
                         Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": shots.count])) { photoMenu = true }.buttonStyle(.mr)
                     }
-                    if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                 }.padding(16)
             }
             .onChange(of: text) { _ in err = "" }
@@ -745,7 +745,7 @@ private struct BerthRevsView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if let l = list {
                         Text(I18n.t("수정할 때마다 버전이 하나씩 저장됩니다. 어느 버전으로든 되돌릴 수 있습니다.") + "\n" + I18n.t("글만 되돌립니다. 사진과 위치는 그대로 유지됩니다."))
-                            .font(.system(size: 14)).foregroundStyle(Sem.cur.muted).padding(.vertical, 8)
+                            .font(.bt(size: 14)).foregroundStyle(Sem.cur.muted).padding(.vertical, 8)
                         if l.isEmpty { ONone(s: I18n.t("아직 수정된 적이 없습니다.")) }
                         ForEach(Array(l.enumerated()), id: \.offset) { it in
                             revRow(l, it.offset, it.element, now)
@@ -771,13 +771,13 @@ private struct BerthRevsView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Text(I18n.tsub("{n}번째 버전", ["n": i + 1])).fontWeight(.bold)
-                Text(r.s("byName") ?? "").font(.system(size: 13))
-                Text(String((r.s("ts") ?? "").prefix(10))).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+                Text(r.s("byName") ?? "").font(.bt(size: 13))
+                Text(String((r.s("ts") ?? "").prefix(10))).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                 if same { OChip(s: I18n.t("최신 버전")) }
             }
             Text(i == 0 ? I18n.t("처음 올린 버전입니다.") : !changed.isEmpty ? I18n.tsub("변경된 부분: {what}", ["what": changed.joined(separator: " · ")])
-                 : I18n.t("글은 변경되지 않았습니다.")).font(.system(size: 14))
-            if let m = r.s("memo"), !m.isEmpty { Text(I18n.t(m)).font(.system(size: 14)).foregroundStyle(Sem.cur.muted) }
+                 : I18n.t("글은 변경되지 않았습니다.")).font(.bt(size: 14))
+            if let m = r.s("memo"), !m.isEmpty { Text(I18n.t(m)).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted) }
             HStack(spacing: 8) {
                 Button(open ? I18n.t("접기") : I18n.t("자세히")) { peek = open ? "" : r.id }.buttonStyle(.mr)
                 if !same && !st.locked { Button(I18n.t("이 버전 복원하기")) { Task { await back(r, i + 1) } }.buttonStyle(.mr) }
@@ -786,7 +786,7 @@ private struct BerthRevsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(Berth.REV_FIELDS.filter { $0 != "lowTide" && $0 != "depthFrom" }, id: \.self) { k in
                         let txt = fieldText(r.o[k])
-                        if !txt.isEmpty { Text(I18n.t(Berth.REV_LABEL[k] ?? k) + " — " + txt).font(.system(size: 14)) }
+                        if !txt.isEmpty { Text(I18n.t(Berth.REV_LABEL[k] ?? k) + " — " + txt).font(.bt(size: 14)) }
                     }
                 }.padding(.top, 6)
             }
@@ -909,13 +909,13 @@ private struct BerthWriteView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     if move { Button(I18n.t("← 위치")) { step = "pick" } }
                     Text(I18n.t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."))
-                        .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                    if !move { Text(I18n.t("위치(핀)는 운영자만 옮길 수 있습니다. 위치가 틀렸다면 다녀온 이야기로 알려 주세요.")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted) }
+                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    if !move { Text(I18n.t("위치(핀)는 운영자만 옮길 수 있습니다. 위치가 틀렸다면 다녀온 이야기로 알려 주세요.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted) }
                     field("이름", "예: 안도항 물양장", $name, err: errName)
-                    Text(I18n.t("종류")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("종류")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     Chips(list: Berth.KINDS.map { ($0.v, $0.name) }, sel: kind.isEmpty ? "port" : kind) { v in kind = kind == v ? "" : v }
                     Text(I18n.t("바람막이")).fontWeight(.bold).padding(.top, 8)
-                    Text(Rich.safe(I18n.t("여기서 <b>트여 있는</b> 방향을 눌러 주세요. 그 방향에서 바람이 불면 배가 흔들리거나 위험합니다."))).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
+                    Text(Rich.safe(I18n.t("여기서 <b>트여 있는</b> 방향을 눌러 주세요. 그 방향에서 바람이 불면 배가 흔들리거나 위험합니다."))).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
                             ForEach(Berth.DIRS, id: \.self) { d in
@@ -926,7 +926,7 @@ private struct BerthWriteView: View {
                     }
                     Text(I18n.t("수심과 바닥")).fontWeight(.bold).padding(.top, 8)
                     HStack(spacing: 8) {
-                        TextField(I18n.t("수심"), text: $depth).font(.system(size: 16)).textFieldStyle(.oldBox).keyboardType(.decimalPad).frame(width: 110)
+                        TextField(I18n.t("수심"), text: $depth).font(.bt(size: 16)).textFieldStyle(.oldBox).keyboardType(.decimalPad).frame(width: 110)
                         Text("m")
                         Button(I18n.t("저조위 기준")) { lowTide.toggle() }.buttonStyle(OldTab(on: lowTide, look: Store.shared.theme))
                     }
@@ -935,13 +935,13 @@ private struct BerthWriteView: View {
                     if let f = depthFrom {
                         Text(I18n.tsub("측정값 {raw}m에서 당시 조위 {tide}m를 뺐습니다 · {spot} 조위 기준",
                                        ["raw": Berth.numStr(f["raw"]) ?? "", "tide": Berth.numStr(f["tide"]) ?? "", "spot": Val.str(f["spot"])]))
-                            .font(.system(size: 14)).foregroundStyle(Sem.cur.green)
+                            .font(.bt(size: 14)).foregroundStyle(Sem.cur.green)
                     } else {
                         (Text(Rich.safe(I18n.t("우리나라 바다는 조차가 큽니다. 수심계 값은 <b>측정한 시점</b> 기준이라 그대로 입력하면 저조 때 좌초할 수 있습니다.")))
                          + Text("\n" + I18n.t("해도에서 저조위 기준 수심을 이미 알고 계시면 그 값을 입력하고 칩을 켜 주세요.")))
-                            .font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
+                            .font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                     }
-                    Text(I18n.t("바닥")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("바닥")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     Chips(list: Berth.BOTTOM.map { ($0, $0) }, sel: bottom) { v in bottom = bottom == v ? "" : v }
                     field("물때", "예: 중조 이상에만 접안", $tideNote)
                     Text(I18n.t("시설")).fontWeight(.bold).padding(.top, 8)
@@ -955,13 +955,13 @@ private struct BerthWriteView: View {
                     }
                     field("요금", "예: 하루 3만원 / 무료", $fee)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(I18n.t("연락처")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                        TextField(I18n.t("예: 061-000-0000"), text: $tel).font(.system(size: 16)).textFieldStyle(.oldBox).keyboardType(.phonePad)
+                        Text(I18n.t("연락처")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                        TextField(I18n.t("예: 061-000-0000"), text: $tel).font(.bt(size: 16)).textFieldStyle(.oldBox).keyboardType(.phonePad)
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(I18n.t("한마디")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        Text(I18n.t("한마디")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                         TextField(I18n.t("다녀와서 알게 된 것을 입력해 주세요"), text: $note, axis: .vertical).lineLimit(4...12)
-                            .font(.system(size: 16)).textFieldStyle(.oldBox)
+                            .font(.bt(size: 16)).textFieldStyle(.oldBox)
                     }
                     if Berth.canPhoto(s) {
                         ForEach(Array(photos.enumerated()), id: \.offset) { it in
@@ -972,9 +972,9 @@ private struct BerthWriteView: View {
                         }
                         Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(.mr)
                     } else {
-                        Text(I18n.t("사진은 올린 분과 운영자만 변경할 수 있습니다.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        Text(I18n.t("사진은 올린 분과 운영자만 변경할 수 있습니다.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     }
-                    if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                     Spacer().frame(height: 30)
                 }.padding(.horizontal, 16).padding(.top, 8)
             }
@@ -1019,9 +1019,9 @@ private struct BerthWriteView: View {
     }
     private func field(_ label: String, _ ph: String, _ v: Binding<String>, err: String = "") -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(I18n.t(label)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t(ph), text: v).font(.system(size: 16)).textFieldStyle(.oldBox)
-            if !err.isEmpty { Text(err).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
+            Text(I18n.t(label)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+            TextField(I18n.t(ph), text: v).font(.bt(size: 16)).textFieldStyle(.oldBox)
+            if !err.isEmpty { Text(err).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
         }
     }
     // 용량 때문에 넉 장까지 (옛 앱 spotPhoto)
@@ -1142,7 +1142,7 @@ private struct BerthPickView: View {
                         Button {
                             err = nil
                             gps(false)
-                        } label: { Text(I18n.t("현재 위치로")).font(.system(size: 16)).frame(minHeight: 52) }
+                        } label: { Text(I18n.t("현재 위치로")).font(.bt(size: 16)).frame(minHeight: 52) }
                             .buttonStyle(.mr).frame(maxWidth: .infinity)
                         Spacer(minLength: 40)
                     }.padding(.horizontal, 12)
@@ -1198,13 +1198,13 @@ private struct BerthDepthView: View {
                     } else {
                         (Text(Rich.safe(I18n.t("수심계 값은 <b>측정한 시점의 수위 기준</b>입니다. 만조 때 측정한 값을 그대로 입력하면 저조 때 좌초할 수 있습니다.")))
                          + Text("\n" + I18n.t("측정값과 측정 시각을 입력하면 그 시각")) + Text(I18n.t("조위를 빼서")).fontWeight(.bold) + Text(" " + I18n.t("저조위 기준으로 환산합니다.")))
-                            .font(.system(size: 14)).foregroundStyle(Sem.cur.muted).padding(.top, 8)
+                            .font(.bt(size: 14)).foregroundStyle(Sem.cur.muted).padding(.top, 8)
                         Text(I18n.t("수심계 표시값")).fontWeight(.bold)
                         HStack(spacing: 6) {
                             Spacer(minLength: 0)
                             stepBtn("−1") { raw = (max(0, raw - 1) * 10).rounded() / 10 }
                             stepBtn("−0.1") { raw = (max(0, raw - 0.1) * 10).rounded() / 10 }
-                            Text(Oth.nU(r1(raw), "m")).font(.system(size: 26, weight: .bold)).frame(minWidth: 88)
+                            Text(Oth.nU(r1(raw), "m")).font(.bt(size: 26, weight: .bold)).frame(minWidth: 88)
                             stepBtn("+0.1") { raw = ((raw + 0.1) * 10).rounded() / 10 }
                             stepBtn("+1") { raw = ((raw + 1) * 10).rounded() / 10 }
                             Spacer(minLength: 0)
@@ -1229,19 +1229,19 @@ private struct BerthDepthView: View {
                         if let ta {
                             (Text(I18n.t("가까운 조위관측소")) + Text(Names.nameFor(ta.spot)).fontWeight(.bold) + Text(" · \(Int(ta.dist.rounded()))km\n")
                              + Text(I18n.tsub("측정값 {raw}m에서 그 시각의 조위 {v}m를 뺍니다.", ["v": String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), ta.v), "raw": r1(raw)])))
-                                .font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
+                                .font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                             if ta.dist > 50 {
                                 Text(I18n.tsub("가장 가까운 조위관측소가 {km}km 떨어져 있습니다. 해도 수심과 함께 확인해 주세요.", ["km": Int(ta.dist.rounded())]))
-                                    .font(.system(size: 14)).foregroundStyle(Sem.cur.amber)
+                                    .font(.bt(size: 14)).foregroundStyle(Sem.cur.amber)
                             }
-                            Text(I18n.tsub("저조위 기준 {v}", ["v": low == nil ? "—" : Oth.nU(r1(low!), "m")])).font(.system(size: 30, weight: .bold))
+                            Text(I18n.tsub("저조위 기준 {v}", ["v": low == nil ? "—" : Oth.nU(r1(low!), "m")])).font(.bt(size: 30, weight: .bold))
                                 .foregroundStyle(col).frame(maxWidth: .infinity)
-                            if let low, low < 0 { Text(I18n.t("계산 결과가 0보다 작습니다. 측정값이나 측정 시각을 다시 확인해 주세요.")).font(.system(size: 14)).foregroundStyle(Sem.cur.red) }
+                            if let low, low < 0 { Text(I18n.t("계산 결과가 0보다 작습니다. 측정값이나 측정 시각을 다시 확인해 주세요.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.red) }
                         } else {
                             (Text(Rich.safe(I18n.t("이 위치·이 시각은 조위 자료가 없어 <b>환산할 수 없습니다</b>.")))
                              + Text("\n" + I18n.t("관측소 자료가 없는 해역이거나, 측정 시각이 자료 기간을 벗어났습니다. 임의의 값을 넣으면 좌초 위험이 있어 비워 둡니다."))
                              + Text("\n" + I18n.t("수심을 직접 입력하고, 기준을 아시면 '저조위 기준'을 눌러 주세요.")))
-                                .font(.system(size: 14)).foregroundStyle(Sem.cur.red)
+                                .font(.bt(size: 14)).foregroundStyle(Sem.cur.red)
                         }
                     }
                     Spacer().frame(height: 24)

@@ -337,9 +337,9 @@ struct CalView: View {
             VStack(alignment: .leading, spacing: 0) {
                 // 머리 — 달 넘기기 · 오늘
                 HStack(spacing: 0) {
-                    Button { move(-1) } label: { Text("‹").font(.system(size: 26)).foregroundStyle(sem.text).frame(width: 44, height: 44) }
-                    Text(Cal.title(Y, M)).font(.system(size: 19, weight: .heavy)).foregroundStyle(th).lineLimit(1)
-                    Button { move(1) } label: { Text("›").font(.system(size: 26)).foregroundStyle(sem.text).frame(width: 44, height: 44) }
+                    Button { move(-1) } label: { Text("‹").font(.bt(size: 26)).foregroundStyle(sem.text).frame(width: 44, height: 44) }
+                    Text(Cal.title(Y, M)).font(.bt(size: 19, weight: .heavy)).foregroundStyle(th).lineLimit(1)
+                    Button { move(1) } label: { Text("›").font(.bt(size: 26)).foregroundStyle(sem.text).frame(width: 44, height: 44) }
                     Spacer()
                     Button(I18n.t("오늘")) { ym = String(td.prefix(7)); sel = td }.buttonStyle(.mr)
                 }.padding(.leading, 6).padding(.trailing, 14).padding(.top, 6)
@@ -349,7 +349,7 @@ struct CalView: View {
                     HStack(spacing: 1) {
                         ForEach(Array(Cal.dow().enumerated()), id: \.offset) { i, n in
                             let w = Cal.dowReal(i)
-                            Text(n).font(.system(size: 11, weight: .bold)).foregroundStyle(w == 0 ? sun : w == 6 ? sat : sem.muted)
+                            Text(n).font(.bt(size: 11, weight: .bold)).foregroundStyle(w == 0 ? sun : w == 6 ? sat : sem.muted)
                                 .frame(maxWidth: .infinity).padding(.vertical, 5).background(sem.bg)
                         }
                     }
@@ -364,21 +364,21 @@ struct CalView: View {
                                     let its = byDay[ds] ?? []
                                     VStack(spacing: 0) {
                                         if ds == td {
-                                            Text("\(d)").font(.system(size: 13, weight: .bold)).foregroundStyle(sem.bg).frame(width: 21, height: 21).background(Circle().fill(th))
+                                            Text("\(d)").font(.bt(size: 13, weight: .bold)).foregroundStyle(sem.bg).frame(width: 21, height: 21).background(Circle().fill(th))
                                         } else {
-                                            Text("\(d)").font(.system(size: 13, weight: .bold)).foregroundStyle(w == 0 ? sun : w == 6 ? sat : sem.text).frame(maxWidth: .infinity)
+                                            Text("\(d)").font(.bt(size: 13, weight: .bold)).foregroundStyle(w == 0 ? sun : w == 6 ? sat : sem.text).frame(maxWidth: .infinity)
                                         }
-                                        Text(Moon.tideName(ds, style)).font(.system(size: 9)).foregroundStyle(OldColor.of(0x6E8497, look)).lineLimit(1)
+                                        Text(Moon.tideName(ds, style)).font(.bt(size: 9)).foregroundStyle(OldColor.of(0x6E8497, look)).lineLimit(1)
                                             .frame(maxWidth: .infinity, minHeight: 12)
                                         ForEach(Array(its.prefix(2).enumerated()), id: \.offset) { _, r in
                                             HStack(spacing: 0) {
                                                 Rectangle().fill(OldColor.of(Cal.KINDS[r.kind]!.0, look)).frame(width: 3)
-                                                Text(r.title).font(.system(size: 9.5)).foregroundStyle(sem.text).lineLimit(1).padding(.horizontal, 3).padding(.vertical, 1)
+                                                Text(r.title).font(.bt(size: 9.5)).foregroundStyle(sem.text).lineLimit(1).padding(.horizontal, 3).padding(.vertical, 1)
                                                 Spacer(minLength: 0)
                                             }.background(sf2).clipShape(RoundedRectangle(cornerRadius: 2)).padding(.horizontal, 1).padding(.top, 1.5)
                                         }
                                         if its.count > 2 {
-                                            Text(I18n.tsub("{n}건 더", ["n": its.count - 2])).font(.system(size: 9)).foregroundStyle(sem.muted)
+                                            Text(I18n.tsub("{n}건 더", ["n": its.count - 2])).font(.bt(size: 9)).foregroundStyle(sem.muted)
                                                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4).padding(.vertical, 1)
                                         }
                                         Spacer(minLength: 0)
@@ -409,7 +409,7 @@ struct CalView: View {
                         if !err.isEmpty { Say.tell(I18n.t("파일로 저장하지 못했습니다.") + "\n\n" + err, kind: "bad") }
                         else { Say.tell(I18n.t("구글 · 아이폰 캘린더에 추가할 수 있습니다"), kind: "good") }
                     }.buttonStyle(.mr)
-                    Text(I18n.t("구글 · 아이폰 캘린더에 추가할 수 있습니다")).font(.system(size: 11)).foregroundStyle(sem.muted)
+                    Text(I18n.t("구글 · 아이폰 캘린더에 추가할 수 있습니다")).font(.bt(size: 11)).foregroundStyle(sem.muted)
                 }.padding(.horizontal, 14).padding(.top, 12)
                 // 고른 날 — 그 날 것을 다 펼치고, 새로 만드는 길을 둔다
                 if !sel.isEmpty {
@@ -417,20 +417,20 @@ struct CalView: View {
                     let nm = Moon.tideName(sel, style), mark = Moon.tideMark(sel, style), sd = Cal.dowName(sel)
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(spacing: 7) {
-                            Text(sel + (sd.isEmpty ? "" : " (\(sd))")).font(.system(size: 16, weight: .heavy)).foregroundStyle(th)
-                            if !nm.isEmpty { Text(nm).font(.system(size: 12)).padding(.horizontal, 8).padding(.vertical, 2).overlay(Capsule().stroke(bd)) }
-                            if !mark.isEmpty { Text(mark).font(.system(size: 12)).foregroundStyle(th).padding(.horizontal, 8).padding(.vertical, 2).background(Capsule().fill(acs)) }
+                            Text(sel + (sd.isEmpty ? "" : " (\(sd))")).font(.bt(size: 16, weight: .heavy)).foregroundStyle(th)
+                            if !nm.isEmpty { Text(nm).font(.bt(size: 12)).padding(.horizontal, 8).padding(.vertical, 2).overlay(Capsule().stroke(bd)) }
+                            if !mark.isEmpty { Text(mark).font(.bt(size: 12)).foregroundStyle(th).padding(.horizontal, 8).padding(.vertical, 2).background(Capsule().fill(acs)) }
                         }.padding(.bottom, 8)
-                        if its.isEmpty { Text(I18n.t("이 날짜에 추가")).font(.system(size: 13)).foregroundStyle(sem.muted).padding(.vertical, 8).padding(.horizontal, 2) }
+                        if its.isEmpty { Text(I18n.t("이 날짜에 추가")).font(.bt(size: 13)).foregroundStyle(sem.muted).padding(.vertical, 8).padding(.horizontal, 2) }
                         ForEach(Array(its.enumerated()), id: \.offset) { _, r in
                             Rectangle().fill(bd2).frame(height: 1)
                             HStack(spacing: 8) {
                                 RoundedRectangle(cornerRadius: 2).fill(OldColor.of(Cal.KINDS[r.kind]!.0, look)).frame(width: 3, height: 17)
-                                Text(I18n.t(Cal.KINDS[r.kind]!.1)).font(.system(size: 11)).foregroundStyle(sem.muted).frame(minWidth: 52, alignment: .leading)
-                                if !r.time.isEmpty { Text(Cal.hm(r.time)).font(.system(size: 12).monospacedDigit()).foregroundStyle(th) }
-                                Text(r.title).font(.system(size: 14)).foregroundStyle(sem.text).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                                Text(I18n.t(Cal.KINDS[r.kind]!.1)).font(.bt(size: 11)).foregroundStyle(sem.muted).frame(minWidth: 52, alignment: .leading)
+                                if !r.time.isEmpty { Text(Cal.hm(r.time)).font(.bt(size: 12).monospacedDigit()).foregroundStyle(th) }
+                                Text(r.title).font(.bt(size: 14)).foregroundStyle(sem.text).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                                 Button { Cal.phone(r, boatName) } label: {
-                                    Text(I18n.t("달력에 추가")).font(.system(size: 11)).foregroundStyle(sem.muted).padding(.horizontal, 9).padding(.vertical, 4)
+                                    Text(I18n.t("달력에 추가")).font(.bt(size: 11)).foregroundStyle(sem.muted).padding(.horizontal, 9).padding(.vertical, 4)
                                         .frame(minHeight: 30).overlay(RoundedRectangle(cornerRadius: 12).stroke(bd))
                                 }.buttonStyle(.borderless)
                             }
@@ -449,7 +449,7 @@ struct CalView: View {
                     .background(RoundedRectangle(cornerRadius: 15).fill(sf))
                     .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 20)
                 } else if rows.isEmpty {
-                    Text(I18n.t("이 달에는 아무것도 없습니다")).font(.system(size: 13)).foregroundStyle(sem.muted).padding(16)
+                    Text(I18n.t("이 달에는 아무것도 없습니다")).font(.bt(size: 13)).foregroundStyle(sem.muted).padding(16)
                 }
             }
         }

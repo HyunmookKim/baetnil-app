@@ -663,7 +663,7 @@ struct StowPlan: View {
                             Text(pre) + Text(mv.nameOf(it)).bold().foregroundColor(OldColor.of(0xD8F5E6, look)) + Text(post)
                         } else { Text(I18n.t("옮길 칸을 도면에서 눌러 주세요")) }
                     }
-                    .font(.system(size: 14)).foregroundStyle(OldColor.of(0x8FE0B4, look)).multilineTextAlignment(.center)
+                    .font(.bt(size: 14)).foregroundStyle(OldColor.of(0x8FE0B4, look)).multilineTextAlignment(.center)
                     Button(I18n.t("취소")) { mv.cancel() }.buttonStyle(.mr)
                 }
                 .frame(maxWidth: .infinity).padding(.horizontal, 12).padding(.vertical, 11)
@@ -760,12 +760,12 @@ struct StowPlan: View {
                      + Text(I18n.t("청록색 칸 = 물품 있음")).foregroundColor(OldColor.of(0xA8ECD1, look)) + Text(" · ").foregroundColor(base)
                      + Text(I18n.t("점선=벽면·선반")).foregroundColor(OldColor.of(0xC6DEEE, look)) + Text(" · ").foregroundColor(base)
                      + Text(I18n.t("연보라=2층(갑판)")).foregroundColor(OldColor.of(0xDAD6F5, look)))
-                        .font(.system(size: 11)).lineSpacing(11 * 0.7).multilineTextAlignment(.center)
+                        .font(.bt(size: 11)).lineSpacing(11 * 0.7).multilineTextAlignment(.center)
                     }
                     // 평면도 없이 칸만 그려 둔 배 — 도면 고르는 길을 한 줄로 남긴다 (옛 앱 fpNoneSync)
                     if ready && pic == nil {
                         HStack {
-                            Text(I18n.t("평면도 없이 그리는 중입니다.")).font(.system(size: 11)).foregroundStyle(base)
+                            Text(I18n.t("평면도 없이 그리는 중입니다.")).font(.bt(size: 11)).foregroundStyle(base)
                             if !locked { Button(I18n.t("도면 선택")) { if canEdit() { pick = "builtin" } }.buttonStyle(.borderless) }
                         }.padding(.top, 4)
                     }
@@ -898,7 +898,7 @@ private struct LockerBox: View {
                 if flash && flashOn { c.stroke(outline(-1.5), with: .color(white), lineWidth: 3) }
             }
             Text((l.s("label") ?? "") + (n > 0 ? " (\(n))" : "") + (mv && from ? " ←" : ""))
-                .font(.system(size: 6.4)).foregroundStyle(mv && from ? OldColor.of(0xD9AE63, look) : label).lineLimit(1).fixedSize()
+                .font(.bt(size: 6.4)).foregroundStyle(mv && from ? OldColor.of(0xD9AE63, look) : label).lineLimit(1).fixedSize()
                 .shadow(color: .black, radius: 1.5, x: 0, y: 1)
                 .padding(.top, shape == "tri" ? bh * 0.4 : 1).padding(.horizontal, 1).padding(.bottom, 1)
                 .frame(width: bw, height: bh)
@@ -919,15 +919,15 @@ private struct Marks: View {
     var body: some View {
         let c = OldColor.of(0x4A8AB5, look)
         ZStack(alignment: .topLeading) {
-            Text(I18n.t("▲ 선수")).font(.system(size: 9)).foregroundStyle(c).fixedSize()
+            Text(I18n.t("▲ 선수")).font(.bt(size: 9)).foregroundStyle(c).fixedSize()
                 .frame(width: mw, alignment: .center).offset(y: -2)
-            Text(I18n.t("선미 ▼")).font(.system(size: 9)).foregroundStyle(c).fixedSize()
+            Text(I18n.t("선미 ▼")).font(.bt(size: 9)).foregroundStyle(c).fixedSize()
                 .frame(width: mw, height: mh, alignment: .bottom).offset(y: 15)
-            Text(I18n.t("좌현")).font(.system(size: 9)).foregroundStyle(c).fixedSize()
+            Text(I18n.t("좌현")).font(.bt(size: 9)).foregroundStyle(c).fixedSize()
                 .rotationEffect(.degrees(-90)).offset(x: -5, y: mh * 0.48)
-            Text(I18n.t("우현")).font(.system(size: 9)).foregroundStyle(c).fixedSize()
+            Text(I18n.t("우현")).font(.bt(size: 9)).foregroundStyle(c).fixedSize()
                 .rotationEffect(.degrees(90)).frame(width: mw, alignment: .trailing).offset(x: 5, y: mh * 0.48)
-            Text(I18n.t("── 2층 (갑판) ──")).font(.system(size: 8)).kerning(2).foregroundStyle(OldColor.of(0x6A4A9A, look)).fixedSize()
+            Text(I18n.t("── 2층 (갑판) ──")).font(.bt(size: 8)).kerning(2).foregroundStyle(OldColor.of(0x6A4A9A, look)).fixedSize()
                 .frame(width: mw, alignment: .center).offset(y: mh * 0.82)
         }
         .frame(width: mw, height: mh, alignment: .topLeading)
@@ -938,7 +938,7 @@ private struct ZoomBtn: View {
     let label: String, desc: String, look: String, act: () -> Void
     var body: some View {
         Button(action: act) {
-            Text(label).font(.system(size: 17, weight: .bold)).foregroundStyle(OldColor.of(0xD6E2EC, look))
+            Text(label).font(.bt(size: 17, weight: .bold)).foregroundStyle(OldColor.of(0xD6E2EC, look))
                 .frame(width: 42, height: 42)
                 .background(OldColor.of(0x081521, 0.82, look), in: RoundedRectangle(cornerRadius: 9))
                 .overlay(RoundedRectangle(cornerRadius: 9).stroke(OldColor.of(0x1B2E3E, look), lineWidth: 1))
@@ -968,7 +968,7 @@ private struct LockerPanel: View {
                 if box != nil { Button("‹") { mv.inBox = nil; open = nil }.font(.title2) }
                 VStack(alignment: .leading) {
                     Text(box != nil ? zl : I18n.t(l.s("zone") ?? "") + " · " + I18n.t(l.b("deck2") ? "2층" : "1층"))
-                        .font(.system(size: 12)).foregroundStyle(OldColor.of(0x9DB3C6, look))
+                        .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x9DB3C6, look))
                     Text(box != nil ? "📦 " + (box!.s("name") ?? "") : I18n.t(l.s("label") ?? "")).fontWeight(.bold)
                 }
                 Spacer()
@@ -978,7 +978,7 @@ private struct LockerPanel: View {
             if mv.pickOn { Text(I18n.tsub("{n}개 선택", ["n": mv.pickSet.count])).bold().padding(.vertical, 6) }
             List {
                 if list.isEmpty {
-                    Text(I18n.t("등록된 물품 없음")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x2A4A6A, look))
+                    Text(I18n.t("등록된 물품 없음")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x2A4A6A, look))
                         .frame(maxWidth: .infinity).padding(.top, 14).listRowBackground(Color.clear)
                 }
                 ForEach(list) { it in
@@ -1002,7 +1002,7 @@ private struct LockerPanel: View {
             }
             Text(I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", ["a": items.count, "b": lockers.count])
                  + (stray > 0 ? " · " + I18n.tsub("미배치 {n}개", ["n": stray]) : ""))
-                .font(.system(size: 11)).foregroundStyle(Sem.cur.muted).padding(.top, 6)
+                .font(.bt(size: 11)).foregroundStyle(Sem.cur.muted).padding(.top, 6)
         }
         .padding(16)
         .presentationDetents([.fraction(0.86)])
@@ -1040,17 +1040,17 @@ struct DgPick: View {
         let look = store.theme
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(I18n.t(map == "side" ? (lib ? "공개 측면도 선택" : "기본 측면도 선택") : (lib ? "공개 평면도 선택" : "기본 평면도 선택"))).font(.system(size: 15, weight: .bold)).foregroundStyle(OldColor.of(0xC8DFF0, look))
+                Text(I18n.t(map == "side" ? (lib ? "공개 측면도 선택" : "기본 측면도 선택") : (lib ? "공개 평면도 선택" : "기본 평면도 선택"))).font(.bt(size: 15, weight: .bold)).foregroundStyle(OldColor.of(0xC8DFF0, look))
                 Spacer()
-                Button(action: onClose) { Text("×").font(.system(size: 20)) }
+                Button(action: onClose) { Text("×").font(.bt(size: 20)) }
             }
             .padding(.horizontal, 16).padding(.vertical, 13)
             .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x1E3A5A, look)).frame(height: 1) }
             Text(I18n.t(lib ? "다른 사용자가 공개한 도면입니다 · 칸은 포함되지 않습니다" : "선택한 뒤 \"칸 그리기\"로 내 배에 맞게 칸을 그리시면 됩니다"))
-                .font(.system(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, look)).padding(.horizontal, 16).padding(.top, 8)
+                .font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, look)).padding(.horizontal, 16).padding(.top, 8)
             if let e = err { Text(e).foregroundStyle(OldColor.of(0xE4756A, look)).padding(16) }
             if let list = cards, list.isEmpty {
-                Text(I18n.t("보여드릴 도면이 없습니다")).font(.system(size: 13.5)).foregroundStyle(OldColor.of(0x8A97A8, look))
+                Text(I18n.t("보여드릴 도면이 없습니다")).font(.bt(size: 13.5)).foregroundStyle(OldColor.of(0x8A97A8, look))
                     .frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.vertical, 40)
             }
             if let list = cards {
@@ -1062,12 +1062,12 @@ struct DgPick: View {
                                     ZStack {
                                         OldColor.of(0x060C12, look)
                                         if let p = pics[d.key] { PicView(pic: p).padding(6) }
-                                        else { Text(I18n.t("불러오는 중…")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x5D7488, look)) }
+                                        else { Text(I18n.t("불러오는 중…")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x5D7488, look)) }
                                     }.frame(height: 250)
-                                    Text(I18n.t(d.name)).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(OldColor.of(0xDFE8F2, look))
+                                    Text(I18n.t(d.name)).font(.bt(size: 13.5, weight: .semibold)).foregroundStyle(OldColor.of(0xDFE8F2, look))
                                         .multilineTextAlignment(.leading).padding(.horizontal, 11).padding(.vertical, 9)
                                     if !d.sub.isEmpty {
-                                        Text(I18n.t(d.sub)).font(.system(size: 11.5)).foregroundStyle(OldColor.of(d.mine ? 0x7AEFAA : 0x8A97A8, look))
+                                        Text(I18n.t(d.sub)).font(.bt(size: 11.5)).foregroundStyle(OldColor.of(d.mine ? 0x7AEFAA : 0x8A97A8, look))
                                             .padding(.horizontal, 11).padding(.bottom, 10)
                                     }
                                 }

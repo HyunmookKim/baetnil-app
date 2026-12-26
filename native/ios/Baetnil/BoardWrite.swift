@@ -41,13 +41,13 @@ struct PostWrite: View {
     private var form: some View {
         VStack(alignment: .leading, spacing: 12) {
             PickField(label: "말머리", opts: Board.KINDS.filter { $0.v != "notice" || Board.canNotice(b) }, cur: kind) { kind = $0 }
-            Text(I18n.t("제목")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t("제목"), text: $title).font(.system(size: 16)).textFieldStyle(.oldBox)
-            if !err.isEmpty { Text(err).font(.system(size: 12)).foregroundStyle(Sem.cur.red) }
-            Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(I18n.t("제목")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+            TextField(I18n.t("제목"), text: $title).font(.bt(size: 16)).textFieldStyle(.oldBox)
+            if !err.isEmpty { Text(err).font(.bt(size: 12)).foregroundStyle(Sem.cur.red) }
+            Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
             RichEdit(doc: doc, placeholder: I18n.t("내용을 입력해 주세요"))
             PickField(label: "외부 공개", opts: Self.PUBS, cur: pub) { pub = $0 }
-            if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+            if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
             if p != nil {
                 Button { del() } label: { Text(I18n.t("글 삭제")).foregroundStyle(Sem.cur.red).frame(maxWidth: .infinity) }.buttonStyle(.mr)
             }
@@ -124,10 +124,10 @@ struct CommentWrite: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 6) {
-                Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-                TextField(I18n.t("댓글을 입력해 주세요"), text: $v, axis: .vertical).lineLimit(3...8).font(.system(size: 16))
+                Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                TextField(I18n.t("댓글을 입력해 주세요"), text: $v, axis: .vertical).lineLimit(3...8).font(.bt(size: 16))
                     .textFieldStyle(.oldBox)
-                if !err.isEmpty { Text(err).font(.system(size: 12)).foregroundStyle(Sem.cur.red) }
+                if !err.isEmpty { Text(err).font(.bt(size: 12)).foregroundStyle(Sem.cur.red) }
                 Spacer()
             }
             .padding(16)

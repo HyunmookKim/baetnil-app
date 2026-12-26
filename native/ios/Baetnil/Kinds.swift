@@ -430,7 +430,7 @@ enum Kinds {
     static func reviewFoot(_ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 6) {
             RvMates(o: o)
-            Text(rvFullLine(o)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(rvFullLine(o)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
         })
     }
     // 옛 rvFull — 별점 · 얼마나 써 봤나 · 써 보니(20자 이상) · 아쉬운 점 · 사진, 0~5
@@ -486,7 +486,7 @@ enum Kinds {
                 if edit { SuggestMenu(list: Pub.TRIP_KINDS, tr: true) { v in set(o.with(["kind": v])) } }
                 if warn {
                     Text(I18n.tsub("출발항에서 {n}해리를 넘습니다. 원거리 수상레저활동 신고 대상입니다 (해양경찰서).", ["n": String(Pub.TRIP_FAR_NM)]))
-                        .font(.system(size: 13)).foregroundStyle(Sem.cur.amber).padding(.bottom, 8)
+                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.amber).padding(.bottom, 8)
                 }
                 PubUi.posRow(o, edit, set)
             })
@@ -623,7 +623,7 @@ private struct RvMates: View {
     var body: some View {
         let key = Pub.prodKey(o.s("maker"), o.s("model"))
         Group {
-            if !key.isEmpty { Text(line(key)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+            if !key.isEmpty { Text(line(key)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
         }
         .onAppear { all.watch(st.boat?.id, "reviews") }
     }

@@ -16,7 +16,7 @@ private struct NChip: View {
     let s: String
     let look: String
     var body: some View {
-        Text(s).font(.system(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, look)).lineLimit(1)
+        Text(s).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, look)).lineLimit(1)
             .padding(.horizontal, 9).padding(.vertical, 3)
             .background(Capsule().fill(OldColor.of(0x132633, look)))
             .overlay(Capsule().stroke(OldColor.of(0x22323F, look), lineWidth: 1))
@@ -29,7 +29,7 @@ private struct NLinkBtn: View {
     let on: () -> Void
     var body: some View {
         Button(action: on) {
-            Text(s).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(OldColor.of(0xD6E2EC, look))
+            Text(s).font(.bt(size: 12.5, weight: .semibold)).foregroundStyle(OldColor.of(0xD6E2EC, look))
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .overlay(Capsule().stroke(OldColor.of(0x1B2E3E, look), lineWidth: 1))
         }.buttonStyle(.plain)
@@ -76,7 +76,7 @@ private struct NoneText: View {
     let look: String
     var left = false
     var body: some View {
-        Text(s).font(.system(size: 12.5)).lineSpacing(5).foregroundStyle(OldColor.of(0x7C93A8, look))
+        Text(s).font(.bt(size: 12.5)).lineSpacing(5).foregroundStyle(OldColor.of(0x7C93A8, look))
             .multilineTextAlignment(left ? .leading : .center)
             .frame(maxWidth: .infinity, alignment: left ? .leading : .center)
             .padding(.horizontal, 20).padding(.top, 26)
@@ -120,9 +120,9 @@ struct NewsView: View {
                     ForEach([("kr", News.homeName(), nNew(mine)), ("ww", I18n.t("세계 소식"), nNew(world)), ("sr", I18n.t("연재"), 0)], id: \.0) { k, n, cnt in
                         Button { sub = k; nw.newsSub = k; tr.newsReset() } label: {
                             HStack(spacing: 5) {
-                                Text(n).font(.system(size: 15)).foregroundStyle(sub == k ? th : tm)
+                                Text(n).font(.bt(size: 15)).foregroundStyle(sub == k ? th : tm)
                                 if cnt > 0 {
-                                    Text("\(cnt)").font(.system(size: 10)).foregroundStyle(OldColor.of(0xBFE6FF, look)).padding(.horizontal, 5)
+                                    Text("\(cnt)").font(.bt(size: 10)).foregroundStyle(OldColor.of(0xBFE6FF, look)).padding(.horizontal, 5)
                                         .background(RoundedRectangle(cornerRadius: 7).fill(OldColor.of(0x1A4A7A, look)))
                                         .overlay(RoundedRectangle(cornerRadius: 7).stroke(OldColor.of(0x2A6AA0, look), lineWidth: 1))
                                 }
@@ -143,7 +143,7 @@ struct NewsView: View {
                         CatBar { cats = true }
                         if !world.isEmpty {
                             Text(I18n.tsub("마지막 수집 {d} · {n}건", ["d": localDate(J(o: nw.news ?? [:]).s("updated")), "n": world.count]))
-                                .font(.system(size: 11)).foregroundStyle(td).padding(.horizontal, 18).padding(.top, 12)
+                                .font(.bt(size: 11)).foregroundStyle(td).padding(.horizontal, 18).padding(.top, 12)
                             NewsTrBar(rows: world).task(id: world.count) { tr.newsAuto(world) }
                             byDay(world, look) { n in wwRow(n, look) }
                         } else { NoneText(s: I18n.t("아직 수집된 뉴스가 없습니다.") + "\n" + I18n.t("잠시 후 다시 확인해 주세요."), look: look) }
@@ -214,7 +214,7 @@ struct NewsView: View {
         ForEach(days, id: \.0) { d, list in
             let n = list.filter { News.isNew($0, seenAt) }.count
             HStack(spacing: 10) {
-                Text(d == today ? I18n.t("오늘") : d == yest ? I18n.t("어제") : d).font(.system(size: 11.5, weight: .heavy)).kerning(1.1)
+                Text(d == today ? I18n.t("오늘") : d == yest ? I18n.t("어제") : d).font(.bt(size: 11.5, weight: .heavy)).kerning(1.1)
                     .foregroundStyle(OldColor.of(0xA8BCCC, look))
                 if n > 0 { NChip(s: I18n.tsub("신규 {n}", ["n": n]), look: look) }
             }.padding(.horizontal, 18).padding(.top, 16)
@@ -227,11 +227,11 @@ struct NewsView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 if News.isNew(n, seenAt) { NChip(s: I18n.t("신규"), look: look) }
-                Text(tr.newsShow(News.title(n))).font(.system(size: 14, weight: .semibold)).lineSpacing(3).foregroundStyle(OldColor.of(0xF1F7FC, look))
+                Text(tr.newsShow(News.title(n))).font(.bt(size: 14, weight: .semibold)).lineSpacing(3).foregroundStyle(OldColor.of(0xF1F7FC, look))
             }
             HStack {
                 let press = n.s("press") ?? ""
-                Text((n.s("source") ?? "") + (press.isEmpty ? "" : " · " + press)).font(.system(size: 11)).foregroundStyle(OldColor.of(0x6B8298, look))
+                Text((n.s("source") ?? "") + (press.isEmpty ? "" : " · " + press)).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x6B8298, look))
                 Spacer()
                 NLinkBtn(s: I18n.t("원문"), look: look) { openLink(n.s("link")) }
             }
@@ -244,14 +244,14 @@ struct NewsView: View {
             HStack(alignment: .top, spacing: 8) {
                 HStack(spacing: 6) {
                     if News.isNew(n, seenAt) { NChip(s: I18n.t("신규"), look: look) }
-                    Text(tr.newsShow(News.title(n))).font(.system(size: 15, weight: .semibold)).lineSpacing(4).foregroundStyle(OldColor.of(0xF1F7FC, look))
+                    Text(tr.newsShow(News.title(n))).font(.bt(size: 15, weight: .semibold)).lineSpacing(4).foregroundStyle(OldColor.of(0xF1F7FC, look))
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 if let cat = n.s("cat"), !cat.isEmpty { NChip(s: News.catName(cat), look: look) }
             }
             let sm = News.sum(n)
-            if !sm.isEmpty { Text(tr.newsShow(sm)).font(.system(size: 12.5)).lineSpacing(5).foregroundStyle(OldColor.of(0x9BA1A9, look)).padding(.top, 7).padding(.bottom, 10) }
+            if !sm.isEmpty { Text(tr.newsShow(sm)).font(.bt(size: 12.5)).lineSpacing(5).foregroundStyle(OldColor.of(0x9BA1A9, look)).padding(.top, 7).padding(.bottom, 10) }
             HStack {
-                Text(n.s("source") ?? "").font(.system(size: 11)).foregroundStyle(OldColor.of(0x6B8298, look))
+                Text(n.s("source") ?? "").font(.bt(size: 11)).foregroundStyle(OldColor.of(0x6B8298, look))
                 Spacer()
                 NLinkBtn(s: I18n.t("원문 보기"), look: look) { openLink(n.s("link")) }
             }
@@ -273,9 +273,9 @@ struct NewsView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .bottom) {
                         let gName = g.items.first.map { tr.row("series", $0.id, "sname", g.name) } ?? g.name
-                        Text(gName.isEmpty ? I18n.t("연재에 포함되지 않은 글") : gName).font(.system(size: 13.5, weight: .heavy)).foregroundStyle(OldColor.of(0xD6E2EC, look))
+                        Text(gName.isEmpty ? I18n.t("연재에 포함되지 않은 글") : gName).font(.bt(size: 13.5, weight: .heavy)).foregroundStyle(OldColor.of(0xD6E2EC, look))
                         Spacer()
-                        Text(I18n.tsub("{n}편@@개수", ["n": g.items.count])).font(.system(size: 11)).foregroundStyle(td)
+                        Text(I18n.tsub("{n}편@@개수", ["n": g.items.count])).font(.bt(size: 11)).foregroundStyle(td)
                         SubBtn(name: g.name)
                     }.padding(.horizontal, 22).padding(.bottom, 6)
                     ForEach(Array(g.items.enumerated()), id: \.offset) { _, x in
@@ -283,10 +283,10 @@ struct NewsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 6) {
                                     if let no = x.s("no"), !no.isEmpty, no != "0" { NChip(s: I18n.tsub("{n}편", ["n": noStr(no)]), look: look) }
-                                    Text(tr.row("series", x.id, "title", x.s("title"))).font(.system(size: 16, weight: .semibold)).foregroundStyle(OldColor.of(0xF1F7FC, look)).multilineTextAlignment(.leading)
+                                    Text(tr.row("series", x.id, "title", x.s("title"))).font(.bt(size: 16, weight: .semibold)).foregroundStyle(OldColor.of(0xF1F7FC, look)).multilineTextAlignment(.leading)
                                 }
                                 let meta = [x.s("author") ?? "", x.s("source") ?? "", String((x.s("date") ?? "").prefix(10))].filter { !$0.isEmpty }.joined(separator: " · ")
-                                if !meta.isEmpty { Text(meta).font(.system(size: 12.5)).foregroundStyle(OldColor.of(0x8098AD, look)) }
+                                if !meta.isEmpty { Text(meta).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8098AD, look)) }
                             }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18).padding(.vertical, 15).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                         NDivider(look: look)
@@ -301,12 +301,12 @@ struct NewsView: View {
         let tx = OldColor.of(0x7C93A8, look)
         VStack(alignment: .leading, spacing: 8) {
             if !asked.isEmpty {
-                Text(I18n.t("연재자 신청을 보냈습니다.") + " (" + String(asked.prefix(10)) + ")").font(.system(size: 12.5, weight: .bold)).foregroundStyle(tx)
-                Text(I18n.t("운영자가 확인 후 권한을 켜 드리면 여기에 글쓰기 버튼이 표시됩니다.")).font(.system(size: 12.5)).lineSpacing(5).foregroundStyle(tx)
+                Text(I18n.t("연재자 신청을 보냈습니다.") + " (" + String(asked.prefix(10)) + ")").font(.bt(size: 12.5, weight: .bold)).foregroundStyle(tx)
+                Text(I18n.t("운영자가 확인 후 권한을 켜 드리면 여기에 글쓰기 버튼이 표시됩니다.")).font(.bt(size: 12.5)).lineSpacing(5).foregroundStyle(tx)
                 Button(I18n.t("다시 보내기")) { startApply() }.buttonStyle(.mr)
             } else {
-                Text(Rich.safe(I18n.t("연재는 <b>허락받은 분만</b> 올릴 수 있습니다. 다른 사람의 글을 옮겨 싣는 공간이기 때문입니다."))).font(.system(size: 12.5)).lineSpacing(5).foregroundStyle(tx)
-                Text(I18n.t("직접 쓰신 항해기나 허락을 받아 전재할 글이 있으면 신청해 주세요.")).font(.system(size: 12.5)).lineSpacing(5).foregroundStyle(tx)
+                Text(Rich.safe(I18n.t("연재는 <b>허락받은 분만</b> 올릴 수 있습니다. 다른 사람의 글을 옮겨 싣는 공간이기 때문입니다."))).font(.bt(size: 12.5)).lineSpacing(5).foregroundStyle(tx)
+                Text(I18n.t("직접 쓰신 항해기나 허락을 받아 전재할 글이 있으면 신청해 주세요.")).font(.bt(size: 12.5)).lineSpacing(5).foregroundStyle(tx)
                 Button(I18n.t("연재자 신청")) { startApply() }.buttonStyle(.mr)
             }
         }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.top, 22)
@@ -332,28 +332,28 @@ private struct SeriesApply: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(I18n.t("운영자가 확인한 후 켜 드립니다. 켜지면 뉴스 ▸ 연재에 글쓰기 버튼이 나타납니다.")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
-                    Text(I18n.t("글 종류")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("운영자가 확인한 후 켜 드립니다. 켜지면 뉴스 ▸ 연재에 글쓰기 버튼이 나타납니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("글 종류")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                     ForEach([(true, "직접 쓴 글", "항해기 · 정비기 · 기고"), (false, "옮긴 글", "원작자 허락을 받아 옮긴 글")], id: \.1) { v, n, s in
                         let on = mine == v
                         Button { mine = v } label: {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(I18n.t(n)).font(.system(size: 17, weight: .semibold)).foregroundStyle(.primary)
-                                Text(I18n.t(s)).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
+                                Text(I18n.t(n)).font(.bt(size: 17, weight: .semibold)).foregroundStyle(.primary)
+                                Text(I18n.t(s)).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                             }.frame(maxWidth: .infinity, alignment: .leading).padding(14)
                             .background(RoundedRectangle(cornerRadius: 12).fill(on ? Color.accentColor.opacity(0.18) : Color.clear))
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(on ? Color.accentColor : Color.gray.opacity(0.5), lineWidth: 1))
                             .contentShape(Rectangle())
                         }.buttonStyle(.plain)
                     }
-                    Text(I18n.t("작성할 글 소개")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("작성할 글 소개")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                     ZStack(alignment: .topLeading) {
-                        if about.isEmpty { Text(I18n.t("무엇을 얼마나 쓰실 생각인지 입력해 주세요")).font(.system(size: 17)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 5).padding(.vertical, 8) }
-                        TextEditor(text: $about).font(.system(size: 17)).frame(minHeight: 140).scrollContentBackground(.hidden)
+                        if about.isEmpty { Text(I18n.t("무엇을 얼마나 쓰실 생각인지 입력해 주세요")).font(.bt(size: 17)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 5).padding(.vertical, 8) }
+                        TextEditor(text: $about).font(.bt(size: 17)).frame(minHeight: 140).scrollContentBackground(.hidden)
                     }.padding(6).overlay(RoundedRectangle(cornerRadius: 8).stroke(err ? Sem.cur.red : Color.gray.opacity(0.5), lineWidth: 1))
-                    if err { Text(I18n.t("어떤 글인지 입력해 주세요")).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
-                    Text(I18n.t("그동안 쓰신 글 (선택)")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
-                    TextField("https://…", text: $link).font(.system(size: 17)).textFieldStyle(.oldBox)
+                    if err { Text(I18n.t("어떤 글인지 입력해 주세요")).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
+                    Text(I18n.t("그동안 쓰신 글 (선택)")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
+                    TextField("https://…", text: $link).font(.bt(size: 17)).textFieldStyle(.oldBox)
                         .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 }.padding(16)
             }
@@ -417,31 +417,31 @@ private struct SeriesView: View {
         let td = OldColor.of(0x6B8298, look)
         VStack(spacing: 0) {
             HStack {
-                Text(tr.row("series", x.id, "title", x.s("title"))).font(.system(size: 17, weight: .bold)).foregroundStyle(th).padding(.leading, 8)
+                Text(tr.row("series", x.id, "title", x.s("title"))).font(.bt(size: 17, weight: .bold)).foregroundStyle(th).padding(.leading, 8)
                 Spacer()
                 // ★ 4.120 — 할 일은 머리줄에 모은다. 긴 글 끝까지 내려가지 않아도 닿는다
                 if let onEdit { Button(I18n.t("수정"), action: onEdit) }
                 if let onDel { Button(I18n.t("삭제"), role: .destructive, action: onDel) }
-                Button(action: onClose) { Text("✕").font(.system(size: 20)).padding(8) }
+                Button(action: onClose) { Text("✕").font(.bt(size: 20)).padding(8) }
             }.padding(.horizontal, 8).padding(.vertical, 6)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 8) {
                         if let no = x.s("no"), !no.isEmpty, no != "0" { NChip(s: I18n.tsub("{n}편", ["n": noStr(no)]), look: look) }
                         Text([x.s("author") ?? "", x.s("source") ?? "", String((x.s("date") ?? "").prefix(10))].filter { !$0.isEmpty }.joined(separator: " · "))
-                            .font(.system(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, look))
+                            .font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, look))
                     }.padding(.horizontal, 14).padding(.vertical, 10)
                     // 옛 앱 notiSubBar — 어느 연재인지와 구독 단추
                     SubBar(name: News.seriesName(x))
                     TrBar(coll: "series", id: x.id, src: (x.s("title") ?? "") + " " + (x.s("body") ?? "")).padding(.horizontal, 14)
                     if !News.seriesMine(x) {
                         AlertCard(warn: false, title: I18n.t("원문")) {
-                            if let ot = x.s("origTitle"), !ot.isEmpty { Text(ot).font(.system(size: 13)).foregroundStyle(OldColor.of(0xD6E2EC, look)) }
+                            if let ot = x.s("origTitle"), !ot.isEmpty { Text(ot).font(.bt(size: 13)).foregroundStyle(OldColor.of(0xD6E2EC, look)) }
                             if let l = x.s("link"), !l.isEmpty {
-                                Button { openLink(l) } label: { Text(l).font(.system(size: 11)).underline().foregroundStyle(OldColor.of(0x9CC6E8, look)).multilineTextAlignment(.leading) }
+                                Button { openLink(l) } label: { Text(l).font(.bt(size: 11)).underline().foregroundStyle(OldColor.of(0x9CC6E8, look)).multilineTextAlignment(.leading) }
                                     .buttonStyle(.plain).padding(.top, 7)
                             }
-                            Text(I18n.t("저작권자의 허락을 받아 게재했습니다. 무단 전재를 금합니다.")).font(.system(size: 11)).foregroundStyle(tm).padding(.top, 7)
+                            Text(I18n.t("저작권자의 허락을 받아 게재했습니다. 무단 전재를 금합니다.")).font(.bt(size: 11)).foregroundStyle(tm).padding(.top, 7)
                         }
                     }
                     Blocks(blocks: tv != nil ? tr.blocks(News.seriesBody(x), tv?.s("body")) : News.seriesBody(x))
@@ -450,13 +450,13 @@ private struct SeriesView: View {
                     if let g = News.seriesGroups(rows).first(where: { $0.name == name }), g.items.count >= 2 {
                         VStack(alignment: .leading, spacing: 0) {
                             Rectangle().fill(OldColor.of(0x1F2C38, look)).frame(height: 1)
-                            Text(name.isEmpty ? I18n.t("연재에 포함되지 않은 글") : name).font(.system(size: 12, weight: .bold)).foregroundStyle(td).padding(.top, 14).padding(.bottom, 8)
+                            Text(name.isEmpty ? I18n.t("연재에 포함되지 않은 글") : name).font(.bt(size: 12, weight: .bold)).foregroundStyle(td).padding(.top, 14).padding(.bottom, 8)
                             ForEach(Array(g.items.enumerated()), id: \.offset) { _, z in
                                 let now = z.s("id") == x.s("id")
                                 Button { if !now { onOpen(z) } } label: {
                                     HStack(spacing: 7) {
                                         if let no = z.s("no"), !no.isEmpty, no != "0" { NChip(s: I18n.tsub("{n}편", ["n": noStr(no)]), look: look) }
-                                        Text(z.s("title") ?? "").font(.system(size: 13.5, weight: now ? .heavy : .regular))
+                                        Text(z.s("title") ?? "").font(.bt(size: 13.5, weight: now ? .heavy : .regular))
                                             .foregroundStyle(now ? OldColor.of(0xD6E2EC, look) : OldColor.of(0xC4C8CD, look)).multilineTextAlignment(.leading)
                                         Spacer(minLength: 0)
                                     }.padding(.vertical, 10).padding(.horizontal, 2).contentShape(Rectangle())
@@ -480,7 +480,7 @@ struct AlertCard<Content: View>: View {
     var body: some View {
         let look = st.theme
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).font(.system(size: 13, weight: .medium)).foregroundStyle(OldColor.of(warn ? 0xF0958C : 0xF1F7FC, look)).padding(.bottom, 4)
+            Text(title).font(.bt(size: 13, weight: .medium)).foregroundStyle(OldColor.of(warn ? 0xF0958C : 0xF1F7FC, look)).padding(.bottom, 4)
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -517,13 +517,13 @@ struct WxAlertBox: View {
         }
     }
 
-    private func bodyT(_ s: String, _ look: String) -> some View { Text(s).font(.system(size: 13)).lineSpacing(5).foregroundStyle(OldColor.of(0xD6E2EC, look)) }
+    private func bodyT(_ s: String, _ look: String) -> some View { Text(s).font(.bt(size: 13)).lineSpacing(5).foregroundStyle(OldColor.of(0xD6E2EC, look)) }
     private func foot(_ s: String, _ look: String, link: String? = nil, url: String? = nil, mono: Bool = false) -> some View {
         HStack(alignment: .top, spacing: 0) {
             let tail = (link != nil && !s.isEmpty) ? " · " : ""
-            if !(s + tail).isEmpty { Text(s + tail).font(mono ? .system(size: 11, design: .monospaced) : .system(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, look)) }
+            if !(s + tail).isEmpty { Text(s + tail).font(mono ? .bt(size: 11, design: .monospaced) : .bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, look)) }
             if let link {
-                Button { openLink(url) } label: { Text(link).font(.system(size: 11)).underline().foregroundStyle(OldColor.of(0x9CC6E8, look)) }.buttonStyle(.plain)
+                Button { openLink(url) } label: { Text(link).font(.bt(size: 11)).underline().foregroundStyle(OldColor.of(0x9CC6E8, look)) }.buttonStyle(.plain)
             }
         }.padding(.top, 7)
     }
@@ -558,9 +558,9 @@ struct WxAlertBox: View {
                         let name = News.jwSeaName(z.s("reg"))
                         let orig = [name == z.s("reg") ? "" : (z.s("reg") ?? ""), z.s("kind") ?? "", k.map { $0.en + " [" + $0.sym + "]" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
                         let under = [k.map { $0.how.isEmpty ? "" : I18n.t($0.how) } ?? "", orig].filter { !$0.isEmpty }.joined(separator: " · ")
-                        (Text(name).font(.system(size: 15, weight: .bold)) + Text(" — " + (k.map { I18n.t($0.ko) } ?? (z.s("kind") ?? ""))).font(.system(size: 15)))
+                        (Text(name).font(.bt(size: 15, weight: .bold)) + Text(" — " + (k.map { I18n.t($0.ko) } ?? (z.s("kind") ?? ""))).font(.bt(size: 15)))
                             .foregroundStyle(OldColor.of(0xD6E2EC, look)).padding(.top, 6)
-                        Text(under).font(.system(size: 12)).lineSpacing(3).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.bottom, 2)
+                        Text(under).font(.bt(size: 12)).lineSpacing(3).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.bottom, 2)
                     }
                     foot(I18n.tsub(here.byWx ? "날씨 지점 {r}" : "내 배 위치 {r}", ["r": haeyeok]) + " · " + I18n.t("읽음") + " " + whenS, look, link: jlink, url: jurl)
                     foot(src, look)
@@ -626,7 +626,7 @@ struct WxAlertBox: View {
                 if !w.active.isEmpty { ForEach(Array(w.active.enumerated()), id: \.offset) { _, s in bodyT(s, look) } }
                 else { foot(I18n.t("해상 특보는 없습니다"), look) }
                 if !landL.isEmpty {
-                    Text(I18n.t("육상 특보")).font(.system(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.top, 6)
+                    Text(I18n.t("육상 특보")).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.top, 6)
                     ForEach(Array(landL.enumerated()), id: \.offset) { _, s in bodyT(s, look) }
                 }
                 if !w.note.isEmpty { foot(w.note, look) }
@@ -637,8 +637,8 @@ struct WxAlertBox: View {
                 bodyT(w.map { $0.summary.isEmpty ? I18n.t("수집된 특보 없음") : $0.summary } ?? I18n.t("특보 수집 대기 중"), look)
                 if let w, !w.note.isEmpty { foot(w.note, look) }
                 HStack(spacing: 0) {
-                    Button { openLink(ku) } label: { Text(kl).font(.system(size: 11)).underline().foregroundStyle(OldColor.of(0x9CC6E8, look)) }.buttonStyle(.plain)
-                    Text(" · " + I18n.t("출항 판단은 실시간 페이지 기준")).font(.system(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, look))
+                    Button { openLink(ku) } label: { Text(kl).font(.bt(size: 11)).underline().foregroundStyle(OldColor.of(0x9CC6E8, look)) }.buttonStyle(.plain)
+                    Text(" · " + I18n.t("출항 판단은 실시간 페이지 기준")).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, look))
                 }.padding(.top, 7)
             }
         }

@@ -61,7 +61,7 @@ struct PubGateBox: View {
             let nm = I18n.t(Pub.KEYS.first { $0.k == key }?.name ?? key)
             VStack(alignment: .leading, spacing: 8) {
                 Text(I18n.tsub("배 공개설정에서 「{name}」이(가) 꺼져 있어 아직 공개되지 않습니다.", ["name": nm]))
-                    .font(.system(size: 13)).lineSpacing(6).foregroundStyle(OldColor.of(0xE9A79E, st.theme))
+                    .font(.bt(size: 13)).lineSpacing(6).foregroundStyle(OldColor.of(0xE9A79E, st.theme))
                     .fixedSize(horizontal: false, vertical: true)
                 if edit {
                     Button {
@@ -84,11 +84,11 @@ struct LvGuide: View {
         VStack(alignment: .leading, spacing: 2) {
             ForEach(levels, id: \.k) { x in
                 Text(Rich.safe("<b>" + I18n.t(x.name) + "</b> " + I18n.t(x.sub)))
-                    .font(.system(size: 13)).lineSpacing(4).opacity(x.k == cur ? 1 : 0.6)
+                    .font(.bt(size: 13)).lineSpacing(4).opacity(x.k == cur ? 1 : 0.6)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !note.isEmpty {
-                Text(I18n.t(note)).font(.system(size: 13)).lineSpacing(4).opacity(0.6).fixedSize(horizontal: false, vertical: true)
+                Text(I18n.t(note)).font(.bt(size: 13)).lineSpacing(4).opacity(0.6).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -121,7 +121,7 @@ struct PubLvRow: View {
             if edit { LvGuide(levels: Pub.PUB_LEVELS, cur: k, note: note) }
             else {
                 Text(I18n.t(one.sub) + (note.isEmpty ? "" : " " + I18n.t(note)))
-                    .font(.system(size: 13)).foregroundStyle(OldColor.of(0x7B8794, st.theme)).fixedSize(horizontal: false, vertical: true)
+                    .font(.bt(size: 13)).foregroundStyle(OldColor.of(0x7B8794, st.theme)).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -145,7 +145,7 @@ struct PosLvRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 PubPick(label: "위치 공개", opts: Pub.POS_LEVELS.map { ($0.k, $0.name) }, cur: cur, edit: edit) { v in set(o.with(["posLv": v])) }
                 Text(I18n.t(one.sub) + (cur != "exact" ? "\n" + I18n.t(PubUi.POS_WARN) : ""))
-                    .font(.system(size: 13)).lineSpacing(4).foregroundStyle(OldColor.of(0x7B8794, st.theme))
+                    .font(.bt(size: 13)).lineSpacing(4).foregroundStyle(OldColor.of(0x7B8794, st.theme))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -173,7 +173,7 @@ struct TrkPubBox: View {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(I18n.t("항적 표시")).fontWeight(.bold)
-                        Text(sub).font(.system(size: 14)).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
+                        Text(sub).font(.bt(size: 14)).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     Toggle("", isOn: Binding(get: { on }, set: { _ in
                         let cur = o
@@ -186,7 +186,7 @@ struct TrkPubBox: View {
                 }
                 if on {
                     Text(I18n.t("배의 계류 위치는 공개되지 않습니다. 가림 반경은 메뉴 › 계류장 › 공개설정에서 변경할 수 있습니다."))
-                        .font(.system(size: 13)).lineSpacing(4).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
+                        .font(.bt(size: 13)).lineSpacing(4).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -214,7 +214,7 @@ struct BoatPubRows: View {
             Text(Rich.safe(I18n.t(biz ? "커뮤니티 <b>배 둘러보기 › 영업</b> 에 게시되어 있습니다. 손님이 검색해 볼 수 있습니다."
                 : "낚싯배·유어선·체험처럼 손님을 받는 배라면 켜 주세요. <b>배 둘러보기 › 영업</b> 에 게시됩니다.") + "<br>"
                 + I18n.t("나중에 사정이 바뀌면 여기서 언제든 되돌릴 수 있습니다.")))
-                .font(.system(size: 13)).lineSpacing(4).foregroundStyle(OldColor.of(0x7B8794, st.theme))
+                .font(.bt(size: 13)).lineSpacing(4).foregroundStyle(OldColor.of(0x7B8794, st.theme))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -245,7 +245,7 @@ struct PublishScreen: View {
                         : "지금 배 둘러보기에 이 배가 보이지 않습니다. 아래 항목 설정은 그대로 남아 있어, 다시 켜면 그대로 공개됩니다."),
                      on: shown, edit: edit) { on in if PubUi.need(b) { st.saveBoat(Pub.setListed(b, on)) } }
             Text(Rich.safe(head + "<br>" + I18n.t("물품 위치, 좌표, 회비, 개인 메모는 <b>켜도 공개되지 않습니다.</b>")))
-                .font(.system(size: 14)).lineSpacing(6).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
+                .font(.bt(size: 14)).lineSpacing(6).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
             Divider()
             ForEach(Pub.KEYS, id: \.k) { k in
                 if k.k == "spec" { SpecRow(b: b, name: k.name, edit: edit, grey: grey) }
@@ -281,11 +281,11 @@ private struct SpecRow: View {
         let cur = Pub.specLv(b)
         VStack(alignment: .leading, spacing: 6) {
             Text(I18n.t(name)).fontWeight(.bold)
-            Text(I18n.t(Pub.specLvOne(b).sub)).font(.system(size: 13)).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
+            Text(I18n.t(Pub.specLvOne(b).sub)).font(.bt(size: 13)).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 6) {
                 // 옛 .lkro — 보기 전용이면 고른 것 하나만 글자로 남긴다
                 ForEach(Pub.SPEC_LEVELS.filter { edit || cur == $0.k }, id: \.k) { x in
-                    if !edit { Text(I18n.t(x.name)).font(.system(size: 13)).padding(.vertical, 8) } else {
+                    if !edit { Text(I18n.t(x.name)).font(.bt(size: 13)).padding(.vertical, 8) } else {
                         LvButton(label: I18n.t(x.name), on: cur == x.k) {
                             guard edit, PubUi.need(b) else { return }
                             let v: Any = x.k == "none" ? false : x.k == "full" ? "full" : true
@@ -308,7 +308,7 @@ private struct TrkHideRows: View {
             HStack(spacing: 6) {
                 Text(I18n.t("가림 반경"))
                 ForEach(Pub.TRK_HIDE.filter { edit || cur == $0 }, id: \.self) { v in
-                    if !edit { Text(PubUi.hideLabel(v)).font(.system(size: 13)) } else {
+                    if !edit { Text(PubUi.hideLabel(v)).font(.bt(size: 13)) } else {
                         LvButton(label: PubUi.hideLabel(v), on: cur == v) {
                             guard edit, PubUi.need(b) else { return }
                             Store.shared.saveBoat(b.with(["trkHide": Pub.numOut(v)]))
@@ -317,7 +317,7 @@ private struct TrkHideRows: View {
                 }
             }
             Text(I18n.t("항적을 켠 항해는 출발·도착 지점에서 이 반경 안의 항적을 잘라내고 표시합니다. 배의 계류 위치를 가리기 위한 것입니다."))
-                .font(.system(size: 13)).lineSpacing(4).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
+                .font(.bt(size: 13)).lineSpacing(4).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -326,8 +326,8 @@ private struct TrkHideRows: View {
 private struct LvButton: View {
     let label: String; let on: Bool; let go: () -> Void
     var body: some View {
-        if on { Button(action: go) { Text(label).font(.system(size: 13)) }.buttonStyle(.ok) }
-        else { Button(action: go) { Text(label).font(.system(size: 13)) }.buttonStyle(.mr) }
+        if on { Button(action: go) { Text(label).font(.bt(size: 13)) }.buttonStyle(.ok) }
+        else { Button(action: go) { Text(label).font(.bt(size: 13)) }.buttonStyle(.mr) }
     }
 }
 
@@ -339,7 +339,7 @@ private struct OnOffRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).fontWeight(.bold)
-                Text(sub).font(.system(size: 13)).lineSpacing(3).foregroundStyle(OldColor.of(0x7B8794, st.theme))
+                Text(sub).font(.bt(size: 13)).lineSpacing(3).foregroundStyle(OldColor.of(0x7B8794, st.theme))
                     .fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity, alignment: .leading)
             if !edit { Text(I18n.t(on ? "켜짐" : "꺼짐")).padding(.horizontal, 6) }

@@ -261,7 +261,7 @@ private struct Tag: View {
     let s: String
     var c: Color? = nil
     var body: some View {
-        Text(s).font(.system(size: 12)).foregroundStyle(c ?? Color.secondary)
+        Text(s).font(.bt(size: 12)).foregroundStyle(c ?? Color.secondary)
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(Color.secondary.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
     }
@@ -279,7 +279,7 @@ private struct LphForm: View {
                      : I18n.t("만탱크 주유 기록이 2회 이상 있으면 자동으로 계산됩니다. 그 전에는 여기에 입력해 주세요."))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(I18n.t("L/시간")).font(.footnote).foregroundStyle(.secondary)
-                    TextField(rate.map { f1($0) } ?? "3.0", text: $v).keyboardType(.decimalPad).font(.system(size: 17))
+                    TextField(rate.map { f1($0) } ?? "3.0", text: $v).keyboardType(.decimalPad).font(.bt(size: 17))
                         .onChange(of: v) { _ in err = "" }
                     if !err.isEmpty { Text(err).font(.caption).foregroundStyle(Sem.cur.red) }
                 }
@@ -325,7 +325,7 @@ private struct LeftForm: View {
                         Text(I18n.t("연료 게이지")).foregroundStyle(.secondary)
                         HStack(spacing: 4) {
                             ForEach(Fuel.GAUGE, id: \.0) { k, fr in
-                                let lab = VStack(spacing: 0) { Text(Fuel.gaugeShow(k)).font(.system(size: 17)); Text(String(jr(tank * fr)) + " L").font(.system(size: 11)) }
+                                let lab = VStack(spacing: 0) { Text(Fuel.gaugeShow(k)).font(.bt(size: 17)); Text(String(jr(tank * fr)) + " L").font(.bt(size: 11)) }
                                     .frame(maxWidth: .infinity)
                                 if g == k { Button { g = k } label: { lab }.buttonStyle(.ok) }
                                 else { Button { g = k } label: { lab }.buttonStyle(.mr) }
@@ -335,7 +335,7 @@ private struct LeftForm: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(I18n.t("연료 잔량 (L)")).font(.footnote).foregroundStyle(.secondary)
-                    TextField(tank > 0 ? String(jr(tank)) : "", text: $v).keyboardType(.decimalPad).font(.system(size: 17))
+                    TextField(tank > 0 ? String(jr(tank)) : "", text: $v).keyboardType(.decimalPad).font(.bt(size: 17))
                         .onChange(of: v) { _ in err = "" }
                     if !err.isEmpty { Text(err).font(.caption).foregroundStyle(Sem.cur.red) }
                 }
@@ -372,7 +372,7 @@ private struct PickForm: View {
                         Button { if k == "date" { step = 1 } else { onDone(k, "") } } label: {
                             HStack {
                                 Image(systemName: k == cur ? "largecircle.fill.circle" : "circle")
-                                Text(I18n.t(l)).font(.system(size: 17))
+                                Text(I18n.t(l)).font(.bt(size: 17))
                                 Spacer()
                             }.contentShape(Rectangle())
                         }.buttonStyle(.plain)
@@ -380,7 +380,7 @@ private struct PickForm: View {
                 } else {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(I18n.t("시작일")).font(.footnote).foregroundStyle(.secondary)
-                        TextField("", text: $d).font(.system(size: 17)).onChange(of: d) { _ in err = "" }
+                        TextField("", text: $d).font(.bt(size: 17)).onChange(of: d) { _ in err = "" }
                         if !err.isEmpty { Text(err).font(.caption).foregroundStyle(Sem.cur.red) }
                     }
                 }

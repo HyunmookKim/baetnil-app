@@ -71,7 +71,7 @@ struct LoginBtn: View {
                     if apple { Image(systemName: "apple.logo").resizable().scaledToFit().foregroundStyle(Color.white) } else { GoogleG() }
                 }.frame(width: 20, height: 20)
                 Text(I18n.t(apple ? "Apple로 계속하기" : "Google로 계속하기"))
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.bt(size: 15, weight: .semibold))
                     .frame(maxWidth: .infinity).padding(.trailing, 20)
             }
             .padding(.horizontal, 14).frame(height: 50)

@@ -77,17 +77,17 @@ struct AdminScreen: View {
 private struct ALbl: View {
     let s: String
     var body: some View {
-        Text(s).font(.system(size: 12.5, weight: .bold)).foregroundStyle(Sem.cur.muted)
+        Text(s).font(.bt(size: 12.5, weight: .bold)).foregroundStyle(Sem.cur.muted)
             .padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 6)
     }
 }
 private struct ANote: View {
     let s: String
-    var body: some View { Text(s).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 16).padding(.vertical, 8) }
+    var body: some View { Text(s).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 16).padding(.vertical, 8) }
 }
 private struct ASub: View {
     let s: String
-    var body: some View { if !s.isEmpty { Text(s).font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted) } }
+    var body: some View { if !s.isEmpty { Text(s).font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted) } }
 }
 private struct AChip: View {
     let s: String; var on = false; let f: () -> Void
@@ -215,7 +215,7 @@ private struct SupRow: View {
             }
             ASub(s: join([s.s("byName"), s.s("email"), String((s.s("ts") ?? "").prefix(16)).replacingOccurrences(of: "T", with: " ")]))
             ASub(s: s.s("info") ?? "")
-            Text(shown).font(.system(size: 14)).padding(.vertical, 6)
+            Text(shown).font(.bt(size: 14)).padding(.vertical, 6)
             if !short { AChip(s: open ? I18n.t("접기") : I18n.t("자세히")) { open.toggle() } }
             if sr && !by.isEmpty {
                 ANote(s: I18n.t("허용하려면 <b>[보낸 사람]</b> → <b>연재 글 올리기</b>를 켜 주세요. 연재자는 운영자가 아니므로 운영자 화면은 열리지 않습니다.")
@@ -301,7 +301,7 @@ private struct RepRow: View {
             }
             ASub(s: join([r.map { I18n.t($0.name) } ?? x.s("reason"), ((x.s("byName") ?? "") + " " + Adm.uidTail(x.s("by"))).trimmingCharacters(in: .whitespaces),
                           String((x.s("ts") ?? "").prefix(10))]))
-            if let n = x.s("note"), !n.isEmpty { Text(n).font(.system(size: 14)) }
+            if let n = x.s("note"), !n.isEmpty { Text(n).font(.bt(size: 14)) }
             if let sn { SnapBox(sn: sn) }
             AChips {
                 if kind == "boat" { AChip(s: I18n.t("배 보기")) { go.boat(x.s("target") ?? "") } }
@@ -321,7 +321,7 @@ private struct SnapBox: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(sn.s("title") ?? "").fontWeight(.bold)
             ASub(s: ((sn.s("byName") ?? "") + " " + Adm.uidTail(sn.s("by"))).trimmingCharacters(in: .whitespaces))
-            Text(sn.s("body") ?? "").font(.system(size: 13))
+            Text(sn.s("body") ?? "").font(.bt(size: 13))
         }.frame(maxWidth: .infinity, alignment: .leading).padding(10).background(Sem.cur.line, in: RoundedRectangle(cornerRadius: 8))
     }
 }
@@ -677,7 +677,7 @@ private struct PersonBody: View {
         // ★ 이메일은 보여 주지 않는다. 앱 명부에 담지도 않는다 — 목적에 필요한 최소한만 다룬다
         HStack {
             Text(I18n.t("회원번호")).foregroundStyle(Sem.cur.muted).frame(width: 90, alignment: .leading)
-            Text(uid).font(.system(size: 13)).textSelection(.enabled)
+            Text(uid).font(.bt(size: 13)).textSelection(.enabled)
             Spacer()
         }.padding(.horizontal, 16).padding(.vertical, 10)
         ALbl(s: I18n.t("운영자 권한"))
@@ -781,13 +781,13 @@ private struct AdminFeat: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(I18n.t("문제가 생긴 기능을 즉시 잠글 수 있습니다. 앱을 업데이트하지 않아도 모든 사용자에게 바로 적용됩니다.") + "\n"
                  + I18n.t("잠가도 이미 올린 자료는 삭제되지 않습니다. 잠금을 해제하면 그대로 다시 보입니다."))
-                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).padding(16)
+                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(16)
             ForEach(Feat.FEATURES, id: \.k) { f in
                 let on = !feat.off.contains(f.k)
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(I18n.t(f.name)).fontWeight(.semibold)
-                        Text(I18n.t(f.why)).font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted)
+                        Text(I18n.t(f.why)).font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     AChip(s: I18n.t("잠금"), on: !on) { setFeat(f.k, false) }
                     AChip(s: I18n.t("열림"), on: on) { setFeat(f.k, true) }

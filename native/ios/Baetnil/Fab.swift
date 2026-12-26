@@ -40,7 +40,7 @@ struct OldFab: View {
                 VStack(alignment: .trailing, spacing: 10) {
                     ForEach(Array(acts.enumerated().reversed()), id: \.offset) { _, a in
                         Button { open = false; a.run() } label: {
-                            Text(I18n.t(a.label)).font(.system(size: 14, weight: .bold)).lineLimit(1)
+                            Text(I18n.t(a.label)).font(.bt(size: 14, weight: .bold)).lineLimit(1)
                                 .foregroundStyle(s.text)
                                 .padding(.horizontal, 18).frame(height: 44)
                                 .background(Capsule().fill(MiniStyle.sf2(s)))
@@ -54,7 +54,7 @@ struct OldFab: View {
                 // .fab{width:56px;height:56px;border-radius:28px;font-size:30px;font-weight:300;box-shadow:0 6px 18px #0009}
                 // .fab.open i{transform:rotate(45deg)} — 펼치면 + 가 × 로 돈다
                 Button { if acts.count == 1 { acts[0].run() } else { open.toggle() } } label: {
-                    Text("+").font(.system(size: 30, weight: .light))
+                    Text("+").font(.bt(size: 30, weight: .light))
                         .rotationEffect(.degrees(wide ? 45 : 0))
                         .foregroundStyle(onAc)
                         .frame(width: 56, height: 56)

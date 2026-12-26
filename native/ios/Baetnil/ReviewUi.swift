@@ -124,11 +124,11 @@ struct ReviewHead: View {
             let lab = rd.open == "prod" ? Pub.rvTitle(all.first { Pub.prodKey($0.s("maker"), $0.s("model")) == x.k }?.o) : I18n.t(x.k)
             chip(lab + " \(x.n)", rd.door?.0 == rd.open && rd.door?.1 == x.k) { rd.set(rd.open, x.k) }
         }
-        if l.count > 8 { Text(I18n.tsub("외 {n}", ["n": l.count - 8])).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+        if l.count > 8 { Text(I18n.tsub("외 {n}", ["n": l.count - 8])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
     }
 
     private func chip(_ s: String, _ on: Bool, _ go: @escaping () -> Void) -> some View {
-        Button(s, action: go).buttonStyle(OldTab(on: on, look: Store.shared.theme)).font(.system(size: 14))
+        Button(s, action: go).buttonStyle(OldTab(on: on, look: Store.shared.theme)).font(.bt(size: 14))
     }
 }
 

@@ -26,12 +26,12 @@ struct IntroPage: View {
         let sem = Sem.cur
         return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                Text(I18n.t("글과 사진을 섞어서 쓰시면 됩니다.")).font(.system(size: 13)).foregroundStyle(sem.muted)
+                Text(I18n.t("글과 사진을 섞어서 쓰시면 됩니다.")).font(.bt(size: 13)).foregroundStyle(sem.muted)
                 if !Pub.pubOn(b, "intro") {
-                    Text(I18n.t("소개 페이지가 꺼져 있어 다른 사람에게 보이지 않습니다.")).font(.system(size: 13, weight: .bold)).foregroundStyle(sem.muted)
+                    Text(I18n.t("소개 페이지가 꺼져 있어 다른 사람에게 보이지 않습니다.")).font(.bt(size: 13, weight: .bold)).foregroundStyle(sem.muted)
                 }
                 if intro.isEmpty {
-                    Text(I18n.t("아직 아무것도 없습니다")).font(.system(size: 12)).foregroundStyle(sem.muted).frame(maxWidth: .infinity).padding(.top, 22)
+                    Text(I18n.t("아직 아무것도 없습니다")).font(.bt(size: 12)).foregroundStyle(sem.muted).frame(maxWidth: .infinity).padding(.top, 22)
                 }
                 ForEach(Array(intro.enumerated()), id: \.offset) { i, x in IntroPageRow(b: b, intro: intro, i: i, x: x) }
                 if !st.locked { addRow(b, intro) }
@@ -128,11 +128,11 @@ private struct IntroPageText: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     TextField(I18n.t("배 소개, 연혁, 자랑거리 (사진과 함께 복사해 붙여넣어도 됩니다)"), text: $v, axis: .vertical)
-                        .lineLimit(5...12).font(.system(size: 16)).textFieldStyle(.oldBox)
-                    if !err.isEmpty { Text(err).font(.system(size: 12)).foregroundStyle(Sem.cur.red) }
-                    Text(I18n.t("사진")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        .lineLimit(5...12).font(.bt(size: 16)).textFieldStyle(.oldBox)
+                    if !err.isEmpty { Text(err).font(.bt(size: 12)).foregroundStyle(Sem.cur.red) }
+                    Text(I18n.t("사진")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     ForEach(Array(photos.enumerated()), id: \.offset) { i, u in
                         VStack(alignment: .leading) {
                             Blocks(blocks: [J(o: ["t": "photo", "v": u])])
@@ -140,7 +140,7 @@ private struct IntroPageText: View {
                         }
                     }
                     PickBtns { files in resizeEach(files) { photos.append($0) } }
-                    if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                 }.padding(16)
             }
             .navigationTitle(I18n.t("글"))

@@ -50,7 +50,7 @@ final class Store: ObservableObject {
     var lastErr: String? = nil
     @Published var locked = UserDefaults.standard.bool(forKey: "bt_locked")
     @Published var theme = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"   // 옛 앱 bt_theme — sunset · light · black
-    @Published var size = UserDefaults.standard.string(forKey: "bt_fs") ?? "normal"      // 옛 앱 bt_fs — normal · big · bigger
+    @Published var size = UserDefaults.standard.string(forKey: "bt_fs") ?? "big"      // 옛 앱 bt_fs — normal · big · bigger (옛 처음 값은 big)
     private var boatObs: AnyDatabaseCancellable?
 
     var boat: J? { boats.first { $0.id == cur } ?? boats.first }

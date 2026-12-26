@@ -101,7 +101,7 @@ struct ShellView: View {
                                         }
                                     }
                                     // ★ 옛 앱 .hsub — 글씨만 있는 탭. 고른 것은 진한 글씨(550) · 강조색 2px 밑줄, 나머지는 흐린 글씨(450). 탭 사이 18
-                                    .font(.system(size: 17, weight: on ? .semibold : .regular)).foregroundStyle(on ? Sem.cur.text : Sem.cur.muted)
+                                    .font(.bt(size: 17, weight: on ? .semibold : .regular)).foregroundStyle(on ? Sem.cur.text : Sem.cur.muted)
                                     .padding(.top, 2).padding(.bottom, 6)
                                     .overlay(alignment: .bottom) { if on { Rectangle().fill(Sem.cur.accent).frame(height: 2) } }
                                 }
@@ -252,7 +252,7 @@ struct ShellView: View {
                                     Circle().fill(Color(hex: 0xE0574C)).frame(width: 7, height: 7).offset(x: 6, y: -1)
                                 }
                             }
-                        Text(I18n.t(m.rawValue)).font(.system(size: 10.5, weight: .semibold)).lineLimit(1)
+                        Text(I18n.t(m.rawValue)).font(.bt(size: 10.5, weight: .semibold)).lineLimit(1)
                     }
                     .foregroundStyle(on ? s.accent : dim)
                     .frame(maxWidth: .infinity).padding(.top, 7).padding(.bottom, 6)
@@ -295,7 +295,7 @@ struct ShellView: View {
             Button(I18n.t(st.locked ? "보기 전용" : "편집 중")) { st.setLocked(!st.locked) }.buttonStyle(LockStyle(locked: st.locked))
                 .accessibilityHint(I18n.t(st.locked ? "누르면 편집할 수 있습니다" : "누르면 보기 전용으로 바뀝니다"))   // 옛 applyLock 의 b.title
             // 옛 앱 #menuBtn.tab.iconb — .mrbtn 과 같은 유리 바탕 · 테두리, 최소 44×40, 줄 셋 19px
-            Button { drawer = true } label: { Image(systemName: "line.3.horizontal").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 40)
+            Button { drawer = true } label: { Image(systemName: "line.3.horizontal").font(.bt(size: 17, weight: .semibold)).frame(width: 44, height: 40)
                 // 옛 #menuDot (.bdot) — 새 소식 · 특보 · 운영자의 안 본 고객센터 글이 있으면 붉은 점 (#F05B52, 8px, 위 2 · 오른쪽 6)
                 .overlay(alignment: .topTrailing) {
                     if nw.fresh || nw.wxOn || nw.supNew > 0 { Circle().fill(Color(hex: 0xF05B52)).frame(width: 8, height: 8).padding(.top, 2).padding(.trailing, 6) }
@@ -349,7 +349,7 @@ struct BoatSetupView: View {
                                 Store.shared.createBoat(name: n, type: type, port: port.trimmingCharacters(in: .whitespaces), lat: p?.lat, lon: p?.lon,
                                                         maker: maker.trimmingCharacters(in: .whitespaces), model: model.trimmingCharacters(in: .whitespaces), year: year)
                                 onDone()
-                            } label: { Text(I18n.t("저장")).font(.system(size: 16)).frame(minHeight: 52).padding(.horizontal, 12) }
+                            } label: { Text(I18n.t("저장")).font(.bt(size: 16)).frame(minHeight: 52).padding(.horizontal, 12) }
                             .buttonStyle(.ok)
                         }
                         Spacer(minLength: 40)
@@ -378,7 +378,7 @@ private struct SetupField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(I18n.t(label)).font(.caption).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t(ph), text: $text).font(.system(size: 16)).textFieldStyle(.oldBox)
+            TextField(I18n.t(ph), text: $text).font(.bt(size: 16)).textFieldStyle(.oldBox)
         }
     }
 }
@@ -411,7 +411,7 @@ struct OldSeg: View {
                 let on = p.0 == sel
                 if i > 0 && !on && opts[i - 1].0 != sel { Rectangle().fill(bd).frame(width: 1, height: 16) }
                 Button { onSel(p.0) } label: {
-                    Text(I18n.t(p.1)).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(I18n.t(p.1)).font(.bt(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         .foregroundStyle(OldColor.of(on ? 0xF1F7FC : 0x8AA0B4, look))
                         .frame(maxWidth: .infinity, minHeight: 38).padding(.horizontal, 4)
                         .background(RoundedRectangle(cornerRadius: 7).fill(on ? OldColor.of(0x16344C, look) : Color.clear))
@@ -433,7 +433,7 @@ struct OldTab: ButtonStyle {
     @Environment(\.font) private var envFont      // 밖에서 .font 를 주면 그것을 따른다
     func makeBody(configuration c: Configuration) -> some View {
         c.label
-            .font(envFont ?? .system(size: size, weight: on ? .semibold : .regular)).lineLimit(1)
+            .font(envFont ?? .bt(size: size, weight: on ? .semibold : .regular)).lineLimit(1)
             .foregroundStyle(OldColor.of(on ? 0xCFE6F7 : fg, look))
             .padding(.horizontal, 15).padding(.vertical, 9).frame(minHeight: 40)
             .background(RoundedRectangle(cornerRadius: 11).fill(on ? OldColor.of(0x163A56, 0.82, look) : OldColor.of(0x091827, 0.62, look)))
@@ -482,7 +482,7 @@ struct DrawerView: View {
     @ObservedObject private var nw = News.shared
     private func item(_ label: String, _ k: String) -> some View {
         Button { onPick(k) } label: {
-            Text(label).font(.system(size: 14.5, weight: .semibold)).foregroundStyle(Sem.cur.text)
+            Text(label).font(.bt(size: 14.5, weight: .semibold)).foregroundStyle(Sem.cur.text)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.vertical, 13).contentShape(Rectangle())
         }.buttonStyle(.plain)
     }
@@ -494,9 +494,9 @@ struct DrawerView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         // .dhead — 배 이름(옛 updateHeader 가 서랍 머리에도 적는다), 배가 없으면 「뱃일」
                         HStack {
-                            Text(boatName ?? I18n.t("뱃일")).font(.system(size: 15, weight: .heavy)).foregroundStyle(Sem.cur.text).lineLimit(1)
+                            Text(boatName ?? I18n.t("뱃일")).font(.bt(size: 15, weight: .heavy)).foregroundStyle(Sem.cur.text).lineLimit(1)
                             Spacer()
-                            Button { onClose() } label: { Text("✕").font(.system(size: 14)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 8).padding(.vertical, 4) }
+                            Button { onClose() } label: { Text("✕").font(.bt(size: 14)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 8).padding(.vertical, 4) }
                                 .buttonStyle(.plain)
                         }.padding(.leading, 20).padding(.trailing, 12).padding(.top, 6).padding(.bottom, 14)
                         Divider().padding(.bottom, 6)
@@ -515,7 +515,7 @@ struct DrawerView: View {
                         Divider().padding(.vertical, 8)
                         // .dver — 옛 paintVer: t('뱃일') + ' ' + APP_VER
                         Text(I18n.t("뱃일") + " " + ((Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""))
-                            .font(.system(size: 11.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 16).padding(.vertical, 12)
+                            .font(.bt(size: 11.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 16).padding(.vertical, 12)
                     }.padding(.vertical, 14)
                 }
                 .frame(width: min(290, g.size.width * 0.82))
@@ -535,7 +535,7 @@ struct DueTag { let n: Int; let late: Bool }
 private struct DueBadge: View {
     let g: DueTag
     var body: some View {
-        Text(String(g.n)).font(.system(size: 10.5, weight: .heavy)).padding(.horizontal, 5)
+        Text(String(g.n)).font(.bt(size: 10.5, weight: .heavy)).padding(.horizontal, 5)
             .foregroundStyle(g.late ? Color.white : Color(red: 0x1B / 255.0, green: 0x1B / 255.0, blue: 0x1B / 255.0))
             .background(Capsule().fill(g.late ? Color(red: 0xF0 / 255.0, green: 0x5B / 255.0, blue: 0x52 / 255.0) : Color(red: 0xE8 / 255.0, green: 0xB3 / 255.0, blue: 0x3C / 255.0)))
     }

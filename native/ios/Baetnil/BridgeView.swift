@@ -177,7 +177,7 @@ struct BridgeCard: View {
             }
             HStack(spacing: 8) {
                 Text(I18n.t("해도 높이")).frame(width: 80, alignment: .leading)
-                TextField("20.0", text: $quick).keyboardType(.decimalPad).font(.system(size: 16)).textFieldStyle(.oldBox).frame(width: 120)
+                TextField("20.0", text: $quick).keyboardType(.decimalPad).font(.bt(size: 16)).textFieldStyle(.oldBox).frame(width: 120)
                 Text("m")
             }
             HStack(spacing: 6) {
@@ -265,7 +265,7 @@ struct BridgeCard: View {
                 let m = clr - ad
                 let col = m >= mg ? good : m >= 0 ? warn : bad
                 let verdict = I18n.t(m >= mg ? "통과 가능" : m >= 0 ? "여유 부족 · 위험" : "통과 불가")
-                HStack(alignment: .lastTextBaseline, spacing: 2) { Text(f2(clr)).font(.system(size: 30, weight: .bold)).foregroundStyle(col); Text("m").foregroundStyle(col) }
+                HStack(alignment: .lastTextBaseline, spacing: 2) { Text(f2(clr)).font(.bt(size: 30, weight: .bold)).foregroundStyle(col); Text("m").foregroundStyle(col) }
                 Text(resLine(tv, ad, m, verdict))
                     .font(.footnote).foregroundStyle(col)
                 Text(sumLine(q, cur.0.hat, tv, pad, clr)).font(.caption).foregroundStyle(.secondary)
@@ -360,10 +360,10 @@ private struct HatFormSheet: View {
             Form {
                 Text(sub).foregroundStyle(.secondary)
                 if edit == nil {
-                    TextField(I18n.t("예: 사키토마리"), text: $name).font(.system(size: 16))
+                    TextField(I18n.t("예: 사키토마리"), text: $name).font(.bt(size: 16))
                     if !errN.isEmpty { Text(errN).foregroundStyle(.red).font(.footnote) }
                 }
-                TextField("3.62", text: $hat).keyboardType(.decimalPad).font(.system(size: 16))
+                TextField("3.62", text: $hat).keyboardType(.decimalPad).font(.bt(size: 16))
                 if !errH.isEmpty { Text(errH).foregroundStyle(.red).font(.footnote) }
             }
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
@@ -399,7 +399,7 @@ private struct TideInputSheet: View {
             Form {
                 Text(I18n.t("한 줄에 하나씩 · 시각,높이cm")).foregroundStyle(.secondary)
                 Section(I18n.t("만조·간조 시각과 높이")) {
-                    TextEditor(text: $txt).font(.system(size: 16)).frame(minHeight: 140)
+                    TextEditor(text: $txt).font(.bt(size: 16)).frame(minHeight: 140)
                     if txt.isEmpty { Text("04:08,88\n10:01,291\n15:59,56\n22:35,335").font(.footnote).foregroundStyle(.secondary) }
                 }
                 if !err.isEmpty { Text(err).foregroundStyle(.red).font(.footnote) }

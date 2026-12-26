@@ -158,19 +158,19 @@ struct RecScreen: View {
                 let cs0 = k.chip?(o, st.boat) ?? []
                 // 「pre」 칩은 이름 앞 (옛 renderVoyage 의 「예정」)
                 ForEach(Array(cs0.filter { $0.1 == "pre" }.enumerated()), id: \.offset) { _, c in OChip(s: c.0) }
-                Text(k.name(o).isEmpty ? I18n.t("(이름 없음)") : k.name(o)).font(.system(size: 16.5, weight: .regular))
+                Text(k.name(o).isEmpty ? I18n.t("(이름 없음)") : k.name(o)).font(.bt(size: 16.5, weight: .regular))
                     .foregroundStyle(OldColor.of(0xF1F7FC, look)).kerning(-0.02 * 16.5)
                 // 옛 앱 정기점검 목록 — 이름 옆 「초안」 (seedb)
                 if k.kind == "maint" && o.b("seed") { SeedBadge() }
                 ForEach(Array(cs0.filter { $0.1 != "pre" }.enumerated()), id: \.offset) { _, c in OChip(s: c.0, kind: c.1) }
                 Spacer(minLength: 0)
                 if let b {
-                    Text(b.0).font(.system(size: 12.5, weight: b.1 == "late" ? .semibold : .medium)).lineLimit(1)
+                    Text(b.0).font(.bt(size: 12.5, weight: b.1 == "late" ? .semibold : .medium)).lineLimit(1)
                         .foregroundStyle(b.1 == "late" ? red : b.1 == "soon" ? yel : td)
                 }
             }
             let s = k.subB?(o, st.boat) ?? k.sub(o)
-            if !s.isEmpty { Text(s).font(.system(size: 12)).foregroundStyle(OldColor.of(0x8098AD, look)).lineSpacing(3).padding(.top, 7) }
+            if !s.isEmpty { Text(s).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, look)).lineSpacing(3).padding(.top, 7) }
         }
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -215,7 +215,7 @@ struct RecScreen: View {
                 } else if rows.isEmpty && k.emptyTitle.isEmpty {
                     // 옛 .mrnone — 머리글이 없는 빈 화면(항해일지 · 연락처 · 문서)은 가운데 안내 한 줄뿐, 단추는 오른쪽 아래 + 하나
                     // 옛 마지막 .mrnone{#7C93A8; 12.5px; 가운데; margin-top 26; line-height 1.7}
-                    VStack(spacing: 6) { ForEach(k.emptyLines, id: \.self) { Text(emptyLine($0)).font(.system(size: 12.5)).lineSpacing(8).multilineTextAlignment(.center)
+                    VStack(spacing: 6) { ForEach(k.emptyLines, id: \.self) { Text(emptyLine($0)).font(.bt(size: 12.5)).lineSpacing(8).multilineTextAlignment(.center)
                         .foregroundStyle(OldColor.of(0x7C93A8, st.theme)) } }
                         .frame(maxWidth: .infinity).padding(.top, 26).padding(.bottom, 12)
                 } else if rows.isEmpty {
@@ -263,10 +263,10 @@ struct EmptyBox: View {
     var body: some View {
         let last = (!k.emptyTitle.isEmpty && k.emptyLines.count >= 2) ? k.emptyLines.count - 1 : -1
         VStack(spacing: 0) {
-            if !k.emptyTitle.isEmpty { Text(I18n.t(k.emptyTitle)).font(.system(size: 15, weight: .bold)).foregroundStyle(OldColor.of(0xF1F7FC, look)).padding(.bottom, 10) }
+            if !k.emptyTitle.isEmpty { Text(I18n.t(k.emptyTitle)).font(.bt(size: 15, weight: .bold)).foregroundStyle(OldColor.of(0xF1F7FC, look)).padding(.bottom, 10) }
             ForEach(Array(k.emptyLines.enumerated()), id: \.offset) { i, s in
-                if i == last { Text(emptyLine(s)).font(.system(size: 11.5)).lineSpacing(9).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.top, 8) }
-                else { Text(emptyLine(s)).font(.system(size: 12.5)).lineSpacing(10).foregroundStyle(OldColor.of(0xD6E2EC, look)) }
+                if i == last { Text(emptyLine(s)).font(.bt(size: 11.5)).lineSpacing(9).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.top, 8) }
+                else { Text(emptyLine(s)).font(.bt(size: 12.5)).lineSpacing(10).foregroundStyle(OldColor.of(0xD6E2EC, look)) }
             }
             if !locked && !k.addLabel.isEmpty && k.kind != "contact" && k.kind != "vdoc" {
                 Button(I18n.t(k.addLabel)) { add() }.buttonStyle(OldTab(on: false, look: look)).padding(.top, 14)
@@ -289,16 +289,16 @@ struct RecSecHead: View {
         let look = Store.shared.theme
         let tm = OldColor.of(0x8AA0B4, look)
         HStack(spacing: 8) {
-            Text(sec.closed ? "▸" : "▾").font(.system(size: 10)).foregroundStyle(OldColor.of(0x7089A0, look)).frame(width: 10)
-            Text(sec.name).font(.system(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x8FA6BA, look))
+            Text(sec.closed ? "▸" : "▾").font(.bt(size: 10)).foregroundStyle(OldColor.of(0x7089A0, look)).frame(width: 10)
+            Text(sec.name).font(.bt(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x8FA6BA, look))
             if sec.red > 0 || sec.yel > 0 {
                 HStack(spacing: 4) {
-                    if sec.red > 0 { Circle().fill(OldColor.of(0xF05B52, look)).frame(width: 5, height: 5); Text(String(sec.red)).font(.system(size: 11, weight: .bold)).foregroundStyle(tm.opacity(0.8)) }
-                    if sec.yel > 0 { Circle().fill(OldColor.of(0xE8B33C, look)).frame(width: 5, height: 5); Text(String(sec.yel)).font(.system(size: 11, weight: .bold)).foregroundStyle(tm.opacity(0.8)) }
+                    if sec.red > 0 { Circle().fill(OldColor.of(0xF05B52, look)).frame(width: 5, height: 5); Text(String(sec.red)).font(.bt(size: 11, weight: .bold)).foregroundStyle(tm.opacity(0.8)) }
+                    if sec.yel > 0 { Circle().fill(OldColor.of(0xE8B33C, look)).frame(width: 5, height: 5); Text(String(sec.yel)).font(.bt(size: 11, weight: .bold)).foregroundStyle(tm.opacity(0.8)) }
                 }
             }
             Spacer()
-            Text(String(sec.n)).font(.system(size: 10.5)).foregroundStyle(tm)
+            Text(String(sec.n)).font(.bt(size: 10.5)).foregroundStyle(tm)
         }
         .padding(.top, 24).padding(.bottom, 1)
         .contentShape(Rectangle())
@@ -480,7 +480,7 @@ struct RecEditView: View {
                     if voy && !Ride.isPlan(o) && f.key == "to" { LogsBox(o: o, edit: !locked) { x in o = x }.id("vlogs") }
                     // ★ 옛 앱 4.99 — 항해 전체를 말하는 숫자들도 제 묶음 「이 항해」
                     if voy && !Ride.isPlan(o) && f.key == "nm" {      // 옛 마지막 #mrPanel.full .mrsecthead — 10.5px 600 .15em #8398AC
-                        Text(I18n.t("이 항해")).font(.system(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x8398AC, Store.shared.theme))
+                        Text(I18n.t("이 항해")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x8398AC, Store.shared.theme))
                             .padding(.top, 20).padding(.bottom, 4).listRowBackground(Color.clear).listRowSeparator(.hidden) }
                     FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint", err: errs[f.key]) { v in
                         if errs[f.key] != nil { errs[f.key] = nil }
@@ -566,13 +566,13 @@ private struct VoyNmNote: View {
     var body: some View {
         if let d = Oth.voyNm(o) {
             VStack(alignment: .leading, spacing: 4) {
-                if d.from == "track" { Text(I18n.tsub("항적 {n}개로 측정한 거리입니다", ["n": d.pts])).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
-                if d.from == "marks" { Text(I18n.tsub("기록한 위치 {n}곳을 직선으로 연결한 거리입니다. 실제 항로보다 짧습니다.", ["n": d.pts])).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                if d.from == "track" { Text(I18n.tsub("항적 {n}개로 측정한 거리입니다", ["n": d.pts])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+                if d.from == "marks" { Text(I18n.tsub("기록한 위치 {n}곳을 직선으로 연결한 거리입니다. 실제 항로보다 짧습니다.", ["n": d.pts])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                 if edit && (o.s("nm") ?? "").trimmingCharacters(in: .whitespaces).isEmpty && d.from != "typed" {
                     let v = String(format: "%.1f", d.nm)
                     HStack {
                         Text(I18n.tsub(d.from == "track" ? "항적 {p}개로 측정한 {v} NM" : "위치 {p}개를 직선으로 이은 거리 {v} NM · 실제 항로보다 짧음", ["p": d.pts, "v": v]))
-                            .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                            .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
                         Button(I18n.t("적용")) { fill(v) }.buttonStyle(.mr)
                     }
                 }
@@ -590,12 +590,12 @@ private struct VoyEngNote: View {
         let h = (a > 0 && b >= 0 && a >= b) ? (Logic.durText(a - b).isEmpty ? I18n.t("0분") : Logic.durText(a - b)) : "—"
         VStack(alignment: .leading, spacing: 4) {
             Text(I18n.t("엔진 시간은 항해 시간 안에 들어 있습니다.") + " " + I18n.tsub(Fish.isFishing(st.boat) ? "엔진을 끈 시간은 {h}입니다." : "세일링 시간은 {h}입니다.", ["h": h]))
-                .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
             if edit && (o.s("engineH") ?? "").trimmingCharacters(in: .whitespaces).isEmpty, let e = Leg.navEngine(o) {
                 let v = String(format: "%.1f", e.h)
                 HStack {
                     Text(I18n.tsub("출발~도착 기준 {v} 시간", ["v": v]) + " · " + (e.marks > 0 ? I18n.tsub("엔진 표시 {n}개 반영", ["n": e.marks]) : I18n.t("계속 켜 둔 것으로 처리")))
-                        .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
                     Button(I18n.t("적용")) { fill(v) }.buttonStyle(.mr)
                 }
             }
@@ -696,9 +696,9 @@ private struct VoyageMap: View {
             } else {
                 // 옛 앱 .trkempty — 점선 틀 · 가운데 글 · 어디를 누르면 되는지 · 「현재 위치를 출발 위치로 설정」
                 VStack(spacing: 6) {
-                    Text(I18n.t("위치를 기록하면 여기에 항적이 표시됩니다")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x9AA8B6, look))
+                    Text(I18n.t("위치를 기록하면 여기에 항적이 표시됩니다")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x9AA8B6, look))
                     Text(Rich.safe(I18n.t("출발·도착·중간 기록에서 <b style=\"color:#6FD9A0\">지금 여기</b> 또는 <b style=\"color:#8ab4d8\">지도에서</b>를 누르면 됩니다"), nil, ui: { OldColor.of($0, look) }))
-                        .font(.system(size: 12)).foregroundStyle(OldColor.of(0x7B8794, look))
+                        .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, look))
                     if !store.locked { Button(I18n.t("현재 위치를 출발 위치로 설정")) { LegHere.shared.want = o.id }.buttonStyle(.mr).padding(.top, 4) }
                 }
                     .multilineTextAlignment(.center)
@@ -730,12 +730,15 @@ struct MrRowV<B: View, U: View>: View {
         self.label = label; self.help = help; self.look = look; self.body0 = body0; self.under = under
     }
     var body: some View {
-        let lw: CGFloat = I18n.lang() == "ru" ? 100 : I18n.lang() == "en" ? 76 : 58
+        // 옛 btLook — 글자를 키우면 칸 이름 자리를 넓힌다 (wide = 아주 크게 96 · 크게 84, 러 +30 · 영 +12), 보통은 58 · 영 76 · 러 100
+        let fs = Store.shared.size, ln = I18n.lang()
+        let wide: CGFloat = fs == "bigger" ? 96 : fs == "big" ? 84 : 0
+        let lw: CGFloat = wide > 0 ? wide + (ln == "ru" ? 30 : ln == "en" ? 12 : 0) : (ln == "ru" ? 100 : ln == "en" ? 76 : 58)
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 12) {
                 if !label.isEmpty {
                     HStack(spacing: 0) {
-                        Text(label).font(.system(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, look))
+                        Text(label).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, look))
                             .fixedSize(horizontal: false, vertical: true)
                         if !help.isEmpty { HelpBtn(key: help) }
                     }.frame(width: lw, alignment: .leading)
@@ -770,8 +773,8 @@ private struct FieldView: View {
     }
     // 틀린 곳 · 안내 — 줄 밑에
     @ViewBuilder private func note(_ look: String) -> some View {
-        if let err { Text(err).font(.system(size: 12)).foregroundStyle(OldColor.of(0xE4756A, look)).padding(.leading, 15) }
-        else if !f.hint.isEmpty && (edit || f.type != .check) { Text(I18n.t(f.hint)).font(.system(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.leading, 15) }
+        if let err { Text(err).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xE4756A, look)).padding(.leading, 15) }
+        else if !f.hint.isEmpty && (edit || f.type != .check) { Text(I18n.t(f.hint)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.leading, 15) }
     }
     @ViewBuilder private var content: some View {
         let label = I18n.t(f.label)
@@ -790,9 +793,9 @@ private struct FieldView: View {
                     ForEach(f.opts, id: \.0) { v, l in Button(I18n.t(l)) { set(f.int ? (Int(v) ?? 0) as Any : v as Any) } }
                 } label: {
                     HStack {
-                        Text(I18n.t(f.opts.first(where: { $0.0 == cur })?.1 ?? f.opts.first?.1 ?? "")).font(.system(size: 16)).foregroundStyle(th).lineLimit(1)
+                        Text(I18n.t(f.opts.first(where: { $0.0 == cur })?.1 ?? f.opts.first?.1 ?? "")).font(.bt(size: 16)).foregroundStyle(th).lineLimit(1)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(OldColor.of(0x6E8497, look))   // 옛 select 오른쪽 꺾쇠
+                        Image(systemName: "chevron.down").font(.bt(size: 11, weight: .semibold)).foregroundStyle(OldColor.of(0x6E8497, look))   // 옛 select 오른쪽 꺾쇠
                     }.frame(minHeight: 44).contentShape(Rectangle())
                 }.disabled(!edit)
             } under: { note(look) }
@@ -814,10 +817,10 @@ private struct FieldView: View {
             // 옛 앱 durJoin — 시간 + 분/60, 소수 둘째 자리, 둘 다 0 이면 ''
             MrRowV(label: label, help: f.help, look: look) {
                 HStack(spacing: 6) {
-                    TextField("", text: $hh).keyboardType(.numberPad).font(.system(size: 16)).foregroundStyle(th).frame(width: 56).onChange(of: hh) { _ in push() }
-                    Text(I18n.t("시간")).font(.system(size: 14)).foregroundStyle(tm)
-                    TextField("", text: $mm).keyboardType(.numberPad).font(.system(size: 16)).foregroundStyle(th).frame(width: 56).onChange(of: mm) { _ in push() }
-                    Text(I18n.t("분")).font(.system(size: 14)).foregroundStyle(tm)
+                    TextField("", text: $hh).keyboardType(.numberPad).font(.bt(size: 16)).foregroundStyle(th).frame(width: 56).onChange(of: hh) { _ in push() }
+                    Text(I18n.t("시간")).font(.bt(size: 14)).foregroundStyle(tm)
+                    TextField("", text: $mm).keyboardType(.numberPad).font(.bt(size: 16)).foregroundStyle(th).frame(width: 56).onChange(of: mm) { _ in push() }
+                    Text(I18n.t("분")).font(.bt(size: 14)).foregroundStyle(tm)
                 }.disabled(!edit)
                 Spacer(minLength: 0)
             } under: { note(look) }
@@ -841,9 +844,9 @@ private struct FieldView: View {
                         .keyboardType(f.type == .num ? .decimalPad : .default).focused($focused)
                     }
                 }
-                .font(.system(size: 16)).foregroundStyle(th).frame(minHeight: 44).disabled(!edit)
-                if !f.unit.isEmpty { Text(I18n.t(f.unit)).font(.system(size: 14)).foregroundStyle(tm) }
-                else if f.cells > 0 { Text("\(wCells(cur))/\(f.cells)").font(.system(size: 12)).foregroundStyle(tm) }
+                .font(.bt(size: 16)).foregroundStyle(th).frame(minHeight: 44).disabled(!edit)
+                if !f.unit.isEmpty { Text(I18n.t(f.unit)).font(.bt(size: 14)).foregroundStyle(tm) }
+                else if f.cells > 0 { Text("\(wCells(cur))/\(f.cells)").font(.bt(size: 12)).foregroundStyle(tm) }
                 // 옛 앱 openMR('maint') 이름 줄 — 초안이면 「초안」 + helpBtn('seed')
                 if seed && f.key == "name" && o.b("seed") { SeedBadge(); HelpBtn(key: "seed") }
             } under: { note(look) }

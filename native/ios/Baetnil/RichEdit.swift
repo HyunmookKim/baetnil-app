@@ -593,7 +593,7 @@ struct RichEdit: View {
                             RLine(doc: doc, row: t, fmt: t.fmt, want: t.want)
                                 .overlay(alignment: .topLeading) {
                                     if empty && t.text().length == 0 {
-                                        Text(placeholder).font(.system(size: 16)).foregroundStyle(Sem.cur.muted).allowsHitTesting(false)
+                                        Text(placeholder).font(.bt(size: 16)).foregroundStyle(Sem.cur.muted).allowsHitTesting(false)
                                     }
                                 }
                         }
@@ -613,8 +613,8 @@ struct RichEdit: View {
             }
             .padding(10)
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(isError ? Sem.cur.red : Sem.cur.line, lineWidth: 1))
-            if !doc.status.isEmpty { Text(doc.status).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
-            Text(I18n.t("사진은 글자처럼 백스페이스로 삭제할 수 있습니다.")).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
+            if !doc.status.isEmpty { Text(doc.status).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+            Text(I18n.t("사진은 글자처럼 백스페이스로 삭제할 수 있습니다.")).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
         }
         .confirmationDialog(I18n.t("사진"), isPresented: $photoMenu) {
             Button(I18n.t("촬영")) { cam = true }
@@ -671,7 +671,7 @@ private struct TableEdit: View {
                             ForEach(0..<(tb.cells[ri].count), id: \.self) { ci in
                                 let hd = tb.head && ri == 0
                                 TextField("", text: cell(ri, ci), axis: .vertical)
-                                    .font(.system(size: 16, weight: hd ? .bold : .regular))
+                                    .font(.bt(size: 16, weight: hd ? .bold : .regular))
                                     .padding(6).frame(width: 120)
                                     .overlay(Rectangle().stroke(Sem.cur.line, lineWidth: 1))
                                     .simultaneousGesture(TapGesture().onEnded {

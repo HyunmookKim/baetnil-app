@@ -162,14 +162,14 @@ private struct ListRow: View {
                     .bold().foregroundStyle(OldColor.of(low.have == 0 ? 0xF05B52 : 0xE8B33C, look))
             }
             if let n = it.s("note"), !n.trimmingCharacters(in: .whitespaces).isEmpty {
-                Text(n).font(.system(size: 11)).foregroundStyle(OldColor.of(0x7A98B0, look)).lineLimit(2)
+                Text(n).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x7A98B0, look)).lineLimit(2)
             }
             Spacer(minLength: 2)
             if !locked {
-                Button(I18n.t("이동")) { StowMv.shared.listMove(it) }.font(.system(size: 12)).foregroundStyle(OldColor.of(0x7FD1AC, look)).buttonStyle(.borderless)
-                Button(I18n.t("수정"), action: onEdit).font(.system(size: 12)).foregroundStyle(OldColor.of(0x9CC6E8, look)).buttonStyle(.borderless)
+                Button(I18n.t("이동")) { StowMv.shared.listMove(it) }.font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7FD1AC, look)).buttonStyle(.borderless)
+                Button(I18n.t("수정"), action: onEdit).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x9CC6E8, look)).buttonStyle(.borderless)
                 // 옛 deleteItem — 묻지 않고 휴지통으로 (휴지통에서 되살린다)
-                Button("✕") { Store.shared.deleteItems([it.id], all: items) }.font(.system(size: 12)).foregroundStyle(OldColor.of(0xDD8078, look)).buttonStyle(.borderless)
+                Button("✕") { Store.shared.deleteItems([it.id], all: items) }.font(.bt(size: 12)).foregroundStyle(OldColor.of(0xDD8078, look)).buttonStyle(.borderless)
             }
         }
         .padding(.leading, child ? 18 : 0)

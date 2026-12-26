@@ -202,9 +202,9 @@ struct LkFormSheet: View {
         NavigationStack {
             Form {
                 Text(subText).font(.footnote).foregroundStyle(.secondary)
-                Section(I18n.t("칸 이름")) { TextField(I18n.t("예: 싱크대 아래"), text: $label).font(.system(size: 16)) }
+                Section(I18n.t("칸 이름")) { TextField(I18n.t("예: 싱크대 아래"), text: $label).font(.bt(size: 16)) }
                 Section(I18n.t("구역")) {
-                    TextField(I18n.t("예: 갤리"), text: $zone).font(.system(size: 16))
+                    TextField(I18n.t("예: 갤리"), text: $zone).font(.bt(size: 16))
                     if !zones.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack { ForEach(zones, id: \.self) { z in Button(I18n.t(z)) { zone = z }.buttonStyle(OldTab(on: zone == z, look: Store.shared.theme)) } }
@@ -284,6 +284,6 @@ struct LkHint: View {
         return s
     }
     var body: some View {
-        Text(Rich.safe(text, nil)).font(.system(size: 11)).foregroundStyle(OldColor.of(0x9DB3C6, look)).multilineTextAlignment(.center)
+        Text(Rich.safe(text, nil)).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x9DB3C6, look)).multilineTextAlignment(.center)
     }
 }

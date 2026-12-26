@@ -330,7 +330,7 @@ struct LegBox: View {
             if slot == "in" && edit && !time.isEmpty {
                 HStack {
                     Text(I18n.t("날짜")).foregroundStyle(grey).frame(width: 80, alignment: .leading)
-                    TextField("", text: $dt).font(.system(size: 16)).textFieldStyle(.oldBox).frame(width: 160)
+                    TextField("", text: $dt).font(.bt(size: 16)).textFieldStyle(.oldBox).frame(width: 160)
                         .onAppear { dt = dIn }
                         .onSubmit { dateIn() }
                 }
@@ -349,7 +349,7 @@ struct LegBox: View {
                     let sub = [at, where0.isEmpty ? "" : I18n.tsub("{s} 예보", ["s": where0])].filter { !$0.isEmpty }.joined(separator: " · ")
                     VStack(alignment: .leading, spacing: 2) {
                         Text(wt).fontWeight(.bold)
-                        if !sub.isEmpty { Text(sub).font(.system(size: 13)).foregroundStyle(grey) }
+                        if !sub.isEmpty { Text(sub).font(.bt(size: 13)).foregroundStyle(grey) }
                     }
                 }
                 Spacer()
@@ -525,7 +525,7 @@ struct LogsBox: View {
         let yel = OldColor.of(0xFFD24A, look)
         let list = Leg.logs(o).sorted { ($0.s("time") ?? "") < ($1.s("time") ?? "") }
         VStack(alignment: .leading, spacing: 12) {
-            if list.isEmpty && !edit { Text(I18n.t("기록 없음")).font(.system(size: 11)).foregroundStyle(grey).padding(.horizontal, 12) }
+            if list.isEmpty && !edit { Text(I18n.t("기록 없음")).font(.bt(size: 11)).foregroundStyle(grey).padding(.horizontal, 12) }
             ForEach(list) { g in
                 let id = g.id, slot = "log:" + g.id
                 let eng = Leg.logEngine(g)
@@ -533,14 +533,14 @@ struct LogsBox: View {
                     HStack(spacing: 8) {
                         Circle().fill(yel).frame(width: 11, height: 11)
                         if edit {
-                            Text(I18n.t("중간 기록")).font(.system(size: 16, weight: .heavy)).foregroundStyle(OldColor.of(0xDFE6EE, look))
+                            Text(I18n.t("중간 기록")).font(.bt(size: 16, weight: .heavy)).foregroundStyle(OldColor.of(0xDFE6EE, look))
                             Spacer()
                             Button(I18n.t("삭제")) { del(id) }.buttonStyle(.borderless)
                         } else {
-                            Text((g.s("time") ?? "").isEmpty ? I18n.t("시각 없음") : (g.s("time") ?? "")).font(.system(size: 16, weight: .heavy)).foregroundStyle(OldColor.of(0xDFE6EE, look))
-                            Text(I18n.t(g.s("kind") ?? "")).font(.system(size: 13.5, weight: .bold)).foregroundStyle(OldColor.of(0x9ED0F5, look))
+                            Text((g.s("time") ?? "").isEmpty ? I18n.t("시각 없음") : (g.s("time") ?? "")).font(.bt(size: 16, weight: .heavy)).foregroundStyle(OldColor.of(0xDFE6EE, look))
+                            Text(I18n.t(g.s("kind") ?? "")).font(.bt(size: 13.5, weight: .bold)).foregroundStyle(OldColor.of(0x9ED0F5, look))
                             if eng != "keep" {
-                                Text(I18n.t("엔진") + " " + I18n.t(eng == "on" ? "켜짐" : "꺼짐")).font(.system(size: 12))
+                                Text(I18n.t("엔진") + " " + I18n.t(eng == "on" ? "켜짐" : "꺼짐")).font(.bt(size: 12))
                                     .foregroundStyle(OldColor.of(eng == "on" ? 0x7AEFAA : 0xFF9A8A, look))
                                     .padding(.horizontal, 8).padding(.vertical, 2)
                                     .background(OldColor.of(eng == "on" ? 0x14304A : 0x2A1A1A, look), in: RoundedRectangle(cornerRadius: 10))
@@ -560,13 +560,13 @@ struct LogsBox: View {
                         }
                         // 친 그대로 창의 기록에 넣는다 ([저장] 이 그대로 담는다)
                         TextField(I18n.t("내용"), text: Binding(get: { g.s("text") ?? "" }, set: { v in put(Leg.putLog(cur, id) { $0.with(["text": v]) }.with(["seed": false])) }))
-                            .font(.system(size: 16)).textFieldStyle(.oldBox)
+                            .font(.bt(size: 16)).textFieldStyle(.oldBox)
                         HStack(spacing: 4) {
-                            Text(I18n.t("엔진")).font(.system(size: 12)).foregroundStyle(grey)
+                            Text(I18n.t("엔진")).font(.bt(size: 12)).foregroundStyle(grey)
                             ForEach([("on", "켜짐"), ("off", "꺼짐"), ("keep", "그대로")], id: \.0) { v, l in
                                 let on = eng == v
                                 Button { field(id, "eng", v) } label: {
-                                    Text(I18n.t(l)).font(.system(size: 11.5)).foregroundStyle(OldColor.of(on ? 0xDFF2FF : 0x8AB4D8, look))
+                                    Text(I18n.t(l)).font(.bt(size: 11.5)).foregroundStyle(OldColor.of(on ? 0xDFF2FF : 0x8AB4D8, look))
                                         .padding(.horizontal, 9).padding(.vertical, 5)
                                         .background(OldColor.of(on ? 0x2A5A8A : 0x0C1E30, look), in: RoundedRectangle(cornerRadius: 7))
                                         .overlay(RoundedRectangle(cornerRadius: 7).stroke(OldColor.of(on ? 0x4AD9FF : 0x24486C, look), lineWidth: 1))
@@ -597,9 +597,9 @@ struct LogsBox: View {
             if edit {
                 Button { add() } label: {
                     VStack(spacing: 4) {
-                        Text(I18n.t("+ 중간 기록 추가")).font(.system(size: 15, weight: .heavy)).foregroundStyle(OldColor.of(0x9ED0F5, look))
+                        Text(I18n.t("+ 중간 기록 추가")).font(.bt(size: 15, weight: .heavy)).foregroundStyle(OldColor.of(0x9ED0F5, look))
                         // 옛 .legadd span — 항적 선이 있으면 「지도에서 항적 선을 눌러도 됩니다」 를 잇는다 (trkLine)
-                        Text(legAddSub()).font(.system(size: 11.5)).foregroundStyle(grey)
+                        Text(legAddSub()).font(.bt(size: 11.5)).foregroundStyle(grey)
                     }
                     .frame(maxWidth: .infinity).padding(.horizontal, 10).padding(.vertical, 14)
                     .background(OldColor.of(0x14304A, 0.35, look), in: RoundedRectangle(cornerRadius: 12))

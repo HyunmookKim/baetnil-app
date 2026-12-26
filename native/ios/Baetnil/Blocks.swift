@@ -139,7 +139,7 @@ struct Blocks: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10)).padding(.vertical, 10)
                 .contentShape(Rectangle()).onTapGesture { view = ViewAt(id: pi) }
         } else if t == "head" {
-            Text(Rich.inl(x, th)).font(.system(size: 16.5, weight: .bold)).lineSpacing(4).foregroundStyle(th)
+            Text(Rich.inl(x, th)).font(.bt(size: 16.5, weight: .bold)).lineSpacing(4).foregroundStyle(th)
                 .padding(.leading, 14).padding(.trailing, 14).padding(.top, 18).padding(.bottom, 2)
         } else if t == "table" {
             table(Rich.tblNorm(x), th, bodyC, bd, sf2)
@@ -148,8 +148,8 @@ struct Blocks: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array((x.o["items"] as? [Any] ?? []).enumerated()), id: \.offset) { i, it in
                     HStack(alignment: .top, spacing: 0) {
-                        Text(ord ? "\(i + 1)." : "•").font(.system(size: 14.5)).foregroundStyle(bodyC).frame(width: 26, alignment: .leading)
-                        Text(Rich.safe(it as? String, th)).font(.system(size: 14.5)).lineSpacing(4).foregroundStyle(bodyC)
+                        Text(ord ? "\(i + 1)." : "•").font(.bt(size: 14.5)).foregroundStyle(bodyC).frame(width: 26, alignment: .leading)
+                        Text(Rich.safe(it as? String, th)).font(.bt(size: 14.5)).lineSpacing(4).foregroundStyle(bodyC)
                     }.padding(.vertical, 3)
                 }
             }.padding(.horizontal, 14).padding(.vertical, 8)
@@ -159,7 +159,7 @@ struct Blocks: View {
                 Button(I18n.t("유튜브 열기")) { UIApplication.shared.open(u) }.buttonStyle(.mr).padding(.vertical, 6)
             }
         } else {
-            Text(Rich.inl(x, th)).font(.system(size: 14.5)).lineSpacing(5).foregroundStyle(bodyC).padding(14)
+            Text(Rich.inl(x, th)).font(.bt(size: 14.5)).lineSpacing(5).foregroundStyle(bodyC).padding(14)
         }
     }
     private func table(_ T: Rich.Tbl, _ th: Color, _ bodyC: Color, _ bd: Color, _ sf2: Color) -> some View {
@@ -169,7 +169,7 @@ struct Blocks: View {
                     let hd = T.head && ri == 0
                     HStack(alignment: .top, spacing: 0) {
                         ForEach(Array(r.enumerated()), id: \.offset) { ci, c in
-                            Text(Rich.safe(c, th)).font(.system(size: 14, weight: hd ? .heavy : .regular)).foregroundStyle(hd ? th : bodyC)
+                            Text(Rich.safe(c, th)).font(.bt(size: 14, weight: hd ? .heavy : .regular)).foregroundStyle(hd ? th : bodyC)
                                 .padding(.horizontal, 10).padding(.vertical, 7).frame(minWidth: 60, maxWidth: 260, alignment: .leading)
                                 .overlay(Rectangle().stroke(ci > 0 ? bd : Color.clear, lineWidth: 0.5))
                         }

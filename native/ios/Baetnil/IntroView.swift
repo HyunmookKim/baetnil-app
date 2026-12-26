@@ -27,12 +27,12 @@ struct IntroScreen: View {
                     VStack(alignment: .leading, spacing: 10) {
                         // ★ 꼬리표(<b>)가 든 문장은 통째로 사전에 넣는다 (옛 앱 그대로)
                         Text(Rich.safe(I18n.t("배를 소개하는 글입니다. <b>글과 사진을 함께 복사해 붙여넣으면 사진도 그 위치에</b> 들어갑니다."), nil))
-                            .font(.system(size: 13)).foregroundStyle(sem.muted)
+                            .font(.bt(size: 13)).foregroundStyle(sem.muted)
                         Text(Rich.safe(I18n.t(Pub.pubOn(b, "intro") ? "지금은 <b>공개</b> 상태라 배 소개 페이지에 실립니다."
                                               : "지금은 <b>꺼져 있어</b> 다른 사람에게 보이지 않습니다. 공개 설정에서 켤 수 있습니다."), nil))
-                            .font(.system(size: 13)).foregroundStyle(sem.muted)
+                            .font(.bt(size: 13)).foregroundStyle(sem.muted)
                         if intro.isEmpty {
-                            Text(I18n.t("아직 아무것도 없습니다")).font(.system(size: 12)).foregroundStyle(sem.muted).frame(maxWidth: .infinity).padding(.top, 22)
+                            Text(I18n.t("아직 아무것도 없습니다")).font(.bt(size: 12)).foregroundStyle(sem.muted).frame(maxWidth: .infinity).padding(.top, 22)
                         }
                         ForEach(Array(intro.enumerated()), id: \.offset) { i, x in
                             // 옛 .introrow — 한 조각 + ↑ ↓ 삭제
@@ -74,7 +74,7 @@ struct IntroScreen: View {
                         } else {
                             Text(Rich.safe(I18n.t("수정하려면 <b>공개(publish)</b> 권한이 있어야 합니다.") + "\n" +
                                            I18n.t(Login.user != nil ? "등급 설정에서 권한을 켜 주세요." : "먼저 로그인해 주세요. (메뉴 › 로그인)"), nil))
-                                .font(.system(size: 12)).foregroundStyle(sem.muted).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 22)
+                                .font(.bt(size: 12)).foregroundStyle(sem.muted).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 22)
                         }
                         Spacer().frame(height: 40)
                     }.padding(.horizontal, 16)
@@ -121,9 +121,9 @@ private struct IntroWrite: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                     RichEdit(doc: doc, placeholder: I18n.t("배 소개, 연혁, 자랑거리를 자유롭게 쓰세요"))
-                    if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                 }.padding(.horizontal, 16)
             }
             .navigationTitle(I18n.t("배 소개글"))

@@ -63,8 +63,8 @@ fun BaetnilTheme(look: Look, size: String = "normal", content: @Composable () ->
     }
     // 글자 크기 — 옛 앱 LOOK_SIZES: 보통 15px · 크게 19px · 더 크게 23px
     val d = LocalDensity.current
-    val fs = when (size) { "big" -> 19f / 15f; "bigger" -> 23f / 15f; else -> 1f }
-    CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale * fs), LocalSem provides semOf(look)) {
+    // ★ 옛 btLook fsMap — 한 배로 키우지 않고 FS_BIG · FS_BIGGER 표대로 (작은 글씨는 더, 큰 글씨는 덜, 30 이상 그대로)
+    CompositionLocalProvider(LocalDensity provides (if (size == "big" || size == "bigger") OldDensity(d, size) else d), LocalSem provides semOf(look)) {
         MaterialTheme(colorScheme = scheme) {
             Box(Modifier.fillMaxSize()) {
                 if (look == Look.Sunset) SunsetSky() else Canvas(Modifier.fillMaxSize()) { drawRect(scheme.background) }
@@ -72,6 +72,29 @@ fun BaetnilTheme(look: Look, size: String = "normal", content: @Composable () ->
                 CompositionLocalProvider(LocalContentColor provides scheme.onBackground) { content() }
             }
         }
+    }
+}
+
+// ★ 옛 btLook fsMap · FS_BIG · FS_BIGGER (안드로이드 14 FontScaleConverter 표) — 글씨 크기(sp)를 표대로 바꾼 뒤 휴대폰 글꼴 배율을 얹는다
+private val FS_BIG = arrayOf(8f to 9.2f, 10f to 11.5f, 12f to 13.8f, 14f to 16.4f, 18f to 19.8f, 20f to 21.8f, 24f to 25.2f, 30f to 30f)
+private val FS_BIGGER = arrayOf(8f to 10.4f, 10f to 13f, 12f to 15.6f, 14f to 18.8f, 18f to 21.6f, 20f to 23.6f, 24f to 26.4f, 30f to 30f)
+fun oldFs(px: Float, size: String): Float {
+    val t = when (size) { "big" -> FS_BIG; "bigger" -> FS_BIGGER; else -> return px }
+    if (px >= 30f) return px
+    if (px <= t[0].first) return Math.round(px * t[0].second / t[0].first * 2) / 2f
+    for (i in 0 until t.size - 1) {
+        val (a0, b0) = t[i]; val (a1, b1) = t[i + 1]
+        if (px >= a0 && px <= a1) return Math.round((b0 + (b1 - b0) * (px - a0) / (a1 - a0)) * 2) / 2f
+    }
+    return px
+}
+private class OldDensity(private val base: Density, private val size: String) : Density {
+    override val density: Float get() = base.density
+    override val fontScale: Float get() = base.fontScale
+    override fun androidx.compose.ui.unit.TextUnit.toDp(): androidx.compose.ui.unit.Dp {
+        val me = this
+        if (me.type != androidx.compose.ui.unit.TextUnitType.Sp) return with(base) { me.toDp() }
+        return with(base) { oldFs(me.value, size).sp.toDp() }
     }
 }
 

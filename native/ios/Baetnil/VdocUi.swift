@@ -27,11 +27,11 @@ enum Vdoc {
     @MainActor static func after(_ f: F, _ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
         if f.key == "dkind" {
             let h = cycleHint(o.s("dkind"))
-            return h.isEmpty ? AnyView(EmptyView()) : AnyView(Text(I18n.t(h)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted))
+            return h.isEmpty ? AnyView(EmptyView()) : AnyView(Text(I18n.t(h)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted))
         }
         guard f.key == "expiry", let d = Logic.vdocDue(o) else { return AnyView(EmptyView()) }
         let c = d.k == "late" ? Sem.cur.red : d.k == "soon" ? Sem.cur.amber : Sem.cur.muted
         let s = d.k == "late" ? I18n.tsub("{n}일 지남", ["n": -d.days]) : I18n.tsub("{n}일 남음", ["n": d.days])
-        return AnyView(Text(s).font(.system(size: 14, weight: .bold)).foregroundStyle(c))
+        return AnyView(Text(s).font(.bt(size: 14, weight: .bold)).foregroundStyle(c))
     }
 }

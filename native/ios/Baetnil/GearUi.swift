@@ -52,7 +52,7 @@ private struct GHead: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(I18n.t(title)).fontWeight(.bold)
-            Text(String(n)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(String(n)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
             if let a = arrow { Spacer(); Text(a).foregroundStyle(Sem.cur.muted) }
         }
         .padding(.top, 10).padding(.bottom, 4)
@@ -71,7 +71,7 @@ private struct GBtn: View {
             HStack {
                 Text(title).frame(maxWidth: .infinity, alignment: .leading)
                 if !st.isEmpty {
-                    Text(st).font(.system(size: 13, weight: .bold))
+                    Text(st).font(.bt(size: 13, weight: .bold))
                         .foregroundStyle(k == "late" ? sem.red : k == "soon" ? sem.amber : k == "ok" ? sem.green : sem.muted)
                 }
             }.contentShape(Rectangle())
@@ -94,7 +94,7 @@ struct PickSheet: View {
                     HStack(spacing: 10) {
                         Image(systemName: op.v == cur ? "largecircle.fill.circle" : "circle")
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(op.tr ? I18n.t(op.name) : op.name).font(.system(size: 17))
+                            Text(op.tr ? I18n.t(op.name) : op.name).font(.bt(size: 17))
                             if !op.sub.isEmpty { Text(I18n.t(op.sub)).font(.subheadline).foregroundStyle(Sem.cur.muted) }
                         }
                         Spacer()
@@ -124,7 +124,7 @@ struct AskSheet: View {
                 if !sub.isEmpty { Text(sub).foregroundStyle(Sem.cur.muted) }
                 VStack(alignment: .leading, spacing: 4) {
                     if !label.isEmpty { Text(I18n.t(label)).font(.footnote).foregroundStyle(Sem.cur.muted) }
-                    TextField(I18n.t(ph), text: $v).font(.system(size: 17)).focused($focus)
+                    TextField(I18n.t(ph), text: $v).font(.bt(size: 17)).focused($focus)
                     if !err.isEmpty { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
                 }
             }
@@ -327,7 +327,7 @@ private struct HowStep: View {
         let look = store.theme
         let p = x.s("p") ?? ""
         HStack(alignment: .top, spacing: 10) {
-            Text(String(i + 1)).font(.system(size: 14, weight: .bold))
+            Text(String(i + 1)).font(.bt(size: 14, weight: .bold))
                 .frame(width: 28, height: 28).background(Circle().fill(OldColor.of(0x1B2E3E, look)))
             VStack(alignment: .leading, spacing: 6) {
                 if !p.isEmpty {
@@ -340,7 +340,7 @@ private struct HowStep: View {
                     PickBtns(onFiles: onPhoto)
                 }
                 TextField(I18n.t("이 단계의 작업 내용"), text: Binding(get: { x.s("v") ?? "" }, set: { onText($0) }), axis: .vertical)
-                    .font(.system(size: 17)).lineLimit(2...8).disabled(!edit)
+                    .font(.bt(size: 17)).lineLimit(2...8).disabled(!edit)
                 if edit {
                     HStack(spacing: 6) {
                         Button("↑") { onMove(-1) }.buttonStyle(.mr)
@@ -382,9 +382,9 @@ struct MlogList: View {
         return VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
                 Text(Gear.mlogTitle(d, x)).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
-                if n > 0 { Text(I18n.tsub("{n}단계", ["n": n])).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                if n > 0 { Text(I18n.tsub("{n}단계", ["n": n])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
             }
-            Text(x.s("date") ?? "").font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(x.s("date") ?? "").font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
             Divider()
         }
         .padding(.vertical, 4)
@@ -547,9 +547,9 @@ struct GearLinks: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
                         Text(x.s("name") ?? "").fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
-                        if Self.low(x) { Text(I18n.t("재고 부족")).font(.system(size: 13)).foregroundStyle(OldColor.of(0xE8B33C, look)) }
+                        if Self.low(x) { Text(I18n.t("재고 부족")).font(.bt(size: 13)).foregroundStyle(OldColor.of(0xE8B33C, look)) }
                     }
-                    Text((x.s("qty") ?? "") + (x.s("unit") ?? "") + (l.isEmpty ? "" : " · " + l)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text((x.s("qty") ?? "") + (x.s("unit") ?? "") + (l.isEmpty ? "" : " · " + l)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 }.padding(.vertical, 4)
             }
         }
@@ -601,9 +601,9 @@ private struct GearTie: View {
         let on = picked[c.key] ?? false
         return HStack(spacing: 6) {
             Image(systemName: on ? "checkmark.square.fill" : "square")
-            Text(I18n.t(Gear.TIE_LBL[c.kind] ?? "")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(I18n.t(Gear.TIE_LBL[c.kind] ?? "")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
             Text(c.title.isEmpty ? I18n.t("(제목 없음)") : c.title).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
-            Text(c.side).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(c.side).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
@@ -637,7 +637,7 @@ private struct GearTie: View {
             GHead(title: "다른 기록에서 찾아 연결", n: find.count, arrow: findOpen ? "▾" : "▸") { findOpen.toggle() }
             if findOpen {
                 HStack(spacing: 8) {
-                    TextField(I18n.t("제목으로 검색 (부품은 검색어를 입력해야 표시됩니다)"), text: $q).font(.system(size: 17)).textFieldStyle(.oldBox)
+                    TextField(I18n.t("제목으로 검색 (부품은 검색어를 입력해야 표시됩니다)"), text: $q).font(.bt(size: 17)).textFieldStyle(.oldBox)
                     Text(String(list.count)).foregroundStyle(Sem.cur.muted)
                 }
                 ForEach(list, id: \.key) { c in tieRow(c) }

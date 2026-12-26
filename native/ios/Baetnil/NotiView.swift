@@ -78,7 +78,7 @@ struct SubBar: View {
         let n = name.trimmingCharacters(in: .whitespaces)
         if !n.isEmpty {
             HStack {
-                Text(n).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                Text(n).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
                 SubBtn(name: n)
             }.padding(.horizontal, 18).padding(.vertical, 4)
         }
@@ -124,14 +124,14 @@ struct CatBar: View {
 private struct NotiSoon: View {
     var body: some View {
         Text(I18n.t("알림 발송 기능은 아직 준비 중입니다. 여기서 선택하신 설정은 저장해 두었다가 준비가 끝나면 적용합니다."))
-            .font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20).padding(.vertical, 14)
+            .font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20).padding(.vertical, 14)
     }
 }
 
 private struct NotiLbl: View {
     let s: String
     var body: some View {
-        Text(s).font(.system(size: 12, weight: .bold)).foregroundStyle(Sem.cur.muted)
+        Text(s).font(.bt(size: 12, weight: .bold)).foregroundStyle(Sem.cur.muted)
             .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 6)
     }
 }
@@ -143,7 +143,7 @@ private struct NotiChip: View {
     let tap: () -> Void
     var body: some View {
         Button(action: tap) {
-            Text(s).font(.system(size: 16)).padding(.horizontal, 12).padding(.vertical, 6)
+            Text(s).font(.bt(size: 16)).padding(.horizontal, 12).padding(.vertical, 6)
                 .foregroundStyle(on ? Color.white : Color.primary)
                 .background(Capsule().fill(on ? Sem.cur.accent : Color.clear))
                 .overlay(Capsule().stroke(Sem.cur.line, lineWidth: 1))
@@ -164,7 +164,7 @@ struct NotiCatsScreen: View {
                     ONone(s: I18n.t("불러오는 중…"))
                 } else {
                     Text(I18n.t("선택한 분야의 소식만 매일 아침 한 번에 알려 드립니다."))
-                        .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20).padding(.vertical, 12)
+                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20).padding(.vertical, 12)
                     let blocks = [("kr", News.homeName()), ("ww", I18n.t("세계 소식"))].map { ($0.0, $0.1, newsCats($0.0)) }.filter { !$0.2.isEmpty }
                     ForEach(blocks, id: \.0) { kind, title, cats in
                         NotiLbl(s: title)
@@ -213,7 +213,7 @@ struct NotiSubsScreen: View {
                     if names.isEmpty { ONone(s: I18n.t("아직 올라온 연재가 없습니다.")) }
                     ForEach(names, id: \.self) { n in
                         HStack {
-                            Text(n).font(.system(size: 16)).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(n).font(.bt(size: 16)).frame(maxWidth: .infinity, alignment: .leading)
                             SubBtn(name: n)
                         }.padding(.horizontal, 20).padding(.vertical, 8)
                         Divider()
@@ -250,7 +250,7 @@ private struct NotiRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).fontWeight(.bold)
-                if !sub.isEmpty { Text(sub).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                if !sub.isEmpty { Text(sub).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
             }.frame(maxWidth: .infinity, alignment: .leading)
             Toggle("", isOn: Binding(get: { on }, set: { _ in flip() })).labelsHidden()
         }.padding(.horizontal, 20).padding(.vertical, 10)
@@ -268,10 +268,10 @@ private struct NotiGo: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).fontWeight(.bold)
-                    Text(sub).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(sub).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 if n > 0 { OChip(s: I18n.tsub("{n}개", ["n": n])) }
-                Text("›").font(.system(size: 18)).foregroundStyle(Sem.cur.muted).padding(.leading, 8)
+                Text("›").font(.bt(size: 18)).foregroundStyle(Sem.cur.muted).padding(.leading, 8)
             }.contentShape(Rectangle())
         }.buttonStyle(.plain).padding(.horizontal, 20).padding(.vertical, 10)
     }
@@ -286,7 +286,7 @@ private struct NotiPick: View {
     let pick: (Int) -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(lbl).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(lbl).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(opts, id: \.self) { v in NotiChip(s: name(v), on: cur == v) { pick(v) } }
@@ -306,7 +306,7 @@ struct HmField: View {
         VStack(alignment: .leading, spacing: 2) {
             TextField("--:--", text: $txt)
                 .keyboardType(.numberPad)
-                .font(.system(size: 16))
+                .font(.bt(size: 16))
                 .frame(width: 90)
                 .textFieldStyle(.oldBox)
                 .focused($focus)
@@ -317,7 +317,7 @@ struct HmField: View {
                 .onChange(of: focus) { f in if !f { commit() } }
                 .onSubmit { commit() }
             let say = Hm.say(txt)
-            if !say.isEmpty { Text(say).font(.system(size: 12)).foregroundStyle(Sem.cur.muted) }
+            if !say.isEmpty { Text(say).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted) }
         }
         .onAppear { txt = Hm.norm(value) }
         .onChange(of: value) { v in txt = Hm.norm(v) }
@@ -360,12 +360,12 @@ struct NotiScreen: View {
                         NotiPick(lbl: I18n.t("사전 알림"), opts: Noti.BEFORE_OPT, cur: d.maintBefore, name: Noti.beforeName) { v in flip { $0.maintBefore = v } }
                         NotiPick(lbl: I18n.t("기한 경과 후 다시 알림"), opts: Noti.AGAIN_OPT, cur: d.maintAgain, name: Noti.againName) { v in flip { $0.maintAgain = v } }
                         HStack {
-                            Text(I18n.t("알림 시각")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(I18n.t("알림 시각")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
                             HmField(value: d.maintAt) { v in flip { $0.maintAt = v.isEmpty ? "09:00" : v } }
                         }.padding(.horizontal, 20).padding(.vertical, 4)
                         if d.maintAgain > 0 {
                             Text(I18n.tsub("기한이 지난 후 최대 {n}번 다시 알립니다", ["n": Noti.AGAIN_TIMES]))
-                                .font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20)
+                                .font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20)
                         }
                         if d.on { AlarmLine() }
                     }
@@ -383,9 +383,9 @@ struct NotiScreen: View {
                     }.padding(.horizontal, 20).padding(.vertical, 4)
                 }.opacity(d.on ? 1 : 0.45)
                 Text(I18n.t("정비 · 점검 기한 알림은 휴대폰에서 직접 울립니다. 댓글 · 구독한 연재 · 관심 분야 알림은 로그인 후 앱에서만 받을 수 있습니다."))
-                    .font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20).padding(.vertical, 10)
+                    .font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20).padding(.vertical, 10)
                 Text(I18n.t("휴대폰에서 알림이 차단되어 있으면 여기서 켜도 알림이 오지 않습니다. 휴대폰 설정에서도 허용해 주세요."))
-                    .font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20)
+                    .font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20)
             }.padding(.bottom, 40)
         }
         .navigationTitle(I18n.t("알림"))
@@ -414,7 +414,7 @@ struct MaintNotiRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(I18n.t("이 항목 알림")).fontWeight(.bold)
                     Text(!on ? I18n.t("알림 받지 않음") : sn ? I18n.tsub("{d}까지 미뤄 둠", ["d": o.s("snooze") ?? ""]) : I18n.t("기한이 다가오면 알려 드립니다"))
-                        .font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 // ★ 5.42 — 보기 전용이면 감춘다. 배 기록 it.noti 를 바꾼다
                 if !locked {
@@ -429,7 +429,7 @@ struct MaintNotiRow: View {
             if !locked && on {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        Text(I18n.t("미루기")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
+                        Text(I18n.t("미루기")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                         ForEach(Noti.SNOOZE, id: \.0) { days, name in
                             Button(I18n.t(name)) {
                                 let d = Calendar.current.date(byAdding: .day, value: days, to: Date()) ?? Date()
@@ -464,7 +464,7 @@ private struct AlarmLine: View {
             : l.n > 0 ? I18n.tsub("설정된 알람 {n}개", ["n": l.n])
             : I18n.t("설정할 기한이 없습니다. 정비 항목에 마지막 정비일을 입력하면 알람이 설정됩니다.")
         HStack(spacing: 8) {
-            Text(msg).font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+            Text(msg).font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
             Button(I18n.t("다시 설정")) { Task { @MainActor in await Alarm.shared.sync() } }.buttonStyle(.mr)
         }.padding(.horizontal, 20).padding(.vertical, 4)
     }
@@ -476,7 +476,7 @@ private struct FcmLine: View {
     var body: some View {
         let (ok, msg) = p.line()
         HStack(spacing: 8) {
-            Text(msg).font(.system(size: 12.5)).foregroundStyle(ok ? Color(red: 0x5F / 255.0, green: 0xB8 / 255.0, blue: 0x94 / 255.0) : Sem.cur.muted)
+            Text(msg).font(.bt(size: 12.5)).foregroundStyle(ok ? Color(red: 0x5F / 255.0, green: 0xB8 / 255.0, blue: 0x94 / 255.0) : Sem.cur.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(I18n.t("다시 등록")) {
                 Task { @MainActor in

@@ -551,7 +551,11 @@ object RecFocus { val want = kotlinx.coroutines.flow.MutableStateFlow<String?>(n
 @Composable
 fun MrRow(label: String, help: String = "", under: (@Composable () -> Unit)? = null, body: @Composable RowScope.() -> Unit) {
     val look = lookOf(Store.theme.collectAsState().value)
-    val lw = when (remember { kr.baetnil.app.I18n.lang() }) { "ru" -> 100.dp; "en" -> 76.dp; else -> 58.dp }
+    // 옛 btLook — 글자를 키우면 칸 이름 자리를 넓힌다 (wide = 아주 크게 96 · 크게 84, 러 +30 · 영 +12), 보통은 58 · 영 76 · 러 100
+    val fsz by Store.size.collectAsState()
+    val ln = remember { kr.baetnil.app.I18n.lang() }
+    val wide = when (fsz) { "bigger" -> 96; "big" -> 84; else -> 0 }
+    val lw = (if (wide > 0) wide + (when (ln) { "ru" -> 30; "en" -> 12; else -> 0 }) else when (ln) { "ru" -> 100; "en" -> 76; else -> 58 }).dp
     Column {
         Row(Modifier.fillMaxWidth().heightIn(min = 70.dp).background(OldColor.of(0x091827, 0.5, look), RoundedCornerShape(14.dp))
             .padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

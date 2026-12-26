@@ -45,7 +45,7 @@ struct ContactRowBtns: View {
             if !em.isEmpty { Button(I18n.t("메일")) { dial("mailto:" + em) }.buttonStyle(.mr) }
             if !st.isEmpty { Button(I18n.t("사이트")) { dial((st.hasPrefix("http://") || st.hasPrefix("https://")) ? st : "https://" + st) }.buttonStyle(.mr) }
         }
-        .font(.system(size: 13))
+        .font(.bt(size: 13))
     }
     private func dial(_ s: String) { if let u = URL(string: s) { openURL(u) } }
 }

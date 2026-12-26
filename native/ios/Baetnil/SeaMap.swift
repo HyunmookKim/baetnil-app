@@ -285,7 +285,7 @@ private struct CtlBtn: View {
     let label: String, desc: String, look: String, act: () -> Void
     var body: some View {
         Button(action: act) {
-            Text(label).font(.system(size: 18)).foregroundStyle(OldColor.of(0xDFE6EE, look))
+            Text(label).font(.bt(size: 18)).foregroundStyle(OldColor.of(0xDFE6EE, look))
                 .frame(width: 44, height: 44)
                 .background(OldColor.of(0x0B1017, 0.82, look), in: RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(OldColor.of(0x2A3B4C, look), lineWidth: 1))
@@ -429,13 +429,13 @@ struct SeaMap: View {
                     var tg = g
                     tg.addFilter(.shadow(color: OldColor.of(0x000000, look), radius: 3))
                     for l in ov.lbls {
-                        tg.draw(Text(l.text).font(.system(size: 11)).foregroundColor(OldColor.of(0xFFFFFF, look)),
+                        tg.draw(Text(l.text).font(.bt(size: 11)).foregroundColor(OldColor.of(0xFFFFFF, look)),
                                 at: CGPoint(x: l.x, y: l.y), anchor: .topLeading)
                     }
                     // 깃발 — 노란 딱지(고른 것은 하늘색) · 막대 2×11
                     for f in ov.flags {
                         let bg = OldColor.of(f.on ? 0x9CC6E8 : 0xFFD24A, look)
-                        let tx = g.resolve(Text(f.text).font(.system(size: 11, weight: .bold)).foregroundColor(OldColor.of(0x0B1017, look)))
+                        let tx = g.resolve(Text(f.text).font(.bt(size: 11, weight: .bold)).foregroundColor(OldColor.of(0x0B1017, look)))
                         let ts = tx.measure(in: CGSize(width: 1000, height: 100))
                         let bw = ts.width + 14, bh = ts.height + 4
                         let bx = f.px - bw / 2, by = f.bottom - 11 - bh
@@ -471,7 +471,7 @@ struct SeaMap: View {
                 // 고른 자리로 돌아가는 띠 — ⚓ 이름 (고르는 지도에서는 숨긴다)
                 if !pickMode, let h = st.hot, let hp = pts.first(where: { $0.key == h && !($0.label ?? "").trimmingCharacters(in: .whitespaces).isEmpty }) {
                     Button { st.go(hp.lat, hp.lon, max(st.z, 13)) } label: {
-                        Text("⚓ " + (hp.label ?? "")).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(OldColor.of(0xDFE6EE, look))
+                        Text("⚓ " + (hp.label ?? "")).font(.bt(size: 13.5, weight: .semibold)).foregroundStyle(OldColor.of(0xDFE6EE, look))
                             .lineLimit(1).truncationMode(.tail)
                             .padding(.horizontal, 13).padding(.vertical, 8)
                             .frame(minHeight: 38, alignment: .leading)
@@ -484,7 +484,7 @@ struct SeaMap: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 }
                 // 출처 — 왼쪽 아래
-                Text("© OpenSeaMap · © OpenStreetMap").font(.system(size: 11)).foregroundStyle(OldColor.of(0x9BB0C4, look))
+                Text("© OpenSeaMap · © OpenStreetMap").font(.bt(size: 11)).foregroundStyle(OldColor.of(0x9BB0C4, look))
                     .padding(.horizontal, 5).padding(.vertical, 1)
                     .background(OldColor.of(0xFFFFFF, 0.6, look), in: RoundedRectangle(cornerRadius: 4))
                     .padding(.leading, 6).padding(.bottom, 4)
@@ -492,7 +492,7 @@ struct SeaMap: View {
                     .allowsHitTesting(false)
                 // 옛 앱 tell(…, bad) — 지도 위 가운데에 잠깐
                 if let e = err {
-                    Text(e).font(.system(size: 13.5)).foregroundStyle(OldColor.of(0xE4756A, look))
+                    Text(e).font(.bt(size: 13.5)).foregroundStyle(OldColor.of(0xE4756A, look))
                         .padding(.horizontal, 13).padding(.vertical, 8)
                         .background(OldColor.of(0x0B1017, 0.88, look), in: RoundedRectangle(cornerRadius: 9))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)

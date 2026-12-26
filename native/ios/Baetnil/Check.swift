@@ -57,7 +57,7 @@ struct CheckView: View {
         let done = ck.done(cur.id, cur.s("cycle"))
         HStack {
             VStack {
-                Text("\(its.filter { done.contains($0.id) }.count) / \(its.count)").font(.system(size: 36, weight: .light))
+                Text("\(its.filter { done.contains($0.id) }.count) / \(its.count)").font(.bt(size: 36, weight: .light))
                 Text(I18n.t(CYCLES.first { $0.0 == cur.s("cycle") }?.1 ?? "매일 초기화")).font(.caption)
             }.frame(maxWidth: .infinity)
             if !st.locked && !isOrph { Button(I18n.t("목록 수정")) { editList = cur }.buttonStyle(.mr) }
@@ -125,7 +125,7 @@ private struct ListEdit: View {
             HStack {
                 Image(systemName: cyc == o.0 ? "largecircle.fill.circle" : "circle")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(I18n.t(o.1)).font(.system(size: 16))
+                    Text(I18n.t(o.1)).font(.bt(size: 16))
                     Text(I18n.t(o.2)).font(.footnote).foregroundStyle(Sem.cur.muted)
                 }
             }
@@ -136,7 +136,7 @@ private struct ListEdit: View {
             Form {
                 if isNew { Text(I18n.t("출항 전, 입항 후처럼 상황별로 나눠 두면 찾기 쉽습니다")).font(.footnote).foregroundStyle(Sem.cur.muted) }
                 Section(I18n.t("목록 이름")) {
-                    TextField(I18n.t("예: 출항 전 점검"), text: $name).font(.system(size: 16))
+                    TextField(I18n.t("예: 출항 전 점검"), text: $name).font(.bt(size: 16))
                     if let err { Text(I18n.t(err)).font(.footnote).foregroundStyle(Sem.cur.red) }
                 }
                 Section(I18n.t("반복")) { ForEach(CK_OPTS, id: \.0) { o in opt(o) } }
@@ -198,11 +198,11 @@ private struct ItemEdit: View {
             Form {
                 if isNew { Text(I18n.t("링크를 넣어 두면 항목에서 바로 열 수 있습니다")).font(.footnote).foregroundStyle(Sem.cur.muted) }
                 Section(I18n.t("점검 항목")) {
-                    TextField(I18n.t("예: 연료 잔량 확인"), text: $label).font(.system(size: 16))
+                    TextField(I18n.t("예: 연료 잔량 확인"), text: $label).font(.bt(size: 16))
                     if let err { Text(I18n.t(err)).font(.footnote).foregroundStyle(Sem.cur.red) }
                 }
                 Section(I18n.t("링크 (없으면 비워 두세요)")) {
-                    TextField("https://", text: $url).font(.system(size: 16)).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                    TextField("https://", text: $url).font(.bt(size: 16)).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 }
                 if canWho {
                     Picker(I18n.t("담당자"), selection: $who) {

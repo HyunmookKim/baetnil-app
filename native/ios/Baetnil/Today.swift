@@ -92,7 +92,7 @@ struct TodayView: View {
                         let its = Logic.ckItems(checkt.rows, cur.id)
                         let d = ck.done(cur.id, cur.s("cycle"))
                         card(cur.s("name") ?? I18n.t("체크리스트"), I18n.t("점검하기"), { go(.home, "check", nil) }) {
-                            Text("\(its.filter { d.contains($0.id) }.count) / \(its.count)").font(.system(size: 40, weight: .light))
+                            Text("\(its.filter { d.contains($0.id) }.count) / \(its.count)").font(.bt(size: 40, weight: .light))
                             Text(I18n.tsub("{n}개 목록 중", ["n": lists.count])).foregroundStyle(.secondary)
                         }
                     }
@@ -128,7 +128,7 @@ struct TodayView: View {
                     let mine = Tasks.mine(maint.rows, checkt.rows, hub.vr)
                     if !mine.isEmpty {
                         card(I18n.t("내 할 일"), I18n.t("할 일"), { Go.shared.tab = "tasks" }) {
-                            ForEach(Array(mine.prefix(4))) { tk in Text(tk.name).font(.system(size: 13.5)).foregroundStyle(OldColor.of(0xD6E2EC, st.theme)).padding(.vertical, 3) }     // .hrow2
+                            ForEach(Array(mine.prefix(4))) { tk in Text(tk.name).font(.bt(size: 13.5)).foregroundStyle(OldColor.of(0xD6E2EC, st.theme)).padding(.vertical, 3) }     // .hrow2
                         }
                     }
                     let rp = repair.rows.filter { $0.s("status") != "done" }
@@ -212,7 +212,7 @@ struct TodayView: View {
     private func line(_ tag: String, _ c: Color, _ text: String) -> some View {
         // 옛 마지막 .hrow2{13.5px; 400; line-height 1.9; var(--tx)} — 앞 말은 굵게 제 색
         HStack(spacing: 6) { Text(tag).bold().foregroundStyle(c); Text(text).foregroundStyle(OldColor.of(0xD6E2EC, st.theme)); Spacer() }
-            .font(.system(size: 13.5)).padding(.vertical, 3)
+            .font(.bt(size: 13.5)).padding(.vertical, 3)
     }
     // ── 연료 잔량 (★ 잔량은 「오늘 나갈 수 있나」 에 속한다. 탱크 용량을 안 적었거나 만탱크 기록이 없으면 아무것도 안 뜬다)
     @ViewBuilder private func fuelCard() -> some View {
@@ -296,7 +296,7 @@ struct TodayView: View {
         let look = Store.shared.theme
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(title).font(.system(size: 14.5, weight: .medium)).kerning(-0.02 * 14.5).foregroundStyle(OldColor.of(0xF1F7FC, look))
+                Text(title).font(.bt(size: 14.5, weight: .medium)).kerning(-0.02 * 14.5).foregroundStyle(OldColor.of(0xF1F7FC, look))
                 Spacer()
                 Button(btn, action: action).buttonStyle(OldTab(on: true, look: look, size: 12.5))
             }.padding(.bottom, 4)
@@ -338,7 +338,7 @@ private struct IntroCards: View {
         let ja = I18n.lang() == "ja"
         VStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(I18n.t("어느 쪽에 해당하시나요?")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
+                Text(I18n.t("어느 쪽에 해당하시나요?")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                 HStack(spacing: 8) {
                     ForEach([("own", "배가 있습니다"), ("crew", "타기만 합니다")], id: \.0) { k, label in
                         if (k == "own") == own {
@@ -348,17 +348,17 @@ private struct IntroCards: View {
                         }
                     }
                 }
-                Text(I18n.t("아무것도 저장하지 않습니다. 언제든 바꿔 보실 수 있습니다.")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
+                Text(I18n.t("아무것도 저장하지 않습니다. 언제든 바꿔 보실 수 있습니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
             VStack(alignment: .leading, spacing: 6) {
-                Text(I18n.t(!own ? "배가 없어도" : ja ? "출항 전 점검부터 정비와 항해까지" : "배 한 척의 기록을 한 곳에")).font(.system(size: 18, weight: .medium)) // 옛 .hct b{font-weight:500}
+                Text(I18n.t(!own ? "배가 없어도" : ja ? "출항 전 점검부터 정비와 항해까지" : "배 한 척의 기록을 한 곳에")).font(.bt(size: 18, weight: .medium)) // 옛 .hct b{font-weight:500}
                 if own { Text(I18n.t(ja ? "출항 전 점검은 법으로 정해진 의무입니다." : "정비수첩이 중심입니다.")) }
                 ForEach(!own ? INTRO_OPEN : ja ? INTRO_OWN_JA : INTRO_OWN, id: \.0) { k, v in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(I18n.t(k)).font(.system(size: 15, weight: .bold)).foregroundStyle(Sem.cur.accent)
-                        Text(I18n.t(v)).font(.system(size: 14)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(I18n.t(k)).font(.bt(size: 15, weight: .bold)).foregroundStyle(Sem.cur.accent)
+                        Text(I18n.t(v)).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
                     }.padding(.vertical, 4)
                 }
                 if own {
@@ -367,7 +367,7 @@ private struct IntroCards: View {
                     Button(action: community) { Text(I18n.t("커뮤니티 둘러보기")).frame(maxWidth: .infinity) }.buttonStyle(.mr).padding(.top, 8)
                 }
                 Text(I18n.t(!own ? "여기까지는 배가 없어도 바로 사용할 수 있습니다." : ja ? "기록은 이 기기에 저장되고, 파일로도 저장할 수 있습니다." : "등록하면 그 배 기준으로 날씨·물때·정비가 맞춰집니다."))
-                    .font(.system(size: 14)).foregroundStyle(Sem.cur.muted).padding(.top, 4)
+                    .font(.bt(size: 14)).foregroundStyle(Sem.cur.muted).padding(.top, 4)
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))

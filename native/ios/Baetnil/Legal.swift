@@ -27,7 +27,7 @@ enum LegalDocs {
                 out += AttributedString(String(rest[..<a.upperBound])); rest = after; continue
             }
             out += AttributedString(String(rest[..<a.lowerBound]))
-            var bd = AttributedString(String(inner)); bd.font = .system(size: 15, weight: .bold)
+            var bd = AttributedString(String(inner)); bd.font = .bt(size: 15, weight: .bold)
             out += bd
             rest = after[b.upperBound...]
         }
@@ -54,7 +54,7 @@ struct LegalView: View {
                     }.padding(.horizontal, 16).padding(.top, 10)
                 }
                 Text(LegalDocs.bold(LegalDocs.doc(key, lang).body))
-                    .font(.system(size: 15)).lineSpacing(6)
+                    .font(.bt(size: 15)).lineSpacing(6)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(12)
                     .textSelection(.enabled)
                 if key == "location" {

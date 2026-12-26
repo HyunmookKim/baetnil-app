@@ -11,7 +11,7 @@ struct OChip: View {
     var body: some View {
         if kind == "dlate" || kind == "dsoon" {
             // 옛 renderContacts 문서 줄 — 「{n}일 지남」(빨강 바탕 흰 글) · 「{n}일 남음」(노랑 바탕 검은 글), 글자에 박은 색이라 테마와 상관없다
-            Text(s).font(.system(size: 11, weight: .heavy)).lineLimit(1)
+            Text(s).font(.bt(size: 11, weight: .heavy)).lineLimit(1)
                 .foregroundStyle(kind == "dlate" ? Color.white : Color(red: 0x1B / 255, green: 0x1B / 255, blue: 0x1B / 255))
                 .padding(.horizontal, 9).padding(.vertical, 3)
                 .background(kind == "dlate" ? Color(red: 0xF0 / 255, green: 0x5B / 255, blue: 0x52 / 255) : Color(red: 0xE8 / 255, green: 0xB3 / 255, blue: 0x3C / 255), in: Capsule())
@@ -27,7 +27,7 @@ struct OChip: View {
         let bg: Color = kind == "notice" ? OldColor.of(0x7A5A2A, look) : kind == "late" ? OldColor.of(0x7A3A30, look)
             : kind == "good" ? OldColor.of(0x17453A, look) : (kind == "engon" || kind == "who") ? OldColor.of(0x14304A, look)
             : kind == "engoff" ? OldColor.of(0x2A1A1A, look) : kind == "mute" ? OldColor.of(0x1A2430, look) : OldColor.of(0x091827, 0.62, look)
-        return Text(s).font(.system(size: 11, weight: .medium)).foregroundStyle(OldColor.of(fg, look)).lineLimit(1)
+        return Text(s).font(.bt(size: 11, weight: .medium)).foregroundStyle(OldColor.of(fg, look)).lineLimit(1)
             .padding(.horizontal, 9).padding(.vertical, 3)
             .background(bg, in: Capsule())
             .overlay(Capsule().strokeBorder(OldColor.of(0xFFFFFF, 0.09, look), lineWidth: 1))
@@ -45,9 +45,9 @@ struct SearchBox: View {
         //   앞에 돋보기, 바탕 rgba(0,0,0,.30), 테두리 1px rgba(255,255,255,.10), 모서리 13 (흰색 테마는 btLook light() 값)
         let light = !Sem.cur.dark
         HStack(spacing: 9) {
-            Image(systemName: "magnifyingglass").font(.system(size: 15)).foregroundStyle(Sem.cur.muted)
+            Image(systemName: "magnifyingglass").font(.bt(size: 15)).foregroundStyle(Sem.cur.muted)
             // prompt 는 Text 여야 한다 — Text 를 돌려주는 foregroundStyle 은 iOS 17 부터라 foregroundColor (빌드 #102 실패)
-            TextField("", text: $q, prompt: Text(ph).foregroundColor(Sem.cur.muted)).font(.system(size: 16)).autocorrectionDisabled()
+            TextField("", text: $q, prompt: Text(ph).foregroundColor(Sem.cur.muted)).font(.bt(size: 16)).autocorrectionDisabled()
         }
         .padding(.horizontal, 14).padding(.vertical, 13)
         .background(RoundedRectangle(cornerRadius: 13).fill(light ? Color(hex: 0xFAFAFA).opacity(0.30) : Color.black.opacity(0.30)))
@@ -144,12 +144,12 @@ private struct ExpRow: View {
                 Text(title).fontWeight(.bold).lineLimit(2)
                 if kind == "voyage", !r.arr("photos").isEmpty { OChip(s: I18n.tsub("사진 {n}", ["n": r.arr("photos").count])) }
                 if kind == "maint" { OChip(s: I18n.tsub("{n}단계", ["n": r.arr("how").count])) }
-                if kind == "maint", let h = Pub.num(r.o["hard"]), h > 0 { Text(Gear.hardText(Int(h))).font(.system(size: 13)) }
-                if (kind == "review" || kind == "boatrv"), (Pub.num(r.o["stars"]) ?? 0) > 0 { Text(Oth.rvStarText(r.o["stars"])).font(.system(size: 13)) }
+                if kind == "maint", let h = Pub.num(r.o["hard"]), h > 0 { Text(Gear.hardText(Int(h))).font(.bt(size: 13)) }
+                if (kind == "review" || kind == "boatrv"), (Pub.num(r.o["stars"]) ?? 0) > 0 { Text(Oth.rvStarText(r.o["stars"])).font(.bt(size: 13)) }
             }
-            ForEach(subs, id: \.self) { s in Text(s).font(.system(size: 13.5)).foregroundStyle(Sem.cur.muted).lineLimit(2) }
+            ForEach(subs, id: \.self) { s in Text(s).font(.bt(size: 13.5)).foregroundStyle(Sem.cur.muted).lineLimit(2) }
             Text([o.b.s("name"), o.b.s("port")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                .font(.system(size: 13.5)).foregroundStyle(Sem.cur.muted)
+                .font(.bt(size: 13.5)).foregroundStyle(Sem.cur.muted)
         }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
     }
     private var title: String {
@@ -229,12 +229,12 @@ private struct ExpBoatRow: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
                 // 옛 .fleet .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8}
-                Text((x.s("name") ?? "").isEmpty ? I18n.t("이름 없음") : x.s("name")!).font(.system(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
+                Text((x.s("name") ?? "").isEmpty ? I18n.t("이름 없음") : x.s("name")!).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
                 OChip(s: I18n.t(x.s("typeName") ?? ""))
                 if Pub.truthy(x.o["biz"]) { OChip(s: I18n.t("영업"), kind: "notice") }
             }
             Text([x.s("port"), x.s("maker"), x.s("model")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                .font(.system(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
+                .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
         }.padding(.vertical, 5).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
     }
 }
@@ -316,7 +316,7 @@ struct ReportForm: View {
                     }
                 }
                 Section(I18n.t("설명 (선택)")) {
-                    TextField(I18n.t("상황 설명"), text: $note, axis: .vertical).lineLimit(3...8).font(.system(size: 16))
+                    TextField(I18n.t("상황 설명"), text: $note, axis: .vertical).lineLimit(3...8).font(.bt(size: 16))
                 }
             }
             .navigationTitle(I18n.t("신고하기"))
@@ -349,7 +349,7 @@ struct JoinForm: View {
             Form {
                 Text((boatName.isEmpty ? "" : boatName + " — ") + I18n.t("선주가 승인하면 배 목록에 나타납니다.")).foregroundStyle(Sem.cur.muted)
                 Section(I18n.t("선장님께 한마디")) {
-                    TextField(I18n.t("누구인지, 어떻게 알게 되었는지 입력해 주세요"), text: $msg, axis: .vertical).lineLimit(4...10).font(.system(size: 16))
+                    TextField(I18n.t("누구인지, 어떻게 알게 되었는지 입력해 주세요"), text: $msg, axis: .vertical).lineLimit(4...10).font(.bt(size: 16))
                     if err { Text(I18n.t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.")).foregroundStyle(Sem.cur.red) }
                 }
             }
