@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
@@ -282,7 +283,9 @@ fun FullPane(title: String, onBack: () -> Unit, right: @Composable RowScope.() -
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onBack) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
-                    Text(title, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // 옛 판이 열리면 화면 이름은 머리줄 #hNav .htit{19px; 500; -.03em; var(--th)}
+                    Text(title, Modifier.weight(1f), fontWeight = FontWeight.Medium, fontSize = 19.sp, letterSpacing = (-0.03).em, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
                     right()
                 }
                 content()
