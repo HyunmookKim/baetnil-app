@@ -268,7 +268,7 @@ private fun HatPanel(place: WxPlace, locked: Boolean, onClose: () -> Unit) {
     val cur = remember(tk) { Bridge.current(c, place.lat, place.lon) }
     var form by remember { mutableStateOf<Bridge.Hat?>(null) }      // 고치는 것
     var adding by remember { mutableStateOf(false) }
-    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) { Surface(Modifier.fillMaxSize()) {
+    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) { Surface(Modifier.fillMaxSize(), color = panelBg()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(t("기준값 (약최고고조위 HAT)"), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp)

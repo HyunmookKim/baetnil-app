@@ -179,7 +179,7 @@ fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
     }
 
     Dialog({ back() }, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize(), color = panelBg()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     IconButton({ back() }) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }

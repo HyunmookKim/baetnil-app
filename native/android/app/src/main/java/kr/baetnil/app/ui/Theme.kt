@@ -143,6 +143,10 @@ fun OkButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolea
         ProvideTextStyle(MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight(550), letterSpacing = (-0.01).em)) { rs.content() } }
 }
 
+// ★ 옛 판(#panel · #mrPanel · 전체 화면 창) 바탕 — 노을 #071522(마지막 규칙 1783줄) · 흰색 #FFFFFF · 검정 #000000 (btLook)
+@Composable
+fun panelBg(): Color = when (LocalSem.current.look) { Look.Light -> Color(0xFFFFFFFF); Look.Black -> Color(0xFF000000); else -> Color(0xFF071522) }
+
 // ★ 옛 마지막 .hcard,.wxbox,…{background:rgba(9,24,39,.55)} · 모서리 18 (.hcard)
 val OldCardShape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
 @Composable

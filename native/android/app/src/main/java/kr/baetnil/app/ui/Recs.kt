@@ -384,7 +384,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
     }
     fun delPhoto(slot: String, i: Int) { val l = Photos.slotGet(o, slot); if (i in l.indices) o = Photos.slotSet(o, slot, l.filterIndexed { j, _ -> j != i }) }
     Dialog({ askLeave() }, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize(), color = panelBg()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 // 옛 openMR .mrtop.nvbar — [취소](.tab.nvL) · 제목 · [삭제](.tab.acthead.warn) · [저장](.tab.on.nvsave 800)
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,

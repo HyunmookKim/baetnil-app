@@ -36,7 +36,7 @@ fun SupportScreen(where: String, onClose: () -> Unit) {
             .onFailure { Say.tell(t("메일 앱을 열지 못했습니다.") + "\n\n" + I18n.tsub("{addr}으로 보내 주세요.", mapOf("addr" to News.SUPPORT_MAIL)), kind = "bad") }
     }
     Dialog({ onClose() }, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize(), color = panelBg()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton({ onClose() }) { Text(t("취소")) }

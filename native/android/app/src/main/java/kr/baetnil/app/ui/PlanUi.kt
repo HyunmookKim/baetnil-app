@@ -156,7 +156,7 @@ private fun WhoPicker(o: JsonObject, start: Pick, onClose: () -> Unit, onDone: (
     fun done() = onDone(who)
     // 옛 앱 — 뒤로 가기는 고른 것을 넣지 않고 닫는다 ([완료] 만 넣는다)
     Dialog({ onClose() }, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize(), color = panelBg()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(t(if (crew) "동승자 선택" else "알릴 사람 선택"), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp)

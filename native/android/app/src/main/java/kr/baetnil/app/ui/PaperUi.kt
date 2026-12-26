@@ -85,7 +85,7 @@ fun PaperView(name: String, html: String, onClose: () -> Unit) {
     val look = lookOf(Store.theme.collectAsState().value)
     BackHandler { onClose() }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize(), color = panelBg()) {
             Column(Modifier.fillMaxSize().statusBarsPadding().padding(12.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClose) { Text(t("닫기")) }

@@ -292,7 +292,7 @@ private fun SeriesApply(look: Look, onClose: () -> Unit, onSent: () -> Unit) {
     var link by remember { mutableStateOf("") }
     var err by remember { mutableStateOf(false) }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize(), color = panelBg()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClose) { Text(t("취소")) }
@@ -354,7 +354,7 @@ private fun SeriesView(x: JsonObject, rows: List<JsonObject>, look: Look, onOpen
     val sid = x.s("id") ?: ""
     val tv = Tr.view("series", sid)
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize(), color = panelBg()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(Tr.row("series", sid, "title", x.s("title")), Modifier.weight(1f).padding(start = 8.dp), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = th)

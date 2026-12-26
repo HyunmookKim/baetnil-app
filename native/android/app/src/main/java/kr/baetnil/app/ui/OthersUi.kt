@@ -278,7 +278,7 @@ private fun ExpBoatRow(x: JsonObject) {
 @Composable
 fun FullPane(title: String, onBack: () -> Unit, right: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onBack, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize(), color = panelBg()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onBack) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }

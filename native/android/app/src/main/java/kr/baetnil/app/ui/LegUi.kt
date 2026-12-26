@@ -574,7 +574,7 @@ private fun LegPick(start: LL?, onClose: () -> Unit, onSave: (LL) -> Unit) {
     }
     Dialog({ onClose() }, DialogProperties(usePlatformDefaultWidth = false)) {
         BackHandler { onClose() }
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize(), color = panelBg()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClose) { Text(t("취소")) }

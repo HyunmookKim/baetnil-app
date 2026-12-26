@@ -108,7 +108,7 @@ fun RideBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
     }
     post?.let { p ->
         Dialog({ post = null }, DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(Modifier.fillMaxSize()) { TalkOpen(p, onClose = { post = null }, onEdit = {}) }
+            Surface(Modifier.fillMaxSize(), color = panelBg()) { TalkOpen(p, onClose = { post = null }, onEdit = {}) }
         }
     }
 }
@@ -138,7 +138,7 @@ private fun RideForm(o: JsonObject, boat: JsonObject?, onClose: () -> Unit, onOk
     @Composable fun Lbl(s: String) { Text(t(s), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp)) }
     @Composable fun Err(k: String) { err?.takeIf { it.first == k }?.let { Text(it.second, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) } }
     Dialog({ onClose() }, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize(), color = panelBg()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton({ onClose() }) { Text(t("취소")) }
