@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #695
+워크플로: iOS build check (ios-check) #696
 결과: success
-커밋: 9f175ae 안드로이드 빌드 실패 고침 (3598f37 · Recs.kt @Composable 두 번 · Shell.kt FontWeig…
-시작: 2026-12-26T06:30:19Z · 끝: 2026-12-26T06:34:57Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51909471812
+커밋: 88b169c 새 앱: 정박지 줄 옛 .fleet .fname · .fsub · .tnum (두 앱)
+시작: 2026-12-26T06:49:37Z · 끝: 2026-12-26T06:59:22Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51911503592
 
 ── 작업: build → success
   1. Set up job → success
