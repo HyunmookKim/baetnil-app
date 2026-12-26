@@ -386,10 +386,12 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
     Dialog({ askLeave() }, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton({ askLeave() }) { Text(t("취소")) }
+                // 옛 openMR .mrtop.nvbar — [취소](.tab.nvL) · 제목 · [삭제](.tab.acthead.warn) · [저장](.tab.on.nvsave 800)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    PlainButton({ askLeave() }) { Text(t("취소")) }
                     Text(t(k.title), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                    if (!isNew && !locked) TextButton({ actScope.launch {
+                    if (!isNew && !locked) PlainButton({ actScope.launch {
                         // 옛 mrDelete — 묻고 휴지통으로 옮긴 뒤 「되돌리기」 를 단다
                         val nm = k.name(start).ifBlank { start.s("name") ?: start.s("title") ?: "" }.ifBlank { t("항목") }
                         if (!Say.ask(kr.baetnil.app.I18n.tsub("\"{name}\"을(를) 휴지통으로 옮길까요?\n\n휴지통에서 되돌릴 수 있습니다.", mapOf("name" to nm)), ok = t("휴지통으로"))) return@launch
@@ -399,12 +401,12 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         else Store.deleteRec(k.coll, k.kind, start); onClose()
                         val te = buildJsonObject { put("id", k.kind + "_" + (start.s("id") ?: "")); put("kind", k.kind); put("data", start) }
                         Say.snack(t("휴지통으로 옮겼습니다"), "good", t("되돌리기")) { Store.mrRestore(te) }
-                    } }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
-                    if (!locked) TextButton({
-                        needErr(o)?.let { (key, msg) -> errs = mapOf(key to msg); RecFocus.want.value = key; return@TextButton }
+                    } }) { Text(t("삭제"), color = OldColor.of(0xF0958C, lookOf(Store.theme.value))) }
+                    if (!locked) OkButton({
+                        needErr(o)?.let { (key, msg) -> errs = mapOf(key to msg); RecFocus.want.value = key; return@OkButton }
                         o = priceFix(o)
                         live[0] = false; live[1] = true; Photos.drop(startUrls - Photos.urlsOf(o).toSet())
-                        if (voy) { kr.baetnil.app.Trk.saveVoyage(o); planSave(o) } else Store.put(k.coll, o); onClose() }) { Text(t("저장")) }
+                        if (voy) { kr.baetnil.app.Trk.saveVoyage(o); planSave(o) } else Store.put(k.coll, o); onClose() }) { Text(t("저장"), fontWeight = FontWeight.ExtraBold) }
                 }
                 // 옛 #mrPanel.full{padding:14px 20px} · .mrrow{margin:9px 0}
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
