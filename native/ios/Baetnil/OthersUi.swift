@@ -228,13 +228,14 @@ private struct ExpBoatRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                Text((x.s("name") ?? "").isEmpty ? I18n.t("이름 없음") : x.s("name")!).fontWeight(.bold)
+                // 옛 .fleet .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8}
+                Text((x.s("name") ?? "").isEmpty ? I18n.t("이름 없음") : x.s("name")!).font(.system(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
                 OChip(s: I18n.t(x.s("typeName") ?? ""))
                 if Pub.truthy(x.o["biz"]) { OChip(s: I18n.t("영업"), kind: "notice") }
             }
             Text([x.s("port"), x.s("maker"), x.s("model")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                .font(.system(size: 13.5)).foregroundStyle(Sem.cur.muted)
-        }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                .font(.system(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
+        }.padding(.vertical, 5).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
     }
 }
 

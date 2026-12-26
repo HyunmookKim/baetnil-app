@@ -261,14 +261,16 @@ fun ExploreScreen() {
 }
 @Composable
 private fun ExpBoatRow(x: JsonObject) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    // 옛 .fleet{padding:11px 12px} .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8; 위 3}
+    val look = lookOf(Store.theme.collectAsState().value)
+    Column(Modifier.fillMaxWidth().padding(vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text((x.s("name") ?: "").ifEmpty { t("이름 없음") }, fontWeight = FontWeight.Bold)
+            Text((x.s("name") ?: "").ifEmpty { t("이름 없음") }, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = OldColor.of(0xDFE8F2, look))
             OChip(t(x.s("typeName") ?: ""))
             if (Pub.truthy(x["biz"])) OChip(t("영업"), "notice")
         }
         Text(listOf(x.s("port"), x.s("maker"), x.s("model")).filter { !it.isNullOrEmpty() }.joinToString(" · "),
-            fontSize = 13.5.sp, color = LocalSem.current.muted)
+            fontSize = 12.sp, color = OldColor.of(0x8A97A8, look))
     }
 }
 
