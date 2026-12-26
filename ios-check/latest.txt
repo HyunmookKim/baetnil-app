@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #694
+워크플로: iOS build check (ios-check) #695
 결과: success
-커밋: 3598f37 새 앱: 옛 .seg 나눔 막대(항해일지 기간 · 정박지 목록/지도) · 항해일지 찾기 칸 옛 .qbox (두 앱 OldSeg)
-시작: 2026-12-26T06:10:38Z · 끝: 2026-12-26T06:14:59Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51907397818
+커밋: 9f175ae 안드로이드 빌드 실패 고침 (3598f37 · Recs.kt @Composable 두 번 · Shell.kt FontWeig…
+시작: 2026-12-26T06:30:19Z · 끝: 2026-12-26T06:34:57Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51909471812
 
 ── 작업: build → success
   1. Set up job → success
