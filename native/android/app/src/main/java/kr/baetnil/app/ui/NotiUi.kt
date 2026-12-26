@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package kr.baetnil.app.ui
 
 import android.Manifest
@@ -174,11 +175,10 @@ fun NotiCatsScreen(onClose: () -> Unit) {
                 if (cats.isEmpty()) return@forEach
                 any = true
                 NotiLbl(title)
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    cats.forEach { c ->
-                        val on = c in Noti.cats(cfg, kind)
-                        OldFilter(on, { notiCatToggle(kind, c) }, label = { Text(News.catName(c), fontSize = 16.sp) })
-                    }
+                // 옛 .catwrap{flex-wrap; gap 8px; padding 4px 20px 16px} · .catbtn
+                FlowRow(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    cats.forEach { c -> OptB(News.catName(c), c in Noti.cats(cfg, kind), cat = true) { notiCatToggle(kind, c) } }
                 }
             }
             if (!any) NoneText(t("아직 수집된 소식이 없어 선택할 분야가 없습니다."))
@@ -267,13 +267,15 @@ private fun NotiPick(lbl: String, opts: List<Int>, cur: Int, name: (Int) -> Stri
 }
 
 @Composable
-fun OptB(label: String, on: Boolean, onClick: () -> Unit) {
+fun OptB(label: String, on: Boolean, cat: Boolean = false, onClick: () -> Unit) {
+    // cat — 옛 .catbtn{9px 15px; #14304a · 선 #2a5a8a · #9ed0f5} (고른 것은 .optb.on 과 같다)
     val look = lookOf(Store.theme.collectAsState().value)
     val sh = androidx.compose.foundation.shape.RoundedCornerShape(19.dp)
-    Box(Modifier.heightIn(min = 38.dp).clip(sh).background(OldColor.of(if (on) 0x173A2C else 0x1B2733, look))
-        .border(1.dp, OldColor.of(if (on) 0x2E6B4F else 0x2A3B4C, look), sh).clickable(onClick = onClick).padding(horizontal = 13.dp, vertical = 8.dp),
+    Box(Modifier.heightIn(min = 38.dp).clip(sh).background(OldColor.of(if (on) 0x173A2C else if (cat) 0x14304A else 0x1B2733, look))
+        .border(1.dp, OldColor.of(if (on) 0x2E6B4F else if (cat) 0x2A5A8A else 0x2A3B4C, look), sh).clickable(onClick = onClick)
+        .padding(horizontal = if (cat) 15.dp else 13.dp, vertical = if (cat) 9.dp else 8.dp),
         contentAlignment = Alignment.Center) {
-        Text(label, fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, color = OldColor.of(if (on) 0x8FD9B4 else 0xC6D3DF, look))
+        Text(label, fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, color = OldColor.of(if (on) 0x8FD9B4 else if (cat) 0x9ED0F5 else 0xC6D3DF, look))
     }
 }
 

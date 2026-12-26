@@ -168,13 +168,12 @@ struct NotiCatsScreen: View {
                     let blocks = [("kr", News.homeName()), ("ww", I18n.t("세계 소식"))].map { ($0.0, $0.1, newsCats($0.0)) }.filter { !$0.2.isEmpty }
                     ForEach(blocks, id: \.0) { kind, title, cats in
                         NotiLbl(s: title)
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                ForEach(cats, id: \.self) { c in
-                                    NotiChip(s: News.catName(c), on: Noti.cats(nt.cfg, kind).contains(c)) { notiCatToggle(kind, c) }
-                                }
-                            }.padding(.horizontal, 16)
-                        }
+                        // 옛 .catwrap{flex-wrap; gap 8px; padding 4px 20px 16px} · .catbtn
+                        FlowWrap(sp: 8) {
+                            ForEach(cats, id: \.self) { c in
+                                OptB(label: News.catName(c), on: Noti.cats(nt.cfg, kind).contains(c), cat: true) { notiCatToggle(kind, c) }
+                            }
+                        }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 16)
                     }
                     if blocks.isEmpty { ONone(s: I18n.t("아직 수집된 소식이 없어 선택할 분야가 없습니다.")) }
                     NotiSoon()
@@ -491,15 +490,15 @@ private struct FcmLine: View {
 
 
 struct OptB: View {
-    let label: String; let on: Bool; let go: () -> Void
+    let label: String; let on: Bool; var cat = false; let go: () -> Void   // cat — 옛 .catbtn{9px 15px; #14304a · 선 #2a5a8a · #9ed0f5}
     @ObservedObject private var st = Store.shared
     var body: some View {
         let lk = st.theme
         Button(action: go) {
-            Text(label).font(.bt(size: 13, weight: on ? .bold : .regular)).foregroundStyle(OldColor.of(on ? 0x8FD9B4 : 0xC6D3DF, lk))
-                .padding(.horizontal, 13).padding(.vertical, 8).frame(minHeight: 38)
-                .background(Capsule().fill(OldColor.of(on ? 0x173A2C : 0x1B2733, lk)))
-                .overlay(Capsule().stroke(OldColor.of(on ? 0x2E6B4F : 0x2A3B4C, lk), lineWidth: 1))
+            Text(label).font(.bt(size: 13, weight: on ? .bold : .regular)).foregroundStyle(OldColor.of(on ? 0x8FD9B4 : cat ? 0x9ED0F5 : 0xC6D3DF, lk))
+                .padding(.horizontal, cat ? 15 : 13).padding(.vertical, cat ? 9 : 8).frame(minHeight: 38)
+                .background(Capsule().fill(OldColor.of(on ? 0x173A2C : cat ? 0x14304A : 0x1B2733, lk)))
+                .overlay(Capsule().stroke(OldColor.of(on ? 0x2E6B4F : cat ? 0x2A5A8A : 0x2A3B4C, lk), lineWidth: 1))
         }.buttonStyle(.plain)
     }
 }
