@@ -17,15 +17,18 @@ import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontStyle
@@ -425,9 +428,23 @@ fun rememberRichDoc(init: List<JsonObject>): RichDoc = remember { RichDoc(init) 
 
 // 옛 앱 RICH_TOOLS — 워드패드에 있는 것을 그대로 둔다
 @Composable
-private fun Tb(face: @Composable () -> Unit, red: Boolean = false, onClick: () -> Unit) {
-    OutlinedButton(onClick, Modifier.height(40.dp), contentPadding = PaddingValues(horizontal = 10.dp),
-        colors = if (red) ButtonDefaults.outlinedButtonColors(contentColor = LocalSem.current.red) else ButtonDefaults.outlinedButtonColors()) { face() }
+private fun Tb(face: @Composable () -> Unit, red: Boolean = false, tbl: Boolean = false, onClick: () -> Unit) {
+    // 옛 .rtool .rtb — 바탕 · 테두리 없음(투명 1px) · 모서리 8 · var(--tx) 14px 700 · 안쪽 8×12 · 높이 38↑ · 누르는 동안 var(--acs)
+    //   .rtb.red — 글 · 테두리 var(--red)
+    //   tbl — 옛 .qltblbar .rtb(표 도구줄): 바탕 var(--sf2) · 테두리 var(--bd) · 글 var(--th) 12px · 안쪽 6×10 · 높이 34↑, .warn 은 빨강
+    val look = lookOf(Store.theme.collectAsState().value)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val down by src.collectIsPressedAsState()
+    val fg = if (red) LocalSem.current.red else OldColor.of(if (tbl) 0xF1F7FC else 0xD6E2EC, look)
+    val bg = if (down) OldColor.of(0x16344C, look) else if (tbl) OldColor.of(0x132633, look) else androidx.compose.ui.graphics.Color.Transparent
+    val bd = if (red) fg else if (tbl) OldColor.of(0x1B2E3E, look) else androidx.compose.ui.graphics.Color.Transparent
+    Box(Modifier.heightIn(min = if (tbl) 34.dp else 38.dp).clip(sh).background(bg).border(1.dp, bd, sh)
+        .clickable(src, null, onClick = onClick).padding(horizontal = if (tbl) 10.dp else 12.dp, vertical = if (tbl) 6.dp else 8.dp), contentAlignment = Alignment.Center) {
+        CompositionLocalProvider(LocalContentColor provides fg) {
+            ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontSize = if (tbl) 12.sp else 14.sp, fontWeight = if (tbl) FontWeight.Normal else FontWeight.Bold)) { face() }
+        }
+    }
 }
 
 /** 글 편집기 (옛 앱 openForm 의 type:'rich' 칸) — 도구줄은 글 칸 위에 붙인다 */
@@ -446,7 +463,11 @@ fun RichEdit(doc: RichDoc, placeholder: String, isError: Boolean = false, extra:
     }
     val sem = LocalSem.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        // 옛 .rtool — 바탕 var(--sf2) · 테두리 var(--bd) · 위 모서리 10 · 안쪽 6×7 · 사이 4
+        val rLook = lookOf(Store.theme.collectAsState().value)
+        val rSh = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
+        Row(Modifier.fillMaxWidth().clip(rSh).background(OldColor.of(0x132633, rLook)).border(1.dp, OldColor.of(0x1B2E3E, rLook), rSh)
+            .horizontalScroll(rememberScrollState()).padding(horizontal = 7.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             Tb({ Text(t("가"), fontWeight = FontWeight.Bold) }) { doc.style("b") }
             Tb({ Text(t("가"), fontStyle = FontStyle.Italic) }) { doc.style("i") }
             Tb({ Text(t("가"), textDecoration = TextDecoration.Underline) }) { doc.style("u") }
@@ -564,7 +585,7 @@ private fun TableEdit(doc: RichDoc, tb: TbRow) {
         }
         if (doc.tblOn == tb.key) Row(Modifier.horizontalScroll(rememberScrollState()).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             listOf("row+" to "+ 줄", "col+" to "+ 칸", "row-" to "행 삭제", "col-" to "칸 삭제", "head" to "머리글 행", "kill" to "표 삭제").forEach { (k, name) ->
-                Tb({ Text(t(name)) }, red = k == "kill") {
+                Tb({ Text(t(name)) }, red = k == "kill", tbl = true) {
                     val n = tb.cells.size; val w = tb.cells.firstOrNull()?.size ?: 0
                     val (r0, c0) = if (tb.at.first in 0 until n) tb.at else (n - 1) to 0
                     when (k) {

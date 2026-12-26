@@ -92,8 +92,8 @@ private struct ASub: View {
 private struct AChip: View {
     let s: String; var on = false; let f: () -> Void
     var body: some View {
-        if on { Button(s, action: f).buttonStyle(.ok).controlSize(.small) }
-        else { Button(s, action: f).buttonStyle(.bordered).controlSize(.small) }
+        // 안드로이드 AChip 과 같다 — 옛 .tab / .tab.on
+        Button(s, action: f).buttonStyle(OldTab(on: on, look: Store.shared.theme))
     }
 }
 // 한 줄 (옛 앱 .fleet)
