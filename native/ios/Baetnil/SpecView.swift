@@ -134,9 +134,9 @@ struct SpecScreen: View {
                     HStack(spacing: 8) {
                         Spacer()
                         // 옛 saveSpecNow — 칸을 모두 한 번에 저장
-                        Button(I18n.t("저장")) { saveAll(b) }.buttonStyle(.borderedProminent)
+                        Button(I18n.t("저장")) { saveAll(b) }.buttonStyle(MiniStyle(blu: true, big: true))   // 옛 .mrbtn.big.ok
                         // 옛 refillWxLimits — 배 길이 · 선종으로 다시 계산 (직접 고친 값도 덮어쓴다)
-                        Button(I18n.t("날씨 한계값 다시 계산")) { refill(b) }.buttonStyle(.mr)
+                        Button(I18n.t("날씨 한계값 다시 계산")) { refill(b) }.buttonStyle(MiniStyle(big: true))   // 옛 .mrbtn.big
                         Spacer()
                     }.padding(.vertical, 8)
                     let note = "● " + I18n.t("표시된 칸은 <b>[날씨 한계값 다시 계산]</b> 을 누르면 배 길이·선종으로 <b>덮어써지는</b> 값입니다. 직접 입력하신 값도 바뀝니다.")

@@ -150,14 +150,14 @@ fun SpecScreen(boatId: String, onClose: () -> Unit) {
             if (edit) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
                     // 옛 saveSpecNow — 칸을 모두 한 번에 저장
-                    OkButton({
+                    MiniBtn(t("저장"), blu = true, big = true) {
                         var o = b; var n = 0
                         SpecDef.rows(b).forEach { d -> put(o, d.k, vals[d.k] ?: "")?.let { o = it }; n++ }
                         Store.saveBoat(o)
                         Say.tell(I18n.tsub("제원 {n}개 항목을 저장했습니다.", mapOf("n" to n)), kind = "good")
-                    }) { Text(t("저장")) }
+                    }
                     // 옛 refillWxLimits — 배 길이 · 선종으로 다시 계산 (직접 고친 값도 덮어쓴다)
-                    PlainButton({
+                    MiniBtn(t("날씨 한계값 다시 계산"), big = true) {
                         scope.launch {
                             val loa = SpecDef.raw(sp, "loa").toDoubleOrNull()
                             val d = Wx.suggest(b.s("type") ?: "other", loa)
@@ -170,7 +170,7 @@ fun SpecScreen(boatId: String, onClose: () -> Unit) {
                             Store.saveBoat(o2)
                             SpecDef.WX_AUTO.forEach { kk -> vals[kk] = SpecDef.raw(o2["spec"] as? JsonObject, kk) }
                         }
-                    }) { Text(t("날씨 한계값 다시 계산")) }
+                    }
                 }
                 Text(Rich.safe("● " + t("표시된 칸은 <b>[날씨 한계값 다시 계산]</b> 을 누르면 배 길이·선종으로 <b>덮어써지는</b> 값입니다. 직접 입력하신 값도 바뀝니다.")),
                     fontSize = 13.sp, lineHeight = 20.sp, color = grey)
