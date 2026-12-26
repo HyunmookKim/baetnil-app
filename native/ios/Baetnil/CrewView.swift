@@ -330,9 +330,12 @@ struct RanksScreen: View {
                 Divider()
             }
             if !locked {
-                Button { Task { if await needEdit("새 등급을 만듭니다.") { add = true } } } label: {
-                    Text(I18n.t("+ 등급 추가")).frame(maxWidth: .infinity)
-                }.buttonStyle(.ok).padding(.vertical, 14)
+                // 옛 .mrrow.edt{가운데; padding 14px 12px} · .mrbtn.big
+                HStack {
+                    Spacer()
+                    Button(I18n.t("+ 등급 추가")) { Task { if await needEdit("새 등급을 만듭니다.") { add = true } } }.buttonStyle(MiniStyle(big: true))
+                    Spacer()
+                }.padding(.vertical, 14)
             }
         }.padding(.horizontal, 16)
     }

@@ -80,7 +80,7 @@ fun BoardScreen(boatId: String, onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SearchBox(t("제목 · 올린 사람으로 찾기"), q) { q = it }      // 옛 .qbox
             if (canW) Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.Center) {
-                OkButton({ scope.launch { if (needEdit("배 게시판에 글을 씁니다.")) write = "" } }) { Text(t("+ 글쓰기")) }
+                MiniBtn(t("+ 글쓰기"), big = true) { scope.launch { if (needEdit("배 게시판에 글을 씁니다.")) write = "" } }   /* 옛 .mrbtn.big */
             }
             rows.forEach { p ->
                 val nc = Board.comments(p).size

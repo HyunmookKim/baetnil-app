@@ -252,8 +252,10 @@ fun RanksScreen(boatId: String, onClose: () -> Unit) {
                 }
                 HorizontalDivider()
             }
-            if (!locked) OkButton({ scope.launch { if (needEdit("새 등급을 만듭니다.")) add = true } },
-                Modifier.fillMaxWidth().padding(vertical = 14.dp)) { Text(t("+ 등급 추가")) }
+            // 옛 .mrrow.edt{가운데; padding 14px 12px} · .mrbtn.big
+            if (!locked) Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center) {
+                MiniBtn(t("+ 등급 추가"), big = true) { scope.launch { if (needEdit("새 등급을 만듭니다.")) add = true } }
+            }
         }
     }
     if (b != null && add) AskText(t("새 등급"), "", t("이름은 배에 맞게 지으세요 (예: 기관장, 갑판원, 낚시꾼)"), t("등급 이름"), t("예: 기관장"), "만들기",

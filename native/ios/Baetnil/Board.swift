@@ -80,7 +80,7 @@ struct BoardScreen: View {
                     HStack {
                         Spacer()
                         Button(I18n.t("+ 글쓰기")) { Task { @MainActor in if await needEdit("배 게시판에 글을 씁니다.") { write = true } } }
-                            .buttonStyle(.ok)
+                            .buttonStyle(MiniStyle(big: true))   // 옛 .mrbtn.big
                         Spacer()
                     }.padding(.top, 4)
                 }
