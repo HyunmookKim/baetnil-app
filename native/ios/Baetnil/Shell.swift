@@ -252,7 +252,8 @@ struct ShellView: View {
                                     Circle().fill(Color(hex: 0xE0574C)).frame(width: 7, height: 7).offset(x: 6, y: -1)
                                 }
                             }
-                        Text(I18n.t(m.rawValue)).font(.bt(size: 10.5, weight: .semibold)).lineLimit(1)
+                        // 옛 #tabbar button{9.5px; 500; .02em} — 글자를 키워도 11px 로만 (크기표를 거쳐 11 이 되는 값: 크게 9.5 · 아주 크게 8.5)
+                        Text(I18n.t(m.rawValue)).font(.bt(size: st.size == "bigger" ? 8.5 : 9.5, weight: .medium)).kerning(0.02 * 9.5).lineLimit(1)
                     }
                     .foregroundStyle(on ? s.accent : dim)
                     .frame(maxWidth: .infinity).padding(.top, 7).padding(.bottom, 6)
