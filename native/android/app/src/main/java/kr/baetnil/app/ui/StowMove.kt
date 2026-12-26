@@ -332,9 +332,9 @@ internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Bo
             Text(locPath(it, items, lockers), fontSize = 13.sp, color = line)
             if (photos.isNotEmpty()) Thumb(photos[0], 120, { view = 0 }, null)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton({ StowMv.showOnMap(it, items) }) { Text(t("도면 보기")) }
-                if (!locked) OutlinedButton(onEdit) { Text(t("수정")) }
-                if (!locked) OutlinedButton({ scope.launch { StowMv.menu(it, items, lockers, locked) } }) { Text(t("더 보기")) }
+                PlainButton({ StowMv.showOnMap(it, items) }) { Text(t("도면 보기")) }
+                if (!locked) PlainButton(onEdit) { Text(t("수정")) }
+                if (!locked) PlainButton({ scope.launch { StowMv.menu(it, items, lockers, locked) } }) { Text(t("더 보기")) }
             }
         }
         if (moveId == id) MoveRow(it, items, lockers)
@@ -360,10 +360,10 @@ private fun MoveRow(it: JsonObject, items: List<JsonObject>, lockers: List<JsonO
     Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OkButton({ StowMv.fromMap(id, items, lockers) }, Modifier.weight(1f)) { Text(t("도면에서 선택")) }
-            OutlinedButton({ StowMv.cancel() }) { Text(t("취소")) }
+            PlainButton({ StowMv.cancel() }) { Text(t("취소")) }
         }
         Box {
-            OutlinedButton({ zOpen = true }, Modifier.fillMaxWidth()) { Text(zone?.let { t(it) } ?: t("이름으로 선택 — 구역 선택…")) }
+            PlainButton({ zOpen = true }, Modifier.fillMaxWidth()) { Text(zone?.let { t(it) } ?: t("이름으로 선택 — 구역 선택…")) }
             DropdownMenu(zOpen, { zOpen = false }) {
                 lockers.mapNotNull { l -> l.s("zone") }.distinct().forEach { z ->
                     DropdownMenuItem({ Text(t(z)) }, { zone = z; zOpen = false; lOpen = true })
@@ -372,7 +372,7 @@ private fun MoveRow(it: JsonObject, items: List<JsonObject>, lockers: List<JsonO
         }
         zone?.let { z ->
             Box {
-                OutlinedButton({ lOpen = true }, Modifier.fillMaxWidth()) { Text(t("칸 선택…")) }
+                PlainButton({ lOpen = true }, Modifier.fillMaxWidth()) { Text(t("칸 선택…")) }
                 DropdownMenu(lOpen, { lOpen = false }) {
                     lockers.filter { l -> l.s("zone") == z }.forEach { l ->
                         val cur = it.s("parentId") == null && it.s("lockerId") == l.s("id")
@@ -413,7 +413,7 @@ private fun MergePanel(it: JsonObject, items: List<JsonObject>) {
         }
         Row(Modifier.padding(top = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OkButton({ StowMv.merge(it, same.filter { s -> s.s("id") in on }, items); StowMv.mergeId.value = null }, Modifier.weight(1f)) { Text(t("선택 항목 합치기")) }
-            OutlinedButton({ StowMv.mergeId.value = null }) { Text(t("닫기")) }
+            PlainButton({ StowMv.mergeId.value = null }) { Text(t("닫기")) }
         }
     }
 }
@@ -427,12 +427,12 @@ fun PickBar(items: List<JsonObject>, lockers: List<JsonObject>, locked: Boolean)
     val look = lookOf(Store.theme.collectAsState().value)
     Row(Modifier.fillMaxWidth().background(OldColor.of(0x0E1B24, 0.96, look)).padding(horizontal = 10.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        OutlinedButton({ scope.launch { StowMv.pickMove(items, lockers) } }, Modifier.weight(1f)) { Text(t("이동")) }
-        OutlinedButton({ scope.launch { StowMv.pickMerge(items) } }, Modifier.weight(1f)) { Text(t("합치기")) }
-        if (!locked) OutlinedButton({ scope.launch { StowMv.dropAsk(StowMv.pickSet.value, items) } }, Modifier.weight(1f)) {
+        PlainButton({ scope.launch { StowMv.pickMove(items, lockers) } }, Modifier.weight(1f)) { Text(t("이동")) }
+        PlainButton({ scope.launch { StowMv.pickMerge(items) } }, Modifier.weight(1f)) { Text(t("합치기")) }
+        if (!locked) PlainButton({ scope.launch { StowMv.dropAsk(StowMv.pickSet.value, items) } }, Modifier.weight(1f)) {
             Text(t("삭제"), color = OldColor.of(0xE4756A, look))
         }
-        OutlinedButton({ StowMv.pickEnd() }, Modifier.weight(1f)) { Text(t("취소")) }
+        PlainButton({ StowMv.pickEnd() }, Modifier.weight(1f)) { Text(t("취소")) }
     }
 }
 

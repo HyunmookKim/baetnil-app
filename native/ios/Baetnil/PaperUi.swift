@@ -61,7 +61,7 @@ struct PaperView: View {
                 Button(I18n.t("파일로 저장")) {
                     let fn = name + ".html"
                     tellSaved(Backup.saveHere("papers", fn, html), fn)
-                }.buttonStyle(.bordered)
+                }.buttonStyle(.mr)
             }
             PaperWeb(html: Paper.inApp(html))
                 .clipShape(RoundedRectangle(cornerRadius: 12))

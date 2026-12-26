@@ -152,7 +152,7 @@ fun FuelScreen() {
                         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(false to "앱 추정", true to "연료 게이지").forEach { (g, l) ->
                                 val pick = { boat?.let { Fuel.setPut(it, mapOf("how" to if (g) JsonPrimitive("gauge") else JsonNull)) }; Unit }
-                                if (g == gauge) OkButton(pick, Modifier.weight(1f)) { Text(t(l)) } else OutlinedButton(pick, Modifier.weight(1f)) { Text(t(l)) }
+                                if (g == gauge) OkButton(pick, Modifier.weight(1f)) { Text(t(l)) } else PlainButton(pick, Modifier.weight(1f)) { Text(t(l)) }
                             }
                         }
                     }
@@ -164,11 +164,11 @@ fun FuelScreen() {
                             else -> Text(txt, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         // 옛 앱 「계산값으로 되돌리기」 (보기 전용이면 감춘다 — 5.42)
-                        if (kind == 2 && !locked) OutlinedButton({ boat?.let { Fuel.setPut(it, mapOf("lph" to JsonNull)) } }) { Text(t("계산값으로 되돌리기")) }
+                        if (kind == 2 && !locked) PlainButton({ boat?.let { Fuel.setPut(it, mapOf("lph" to JsonNull)) } }) { Text(t("계산값으로 되돌리기")) }
                         // 옛 앱 — 탱크 용량이 없으면 [연료 탱크 입력] → 배 제원 (openBoat('spec'))
-                        if (kind == 4) OutlinedButton({ spec = true }) { Text(t("연료 탱크 입력")) }
-                        if (kind == 3 && !locked) OutlinedButton({
-                            val mk = Fuel.mark(m) ?: return@OutlinedButton
+                        if (kind == 4) PlainButton({ spec = true }) { Text(t("연료 탱크 입력")) }
+                        if (kind == 3 && !locked) PlainButton({
+                            val mk = Fuel.mark(m) ?: return@PlainButton
                             if (mk.legacy) boat?.let { Fuel.setPut(it, mapOf("mark" to JsonNull)) }
                             else mk.rec?.let { Store.deleteRec("fuel", "fuel", it) }
                         }) { Text(t("계산값으로 되돌리기")) }
@@ -288,7 +288,7 @@ private fun LeftForm(boat: JsonObject?, m: Fuel.Model, fuel: List<JsonObject>, g
                         val lab: @Composable () -> Unit = { Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(Fuel.gaugeShow(k), fontSize = 17.sp); Text(Math.round(tank * fr).toString() + " L", fontSize = 11.sp) } }
                         if (on) OkButton({ g = k }, Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { lab() }
-                        else OutlinedButton({ g = k }, Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { lab() }
+                        else PlainButton({ g = k }, Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { lab() }
                     }
                 }
             }

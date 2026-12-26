@@ -115,7 +115,7 @@ fun SpecScreen(boatId: String, onClose: () -> Unit) {
                 Pub.SPEC_LEVELS.forEach { x ->
                     val on = Pub.specLv(b) == x.k
                     val go = { Store.saveBoat(Pub.setPub(b, "spec", when (x.k) { "none" -> JsonPrimitive(false); "full" -> JsonPrimitive("full"); else -> JsonPrimitive(true) })!!); Unit }
-                    if (on) OkButton(go) { Text(t(x.name), fontSize = 13.sp) } else OutlinedButton(go) { Text(t(x.name), fontSize = 13.sp) }
+                    if (on) OkButton(go) { Text(t(x.name), fontSize = 13.sp) } else PlainButton(go) { Text(t(x.name), fontSize = 13.sp) }
                 }
             }
             Text(t(Pub.specLvOne(b).sub), fontSize = 13.sp, color = grey)
@@ -157,7 +157,7 @@ fun SpecScreen(boatId: String, onClose: () -> Unit) {
                         Say.tell(I18n.tsub("제원 {n}개 항목을 저장했습니다.", mapOf("n" to n)), kind = "good")
                     }) { Text(t("저장")) }
                     // 옛 refillWxLimits — 배 길이 · 선종으로 다시 계산 (직접 고친 값도 덮어쓴다)
-                    OutlinedButton({
+                    PlainButton({
                         scope.launch {
                             val loa = SpecDef.raw(sp, "loa").toDoubleOrNull()
                             val d = Wx.suggest(b.s("type") ?: "other", loa)

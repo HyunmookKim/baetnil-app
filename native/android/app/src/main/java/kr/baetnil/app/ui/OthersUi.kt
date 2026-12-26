@@ -249,7 +249,7 @@ fun ExploreScreen() {
                     }
                     if (hid > 0) item {
                         Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
-                            OutlinedButton({ hidden = true }) { Text(I18n.tsub("숨긴 배 {n}척 보기", mapOf("n" to hid))) }
+                            PlainButton({ hidden = true }) { Text(I18n.tsub("숨긴 배 {n}척 보기", mapOf("n" to hid))) }
                         }
                     }
                 }
@@ -311,7 +311,7 @@ fun HiddenBoats(onClose: () -> Unit) {
                         Text(x?.s("name") ?: t("불러오는 중…"), fontWeight = FontWeight.Bold)
                         Text(t(x?.s("typeName") ?: ""), fontSize = 12.sp, color = LocalSem.current.muted)
                     }
-                    OutlinedButton({ Hide.unhideBoat(id) }) { Text(t("다시 보기")) }
+                    PlainButton({ Hide.unhideBoat(id) }) { Text(t("다시 보기")) }
                 }
                 HorizontalDivider()
             }
@@ -333,7 +333,7 @@ fun MutedPeople(onClose: () -> Unit) {
                         Text(Hide.mutedName(id).ifEmpty { t("(이름 없음)") }, fontWeight = FontWeight.Bold)
                         Text(id.takeLast(6), fontSize = 12.sp, color = LocalSem.current.muted)
                     }
-                    OutlinedButton({ Hide.unmutePerson(id) }) { Text(t("다시 보기")) }
+                    PlainButton({ Hide.unmutePerson(id) }) { Text(t("다시 보기")) }
                 }
                 HorizontalDivider()
             }

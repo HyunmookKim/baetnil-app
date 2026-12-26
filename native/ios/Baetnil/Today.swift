@@ -364,7 +364,7 @@ private struct IntroCards: View {
                 if own {
                     Button(action: newBoat) { Text(I18n.t("배 등록하기")).frame(maxWidth: .infinity) }.buttonStyle(.ok).padding(.top, 8)
                 } else {
-                    Button(action: community) { Text(I18n.t("커뮤니티 둘러보기")).frame(maxWidth: .infinity) }.buttonStyle(.bordered).padding(.top, 8)
+                    Button(action: community) { Text(I18n.t("커뮤니티 둘러보기")).frame(maxWidth: .infinity) }.buttonStyle(.mr).padding(.top, 8)
                 }
                 Text(I18n.t(!own ? "여기까지는 배가 없어도 바로 사용할 수 있습니다." : ja ? "기록은 이 기기에 저장되고, 파일로도 저장할 수 있습니다." : "등록하면 그 배 기준으로 날씨·물때·정비가 맞춰집니다."))
                     .font(.system(size: 14)).foregroundStyle(Sem.cur.muted).padding(.top, 4)

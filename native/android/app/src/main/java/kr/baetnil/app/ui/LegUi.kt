@@ -297,7 +297,7 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
         }, Modifier.fillMaxWidth()) { Text(t(if (slot == "out") "지금 출발 (시각·위치·날씨)" else "지금 도착 (시각·위치·날씨)")) }
         // 옛 voyCanResume · voyResume — 오늘 도착한 것이면 도착을 되돌리고 항적을 다시 켠다
         if (slot == "in" && edit && time.isNotEmpty() && !Ride.isPlan(o) && (o.s("dateIn")?.ifBlank { null } ?: o.s("date"))?.take(10) == today())
-            OutlinedButton({
+            PlainButton({
                 val x = JsonObject(o + mapOf("timeIn" to JsonPrimitive(""), "posIn" to JsonNull, "wxIn" to JsonNull, "seed" to JsonPrimitive(false)) - "dateIn")
                 set(x); kr.baetnil.app.Trk.saveVoyage(x); x.s("id")?.let { kr.baetnil.app.Trk.startSay(it) }
             }, Modifier.fillMaxWidth()) { Text(t("다시 시작")) }
@@ -334,7 +334,7 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
                     if (sub.isNotEmpty()) Text(sub, fontSize = 13.sp, color = grey)
                 }
             }
-            if (edit && time.isNotEmpty()) OutlinedButton({ wx(o) }) { Text(t(if (w != null && wt.isNotEmpty()) "새로고침" else "날씨 불러오기")) }
+            if (edit && time.isNotEmpty()) PlainButton({ wx(o) }) { Text(t(if (w != null && wt.isNotEmpty()) "새로고침" else "날씨 불러오기")) }
         }
         // 옛 posLine — 📍 좌표 ±오차 + [지금 여기 / 다시] · [지도에서] · [삭제]
         val p = Leg.pos(o, slot)
@@ -344,9 +344,9 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
             else Text(t("위치 —"), Modifier.weight(1f), color = grey)
         }
         if (edit) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedButton({ here(o, false) }) { Text(t(if (p != null) "다시" else "지금 여기")) }
-            OutlinedButton({ pick = true }) { Text(t("지도에서")) }
-            if (p != null) OutlinedButton({ val x = Leg.putPos(o, slot, JsonNull); set(x); kr.baetnil.app.Trk.saveVoyage(x) }) { Text(t("삭제")) }
+            PlainButton({ here(o, false) }) { Text(t(if (p != null) "다시" else "지금 여기")) }
+            PlainButton({ pick = true }) { Text(t("지도에서")) }
+            if (p != null) PlainButton({ val x = Leg.putPos(o, slot, JsonNull); set(x); kr.baetnil.app.Trk.saveVoyage(x) }) { Text(t("삭제")) }
         }
     }
     // 옛 posPick — 지도를 눌러 그 자리를 찍는다 (manual)
@@ -377,7 +377,7 @@ private fun VoyGaugeRow(o: JsonObject, leg: String, edit: Boolean) {
         Fuel.GAUGE.forEach { (g, fr) ->
             val on = r?.s("gauge") == g
             if (on) OkButton({}, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(Fuel.gaugeShow(g)) }
-            else OutlinedButton({
+            else PlainButton({
                 // 옛 voyGauge — 날짜 · 시각은 그 칸의 것(없으면 지금), 잔량 = 탱크 × 눈금
                 val day = if (leg == "in") (o.s("dateIn")?.take(10)?.ifBlank { null } ?: o.s("date")?.take(10)?.ifBlank { null } ?: today())
                     else (o.s("date")?.take(10)?.ifBlank { null } ?: today())
@@ -471,7 +471,7 @@ fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                         HmField(g.s("time") ?: "") { v -> field(id, "time", JsonPrimitive(v)); fresh.value = "wx:$id" }
                         var open by remember { mutableStateOf(false) }
                         androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
-                            OutlinedButton({ open = true }, Modifier.fillMaxWidth()) {
+                            PlainButton({ open = true }, Modifier.fillMaxWidth()) {
                                 val kinds = Leg.logKinds(boat)
                                 Text(t(if (g.s("kind") in kinds) g.s("kind")!! else kinds.first()))
                             }
@@ -498,7 +498,7 @@ fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                 // 날씨 · 좌표 줄 (옛 wxLine · posLine 의 log: 갈래)
                 LegBox(o, slot, edit, set)
                 if (Leg.pos(o, slot) != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    OutlinedButton({ Leg.pos(o, slot)?.let { p -> VoyMapGo.want.value = slot to LL(p.n("lat")!!, p.n("lon")!!) } }) { Text(t("지도에서 보기")) }
+                    PlainButton({ Leg.pos(o, slot)?.let { p -> VoyMapGo.want.value = slot to LL(p.n("lat")!!, p.n("lon")!!) } }) { Text(t("지도에서 보기")) }
                 }
                 // 낚시배의 포인트에는 수심 · 수온 · 미끼 · 채비 · 잡은 것이 따라붙는다 (옛 fishRows)
                 if (Fish.isFishing(boat) && g.s("kind") == "포인트") FishRows(o, id, edit, set)

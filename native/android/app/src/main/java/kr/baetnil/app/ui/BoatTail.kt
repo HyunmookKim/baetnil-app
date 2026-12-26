@@ -2,7 +2,6 @@ package kr.baetnil.app.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,8 +27,8 @@ fun BoatTail(onNew: () -> Unit, onJoin: () -> Unit) {
             " · " + t("항해") + " " + voyage.size + " · " + t("주유") + " " + fuel.size, Modifier.weight(1f))
     }
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-        OutlinedButton(onNew) { Text("+ " + t("배 등록하기")) }
-        OutlinedButton(onJoin) { Text(t("참여 코드로 신청")) }
+        PlainButton(onNew) { Text("+ " + t("배 등록하기")) }
+        PlainButton(onJoin) { Text(t("참여 코드로 신청")) }
     }
     Text(Rich.safe(t("배는 여러 척 등록할 수 있습니다. 등록한 배를 전환하려면 위의 <b>배 목록 ▾</b> 을 누르세요.")),
         fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

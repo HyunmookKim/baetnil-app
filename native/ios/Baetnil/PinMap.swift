@@ -305,17 +305,17 @@ struct MrMap: View {
     @ViewBuilder private func drawTools(_ kind: String, _ look: String) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                Button("↶") { if drw.locked { _ = shCanEdit() } else { lkE.undo(lockers.rows, allSh()) } }.buttonStyle(.bordered).disabled(lkE.depth.0 == 0)
-                Button("↷") { if drw.locked { _ = shCanEdit() } else { lkE.redo(lockers.rows, allSh()) } }.buttonStyle(.bordered).disabled(lkE.depth.1 == 0)
+                Button("↶") { if drw.locked { _ = shCanEdit() } else { lkE.undo(lockers.rows, allSh()) } }.buttonStyle(.mr).disabled(lkE.depth.0 == 0)
+                Button("↷") { if drw.locked { _ = shCanEdit() } else { lkE.redo(lockers.rows, allSh()) } }.buttonStyle(.mr).disabled(lkE.depth.1 == 0)
                 ForEach(["line", "rect", "tri"], id: \.self) { k in
-                    Button(I18n.t(k == "line" ? "선" : k == "rect" ? "사각형" : "삼각형")) { drw.tool = k }.buttonStyle(.bordered).tint(drw.tool == k ? Color.accentColor : Color.gray).disabled(drw.locked)
+                    Button(I18n.t(k == "line" ? "선" : k == "rect" ? "사각형" : "삼각형")) { drw.tool = k }.buttonStyle(OldTab(on: drw.tool == k, look: Store.shared.theme)).disabled(drw.locked)
                 }
                 ForEach(["wall", "part", "dash", "warn", "note"], id: \.self) { id in
                     let col = OldColor.of(SH_STYLES[id]?.color ?? 0xDFE8F2, look)
-                    Button(I18n.t(SH_NAME[id] ?? "")) { drw.style = id }.buttonStyle(.bordered).tint(drw.style == id ? Color.accentColor : Color.gray)
+                    Button(I18n.t(SH_NAME[id] ?? "")) { drw.style = id }.buttonStyle(OldTab(on: drw.style == id, look: Store.shared.theme))
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(drw.style == id ? col : Color.clear, lineWidth: 1))
                 }
-                Button(I18n.t("도면") + " " + (drw.locked ? "🔒" : "🔓")) { drw.setLock(!drw.locked) }.buttonStyle(.bordered).tint(drw.locked ? Color.accentColor : Color.gray)
+                Button(I18n.t("도면") + " " + (drw.locked ? "🔒" : "🔓")) { drw.setLock(!drw.locked) }.buttonStyle(OldTab(on: drw.locked, look: Store.shared.theme))
             }.padding(.horizontal, 2)
         }.padding(.bottom, 8)
     }
@@ -338,16 +338,16 @@ struct MrMap: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(dg.keys, id: \.self) { k in
-                        Button(dg.name(k)) { setKind(k) }.buttonStyle(.bordered).tint(k == kind ? Color.accentColor : Color.gray)
+                        Button(dg.name(k)) { setKind(k) }.buttonStyle(OldTab(on: k == kind, look: Store.shared.theme))
                     }
-                    Button("+ " + I18n.t("도면")) { if canEdit() { Task { await addDg() } } }.buttonStyle(.bordered)
+                    Button("+ " + I18n.t("도면")) { if canEdit() { Task { await addDg() } } }.buttonStyle(.mr)
                     // 옛 #mrDrawTab — 도면 그리기 / 그리기 완료
                     Button(I18n.t(drw.on ? "그리기 완료" : "도면 그리기")) {
                         if !drw.on && rec == nil { Say.tell(I18n.t("먼저 도면을 선택하거나 올려 주세요")); return }
                         if !drw.on && pm.target != nil { pm.cancel() }     // 그리기를 켜면 핀 지정은 그만둔다
                         if drw.on { lkE.clear(); drag = nil }
                         drw.on.toggle()
-                    }.buttonStyle(.bordered).tint(drw.on ? Color.accentColor : Color.gray)
+                    }.buttonStyle(OldTab(on: drw.on, look: Store.shared.theme))
                 }.padding(.horizontal, 2)
             }.padding(.bottom, 8)
             if drw.on { drawTools(kind, look) }
@@ -355,7 +355,7 @@ struct MrMap: View {
             if pm.target != nil {
                 HStack(spacing: 8) {
                     Text(I18n.t("도면을 누르면 핀 위치가 지정됩니다")).font(.system(size: 12)).foregroundStyle(OldColor.of(0xE8C87A, look))
-                    Button(I18n.t("취소")) { pm.cancel() }.buttonStyle(.bordered)
+                    Button(I18n.t("취소")) { pm.cancel() }.buttonStyle(.mr)
                 }
                 .frame(maxWidth: .infinity).padding(.horizontal, 12).padding(.vertical, 8)
                 .background(OldColor.of(0x3A2A08, look), in: RoundedRectangle(cornerRadius: 8))
@@ -371,8 +371,8 @@ struct MrMap: View {
                     Text(I18n.tsub("이 배의 {kind}가 아직 없습니다.", ["kind": dg.name(kind)])).foregroundStyle(OldColor.of(0x8A97A8, look)).multilineTextAlignment(.center)
                     VStack(spacing: 8) {
                         if !store.locked { Button { pick = "builtin" } label: { Text(I18n.t("기본 도면에서 선택")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.ok) }
-                        Button { if canEdit("잠금 상태에서는 도면을 바꿀 수 없습니다") { album = true } } label: { Text(I18n.t("도면 사진 올리기")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.bordered)
-                        Button { if canEdit() { pick = "lib" } } label: { Text(I18n.t("공개 도면에서 선택")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.bordered)
+                        Button { if canEdit("잠금 상태에서는 도면을 바꿀 수 없습니다") { album = true } } label: { Text(I18n.t("도면 사진 올리기")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.mr)
+                        Button { if canEdit() { pick = "lib" } } label: { Text(I18n.t("공개 도면에서 선택")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.mr)
                     }.frame(maxWidth: 280).padding(.top, 14)
                 }.frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.vertical, 60)
             } else {
@@ -672,16 +672,16 @@ struct PinRow: View {
                         let id = o.id
                         onLeave()
                         PinMv.shared.start(type, id)
-                    }.buttonStyle(.bordered)
+                    }.buttonStyle(.mr)
                 }
                 if pin != nil {
-                    if edit { Button(I18n.t("핀 삭제")) { set(o.with(["pin": NSNull()])) }.buttonStyle(.bordered) }
+                    if edit { Button(I18n.t("핀 삭제")) { set(o.with(["pin": NSNull()])) }.buttonStyle(.mr) }
                     Button(I18n.t("도면에서 보기")) {
                         guard let pp = PinMv.pinAt(gh.db, o), !o.id.isEmpty else { return }
                         let id = o.id
                         onLeave()
                         PinMv.shared.show(type, id, pp)
-                    }.buttonStyle(.bordered)
+                    }.buttonStyle(.mr)
                 }
             }
         }

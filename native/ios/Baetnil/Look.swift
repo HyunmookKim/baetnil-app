@@ -48,6 +48,7 @@ struct LookRoot: ViewModifier {
 struct OkStyle: ButtonStyle {
     @Environment(\.isEnabled) private var on
     @Environment(\.controlSize) private var size
+    @Environment(\.font) private var envFont      // 밖에서 .font 를 주면 그것을 따른다
     func makeBody(configuration c: Configuration) -> some View {
         // ★ 2026-12-17 #93 사진 대조 — 옛 마지막 규칙(2231줄) .mrbtn.ok{background:rgba(22,58,86,.82);color:#CFE6F7;
         //   box-shadow:inset 0 0 0 1px rgba(156,198,232,.45)} 를 btLook 으로 바꾼 값. 옛 단추는 테두리가 있다.
@@ -57,7 +58,7 @@ struct OkStyle: ButtonStyle {
         let bd = k == "light" ? Color(hex: 0x002347).opacity(0.45) : Color(hex: 0x9CC6E8).opacity(0.45)
         let small = size == .small || size == .mini
         return c.label
-            .fontWeight(.semibold)
+            .font(envFont ?? .system(size: small ? 12 : 13, weight: .semibold))     // 옛 .mrbtn.ok{13px; 550}
             .foregroundStyle(fg)
             .padding(.horizontal, small ? 10 : 15).padding(.vertical, small ? 5 : 9)
             .background(RoundedRectangle(cornerRadius: 11).fill(bg).opacity(c.isPressed ? 0.8 : 1))
@@ -70,13 +71,17 @@ struct OkStyle: ButtonStyle {
 struct PlainStyle: ButtonStyle {
     @Environment(\.isEnabled) private var on
     var tight = false      // 안쪽 여백 없이 (그림 단추 — 옛 .tab.iconb 처럼 크기를 밖에서 정한다)
+    @Environment(\.font) private var envFont      // 밖에서 .font 를 주면 그것을 따른다
     func makeBody(configuration c: Configuration) -> some View {
         let k = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"
         let bg = k == "light" ? Color(hex: 0xEBF0F6).opacity(0.62) : k == "black" ? Color(hex: 0x1D1E20).opacity(0.92) : Color(hex: 0x091827).opacity(0.62)
         let bd = k == "light" ? Color(hex: 0x010101).opacity(0.10) : Color.white.opacity(0.10)
+        // 옛 마지막 .tab,.mrbtn{font-size:13px; font-weight:450} · 높이 40↑ (2419줄)
         return c.label
+            .font(envFont ?? .system(size: 13))
             .foregroundStyle(Sem.cur.text)
             .padding(.horizontal, tight ? 0 : 15).padding(.vertical, tight ? 0 : 9)
+            .frame(minHeight: tight ? 0 : 40)
             .background(RoundedRectangle(cornerRadius: 11).fill(bg).opacity(c.isPressed ? 0.8 : 1))
             .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(bd, lineWidth: 1))
             .opacity(on ? 1 : 0.45)
@@ -87,10 +92,11 @@ extension ButtonStyle where Self == OkStyle { static var ok: OkStyle { OkStyle()
 
 // 옛 앱 .mrbtn.warn — 바탕 없이 어두운 붉은 테두리 · 붉은 글씨 (지우기 · 철회처럼 되돌리기 어려운 일)
 struct WarnStyle: ButtonStyle {
+    @Environment(\.font) private var envFont
     func makeBody(configuration c: Configuration) -> some View {
         let s = Sem.cur
         return c.label
-            .fontWeight(.semibold)
+            .font(envFont ?? .system(size: 13, weight: .semibold))
             .foregroundStyle(s.red)
             .padding(.horizontal, 15).padding(.vertical, 9)
             .background(RoundedRectangle(cornerRadius: 11).strokeBorder(Color(hex: 0x4A2A28)))

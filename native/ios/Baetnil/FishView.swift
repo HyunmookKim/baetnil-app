@@ -63,7 +63,7 @@ struct TideRow: View {
                     HStack(spacing: 6) {
                         ForEach([("west", "서해식"), ("south", "남해식"), ("jp", "일본식"), ("sn", "사리·조금")], id: \.0) { k, l in
                             Button(I18n.t(l)) { if let b = st.boat { st.saveBoat(b.with(["tideStyle": k])) } }
-                                .buttonStyle(.bordered).tint(style == k ? Color.accentColor : Color.gray).font(.system(size: 13))
+                                .buttonStyle(OldTab(on: style == k, look: Store.shared.theme)).font(.system(size: 13))
                         }
                     }.padding(.leading, 80)
                     Text(I18n.t("지역마다 부르는 법이 다릅니다. 서해는 조금 다음이 무시, 남해는 바로 1물입니다.") + "\n"
@@ -148,7 +148,7 @@ struct FishRows: View {
                 ForEach([("bait", "미끼", Fish.BAITS), ("rig", "채비", Fish.RIGS)], id: \.0) { k, l, list in
                     Text(I18n.t(l)).foregroundStyle(muted)
                     ChipGrid(items: list) { x in
-                        Button(x) { put { $0.with([k: $0.s(k) == x ? "" : x]) } }.buttonStyle(.bordered).tint(f.s(k) == x ? Color.accentColor : Color.gray)
+                        Button(x) { put { $0.with([k: $0.s(k) == x ? "" : x]) } }.buttonStyle(OldTab(on: f.s(k) == x, look: Store.shared.theme))
                     }
                 }
                 HStack(spacing: 8) {
@@ -156,16 +156,16 @@ struct FishRows: View {
                     Text(I18n.t("어종을 누르면 한 마리씩 추가 · 오른쪽 칸은 가장 큰 것의 길이(cm)")).font(.system(size: 12)).foregroundStyle(muted)
                 }
                 ChipGrid(items: Fish.SPECIES) { x in
-                    Button(I18n.t(x) + (x == "기타" ? " " + I18n.t("직접") : "")) { if x == "기타" { other = true } else { add(x) } }.buttonStyle(.bordered)
+                    Button(I18n.t(x) + (x == "기타" ? " " + I18n.t("직접") : "")) { if x == "기타" { other = true } else { add(x) } }.buttonStyle(.mr)
                 }
                 ForEach(cs) { c in
                     HStack(spacing: 6) {
                         Text(I18n.t(c.s("sp") ?? "")).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
-                        Button("−") { cput(c.id) { $0.with(["n": max(0, Fish.nOf($0) - 1)]) } }.buttonStyle(.bordered)
+                        Button("−") { cput(c.id) { $0.with(["n": max(0, Fish.nOf($0) - 1)]) } }.buttonStyle(.mr)
                         Text(String(Fish.nOf(c))).fontWeight(.bold)
-                        Button("+") { cput(c.id) { $0.with(["n": Fish.nOf($0) + 1]) } }.buttonStyle(.bordered)
+                        Button("+") { cput(c.id) { $0.with(["n": Fish.nOf($0) + 1]) } }.buttonStyle(.mr)
                         NumBox(v: c.s("cm") ?? "", ph: "cm") { v in cput(c.id) { $0.with(["cm": v]) } }
-                        Button { cput(c.id) { _ in nil } } label: { Text("×").foregroundStyle(Sem.cur.red) }.buttonStyle(.bordered)
+                        Button { cput(c.id) { _ in nil } } label: { Text("×").foregroundStyle(Sem.cur.red) }.buttonStyle(.mr)
                     }
                 }
             }

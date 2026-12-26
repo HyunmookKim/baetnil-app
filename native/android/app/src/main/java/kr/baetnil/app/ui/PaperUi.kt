@@ -91,7 +91,7 @@ fun PaperView(name: String, html: String, onClose: () -> Unit) {
                     TextButton(onClose) { Text(t("닫기")) }
                     Text(name, Modifier.weight(1f), fontWeight = FontWeight.Bold, maxLines = 1)
                     // 옛 paperSave — 파일에는 [인쇄] 단추를 그대로 둔다 (브라우저에서 열면 인쇄가 된다)
-                    OutlinedButton({ scope.launch {
+                    PlainButton({ scope.launch {
                         val fn = "$name.html"
                         tellSaved(Backup.saveHere(I18n.app(), "papers", fn, "text/html", html), fn)
                     } }) { Text(t("파일로 저장")) }

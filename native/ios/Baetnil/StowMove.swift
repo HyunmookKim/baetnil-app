@@ -315,9 +315,9 @@ struct ItemRow: View {
                     Text(locPath(it, items, lockers)).font(.system(size: 13)).foregroundStyle(line)
                     if let p0 = photos.first { Thumb(src: p0, size: 120, onOpen: { view = ViewAt(id: 0) }, onDel: nil) }
                     HStack(spacing: 6) {
-                        Button(I18n.t("도면 보기")) { mv.showOnMap(it, items) }.buttonStyle(.bordered)
-                        if !locked { Button(I18n.t("수정"), action: onEdit).buttonStyle(.bordered) }
-                        if !locked { Button(I18n.t("더 보기")) { Task { await mv.menu(it, items, lockers, locked) } }.buttonStyle(.bordered) }
+                        Button(I18n.t("도면 보기")) { mv.showOnMap(it, items) }.buttonStyle(.mr)
+                        if !locked { Button(I18n.t("수정"), action: onEdit).buttonStyle(.mr) }
+                        if !locked { Button(I18n.t("더 보기")) { Task { await mv.menu(it, items, lockers, locked) } }.buttonStyle(.mr) }
                     }
                 }
                 .padding(.leading, 12).padding(.trailing, 8).padding(.bottom, 12)
@@ -344,11 +344,11 @@ private struct MoveRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 Button { mv.fromMap(it.id, items, lockers) } label: { Text(I18n.t("도면에서 선택")).frame(maxWidth: .infinity) }.buttonStyle(.ok)
-                Button(I18n.t("취소")) { mv.cancel() }.buttonStyle(.bordered)
+                Button(I18n.t("취소")) { mv.cancel() }.buttonStyle(.mr)
             }
             Menu {
                 ForEach(zones, id: \.self) { z in Button(I18n.t(z)) { zone = z } }
-            } label: { Text(zone.map { I18n.t($0) } ?? I18n.t("이름으로 선택 — 구역 선택…")).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+            } label: { Text(zone.map { I18n.t($0) } ?? I18n.t("이름으로 선택 — 구역 선택…")).frame(maxWidth: .infinity) }.buttonStyle(.mr)
             if let z = zone {
                 Menu {
                     ForEach(lockers.filter { $0.s("zone") == z }) { l in
@@ -363,7 +363,7 @@ private struct MoveRow: View {
                             }
                         }
                     }
-                } label: { Text(I18n.t("칸 선택…")).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+                } label: { Text(I18n.t("칸 선택…")).frame(maxWidth: .infinity) }.buttonStyle(.mr)
             }
         }
         .padding(.horizontal, 8).padding(.vertical, 4)
@@ -401,7 +401,7 @@ private struct MergePanel: View {
                     Button { mv.merge(it, same.filter { sel.contains($0.id) }, items); mv.mergeId = nil } label: {
                         Text(I18n.t("선택 항목 합치기")).frame(maxWidth: .infinity)
                     }.buttonStyle(.ok)
-                    Button(I18n.t("닫기")) { mv.mergeId = nil }.buttonStyle(.bordered)
+                    Button(I18n.t("닫기")) { mv.mergeId = nil }.buttonStyle(.mr)
                 }.padding(.top, 7)
             }
             .padding(.horizontal, 8).padding(.vertical, 4)
@@ -417,14 +417,14 @@ struct PickBar: View {
         let look = Store.shared.theme
         if mv.pickOn {
             HStack(spacing: 6) {
-                Button { Task { await mv.pickMove(items, lockers) } } label: { Text(I18n.t("이동")).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
-                Button { Task { await mv.pickMerge(items) } } label: { Text(I18n.t("합치기")).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+                Button { Task { await mv.pickMove(items, lockers) } } label: { Text(I18n.t("이동")).frame(maxWidth: .infinity) }.buttonStyle(.mr)
+                Button { Task { await mv.pickMerge(items) } } label: { Text(I18n.t("합치기")).frame(maxWidth: .infinity) }.buttonStyle(.mr)
                 if !locked {
                     Button { Task { await mv.dropAsk(mv.pickSet, items) } } label: {
                         Text(I18n.t("삭제")).foregroundStyle(OldColor.of(0xE4756A, look)).frame(maxWidth: .infinity)
-                    }.buttonStyle(.bordered)
+                    }.buttonStyle(.mr)
                 }
-                Button { mv.pickEnd() } label: { Text(I18n.t("취소")).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+                Button { mv.pickEnd() } label: { Text(I18n.t("취소")).frame(maxWidth: .infinity) }.buttonStyle(.mr)
             }
             .padding(.horizontal, 10).padding(.vertical, 9)
             .background(OldColor.of(0x0E1B24, 0.96, look))

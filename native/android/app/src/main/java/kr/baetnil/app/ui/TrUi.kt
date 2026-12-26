@@ -17,11 +17,11 @@ fun TrBar(coll: String, id: String, src: String, cmt: String = "") {
     when (Tr.bar(coll, id, src, cmt)) {
         "on" -> Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(t("자동 번역된 글입니다"), fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.weight(1f))
-            OutlinedButton({ Tr.off(coll, id) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("원문 보기"), fontSize = 13.sp) }
+            PlainButton({ Tr.off(coll, id) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("원문 보기"), fontSize = 13.sp) }
         }
         "busy" -> Text(t("번역하는 중…"), fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.padding(vertical = 4.dp))
         "go" -> Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.End) {
-            OutlinedButton({ Tr.go(coll, id) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("번역 보기"), fontSize = 13.sp, color = MaterialTheme.colorScheme.primary) }
+            PlainButton({ Tr.go(coll, id) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("번역 보기"), fontSize = 13.sp, color = MaterialTheme.colorScheme.primary) }
         }
         else -> {}
     }

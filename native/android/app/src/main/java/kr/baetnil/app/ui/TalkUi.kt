@@ -243,9 +243,9 @@ fun ListFoot(k: String, more: () -> Unit) {
         }
     } else {
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.Center) {
-            OutlinedButton(more) { Text(t("더 불러오기")) }
+            PlainButton(more) { Text(t("더 불러오기")) }
             Spacer(Modifier.width(8.dp))
-            OutlinedButton({ Lists.drop(k) }) { Text(t("새로고침")) }
+            PlainButton({ Lists.drop(k) }) { Text(t("새로고침")) }
         }
     }
 }
@@ -428,7 +428,7 @@ fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit)
             }, fontSize = 13.sp, color = sem.muted, modifier = Modifier.padding(vertical = 8.dp))
             Row(Modifier.padding(vertical = 12.dp)) {
                 val on = Like.on("talk", id)
-                OutlinedButton({ likeUI() }) {
+                PlainButton({ likeUI() }) {
                     Text(Like.text("talk", id, likeN(po).toDouble()), color = if (on) sem.green else MaterialTheme.colorScheme.onSurface)
                 }
             }
@@ -621,7 +621,7 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
                 textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
             Text(t("내용"), fontSize = 13.sp, color = sem.muted)
             RichEdit(doc, t("내용을 입력해 주세요"), isError = errDoc.isNotEmpty(),
-                extra = if (boat != null) ({ OutlinedButton({ picking = true }) { Text(t("+ 내 배 정비 기록 추가"), fontSize = 14.sp) } }) else null)
+                extra = if (boat != null) ({ PlainButton({ picking = true }) { Text(t("+ 내 배 정비 기록 추가"), fontSize = 14.sp) } }) else null)
             if (errDoc.isNotEmpty()) Text(errDoc, color = sem.red, fontSize = 13.sp)
             if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
             if (po != null && Talk.canDel(po)) TextButton({

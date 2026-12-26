@@ -65,7 +65,7 @@ struct SubBtn: View {
             if nt.cfg.series.contains(n) {
                 Button(I18n.t("구독 중")) { notiSubToggle(n) }.buttonStyle(.ok)
             } else {
-                Button(I18n.t("구독")) { notiSubToggle(n) }.buttonStyle(.bordered)
+                Button(I18n.t("구독")) { notiSubToggle(n) }.buttonStyle(.mr)
             }
         }
     }
@@ -98,7 +98,7 @@ struct CatBar: View {
                     Text(I18n.t("관심 분야 선택"))
                     if n > 0 { OChip(s: String(n)) }
                 }
-            }.buttonStyle(.bordered)
+            }.buttonStyle(.mr)
         }.padding(.horizontal, 20).padding(.vertical, 6)
     }
 }
@@ -437,7 +437,7 @@ struct MaintNotiRow: View {
                                     m["snooze"] = MaintLast.ymd(d)
                                     m["noti"] = true
                                 }
-                            }.buttonStyle(.bordered)
+                            }.buttonStyle(.mr)
                         }
                         if !(o.s("snooze") ?? "").isEmpty {
                             Button(I18n.t("알림 다시 받기")) { put { m in m["snooze"] = "" } }.foregroundStyle(Sem.cur.green)
@@ -465,7 +465,7 @@ private struct AlarmLine: View {
             : I18n.t("설정할 기한이 없습니다. 정비 항목에 마지막 정비일을 입력하면 알람이 설정됩니다.")
         HStack(spacing: 8) {
             Text(msg).font(.system(size: 12.5)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
-            Button(I18n.t("다시 설정")) { Task { @MainActor in await Alarm.shared.sync() } }.buttonStyle(.bordered)
+            Button(I18n.t("다시 설정")) { Task { @MainActor in await Alarm.shared.sync() } }.buttonStyle(.mr)
         }.padding(.horizontal, 20).padding(.vertical, 4)
     }
 }
@@ -483,7 +483,7 @@ private struct FcmLine: View {
                     if Noti.shared.cfg.on, await Noti.ask() == "denied" { notiDeniedTell() }
                     await Push.shared.register()
                 }
-            }.buttonStyle(.bordered)
+            }.buttonStyle(.mr)
         }.padding(.horizontal, 20).padding(.bottom, 4)
     }
 }

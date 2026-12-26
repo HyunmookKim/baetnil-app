@@ -74,15 +74,15 @@ fun Stow() {
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         val lkOn by LkEdit.on.collectAsState()
         Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton({ StowMv.toggleView() }) { Text(t(if (view == "map") "목록" else "도면")) }
+            PlainButton({ StowMv.toggleView() }) { Text(t(if (view == "map") "목록" else "도면")) }
             Box {
-                OutlinedButton({ sortOpen = true }) { Text(t(SORT_MODES.first { it.first == sort }.second) + " ▾") }
+                PlainButton({ sortOpen = true }) { Text(t(SORT_MODES.first { it.first == sort }.second) + " ▾") }
                 DropdownMenu(sortOpen, { sortOpen = false }) {
                     SORT_MODES.forEach { (k, v) -> DropdownMenuItem({ Text(t(v)) }, { StowMv.sort.value = k; sortOpen = false }) }
                 }
             }
             // 옛 #pickTab · #lkEditTab — 편집 중일 때만 (.edt)
-            if (!locked) OutlinedButton({ StowMv.pickStart(null) }) { Text(t("선택")) }
+            if (!locked) PlainButton({ StowMv.pickStart(null) }) { Text(t("선택")) }
             if (!locked && view == "map") FilterChip(lkOn, {
                 // ★ 그리기를 켜면 고르기는 그만둔다. 같은 손가락 끌기를 둘이 나눠 가질 수 없다 (옛 toggleLkEdit)
                 if (StowMv.pick.value != null) StowMv.cancel()

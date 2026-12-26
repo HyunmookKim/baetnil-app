@@ -187,8 +187,8 @@ struct ListFootV: View {
                 Text(I18n.t("여기까지입니다 ·")).foregroundStyle(Sem.cur.muted)
                 Button(I18n.t("새로고침")) { Lists.drop(k) }
             } else {
-                Button(I18n.t("더 불러오기"), action: more).buttonStyle(.bordered)
-                Button(I18n.t("새로고침")) { Lists.drop(k) }.buttonStyle(.bordered)
+                Button(I18n.t("더 불러오기"), action: more).buttonStyle(.mr)
+                Button(I18n.t("새로고침")) { Lists.drop(k) }.buttonStyle(.mr)
             }
             Spacer()
         }.padding(12)
@@ -285,7 +285,7 @@ struct TalkOpenView: View {
                     }
                     Button { Task { await likeUI() } } label: {
                         Text(Like.text("talk", p.id, Double(likeN(p)))).foregroundStyle(Like.on("talk", p.id) ? Sem.cur.green : Sem.cur.text)
-                    }.buttonStyle(.bordered).padding(.vertical, 12)
+                    }.buttonStyle(.mr).padding(.vertical, 12)
                     HStack(spacing: 6) {
                         Text(I18n.t("댓글")).fontWeight(.bold)
                         Text("\(all.count)").foregroundStyle(Sem.cur.muted)
@@ -583,7 +583,7 @@ private struct TalkWriteView: View {
                     }
                     Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                     RichEdit(doc: doc, placeholder: I18n.t("내용을 입력해 주세요"), isError: !errDoc.isEmpty,
-                             extra: st.boat != nil ? AnyView(Button(I18n.t("+ 내 배 정비 기록 추가")) { picking = true }.buttonStyle(.bordered).font(.system(size: 14))) : nil)
+                             extra: st.boat != nil ? AnyView(Button(I18n.t("+ 내 배 정비 기록 추가")) { picking = true }.buttonStyle(.mr).font(.system(size: 14))) : nil)
                     if !errDoc.isEmpty { Text(errDoc).font(.system(size: 13)).foregroundStyle(Sem.cur.red) }
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
                     if let po, Talk.canDel(po) {

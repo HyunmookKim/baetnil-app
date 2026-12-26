@@ -324,7 +324,7 @@ struct LegBox: View {
             // 옛 voyCanResume — 오늘 도착한 것이면 도착을 되돌리고 항적을 다시 켠다
             let dIn = String(((o.s("dateIn") ?? "").isEmpty ? (o.s("date") ?? "") : (o.s("dateIn") ?? "")).prefix(10))
             if slot == "in" && edit && !time.isEmpty && !Ride.isPlan(o) && dIn == Leg.todayS() {
-                Button { resume() } label: { Text(I18n.t("다시 시작")).frame(maxWidth: .infinity, minHeight: 44) }.buttonStyle(.bordered)
+                Button { resume() } label: { Text(I18n.t("다시 시작")).frame(maxWidth: .infinity, minHeight: 44) }.buttonStyle(.mr)
             }
             // 옛 voyDateIn — 도착 날짜 (며칠짜리 항해). 도착 시각이 있을 때만
             if slot == "in" && edit && !time.isEmpty {
@@ -354,7 +354,7 @@ struct LegBox: View {
                 }
                 Spacer()
                 if edit && !time.isEmpty {
-                    Button(I18n.t(w != nil && !wt.isEmpty ? "새로고침" : "날씨 불러오기")) { wx(o) }.buttonStyle(.bordered)
+                    Button(I18n.t(w != nil && !wt.isEmpty ? "새로고침" : "날씨 불러오기")) { wx(o) }.buttonStyle(.mr)
                 }
             }
             // 옛 posLine — 📍 좌표 ±오차 + [지금 여기 / 다시] · [지도에서] · [삭제]
@@ -365,9 +365,9 @@ struct LegBox: View {
             } else { Text(I18n.t("위치 —")).foregroundStyle(grey) }
             if edit {
                 HStack(spacing: 6) {
-                    Button(I18n.t(p != nil ? "다시" : "지금 여기")) { here(false) }.buttonStyle(.bordered)
-                    Button(I18n.t("지도에서")) { pick = true }.buttonStyle(.bordered)
-                    if p != nil { Button(I18n.t("삭제")) { let x = Leg.putPos(o, slot, NSNull()); put(x); Trk.saveVoyage(x) }.buttonStyle(.bordered) }
+                    Button(I18n.t(p != nil ? "다시" : "지금 여기")) { here(false) }.buttonStyle(.mr)
+                    Button(I18n.t("지도에서")) { pick = true }.buttonStyle(.mr)
+                    if p != nil { Button(I18n.t("삭제")) { let x = Leg.putPos(o, slot, NSNull()); put(x); Trk.saveVoyage(x) }.buttonStyle(.mr) }
                 }
             }
         }
@@ -419,7 +419,7 @@ private struct VoyGaugeRow: View {
                     } else {
                         ForEach(Fuel.GAUGE, id: \.0) { g, fr in
                             if r?.s("gauge") == g { Button(Fuel.gaugeShow(g)) {}.buttonStyle(.ok) }
-                            else { Button(Fuel.gaugeShow(g)) { put(r, g, fr, tank) }.buttonStyle(.bordered) }
+                            else { Button(Fuel.gaugeShow(g)) { put(r, g, fr, tank) }.buttonStyle(.mr) }
                         }
                     }
                 }
@@ -556,7 +556,7 @@ struct LogsBox: View {
                                 ForEach(kinds, id: \.self) { k in Button(I18n.t(k)) { field(id, "kind", k) } }
                             } label: {
                                 Text(I18n.t(kinds.contains(g.s("kind") ?? "") ? (g.s("kind") ?? "") : kinds[0])).frame(maxWidth: .infinity)
-                            }.buttonStyle(.bordered)
+                            }.buttonStyle(.mr)
                         }
                         // 친 그대로 창의 기록에 넣는다 ([저장] 이 그대로 담는다)
                         TextField(I18n.t("내용"), text: Binding(get: { g.s("text") ?? "" }, set: { v in put(Leg.putLog(cur, id) { $0.with(["text": v]) }.with(["seed": false])) }))
@@ -577,7 +577,7 @@ struct LogsBox: View {
                     // 날씨 · 좌표 줄 (옛 wxLine · posLine 의 log: 갈래)
                     LegBox(o: o, slot: slot, edit: edit, set: set)
                     if let p = Leg.pos(o, slot) {
-                        HStack { Spacer(); Button(I18n.t("지도에서 보기")) { VoyMapGo.shared.want = .init(key: slot, lat: p.0, lon: p.1) }.buttonStyle(.bordered) }
+                        HStack { Spacer(); Button(I18n.t("지도에서 보기")) { VoyMapGo.shared.want = .init(key: slot, lat: p.0, lon: p.1) }.buttonStyle(.mr) }
                     }
                     // 낚시배의 포인트에는 수심 · 수온 · 미끼 · 채비 · 잡은 것이 따라붙는다 (옛 fishRows)
                     if Fish.isFishing(store.boat) && g.s("kind") == "포인트" { FishRows(o: o, lid: id, edit: edit, set: set) }

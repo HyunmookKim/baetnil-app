@@ -189,9 +189,9 @@ private fun PerPick(r: VoyPer.R?, onDone: (String?, String?) -> Unit) {
     AlertDialog({ onDone(null, null) }, title = { Text(t("직접 입력")) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(t("시작일"), fontSize = 13.sp)
-            OutlinedButton({ pickDay(a) { a = it } }, Modifier.fillMaxWidth()) { Text(a.ifEmpty { "—" }, fontSize = 16.sp) }
+            PlainButton({ pickDay(a) { a = it } }, Modifier.fillMaxWidth()) { Text(a.ifEmpty { "—" }, fontSize = 16.sp) }
             Text(t("종료일"), fontSize = 13.sp)
-            OutlinedButton({ pickDay(b) { b = it } }, Modifier.fillMaxWidth()) { Text(b.ifEmpty { "—" }, fontSize = 16.sp) }
+            PlainButton({ pickDay(b) { b = it } }, Modifier.fillMaxWidth()) { Text(b.ifEmpty { "—" }, fontSize = 16.sp) }
             if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
         } },
         confirmButton = { TextButton({

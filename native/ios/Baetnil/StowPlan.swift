@@ -664,7 +664,7 @@ struct StowPlan: View {
                         } else { Text(I18n.t("옮길 칸을 도면에서 눌러 주세요")) }
                     }
                     .font(.system(size: 14)).foregroundStyle(OldColor.of(0x8FE0B4, look)).multilineTextAlignment(.center)
-                    Button(I18n.t("취소")) { mv.cancel() }.buttonStyle(.bordered)
+                    Button(I18n.t("취소")) { mv.cancel() }.buttonStyle(.mr)
                 }
                 .frame(maxWidth: .infinity).padding(.horizontal, 12).padding(.vertical, 11)
                 .background(OldColor.of(0x122A1E, look), in: RoundedRectangle(cornerRadius: 12))
@@ -684,7 +684,7 @@ struct StowPlan: View {
                                 .buttonStyle(.ok)
                         }
                         Button { if canEdit() { pick = "lib" } } label: { Text(I18n.t("공개 도면에서 선택")).frame(maxWidth: .infinity, minHeight: 46) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.mr)
                     }.frame(maxWidth: 280).padding(.top, 14)
                 }
                 .frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.vertical, 60)

@@ -426,7 +426,7 @@ fun MrMap(sub: String) {
         // 옛 #dgTabs — 도면 고르는 줄 + 「+ 도면」
         FlowRow(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
             dg.keys.forEach { k -> FilterChip(k == kind, { setKind(k) }, { Text(dg.name(k)) }) }
-            OutlinedButton({ if (canEdit()) naming = "" }) { Text("+ " + t("도면")) }
+            PlainButton({ if (canEdit()) naming = "" }) { Text("+ " + t("도면")) }
             // 옛 #mrDrawTab — 도면 그리기 / 그리기 완료
             FilterChip(drawOn, {
                 if (!drawOn && dg.rec(kind) == null) { Say.tell(t("먼저 도면을 선택하거나 올려 주세요")); return@FilterChip }
@@ -438,8 +438,8 @@ fun MrMap(sub: String) {
         // 옛 #mrDrawTools — ↶ ↷ · 선 사각형 삼각형 · 벽 칸막이 점선 주의 표시 · 도면 🔓
         if (drawOn) FlowRow(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedButton({ if (dgLock) shCanEdit() else LkEdit.undo(lkAll, allSh) }, enabled = undoN.first > 0) { Text("↶") }
-            OutlinedButton({ if (dgLock) shCanEdit() else LkEdit.redo(lkAll, allSh) }, enabled = undoN.second > 0) { Text("↷") }
+            PlainButton({ if (dgLock) shCanEdit() else LkEdit.undo(lkAll, allSh) }, enabled = undoN.first > 0) { Text("↶") }
+            PlainButton({ if (dgLock) shCanEdit() else LkEdit.redo(lkAll, allSh) }, enabled = undoN.second > 0) { Text("↷") }
             listOf("line" to "선", "rect" to "사각형", "tri" to "삼각형").forEach { (k, l) ->
                 FilterChip(toolNow == k, { MrDraw.tool.value = k }, { Text(t(l)) }, enabled = !dgLock)
             }
@@ -455,7 +455,7 @@ fun MrMap(sub: String) {
             .background(OldColor.of(0x3A2A08, look), RoundedCornerShape(8.dp)).border(1.dp, OldColor.of(0xB58A3A, look), RoundedCornerShape(8.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             Text(t("도면을 누르면 핀 위치가 지정됩니다"), color = OldColor.of(0xE8C87A, look), fontSize = px(12f))
-            OutlinedButton({ PinMv.cancel() }, Modifier.padding(start = 8.dp)) { Text(t("취소")) }
+            PlainButton({ PinMv.cancel() }, Modifier.padding(start = 8.dp)) { Text(t("취소")) }
         }
         val rec = dg.rec(kind)
         if (rec == null) {
@@ -464,8 +464,8 @@ fun MrMap(sub: String) {
                 Text(I18n.tsub("이 배의 {kind}가 아직 없습니다.", mapOf("kind" to dg.name(kind))), color = OldColor.of(0x8A97A8, look), textAlign = TextAlign.Center)
                 Column(Modifier.widthIn(max = 280.dp).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (!locked) OkButton({ pick = "builtin" }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("기본 도면에서 선택")) }
-                    OutlinedButton({ if (canEdit("잠금 상태에서는 도면을 바꿀 수 없습니다")) up.album() }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("도면 사진 올리기")) }
-                    OutlinedButton({ if (canEdit()) pick = "lib" }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("공개 도면에서 선택")) }
+                    PlainButton({ if (canEdit("잠금 상태에서는 도면을 바꿀 수 없습니다")) up.album() }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("도면 사진 올리기")) }
+                    PlainButton({ if (canEdit()) pick = "lib" }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("공개 도면에서 선택")) }
                 }
             }
         } else {
@@ -763,24 +763,24 @@ fun PinRow(type: String, o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit
             HelpBtn("pin")
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (edit) OutlinedButton({
+            if (edit) PlainButton({
                 // 옛 pinStart — 도면이 한 장도 없으면 찍을 자리가 없다. 빈 화면을 띄우지 말고 말해 준다
                 if (!dg.has("plan") && !dg.has("side")) {
                     Say.tell(t("먼저 도면을 추가해 주세요.\n\n도면 화면에서 기본 도면을 선택하거나 사진을 올릴 수 있습니다."), big = true)
-                    return@OutlinedButton
+                    return@PlainButton
                 }
                 // ★ 기본값이 측면도인데 측면도까지 올린 사람은 드물다
                 val k = PinMv.kind.value
                 if (!dg.has(k)) PinMv.kind.value = if (k == "side") "plan" else "side"
-                val id = o.s("id") ?: return@OutlinedButton
+                val id = o.s("id") ?: return@PlainButton
                 onLeave()
                 PinMv.start(type, id)
             }) { Text(t(if (pin != null) "핀 이동" else "핀 지정")) }
             if (pin != null) {
-                if (edit) OutlinedButton({ set(JsonObject(o + ("pin" to JsonNull))) }) { Text(t("핀 삭제")) }
-                OutlinedButton({
-                    val pp = PinMv.pinAt(d, o) ?: return@OutlinedButton
-                    val id = o.s("id") ?: return@OutlinedButton
+                if (edit) PlainButton({ set(JsonObject(o + ("pin" to JsonNull))) }) { Text(t("핀 삭제")) }
+                PlainButton({
+                    val pp = PinMv.pinAt(d, o) ?: return@PlainButton
+                    val id = o.s("id") ?: return@PlainButton
                     onLeave()
                     PinMv.show(type, id, pp)
                 }) { Text(t("도면에서 보기")) }

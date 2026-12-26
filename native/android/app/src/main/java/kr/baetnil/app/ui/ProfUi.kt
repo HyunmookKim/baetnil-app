@@ -109,7 +109,7 @@ fun ProfileView(uid: String, name: String, onClose: () -> Unit) {
             val adm = !mine && News.isAdmin(null)
             if (mine || adm) Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.End) {
                 if (mine) OkButton({ edit = true }) { Text(t("프로필 수정")) }
-                if (adm) OutlinedButton({ person = true }) { Text(t("관리")) }
+                if (adm) PlainButton({ person = true }) { Text(t("관리")) }
             }
         }
     }
@@ -143,7 +143,7 @@ fun ProfCard() {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(t("회원번호"), fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.width(96.dp))
             Text(Me.uid().ifEmpty { "—" }, fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.weight(1f))
-            OutlinedButton({
+            PlainButton({
                 val u = Me.uid()
                 if (u.isEmpty()) {
                     Say.tell(t("로그인한 뒤에 이용할 수 있습니다"))
@@ -276,7 +276,7 @@ fun BpSocial(boatId: String, recId: String) {
     Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
         run {
             val on = remember(lv, key) { Like.on("bp", key) }
-            OutlinedButton({
+            PlainButton({
                 scope.launch {
                     if (Me.needLogin("로그인해야 누를 수 있습니다")) return@launch
                     val before = Bp.n(key, "likeN")

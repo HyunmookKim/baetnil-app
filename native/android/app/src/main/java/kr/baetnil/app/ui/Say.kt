@@ -89,7 +89,7 @@ fun SayHost() {
                     if (c.msg.isNotEmpty()) Text(c.msg, Modifier.padding(bottom = 6.dp), lineHeight = 21.sp)
                     c.btns.forEach { b ->
                         if (b.ok) OkButton({ fin(b.v) }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(b.name) }
-                        else OutlinedButton({ fin(b.v) }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) {
+                        else PlainButton({ fin(b.v) }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) {
                             Text(b.name, color = if (b.warn) OldColor.of(0xE4756A, look) else MaterialTheme.colorScheme.onSurface)
                         }
                     }

@@ -77,17 +77,17 @@ fun RideBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                 if (until.isNotEmpty()) Text(t("{d}까지 모집합니다").split("{d}").joinToString(until), color = grey, fontSize = 14.sp)
             }
             if (edit) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                OutlinedButton({
-                    if (Me.uid().isEmpty()) { Say.tell(t("로그인해야 같이 탈 사람을 구할 수 있습니다")); return@OutlinedButton }
-                    if ((o.s("date") ?: "").isEmpty()) { Say.tell(t("먼저 출항 날짜를 정해 주세요")); return@OutlinedButton }
+                PlainButton({
+                    if (Me.uid().isEmpty()) { Say.tell(t("로그인해야 같이 탈 사람을 구할 수 있습니다")); return@PlainButton }
+                    if ((o.s("date") ?: "").isEmpty()) { Say.tell(t("먼저 출항 날짜를 정해 주세요")); return@PlainButton }
                     form = true
                 }) { Text(t("모집 수정")) }
                 // 옛 rideGoPost — 그 글을 연다
-                if (!o.s("ridePost").isNullOrEmpty()) OutlinedButton({ scope.launch {
+                if (!o.s("ridePost").isNullOrEmpty()) PlainButton({ scope.launch {
                     post = Ride.post(o.s("ridePost") ?: "") ?: run { Say.tell(t("게시판에 올리지 못했습니다.\n\n").trim()); null }
                 } }) { Text(t("게시판에서 보기")) }
                 // 옛 rideStop
-                OutlinedButton({ scope.launch {
+                PlainButton({ scope.launch {
                     if (!Say.ask(t("모집을 마감할까요?\n\n게시판에 올린 글은 마감 상태로 바뀝니다."), ok = t("마감@@단추"), warn = true)) return@launch
                     val x = JsonObject(o + ("rideOn" to JsonPrimitive(false))); put(x)
                     Ride.closePost(x, boat)
@@ -131,7 +131,7 @@ private fun RideForm(o: JsonObject, boat: JsonObject?, onClose: () -> Unit, onOk
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             opts.forEach { k ->
                 val lbl = t(k.name) + if (k.sub.isNotEmpty()) " · " + t(k.sub) else ""
-                if (isOn(k.v)) OkButton({ tap(k.v) }) { Text(lbl) } else OutlinedButton({ tap(k.v) }) { Text(lbl) }
+                if (isOn(k.v)) OkButton({ tap(k.v) }) { Text(lbl) } else PlainButton({ tap(k.v) }) { Text(lbl) }
             }
         }
     }

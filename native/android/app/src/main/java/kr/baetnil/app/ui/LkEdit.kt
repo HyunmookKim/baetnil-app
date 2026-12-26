@@ -160,8 +160,8 @@ fun LkTools(lockers: List<JsonObject>, shapes: List<JsonObject>) {
     // 옛 navBackKind 1) — 그리기 중에 되돌릴 것이 있으면 뒤로 가기는 한 걸음 되돌리기다 (undoRun)
     androidx.activity.compose.BackHandler(depth.first > 0) { runUndo(false) }
     FlowRow(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        OutlinedButton({ runUndo(false) }, enabled = depth.first > 0) { Text("↶") }
-        OutlinedButton({ runUndo(true) }, enabled = depth.second > 0) { Text("↷") }
+        PlainButton({ runUndo(false) }, enabled = depth.first > 0) { Text("↶") }
+        PlainButton({ runUndo(true) }, enabled = depth.second > 0) { Text("↷") }
         FilterChip(tool == "locker", { setTool("locker") }, { Text(t("수납칸")) }, enabled = !lkLock)
         listOf("line" to "선", "rect" to "사각형", "tri" to "삼각형").forEach { (k, l) -> FilterChip(tool == k, { setTool(k) }, { Text(t(l)) }, enabled = !dgLock) }
         // 도형 도구를 쓰고 있을 때만 모양 칩을 보여준다 (옛 paintShStyles)

@@ -50,15 +50,15 @@ fun IntroScreen(boatId: String, onPublish: () -> Unit, onClose: () -> Unit) {
                 Column(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp)).padding(8.dp)) {
                     Blocks(listOf(x))
                     if (canEd) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-                        OutlinedButton({ scope.launch {
+                        PlainButton({ scope.launch {
                             if (!needEdit("배 소개 순서를 변경합니다.") || i == 0) return@launch
                             save(intro.toMutableList().also { val k = it[i]; it[i] = it[i - 1]; it[i - 1] = k })
                         } }) { Text("↑") }
-                        OutlinedButton({ scope.launch {
+                        PlainButton({ scope.launch {
                             if (!needEdit("배 소개 순서를 변경합니다.") || i >= intro.size - 1) return@launch
                             save(intro.toMutableList().also { val k = it[i]; it[i] = it[i + 1]; it[i + 1] = k })
                         } }) { Text("↓") }
-                        OutlinedButton({ scope.launch {
+                        PlainButton({ scope.launch {
                             if (!needEdit("배 소개에서 삭제합니다.")) return@launch
                             if (!Say.ask(t("이 부분을 삭제할까요?"), ok = t("삭제"), warn = true)) return@launch
                             save(intro.filterIndexed { j, _ -> j != i })
@@ -72,10 +72,10 @@ fun IntroScreen(boatId: String, onPublish: () -> Unit, onClose: () -> Unit) {
                     OkButton({ scope.launch { if (needEdit("배 소개글을 수정합니다.")) writing = true } }) {
                         Text(t(if (intro.isNotEmpty()) "소개글 수정" else "소개글 쓰기"))
                     }
-                    OutlinedButton({ scope.launch { if (needEdit("배 소개에 추가합니다.")) video = true } }) { Text("+ " + t("유튜브")) }
+                    PlainButton({ scope.launch { if (needEdit("배 소개에 추가합니다.")) video = true } }) { Text("+ " + t("유튜브")) }
                 }
                 Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), horizontalArrangement = Arrangement.Center) {
-                    OutlinedButton(onPublish) { Text(t("공개 설정 열기")) }
+                    PlainButton(onPublish) { Text(t("공개 설정 열기")) }
                 }
             } else {
                 Text(Rich.safe(t("수정하려면 <b>공개(publish)</b> 권한이 있어야 합니다.") + "\n" +

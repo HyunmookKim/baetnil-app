@@ -47,7 +47,7 @@ struct AdminScreen: View {
                         HStack(spacing: 8) {
                             ForEach(tabs, id: \.0) { k, n, _ in
                                 if cur == k { Button(I18n.t(n)) { tab = k }.buttonStyle(.ok) }
-                                else { Button(I18n.t(n)) { tab = k }.buttonStyle(.bordered) }
+                                else { Button(I18n.t(n)) { tab = k }.buttonStyle(.mr) }
                             }
                         }.padding(.horizontal, 16).padding(.vertical, 6)
                     }
@@ -691,7 +691,7 @@ private struct PersonBody: View {
         if a != nil && canAppoint {
             HStack {
                 Spacer()
-                Button(I18n.t("운영자 지정 해제"), role: .destructive) { personRemove(uid, name, a, again) }.buttonStyle(.bordered)
+                Button(I18n.t("운영자 지정 해제"), role: .destructive) { personRemove(uid, name, a, again) }.buttonStyle(.mr)
             }.padding(.horizontal, 16).padding(.vertical, 8)
         }
         if News.shared.isAdmin("userBan") && !owner {
@@ -700,12 +700,12 @@ private struct PersonBody: View {
                 Text(I18n.t("글쓰기")).foregroundStyle(Sem.cur.muted).frame(width: 90, alignment: .leading)
                 Text(ban != nil ? I18n.t("차단되어 있습니다") : I18n.t("쓸 수 있습니다")).fontWeight(.bold)
                 Spacer()
-                if ban != nil { Button(I18n.t("차단 해제")) { personUnban(uid, again) }.buttonStyle(.bordered).tint(Sem.cur.green) }
+                if ban != nil { Button(I18n.t("차단 해제")) { personUnban(uid, again) }.buttonStyle(.mr) }
                 else {
                     Button(I18n.t("차단"), role: .destructive) {
                         let w = banGuard(uid, a)
                         if !w.isEmpty { Say.tell(I18n.t(w)) } else { askBan() }
-                    }.buttonStyle(.bordered)
+                    }.buttonStyle(.mr)
                 }
             }.padding(.horizontal, 16).padding(.vertical, 8)
             if let w = ban?.s("why"), !w.isEmpty { ANote(s: I18n.t("사유") + ": " + w) }

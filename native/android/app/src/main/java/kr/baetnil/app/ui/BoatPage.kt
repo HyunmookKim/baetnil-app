@@ -405,7 +405,7 @@ private fun VoyDetail(v: JsonObject, boatId: String, map: SeaMapState, pv: (Pv) 
     val hoursTxt = if (Pub.truthy(v["hours"])) Logic.durText(a) + sailTxt else ""
     Column(Modifier.fillMaxWidth()) {
         // ★ 4.128 — 「뒤로」 가 아니라 「이 배 안에서 한 걸음 위로」 다. 가는 곳을 이름으로 적는다
-        OutlinedButton(voyBack, Modifier.padding(vertical = 8.dp)) { Text(t("이 배의 항해일지")) }
+        PlainButton(voyBack, Modifier.padding(vertical = 8.dp)) { Text(t("이 배의 항해일지")) }
         Text(trIn("voyage", v.id(), "title", nm.ifEmpty { v.s("date") ?: "" }), fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
         Text(v.s("date") ?: "", fontSize = 13.sp, color = OldColor.of(0x8A97A8, look), modifier = Modifier.padding(vertical = 6.dp))
         if (line.size >= 2) {
@@ -454,7 +454,7 @@ private fun HowBody(m: JsonObject, boatId: String, backName: String, pv: (Pv) ->
     val steps = objsOf(m["how"])
     val pics = steps.mapNotNull { nz(it.s("p")) }
     Column(Modifier.fillMaxWidth()) {
-        OutlinedButton(back, Modifier.padding(vertical = 8.dp)) { Text(backName) }
+        PlainButton(back, Modifier.padding(vertical = 8.dp)) { Text(backName) }
         Text(trIn("mlog", m.id(), "title", m.s("title") ?: ""), fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
         LRow("완료일", m.s("date") ?: "")
         LRow("장비", gname)

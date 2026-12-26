@@ -113,7 +113,7 @@ fun WipeScreen(onClose: () -> Unit, onSignOut: () -> Unit) {
                         wEsc(t("먼저 파일로 저장해 두시길 권합니다.")), MaterialTheme.colorScheme.onSurface))
                     // 옛 openWipe — <button class="mrbtn big" onclick="backupData()">파일로 먼저 저장하기</button> (가운데)
                     Box(Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                        OutlinedButton({ scope.launch { backupData() } }, Modifier.heightIn(min = 52.dp)) { Text(t("파일로 먼저 저장하기"), fontSize = 16.sp) }
+                        PlainButton({ scope.launch { backupData() } }, Modifier.heightIn(min = 52.dp)) { Text(t("파일로 먼저 저장하기"), fontSize = 16.sp) }
                     }
                     Text(t("삭제되는 항목"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                     Line(t("내 배"), if (mine.isNotEmpty()) mine.joinToString(", ") { it.s("name") ?: "" } else t("없음"),

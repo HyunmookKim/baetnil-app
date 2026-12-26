@@ -109,7 +109,7 @@ struct ProfileView: View {
                         HStack(spacing: 8) {
                             Spacer()
                             if mine { Button(I18n.t("프로필 수정")) { edit = true }.buttonStyle(.ok) }
-                            if adm { Button(I18n.t("관리")) { person = true }.buttonStyle(.bordered) }
+                            if adm { Button(I18n.t("관리")) { person = true }.buttonStyle(.mr) }
                         }.padding(.vertical, 10)
                     }
                 }.padding(.horizontal, 16).padding(.vertical, 8)
@@ -167,7 +167,7 @@ struct ProfCard: View {
             HStack(spacing: 10) {
                 Text(I18n.t("회원번호")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(width: 96, alignment: .leading)
                 Text(Me.uid().isEmpty ? "—" : Me.uid()).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
-                Button(I18n.t("복사")) { copyUid() }.buttonStyle(.bordered)
+                Button(I18n.t("복사")) { copyUid() }.buttonStyle(.mr)
             }
             Text(I18n.t("운영자 지정을 요청할 때 이 번호를 알려 주세요.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
         }
@@ -330,7 +330,7 @@ struct BpSocial: View {
             VStack(alignment: .leading, spacing: 0) {
                 Button { Task { await likeUI() } } label: {
                     Text(Like.text("bp", key, Double(Bp.n(key, "likeN")))).foregroundStyle(on ? Sem.cur.green : Sem.cur.text)
-                }.buttonStyle(.bordered)
+                }.buttonStyle(.mr)
                 HStack(spacing: 6) {
                     Text(I18n.t("댓글")).fontWeight(.bold)
                     Text("\(all.count)").foregroundStyle(Sem.cur.muted)

@@ -156,7 +156,7 @@ struct Blocks: View {
         } else if t == "video" {
             // 옛 introInner — 유튜브 줄은 눌러서 여는 단추 하나 (앱 안에 띄우지 않는다)
             if let u = URL(string: x.s("v") ?? "") {
-                Button(I18n.t("유튜브 열기")) { UIApplication.shared.open(u) }.buttonStyle(.bordered).padding(.vertical, 6)
+                Button(I18n.t("유튜브 열기")) { UIApplication.shared.open(u) }.buttonStyle(.mr).padding(.vertical, 6)
             }
         } else {
             Text(Rich.inl(x, th)).font(.system(size: 14.5)).lineSpacing(5).foregroundStyle(bodyC).padding(14)

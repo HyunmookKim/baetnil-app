@@ -133,7 +133,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     Text(user.email ?: user.displayName ?: "")
                     // ★ 8d — 내 프로필 · 회원번호 (옛 앱 openAccount · profCard · copyMyUid)
                     ProfCard()
-                    OutlinedButton({
+                    PlainButton({
                         val was = Auth.user()?.uid
                         Auth.out()
                         // ★★★ 옛 4.132 — 로그아웃하면 남의 배는 이 기기에서 내린다 (내 배는 그대로)
@@ -172,9 +172,9 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onNewBoat) { Text(t("+ 배 등록하기")) }
+                    PlainButton(onNewBoat) { Text(t("+ 배 등록하기")) }
                     // 옛 앱 editGo(joinByCode) — 보기 전용이면 풀고 연다
-                    OutlinedButton({
+                    PlainButton({
                         if (Auth.user() == null) Say.tell(t("참여하려면 먼저 로그인해 주세요"))
                         else {
                             if (Store.locked.value) Store.setLocked(false)
@@ -191,7 +191,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     val on = theme == k
                     Row(Modifier.fillMaxWidth().clickable { Store.setLook("theme", k) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) { Text(t(n), fontWeight = FontWeight.SemiBold); Text(t(THEME_SUB[k]!!), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        OutlinedButton({ Store.setLook("theme", k) }) {
+                        PlainButton({ Store.setLook("theme", k) }) {
                             Text(t(if (on) "선택됨" else "선택"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, lookOf(theme)))
                         }
                     }
@@ -202,7 +202,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     SIZES.forEach { (k, px) ->
                         val on = size == k
                         if (on) OkButton({ Store.setLook("size", k) }, Modifier.weight(1f).height(56.dp)) { Text(t("가"), fontSize = (px * 1.0).sp) }
-                        else OutlinedButton({ Store.setLook("size", k) }, Modifier.weight(1f).height(56.dp)) { Text(t("가"), fontSize = (px * 1.0).sp) }
+                        else PlainButton({ Store.setLook("size", k) }, Modifier.weight(1f).height(56.dp)) { Text(t("가"), fontSize = (px * 1.0).sp) }
                     }
                 }
                 // 옛 openLook — 고른 크기를 바로 보는 줄 (바람 12kt · 파고 0.8m · 간조 16:21)
@@ -219,7 +219,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     val on = lang == l
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(LANG_NAMES[l]!!, Modifier.weight(1f))
-                        OutlinedButton({ I18n.setLang(l); lang = l }) {
+                        PlainButton({ I18n.setLang(l); lang = l }) {
                             Text(t(if (on) "사용 중" else "바꾸기"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, lookOf(theme)))
                         }
                     }
@@ -371,7 +371,7 @@ private fun CcScreen(onClose: () -> Unit) {
                 val on = k == cur
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(t(n), Modifier.weight(1f))
-                    OutlinedButton({ pick(k) }) {
+                    PlainButton({ pick(k) }) {
                         Text(t(if (on) "사용 중" else "바꾸기"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, look))
                     }
                 }
@@ -381,7 +381,7 @@ private fun CcScreen(onClose: () -> Unit) {
             var other by remember { mutableStateOf(false) }
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(t("다른 국가 또는 지역"), Modifier.weight(1f))
-                OutlinedButton({ other = true }) { Text(if (cur.isNotEmpty() && COUNTRIES.none { it.first == cur }) Cc.name(cur) else t("선택")) }
+                PlainButton({ other = true }) { Text(if (cur.isNotEmpty() && COUNTRIES.none { it.first == cur }) Cc.name(cur) else t("선택")) }
             }
             HorizontalDivider()
             if (other) PickList(t("다른 국가 또는 지역"), Cc.options(cur).filter { o -> COUNTRIES.none { it.first == o.first } }.map { Opt(it.first, it.second, tr = false) }, cur) { v ->
@@ -392,8 +392,8 @@ private fun CcScreen(onClose: () -> Unit) {
             Text(t("기본값으로 되돌리기"), Modifier.padding(top = 10.dp, bottom = 4.dp), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = muted)
             Text(t("현재 내용을 이 국가의 기본값으로 되돌립니다. 수정하신 내용은 사라집니다."), fontSize = 14.sp, color = muted)
             Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton({ reseed("contacts") }, Modifier.weight(1f)) { Text(t("연락처를 기본값으로 되돌리기"), color = LocalSem.current.red, textAlign = TextAlign.Center) }
-                OutlinedButton({ reseed("check") }, Modifier.weight(1f)) { Text(t("점검표를 기본값으로 되돌리기"), color = LocalSem.current.red, textAlign = TextAlign.Center) }
+                PlainButton({ reseed("contacts") }, Modifier.weight(1f)) { Text(t("연락처를 기본값으로 되돌리기"), color = LocalSem.current.red, textAlign = TextAlign.Center) }
+                PlainButton({ reseed("check") }, Modifier.weight(1f)) { Text(t("점검표를 기본값으로 되돌리기"), color = LocalSem.current.red, textAlign = TextAlign.Center) }
             }
             Spacer(Modifier.height(40.dp))
         }
@@ -416,7 +416,7 @@ private fun TrkInt(onClose: () -> Unit) {
                 val on = sec == cur
                 Row(Modifier.fillMaxWidth().clickable { kr.baetnil.app.Trk.intPick(sec); cur = sec }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(kr.baetnil.app.Trk.intLabel(sec), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                    OutlinedButton({ kr.baetnil.app.Trk.intPick(sec); cur = sec }) {
+                    PlainButton({ kr.baetnil.app.Trk.intPick(sec); cur = sec }) {
                         Text(t(if (on) "선택됨" else "선택"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, look))
                     }
                 }

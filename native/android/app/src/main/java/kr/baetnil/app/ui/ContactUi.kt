@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,8 +24,8 @@ fun ContactLinks(o: JsonObject) {
     fun go(i: Intent) { runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (ph.isNotEmpty()) Button({ go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + ph))) }) { Text(t("전화 걸기")) }
-        if (em.isNotEmpty()) OutlinedButton({ go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + em))) }) { Text(t("메일 쓰기")) }
-        if (st.isNotEmpty()) OutlinedButton({
+        if (em.isNotEmpty()) PlainButton({ go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + em))) }) { Text(t("메일 쓰기")) }
+        if (st.isNotEmpty()) PlainButton({
             openLink(ctx, if (st.startsWith("http://") || st.startsWith("https://")) st else "https://" + st)
         }) { Text(t("사이트 열기")) }
     }
@@ -40,8 +39,8 @@ fun ContactRowBtns(o: JsonObject) {
     fun go(i: Intent) { runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     val pad = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (ph.isNotEmpty()) OutlinedButton({ go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + ph))) }, contentPadding = pad) { Text(t("전화 걸기")) }
-        if (em.isNotEmpty()) OutlinedButton({ go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + em))) }, contentPadding = pad) { Text(t("메일")) }
-        if (st.isNotEmpty()) OutlinedButton({ openLink(ctx, if (st.startsWith("http://") || st.startsWith("https://")) st else "https://" + st) }, contentPadding = pad) { Text(t("사이트")) }
+        if (ph.isNotEmpty()) PlainButton({ go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + ph))) }, contentPadding = pad) { Text(t("전화 걸기")) }
+        if (em.isNotEmpty()) PlainButton({ go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + em))) }, contentPadding = pad) { Text(t("메일")) }
+        if (st.isNotEmpty()) PlainButton({ openLink(ctx, if (st.startsWith("http://") || st.startsWith("https://")) st else "https://" + st) }, contentPadding = pad) { Text(t("사이트")) }
     }
 }

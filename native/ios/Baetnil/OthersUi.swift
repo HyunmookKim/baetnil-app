@@ -191,8 +191,8 @@ struct ExploreView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Button(I18n.t("전체")) { ex.biz = false }.buttonStyle(.bordered).tint(ex.biz ? Color.gray : Color.accentColor)
-                    Button(I18n.t("영업")) { ex.biz = true }.buttonStyle(.bordered).tint(ex.biz ? Color.accentColor : Color.gray)
+                    Button(I18n.t("전체")) { ex.biz = false }.buttonStyle(OldTab(on: !(ex.biz), look: Store.shared.theme))
+                    Button(I18n.t("영업")) { ex.biz = true }.buttonStyle(OldTab(on: ex.biz, look: Store.shared.theme))
                 }
                 SearchBox(ph: I18n.t("배 이름 · 항구 · 제조사 · 모델로 찾기"), q: $q)
                 rows
@@ -218,7 +218,7 @@ struct ExploreView: View {
                 Divider()
             }
             if hid > 0 {
-                Button(I18n.tsub("숨긴 배 {n}척 보기", ["n": hid])) { hidden = true }.buttonStyle(.bordered).frame(maxWidth: .infinity)
+                Button(I18n.tsub("숨긴 배 {n}척 보기", ["n": hid])) { hidden = true }.buttonStyle(.mr).frame(maxWidth: .infinity)
             }
         }
     }
@@ -254,7 +254,7 @@ struct HiddenBoatsView: View {
                         Text(I18n.t(names[id]?.s("typeName") ?? "")).font(.caption).foregroundStyle(Sem.cur.muted)
                     }
                     Spacer()
-                    Button(I18n.t("다시 보기")) { Hide.unhideBoat(id) }.buttonStyle(.bordered)
+                    Button(I18n.t("다시 보기")) { Hide.unhideBoat(id) }.buttonStyle(.mr)
                 }
             }
         }
@@ -283,7 +283,7 @@ struct MutedView: View {
                         Text(String(id.suffix(6))).font(.caption).foregroundStyle(Sem.cur.muted)
                     }
                     Spacer()
-                    Button(I18n.t("다시 보기")) { Hide.unmutePerson(id) }.buttonStyle(.bordered)
+                    Button(I18n.t("다시 보기")) { Hide.unmutePerson(id) }.buttonStyle(.mr)
                 }
             }
         }

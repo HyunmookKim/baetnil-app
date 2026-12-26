@@ -185,7 +185,7 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
             val done by PinMv.showDone.collectAsState()
             FilterChip(done, { PinMv.showDone.value = !done }, { Text(t("완료된 수리")) }, Modifier.padding(end = 8.dp))
         }
-        OutlinedButton({ PinMv.toggleView(k.kind) }) { Text(t(if (onMap) "목록" else "도면")) }
+        PlainButton({ PinMv.toggleView(k.kind) }) { Text(t(if (onMap) "목록" else "도면")) }
     }
     if (onMap) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 96.dp)) { MrMap(k.kind) }
@@ -489,7 +489,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         MrPhotoRow(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
                         if (pinHere) PinRow(k.kind, o, !locked, { x -> o = x }) { leave() }
                     }
-                    if (!locked) k.acts(o).forEach { (label, fn) -> OutlinedButton({
+                    if (!locked) k.acts(o).forEach { (label, fn) -> PlainButton({
                         val q = k.actAsk?.invoke(o, label)
                         if (q == null) o = fn(o) else actScope.launch { if (Say.ask(q, ok = t(label))) o = fn(o) }
                     }, Modifier.fillMaxWidth()) { Text(t(label)) } }
@@ -515,7 +515,7 @@ private fun VoyNmNote(o: JsonObject, edit: Boolean, fill: (String) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(kr.baetnil.app.I18n.tsub(if (d.from == "track") "항적 {p}개로 측정한 {v} NM" else "위치 {p}개를 직선으로 이은 거리 {v} NM · 실제 항로보다 짧음",
             mapOf("p" to d.pts, "v" to v)), Modifier.weight(1f), fontSize = 13.sp, color = muted)
-        OutlinedButton({ fill(v) }) { Text(t("적용")) }
+        PlainButton({ fill(v) }) { Text(t("적용")) }
     }
 }
 
@@ -535,7 +535,7 @@ private fun VoyEngNote(o: JsonObject, edit: Boolean, fill: (String) -> Unit) {
         Text(kr.baetnil.app.I18n.tsub("출발~도착 기준 {v} 시간", mapOf("v" to v)) + " · " +
             (if (e.marks > 0) kr.baetnil.app.I18n.tsub("엔진 표시 {n}개 반영", mapOf("n" to e.marks)) else t("계속 켜 둔 것으로 처리")),
             Modifier.weight(1f), fontSize = 13.sp, color = muted)
-        OutlinedButton({ fill(v) }) { Text(t("적용")) }
+        PlainButton({ fill(v) }) { Text(t("적용")) }
     }
 }
 
@@ -734,7 +734,7 @@ private fun VoyageMap(o: JsonObject, onLine: ((Double, Double, String) -> String
                     // 옛 .trkempty — 어디를 누르면 되는지 · 「현재 위치를 출발 위치로 설정」
                     Text(Rich.safe(t("출발·도착·중간 기록에서 <b style=\"color:#6FD9A0\">지금 여기</b> 또는 <b style=\"color:#8ab4d8\">지도에서</b>를 누르면 됩니다"), ui = { OldColor.of(it, look) }),
                         color = OldColor.of(0x7B8794, look), fontSize = px(12f), textAlign = TextAlign.Center)
-                    if (!Store.locked.collectAsState().value) OutlinedButton({ LegHere.want.value = vid }, Modifier.padding(top = 10.dp)) { Text(t("현재 위치를 출발 위치로 설정")) }
+                    if (!Store.locked.collectAsState().value) PlainButton({ LegHere.want.value = vid }, Modifier.padding(top = 10.dp)) { Text(t("현재 위치를 출발 위치로 설정")) }
                 }
             }
         }
@@ -799,8 +799,8 @@ private fun TrkBox(o: JsonObject) {
                     color = OldColor.of(if (quiet) 0xD9AE63 else 0x5FB894, look))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton({ scope.launch { kr.baetnil.app.Trk.drain(); kr.baetnil.app.Trk.bufStat(); kr.baetnil.app.Trk.tick.value = kr.baetnil.app.Trk.tick.value + 1 } }) { Text(t("새로고침")) }
-                OutlinedButton({ kr.baetnil.app.Trk.stopSay() }) { Text(t("중지"), color = OldColor.of(0xE4756A, look)) }
+                PlainButton({ scope.launch { kr.baetnil.app.Trk.drain(); kr.baetnil.app.Trk.bufStat(); kr.baetnil.app.Trk.tick.value = kr.baetnil.app.Trk.tick.value + 1 } }) { Text(t("새로고침")) }
+                PlainButton({ kr.baetnil.app.Trk.stopSay() }) { Text(t("중지"), color = OldColor.of(0xE4756A, look)) }
             }
             Text(t("알림이 떠 있는 동안 기록됩니다. 알림을 지우면 기록도 멈춥니다.") + "\n" + t("입항을 기록하면 자동으로 멈추고 저장됩니다."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -827,6 +827,6 @@ private fun TrkBgRow(o: JsonObject, look: Look) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(kr.baetnil.app.I18n.tsub("화면이 꺼져 있는 동안 위치 정보가 수신되지 않은 경우가 {n}번 있었습니다 (총 {m}분).", mapOf("n" to n.toLong(), "m" to min)),
             color = OldColor.of(0xD9AE63, look))
-        OutlinedButton({ kr.baetnil.app.Trk.wakeHelpSay() }) { Text(t("해결 방법 보기")) }
+        PlainButton({ kr.baetnil.app.Trk.wakeHelpSay() }) { Text(t("해결 방법 보기")) }
     }
 }

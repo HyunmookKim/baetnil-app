@@ -485,7 +485,7 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
                 OChip(Berth.kindName(s.s("kind")))
                 s.s("region")?.takeIf { it.isNotEmpty() }?.let { OChip(Berth.regionName(it)) }
                 Text((s.s("byName") ?: "") + " · " + sDay10(s), fontSize = 13.sp, color = sem.muted)
-                if (Berth.canEdit(s) && !locked) OutlinedButton({ writeSpot() }) { Text(t("수정")) }
+                if (Berth.canEdit(s) && !locked) PlainButton({ writeSpot() }) { Text(t("수정")) }
             }
             if (!seed) TrBar("spots", id, (s.s("name") ?: "") + " " + (s.s("note") ?: ""), all.joinToString(" ") { it.s("text") ?: "" })
             if (Berth.isHidden(s)) Text(t("신고가 누적되어 목록에서 숨겨진 자리입니다."), color = sem.amber, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
@@ -529,9 +529,9 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
             if (la != null && lo != null) SeaMap(mapSt, Modifier.fillMaxWidth().padding(vertical = 8.dp).height((h * 0.4f).dp), pts = listOf(MPt(la, lo, name)))
             if (!seed) Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 val on = Like.on("spots", id)
-                OutlinedButton({ likeUI() }) { Text(Like.text("spots", id, sLikeN(s).toDouble()), color = if (on) sem.green else MaterialTheme.colorScheme.onSurface) }
+                PlainButton({ likeUI() }) { Text(Like.text("spots", id, sLikeN(s).toDouble()), color = if (on) sem.green else MaterialTheme.colorScheme.onSurface) }
                 Spacer(Modifier.weight(1f))
-                OutlinedButton({ revs = true }) { Text(t("수정 기록")) }
+                PlainButton({ revs = true }) { Text(t("수정 기록")) }
             }
             SpotDisclaimer()
             Berth.fromOf(s).takeIf { it.isNotEmpty() }?.let { Text(it, fontSize = 11.5.sp, color = sem.muted) }
@@ -685,7 +685,7 @@ private fun SpotComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
                 }
             }
             if (shots.size < Berth.CMT_PH_MAX) Box {
-                OutlinedButton({ photoMenu = true }) { Text(I18n.tsub("+ 사진 추가 ({n}장)", mapOf("n" to shots.size))) }
+                PlainButton({ photoMenu = true }) { Text(I18n.tsub("+ 사진 추가 ({n}장)", mapOf("n" to shots.size))) }
                 DropdownMenu(photoMenu, { photoMenu = false }) {
                     DropdownMenuItem({ Text(t("촬영")) }, {
                         photoMenu = false
@@ -771,8 +771,8 @@ private fun SpotRevs(s: JsonObject, onClose: () -> Unit, onBack: (JsonObject) ->
                         else t("글은 변경되지 않았습니다."), fontSize = 14.sp)
                     r.s("memo")?.takeIf { it.isNotEmpty() }?.let { Text(t(it), fontSize = 14.sp, color = sem.muted) }
                     Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton({ peek = if (open) "" else (r.s("id") ?: "") }) { Text(if (open) t("접기") else t("자세히")) }
-                        if (!same && !locked) OutlinedButton({ back(r, i + 1) }) { Text(t("이 버전 복원하기")) }
+                        PlainButton({ peek = if (open) "" else (r.s("id") ?: "") }) { Text(if (open) t("접기") else t("자세히")) }
+                        if (!same && !locked) PlainButton({ back(r, i + 1) }) { Text(t("이 버전 복원하기")) }
                     }
                     if (open) Column(Modifier.padding(top = 6.dp)) {
                         Berth.REV_FIELDS.filter { it != "lowTide" && it != "depthFrom" }.forEach { k ->
@@ -952,7 +952,7 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), textStyle = big)
                     FilterChip(lowTide, { lowTide = !lowTide }, { Text(t("저조위 기준")) })
                 }
-                OutlinedButton({ step = "depth" }, Modifier.fillMaxWidth()) { Text(t("수심계로 측정한 값을 입력하면 저조위 기준으로 환산합니다"), textAlign = TextAlign.Center) }
+                PlainButton({ step = "depth" }, Modifier.fillMaxWidth()) { Text(t("수심계로 측정한 값을 입력하면 저조위 기준으로 환산합니다"), textAlign = TextAlign.Center) }
                 val f = depthFrom
                 if (f != null) Text(I18n.tsub("측정값 {raw}m에서 당시 조위 {tide}m를 뺐습니다 · {spot} 조위 기준",
                     mapOf("raw" to numText(f["raw"]), "tide" to numText(f["tide"]), "spot" to (f.s("spot") ?: ""))), color = sem.green, fontSize = 14.sp)
@@ -986,7 +986,7 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
                         }
                     }
                     Box {
-                        OutlinedButton({ photoMenu = true }) { Text(I18n.tsub("+ 사진 추가 ({n}장)", mapOf("n" to photos.size))) }
+                        PlainButton({ photoMenu = true }) { Text(I18n.tsub("+ 사진 추가 ({n}장)", mapOf("n" to photos.size))) }
                         DropdownMenu(photoMenu, { photoMenu = false }) {
                             DropdownMenuItem({ Text(t("촬영")) }, {
                                 photoMenu = false
@@ -1039,7 +1039,7 @@ private fun SpotPickPlace(cur: LL?, onCancel: () -> Unit, onNext: (LL) -> Unit) 
                 color = LocalSem.current.muted)
             err?.let { Text(it, color = LocalSem.current.red) }
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                OutlinedButton({
+                PlainButton({
                     err = null
                     gps(false)
                 }, Modifier.heightIn(min = 52.dp)) { Text(t("현재 위치로"), fontSize = 16.sp) }
@@ -1099,7 +1099,7 @@ private fun SpotDepthCalc(lat: Double, lon: Double, cur: Double?, onCancel: () -
         })
     }
     @Composable
-    fun B(label: String, f: () -> Unit) = OutlinedButton(f, Modifier.widthIn(min = 52.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) { Text(label) }
+    fun B(label: String, f: () -> Unit) = PlainButton(f, Modifier.widthIn(min = 52.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) { Text(label) }
     FullPane(t("수심 환산"), onCancel, right = { TextButton({ apply() }, enabled = low != null) { Text(t("적용")) } }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (loading) {
@@ -1133,7 +1133,7 @@ private fun SpotDepthCalc(lat: Double, lon: Double, cur: Double?, onCancel: () -
                 B(t("+10분")) { ts = minOf(System.currentTimeMillis(), ts + 10 * 60000L) }
                 B(t("+1시간")) { ts = minOf(System.currentTimeMillis(), ts + 60 * 60000L) }
             }
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { OutlinedButton({ ts = System.currentTimeMillis() }) { Text(t("현재 시각")) } }
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { PlainButton({ ts = System.currentTimeMillis() }) { Text(t("현재 시각")) } }
             Text(t("환산"), fontWeight = FontWeight.Bold)
             if (ta != null) {
                 Text(androidx.compose.ui.text.buildAnnotatedString {

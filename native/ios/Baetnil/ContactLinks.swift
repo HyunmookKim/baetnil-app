@@ -22,10 +22,10 @@ struct ContactLinks: View {
                         .buttonStyle(.borderedProminent)
                 }
                 if !em.isEmpty {
-                    Button(I18n.t("메일 쓰기")) { go("mailto:" + em) }.buttonStyle(.bordered)
+                    Button(I18n.t("메일 쓰기")) { go("mailto:" + em) }.buttonStyle(.mr)
                 }
                 if !st.isEmpty {
-                    Button(I18n.t("사이트 열기")) { if let u = siteURL { openURL(u) } }.buttonStyle(.bordered)
+                    Button(I18n.t("사이트 열기")) { if let u = siteURL { openURL(u) } }.buttonStyle(.mr)
                 }
             }
         }
@@ -41,9 +41,9 @@ struct ContactRowBtns: View {
     var body: some View {
         let ph = o.s("phone") ?? "", em = o.s("email") ?? "", st = o.s("site") ?? ""
         HStack(spacing: 6) {
-            if !ph.isEmpty { Button(I18n.t("전화 걸기")) { dial("tel:" + ph.replacingOccurrences(of: " ", with: "")) }.buttonStyle(.bordered) }
-            if !em.isEmpty { Button(I18n.t("메일")) { dial("mailto:" + em) }.buttonStyle(.bordered) }
-            if !st.isEmpty { Button(I18n.t("사이트")) { dial((st.hasPrefix("http://") || st.hasPrefix("https://")) ? st : "https://" + st) }.buttonStyle(.bordered) }
+            if !ph.isEmpty { Button(I18n.t("전화 걸기")) { dial("tel:" + ph.replacingOccurrences(of: " ", with: "")) }.buttonStyle(.mr) }
+            if !em.isEmpty { Button(I18n.t("메일")) { dial("mailto:" + em) }.buttonStyle(.mr) }
+            if !st.isEmpty { Button(I18n.t("사이트")) { dial((st.hasPrefix("http://") || st.hasPrefix("https://")) ? st : "https://" + st) }.buttonStyle(.mr) }
         }
         .font(.system(size: 13))
     }

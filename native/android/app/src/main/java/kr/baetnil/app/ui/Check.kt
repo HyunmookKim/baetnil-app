@@ -62,9 +62,9 @@ fun Check() {
                 Text("${its.count { it.s("id") in done }} / ${its.size}", fontSize = 36.sp, fontWeight = FontWeight.Light)
                 Text(t(CYCLES.firstOrNull { it.first == cur.s("cycle") }?.second ?: "매일 초기화"), fontSize = 12.sp)
             }
-            if (!locked && !isOrph) OutlinedButton({ editList = cur }) { Text(t("목록 수정")) }
+            if (!locked && !isOrph) PlainButton({ editList = cur }) { Text(t("목록 수정")) }
             Spacer(Modifier.width(6.dp))
-            OutlinedButton({ Store.ckSetDone(id, cur.s("cycle"), emptyList()) }) { Text(t("초기화")) }
+            PlainButton({ Store.ckSetDone(id, cur.s("cycle"), emptyList()) }) { Text(t("초기화")) }
         }
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentPadding = PaddingValues(bottom = 80.dp)) {
             if (its.isEmpty()) item {
@@ -81,12 +81,12 @@ fun Check() {
                     // 옛 앱 renderCheck — 담당자가 있으면 이름 칩 (whochip)
                     c.s("who")?.ifEmpty { null }?.let { OChip(Tasks.ownerName(boat, it)) }
                     // 옛 .cklink — 링크를 넣어 둔 항목은 「바로가기」 (밖의 브라우저로 연다)
-                    c.s("url")?.ifEmpty { null }?.let { u -> OutlinedButton({ openLink(ctx, u) }) { Text(t("바로가기")) }; Spacer(Modifier.width(4.dp)) }
-                    if (!locked) OutlinedButton({ editItem = c }) { Text(t("수정")) }
+                    c.s("url")?.ifEmpty { null }?.let { u -> PlainButton({ openLink(ctx, u) }) { Text(t("바로가기")) }; Spacer(Modifier.width(4.dp)) }
+                    if (!locked) PlainButton({ editItem = c }) { Text(t("수정")) }
                 }
             }
             if (!locked && !isOrph) item {
-                OutlinedButton({ editItem = buildJsonObject { put("id", Store.newId()); put("label", ""); put("url", ""); put("list", id) } },
+                PlainButton({ editItem = buildJsonObject { put("id", Store.newId()); put("label", ""); put("url", ""); put("list", id) } },
                     Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(t("+ 항목 추가")) }
             }
         }

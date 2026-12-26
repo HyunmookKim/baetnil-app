@@ -32,8 +32,8 @@ struct BoatTail: View {
             }
             HStack(spacing: 8) {
                 Spacer()
-                Button("+ " + I18n.t("배 등록하기"), action: onNew).buttonStyle(.bordered)
-                Button(I18n.t("참여 코드로 신청"), action: onJoin).buttonStyle(.bordered)
+                Button("+ " + I18n.t("배 등록하기"), action: onNew).buttonStyle(.mr)
+                Button(I18n.t("참여 코드로 신청"), action: onJoin).buttonStyle(.mr)
                 Spacer()
             }
             Text(Rich.safe(I18n.t("배는 여러 척 등록할 수 있습니다. 등록한 배를 전환하려면 위의 <b>배 목록 ▾</b> 을 누르세요.")))

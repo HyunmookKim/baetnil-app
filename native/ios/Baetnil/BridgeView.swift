@@ -173,7 +173,7 @@ struct BridgeCard: View {
             HStack {
                 Text(I18n.t("다리 통과높이")).bold().frame(maxWidth: .infinity, alignment: .leading)
                 if let cur { Text(curLine(cur)).font(.footnote).foregroundStyle(.secondary) }
-                Button(I18n.t("지역")) { hatOpen = true }.buttonStyle(.bordered)
+                Button(I18n.t("지역")) { hatOpen = true }.buttonStyle(.mr)
             }
             HStack(spacing: 8) {
                 Text(I18n.t("해도 높이")).frame(width: 80, alignment: .leading)
@@ -183,7 +183,7 @@ struct BridgeCard: View {
             HStack(spacing: 6) {
                 Text(I18n.t("통과 시각")).frame(width: 80, alignment: .leading)
                 DatePicker("", selection: Binding(get: { bt }, set: { bridgeT = $0 }), displayedComponents: [.date, .hourAndMinute]).labelsHidden()
-                if !locked { Button(I18n.t("지금")) { bridgeT = Date() }.buttonStyle(.bordered) }
+                if !locked { Button(I18n.t("지금")) { bridgeT = Date() }.buttonStyle(.mr) }
             }
             result(quickClr, cur, ad, mg, bt, good, warn, bad)
             HStack(spacing: 4) {
@@ -313,7 +313,7 @@ private struct HatPanel: View {
                     if !rest.isEmpty { Text(I18n.t("그 밖")).bold().padding(.top, 8); ForEach(rest, id: \.name) { one($0, sel) } }
                 }
                 Button(I18n.t("+ 지역 추가")) { if locked { Say.tell(I18n.t("편집 모드에서 추가할 수 있습니다.")) } else { adding = true } }
-                    .buttonStyle(.bordered).padding(.vertical, 10)
+                    .buttonStyle(.mr).padding(.vertical, 10)
             }.padding(16)
         }
         .sheet(item: Binding(get: { form.map { HatBox(h: $0) } }, set: { form = $0?.h })) { b in

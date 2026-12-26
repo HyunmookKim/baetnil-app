@@ -29,7 +29,7 @@ struct TaskRow: View {
             Text(I18n.t("담당")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
             Text(who.isEmpty ? I18n.t("없음") : Tasks.ownerName(st.boat, who)).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
             if Perm.can(st.boat, "task", "write") {
-                Button(I18n.t("담당자 지정")) { pick = true }.buttonStyle(.bordered)
+                Button(I18n.t("담당자 지정")) { pick = true }.buttonStyle(.mr)
             }
         }
         .sheet(isPresented: $pick) {

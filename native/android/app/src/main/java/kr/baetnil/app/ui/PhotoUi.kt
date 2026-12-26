@@ -124,8 +124,8 @@ fun Thumb(src: String, size: Int, onOpen: () -> Unit, onDel: (() -> Unit)?) {
 @Composable
 fun PickBtns(p: Picker) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton({ p.cam() }) { Text(t("촬영")) }
-        OutlinedButton({ p.album() }) { Text(t("앨범")) }
+        PlainButton({ p.cam() }) { Text(t("촬영")) }
+        PlainButton({ p.album() }) { Text(t("앨범")) }
     }
 }
 

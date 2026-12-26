@@ -69,7 +69,7 @@ private fun Head(title: String, n: Int, arrow: String? = null, onClick: (() -> U
 @Composable
 private fun GBtn(title: String, st: String, k: String, onClick: () -> Unit) {
     val sem = LocalSem.current
-    OutlinedButton(onClick, Modifier.fillMaxWidth()) {
+    PlainButton(onClick, Modifier.fillMaxWidth()) {
         Text(title, Modifier.weight(1f))
         if (st.isNotEmpty()) Text(st, fontSize = 13.sp, fontWeight = FontWeight.Bold,
             color = when (k) { "late" -> sem.red; "soon" -> sem.amber; "ok" -> sem.green; else -> sem.muted })
@@ -125,7 +125,7 @@ fun GearPickRow(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
     val v = when { now != null -> t(Gear.sysOf(now)) + " · " + Gear.label(now); typed.isNotEmpty() -> typed; else -> t("선택 안 함") }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(t("장비"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (edit) OutlinedButton({ pick = true }, Modifier.weight(1f)) { Text(v) }
+        if (edit) PlainButton({ pick = true }, Modifier.weight(1f)) { Text(v) }
         else Text(now?.let { Gear.label(it) } ?: typed.ifEmpty { "—" }, Modifier.weight(1f), fontWeight = FontWeight.Bold)
         if (now != null) TextButton({ op.open(Kinds.gear, now) }) { Text(t("장비 보기")) }
     }
@@ -171,7 +171,7 @@ fun MlogLinks(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(t("장비"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (edit) Box(Modifier.weight(1f)) {
-                OutlinedButton({ menu = true }, Modifier.fillMaxWidth()) { Text(g?.let { t(Gear.sysOf(it)) + " · " + Gear.label(it) } ?: t("선택 안 함")) }
+                PlainButton({ menu = true }, Modifier.fillMaxWidth()) { Text(g?.let { t(Gear.sysOf(it)) + " · " + Gear.label(it) } ?: t("선택 안 함")) }
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem({ Text(t("선택 안 함")) }, { menu = false; set(JsonObject(o + ("gearId" to JsonPrimitive("")))) })
                     gears.sortedWith { a, b -> KO.compare(Gear.label(a), Gear.label(b)) }.forEach { x ->
@@ -214,7 +214,7 @@ fun HowBlock(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                 if (i in a.indices && j in a.indices) { val t0 = a[i]; a[i] = a[j]; a[j] = t0; save(a) } },
             onDel = { val a = Gear.howSteps(cur).toMutableList(); if (i in a.indices) { a.removeAt(i); save(a) } })
     } }
-    if (edit) OutlinedButton({
+    if (edit) PlainButton({
         if (steps.size >= Gear.HOW_MAX) Say.tell(I18n.tsub("단계는 {n}개까지입니다.", mapOf("n" to Gear.HOW_MAX)))
         else save(steps + buildJsonObject { put("v", ""); put("p", "") })
     }, Modifier.fillMaxWidth()) { Text(I18n.tsub("+ 단계 추가 ({n}/{m})", mapOf("n" to steps.size, "m" to Gear.HOW_MAX))) }
@@ -235,9 +235,9 @@ private fun HowStep(i: Int, x: JsonObject, edit: Boolean, onText: (String) -> Un
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (p.isNotEmpty()) {
                 PhotoImg(p, Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { view = true }, want = 1600, crop = false)
-                if (edit) OutlinedButton(onPhotoDel) { Text(t("사진 삭제"), color = OldColor.of(0xE4756A, look)) }
+                if (edit) PlainButton(onPhotoDel) { Text(t("사진 삭제"), color = OldColor.of(0xE4756A, look)) }
             } else if (edit) Box {
-                OutlinedButton({ menu = true }) { Text(t("사진 추가")) }
+                PlainButton({ menu = true }) { Text(t("사진 추가")) }
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem({ Text(t("촬영")) }, { menu = false; pk.cam() })
                     DropdownMenuItem({ Text(t("앨범")) }, { menu = false; pk.album() })
@@ -246,9 +246,9 @@ private fun HowStep(i: Int, x: JsonObject, edit: Boolean, onText: (String) -> Un
             OutlinedTextField(x.s("v") ?: "", { onText(it) }, Modifier.fillMaxWidth(), readOnly = !edit, minLines = 2,
                 placeholder = { Text(t("이 단계의 작업 내용")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
             if (edit) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton({ onMove(-1) }) { Text("↑") }
-                OutlinedButton({ onMove(1) }) { Text("↓") }
-                OutlinedButton(onDel) { Text(t("삭제"), color = OldColor.of(0xE4756A, look)) }
+                PlainButton({ onMove(-1) }) { Text("↑") }
+                PlainButton({ onMove(1) }) { Text("↓") }
+                PlainButton(onDel) { Text(t("삭제"), color = OldColor.of(0xE4756A, look)) }
             }
         }
     }
@@ -276,7 +276,7 @@ fun MlogList(o: JsonObject, edit: Boolean, repair: Boolean) {
             HorizontalDivider()
         }
     }
-    if (edit) OutlinedButton({
+    if (edit) PlainButton({
         val seed = if (repair) mapOf("repairId" to id, "gearId" to (o.s("gearId") ?: ""), "title" to (o.s("title") ?: ""))
             else mapOf("maintId" to id, "gearId" to (o.s("gearId") ?: ""), "title" to (o.s("name") ?: ""))
         op.open(Kinds.mlog, Gear.mlogNew(seed), new = true)
@@ -300,7 +300,7 @@ fun GearStateRow(o: JsonObject, edit: Boolean) {
     val col = if (open.isNotEmpty()) sem.red else sem.green
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(t("상태"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (edit) OutlinedButton({ pick = true }, Modifier.weight(1f)) { Text(txt, color = col, fontWeight = FontWeight.Bold) }
+        if (edit) PlainButton({ pick = true }, Modifier.weight(1f)) { Text(txt, color = col, fontWeight = FontWeight.Bold) }
         else Text(txt, Modifier.weight(1f), color = col, fontWeight = FontWeight.Bold)
     }
     if (pick) PickList(Gear.label(o), listOf(Opt("ok", "이상 없음"), Opt("bad", "고장", "수리목록에 추가됩니다")), if (open.isNotEmpty()) "bad" else "ok") { v ->
@@ -355,7 +355,7 @@ fun GearLinks(o: JsonObject, edit: Boolean) {
     val logs = Gear.mlogForGear(d, id); val rvs = Gear.rvForGear(d, id)
     // 옛 gearBody — 보기 전용이면 설명서 칸 대신 [설명서 열기]
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    o.s("manual")?.trim()?.ifEmpty { null }?.let { u -> if (!edit) OutlinedButton({ openLink(ctx, u) }) { Text(t("설명서 열기")) } }
+    o.s("manual")?.trim()?.ifEmpty { null }?.let { u -> if (!edit) PlainButton({ openLink(ctx, u) }) { Text(t("설명서 열기")) } }
     if (mts.isNotEmpty()) { Head("이 장비의 정기점검", mts.size)
         mts.forEach { m -> val s = Logic.mStatus(m, vr); GBtn(m.s("name")?.ifEmpty { null } ?: t("(이름 없음)"), s.text, s.k) { op.open(Kinds.maint, m) } } }
     if (rps.isNotEmpty()) { Head("이 장비의 수리", rps.size)
@@ -420,8 +420,8 @@ private fun GearTie(g: JsonObject) {
         Text(t("선택한 것만 연결합니다. 연결한 뒤에도 되돌릴 수 있습니다."), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // ★ 「모두 선택」 은 후보 칸만 건드린다 (찾기 칸은 하나씩 고르는 자리)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedButton({ cs.forEach { picked[it.key] = true } }) { Text(t("모두 선택")) }
-            OutlinedButton({ cs.forEach { picked[it.key] = false } }) { Text(t("선택 해제")) }
+            PlainButton({ cs.forEach { picked[it.key] = true } }) { Text(t("모두 선택")) }
+            PlainButton({ cs.forEach { picked[it.key] = false } }) { Text(t("선택 해제")) }
         }
         cs.forEach { TieRow(it) }
     }
@@ -493,15 +493,15 @@ fun GearActs(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
     val op = remember { Opener() }
     var asking by remember { mutableStateOf(false) }
     val id = o.s("id") ?: ""
-    OutlinedButton({ op.open(Kinds.mlog, Gear.mlogNew(mapOf("gearId" to id, "title" to "")), new = true) }, Modifier.fillMaxWidth()) { Text(t("+ 정비수첩")) }
-    OutlinedButton({ op.open(Kinds.maint, JsonObject(Kinds.maint.fresh() + mapOf("grp" to JsonPrimitive(Gear.sysOf(o)), "gearId" to JsonPrimitive(id))), new = true) },
+    PlainButton({ op.open(Kinds.mlog, Gear.mlogNew(mapOf("gearId" to id, "title" to "")), new = true) }, Modifier.fillMaxWidth()) { Text(t("+ 정비수첩")) }
+    PlainButton({ op.open(Kinds.maint, JsonObject(Kinds.maint.fresh() + mapOf("grp" to JsonPrimitive(Gear.sysOf(o)), "gearId" to JsonPrimitive(id))), new = true) },
         Modifier.fillMaxWidth()) { Text(t("+ 정기점검")) }
-    OutlinedButton({ asking = true }, Modifier.fillMaxWidth()) { Text(t("+ 고장")) }
-    OutlinedButton({ op.open(Kinds.review, JsonObject(Kinds.review.fresh() + mapOf("gearId" to JsonPrimitive(id), "maker" to JsonPrimitive(o.s("maker") ?: ""),
+    PlainButton({ asking = true }, Modifier.fillMaxWidth()) { Text(t("+ 고장")) }
+    PlainButton({ op.open(Kinds.review, JsonObject(Kinds.review.fresh() + mapOf("gearId" to JsonPrimitive(id), "maker" to JsonPrimitive(o.s("maker") ?: ""),
         "model" to JsonPrimitive(o.s("model") ?: ""), "kind" to JsonPrimitive(o.s("kind") ?: ""), "sys" to JsonPrimitive(o.s("sys") ?: ""))), new = true) },
         Modifier.fillMaxWidth()) { Text(t("+ 제품 리뷰")) }
     // 옛 앱 gearReplace — 지난 장비는 지우지 않고 「교체 이력」 에 남긴다. 점검 · 부품 · 계통 · 종류 · 도면 핀은 새것으로 옮긴다
-    if (!Gear.isRetired(o)) OutlinedButton({ scope.launch {
+    if (!Gear.isRetired(o)) PlainButton({ scope.launch {
         val mts = Gear.gearMaint(d, id); val pts = Gear.gearParts(d, id); val rps = Gear.gearRepair(d, id)
         if (!Say.ask(I18n.tsub("\"{name}\" 을(를) 새것으로 교체합니다.", mapOf("name" to Gear.label(o))) + "\n\n" +
                 t("기존 장비는 삭제되지 않고 「교체 이력」에 남습니다.") + "\n\n" +

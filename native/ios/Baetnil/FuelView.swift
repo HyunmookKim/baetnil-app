@@ -74,7 +74,7 @@ struct FuelView: View {
                             ForEach([(false, "앱 추정"), (true, "연료 게이지")], id: \.1) { g, l in
                                 let pick: @MainActor () -> Void = { if let b = boat { Fuel.setPut(b, ["how": g ? "gauge" as Any : NSNull()]) } }
                                 if g == gauge { Button(I18n.t(l), action: pick).buttonStyle(.ok).frame(maxWidth: .infinity) }
-                                else { Button(I18n.t(l), action: pick).buttonStyle(.bordered).frame(maxWidth: .infinity) }
+                                else { Button(I18n.t(l), action: pick).buttonStyle(.mr).frame(maxWidth: .infinity) }
                             }
                         }
                     }
@@ -84,16 +84,16 @@ struct FuelView: View {
                             else { Text(n.0).foregroundStyle(.secondary) }
                             // 옛 앱 「계산값으로 되돌리기」 (보기 전용이면 감춘다 — 5.42)
                             if n.1 == 2 && !locked {
-                                Button(I18n.t("계산값으로 되돌리기")) { if let b = boat { Fuel.setPut(b, ["lph": NSNull()]) } }.buttonStyle(.bordered)
+                                Button(I18n.t("계산값으로 되돌리기")) { if let b = boat { Fuel.setPut(b, ["lph": NSNull()]) } }.buttonStyle(.mr)
                             }
                             // 옛 앱 — 탱크 용량이 없으면 [연료 탱크 입력] → 배 제원 (openBoat('spec'))
-                            if n.1 == 4 { Button(I18n.t("연료 탱크 입력")) { spec = true }.buttonStyle(.bordered) }
+                            if n.1 == 4 { Button(I18n.t("연료 탱크 입력")) { spec = true }.buttonStyle(.mr) }
                             if n.1 == 3 && !locked {
                                 Button(I18n.t("계산값으로 되돌리기")) {
                                     guard let mk = Fuel.mark(m) else { return }
                                     if mk.legacy { if let b = boat { Fuel.setPut(b, ["mark": NSNull()]) } }
                                     else if let r = mk.rec { st.deleteRec("fuel", "fuel", r) }
-                                }.buttonStyle(.bordered)
+                                }.buttonStyle(.mr)
                             }
                         }
                     }.padding(.vertical, 6)
@@ -328,7 +328,7 @@ private struct LeftForm: View {
                                 let lab = VStack(spacing: 0) { Text(Fuel.gaugeShow(k)).font(.system(size: 17)); Text(String(jr(tank * fr)) + " L").font(.system(size: 11)) }
                                     .frame(maxWidth: .infinity)
                                 if g == k { Button { g = k } label: { lab }.buttonStyle(.ok) }
-                                else { Button { g = k } label: { lab }.buttonStyle(.bordered) }
+                                else { Button { g = k } label: { lab }.buttonStyle(.mr) }
                             }
                         }
                     }

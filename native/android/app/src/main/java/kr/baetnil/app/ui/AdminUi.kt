@@ -523,15 +523,15 @@ private fun PersonBody(uid: String, u: JsonObject?, a: JsonObject?, ban: JsonObj
         else -> ANote((if (a != null) t("운영자입니다.") else t("운영자가 아닙니다.")) + " " + t("권한을 바꾸려면 운영자 지정 권한이 필요합니다."))
     }
     if (a != null && canAppoint) Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.CenterEnd) {
-        OutlinedButton({ personRemove(uid, name, a, again) }) { Text(t("운영자 지정 해제"), color = LocalSem.current.red) }
+        PlainButton({ personRemove(uid, name, a, again) }) { Text(t("운영자 지정 해제"), color = LocalSem.current.red) }
     }
     if (News.isAdmin("userBan") && !owner) {
         ALbl(t("글쓰기 차단"))
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(t("글쓰기"), Modifier.width(90.dp), color = LocalSem.current.muted)
             Text(if (ban != null) t("차단되어 있습니다") else t("쓸 수 있습니다"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-            if (ban != null) OutlinedButton({ personUnban(uid, again) }) { Text(t("차단 해제"), color = LocalSem.current.green) }
-            else OutlinedButton({
+            if (ban != null) PlainButton({ personUnban(uid, again) }) { Text(t("차단 해제"), color = LocalSem.current.green) }
+            else PlainButton({
                 val why = banGuard(uid, a)
                 if (why.isNotEmpty()) Say.tell(t(why)) else banAsk = true
             }) { Text(t("차단"), color = LocalSem.current.red) }

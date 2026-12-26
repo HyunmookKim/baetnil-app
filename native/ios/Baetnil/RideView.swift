@@ -56,7 +56,7 @@ struct RideBox: View {
                     if edit {
                         HStack(spacing: 8) {
                             Spacer()
-                            Button(I18n.t("모집 수정")) { openForm() }.buttonStyle(.bordered)
+                            Button(I18n.t("모집 수정")) { openForm() }.buttonStyle(.mr)
                             // 옛 rideGoPost — 그 글을 연다
                             if !(o.s("ridePost") ?? "").isEmpty {
                                 Button(I18n.t("게시판에서 보기")) {
@@ -65,7 +65,7 @@ struct RideBox: View {
                                         if let p = await Ride.post(pid) { post = RidePostOpen(po: p) }
                                         else { Say.tell(I18n.t("게시판에 올리지 못했습니다.\n\n").trimmingCharacters(in: .whitespacesAndNewlines)) }
                                     }
-                                }.buttonStyle(.bordered)
+                                }.buttonStyle(.mr)
                             }
                             // 옛 rideStop
                             Button {
@@ -75,7 +75,7 @@ struct RideBox: View {
                                     let x = cur.with(["rideOn": false]); put(x)
                                     await Ride.closePost(x, boat)
                                 }
-                            } label: { Text(I18n.t("모집 마감")).foregroundStyle(OldColor.of(0xE4756A, look)) }.buttonStyle(.bordered)
+                            } label: { Text(I18n.t("모집 마감")).foregroundStyle(OldColor.of(0xE4756A, look)) }.buttonStyle(.mr)
                         }
                     }
                 }
@@ -196,7 +196,7 @@ private struct RideForm: View {
             ForEach(opts, id: \.v) { k in
                 let lbl: String = k.sub.isEmpty ? I18n.t(k.name) : I18n.t(k.name) + " · " + I18n.t(k.sub)
                 if isOn(k.v) { Button(lbl) { tap(k.v) }.buttonStyle(.ok) }
-                else { Button(lbl) { tap(k.v) }.buttonStyle(.bordered) }
+                else { Button(lbl) { tap(k.v) }.buttonStyle(.mr) }
             }
         }
     }

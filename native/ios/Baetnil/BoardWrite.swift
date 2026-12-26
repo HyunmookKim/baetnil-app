@@ -49,7 +49,7 @@ struct PostWrite: View {
             PickField(label: "외부 공개", opts: Self.PUBS, cur: pub) { pub = $0 }
             if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
             if p != nil {
-                Button { del() } label: { Text(I18n.t("글 삭제")).foregroundStyle(Sem.cur.red).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+                Button { del() } label: { Text(I18n.t("글 삭제")).foregroundStyle(Sem.cur.red).frame(maxWidth: .infinity) }.buttonStyle(.mr)
             }
             Spacer().frame(height: 40)
         }

@@ -58,11 +58,11 @@ struct StowView: View {
                     // 옛 toggleView — 목록으로 가면 도면이 없으니 고르기도 그만두고 칸 차림도 닫는다
                     if view == "map" { mv.cancel(); mv.open = nil; mv.inBox = nil }
                     mv.view = view == "map" ? "list" : "map"
-                }.buttonStyle(.bordered)
+                }.buttonStyle(.mr)
                 Menu { ForEach(SORT_MODES, id: \.0) { k, v in Button(I18n.t(v)) { mv.sort = k } } }
-                    label: { Text(I18n.t(SORT_MODES.first { $0.0 == mv.sort }!.1) + " ▾") }.buttonStyle(.bordered)
+                    label: { Text(I18n.t(SORT_MODES.first { $0.0 == mv.sort }!.1) + " ▾") }.buttonStyle(.mr)
                 // 옛 #pickTab · #lkEditTab — 편집 중일 때만 (.edt)
-                if !st.locked { Button(I18n.t("선택")) { mv.pickStart(nil) }.buttonStyle(.bordered) }
+                if !st.locked { Button(I18n.t("선택")) { mv.pickStart(nil) }.buttonStyle(.mr) }
                 if !st.locked && view == "map" { lkTab() }
             }
             if lkOn.on && !st.locked && view == "map" { LkToolsView(lockers: lks, shapes: lkShapes.rows.filter { !$0.b("gone") }) }

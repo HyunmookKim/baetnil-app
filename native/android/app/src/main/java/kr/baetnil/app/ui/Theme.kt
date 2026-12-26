@@ -1,5 +1,8 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -112,7 +115,9 @@ fun OkButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolea
         colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = fg,
             disabledContainerColor = bg.copy(alpha = bg.alpha * 0.45f), disabledContentColor = fg.copy(alpha = 0.45f)),
         border = androidx.compose.foundation.BorderStroke(1.dp, if (enabled) bd else bd.copy(alpha = bd.alpha * 0.45f)),
-        elevation = null, contentPadding = contentPadding, content = content)
+        elevation = null, contentPadding = contentPadding) { val rs = this
+        // 옛 마지막 .tab.on,.mrbtn.ok{font-weight:550} · .tab,.mrbtn{13px; -.01em}
+        ProvideTextStyle(MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight(550), letterSpacing = (-0.01).em)) { rs.content() } }
 }
 
 // ★ 옛 앱 보통 단추 .mrbtn (2228줄) — background:rgba(9,24,39,.62); box-shadow:inset 0 0 0 1px rgba(255,255,255,.10); 글씨 --tx
@@ -128,5 +133,7 @@ fun PlainButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boo
         colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = fg,
             disabledContainerColor = bg.copy(alpha = bg.alpha * 0.45f), disabledContentColor = fg.copy(alpha = 0.45f)),
         border = androidx.compose.foundation.BorderStroke(1.dp, bd),
-        elevation = null, contentPadding = contentPadding, content = content)
+        elevation = null, contentPadding = contentPadding) { val rs = this
+        // 옛 마지막 .tab,.mrbtn{font-size:13px; font-weight:450; letter-spacing:-.01em}
+        ProvideTextStyle(MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight(450), letterSpacing = (-0.01).em)) { rs.content() } }
 }

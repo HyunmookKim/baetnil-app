@@ -128,7 +128,7 @@ struct ReviewHead: View {
     }
 
     private func chip(_ s: String, _ on: Bool, _ go: @escaping () -> Void) -> some View {
-        Button(s, action: go).buttonStyle(.bordered).tint(on ? Color.accentColor : Color.gray).font(.system(size: 14))
+        Button(s, action: go).buttonStyle(OldTab(on: on, look: Store.shared.theme)).font(.system(size: 14))
     }
 }
 

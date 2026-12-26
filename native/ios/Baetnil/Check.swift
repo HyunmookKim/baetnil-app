@@ -60,8 +60,8 @@ struct CheckView: View {
                 Text("\(its.filter { done.contains($0.id) }.count) / \(its.count)").font(.system(size: 36, weight: .light))
                 Text(I18n.t(CYCLES.first { $0.0 == cur.s("cycle") }?.1 ?? "매일 초기화")).font(.caption)
             }.frame(maxWidth: .infinity)
-            if !st.locked && !isOrph { Button(I18n.t("목록 수정")) { editList = cur }.buttonStyle(.bordered) }
-            Button(I18n.t("초기화")) { ck.set(cur.id, cur.s("cycle"), []) }.buttonStyle(.bordered)
+            if !st.locked && !isOrph { Button(I18n.t("목록 수정")) { editList = cur }.buttonStyle(.mr) }
+            Button(I18n.t("초기화")) { ck.set(cur.id, cur.s("cycle"), []) }.buttonStyle(.mr)
         }.padding(16)
         List {
             if its.isEmpty {
@@ -81,8 +81,8 @@ struct CheckView: View {
             if let w = c.s("who"), !w.isEmpty { OChip(s: Tasks.ownerName(st.boat, w)) }
             Spacer()
             // 옛 .cklink — 링크를 넣어 둔 항목은 「바로가기」 (밖의 브라우저로 연다)
-            if let u = linkOf(c) { Button(I18n.t("바로가기")) { openURL(u) }.buttonStyle(.bordered) }
-            if !st.locked { Button(I18n.t("수정")) { editItem = c }.buttonStyle(.bordered) }
+            if let u = linkOf(c) { Button(I18n.t("바로가기")) { openURL(u) }.buttonStyle(.mr) }
+            if !st.locked { Button(I18n.t("수정")) { editItem = c }.buttonStyle(.mr) }
         }
         .contentShape(Rectangle())
         .onTapGesture { ck.set(cur.id, cur.s("cycle"), on ? done.filter { $0 != c.id } : done + [c.id]) }

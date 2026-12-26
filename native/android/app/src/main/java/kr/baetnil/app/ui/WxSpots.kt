@@ -143,7 +143,7 @@ fun SpotPick(cur: JsonObject?, onCancel: () -> Unit, onSaved: () -> Unit) {
             SeaMap(st, Modifier.fillMaxWidth().height((h * 0.48f).dp), pickMode = true, onPick = { picked = it })
             Text(t("지도를 누르면 그 위치가 지정됩니다 · 끌어서 이동 · 두 손가락으로 확대"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                OutlinedButton({ gps(false) }, Modifier.heightIn(min = 52.dp)) { Text(t("현재 위치로"), fontSize = 16.sp) }
+                PlainButton({ gps(false) }, Modifier.heightIn(min = 52.dp)) { Text(t("현재 위치로"), fontSize = 16.sp) }
             }
             Spacer(Modifier.height(40.dp))
         }

@@ -66,8 +66,8 @@ struct PickBtns: View {
     @State private var items: [PhotosPickerItem] = []
     var body: some View {
         HStack(spacing: 8) {
-            Button(I18n.t("촬영")) { cam = true }.buttonStyle(.bordered)
-            PhotosPicker(selection: $items, matching: .images) { Text(I18n.t("앨범")) }.buttonStyle(.bordered)
+            Button(I18n.t("촬영")) { cam = true }.buttonStyle(.mr)
+            PhotosPicker(selection: $items, matching: .images) { Text(I18n.t("앨범")) }.buttonStyle(.mr)
         }
         .fullScreenCover(isPresented: $cam) {
             CameraPick { d in

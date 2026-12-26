@@ -141,28 +141,26 @@ struct LkToolsView: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                Button("↶") { runUndo(false) }.buttonStyle(.bordered).disabled(lk.depth.0 == 0)
-                Button("↷") { runUndo(true) }.buttonStyle(.bordered).disabled(lk.depth.1 == 0)
-                Button(I18n.t("수납칸")) { setTool("locker", lk.lkLocked, drw.locked) }.buttonStyle(.bordered)
-                    .tint(lk.tool == "locker" ? Color.accentColor : Color.gray).disabled(lk.lkLocked)
+                Button("↶") { runUndo(false) }.buttonStyle(.mr).disabled(lk.depth.0 == 0)
+                Button("↷") { runUndo(true) }.buttonStyle(.mr).disabled(lk.depth.1 == 0)
+                Button(I18n.t("수납칸")) { setTool("locker", lk.lkLocked, drw.locked) }.buttonStyle(OldTab(on: lk.tool == "locker", look: Store.shared.theme)).disabled(lk.lkLocked)
                 ForEach(["line", "rect", "tri"], id: \.self) { k in
-                    Button(I18n.t(k == "line" ? "선" : k == "rect" ? "사각형" : "삼각형")) { setTool(k, lk.lkLocked, drw.locked) }.buttonStyle(.bordered)
-                        .tint(lk.tool == k ? Color.accentColor : Color.gray).disabled(drw.locked)
+                    Button(I18n.t(k == "line" ? "선" : k == "rect" ? "사각형" : "삼각형")) { setTool(k, lk.lkLocked, drw.locked) }.buttonStyle(OldTab(on: lk.tool == k, look: Store.shared.theme)).disabled(drw.locked)
                 }
                 if lk.tool != "locker" {
                     ForEach(["wall", "part", "dash", "warn", "note"], id: \.self) { id in
-                        Button(I18n.t(SH_NAME[id] ?? "")) { drw.style = id }.buttonStyle(.bordered).tint(drw.style == id ? Color.accentColor : Color.gray)
+                        Button(I18n.t(SH_NAME[id] ?? "")) { drw.style = id }.buttonStyle(OldTab(on: drw.style == id, look: Store.shared.theme))
                     }
                 }
                 // 옛 toggleLkLock · toggleDgLock — 잠근 도구를 쓰고 있었으면 열려 있는 쪽으로 옮긴다
                 Button(lockLbl("수납칸@@잠금", lk.lkLocked)) {
                     let v = !lk.lkLocked; lk.setLock(v)
                     if v && lk.tool == "locker" && !drw.locked { setTool("rect", v, drw.locked) } else { setTool(lk.tool, v, drw.locked) }
-                }.buttonStyle(.bordered).tint(lk.lkLocked ? Color.accentColor : Color.gray)
+                }.buttonStyle(OldTab(on: lk.lkLocked, look: Store.shared.theme))
                 Button(lockLbl("도형", drw.locked)) {
                     let v = !drw.locked; drw.setLock(v)
                     if v && lk.tool != "locker" && !lk.lkLocked { setTool("locker", lk.lkLocked, v) } else { setTool(lk.tool, lk.lkLocked, v) }
-                }.buttonStyle(.bordered).tint(drw.locked ? Color.accentColor : Color.gray)
+                }.buttonStyle(OldTab(on: drw.locked, look: Store.shared.theme))
             }.padding(.horizontal, 2)
         }
     }
@@ -209,7 +207,7 @@ struct LkFormSheet: View {
                     TextField(I18n.t("예: 갤리"), text: $zone).font(.system(size: 16))
                     if !zones.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack { ForEach(zones, id: \.self) { z in Button(I18n.t(z)) { zone = z }.buttonStyle(.bordered).tint(zone == z ? Color.accentColor : Color.gray) } }
+                            HStack { ForEach(zones, id: \.self) { z in Button(I18n.t(z)) { zone = z }.buttonStyle(OldTab(on: zone == z, look: Store.shared.theme)) } }
                         }
                     }
                 }

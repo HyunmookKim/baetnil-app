@@ -550,14 +550,14 @@ struct TrBar: View {
             HStack {
                 Text(I18n.t("자동 번역된 글입니다")).font(.system(size: 13)).foregroundStyle(.secondary)
                 Spacer()
-                Button(I18n.t("원문 보기")) { tr.off(coll, id) }.font(.system(size: 13)).buttonStyle(.bordered)
+                Button(I18n.t("원문 보기")) { tr.off(coll, id) }.font(.system(size: 13)).buttonStyle(.mr)
             }.padding(.vertical, 4)
         case "busy":
             Text(I18n.t("번역하는 중…")).font(.system(size: 13)).foregroundStyle(.secondary).padding(.vertical, 4)
         case "go":
             HStack {
                 Spacer()
-                Button(I18n.t("번역 보기")) { tr.go(coll, id) }.font(.system(size: 13)).buttonStyle(.bordered)
+                Button(I18n.t("번역 보기")) { tr.go(coll, id) }.font(.system(size: 13)).buttonStyle(.mr)
             }.padding(.vertical, 4)
         default:
             EmptyView()
@@ -576,14 +576,14 @@ struct NewsTrBar: View {
             HStack {
                 Text(I18n.t("자동 번역된 글입니다")).font(.system(size: 13)).foregroundStyle(.secondary)
                 Spacer()
-                Button(I18n.t("원문 보기")) { tr.newsOff() }.font(.system(size: 13)).buttonStyle(.bordered)
+                Button(I18n.t("원문 보기")) { tr.newsOff() }.font(.system(size: 13)).buttonStyle(.mr)
             }.padding(.horizontal, 18).padding(.vertical, 4)
         case "busy":
             Text(I18n.t("번역하는 중…")).font(.system(size: 13)).foregroundStyle(.secondary).padding(.horizontal, 18).padding(.vertical, 4)
         case "back":
             HStack {
                 Spacer()
-                Button(I18n.t("번역 보기")) { tr.newsBack(rows) }.font(.system(size: 13)).buttonStyle(.bordered)
+                Button(I18n.t("번역 보기")) { tr.newsBack(rows) }.font(.system(size: 13)).buttonStyle(.mr)
             }.padding(.horizontal, 18).padding(.vertical, 4)
         default:
             EmptyView()

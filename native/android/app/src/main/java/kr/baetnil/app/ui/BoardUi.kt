@@ -130,7 +130,7 @@ private fun PostView(b: JsonObject, id: String, onClose: () -> Unit, onEdit: () 
             }
             Blocks(Board.blocksOf(p))
             // 옛 likeBtn('post') — 배 게시판은 배 자료라 배 문서에 숫자를 둔다
-            OutlinedButton({
+            PlainButton({
                 val was = Like.on("post", id)
                 val n = ((p["likeN"] as? JsonPrimitive)?.doubleOrNull ?: 0.0) + if (was) -1 else 1
                 Like.mark("post", id, !was)
@@ -259,7 +259,7 @@ private fun PostWrite(b: JsonObject, id: String?, onClose: () -> Unit, onSaved: 
             PickField("외부 공개", listOf(Opt("0", "배 안에서만", "구성원만 볼 수 있습니다"),
                 Opt("1", "공개", "배 소개 페이지에 실립니다 (게시판 공개가 켜져 있을 때)")), pub) { pub = it }
             if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
-            if (p != null) OutlinedButton({ scope.launch {
+            if (p != null) PlainButton({ scope.launch {
                 if (!Say.ask(t("이 글을 삭제할까요?"), ok = t("삭제"), warn = true)) return@launch
                 if (!Board.canEdit(b, p)) { Say.tell(t("이 글은 삭제할 수 없습니다")); return@launch }
                 Photos.drop(Board.blocksOf(p).filter { it.s("t") == "photo" }.mapNotNull { it.s("v") } +

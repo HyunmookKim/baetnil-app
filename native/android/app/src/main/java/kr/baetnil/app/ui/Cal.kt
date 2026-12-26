@@ -318,7 +318,7 @@ fun CalScreen() {
             Text(Cal.title(Y, M), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = th, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Box(Modifier.size(44.dp).clickable { move(1) }, contentAlignment = Alignment.Center) { Text("›", fontSize = 26.sp, color = cs.onSurface) }
             Spacer(Modifier.weight(1f))
-            OutlinedButton({ ym = td.take(7); sel = td }) { Text(t("오늘")) }
+            PlainButton({ ym = td.take(7); sel = td }) { Text(t("오늘")) }
         }
         // ★ 옆으로 밀어 달 넘기기 (옛 앱 4.107) — 왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 지난 달.
         //   세로로 더 많이 움직였거나 느리게 끈 것(0.7초 넘게)은 넘기지 않는다. 민 것이면 날짜를 안 연다.
@@ -383,7 +383,7 @@ fun CalScreen() {
         }
         // ★ 내보내기는 표 아래 제 줄에 둔다 (머리줄에 두면 좁은 화면에서 달 이름 위로 겹친다)
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            OutlinedButton({
+            PlainButton({
                 val err = Cal.saveFile(ctx, "baetnil-$ym.ics", Cal.ics(rows, boatName))
                 if (err.isNotEmpty()) Say.tell(t("파일로 저장하지 못했습니다.") + "\n\n" + err, kind = "bad")
                 else Say.tell(t("구글 · 아이폰 캘린더에 추가할 수 있습니다"), kind = "good")
@@ -412,7 +412,7 @@ fun CalScreen() {
                         Text(t(Cal.KINDS[r.kind]!!.second), Modifier.widthIn(min = 52.dp), fontSize = 11.sp, color = cs.onSurfaceVariant)
                         if (r.time.isNotEmpty()) Text(Cal.hm(r.time), fontSize = 12.sp, color = th)
                         Text(r.title, Modifier.weight(1f), fontSize = 14.sp, color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        OutlinedButton({ Cal.phone(ctx, r, boatName) }, Modifier.heightIn(min = 30.dp), contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp)) {
+                        PlainButton({ Cal.phone(ctx, r, boatName) }, Modifier.heightIn(min = 30.dp), contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp)) {
                             Text(t("달력에 추가"), fontSize = 11.sp, color = cs.onSurfaceVariant)
                         }
                     }
@@ -420,7 +420,7 @@ fun CalScreen() {
                 if (!locked) {
                     FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         listOf("plan" to "+ 예정", "mlog" to "+ 정비수첩", "repair" to "+ 고장", "sched" to "+ 일정").forEach { (k, l) ->
-                            OutlinedButton({ add(k) }) { Text(t(l)) }
+                            PlainButton({ add(k) }) { Text(t(l)) }
                         }
                     }
                 }

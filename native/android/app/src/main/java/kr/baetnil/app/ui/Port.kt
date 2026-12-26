@@ -131,7 +131,7 @@ fun syncPortSpot(c: Context, b: JsonObject) = kr.baetnil.app.data.Spots.syncPort
 @Composable
 fun YearPick(year: Int?, enabled: Boolean, modifier: Modifier = Modifier, onPick: (Int?) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    OutlinedButton({ if (enabled) open = true }, modifier.heightIn(min = 56.dp)) {
+    PlainButton({ if (enabled) open = true }, modifier.heightIn(min = 56.dp)) {
         Text(year?.let { t("{y}년").replace("{y}", it.toString()) } ?: t("연식"), fontSize = 16.sp,
             color = if (year == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
     }
@@ -161,7 +161,7 @@ fun YearPick(year: Int?, enabled: Boolean, modifier: Modifier = Modifier, onPick
 fun TypePick(type: String, enabled: Boolean, onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton({ if (enabled) open = true }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+        PlainButton({ if (enabled) open = true }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text(t("종류") + " · " + t(Store.BOAT_TYPES[type] ?: ""), fontSize = 16.sp)
         }
         DropdownMenu(open, { open = false }) {
@@ -178,7 +178,7 @@ fun PosRow(b: JsonObject, locked: Boolean, onPick: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (la != null && lo != null) Text("📍 " + fmtDeg(la, "N" to "S") + " " + fmtDeg(lo, "E" to "W"), Modifier.weight(1f))
         else Text(t("위치 미지정 — 날씨·물때가 이 위치를 기준으로 표시됩니다"), Modifier.weight(1f), color = OldColor.of(0x7B8794, look))
-        if (!locked) OutlinedButton(onPick) { Text(t(if (la != null) "지도에서 변경" else "지도에서 지정")) }
+        if (!locked) PlainButton(onPick) { Text(t(if (la != null) "지도에서 변경" else "지도에서 지정")) }
     }
 }
 
@@ -306,7 +306,7 @@ fun PortPick(b: JsonObject, onClose: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                OutlinedButton({ err = null; gps(false) }, Modifier.heightIn(min = 52.dp)) { Text(t("현재 위치로"), fontSize = 16.sp) }
+                PlainButton({ err = null; gps(false) }, Modifier.heightIn(min = 52.dp)) { Text(t("현재 위치로"), fontSize = 16.sp) }
             }
             Spacer(Modifier.height(40.dp))
         }

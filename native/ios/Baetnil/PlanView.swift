@@ -33,7 +33,7 @@ struct PlanNotiBox: View {
                     Text(I18n.t("출항 예정 알림")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
                     Text(n > 0 ? I18n.tsub("{n}명에게 · {when}", ["n": String(n), "when": PlanNoti.beforeName(d.before)]) : I18n.t("선택한 사람이 없습니다"))
                         .foregroundStyle(grey).frame(maxWidth: .infinity, alignment: .leading)
-                    Button(I18n.t("알릴 사람 선택")) { pick = Pick(what: "noti", who: d.who) }.buttonStyle(.bordered)
+                    Button(I18n.t("알릴 사람 선택")) { pick = Pick(what: "noti", who: d.who) }.buttonStyle(.mr)
                 }
                 if n > 0 {
                     HStack(alignment: .top, spacing: 6) {
@@ -43,7 +43,7 @@ struct PlanNotiBox: View {
                                 // 옛 planSetBefore
                                 let go: () -> Void = { let no = PlanNoti.with(o, before: h); set(no); Task { @MainActor in _ = await planPersist(no) } }
                                 if h == d.before { Button(PlanNoti.beforeName(h), action: go).buttonStyle(.ok) }
-                                else { Button(PlanNoti.beforeName(h), action: go).buttonStyle(.bordered) }
+                                else { Button(PlanNoti.beforeName(h), action: go).buttonStyle(.mr) }
                             }
                         }
                     }
@@ -105,7 +105,7 @@ struct CrewPickRow: View {
                         Menu {
                             ForEach(list) { m in Button(m.name) { set(o.with(["skipper": m.uid])) } }
                         } label: { Text(nameOf(sk)).frame(maxWidth: .infinity, alignment: .leading) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.mr)
                     } else {
                         Text(nameOf(sk).isEmpty ? "—" : nameOf(sk)).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -178,7 +178,7 @@ private struct WhoPicker: View {
                                     let n = add(arr)
                                     Say.tell(n > 0 ? I18n.tsub("{n}명을 추가했습니다.", ["n": String(n)]) : I18n.t("이미 모두 선택하셨습니다."), kind: "good")
                                 }
-                            }.buttonStyle(.bordered)
+                            }.buttonStyle(.mr)
                         }
                     }
                 }
@@ -187,7 +187,7 @@ private struct WhoPicker: View {
                         ForEach(sets) { x in
                             HStack(spacing: 8) {
                                 Text(x.name + "  · " + I18n.tsub("{n}명", ["n": String(x.who.count)])).frame(maxWidth: .infinity, alignment: .leading)
-                                Button(I18n.t("추가")) { _ = add(x.who) }.buttonStyle(.bordered)
+                                Button(I18n.t("추가")) { _ = add(x.who) }.buttonStyle(.mr)
                                 // 옛 planWhoDelSet
                                 if !st.locked {
                                     Button(I18n.t("삭제")) {
@@ -196,7 +196,7 @@ private struct WhoPicker: View {
                                             guard let b = Store.shared.boat, let nb = PlanNoti.setDel(b, x.id) else { return }
                                             Store.shared.saveBoat(nb)
                                         }
-                                    }.buttonStyle(.bordered).tint(Sem.cur.red)
+                                    }.buttonStyle(.warn)
                                 }
                             }
                         }
@@ -212,7 +212,7 @@ private struct WhoPicker: View {
                 }
                 HStack(spacing: 8) {
                     Spacer()
-                    Button(I18n.t("선택 해제")) { who = [] }.buttonStyle(.bordered)
+                    Button(I18n.t("선택 해제")) { who = [] }.buttonStyle(.mr)
                     // 옛 planWhoSaveSet
                     Button(I18n.t("이대로 그룹으로 저장")) {
                         if who.isEmpty { Say.tell(I18n.t("먼저 사람을 선택해 주세요.")); return }
@@ -225,7 +225,7 @@ private struct WhoPicker: View {
                             Store.shared.saveBoat(nb)
                             Say.tell(I18n.t("그룹으로 저장했습니다."), kind: "good")
                         }
-                    }.buttonStyle(.bordered)
+                    }.buttonStyle(.mr)
                 }
             }
             .navigationTitle(I18n.t(crew ? "동승자 선택" : "알릴 사람 선택"))

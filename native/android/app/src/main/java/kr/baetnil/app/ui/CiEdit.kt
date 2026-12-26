@@ -86,7 +86,7 @@ fun BoatCiRow(b: JsonObject, locked: Boolean, onEdit: () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t("연락처"), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (!locked) OutlinedButton(onEdit) { Text(t(if (list.isNotEmpty()) "연락처 수정" else "+ 연락처 추가")) }
+            if (!locked) PlainButton(onEdit) { Text(t(if (list.isNotEmpty()) "연락처 수정" else "+ 연락처 추가")) }
         }
         if (list.isNotEmpty()) CiRows(list)
         Text(t(if (Pub.pubOn(b, "phone")) "배 공개 설정에서 연락처가 켜져 있습니다. 「남의 배」에서 이 번호가 표시됩니다."
@@ -133,7 +133,7 @@ fun CiEditScreen(b: JsonObject, onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(t("맨 위 연락처가 대표 연락처입니다.") + " " + t("공개 설정에서 연락처를 켜야 다른 사람에게 표시됩니다."), fontSize = 13.sp, color = LocalSem.current.muted)
             draft.forEachIndexed { i, c -> CiLine(draft, i, c, errs[i]) }
-            if (draft.size < Ci.MAX) OutlinedButton({ draft.add(Ci.D()) }) { Text(t("+ 연락처 추가")) }
+            if (draft.size < Ci.MAX) PlainButton({ draft.add(Ci.D()) }) { Text(t("+ 연락처 추가")) }
             Spacer(Modifier.height(40.dp))
         }
     }
@@ -156,8 +156,8 @@ private fun CiLine(draft: SnapshotStateList<Ci.D>, i: Int, c: Ci.D, err: String?
                 placeholder = { Text(t(Ci.ph(c.t)), fontSize = 16.sp) }, keyboardOptions = KeyboardOptions(keyboardType = Ci.kb(c.t)),
                 supportingText = err?.let { e -> @Composable { Text(e) } }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                if (i > 0) OutlinedButton({ val x = draft.removeAt(i); draft.add(i - 1, x) }) { Text(t("위로 이동")) } else OChip(t("대표"), "good")
-                OutlinedButton({ draft.removeAt(i) }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
+                if (i > 0) PlainButton({ val x = draft.removeAt(i); draft.add(i - 1, x) }) { Text(t("위로 이동")) } else OChip(t("대표"), "good")
+                PlainButton({ draft.removeAt(i) }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
             }
         }
     }
@@ -167,7 +167,7 @@ private fun CiLine(draft: SnapshotStateList<Ci.D>, i: Int, c: Ci.D, err: String?
 private fun CiMenu(cur: String, opts: List<Pair<String, String>>, m: Modifier, onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box(m) {
-        OutlinedButton({ open = true }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("$cur ▾", fontSize = 16.sp, maxLines = 1) }
+        PlainButton({ open = true }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("$cur ▾", fontSize = 16.sp, maxLines = 1) }
         DropdownMenu(open, { open = false }) {
             opts.forEach { (k, n) -> DropdownMenuItem({ Text(t(n), fontSize = 16.sp) }, { onPick(k); open = false }) }
         }

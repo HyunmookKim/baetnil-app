@@ -333,7 +333,7 @@ private struct BerthOpenView: View {
                             if let r = x.s("region"), !r.isEmpty { OChip(s: Berth.regionName(r)) }
                             Text((x.s("byName") ?? "") + " · " + bDay10(x)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).lineLimit(1)
                             Spacer(minLength: 0)
-                            if Berth.canEdit(x) && !st.locked { Button(I18n.t("수정")) { Task { await writeSpot() } }.buttonStyle(.bordered) }
+                            if Berth.canEdit(x) && !st.locked { Button(I18n.t("수정")) { Task { await writeSpot() } }.buttonStyle(.mr) }
                         }.padding(.vertical, 6)
                         if !seed { TrBar(coll: "spots", id: id, src: (x.s("name") ?? "") + " " + (x.s("note") ?? ""), cmt: all.map { $0.s("text") ?? "" }.joined(separator: " ")) }
                         if Berth.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 자리입니다.")).font(.system(size: 14)).foregroundStyle(Sem.cur.amber).padding(.vertical, 6) }
@@ -381,9 +381,9 @@ private struct BerthOpenView: View {
                             HStack {
                                 Button { Task { await likeUI() } } label: {
                                     Text(Like.text("spots", id, Double(bLikeN(x)))).foregroundStyle(Like.on("spots", id) ? Sem.cur.green : Sem.cur.text)
-                                }.buttonStyle(.bordered)
+                                }.buttonStyle(.mr)
                                 Spacer()
-                                Button(I18n.t("수정 기록")) { revs = true }.buttonStyle(.bordered)
+                                Button(I18n.t("수정 기록")) { revs = true }.buttonStyle(.mr)
                             }.padding(.vertical, 12)
                         }
                         BerthDisclaimer()
@@ -654,11 +654,11 @@ private struct BerthCmtForm: View {
                     ForEach(Array(shots.enumerated()), id: \.offset) { it in
                         ZStack(alignment: .topTrailing) {
                             PhotoImg(src: it.element, want: 800, crop: false).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 8))
-                            Button("✕") { shots.remove(at: it.offset) }.buttonStyle(.bordered).padding(6)
+                            Button("✕") { shots.remove(at: it.offset) }.buttonStyle(.mr).padding(6)
                         }
                     }
                     if shots.count < Berth.CMT_PH_MAX {
-                        Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": shots.count])) { photoMenu = true }.buttonStyle(.bordered)
+                        Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": shots.count])) { photoMenu = true }.buttonStyle(.mr)
                     }
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
                 }.padding(16)
@@ -778,8 +778,8 @@ private struct BerthRevsView: View {
                  : I18n.t("글은 변경되지 않았습니다.")).font(.system(size: 14))
             if let m = r.s("memo"), !m.isEmpty { Text(I18n.t(m)).font(.system(size: 14)).foregroundStyle(Sem.cur.muted) }
             HStack(spacing: 8) {
-                Button(open ? I18n.t("접기") : I18n.t("자세히")) { peek = open ? "" : r.id }.buttonStyle(.bordered)
-                if !same && !st.locked { Button(I18n.t("이 버전 복원하기")) { Task { await back(r, i + 1) } }.buttonStyle(.bordered) }
+                Button(open ? I18n.t("접기") : I18n.t("자세히")) { peek = open ? "" : r.id }.buttonStyle(.mr)
+                if !same && !st.locked { Button(I18n.t("이 버전 복원하기")) { Task { await back(r, i + 1) } }.buttonStyle(.mr) }
             }.padding(.top, 6)
             if open {
                 VStack(alignment: .leading, spacing: 2) {
@@ -919,7 +919,7 @@ private struct BerthWriteView: View {
                         HStack(spacing: 6) {
                             ForEach(Berth.DIRS, id: \.self) { d in
                                 Button(I18n.t(Berth.DIR_KO[d] ?? d)) { open = open.contains(d) ? open.filter { $0 != d } : open + [d] }
-                                    .buttonStyle(.bordered).tint(open.contains(d) ? Color.accentColor : Color.gray)
+                                    .buttonStyle(OldTab(on: open.contains(d), look: Store.shared.theme))
                             }
                         }
                     }
@@ -927,10 +927,10 @@ private struct BerthWriteView: View {
                     HStack(spacing: 8) {
                         TextField(I18n.t("수심"), text: $depth).font(.system(size: 16)).textFieldStyle(.oldBox).keyboardType(.decimalPad).frame(width: 110)
                         Text("m")
-                        Button(I18n.t("저조위 기준")) { lowTide.toggle() }.buttonStyle(.bordered).tint(lowTide ? Color.accentColor : Color.gray)
+                        Button(I18n.t("저조위 기준")) { lowTide.toggle() }.buttonStyle(OldTab(on: lowTide, look: Store.shared.theme))
                     }
                     Button { step = "depth" } label: { Text(I18n.t("수심계로 측정한 값을 입력하면 저조위 기준으로 환산합니다")).multilineTextAlignment(.center).frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.mr)
                     if let f = depthFrom {
                         Text(I18n.tsub("측정값 {raw}m에서 당시 조위 {tide}m를 뺐습니다 · {spot} 조위 기준",
                                        ["raw": Berth.numStr(f["raw"]) ?? "", "tide": Berth.numStr(f["tide"]) ?? "", "spot": Val.str(f["spot"])]))
@@ -948,7 +948,7 @@ private struct BerthWriteView: View {
                         HStack(spacing: 6) {
                             ForEach(Berth.FAC, id: \.k) { f in
                                 Button(I18n.t(f.name)) { if fac.contains(f.k) { fac.remove(f.k) } else { fac.insert(f.k) } }
-                                    .buttonStyle(.bordered).tint(fac.contains(f.k) ? Color.accentColor : Color.gray)
+                                    .buttonStyle(OldTab(on: fac.contains(f.k), look: Store.shared.theme))
                             }
                         }
                     }
@@ -966,10 +966,10 @@ private struct BerthWriteView: View {
                         ForEach(Array(photos.enumerated()), id: \.offset) { it in
                             ZStack(alignment: .topTrailing) {
                                 PhotoImg(src: it.element, want: 800, crop: false).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 8))
-                                Button("✕") { photos.remove(at: it.offset) }.buttonStyle(.bordered).padding(6)
+                                Button("✕") { photos.remove(at: it.offset) }.buttonStyle(.mr).padding(6)
                             }
                         }
-                        Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(.bordered)
+                        Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(.mr)
                     } else {
                         Text(I18n.t("사진은 올린 분과 운영자만 변경할 수 있습니다.")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                     }
@@ -1142,7 +1142,7 @@ private struct BerthPickView: View {
                             err = nil
                             gps(false)
                         } label: { Text(I18n.t("현재 위치로")).font(.system(size: 16)).frame(minHeight: 52) }
-                            .buttonStyle(.bordered).frame(maxWidth: .infinity)
+                            .buttonStyle(.mr).frame(maxWidth: .infinity)
                         Spacer(minLength: 40)
                     }.padding(.horizontal, 12)
                 }
@@ -1221,7 +1221,7 @@ private struct BerthDepthView: View {
                         }
                         HStack {
                             Spacer()
-                            Button(I18n.t("현재 시각")) { ts = nowMs() }.buttonStyle(.bordered)
+                            Button(I18n.t("현재 시각")) { ts = nowMs() }.buttonStyle(.mr)
                             Spacer()
                         }
                         Text(I18n.t("환산")).fontWeight(.bold)
@@ -1261,7 +1261,7 @@ private struct BerthDepthView: View {
         }
     }
     private func stepBtn(_ label: String, _ f: @escaping () -> Void) -> some View {
-        Button(label, action: f).buttonStyle(.bordered).frame(minWidth: 52)
+        Button(label, action: f).buttonStyle(.mr).frame(minWidth: 52)
     }
     private func apply() {
         guard let t0 = Berth.tideAtPlace(lat, lon, ts), let l = Berth.lowTideDepth(raw, t0.v) else {

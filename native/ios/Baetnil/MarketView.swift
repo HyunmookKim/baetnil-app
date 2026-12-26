@@ -262,7 +262,7 @@ private struct MarketOpenView: View {
                         if !Place.text(x).isEmpty { OChip(s: Place.text(x)) }      // 옛 5.69 placeText
                         Text((x.s("byName") ?? "") + " · " + mDay10(x)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                         Spacer(minLength: 0)
-                        if mine && !st.locked { Button(I18n.t("수정")) { onEdit(x) }.buttonStyle(.bordered) }
+                        if mine && !st.locked { Button(I18n.t("수정")) { onEdit(x) }.buttonStyle(.mr) }
                     }.padding(.vertical, 6)
                     TrBar(coll: "market", id: x.id, src: (x.s("title") ?? "") + " " + (x.s("note") ?? ""))
                     if Market.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).foregroundStyle(Sem.cur.amber).font(.system(size: 14)) }
@@ -289,14 +289,14 @@ private struct MarketOpenView: View {
                             let cur = stt.isEmpty ? "sale" : stt
                             ForEach(Market.STATES, id: \.v) { s2 in
                                 Button(I18n.t(s2.name)) { Task { await setState(s2.v) } }
-                                    .buttonStyle(.bordered).tint(cur == s2.v ? Color.accentColor : Color.gray)
+                                    .buttonStyle(OldTab(on: cur == s2.v, look: Store.shared.theme))
                             }
                         }.padding(.vertical, 10)
                     }
                     MarketSafety()
                     Button { Task { await likeUI() } } label: {
                         Text(Like.text("market", x.id, Double(mLikeN(x)))).foregroundStyle(Like.on("market", x.id) ? Sem.cur.green : Sem.cur.text)
-                    }.buttonStyle(.bordered).padding(.vertical, 12)
+                    }.buttonStyle(.mr).padding(.vertical, 12)
                     MarketNotice()
                     Spacer().frame(height: 30)
                 }.padding(.horizontal, 14)
@@ -516,12 +516,12 @@ private struct MarketWriteView: View {
                             free.toggle()
                             if free { offer = false }
                             errPrice = ""
-                        }.buttonStyle(.bordered).tint(free ? Color.accentColor : Color.gray)
+                        }.buttonStyle(OldTab(on: free, look: Store.shared.theme))
                         Button(I18n.t("가격 제안 받기")) {
                             offer.toggle()
                             if offer { free = false }
                             errPrice = ""
-                        }.buttonStyle(.bordered).tint(offer ? Color.accentColor : Color.gray)
+                        }.buttonStyle(OldTab(on: offer, look: Store.shared.theme))
                     }
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 4) {
@@ -547,7 +547,7 @@ private struct MarketWriteView: View {
                         TextField(I18n.t("상태·수리 이력·구성품 등을 입력해 주세요"), text: $note, axis: .vertical).lineLimit(5...12)
                             .font(.system(size: 16)).textFieldStyle(.oldBox)
                     }
-                    Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(.bordered)
+                    Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(.mr)
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
                     MarketSafety()
                     Spacer().frame(height: 30)

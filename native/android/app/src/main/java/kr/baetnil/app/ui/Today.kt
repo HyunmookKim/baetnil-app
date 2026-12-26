@@ -270,7 +270,7 @@ private fun IntroCards(side: String, setSide: (String) -> Unit, onNewBoat: () ->
                 }
                 Spacer(Modifier.height(10.dp))
                 if (own) OkButton(onNewBoat, Modifier.fillMaxWidth()) { Text(t("배 등록하기")) }
-                else OutlinedButton(onCommunity, Modifier.fillMaxWidth()) { Text(t("커뮤니티 둘러보기")) }
+                else PlainButton(onCommunity, Modifier.fillMaxWidth()) { Text(t("커뮤니티 둘러보기")) }
                 Spacer(Modifier.height(8.dp))
                 Text(t(if (!own) "여기까지는 배가 없어도 바로 사용할 수 있습니다." else if (ja) "기록은 이 기기에 저장되고, 파일로도 저장할 수 있습니다." else "등록하면 그 배 기준으로 날씨·물때·정비가 맞춰집니다."),
                     color = sem.muted, fontSize = 14.sp)

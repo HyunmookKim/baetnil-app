@@ -387,7 +387,7 @@ struct BoatPageCover: View {
         let hoursTxt: String = Pub.truthy(v.o["hours"]) ? Logic.durText(a) + sailTxt : ""
         VStack(alignment: .leading, spacing: 0) {
             // ★ 4.128 — 「뒤로」 가 아니라 「이 배 안에서 한 걸음 위로」 다. 가는 곳을 이름으로 적는다
-            Button(I18n.t("이 배의 항해일지")) { voyBack() }.buttonStyle(.bordered).padding(.vertical, 8)
+            Button(I18n.t("이 배의 항해일지")) { voyBack() }.buttonStyle(.mr).padding(.vertical, 8)
             Text(trIn("voyage", v.id, "title", nm.isEmpty ? (v.s("date") ?? "") : nm)).font(.system(size: 17, weight: .bold)).padding(.top, 6)
             Text(v.s("date") ?? "").font(.system(size: 13)).foregroundStyle(OldColor.of(0x8A97A8, st.theme)).padding(.vertical, 6)
             if line.count >= 2 {
@@ -433,7 +433,7 @@ struct BoatPageCover: View {
         let steps = objs(m.arr("how"))
         let pics = steps.compactMap { nz($0.s("p")) }
         VStack(alignment: .leading, spacing: 0) {
-            Button(backName, action: back).buttonStyle(.bordered).padding(.vertical, 8)
+            Button(backName, action: back).buttonStyle(.mr).padding(.vertical, 8)
             Text(trIn("mlog", m.id, "title", m.s("title") ?? "")).font(.system(size: 17, weight: .bold)).padding(.vertical, 8)
             LRow(lbl: "완료일", v: m.s("date") ?? "")
             LRow(lbl: "장비", v: gname)

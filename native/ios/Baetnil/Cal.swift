@@ -341,7 +341,7 @@ struct CalView: View {
                     Text(Cal.title(Y, M)).font(.system(size: 19, weight: .heavy)).foregroundStyle(th).lineLimit(1)
                     Button { move(1) } label: { Text("›").font(.system(size: 26)).foregroundStyle(sem.text).frame(width: 44, height: 44) }
                     Spacer()
-                    Button(I18n.t("오늘")) { ym = String(td.prefix(7)); sel = td }.buttonStyle(.bordered)
+                    Button(I18n.t("오늘")) { ym = String(td.prefix(7)); sel = td }.buttonStyle(.mr)
                 }.padding(.leading, 6).padding(.trailing, 14).padding(.top, 6)
                 // ★ 옆으로 밀어 달 넘기기 (옛 앱 4.107) — 왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 지난 달.
                 //   세로로 더 많이 움직였거나 느리게 끈 것(0.7초 넘게)은 넘기지 않는다.
@@ -408,7 +408,7 @@ struct CalView: View {
                         let err = Cal.saveFile("baetnil-\(ym).ics", Cal.ics(rows, boatName))
                         if !err.isEmpty { Say.tell(I18n.t("파일로 저장하지 못했습니다.") + "\n\n" + err, kind: "bad") }
                         else { Say.tell(I18n.t("구글 · 아이폰 캘린더에 추가할 수 있습니다"), kind: "good") }
-                    }.buttonStyle(.bordered)
+                    }.buttonStyle(.mr)
                     Text(I18n.t("구글 · 아이폰 캘린더에 추가할 수 있습니다")).font(.system(size: 11)).foregroundStyle(sem.muted)
                 }.padding(.horizontal, 14).padding(.top, 12)
                 // 고른 날 — 그 날 것을 다 펼치고, 새로 만드는 길을 둔다
@@ -440,7 +440,7 @@ struct CalView: View {
                         if !st.locked {
                             HStack(spacing: 7) {
                                 ForEach([("plan", "+ 예정"), ("mlog", "+ 정비수첩"), ("repair", "+ 고장"), ("sched", "+ 일정")], id: \.0) { k, l in
-                                    Button(I18n.t(l)) { add(k) }.buttonStyle(.bordered)
+                                    Button(I18n.t(l)) { add(k) }.buttonStyle(.mr)
                                 }
                             }.padding(.top, 10)
                         }

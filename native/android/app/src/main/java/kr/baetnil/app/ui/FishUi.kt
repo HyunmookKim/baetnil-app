@@ -168,11 +168,11 @@ fun FishRows(o: JsonObject, lid: String, edit: Boolean, set: (JsonObject) -> Uni
             val cid = c.s("id") ?: return@forEach
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(t(c.s("sp") ?: ""), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                OutlinedButton({ cput(cid) { JsonObject(it + ("n" to JsonPrimitive(maxOf(0, (it.n("n") ?: 0.0).toInt() - 1)))) } }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("−") }
+                PlainButton({ cput(cid) { JsonObject(it + ("n" to JsonPrimitive(maxOf(0, (it.n("n") ?: 0.0).toInt() - 1)))) } }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("−") }
                 Text(((c.n("n") ?: 0.0).toInt()).toString(), fontWeight = FontWeight.Bold)
-                OutlinedButton({ cput(cid) { JsonObject(it + ("n" to JsonPrimitive((it.n("n") ?: 0.0).toInt() + 1))) } }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("+") }
+                PlainButton({ cput(cid) { JsonObject(it + ("n" to JsonPrimitive((it.n("n") ?: 0.0).toInt() + 1))) } }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("+") }
                 NumBox(c.s("cm") ?: "", "cm") { v -> cput(cid) { JsonObject(it + ("cm" to JsonPrimitive(v))) } }
-                OutlinedButton({ cput(cid) { null } }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("×", color = sem.red) }
+                PlainButton({ cput(cid) { null } }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("×", color = sem.red) }
             }
         }
     }

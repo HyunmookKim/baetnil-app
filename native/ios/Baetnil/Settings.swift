@@ -285,7 +285,7 @@ private struct CcView: View {
                         Spacer()
                         Button { st.setCc(k) } label: {
                             Text(I18n.t(on ? "사용 중" : "바꾸기")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
-                        }.buttonStyle(.bordered)
+                        }.buttonStyle(.mr)
                     }
                 }
                 // 옛 openCc — 「다른 국가 또는 지역」 (옛 ccOtherOpts — 한국 · 일본 · 러시아 말고 나머지 나라)
@@ -334,7 +334,7 @@ private struct TrkIntView: View {
                     Spacer()
                     Button { Trk.intPick(sec); cur = sec } label: {
                         Text(I18n.t(on ? "선택됨" : "선택")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
-                    }.buttonStyle(.bordered)
+                    }.buttonStyle(.mr)
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { Trk.intPick(sec); cur = sec }
@@ -544,7 +544,7 @@ private struct LookView: View {
                         Spacer()
                         Button { st.setLook("theme", k) } label: {
                             Text(I18n.t(on ? "선택됨" : "선택")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
-                        }.buttonStyle(.bordered)
+                        }.buttonStyle(.mr)
                     }
                     .contentShape(Rectangle())
                     .onTapGesture { st.setLook("theme", k) }
@@ -556,7 +556,7 @@ private struct LookView: View {
                         Button { st.setLook("size", k) } label: {
                             Text(I18n.t("가")).font(.system(size: px)).frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .buttonStyle(.bordered).tint(st.size == k ? Sem.cur.accent : .gray)
+                        .buttonStyle(OldTab(on: st.size == k, look: Store.shared.theme))
                     }
                 }
                 // 옛 openLook — 고른 크기를 바로 보는 줄 (바람 12kt · 파고 0.8m · 간조 16:21)
@@ -587,7 +587,7 @@ private struct LangView: View {
                         Spacer()
                         Button { I18n.setLang(l); lang = l; picked(l); st.objectWillChange.send() } label: {
                             Text(I18n.t(on ? "사용 중" : "바꾸기")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
-                        }.buttonStyle(.bordered)
+                        }.buttonStyle(.mr)
                     }
                 }
             } footer: {

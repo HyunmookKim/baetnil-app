@@ -127,7 +127,7 @@ struct YearPick: View {
                 .font(.system(size: 16)).foregroundStyle(year == nil ? Sem.cur.muted : Sem.cur.text)
                 .frame(maxWidth: .infinity, minHeight: 56)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.mr)
         .sheet(isPresented: $open) {
             let years = Array((1900...2100).reversed())
             let now = Calendar.current.component(.year, from: Date())
@@ -184,7 +184,7 @@ struct PosRow: View {
                 Text(I18n.t("위치 미지정 — 날씨·물때가 이 위치를 기준으로 표시됩니다")).foregroundStyle(OldColor.of(0x7B8794, store.theme))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if !locked { Button(I18n.t(b.n("lat") != nil ? "지도에서 변경" : "지도에서 지정"), action: onPick).buttonStyle(.bordered) }
+            if !locked { Button(I18n.t(b.n("lat") != nil ? "지도에서 변경" : "지도에서 지정"), action: onPick).buttonStyle(.mr) }
         }
     }
 }
@@ -208,8 +208,8 @@ struct BoatInfo: View {
                         // 옛 앱 BOAT_TABS2 — 회원명부 · 등급 설정 · 참여신청 · 공개설정
                         // 옛 boatHead — 기본정보 · 제원 · … (제원은 그 배의 칸 편집기, SpecView.swift)
                         HStack(spacing: 8) {
-                            Button(I18n.t("제원")) { crew = "spec" }.buttonStyle(.bordered)
-                            Button(I18n.t("배 소개")) { crew = "intro" }.buttonStyle(.bordered)
+                            Button(I18n.t("제원")) { crew = "spec" }.buttonStyle(.mr)
+                            Button(I18n.t("배 소개")) { crew = "intro" }.buttonStyle(.mr)
                         }
                         CrewTabs(b: b) { crew = $0 }
                         BoatText(b: b, key: "name", label: "이름", ph: "예: 여수 Sunshine", locked: locked) { field(b, "name", $0) }
@@ -327,7 +327,7 @@ struct PortPick: View {
                             .foregroundStyle(Sem.cur.muted)
                         if let e = err { Text(e).foregroundStyle(Sem.cur.red) }
                         Button { err = nil; gps(false) } label: { Text(I18n.t("현재 위치로")).font(.system(size: 16)).frame(minHeight: 52) }
-                            .buttonStyle(.bordered).frame(maxWidth: .infinity)
+                            .buttonStyle(.mr).frame(maxWidth: .infinity)
                         Spacer(minLength: 40)
                     }.padding(.horizontal, 12)
                 }

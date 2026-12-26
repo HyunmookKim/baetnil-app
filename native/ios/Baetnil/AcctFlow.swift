@@ -281,11 +281,11 @@ struct AgreeView: View {
     }
     @ViewBuilder private var allBtn: some View {
         if all { Button(action: { allTap() }) { Text(I18n.t("모두 동의")).frame(maxWidth: .infinity) }.buttonStyle(.ok) }
-        else { Button(action: { allTap() }) { Text(I18n.t("모두 동의")).frame(maxWidth: .infinity) }.buttonStyle(.bordered) }
+        else { Button(action: { allTap() }) { Text(I18n.t("모두 동의")).frame(maxWidth: .infinity) }.buttonStyle(.mr) }
     }
     @ViewBuilder private var goBtn: some View {
         if ok { Button(action: { go() }) { Text(I18n.t("동의하고 계속")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.ok) }
-        else { Button(action: { go() }) { Text(I18n.t("필수 항목에 동의해 주세요")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.bordered) }
+        else { Button(action: { go() }) { Text(I18n.t("필수 항목에 동의해 주세요")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.mr) }
     }
     private func locNote() -> String {
         var s: String = I18n.t("위치정보에 동의하지 않아도 앱을 모두 이용할 수 있습니다. 이 경우 지점을 직접 선택해 주세요.")

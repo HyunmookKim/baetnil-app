@@ -356,7 +356,7 @@ private fun MarketOpen(m0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject)
                 OChip(Market.catName(m.s("cat")))
                 Place.text(m).takeIf { it.isNotEmpty() }?.let { OChip(it) }
                 Text((m.s("byName") ?: "") + " · " + mDay10(m), fontSize = 13.sp, color = sem.muted, modifier = Modifier.weight(1f))
-                if (mine && !locked) OutlinedButton({ onEdit(m) }) { Text(t("수정")) }
+                if (mine && !locked) PlainButton({ onEdit(m) }) { Text(t("수정")) }
             }
             TrBar("market", id, (m.s("title") ?: "") + " " + (m.s("note") ?: ""))
             if (Market.isHidden(m)) Text(t("신고가 누적되어 목록에서 숨겨진 글입니다."), color = sem.amber, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
@@ -385,7 +385,7 @@ private fun MarketOpen(m0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject)
             MarketSafety()
             Row(Modifier.padding(vertical = 12.dp)) {
                 val on = Like.on("market", id)
-                OutlinedButton({ likeUI() }) { Text(Like.text("market", id, mLikeN(m).toDouble()), color = if (on) sem.green else MaterialTheme.colorScheme.onSurface) }
+                PlainButton({ likeUI() }) { Text(Like.text("market", id, mLikeN(m).toDouble()), color = if (on) sem.green else MaterialTheme.colorScheme.onSurface) }
             }
             MarketNotice()
             Spacer(Modifier.height(30.dp))
@@ -582,7 +582,7 @@ private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObjec
             OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(t("설명")) }, minLines = 5,
                 placeholder = { Text(t("상태·수리 이력·구성품 등을 입력해 주세요")) }, textStyle = big)
             Box {
-                OutlinedButton({ photoMenu = true }) { Text(I18n.tsub("+ 사진 추가 ({n}장)", mapOf("n" to photos.size))) }
+                PlainButton({ photoMenu = true }) { Text(I18n.tsub("+ 사진 추가 ({n}장)", mapOf("n" to photos.size))) }
                 DropdownMenu(photoMenu, { photoMenu = false }) {
                     DropdownMenuItem({ Text(t("촬영")) }, {
                         photoMenu = false

@@ -193,9 +193,9 @@ struct RecScreen: View {
             HStack(spacing: 8) {
                 Spacer()
                 if onMap && k.kind == "repair" {
-                    Button(I18n.t("완료된 수리")) { pm.showDone.toggle() }.buttonStyle(.bordered).tint(pm.showDone ? Color.accentColor : Color.gray)
+                    Button(I18n.t("완료된 수리")) { pm.showDone.toggle() }.buttonStyle(OldTab(on: pm.showDone, look: Store.shared.theme))
                 }
-                Button(I18n.t(onMap ? "목록" : "도면")) { pm.toggleView(k.kind) }.buttonStyle(.bordered)
+                Button(I18n.t(onMap ? "목록" : "도면")) { pm.toggleView(k.kind) }.buttonStyle(.mr)
             }.padding(.horizontal, 12)
         }
         if onMap {
@@ -573,7 +573,7 @@ private struct VoyNmNote: View {
                     HStack {
                         Text(I18n.tsub(d.from == "track" ? "항적 {p}개로 측정한 {v} NM" : "위치 {p}개를 직선으로 이은 거리 {v} NM · 실제 항로보다 짧음", ["p": d.pts, "v": v]))
                             .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
-                        Button(I18n.t("적용")) { fill(v) }.buttonStyle(.bordered)
+                        Button(I18n.t("적용")) { fill(v) }.buttonStyle(.mr)
                     }
                 }
             }
@@ -596,7 +596,7 @@ private struct VoyEngNote: View {
                 HStack {
                     Text(I18n.tsub("출발~도착 기준 {v} 시간", ["v": v]) + " · " + (e.marks > 0 ? I18n.tsub("엔진 표시 {n}개 반영", ["n": e.marks]) : I18n.t("계속 켜 둔 것으로 처리")))
                         .font(.system(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
-                    Button(I18n.t("적용")) { fill(v) }.buttonStyle(.bordered)
+                    Button(I18n.t("적용")) { fill(v) }.buttonStyle(.mr)
                 }
             }
         }
@@ -624,8 +624,8 @@ private struct TrkBox: View {
                         .foregroundStyle(OldColor.of(quiet ? 0xD9AE63 : 0x5FB894, look)).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 HStack(spacing: 8) {
-                    Button(I18n.t("새로고침")) { Trk.drain(); Trk.bufStat(); Trk.live() }.buttonStyle(.bordered)
-                    Button { Trk.stopSay() } label: { Text(I18n.t("중지")).foregroundStyle(OldColor.of(0xE4756A, look)) }.buttonStyle(.bordered)
+                    Button(I18n.t("새로고침")) { Trk.drain(); Trk.bufStat(); Trk.live() }.buttonStyle(.mr)
+                    Button { Trk.stopSay() } label: { Text(I18n.t("중지")).foregroundStyle(OldColor.of(0xE4756A, look)) }.buttonStyle(.mr)
                 }
                 Text(I18n.t("알림이 떠 있는 동안 기록됩니다. 알림을 지우면 기록도 멈춥니다.") + "\n" + I18n.t("입항을 기록하면 자동으로 멈추고 저장됩니다."))
                     .foregroundStyle(Sem.cur.muted)
@@ -651,7 +651,7 @@ private struct TrkBgRow: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(I18n.tsub("화면이 꺼져 있는 동안 위치 정보가 수신되지 않은 경우가 {n}번 있었습니다 (총 {m}분).", ["n": Int64(n), "m": min]))
                     .foregroundStyle(OldColor.of(0xD9AE63, look))
-                Button(I18n.t("해결 방법 보기")) { Trk.wakeHelpSay() }.buttonStyle(.bordered)
+                Button(I18n.t("해결 방법 보기")) { Trk.wakeHelpSay() }.buttonStyle(.mr)
             }
         }
     }
@@ -699,7 +699,7 @@ private struct VoyageMap: View {
                     Text(I18n.t("위치를 기록하면 여기에 항적이 표시됩니다")).font(.system(size: 12)).foregroundStyle(OldColor.of(0x9AA8B6, look))
                     Text(Rich.safe(I18n.t("출발·도착·중간 기록에서 <b style=\"color:#6FD9A0\">지금 여기</b> 또는 <b style=\"color:#8ab4d8\">지도에서</b>를 누르면 됩니다"), nil, ui: { OldColor.of($0, look) }))
                         .font(.system(size: 12)).foregroundStyle(OldColor.of(0x7B8794, look))
-                    if !store.locked { Button(I18n.t("현재 위치를 출발 위치로 설정")) { LegHere.shared.want = o.id }.buttonStyle(.bordered).padding(.top, 4) }
+                    if !store.locked { Button(I18n.t("현재 위치를 출발 위치로 설정")) { LegHere.shared.want = o.id }.buttonStyle(.mr).padding(.top, 4) }
                 }
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)

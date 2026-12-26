@@ -72,9 +72,9 @@ struct IntroPage: View {
     private func addRow(_ b: J, _ intro: [J]) -> some View {
         HStack(spacing: 8) {
             Spacer()
-            Button(I18n.t("+ 글")) { Task { @MainActor in if await needEdit("배 소개에 추가합니다.") { text = true } } }.buttonStyle(.bordered)
-            PhotosPicker(selection: $items, maxSelectionCount: 1, matching: .images) { Text(I18n.t("+ 사진")) }.buttonStyle(.bordered).disabled(st.locked)
-            Button(I18n.t("+ 유튜브")) { Task { @MainActor in if await needEdit("배 소개에 추가합니다.") { video = true } } }.buttonStyle(.bordered)
+            Button(I18n.t("+ 글")) { Task { @MainActor in if await needEdit("배 소개에 추가합니다.") { text = true } } }.buttonStyle(.mr)
+            PhotosPicker(selection: $items, maxSelectionCount: 1, matching: .images) { Text(I18n.t("+ 사진")) }.buttonStyle(.mr).disabled(st.locked)
+            Button(I18n.t("+ 유튜브")) { Task { @MainActor in if await needEdit("배 소개에 추가합니다.") { video = true } } }.buttonStyle(.mr)
             Spacer()
         }.padding(.vertical, 14)
     }
@@ -94,12 +94,12 @@ private struct IntroPageRow: View {
                     Button("↑") { Task { @MainActor in
                         guard await needEdit("배 소개 순서를 변경합니다."), i > 0 else { return }
                         var l = intro; l.swapAt(i, i - 1); save(l)
-                    } }.buttonStyle(.bordered)
+                    } }.buttonStyle(.mr)
                     Button("↓") { Task { @MainActor in
                         guard await needEdit("배 소개 순서를 변경합니다."), i < intro.count - 1 else { return }
                         var l = intro; l.swapAt(i, i + 1); save(l)
-                    } }.buttonStyle(.bordered)
-                    Button { del() } label: { Text(I18n.t("삭제")).foregroundStyle(Sem.cur.red) }.buttonStyle(.bordered)
+                    } }.buttonStyle(.mr)
+                    Button { del() } label: { Text(I18n.t("삭제")).foregroundStyle(Sem.cur.red) }.buttonStyle(.mr)
                 }
             }
         }

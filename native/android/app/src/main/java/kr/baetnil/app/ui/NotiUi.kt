@@ -100,7 +100,7 @@ fun SubBtn(name: String) {
     val cfg by Noti.cfg.collectAsState()
     val on = n in cfg.series
     if (on) OkButton({ notiSubToggle(n) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text(t("구독 중")) }
-    else OutlinedButton({ notiSubToggle(n) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text(t("구독")) }
+    else PlainButton({ notiSubToggle(n) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text(t("구독")) }
 }
 
 // 연재 글 위쪽 — 어느 연재인지와 구독 단추 (옛 앱 notiSubBar)
@@ -120,7 +120,7 @@ fun CatBar(onOpen: () -> Unit) {
     val cfg by Noti.cfg.collectAsState()
     val n = cfg.krCats.size + cfg.wwCats.size
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.End) {
-        OutlinedButton(onOpen) {
+        PlainButton(onOpen) {
             Text(t("관심 분야 선택"))
             if (n > 0) OChip(n.toString())
         }
@@ -292,7 +292,7 @@ private fun AlarmLine() {
         else t("설정할 기한이 없습니다. 정비 항목에 마지막 정비일을 입력하면 알람이 설정됩니다.")
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(msg, Modifier.weight(1f), fontSize = 12.5.sp, color = LocalSem.current.muted)
-        OutlinedButton({ notiScope.launch { kr.baetnil.app.Alarm.sync(I18n.app()) } }) { Text(t("다시 설정")) }
+        PlainButton({ notiScope.launch { kr.baetnil.app.Alarm.sync(I18n.app()) } }) { Text(t("다시 설정")) }
     }
 }
 
@@ -303,7 +303,7 @@ private fun FcmLine() {
     val (ok, msg) = kr.baetnil.app.Push.line(st)
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(msg, Modifier.weight(1f), fontSize = 12.5.sp, color = if (ok) Color(0xFF5FB894) else LocalSem.current.muted)
-        OutlinedButton({
+        PlainButton({
             notiScope.launch {
                 if (Noti.get().on && notiAsk() == "denied") deniedTell()
                 kr.baetnil.app.Push.register()
@@ -404,7 +404,7 @@ fun MaintNotiRow(o: JsonObject, locked: Boolean, set: (JsonObject) -> Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(t("미루기"), fontSize = 13.sp, color = LocalSem.current.muted)
         Noti.SNOOZE.forEach { (days, name) ->
-            OutlinedButton({
+            PlainButton({
                 put {
                     this["snooze"] = JsonPrimitive(java.time.LocalDate.now().plusDays(days.toLong()).toString())
                     this["noti"] = JsonPrimitive(true)

@@ -115,10 +115,10 @@ fun WxScreen(onLogin: () -> Unit) {
                     when {
                         noIn -> OkButton(onLogin, Modifier.heightIn(min = 48.dp)) { Text(t("로그인"), fontSize = 16.sp) }
                         noYes -> OkButton({ useGps() }, Modifier.heightIn(min = 48.dp)) { Text(t("동의하기"), fontSize = 16.sp) }
-                        else -> OutlinedButton({ useGps() }, Modifier.heightIn(min = 48.dp)) { Text(t("현재 위치 다시 시도"), fontSize = 16.sp) }
+                        else -> PlainButton({ useGps() }, Modifier.heightIn(min = 48.dp)) { Text(t("현재 위치 다시 시도"), fontSize = 16.sp) }
                     }
                     // 옛 body.locked [onclick*="needEdit("] — 보기 전용이면 감춘다
-                    if (!locked) OutlinedButton({ scope.launch { if (needEdit("날씨 지점을 추가합니다.")) { editing = null; page = "pick" } } },
+                    if (!locked) PlainButton({ scope.launch { if (needEdit("날씨 지점을 추가합니다.")) { editing = null; page = "pick" } } },
                         Modifier.heightIn(min = 48.dp)) { Text(t("지점 직접 추가"), fontSize = 16.sp) }
                 }
             } }
@@ -140,14 +140,14 @@ fun WxScreen(onLogin: () -> Unit) {
             if (!err || loadingWx) Text(t("날씨 불러오는 중…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(t("날씨를 불러오지 못했습니다.") + "\n" + t("인터넷 연결을 확인한 뒤 다시 시도해 주세요."), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton({ scope.launch { Wx.load(place.lat, place.lon, force = true) } }) { Text(t("다시 시도")) }
+                PlainButton({ scope.launch { Wx.load(place.lat, place.lon, force = true) } }) { Text(t("다시 시도")) }
             }
             return@Column
         }
         // 옛 W._noWx — 해상만 받고 날씨는 못 받았다
         if (wx?.get("w") !is JsonObject) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(t("날씨 데이터를 받지 못했습니다"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton({ scope.launch { Wx.load(place.lat, place.lon, force = true) } }) { Text(t("다시 시도")) }
+            PlainButton({ scope.launch { Wx.load(place.lat, place.lon, force = true) } }) { Text(t("다시 시도")) }
         }
         // 옛 wxAgeText — 한 시간 넘은 예보면 몇 시간 전 것인지, 뒤에서 새로 받는 중이면 그것도
         Wx.ageH(wx)?.let { h ->
@@ -172,7 +172,7 @@ fun WxScreen(onLogin: () -> Unit) {
         val d = ldt(ts)
         // 고른 시각 머리 — 옛 앱 「12/12(토) 08시 · 조위 14cm」
         Card { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton({ if (sel > 0) sel-- }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(44.dp)) { Text("◀") }
+            PlainButton({ if (sel > 0) sel-- }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(44.dp)) { Text("◀") }
             Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                 val tv = tideAt(ts, tp)
                 Text("${d.monthValue}/${d.dayOfMonth}(${t(WD[d.dayOfWeek.value - 1])}) ${"%02d".format(d.hour)}" + t("시") +
@@ -184,7 +184,7 @@ fun WxScreen(onLogin: () -> Unit) {
                     " · " + t("파고") + " " + (n.wave?.let { "%.1f".format(it) + "m" } ?: "—") + (n.temp?.let { " · " + Math.round(it) + "°" } ?: "")
                 Text(wl, fontSize = 13.sp)
             }
-            OutlinedButton({ if (sel < hours.size - 1) sel++ }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(44.dp)) { Text("▶") }
+            PlainButton({ if (sel < hours.size - 1) sel++ }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(44.dp)) { Text("▶") }
         } }
         // ★ 옛 boatWxCard — 배 기준 경고 카드 (고른 시각으로 판단한다 — 지금이 아니라 내가 나갈 시각). 기준을 하나도 안 넣었으면 넣으라고 한 번 알려 준다
         // 옛 krCurrentKt — 조류예보(시계열)가 10km 안에 있으면 그것을 쓴다

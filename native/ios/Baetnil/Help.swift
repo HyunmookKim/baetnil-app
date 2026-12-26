@@ -120,7 +120,7 @@ private struct HelpBox: View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Text(h?.0 ?? "").font(.system(size: 17, weight: .bold)).frame(maxWidth: .infinity, alignment: .leading)
-                Button(I18n.t("닫기")) { close() }.buttonStyle(.bordered)
+                Button(I18n.t("닫기")) { close() }.buttonStyle(.mr)
             }.padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 10)
             Divider()
             ScrollView {

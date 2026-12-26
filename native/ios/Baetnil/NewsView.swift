@@ -303,11 +303,11 @@ struct NewsView: View {
             if !asked.isEmpty {
                 Text(I18n.t("연재자 신청을 보냈습니다.") + " (" + String(asked.prefix(10)) + ")").font(.system(size: 12.5, weight: .bold)).foregroundStyle(tx)
                 Text(I18n.t("운영자가 확인 후 권한을 켜 드리면 여기에 글쓰기 버튼이 표시됩니다.")).font(.system(size: 12.5)).lineSpacing(5).foregroundStyle(tx)
-                Button(I18n.t("다시 보내기")) { startApply() }.buttonStyle(.bordered)
+                Button(I18n.t("다시 보내기")) { startApply() }.buttonStyle(.mr)
             } else {
                 Text(Rich.safe(I18n.t("연재는 <b>허락받은 분만</b> 올릴 수 있습니다. 다른 사람의 글을 옮겨 싣는 공간이기 때문입니다."))).font(.system(size: 12.5)).lineSpacing(5).foregroundStyle(tx)
                 Text(I18n.t("직접 쓰신 항해기나 허락을 받아 전재할 글이 있으면 신청해 주세요.")).font(.system(size: 12.5)).lineSpacing(5).foregroundStyle(tx)
-                Button(I18n.t("연재자 신청")) { startApply() }.buttonStyle(.bordered)
+                Button(I18n.t("연재자 신청")) { startApply() }.buttonStyle(.mr)
             }
         }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.top, 22)
     }

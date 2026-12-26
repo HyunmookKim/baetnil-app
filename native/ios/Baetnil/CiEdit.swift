@@ -78,7 +78,7 @@ struct BoatCiRow: View {
             HStack {
                 Text(I18n.t("연락처")).foregroundStyle(Sem.cur.muted)
                 Spacer()
-                if !locked { Button(I18n.t(list.isEmpty ? "+ 연락처 추가" : "연락처 수정"), action: onEdit).buttonStyle(.bordered) }
+                if !locked { Button(I18n.t(list.isEmpty ? "+ 연락처 추가" : "연락처 수정"), action: onEdit).buttonStyle(.mr) }
             }
             if !list.isEmpty { CiRows(list: list) }
             Text(I18n.t(Pub.pubOn(b, "phone") ? "배 공개 설정에서 연락처가 켜져 있습니다. 「남의 배」에서 이 번호가 표시됩니다."
@@ -166,8 +166,8 @@ private struct CiLine: View {
             if let err { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
             HStack(spacing: 8) {
                 Spacer()
-                if first { OChip(s: I18n.t("대표"), kind: "good") } else { Button(I18n.t("위로 이동"), action: up).buttonStyle(.bordered) }
-                Button(I18n.t("삭제"), role: .destructive, action: del).buttonStyle(.bordered)
+                if first { OChip(s: I18n.t("대표"), kind: "good") } else { Button(I18n.t("위로 이동"), action: up).buttonStyle(.mr) }
+                Button(I18n.t("삭제"), role: .destructive, action: del).buttonStyle(.mr)
             }
         }
     }

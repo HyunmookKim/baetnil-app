@@ -69,7 +69,7 @@ fun SupportScreen(where: String, onClose: () -> Unit) {
                             }
                         }
                         if (on) OkButton({ kind = k.v }, Modifier.fillMaxWidth()) { body() }
-                        else OutlinedButton({ kind = k.v }, Modifier.fillMaxWidth()) { body() }
+                        else PlainButton({ kind = k.v }, Modifier.fillMaxWidth()) { body() }
                     }
                     Text(t("내용"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                     OutlinedTextField(text, { text = it; err = false }, Modifier.fillMaxWidth().heightIn(min = 150.dp), minLines = 6,

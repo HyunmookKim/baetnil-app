@@ -189,7 +189,7 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(t("통과 시각"), Modifier.width(80.dp))
             val dt = Instant.ofEpochMilli(bt).atZone(ZoneId.systemDefault())
-            OutlinedButton({
+            PlainButton({
                 android.app.DatePickerDialog(c, { _, y, m, d ->
                     bridgeT = dt.withYear(y).withMonth(m + 1).withDayOfMonth(d).toInstant().toEpochMilli()
                 }, dt.year, dt.monthValue - 1, dt.dayOfMonth).show()
@@ -297,7 +297,7 @@ private fun HatPanel(place: WxPlace, locked: Boolean, onClose: () -> Unit) {
                 val rest = all.filter { ofX(it).isEmpty() }
                 if (rest.isNotEmpty()) { Text(t("그 밖"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp)); rest.forEach { one(it) } }
             }
-            OutlinedButton({ if (locked) Say.tell(t("편집 모드에서 추가할 수 있습니다.")) else adding = true }, Modifier.padding(vertical = 10.dp)) { Text(t("+ 지역 추가")) }
+            PlainButton({ if (locked) Say.tell(t("편집 모드에서 추가할 수 있습니다.")) else adding = true }, Modifier.padding(vertical = 10.dp)) { Text(t("+ 지역 추가")) }
         }
     } }
     form?.let { x -> HatForm(x.name, t("약최고고조위 (m)"), x, all) { v -> form = null; if (v != null) Bridge.editHat(c, x, v.second) } }

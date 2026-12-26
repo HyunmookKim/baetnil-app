@@ -27,7 +27,7 @@ struct PostView: View {
             VStack(alignment: .leading, spacing: 10) {
                 PostMeta(p: p)
                 Blocks(blocks: Board.blocksOf(p))
-                Button(Like.text("post", id, p.n("likeN"))) { toggleLike(b, p) }.buttonStyle(.bordered)
+                Button(Like.text("post", id, p.n("likeN"))) { toggleLike(b, p) }.buttonStyle(.mr)
                 HStack(spacing: 6) {
                     Text(I18n.t("댓글")).fontWeight(.bold)
                     Text(String(cs.count)).foregroundStyle(Sem.cur.muted)

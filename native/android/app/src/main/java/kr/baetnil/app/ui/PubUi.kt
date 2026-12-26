@@ -51,7 +51,7 @@ fun PubGateBox(key: String, edit: Boolean) {
     Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
         Text(I18n.tsub("배 공개설정에서 「{name}」이(가) 꺼져 있어 아직 공개되지 않습니다.", mapOf("name" to nm)),
             fontSize = 13.sp, lineHeight = 21.sp, color = hwarnColor())
-        if (edit) OutlinedButton({
+        if (edit) PlainButton({
             // 옛 앱 pubGateOn
             if (setPubUI(bb, key, JsonPrimitive(true)))
                 Say.tell(I18n.tsub("{name} 공개를 켰습니다. 잠시 뒤 남의 배에 실립니다.", mapOf("name" to nm)), kind = "good")
@@ -81,7 +81,7 @@ private fun PickRow(label: String, opts: List<Pair<String, String>>, cur: String
         Text(t(label), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (!edit) { Text(t(opts.firstOrNull { it.first == cur }?.second ?: ""), fontWeight = FontWeight.Bold); return@Column }
         Box {
-            OutlinedButton({ open = true }, Modifier.fillMaxWidth()) { Text(t(opts.firstOrNull { it.first == cur }?.second ?: "")) }
+            PlainButton({ open = true }, Modifier.fillMaxWidth()) { Text(t(opts.firstOrNull { it.first == cur }?.second ?: "")) }
             DropdownMenu(open, { open = false }) {
                 opts.forEach { (v, l) -> DropdownMenuItem({ Text(t(l)) }, { open = false; onPick(v) }) }
             }
@@ -166,13 +166,13 @@ fun BoatPubRows(b: JsonObject, onPublish: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(t("배 둘러보기"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(t(if (Pub.isPublic(b)) "켜짐" else "꺼짐"), Modifier.weight(1f))
-        if (canPub) OutlinedButton(onPublish) { Text(t("배 공개 설정")) }
+        if (canPub) PlainButton(onPublish) { Text(t("배 공개 설정")) }
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(t("영업용"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(t(if (biz) "영업용 배입니다" else "개인 배입니다"), Modifier.weight(1f))
         // 옛 .edt — 보기 전용이면 감춘다
-        if (canPub && !locked) OutlinedButton({ setBiz(b, !biz) }) { Text(t(if (biz) "개인용으로 전환" else "영업용으로 전환")) }
+        if (canPub && !locked) PlainButton({ setBiz(b, !biz) }) { Text(t(if (biz) "개인용으로 전환" else "영업용으로 전환")) }
     }
     Text(Rich.safe(t(if (biz) "커뮤니티 <b>배 둘러보기 › 영업</b> 에 게시되어 있습니다. 손님이 검색해 볼 수 있습니다."
         else "낚싯배·유어선·체험처럼 손님을 받는 배라면 켜 주세요. <b>배 둘러보기 › 영업</b> 에 게시됩니다.") + "\n" +
@@ -233,7 +233,7 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
                                 // 옛 .lkro — 보기 전용이면 고른 것 하나만 글자로 남긴다
                                 if (!edit) { if (on) Text(t(x.name), fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp)); return@forEach }
                                 val go = { if (edit && need()) Store.saveBoat(Pub.setPub(b, "spec", when (x.k) { "none" -> JsonPrimitive(false); "full" -> JsonPrimitive("full"); else -> JsonPrimitive(true) })!!) }
-                                if (on) OkButton(go) { Text(t(x.name), fontSize = 13.sp) } else OutlinedButton(go) { Text(t(x.name), fontSize = 13.sp) }
+                                if (on) OkButton(go) { Text(t(x.name), fontSize = 13.sp) } else PlainButton(go) { Text(t(x.name), fontSize = 13.sp) }
                             }
                         }
                     }
@@ -254,7 +254,7 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
                         if (!edit) { if (cur == v) Text(label, fontSize = 13.sp); return@forEach }   // 옛 .lkro
                         val go = { if (edit && need()) Store.saveBoat(JsonObject(b + ("trkHide" to (if (v % 1.0 == 0.0) JsonPrimitive(v.toLong()) else JsonPrimitive(v))))) }
                         if (cur == v) OkButton(go, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(label, fontSize = 13.sp) }
-                        else OutlinedButton(go, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(label, fontSize = 13.sp) }
+                        else PlainButton(go, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(label, fontSize = 13.sp) }
                     }
                 }
                 Text(t("항적을 켠 항해는 출발·도착 지점에서 이 반경 안의 항적을 잘라내고 표시합니다. 배의 계류 위치를 가리기 위한 것입니다."),
@@ -280,9 +280,9 @@ private fun OnOffRow(name: String, sub: String, on: Boolean, edit: Boolean, set:
         if (!edit) Text(t(if (on) "켜짐" else "꺼짐"), Modifier.padding(horizontal = 6.dp))
         else Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (!on) OkButton({ }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("끄기"), fontSize = 13.sp) }
-            else OutlinedButton({ set(false) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("끄기"), fontSize = 13.sp) }
+            else PlainButton({ set(false) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("끄기"), fontSize = 13.sp) }
             if (on) OkButton({ }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("켜기"), fontSize = 13.sp) }
-            else OutlinedButton({ set(true) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("켜기"), fontSize = 13.sp) }
+            else PlainButton({ set(true) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("켜기"), fontSize = 13.sp) }
         }
     }
 }

@@ -44,17 +44,17 @@ struct IntroScreen: View {
                                         Button("↑") { Task { @MainActor in
                                             guard await needEdit("배 소개 순서를 변경합니다."), i > 0 else { return }
                                             var l = intro; l.swapAt(i, i - 1); save(b, l)
-                                        } }.buttonStyle(.bordered)
+                                        } }.buttonStyle(.mr)
                                         Button("↓") { Task { @MainActor in
                                             guard await needEdit("배 소개 순서를 변경합니다."), i < intro.count - 1 else { return }
                                             var l = intro; l.swapAt(i, i + 1); save(b, l)
-                                        } }.buttonStyle(.bordered)
+                                        } }.buttonStyle(.mr)
                                         Button { Task { @MainActor in
                                             guard await needEdit("배 소개에서 삭제합니다."),
                                                   await Say.ask(I18n.t("이 부분을 삭제할까요?"), ok: I18n.t("삭제"), warn: true) else { return }
                                             var l = intro; l.remove(at: i); save(b, l)
                                             if x.s("t") == "photo", let v = x.s("v") { Photos.drop([v]) }
-                                        } } label: { Text(I18n.t("삭제")).foregroundStyle(sem.red) }.buttonStyle(.bordered)
+                                        } } label: { Text(I18n.t("삭제")).foregroundStyle(sem.red) }.buttonStyle(.mr)
                                     }
                                 }
                             }
@@ -67,10 +67,10 @@ struct IntroScreen: View {
                                 Button(I18n.t(intro.isEmpty ? "소개글 쓰기" : "소개글 수정")) {
                                     Task { @MainActor in if await needEdit("배 소개글을 수정합니다.") { writing = true } }
                                 }.buttonStyle(.ok)
-                                Button("+ " + I18n.t("유튜브")) { Task { @MainActor in if await needEdit("배 소개에 추가합니다.") { video = true } } }.buttonStyle(.bordered)
+                                Button("+ " + I18n.t("유튜브")) { Task { @MainActor in if await needEdit("배 소개에 추가합니다.") { video = true } } }.buttonStyle(.mr)
                                 Spacer()
                             }.padding(.vertical, 14)
-                            HStack { Spacer(); Button(I18n.t("공개 설정 열기")) { pub = true }.buttonStyle(.bordered); Spacer() }.padding(.bottom, 14)
+                            HStack { Spacer(); Button(I18n.t("공개 설정 열기")) { pub = true }.buttonStyle(.mr); Spacer() }.padding(.bottom, 14)
                         } else {
                             Text(Rich.safe(I18n.t("수정하려면 <b>공개(publish)</b> 권한이 있어야 합니다.") + "\n" +
                                            I18n.t(Login.user != nil ? "등급 설정에서 권한을 켜 주세요." : "먼저 로그인해 주세요. (메뉴 › 로그인)"), nil))

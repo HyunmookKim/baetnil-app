@@ -70,12 +70,11 @@ struct WxView: View {
                     // 머리 — 옛 앱 .wxspots: 「현재 위치」 · 지점마다 하나(이름은 nameFor) · 「지점 관리」(편집 중일 때만)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
-                            Button(I18n.t("현재 위치")) { useGps() }.buttonStyle(.bordered).tint(p.id == "gps" ? Color.accentColor : Color.gray).font(.system(size: 16))
+                            Button(I18n.t("현재 위치")) { useGps() }.buttonStyle(OldTab(on: p.id == "gps", look: Store.shared.theme)).font(.system(size: 16))
                             ForEach(sp.list().map { J(o: $0) }) { s2 in
-                                Button(Names.nameFor(s2.s("name"))) { Spots.shared.pick(s2.id) }.buttonStyle(.bordered)
-                                    .tint(p.id == s2.id ? Color.accentColor : Color.gray).font(.system(size: 16))
+                                Button(Names.nameFor(s2.s("name"))) { Spots.shared.pick(s2.id) }.buttonStyle(OldTab(on: p.id == s2.id, look: Store.shared.theme)).font(.system(size: 16))
                             }
-                            if !st.locked { Button(I18n.t("지점 관리")) { page = "list" }.buttonStyle(.bordered).tint(.gray).font(.system(size: 16)) }
+                            if !st.locked { Button(I18n.t("지점 관리")) { page = "list" }.buttonStyle(.mr).font(.system(size: 16)) }
                         }
                     }
                     // 옛 wxUseGPS — 「현재 위치」 를 누르고 받는 동안
@@ -114,12 +113,12 @@ struct WxView: View {
                 } else if noYes {
                     Button { useGps() } label: { Text(I18n.t("동의하기")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.ok)
                 } else {
-                    Button { useGps() } label: { Text(I18n.t("현재 위치 다시 시도")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.bordered)
+                    Button { useGps() } label: { Text(I18n.t("현재 위치 다시 시도")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.mr)
                 }
                 // 옛 body.locked [onclick*="needEdit("] — 보기 전용이면 감춘다
                 if !st.locked { Button {
                     Task { @MainActor in if await needEdit("날씨 지점을 추가합니다.") { editing = nil; page = "pick" } }
-                } label: { Text(I18n.t("지점 직접 추가")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.bordered) }
+                } label: { Text(I18n.t("지점 직접 추가")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.mr) }
             }.padding(.top, 6)
         }.padding(16).frame(maxWidth: .infinity).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
     }
@@ -131,7 +130,7 @@ struct WxView: View {
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 Text(I18n.t("날씨를 불러오지 못했습니다.") + "\n" + I18n.t("인터넷 연결을 확인한 뒤 다시 시도해 주세요.")).foregroundStyle(Sem.cur.muted)
-                Button(I18n.t("다시 시도")) { Task { await Wx.shared.load(p.lat, p.lon, force: true) } }.buttonStyle(.bordered)
+                Button(I18n.t("다시 시도")) { Task { await Wx.shared.load(p.lat, p.lon, force: true) } }.buttonStyle(.mr)
             }
         }
     }
@@ -140,7 +139,7 @@ struct WxView: View {
         if !(w.wx?["w"] is [String: Any]) {
             HStack(spacing: 10) {
                 Text(I18n.t("날씨 데이터를 받지 못했습니다")).foregroundStyle(Sem.cur.muted)
-                Button(I18n.t("다시 시도")) { Task { await Wx.shared.load(p.lat, p.lon, force: true) } }.buttonStyle(.bordered)
+                Button(I18n.t("다시 시도")) { Task { await Wx.shared.load(p.lat, p.lon, force: true) } }.buttonStyle(.mr)
             }
         }
         if let h = Wx.ageH(w.wx) {
@@ -167,7 +166,7 @@ struct WxView: View {
             let d = Date(timeIntervalSince1970: ts / 1000)
             let comp = cal.dateComponents([.month, .day, .hour, .weekday], from: d)
             HStack {
-                Button("◀") { sel = max(0, i - 1) }.buttonStyle(.bordered)
+                Button("◀") { sel = max(0, i - 1) }.buttonStyle(.mr)
                 VStack(alignment: .leading, spacing: 2) {
                     let tv = Wx.tideAt(ts, tp)
                     Text("\(comp.month!)/\(comp.day!)(\(I18n.t(WD[(comp.weekday! + 5) % 7]))) \(String(format: "%02d", comp.hour!))" + I18n.t("시")
@@ -176,7 +175,7 @@ struct WxView: View {
                     if let s = sun(dayKey(cal, ts)) { Text(I18n.t("일출") + " " + s.0 + " · " + I18n.t("일몰") + " " + s.1).font(.footnote) }
                     Text(selLine(n)).font(.footnote)
                 }.frame(maxWidth: .infinity, alignment: .leading)
-                Button("▶") { sel = min(hours.count - 1, i + 1) }.buttonStyle(.bordered)
+                Button("▶") { sel = min(hours.count - 1, i + 1) }.buttonStyle(.mr)
             }.padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
             // ★ 옛 boatWxCard — 배 기준 경고 카드 (고른 시각으로 판단한다). 기준을 하나도 안 넣었으면 넣으라고 한 번 알려 준다
             // 옛 krCurrentKt — 조류예보(시계열)가 10km 안에 있으면 그것을 쓴다

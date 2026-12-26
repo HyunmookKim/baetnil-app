@@ -476,7 +476,7 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
                         mapOf("name" to rEsc(StowMv.nameOf(it)))), OldColor.of(0xD8F5E6, look))
                     else androidx.compose.ui.text.AnnotatedString(t("옮길 칸을 도면에서 눌러 주세요")),
                     Modifier.weight(1f, fill = false), color = OldColor.of(0x8FE0B4, look), fontSize = px(14f), textAlign = TextAlign.Center)
-                OutlinedButton({ StowMv.cancel() }, Modifier.padding(start = 8.dp)) { Text(t("취소")) }
+                PlainButton({ StowMv.cancel() }, Modifier.padding(start = 8.dp)) { Text(t("취소")) }
             }
         }
         if (ready && pic == null && !drawn) {
@@ -485,7 +485,7 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
                 Text(t("이 배의 평면도가 아직 없습니다."), color = OldColor.of(0x8A97A8, look), textAlign = TextAlign.Center)
                 Column(Modifier.widthIn(max = 280.dp).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (!locked) OkButton({ if (canEdit()) pick = "builtin" }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("기본 도면에서 선택")) }
-                    OutlinedButton({ if (canEdit()) pick = "lib" }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("공개 도면에서 선택")) }
+                    PlainButton({ if (canEdit()) pick = "lib" }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("공개 도면에서 선택")) }
                 }
             }
         } else {

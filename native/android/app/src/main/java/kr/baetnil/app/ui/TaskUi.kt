@@ -41,7 +41,7 @@ fun TaskRow(o: JsonObject, set: (JsonObject) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(t("담당"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(if (who.isNotEmpty()) Tasks.ownerName(boat, who) else t("없음"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-        if (Perm.can(boat, "task", "write")) OutlinedButton({ pick = true }) { Text(t("담당자 지정")) }
+        if (Perm.can(boat, "task", "write")) PlainButton({ pick = true }) { Text(t("담당자 지정")) }
     }
     if (pick) {
         PickList(o.s("name")?.ifEmpty { null } ?: t("정기점검"), whoOpts(boat), who) { v ->

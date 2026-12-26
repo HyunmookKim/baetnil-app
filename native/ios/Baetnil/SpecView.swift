@@ -123,7 +123,7 @@ struct SpecScreen: View {
                                 let v: Any = x.k == "none" ? false : x.k == "full" ? "full" : true
                                 if let nb = Pub.setPub(b, "spec", v) { st.saveBoat(nb) }
                             } label: { Text(I18n.t(x.name)).font(.system(size: 13)) }
-                            .buttonStyle(.bordered).tint(on ? Sem.cur.accent : .gray)
+                            .buttonStyle(OldTab(on: on, look: Store.shared.theme))
                         }
                     }
                 }
@@ -136,7 +136,7 @@ struct SpecScreen: View {
                         // 옛 saveSpecNow — 칸을 모두 한 번에 저장
                         Button(I18n.t("저장")) { saveAll(b) }.buttonStyle(.borderedProminent)
                         // 옛 refillWxLimits — 배 길이 · 선종으로 다시 계산 (직접 고친 값도 덮어쓴다)
-                        Button(I18n.t("날씨 한계값 다시 계산")) { refill(b) }.buttonStyle(.bordered)
+                        Button(I18n.t("날씨 한계값 다시 계산")) { refill(b) }.buttonStyle(.mr)
                         Spacer()
                     }.padding(.vertical, 8)
                     let note = "● " + I18n.t("표시된 칸은 <b>[날씨 한계값 다시 계산]</b> 을 누르면 배 길이·선종으로 <b>덮어써지는</b> 값입니다. 직접 입력하신 값도 바뀝니다.")

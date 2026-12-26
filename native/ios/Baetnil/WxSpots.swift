@@ -143,7 +143,7 @@ struct SpotPick: View {
                         SeaMap(st: st, pickMode: true, onPick: { picked = $0 }).frame(height: geo.size.height * 0.48)
                         Text(I18n.t("지도를 누르면 그 위치가 지정됩니다 · 끌어서 이동 · 두 손가락으로 확대")).foregroundStyle(Sem.cur.muted)
                         Button { gps(false) } label: { Text(I18n.t("현재 위치로")).font(.system(size: 16)).frame(minHeight: 52) }
-                            .buttonStyle(.bordered).frame(maxWidth: .infinity)
+                            .buttonStyle(.mr).frame(maxWidth: .infinity)
                         Spacer(minLength: 40)
                     }.padding(.horizontal, 12)
                 }

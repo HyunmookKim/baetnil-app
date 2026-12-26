@@ -205,7 +205,7 @@ fun AgreeScreen(onLegal: (String) -> Unit, onCancel: () -> Unit, onOk: () -> Uni
         // 옛 agreeAll — 다 켜져 있으면 다 끄고, 아니면 다 켠다
         val allBtn = { val on = !all; chk = chk.mapValues { on } }
         if (all) OkButton(allBtn, Modifier.fillMaxWidth()) { Text(t("모두 동의")) }
-        else OutlinedButton(allBtn, Modifier.fillMaxWidth()) { Text(t("모두 동의")) }
+        else PlainButton(allBtn, Modifier.fillMaxWidth()) { Text(t("모두 동의")) }
         val tog = { k: String -> chk = chk + (k to !chk[k]!!) }
         AgRow(chk["terms"]!!, t("이용약관"), true, { tog("terms") }) { onLegal("terms") }
         AgRow(chk["privacy"]!!, t("개인정보 수집·이용"), true, { tog("privacy") }) { onLegal("privacy") }
@@ -230,7 +230,7 @@ fun AgreeScreen(onLegal: (String) -> Unit, onCancel: () -> Unit, onOk: () -> Uni
         }
         val lbl = if (ok) t("동의하고 계속") else t("필수 항목에 동의해 주세요")
         if (ok) OkButton(go, Modifier.fillMaxWidth().padding(vertical = 14.dp).heightIn(min = 46.dp)) { Text(lbl, fontWeight = FontWeight.SemiBold) }
-        else OutlinedButton(go, Modifier.fillMaxWidth().padding(vertical = 14.dp).heightIn(min = 46.dp)) { Text(lbl, fontWeight = FontWeight.SemiBold) }
+        else PlainButton(go, Modifier.fillMaxWidth().padding(vertical = 14.dp).heightIn(min = 46.dp)) { Text(lbl, fontWeight = FontWeight.SemiBold) }
         Spacer(Modifier.height(24.dp))
     }
 }

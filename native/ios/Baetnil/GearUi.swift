@@ -75,7 +75,7 @@ private struct GBtn: View {
                         .foregroundStyle(k == "late" ? sem.red : k == "soon" ? sem.amber : k == "ok" ? sem.green : sem.muted)
                 }
             }.contentShape(Rectangle())
-        }.buttonStyle(.bordered)
+        }.buttonStyle(.mr)
     }
 }
 
@@ -156,7 +156,7 @@ struct GearPickRow: View {
         HStack(spacing: 6) {
             Text(I18n.t("장비")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
             if edit {
-                Button { pop = GPop(kind: "pick") } label: { Text(v).frame(maxWidth: .infinity, alignment: .leading) }.buttonStyle(.bordered)
+                Button { pop = GPop(kind: "pick") } label: { Text(v).frame(maxWidth: .infinity, alignment: .leading) }.buttonStyle(.mr)
             } else {
                 Text(shown).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -237,7 +237,7 @@ struct MlogLinks: View {
                     }
                 } label: {
                     Text(g.map { I18n.t(Gear.sysOf($0)) + " · " + Gear.label($0) } ?? I18n.t("선택 안 함")).frame(maxWidth: .infinity, alignment: .leading)
-                }.buttonStyle(.bordered)
+                }.buttonStyle(.mr)
             } else {
                 Text(g.map { Gear.label($0) } ?? "—").fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -273,7 +273,7 @@ struct HowBlock: View {
                     else { save(Gear.howSteps(box.o) + [J(o: ["v": "", "p": ""])]) }
                 } label: {
                     Text(I18n.tsub("+ 단계 추가 ({n}/{m})", ["n": steps.count, "m": Gear.HOW_MAX])).frame(maxWidth: .infinity)
-                }.buttonStyle(.bordered)
+                }.buttonStyle(.mr)
             }
         }
     }
@@ -334,7 +334,7 @@ private struct HowStep: View {
                     PhotoImg(src: p, want: 1600, crop: false).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 10))
                         .contentShape(Rectangle()).onTapGesture { view = ViewAt(id: 0) }
                     if edit {
-                        Button { onPhotoDel() } label: { Text(I18n.t("사진 삭제")).foregroundStyle(OldColor.of(0xE4756A, look)) }.buttonStyle(.bordered)
+                        Button { onPhotoDel() } label: { Text(I18n.t("사진 삭제")).foregroundStyle(OldColor.of(0xE4756A, look)) }.buttonStyle(.mr)
                     }
                 } else if edit {
                     PickBtns(onFiles: onPhoto)
@@ -343,9 +343,9 @@ private struct HowStep: View {
                     .font(.system(size: 17)).lineLimit(2...8).disabled(!edit)
                 if edit {
                     HStack(spacing: 6) {
-                        Button("↑") { onMove(-1) }.buttonStyle(.bordered)
-                        Button("↓") { onMove(1) }.buttonStyle(.bordered)
-                        Button { onDel() } label: { Text(I18n.t("삭제")).foregroundStyle(OldColor.of(0xE4756A, look)) }.buttonStyle(.bordered)
+                        Button("↑") { onMove(-1) }.buttonStyle(.mr)
+                        Button("↓") { onMove(1) }.buttonStyle(.mr)
+                        Button { onDel() } label: { Text(I18n.t("삭제")).foregroundStyle(OldColor.of(0xE4756A, look)) }.buttonStyle(.mr)
                     }
                 }
             }
@@ -372,7 +372,7 @@ struct MlogList: View {
             if edit {
                 Button { add(id) } label: {
                     Text(I18n.t(repair ? "+ 정비수첩에 수리 방법 기록" : "+ 정비수첩에 작업 방법 기록")).frame(maxWidth: .infinity)
-                }.buttonStyle(.bordered)
+                }.buttonStyle(.mr)
             }
         }
         .sheet(item: $pop) { p in GRec(p: p) { pop = nil } }
@@ -416,7 +416,7 @@ struct GearStateRow: View {
             if edit {
                 Button { pop = GPop(kind: "pick") } label: {
                     Text(txt).fontWeight(.bold).foregroundStyle(col).frame(maxWidth: .infinity, alignment: .leading)
-                }.buttonStyle(.bordered)
+                }.buttonStyle(.mr)
             } else {
                 Text(txt).fontWeight(.bold).foregroundStyle(col).frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -495,7 +495,7 @@ struct GearLinks: View {
         VStack(alignment: .leading, spacing: 6) {
             // 옛 gearBody — 보기 전용이면 설명서 칸 대신 [설명서 열기]
             if !edit, !man.isEmpty, let u = URL(string: man), u.scheme == "http" || u.scheme == "https" {
-                Link(destination: u) { Text(I18n.t("설명서 열기")) }.buttonStyle(.bordered)
+                Link(destination: u) { Text(I18n.t("설명서 열기")) }.buttonStyle(.mr)
             }
             if !mts.isEmpty { maintList(mts) }
             if !rps.isEmpty { repairList(rps) }
@@ -615,8 +615,8 @@ private struct GearTie: View {
             Text(I18n.t("선택한 것만 연결합니다. 연결한 뒤에도 되돌릴 수 있습니다.")).font(.subheadline).foregroundStyle(Sem.cur.muted)
             // ★ 「모두 선택」 은 후보 칸만 건드린다 (찾기 칸은 하나씩 고르는 자리)
             HStack(spacing: 6) {
-                Button(I18n.t("모두 선택")) { for c in cs { picked[c.key] = true } }.buttonStyle(.bordered)
-                Button(I18n.t("선택 해제")) { for c in cs { picked[c.key] = false } }.buttonStyle(.bordered)
+                Button(I18n.t("모두 선택")) { for c in cs { picked[c.key] = true } }.buttonStyle(.mr)
+                Button(I18n.t("선택 해제")) { for c in cs { picked[c.key] = false } }.buttonStyle(.mr)
             }
             ForEach(cs, id: \.key) { c in tieRow(c) }
         }
@@ -738,7 +738,7 @@ struct GearActs: View {
         else { GRec(p: p) { pop = nil } }
     }
     private func wide(_ label: String, _ act: @escaping () -> Void) -> some View {
-        Button { act() } label: { Text(I18n.t(label)).frame(maxWidth: .infinity) }.buttonStyle(.bordered)
+        Button { act() } label: { Text(I18n.t(label)).frame(maxWidth: .infinity) }.buttonStyle(.mr)
     }
     // 옛 앱 gearReplace — 지난 장비는 지우지 않고 「교체 이력」 에 남긴다. 점검 · 부품 · 계통 · 종류 · 도면 핀은 새것으로 옮긴다
     private func replace() {

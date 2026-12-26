@@ -54,15 +54,15 @@ fun IntroPage(boatId: String, onClose: () -> Unit) {
                     Blocks(listOf(x))
                     // ★ 보기 전용일 때는 손대는 단추를 감춘다
                     if (!locked) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-                        OutlinedButton({ scope.launch {
+                        PlainButton({ scope.launch {
                             if (!needEdit("배 소개 순서를 변경합니다.") || i == 0) return@launch
                             save(intro.toMutableList().also { val k = it[i]; it[i] = it[i - 1]; it[i - 1] = k })
                         } }) { Text("↑") }
-                        OutlinedButton({ scope.launch {
+                        PlainButton({ scope.launch {
                             if (!needEdit("배 소개 순서를 변경합니다.") || i >= intro.size - 1) return@launch
                             save(intro.toMutableList().also { val k = it[i]; it[i] = it[i + 1]; it[i + 1] = k })
                         } }) { Text("↓") }
-                        OutlinedButton({ scope.launch {
+                        PlainButton({ scope.launch {
                             if (!needEdit("배 소개에서 삭제합니다.")) return@launch
                             if (!Say.ask(t("이 부분을 삭제할까요?"), ok = t("삭제"), warn = true)) return@launch
                             save(intro.filterIndexed { j, _ -> j != i })
@@ -72,9 +72,9 @@ fun IntroPage(boatId: String, onClose: () -> Unit) {
                 }
             }
             if (!locked) Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                OutlinedButton({ scope.launch { if (needEdit("배 소개에 추가합니다.")) add = "text" } }) { Text(t("+ 글")) }
-                OutlinedButton({ scope.launch { if (needEdit("배 소개에 추가합니다.")) picker.album() } }) { Text(t("+ 사진")) }
-                OutlinedButton({ scope.launch { if (needEdit("배 소개에 추가합니다.")) add = "video" } }) { Text(t("+ 유튜브")) }
+                PlainButton({ scope.launch { if (needEdit("배 소개에 추가합니다.")) add = "text" } }) { Text(t("+ 글")) }
+                PlainButton({ scope.launch { if (needEdit("배 소개에 추가합니다.")) picker.album() } }) { Text(t("+ 사진")) }
+                PlainButton({ scope.launch { if (needEdit("배 소개에 추가합니다.")) add = "video" } }) { Text(t("+ 유튜브")) }
             }
             Spacer(Modifier.height(40.dp))
         }
@@ -131,8 +131,8 @@ private fun IntroText(onClose: () -> Unit, onOk: (List<JsonObject>) -> Unit) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton({ picker.cam() }) { Text(t("촬영")) }
-                OutlinedButton({ picker.album() }) { Text(t("앨범")) }
+                PlainButton({ picker.cam() }) { Text(t("촬영")) }
+                PlainButton({ picker.album() }) { Text(t("앨범")) }
             }
             if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
             Spacer(Modifier.height(40.dp))

@@ -56,7 +56,7 @@ fun PlanNotiBox(o: JsonObject, set: (JsonObject) -> Unit) {
             Text(t("출항 예정 알림"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(if (n > 0) I18n.tsub("{n}명에게 · {when}", mapOf("n" to n.toString(), "when" to PlanNoti.beforeName(d.before))) else t("선택한 사람이 없습니다"),
                 Modifier.weight(1f), color = grey)
-            OutlinedButton({ pick = Pick("noti", d.who) }) { Text(t("알릴 사람 선택")) }
+            PlainButton({ pick = Pick("noti", d.who) }) { Text(t("알릴 사람 선택")) }
         }
         if (n > 0) {
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -66,7 +66,7 @@ fun PlanNotiBox(o: JsonObject, set: (JsonObject) -> Unit) {
                         val on = h == d.before
                         // 옛 planSetBefore
                         val go = { val no = PlanNoti.with(o, before = h); set(no); scope.launch { planPersist(no) }; Unit }
-                        if (on) OkButton(go) { Text(PlanNoti.beforeName(h)) } else OutlinedButton(go) { Text(PlanNoti.beforeName(h)) }
+                        if (on) OkButton(go) { Text(PlanNoti.beforeName(h)) } else PlainButton(go) { Text(PlanNoti.beforeName(h)) }
                     }
                 }
             }
@@ -115,7 +115,7 @@ fun CrewPickRow(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(t("선장"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (edit) Box(Modifier.weight(1f)) {
-                OutlinedButton({ open = true }, Modifier.fillMaxWidth()) { Text(nameOf(sk)) }
+                PlainButton({ open = true }, Modifier.fillMaxWidth()) { Text(nameOf(sk)) }
                 DropdownMenu(open, { open = false }) {
                     list.forEach { m -> DropdownMenuItem({ Text(m.name) }, { open = false; set(JsonObject(o + ("skipper" to JsonPrimitive(m.uid)))) }) }
                 }
@@ -170,7 +170,7 @@ private fun WhoPicker(o: JsonObject, start: Pick, onClose: () -> Unit, onDone: (
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(t("모집 글에 댓글을 남긴 분들입니다"), Modifier.weight(1f), color = grey)
                             // 옛 planWhoRide
-                            OutlinedButton({ scope.launch {
+                            PlainButton({ scope.launch {
                                 val arr = PlanNoti.ride(o)
                                 if (arr.isEmpty()) { Say.tell(t("같이 타기에 신청한 분이 없습니다.")); return@launch }
                                 val n = add(arr)
@@ -183,9 +183,9 @@ private fun WhoPicker(o: JsonObject, start: Pick, onClose: () -> Unit, onDone: (
                         sets.forEach { x ->
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(x.name + "  · " + I18n.tsub("{n}명", mapOf("n" to x.who.size.toString())), Modifier.weight(1f))
-                                OutlinedButton({ add(x.who) }) { Text(t("추가")) }
+                                PlainButton({ add(x.who) }) { Text(t("추가")) }
                                 // 옛 planWhoDelSet
-                                if (!locked) OutlinedButton({ scope.launch {
+                                if (!locked) PlainButton({ scope.launch {
                                     if (!Say.ask(I18n.tsub("묶음 '{name}' 을 지울까요?", mapOf("name" to x.name)), ok = t("삭제"), warn = true)) return@launch
                                     val b = boat ?: return@launch
                                     PlanNoti.setDel(b, x.id)?.let { Store.saveBoat(it) }
@@ -202,9 +202,9 @@ private fun WhoPicker(o: JsonObject, start: Pick, onClose: () -> Unit, onDone: (
                         }
                     }
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                        OutlinedButton({ who = emptyList() }) { Text(t("선택 해제")) }
+                        PlainButton({ who = emptyList() }) { Text(t("선택 해제")) }
                         // 옛 planWhoSaveSet
-                        OutlinedButton({ if (who.isEmpty()) Say.tell(t("먼저 사람을 선택해 주세요.")) else saveAsk = true }) { Text(t("이대로 그룹으로 저장")) }
+                        PlainButton({ if (who.isEmpty()) Say.tell(t("먼저 사람을 선택해 주세요.")) else saveAsk = true }) { Text(t("이대로 그룹으로 저장")) }
                     }
                     Spacer(Modifier.height(40.dp))
                 }

@@ -105,18 +105,18 @@ fun RosterScreen(boatId: String, onClose: () -> Unit) {
                 if (seeDues && Crew.duesDue(b, m.uid)) bits.add(t("회비 미납"))
                 MemRow(m, bits.joinToString(" · ").ifEmpty { t("기록 없음") }) {
                     // ★ 4.137 — 명부에서 그 사람 소개를 연다. 여기가 사람을 만나는 자리다.
-                    OutlinedButton({ prof = m }) { Text(t("소개@@남")) }
-                    if (editD && !locked) OutlinedButton({
+                    PlainButton({ prof = m }) { Text(t("소개@@남")) }
+                    if (editD && !locked) PlainButton({
                         scope.launch { if (needEdit("회비 설정을 바꿉니다.")) edit = m }
                     }) { Text(t("기록@@회비")) }
                     if (canMem && Crew.canTouchMember(b, m.uid) && !locked) {
-                        OutlinedButton({
+                        PlainButton({
                             scope.launch {
                                 if (!needEdit("이 사람의 등급을 변경합니다.")) return@launch
                                 if (Crew.lower(b).isEmpty()) Say.tell(t("부여할 수 있는 등급이 없습니다")) else rank = m
                             }
                         }) { Text(t("등급")) }
-                        OutlinedButton({ scope.launch { removeUI(b, m) } }) { Text(t("내보내기"), color = LocalSem.current.red) }
+                        PlainButton({ scope.launch { removeUI(b, m) } }) { Text(t("내보내기"), color = LocalSem.current.red) }
                     }
                 }
             }
@@ -238,7 +238,7 @@ fun RanksScreen(boatId: String, onClose: () -> Unit) {
                         OChip(I18n.tsub("{n}명", mapOf("n" to n)))
                         Spacer(Modifier.weight(1f))
                         if (((own && Crew.myPos(b) == 0) || (!own && Crew.canTouchRank(b, id))) && !locked)
-                            OutlinedButton({ open = id }) { Text(t("수정")) }
+                            PlainButton({ open = id }) { Text(t("수정")) }
                     }
                     Text(Crew.summary(r), fontSize = 13.sp, color = LocalSem.current.muted)
                 }
@@ -309,7 +309,7 @@ private fun RankEdit(boatId: String, id: String, onClose: () -> Unit) {
                     }
                 }
             }
-            if (!own && !locked) OutlinedButton({
+            if (!own && !locked) PlainButton({
                 scope.launch {
                     if (!needEdit("등급을 삭제합니다.")) return@launch
                     val cnt = Crew.memberCount(b, id)
@@ -366,7 +366,7 @@ fun JoinReqsScreen(boatId: String, onClose: () -> Unit) {
                                     if (needEdit("참여 신청을 받습니다.")) take = v
                                 }
                             }) { Text(t("수락")) }
-                            OutlinedButton({
+                            PlainButton({
                                 scope.launch {
                                     if (!Say.ask(t("이 신청을 거절할까요?"), t("거절하기"), warn = true)) return@launch
                                     runCatching { Crew.close(v.s("id") ?: "", "rejected") }
@@ -414,7 +414,7 @@ fun CrewInfoRows(b: JsonObject) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(t("참여 코드"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(id, Modifier.weight(1f), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        OutlinedButton({
+        PlainButton({
             val ok = runCatching {
                 (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("code", id))
             }.isSuccess
@@ -425,7 +425,7 @@ fun CrewInfoRows(b: JsonObject) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(t("신청 받기"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(t(if (open) "받는 중" else "받지 않음"), Modifier.weight(1f))
-        if (Perm.can(b, "members", "write") && !locked) OutlinedButton({
+        if (Perm.can(b, "members", "write") && !locked) PlainButton({
             scope.launch {
                 if (!needEdit("참여 신청 받기를 켜거나 끕니다.")) return@launch
                 Store.saveBoat(JsonObject(b + ("openJoin" to JsonPrimitive(!open))))
@@ -450,7 +450,7 @@ fun CrewInfoRows(b: JsonObject) {
             if (m.me) OChip(t("나"))
             OChip(m.rankName)
             Spacer(Modifier.weight(1f))
-            if (Crew.canTouchMember(b, m.uid) && !locked) OutlinedButton({
+            if (Crew.canTouchMember(b, m.uid) && !locked) PlainButton({
                 scope.launch {
                     if (!needEdit("이 사람의 등급을 변경합니다.")) return@launch
                     if (Crew.lower(b).isEmpty()) Say.tell(t("부여할 수 있는 등급이 없습니다")) else who = m
@@ -474,7 +474,7 @@ private fun MemberEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(t("이 사람의 등급"), fontSize = 13.sp, color = LocalSem.current.muted)
             PickField("등급", rankOpts(b), role) { role = it }
-            OutlinedButton({
+            PlainButton({
                 crewScope.launch {
                     if (!Say.ask(I18n.tsub("'{name}' 을(를) 이 배에서 내보낼까요?", mapOf("name" to m.name)) + "\n\n" +
                             t("상대방은 더 이상 이 배의 기록을 볼 수 없습니다."), t("내보내기"), warn = true)) return@launch

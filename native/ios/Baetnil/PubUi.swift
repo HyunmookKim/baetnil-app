@@ -70,7 +70,7 @@ struct PubGateBox: View {
                             Say.tell(I18n.tsub("{name} 공개를 켰습니다. 잠시 뒤 남의 배에 실립니다.", ["name": nm]), kind: "good")
                         }
                     } label: { Text(I18n.tsub("{name} 공개 켜기", ["name": nm])) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.mr)
                 }
             }.padding(.bottom, 4)
         }
@@ -204,12 +204,12 @@ struct BoatPubRows: View {
             HStack {
                 Text(I18n.t("배 둘러보기")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
                 Text(I18n.t(Pub.isPublic(b) ? "켜짐" : "꺼짐")).frame(maxWidth: .infinity, alignment: .leading)
-                if canPub { Button(I18n.t("배 공개 설정"), action: onPublish).buttonStyle(.bordered) }
+                if canPub { Button(I18n.t("배 공개 설정"), action: onPublish).buttonStyle(.mr) }
             }
             HStack {
                 Text(I18n.t("영업용")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
                 Text(I18n.t(biz ? "영업용 배입니다" : "개인 배입니다")).frame(maxWidth: .infinity, alignment: .leading)
-                if canPub && !st.locked { Button(I18n.t(biz ? "개인용으로 전환" : "영업용으로 전환")) { PubUi.setBiz(b, !biz) }.buttonStyle(.bordered) }   // 옛 .edt
+                if canPub && !st.locked { Button(I18n.t(biz ? "개인용으로 전환" : "영업용으로 전환")) { PubUi.setBiz(b, !biz) }.buttonStyle(.mr) }   // 옛 .edt
             }
             Text(Rich.safe(I18n.t(biz ? "커뮤니티 <b>배 둘러보기 › 영업</b> 에 게시되어 있습니다. 손님이 검색해 볼 수 있습니다."
                 : "낚싯배·유어선·체험처럼 손님을 받는 배라면 켜 주세요. <b>배 둘러보기 › 영업</b> 에 게시됩니다.") + "<br>"
@@ -327,7 +327,7 @@ private struct LvButton: View {
     let label: String; let on: Bool; let go: () -> Void
     var body: some View {
         if on { Button(action: go) { Text(label).font(.system(size: 13)) }.buttonStyle(.ok) }
-        else { Button(action: go) { Text(label).font(.system(size: 13)) }.buttonStyle(.bordered) }
+        else { Button(action: go) { Text(label).font(.system(size: 13)) }.buttonStyle(.mr) }
     }
 }
 

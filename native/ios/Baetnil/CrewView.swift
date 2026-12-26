@@ -34,7 +34,7 @@ struct CrewTabs: View {
                             } else if k == "board" && !Perm.can(b, "board", "view") {
                                 Say.tell(I18n.t("게시판을 볼 권한이 없습니다"))
                             } else { onOpen(k) }
-                        }.buttonStyle(.bordered)
+                        }.buttonStyle(.mr)
                     }
                 }
             }
@@ -130,11 +130,11 @@ struct RosterScreen: View {
             ForEach(Crew.rows(b)) { m in
                 MemRow(m: m, sub: bits(b, m, seeDues)) {
                     // ★ 4.137 — 명부에서 그 사람 소개를 연다. 여기가 사람을 만나는 자리다.
-                    Button(I18n.t("소개@@남")) { prof = m }.buttonStyle(.bordered)
+                    Button(I18n.t("소개@@남")) { prof = m }.buttonStyle(.mr)
                     if editD && !locked {
                         Button(I18n.t("기록@@회비")) {
                             Task { if await needEdit("회비 설정을 바꿉니다.") { edit = m } }
-                        }.buttonStyle(.bordered)
+                        }.buttonStyle(.mr)
                     }
                     if canMem && Crew.canTouchMember(b, m.uid) && !locked {
                         Button(I18n.t("등급")) {
@@ -142,10 +142,10 @@ struct RosterScreen: View {
                                 if !(await needEdit("이 사람의 등급을 변경합니다.")) { return }
                                 if Crew.lower(b).isEmpty { Say.tell(I18n.t("부여할 수 있는 등급이 없습니다")) } else { rank = m }
                             }
-                        }.buttonStyle(.bordered)
+                        }.buttonStyle(.mr)
                         Button { Task { await crewRemove(b, m) } } label: {
                             Text(I18n.t("내보내기")).foregroundStyle(Sem.cur.red)
-                        }.buttonStyle(.bordered)
+                        }.buttonStyle(.mr)
                     }
                 }
             }
@@ -318,7 +318,7 @@ struct RanksScreen: View {
                         OChip(s: I18n.tsub("{n}명", ["n": Crew.memberCount(b, r.id)]))
                         Spacer()
                         if ((own && Crew.myPos(b) == 0) || (!own && Crew.canTouchRank(b, r.id))) && !locked {
-                            Button(I18n.t("수정")) { open = r.id }.buttonStyle(.bordered)
+                            Button(I18n.t("수정")) { open = r.id }.buttonStyle(.mr)
                         }
                     }
                     Text(Crew.summary(r)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
@@ -370,7 +370,7 @@ private struct RankEdit: View {
                                 if !(await needEdit("등급 이름을 바꿉니다.")) { return }
                                 if let nb = Crew.renameRank(b, id, name) { st.saveBoat(nb) }
                             }
-                        }.buttonStyle(.bordered)
+                        }.buttonStyle(.mr)
                     }
                 }
             }
@@ -423,7 +423,7 @@ private struct RankEdit: View {
                     }
                 } label: {
                     Text(I18n.t("이 등급 삭제")).frame(maxWidth: .infinity)
-                }.buttonStyle(.bordered).padding(.vertical, 14)
+                }.buttonStyle(.mr).padding(.vertical, 14)
             }
         }.padding(.horizontal, 16)
     }
@@ -512,7 +512,7 @@ struct JoinReqsScreen: View {
                             try? await Crew.close(v.id, "rejected")
                             ver += 1
                         }
-                    } label: { Text(I18n.t("거절")).foregroundStyle(Sem.cur.red) }.buttonStyle(.bordered)
+                    } label: { Text(I18n.t("거절")).foregroundStyle(Sem.cur.red) }.buttonStyle(.mr)
                 }
             }
         }.padding(.vertical, 8)
@@ -534,7 +534,7 @@ struct CrewInfoRows: View {
                 Button(I18n.t("복사")) {
                     UIPasteboard.general.string = b.id
                     Say.tell(I18n.t("참여 코드를 복사했습니다.\n\n") + b.id, kind: "good")
-                }.buttonStyle(.bordered)
+                }.buttonStyle(.mr)
             }
             HStack {
                 Text(I18n.t("신청 받기")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
@@ -545,7 +545,7 @@ struct CrewInfoRows: View {
                             if !(await needEdit("참여 신청 받기를 켜거나 끕니다.")) { return }
                             st.saveBoat(b.with(["openJoin": !open]))
                         }
-                    }.buttonStyle(.bordered)
+                    }.buttonStyle(.mr)
                 }
             }
             Text(Rich.safe(I18n.t("함께 관리할 사람에게 참여 코드를 알려 주세요.") + "<br>"
@@ -573,7 +573,7 @@ struct CrewInfoRows: View {
                                     if !(await needEdit("이 사람의 등급을 변경합니다.")) { return }
                                     if Crew.lower(b).isEmpty { Say.tell(I18n.t("부여할 수 있는 등급이 없습니다")) } else { who = m }
                                 }
-                            }.buttonStyle(.bordered)
+                            }.buttonStyle(.mr)
                         }
                     }
                 }
