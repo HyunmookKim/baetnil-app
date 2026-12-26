@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #704
+워크플로: iOS build check (ios-check) #705
 결과: success
-커밋: 6368412 새 앱: 회원명부 줄 「회비 미납」 만 옛 .due 빨강 (#FF9A8A) (두 앱)
-시작: 2026-12-26T09:49:54Z · 끝: 2026-12-26T09:54:34Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51930548238
+커밋: 26eaf4d 새 앱: 계정 삭제 화면 묶음 이름 옛 .mrsecthead (10.5px 600 .15em #7C93A8) · 안내 글 .…
+시작: 2026-12-26T10:49:45Z · 끝: 2026-12-26T11:04:18Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51937010887
 
 ── 작업: build → success
   1. Set up job → success
