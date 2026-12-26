@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #327
+워크플로: 새 앱 빌드 (native-build) #328
 결과: success
-커밋: 3c6167e 새 앱: 작은 단추 .minib 를 옛 마지막 규칙 색으로 (유리 바탕 · 안쪽 선, blu = .tab.on, red #F…
-시작: 2026-12-26T08:58:34Z · 끝: 2026-12-26T09:19:08Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51925005916
+커밋: 2c42994 새 앱: 제원 [저장](.mrbtn.big.ok) · [날씨 한계값 다시 계산](.mrbtn.big) 옛 모양 (두 앱)
+시작: 2026-12-26T09:20:47Z · 끝: 2026-12-26T09:39:49Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51927441243
 
 ── 작업: ios → success
   1. Set up job → success
