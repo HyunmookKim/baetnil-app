@@ -196,6 +196,18 @@ struct ListFootV: View {
 }
 
 // ★ 글 한 줄 — 목록과 찾은 결과가 같은 모양이어야 한다. 한 군데서 그린다 (옛 앱 talkRow)
+/// 옛 .tnum — 댓글 수(파랑) · 도움됐어요 수(.good 초록) 작은 네모
+struct TNum: View {
+    let s: String; var good = false
+    @ObservedObject private var st = Store.shared
+    var body: some View {
+        Text(s).font(.system(size: 10)).foregroundStyle(OldColor.of(good ? 0x8EE6B4 : 0xBFE6FF, st.theme))
+            .padding(.horizontal, 5).frame(minHeight: 14)
+            .background(RoundedRectangle(cornerRadius: 7).fill(OldColor.of(good ? 0x143A2A : 0x1A4A7A, st.theme)))
+            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(OldColor.of(0x2A6AA0, st.theme), lineWidth: 1))
+    }
+}
+
 private struct TalkRowV: View {
     let po: J
     @ObservedObject private var tr = Tr.shared
@@ -208,23 +220,25 @@ private struct TalkRowV: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
                 OChip(s: Talk.kindName(po.s("kind")))
-                Text(t0.isEmpty ? I18n.t("(제목 없음)") : t0).fontWeight(.bold).lineLimit(2)
+                // 옛 .fname{14.5px; 700; #dfe8f2}
+                Text(t0.isEmpty ? I18n.t("(제목 없음)") : t0).font(.system(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme)).lineLimit(2)
                 if let rd {
                     if dim { OChip(s: I18n.t("마감")) }
                     else { OChip(s: I18n.tsub("{n}자리", ["n": max(1, Int(Pub.num(rd["n"]) ?? 1))]), kind: "good") }
                 }
-                if n > 0 { Text("\(n)").font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
-                if ln > 0 { Text("\(ln)").font(.system(size: 13)).foregroundStyle(Sem.cur.green) }
+                if n > 0 { TNum(s: "\(n)") }
+                if ln > 0 { TNum(s: "\(ln)", good: true) }
                 if Talk.isHidden(po) { OChip(s: I18n.t("숨김"), kind: "notice") }
             }
             // ★ 8d — 글쓴이 이름을 누르면 그 사람의 프로필 (옛 앱 talkRow whoLink)
             HStack(spacing: 0) {
-                WhoOf(x: po, size: 13, weight: .regular).foregroundStyle(Sem.cur.muted)
-                Text(talkMeta(po)).font(.system(size: 13)).foregroundStyle(Sem.cur.muted).lineLimit(1)
+                // 옛 .fsub{12px; #8a97a8}
+                WhoOf(x: po, size: 12, weight: .regular).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
+                Text(talkMeta(po)).font(.system(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme)).lineLimit(1)
             }
         }
         .opacity(dim ? 0.5 : 1)
-        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 10).contentShape(Rectangle())
+        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 11).contentShape(Rectangle())
     }
 }
 

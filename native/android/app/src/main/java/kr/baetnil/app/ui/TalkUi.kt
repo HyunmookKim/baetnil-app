@@ -260,27 +260,38 @@ private fun TalkRow(po: JsonObject, onOpen: () -> Unit) {
     val dim = Talk.rideDim(rd)
     val n = cmtCount(po)
     val ln = likeN(po)
-    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 14.dp, vertical = 10.dp),
+    // 옛 .fleet{padding:11px 12px} · .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8; 위 3}
+    val look = lookOf(Store.theme.collectAsState().value)
+    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 11.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
         val a = if (dim) 0.5f else 1f
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OChip(Talk.kindName(po.s("kind")))
-            Text(Tr.row("community", id, "title", po.s("title")).ifEmpty { t("(제목 없음)") }, fontWeight = FontWeight.Bold, maxLines = 2,
-                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false), color = LocalContentColor.current.copy(alpha = a))
+            Text(Tr.row("community", id, "title", po.s("title")).ifEmpty { t("(제목 없음)") }, fontWeight = FontWeight.Bold, maxLines = 2, fontSize = 14.5.sp,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false), color = OldColor.of(0xDFE8F2, look).copy(alpha = a))
             if (rd != null) {
                 if (dim) OChip(t("마감"))
                 else OChip(I18n.tsub("{n}자리", mapOf("n" to ((rd["n"] as? JsonPrimitive)?.doubleOrNull?.toInt()?.takeIf { it > 0 } ?: 1))), "good")
             }
-            if (n > 0) Text("$n", fontSize = 13.sp, color = sem.muted)
-            if (ln > 0) Text("$ln", fontSize = 13.sp, color = sem.green)
+            if (n > 0) TNum(n.toString())
+            if (ln > 0) TNum(ln.toString(), good = true)
             if (Talk.isHidden(po)) OChip(t("숨김"), "notice")
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            WhoOf(po, 13.sp, FontWeight.Normal)
+            WhoOf(po, 12.sp, FontWeight.Normal)
             Text(listOf(po.s("boatName") ?: "", Place.text(po)).filter { it.isNotEmpty() }.joinToString("") { " · $it" } +
-                " · " + day10(po), fontSize = 13.sp, color = sem.muted.copy(alpha = a))
+                " · " + day10(po), fontSize = 12.sp, color = OldColor.of(0x8A97A8, look).copy(alpha = a))
         }
     }
+}
+
+/** 옛 .tnum — 댓글 수(파랑) · 도움됐어요 수(.good 초록) 작은 네모 */
+@Composable
+fun TNum(s: String, good: Boolean = false) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(7.dp)
+    Text(s, Modifier.background(OldColor.of(if (good) 0x143A2A else 0x1A4A7A, look), sh).border(1.dp, OldColor.of(0x2A6AA0, look), sh)
+        .padding(horizontal = 5.dp), fontSize = 10.sp, lineHeight = 14.sp, color = OldColor.of(if (good) 0x8EE6B4 else 0xBFE6FF, look))
 }
 
 // ── 글 하나 (옛 앱 openTalk)
