@@ -78,7 +78,7 @@ struct SpotList: View {
                     // 옛 앱 wxEditSpot — 홈포트에서 저절로 생긴 지점은 배 정보를 고쳐야 바뀐다
                     if auto { Say.tell(I18n.t("홈포트에서 자동으로 만들어진 지점입니다.\n\n메뉴 › 계류장 › 기본정보에서 홈포트를 수정하면 함께 바뀝니다."), big: true) }
                     else { onEdit(s2) }
-                } label: { Text(I18n.t("수정")).font(.bt(size: 16)).frame(minHeight: 44) }.buttonStyle(.borderless)
+                } label: { Text(I18n.t("수정")) }.buttonStyle(MiniStyle(blu: true))      // 옛 .minib.blu
                 Button {
                     if auto {
                         Say.tell(I18n.t("홈포트에서 자동으로 만들어진 지점입니다.\n\n삭제해도 배를 열면 다시 생깁니다.\n")
@@ -90,7 +90,7 @@ struct SpotList: View {
                                              ok: I18n.t("삭제"), warn: true) { Spots.shared.delete(id) }
                         }
                     }
-                } label: { Text(I18n.t("삭제")).font(.bt(size: 16)).foregroundStyle(Sem.cur.red).frame(minHeight: 44) }.buttonStyle(.borderless)
+                } label: { Text(I18n.t("삭제")) }.buttonStyle(MiniStyle(red: true))      // 옛 .minib.red
             }
         }
         .padding(12).background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))

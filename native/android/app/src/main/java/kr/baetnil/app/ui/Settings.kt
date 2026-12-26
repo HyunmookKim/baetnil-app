@@ -167,9 +167,10 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                                 (if (yr != null) " · " + yr + t("년") else ""), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (b.s("id") == cur) Text(t("보는 중"), fontSize = 12.sp)
-                        TextButton({ Store.pick(b.s("id")!!); page = "info:" + b.s("id") }) { Text(t("정보")) }
+                        // 옛 .fbtns — [정보](.minib.blu) · [삭제](.minib.red)
+                        MiniBtn(t("정보"), blu = true) { Store.pick(b.s("id")!!); page = "info:" + b.s("id") }
                         // 옛 openFleet — 선주에게만 [삭제]. class edt 라 보기 전용이면 감춰진다 (옛 body.locked .edt)
-                        if (kr.baetnil.app.data.BoatDel.canDel(b) && !lockedNow) TextButton({ askDel(b) }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
+                        if (kr.baetnil.app.data.BoatDel.canDel(b) && !lockedNow) { Spacer(Modifier.width(6.dp)); MiniBtn(t("삭제"), red = true) { askDel(b) } }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

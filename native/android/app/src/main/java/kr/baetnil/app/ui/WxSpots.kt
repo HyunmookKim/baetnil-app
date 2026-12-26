@@ -74,19 +74,21 @@ fun SpotList(locked: Boolean, curId: String?, spots: List<JsonObject>, onBack: (
                             fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (!locked) {
-                        TextButton({
+                        // 옛 .fbtns — [수정](.minib.blu) · [삭제](.minib.red)
+                        MiniBtn(t("수정"), blu = true) {
                             // 옛 앱 wxEditSpot — 홈포트에서 저절로 생긴 지점은 배 정보를 고쳐야 바뀐다
                             if (auto) Say.tell(t("홈포트에서 자동으로 만들어진 지점입니다.\n\n메뉴 › 계류장 › 기본정보에서 홈포트를 수정하면 함께 바뀝니다."), big = true)
                             else onEdit(s2)
-                        }, Modifier.heightIn(min = 48.dp)) { Text(t("수정"), fontSize = 16.sp, color = MaterialTheme.colorScheme.primary) }
-                        TextButton({
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        MiniBtn(t("삭제"), red = true) {
                             if (auto) Say.tell(t("홈포트에서 자동으로 만들어진 지점입니다.\n\n삭제해도 배를 열면 다시 생깁니다.\n") +
                                 t("삭제하시려면 메뉴 › 계류장 › 기본정보에서 홈포트 위치를 비워 주세요."), big = true)
                             else scope.launch {
                                 if (Say.ask(tsub("'{name}' 지점을 지울까요?", mapOf("name" to (s2.s("name") ?: ""))) + "\n\n" +
                                         t("날씨 기록은 삭제되지 않습니다."), ok = t("삭제"), warn = true)) Spots.delete(id)
                             }
-                        }, Modifier.heightIn(min = 48.dp)) { Text(t("삭제"), fontSize = 16.sp, color = sem.red) }
+                        }
                     }
                 } }
             }
