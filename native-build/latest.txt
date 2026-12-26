@@ -1,15 +1,11 @@
-워크플로: 새 앱 빌드 (native-build) #328
-결과: success
-커밋: 2c42994 새 앱: 제원 [저장](.mrbtn.big.ok) · [날씨 한계값 다시 계산](.mrbtn.big) 옛 모양 (두 앱)
-시작: 2026-12-26T09:20:47Z · 끝: 2026-12-26T09:39:49Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51927441243
+워크플로: 새 앱 빌드 (native-build) #329
+결과: failure
+커밋: 6368412 새 앱: 회원명부 줄 「회비 미납」 만 옛 .due 빨강 (#FF9A8A) (두 앱)
+시작: 2026-12-26T09:49:54Z · 끝: 2026-12-26T10:04:56Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51930548212
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
+── 작업: ios → cancelled
+
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
