@@ -161,11 +161,11 @@ struct FishRows: View {
                 ForEach(cs) { c in
                     HStack(spacing: 6) {
                         Text(I18n.t(c.s("sp") ?? "")).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
-                        Button("−") { cput(c.id) { $0.with(["n": max(0, Fish.nOf($0) - 1)]) } }.buttonStyle(.mr)
+                        Button("−") { cput(c.id) { $0.with(["n": max(0, Fish.nOf($0) - 1)]) } }.buttonStyle(MiniStyle())
                         Text(String(Fish.nOf(c))).fontWeight(.bold)
-                        Button("+") { cput(c.id) { $0.with(["n": Fish.nOf($0) + 1]) } }.buttonStyle(.mr)
+                        Button("+") { cput(c.id) { $0.with(["n": Fish.nOf($0) + 1]) } }.buttonStyle(MiniStyle(grn: true))
                         NumBox(v: c.s("cm") ?? "", ph: "cm") { v in cput(c.id) { $0.with(["cm": v]) } }
-                        Button { cput(c.id) { _ in nil } } label: { Text("×").foregroundStyle(Sem.cur.red) }.buttonStyle(.mr)
+                        Button { cput(c.id) { _ in nil } } label: { Text(verbatim: "×") }.buttonStyle(MiniStyle(red: true))   /* 옛 .catchrow .minib.grn · .minib.red */
                     }
                 }
             }

@@ -134,23 +134,30 @@ struct WarnStyle: ButtonStyle {
 }
 extension ButtonStyle where Self == WarnStyle { static var warn: WarnStyle { WarnStyle() } }
 
-// 옛 앱 .minib (작은 단추 — 옅게 채운 바탕 --sf2 · 글씨 --tx, 모서리 11) · .minib.blu (--acs 바탕 · 강조색 글씨)
-//   .mrbtn.big 도 같은 바탕에 크기만 크다 (높이 46 · 모서리 9 · 14px) → big
+// 옛 앱 .minib — 마지막 규칙(2228줄~): 유리 바탕 rgba(9,24,39,.62) · 안쪽 흰 1px(.10) · 글씨 var(--tx) · 모서리 11 · 12.5px 450 · 높이 40↑
+//   .minib.blu = .tab.on{rgba(22,58,86,.82) · #CFE6F7 · 안쪽 rgba(156,198,232,.45)}
+//   .minib.red{rgba(52,24,26,.7) · #F0958C · 안쪽 rgba(228,117,106,.35)} · .minib.grn{rgba(16,44,34,.72) · #6FB795 · 안쪽 rgba(95,184,148,.38)}
+//   .mrbtn.big — 높이 46 · 모서리 9 · 14px → big
 struct MiniStyle: ButtonStyle {
     var blu = false
     var big = false
-    var red = false   // 옛 .minib.red{rgba(228,117,106,.15) 바탕 · var(--red) 글씨}
+    var red = false
+    var grn = false
     static func sf2(_ s: Sem) -> Color { s.dark ? (s.bg == Sem.black.bg ? Color(hex: 0x1D1E20) : Color(hex: 0x132633)) : Color(hex: 0xDDF3FF) }
     func makeBody(configuration c: Configuration) -> some View {
         let s = Sem.cur
-        let rc = OldColor.of(0xE4756A, !s.dark ? "light" : (s.bg == Sem.black.bg ? "black" : "sunset"))   // var(--red)
-        let fill = red ? rc.opacity(0.15) : blu ? (s.dark ? s.accent.opacity(0.19) : Color(hex: 0xD0EFFF)) : MiniStyle.sf2(s)
+        let lk = !s.dark ? "light" : (s.bg == Sem.black.bg ? "black" : "sunset")
+        let bg = red ? OldColor.of(0x34181A, 0.7, lk) : grn ? OldColor.of(0x102C22, 0.72, lk) : blu ? OldColor.of(0x163A56, 0.82, lk) : OldColor.of(0x091827, 0.62, lk)
+        let ln = red ? OldColor.of(0xE4756A, 0.35, lk) : grn ? OldColor.of(0x5FB894, 0.38, lk) : blu ? OldColor.of(0x9CC6E8, 0.45, lk) : OldColor.of(0xFFFFFF, 0.10, lk)
+        let fg = red ? OldColor.of(0xF0958C, lk) : grn ? OldColor.of(0x6FB795, lk) : blu ? OldColor.of(0xCFE6F7, lk) : OldColor.of(0xD6E2EC, lk)
+        let r: CGFloat = big ? 9 : 11
         return c.label
             .font(.bt(size: big ? 14 : 12.5, weight: big ? .semibold : .regular))
-            .foregroundStyle(red ? rc : blu ? s.accent : s.text)
+            .foregroundStyle(fg)
             .padding(.horizontal, big ? 20 : 14).padding(.vertical, big ? 11 : 7)
-            .frame(minHeight: big ? 46 : 34)
-            .background(RoundedRectangle(cornerRadius: big ? 9 : 11).fill(fill))
+            .frame(minHeight: big ? 46 : 40)
+            .background(RoundedRectangle(cornerRadius: r).fill(bg))
+            .overlay(RoundedRectangle(cornerRadius: r).strokeBorder(ln, lineWidth: 1))
             .opacity(c.isPressed ? 0.7 : 1)
     }
 }

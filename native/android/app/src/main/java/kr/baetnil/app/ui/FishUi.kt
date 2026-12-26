@@ -168,11 +168,11 @@ fun FishRows(o: JsonObject, lid: String, edit: Boolean, set: (JsonObject) -> Uni
             val cid = c.s("id") ?: return@forEach
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(t(c.s("sp") ?: ""), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                PlainButton({ cput(cid) { JsonObject(it + ("n" to JsonPrimitive(maxOf(0, (it.n("n") ?: 0.0).toInt() - 1)))) } }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("−") }
+                MiniBtn("−") { cput(cid) { JsonObject(it + ("n" to JsonPrimitive(maxOf(0, (it.n("n") ?: 0.0).toInt() - 1)))) } }
                 Text(((c.n("n") ?: 0.0).toInt()).toString(), fontWeight = FontWeight.Bold)
-                PlainButton({ cput(cid) { JsonObject(it + ("n" to JsonPrimitive((it.n("n") ?: 0.0).toInt() + 1))) } }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("+") }
+                MiniBtn("+", grn = true) { cput(cid) { JsonObject(it + ("n" to JsonPrimitive((it.n("n") ?: 0.0).toInt() + 1))) } }
                 NumBox(c.s("cm") ?: "", "cm") { v -> cput(cid) { JsonObject(it + ("cm" to JsonPrimitive(v))) } }
-                PlainButton({ cput(cid) { null } }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("×", color = sem.red) }
+                MiniBtn("×", red = true) { cput(cid) { null } }   /* 옛 .catchrow .minib · .minib.grn · .minib.red */
             }
         }
     }

@@ -83,19 +83,21 @@ internal fun MrRow(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).padding(horizontal = 15.dp, vertical = 13.dp)) { content() }
 }
 
-// 옛 앱 .minib (옅게 채운 바탕 --sf2 · 글씨 --tx, 모서리 11) · .minib.blu (--acs 바탕 · 강조색 글씨) · .mrbtn.big (높이 46 · 모서리 9 · 14px)
+// 옛 앱 .minib — 마지막 규칙(2228줄~): 유리 바탕 rgba(9,24,39,.62) · 안쪽 흰 1px(.10) · 글씨 var(--tx) · 모서리 11 · 12.5px 450 · 높이 40↑
+//   .minib.blu = .tab.on{rgba(22,58,86,.82) · #CFE6F7 · 안쪽 rgba(156,198,232,.45)}
+//   .minib.red{rgba(52,24,26,.7) · #F0958C · 안쪽 rgba(228,117,106,.35)} · .minib.grn{rgba(16,44,34,.72) · #6FB795 · 안쪽 rgba(95,184,148,.38)}
+//   .mrbtn.big — 높이 46 · 모서리 9 · 14px
 @Composable
-fun MiniBtn(label: String, modifier: Modifier = Modifier, blu: Boolean = false, big: Boolean = false, red: Boolean = false, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val dark = cs.background.luminance() < 0.5f
-    // 옛 .minib.red{rgba(228,117,106,.15) 바탕 · var(--red) 글씨}
-    val rc = OldColor.of(0xE4756A, lookOf(Store.theme.value))
-    val bg = if (red) rc.copy(alpha = rc.alpha * 0.15f) else if (blu) (if (dark) cs.primary.copy(alpha = 0.19f) else cs.primaryContainer) else cs.surfaceVariant
-    Box(modifier.heightIn(min = if (big) 46.dp else 34.dp).clip(RoundedCornerShape(if (big) 9.dp else 11.dp)).background(bg)
+fun MiniBtn(label: String, modifier: Modifier = Modifier, blu: Boolean = false, big: Boolean = false, red: Boolean = false, grn: Boolean = false, onClick: () -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val bg = when { red -> OldColor.of(0x34181A, 0.7, look); grn -> OldColor.of(0x102C22, 0.72, look); blu -> OldColor.of(0x163A56, 0.82, look); else -> OldColor.of(0x091827, 0.62, look) }
+    val ln = when { red -> OldColor.of(0xE4756A, 0.35, look); grn -> OldColor.of(0x5FB894, 0.38, look); blu -> OldColor.of(0x9CC6E8, 0.45, look); else -> OldColor.of(0xFFFFFF, 0.10, look) }
+    val fg = when { red -> OldColor.of(0xF0958C, look); grn -> OldColor.of(0x6FB795, look); blu -> OldColor.of(0xCFE6F7, look); else -> OldColor.of(0xD6E2EC, look) }
+    val sh = RoundedCornerShape(if (big) 9.dp else 11.dp)
+    Box(modifier.heightIn(min = if (big) 46.dp else 40.dp).clip(sh).background(bg).border(1.dp, ln, sh)
         .clickable(onClick = onClick).padding(horizontal = if (big) 20.dp else 14.dp, vertical = if (big) 11.dp else 7.dp),
         contentAlignment = Alignment.Center) {
-        Text(label, color = if (red) rc else if (blu) cs.primary else cs.onSurface, fontSize = if (big) 14.sp else 12.5.sp,
-            fontWeight = if (big) FontWeight.SemiBold else FontWeight.Normal)
+        Text(label, color = fg, fontSize = if (big) 14.sp else 12.5.sp, fontWeight = if (big) FontWeight.SemiBold else FontWeight(450))
     }
 }
 
