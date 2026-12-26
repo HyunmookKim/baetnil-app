@@ -331,27 +331,25 @@ struct BpSocial: View {
                 Button { Task { await likeUI() } } label: {
                     Text(Like.text("bp", key, Double(Bp.n(key, "likeN")))).foregroundStyle(on ? Sem.cur.green : Sem.cur.text)
                 }.buttonStyle(.mr)
-                HStack(spacing: 6) {
-                    Text(I18n.t("댓글")).fontWeight(.bold)
-                    Text("\(all.count)").foregroundStyle(Sem.cur.muted)
-                }.padding(.top, 12).padding(.bottom, 4)
+                OldGHead(name: I18n.t("댓글"), n: all.count)
                 if all.isEmpty {
                     Text(I18n.t("아직 댓글이 없습니다. 해 보셨다면 경험을 남겨 주세요.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                 }
                 ForEach(all) { c in
                     let cm = !me.isEmpty && c.s("by") == me
+                    // 옛 .cmt{padding:10px 14px; border-bottom #12283e} · .cmthead{12.5px 600; span #93AABD} · .cmtbody{#dfe8f2; 14px; 1.6} · .ckdel{var(--td); 15px}
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 8) {
-                            WhoOf(x: c)
-                            Text(String((c.s("ts") ?? "").prefix(10))).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
+                            WhoOf(x: c, size: 12.5, weight: .semibold)
+                            Text(String((c.s("ts") ?? "").prefix(10))).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x93AABD, st.theme))
                             Spacer()
                             if (cm || (news.admin != nil && news.isAdmin("postDel"))) && !st.locked {
-                                Button { Task { await delCmt(c) } } label: { Text("✕").foregroundStyle(Sem.cur.muted) }.buttonStyle(.borderless)
+                                Button { Task { await delCmt(c) } } label: { Text("✕").font(.bt(size: 15)).foregroundStyle(OldColor.of(0x6B8298, st.theme)) }.buttonStyle(.borderless)
                             }
                         }
-                        Text(c.s("text") ?? "").font(.bt(size: 15))
-                    }.padding(.vertical, 8)
-                    Divider()
+                        Text(c.s("text") ?? "").font(.bt(size: 14)).lineSpacing(14 * 0.6 - 4).foregroundStyle(OldColor.of(0xDFE8F2, st.theme))
+                    }.padding(.vertical, 10)
+                    Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1)
                 }
                 if !st.locked {
                     Button { Task { await writeCmt() } } label: { Text(I18n.t("댓글 남기기")).frame(maxWidth: .infinity, minHeight: 48) }

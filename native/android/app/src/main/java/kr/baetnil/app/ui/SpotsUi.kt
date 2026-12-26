@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -538,28 +539,28 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
             SpotDisclaimer()
             Berth.fromOf(s).takeIf { it.isNotEmpty() }?.let { Text(it, fontSize = 11.5.sp, color = sem.muted) }
             // ── 다녀온 이야기 (옛 앱 spotCmtHtml)
-            Row(Modifier.padding(top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(t("다녀온 이야기"), fontWeight = FontWeight.Bold)
-                Text("${all.size}", color = sem.muted)
-            }
+            OldGHead(t("다녀온 이야기"), all.size)
             if (all.isEmpty()) Text(t("아직 없습니다. 다녀오셨다면 어땠는지 남겨 주세요.") + "\n" + t("사진도 함께 올리실 수 있습니다."), color = sem.muted)
             val me = Me.uid()
             all.forEach { c ->
                 val cm = me.isNotEmpty() && c.s("by") == me
                 val cph = Photos.strs(c["photos"]).take(Berth.CMT_PH_MAX)
-                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                // 옛 .cmt{padding:10px 14px; border-bottom #12283e} · .cmthead{12.5px 600; span #93AABD} · .cmtbody{#dfe8f2; 14px; 1.6} · .ckdel{var(--td); 15px}
+                val clook = lookOf(Store.theme.value)
+                Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        WhoOf(c)
-                        Text(sDay10(c), fontSize = 12.sp, color = sem.muted)
+                        WhoOf(c, 12.5.sp, FontWeight.SemiBold)
+                        Text(sDay10(c), fontSize = 12.5.sp, color = OldColor.of(0x93AABD, clook))
                         Spacer(Modifier.weight(1f))
-                        if ((cm || News.isAdmin("postDel")) && !locked) TextButton({ delCmt(c) }) { Text("✕", color = sem.muted) }
+                        if ((cm || News.isAdmin("postDel")) && !locked) TextButton({ delCmt(c) }) { Text("✕", color = OldColor.of(0x6B8298, clook), fontSize = 15.sp) }
                     }
-                    c.s("text")?.takeIf { it.isNotEmpty() }?.let { Text(Tr.cmt(Tr.view("spots", id), c.s("id") ?: "", it), fontSize = 15.sp) }
+                    c.s("text")?.takeIf { it.isNotEmpty() }?.let { Text(Tr.cmt(Tr.view("spots", id), c.s("id") ?: "", it), fontSize = 14.sp,
+                        lineHeight = 1.6.em, color = OldColor.of(0xDFE8F2, clook)) }
                     cph.forEachIndexed { i, u ->
                         PhotoImg(u, Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(8.dp)).clickable { view = cph to i }, want = 1600, crop = false)
                     }
                 }
-                HorizontalDivider()
+                HorizontalDivider(color = OldColor.of(0x12283E, clook))
             }
             if (!locked) OkButton({ writeCmt() }, Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 48.dp)) { Text(t("글 남기기")) }
             Spacer(Modifier.height(30.dp))

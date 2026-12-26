@@ -391,30 +391,30 @@ private struct BerthOpenView: View {
                         let fo = Berth.fromOf(x)
                         if !fo.isEmpty { Text(fo).font(.bt(size: 11.5)).foregroundStyle(Sem.cur.muted) }
                         // ── 다녀온 이야기 (옛 앱 spotCmtHtml)
-                        HStack(spacing: 6) {
-                            Text(I18n.t("다녀온 이야기")).fontWeight(.bold)
-                            Text("\(all.count)").foregroundStyle(Sem.cur.muted)
-                        }.padding(.top, 14).padding(.bottom, 6)
+                        OldGHead(name: I18n.t("다녀온 이야기"), n: all.count)
                         if all.isEmpty { Text(I18n.t("아직 없습니다. 다녀오셨다면 어땠는지 남겨 주세요.") + "\n" + I18n.t("사진도 함께 올리실 수 있습니다.")).foregroundStyle(Sem.cur.muted) }
                         ForEach(all) { c in
                             let cm = !me.isEmpty && c.s("by") == me
                             let cph = Array(Photos.strs(c.o["photos"]).prefix(Berth.CMT_PH_MAX))
                             VStack(alignment: .leading, spacing: 4) {
+                                // 옛 .cmt{padding:10px 14px; border-bottom #12283e} · .cmthead{12.5px 600; span #93AABD} · .cmtbody{#dfe8f2; 14px; 1.6} · .ckdel{var(--td); 15px}
                                 HStack(spacing: 8) {
-                                    WhoOf(x: c)
-                                    Text(bDay10(c)).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
+                                    WhoOf(x: c, size: 12.5, weight: .semibold)
+                                    Text(bDay10(c)).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x93AABD, st.theme))
                                     Spacer()
                                     if (cm || news.isAdmin("postDel")) && !st.locked {
-                                        Button { Task { await delCmt(c) } } label: { Text("✕").foregroundStyle(Sem.cur.muted) }
+                                        Button { Task { await delCmt(c) } } label: { Text("✕").font(.bt(size: 15)).foregroundStyle(OldColor.of(0x6B8298, st.theme)) }
                                     }
                                 }
-                                if let t0 = c.s("text"), !t0.isEmpty { Text(tr.cmt(tr.view("spots", id), c.id, t0)).font(.bt(size: 15)) }
+                                if let t0 = c.s("text"), !t0.isEmpty {
+                                    Text(tr.cmt(tr.view("spots", id), c.id, t0)).font(.bt(size: 14)).lineSpacing(14 * 0.6 - 4).foregroundStyle(OldColor.of(0xDFE8F2, st.theme))
+                                }
                                 ForEach(Array(cph.enumerated()), id: \.offset) { it in
                                     PhotoImg(src: it.element, want: 1600, crop: false).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 8))
                                         .padding(.vertical, 6).onTapGesture { pv = BPv(list: cph, start: it.offset) }
                                 }
-                            }.padding(.vertical, 8)
-                            Divider()
+                            }.padding(.vertical, 10)
+                            Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1)
                         }
                         if !st.locked {
                             Button { Task { await writeCmt() } } label: { Text(I18n.t("글 남기기")).frame(maxWidth: .infinity, minHeight: 48) }

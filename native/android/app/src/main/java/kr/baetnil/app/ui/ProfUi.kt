@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
 import kr.baetnil.app.I18n
@@ -293,17 +294,16 @@ fun BpSocial(boatId: String, recId: String) {
                 }
             }) { Text(Like.text("bp", key, likeN.toDouble()), color = if (on) LocalSem.current.green else MaterialTheme.colorScheme.onSurface) }
         }
-        Row(Modifier.padding(top = 12.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(t("댓글"), fontWeight = FontWeight.Bold)
-            Text("${all.size}", color = LocalSem.current.muted)
-        }
+        OldGHead(t("댓글"), all.size)
         if (all.isEmpty()) Text(t("아직 댓글이 없습니다. 해 보셨다면 경험을 남겨 주세요."), color = LocalSem.current.muted, fontSize = 14.sp)
         all.forEach { c ->
             val mine = me.isNotEmpty() && c.s("by") == me
-            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            // 옛 .cmt{padding:10px 14px; border-bottom #12283e} · .cmthead{12.5px 600; span #93AABD} · .cmtbody{#dfe8f2; 14px; 1.6} · .ckdel{var(--td); 15px}
+            val clook = lookOf(Store.theme.value)
+            Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WhoOf(c)
-                    Text((c.s("ts") ?: "").take(10), fontSize = 12.sp, color = LocalSem.current.muted)
+                    WhoOf(c, 12.5.sp, FontWeight.SemiBold)
+                    Text((c.s("ts") ?: "").take(10), fontSize = 12.5.sp, color = OldColor.of(0x93AABD, clook))
                     Spacer(Modifier.weight(1f))
                     if ((mine || (adm != null && News.isAdmin("postDel"))) && !locked) TextButton({
                         scope.launch {
@@ -316,11 +316,11 @@ fun BpSocial(boatId: String, recId: String) {
                                 Say.tell(t("삭제하지 못했습니다.\n\n") + (e.message ?: ""), kind = "bad")
                             }
                         }
-                    }) { Text("✕", color = LocalSem.current.muted) }
+                    }) { Text("✕", color = OldColor.of(0x6B8298, clook), fontSize = 15.sp) }
                 }
-                Text(c.s("text") ?: "", fontSize = 15.sp)
+                Text(c.s("text") ?: "", fontSize = 14.sp, lineHeight = 1.6.em, color = OldColor.of(0xDFE8F2, clook))
             }
-            HorizontalDivider()
+            HorizontalDivider(color = OldColor.of(0x12283E, clook))
         }
         if (!locked) OkButton({
             scope.launch {
