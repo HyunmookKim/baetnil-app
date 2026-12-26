@@ -11,6 +11,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -214,7 +218,7 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
             val shown = Pub.isPublic(b)
             // 맨 위 — 배 둘러보기에 표시 (옛 4.x listed)
             OnOffRow(t("배 둘러보기에 표시"), t(if (shown) "지금 커뮤니티 › 배 둘러보기에 이 배가 보입니다."
-                else "지금 배 둘러보기에 이 배가 보이지 않습니다. 아래 항목 설정은 그대로 남아 있어, 다시 켜면 그대로 공개됩니다."), shown, edit) { on ->
+                else "지금 배 둘러보기에 이 배가 보이지 않습니다. 아래 항목 설정은 그대로 남아 있어, 다시 켜면 그대로 공개됩니다."), shown, edit, master = true) { on ->
                 if (need()) Store.saveBoat(Pub.setListed(b, on))
             }
             val listedOff = ((b["pub"] as? JsonObject)?.get("listed") as? JsonPrimitive)?.booleanOrNull == false
@@ -224,18 +228,15 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
             HorizontalDivider()
             Pub.KEYS.forEach { k ->
                 if (k.k == "spec") {
-                    Column {
-                        Text(t(k.name), fontWeight = FontWeight.Bold)
-                        Text(t(Pub.specLvOne(b).sub), fontSize = 13.sp, color = grey)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // 옛 — 제원도 .permrow, 오른쪽 .permbtns 에 세 단계 .permb
+                    PermRow(t(k.name), t(Pub.specLvOne(b).sub)) {
                             Pub.SPEC_LEVELS.forEach { x ->
                                 val on = Pub.specLv(b) == x.k
                                 // 옛 .lkro — 보기 전용이면 고른 것 하나만 글자로 남긴다
-                                if (!edit) { if (on) Text(t(x.name), fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp)); return@forEach }
+                                if (!edit) { if (on) Text(t(x.name), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 6.dp), color = OldColor.of(0x8098AD, lookOf(Store.theme.value))); return@forEach }
                                 val go = { if (edit && need()) Store.saveBoat(Pub.setPub(b, "spec", when (x.k) { "none" -> JsonPrimitive(false); "full" -> JsonPrimitive("full"); else -> JsonPrimitive(true) })!!) }
-                                if (on) OkButton(go) { Text(t(x.name), fontSize = 13.sp) } else PlainButton(go) { Text(t(x.name), fontSize = 13.sp) }
+                                PermB(t(x.name), on) { go() }
                             }
-                        }
                     }
                 } else OnOffRow(t(k.name), t(k.sub), Pub.pubOn(b, k.k), edit) { on ->
                     // 옛 앱 — 이 화면의 영업용 줄은 묻지 않고 바로 (묻는 것은 배 정보의 「영업용으로 전환」)
@@ -270,19 +271,42 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
 }
 
 // 옛 앱 permrow — 이름 · 밑에 설명 · 오른쪽 [끄기][켜기] (잠겨 있으면 「켜짐」/「꺼짐」 글자만)
+//   .permrow{padding:9px 12px; border-bottom #12283e} · .permname{#dfe8f2; 13.5px} · .permsub{#93AABD; 11.5px; margin-top 2px}
+//   맨 위 「배 둘러보기에 표시」 는 .pubmaster .permname{16px; 800}
 @Composable
-private fun OnOffRow(name: String, sub: String, on: Boolean, edit: Boolean, set: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(name, fontWeight = FontWeight.Bold)
-            Text(sub, fontSize = 13.sp, lineHeight = 19.sp, color = greyColor())
+private fun OnOffRow(name: String, sub: String, on: Boolean, edit: Boolean, master: Boolean = false, set: (Boolean) -> Unit) {
+    PermRow(name, sub, master) {
+        if (!edit) Text(t(if (on) "켜짐" else "꺼짐"), Modifier.padding(horizontal = 6.dp), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.value)))
+        else {
+            PermB(t("끄기"), !on) { if (on) set(false) }
+            PermB(t("켜기"), on) { if (!on) set(true) }
         }
-        if (!edit) Text(t(if (on) "켜짐" else "꺼짐"), Modifier.padding(horizontal = 6.dp))
-        else Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (!on) OkButton({ }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("끄기"), fontSize = 13.sp) }
-            else PlainButton({ set(false) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("끄기"), fontSize = 13.sp) }
-            if (on) OkButton({ }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("켜기"), fontSize = 13.sp) }
-            else PlainButton({ set(true) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("켜기"), fontSize = 13.sp) }
+    }
+}
+
+@Composable
+private fun PermRow(name: String, sub: String, master: Boolean = false, btns: @Composable RowScope.() -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(name, fontSize = if (master) 16.sp else 13.5.sp, fontWeight = if (master) FontWeight.ExtraBold else FontWeight.Normal, color = OldColor.of(0xDFE8F2, look))
+                if (sub.isNotEmpty()) Text(sub, Modifier.padding(top = 2.dp), fontSize = 11.5.sp, color = OldColor.of(0x93AABD, look))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically, content = btns)
         }
+        HorizontalDivider(color = OldColor.of(0x12283E, look))
+    }
+}
+
+// 옛 .permb{#0c1e30; 선 #24486c; 모서리 7; #8ab4d8; 11.5px; 6px 9px} · .permb.on{#2a5a8a; 선 #4ad9ff; #dff2ff}
+@Composable
+private fun PermB(label: String, on: Boolean, onClick: () -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(7.dp)
+    Box(Modifier.heightIn(min = 32.dp).clip(sh).background(OldColor.of(if (on) 0x2A5A8A else 0x0C1E30, look))
+        .border(1.dp, OldColor.of(if (on) 0x4AD9FF else 0x24486C, look), sh).clickable(onClick = onClick).padding(horizontal = 9.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center) {
+        Text(label, fontSize = 11.5.sp, color = OldColor.of(if (on) 0xDFF2FF else 0x8AB4D8, look), maxLines = 1)
     }
 }

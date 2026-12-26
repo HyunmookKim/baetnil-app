@@ -243,7 +243,7 @@ struct PublishScreen: View {
             OnOffRow(name: I18n.t("배 둘러보기에 표시"),
                      sub: I18n.t(shown ? "지금 커뮤니티 › 배 둘러보기에 이 배가 보입니다."
                         : "지금 배 둘러보기에 이 배가 보이지 않습니다. 아래 항목 설정은 그대로 남아 있어, 다시 켜면 그대로 공개됩니다."),
-                     on: shown, edit: edit) { on in if PubUi.need(b) { st.saveBoat(Pub.setListed(b, on)) } }
+                     on: shown, edit: edit, master: true) { on in if PubUi.need(b) { st.saveBoat(Pub.setListed(b, on)) } }
             Text(Rich.safe(head + "<br>" + I18n.t("물품 위치, 좌표, 회비, 개인 메모는 <b>켜도 공개되지 않습니다.</b>")))
                 .font(.bt(size: 14)).lineSpacing(6).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
             Divider()
@@ -279,13 +279,11 @@ private struct SpecRow: View {
     let b: J; let name: String; let edit: Bool; let grey: Color
     var body: some View {
         let cur = Pub.specLv(b)
-        VStack(alignment: .leading, spacing: 6) {
-            Text(I18n.t(name)).fontWeight(.bold)
-            Text(I18n.t(Pub.specLvOne(b).sub)).font(.bt(size: 13)).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 6) {
+        // 옛 — 제원도 .permrow, 오른쪽 .permbtns 에 세 단계 .permb
+        return PermRow(name: I18n.t(name), sub: I18n.t(Pub.specLvOne(b).sub)) {
                 // 옛 .lkro — 보기 전용이면 고른 것 하나만 글자로 남긴다
                 ForEach(Pub.SPEC_LEVELS.filter { edit || cur == $0.k }, id: \.k) { x in
-                    if !edit { Text(I18n.t(x.name)).font(.bt(size: 13)).padding(.vertical, 8) } else {
+                    if !edit { Text(I18n.t(x.name)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, Store.shared.theme)).padding(.horizontal, 6) } else {
                         LvButton(label: I18n.t(x.name), on: cur == x.k) {
                             guard edit, PubUi.need(b) else { return }
                             let v: Any = x.k == "none" ? false : x.k == "full" ? "full" : true
@@ -293,7 +291,6 @@ private struct SpecRow: View {
                         }
                     }
                 }
-            }
         }
     }
 }
@@ -322,32 +319,54 @@ private struct TrkHideRows: View {
     }
 }
 
-// 고른 것은 꽉 찬 단추, 나머지는 테두리 단추
+// 옛 .permb{#0c1e30; 선 #24486c; 모서리 7; #8ab4d8; 11.5px; 6px 9px} · .permb.on{#2a5a8a; 선 #4ad9ff; #dff2ff}
 private struct LvButton: View {
     let label: String; let on: Bool; let go: () -> Void
+    @ObservedObject private var st = Store.shared
     var body: some View {
-        if on { Button(action: go) { Text(label).font(.bt(size: 13)) }.buttonStyle(.ok) }
-        else { Button(action: go) { Text(label).font(.bt(size: 13)) }.buttonStyle(.mr) }
+        let lk = st.theme
+        Button(action: go) {
+            Text(label).font(.bt(size: 11.5)).lineLimit(1).foregroundStyle(OldColor.of(on ? 0xDFF2FF : 0x8AB4D8, lk))
+                .padding(.horizontal, 9).padding(.vertical, 6).frame(minHeight: 32)
+                .background(RoundedRectangle(cornerRadius: 7).fill(OldColor.of(on ? 0x2A5A8A : 0x0C1E30, lk)))
+                .overlay(RoundedRectangle(cornerRadius: 7).stroke(OldColor.of(on ? 0x4AD9FF : 0x24486C, lk), lineWidth: 1))
+        }.buttonStyle(.plain)
     }
 }
 
 // 옛 앱 permrow — 이름 · 밑에 설명 · 오른쪽 [끄기][켜기] (잠겨 있으면 「켜짐」/「꺼짐」 글자만)
-private struct OnOffRow: View {
-    let name: String; let sub: String; let on: Bool; let edit: Bool; let set: (Bool) -> Void
+//   .permrow{padding:9px 12px; border-bottom #12283e} · .permname{#dfe8f2; 13.5px} · .permsub{#93AABD; 11.5px; margin-top 2px}
+//   맨 위 「배 둘러보기에 표시」 는 .pubmaster .permname{16px; 800}
+private struct PermRow<B: View>: View {
+    let name: String; let sub: String; var master = false
+    @ViewBuilder let btns: () -> B
     @ObservedObject private var st = Store.shared
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(name).fontWeight(.bold)
-                Text(sub).font(.bt(size: 13)).lineSpacing(3).foregroundStyle(OldColor.of(0x7B8794, st.theme))
-                    .fixedSize(horizontal: false, vertical: true)
-            }.frame(maxWidth: .infinity, alignment: .leading)
-            if !edit { Text(I18n.t(on ? "켜짐" : "꺼짐")).padding(.horizontal, 6) }
+        let lk = st.theme
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name).font(.bt(size: master ? 16 : 13.5, weight: master ? .heavy : .regular)).foregroundStyle(OldColor.of(0xDFE8F2, lk))
+                    if !sub.isEmpty {
+                        Text(sub).font(.bt(size: 11.5)).foregroundStyle(OldColor.of(0x93AABD, lk)).fixedSize(horizontal: false, vertical: true)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 4) { btns() }
+            }.padding(.vertical, 9)
+            Rectangle().fill(OldColor.of(0x12283E, lk)).frame(height: 1)
+        }
+    }
+}
+
+private struct OnOffRow: View {
+    let name: String; let sub: String; let on: Bool; let edit: Bool; var master = false; let set: (Bool) -> Void
+    @ObservedObject private var st = Store.shared
+    var body: some View {
+        PermRow(name: name, sub: sub, master: master) {
+            if !edit { Text(I18n.t(on ? "켜짐" : "꺼짐")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, st.theme)).padding(.horizontal, 6) }
             else {
-                HStack(spacing: 4) {
-                    LvButton(label: I18n.t("끄기"), on: !on) { if on { set(false) } }
-                    LvButton(label: I18n.t("켜기"), on: on) { if !on { set(true) } }
-                }
+                LvButton(label: I18n.t("끄기"), on: !on) { if on { set(false) } }
+                LvButton(label: I18n.t("켜기"), on: on) { if !on { set(true) } }
             }
         }
     }
