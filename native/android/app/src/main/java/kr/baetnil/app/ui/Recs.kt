@@ -391,7 +391,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     PlainButton({ askLeave() }) { Text(t("취소")) }
                     Text(t(k.title), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                    if (!isNew && !locked) PlainButton({ actScope.launch {
+                    val delGo: () -> Unit = { actScope.launch {
                         // 옛 mrDelete — 묻고 휴지통으로 옮긴 뒤 「되돌리기」 를 단다
                         val nm = k.name(start).ifBlank { start.s("name") ?: start.s("title") ?: "" }.ifBlank { t("항목") }
                         if (!Say.ask(kr.baetnil.app.I18n.tsub("\"{name}\"을(를) 휴지통으로 옮길까요?\n\n휴지통에서 되돌릴 수 있습니다.", mapOf("name" to nm)), ok = t("휴지통으로"))) return@launch
@@ -401,7 +401,10 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         else Store.deleteRec(k.coll, k.kind, start); onClose()
                         val te = buildJsonObject { put("id", k.kind + "_" + (start.s("id") ?: "")); put("kind", k.kind); put("data", start) }
                         Say.snack(t("휴지통으로 옮겼습니다"), "good", t("되돌리기")) { Store.mrRestore(te) }
-                    } }) { Text(t("삭제"), color = OldColor.of(0xF0958C, lookOf(Store.theme.value))) }
+                    } }
+                    // 옛 actHead — 할 일이 하나(삭제)뿐이면 그 단추, 여럿(장비: + 정비수첩 · + 정기점검 · + 고장 · + 제품 리뷰 · 교체 · 삭제)이면 [⋯]
+                    if (k.kind == "gear" && !locked) PlainButton({ ActSheet.del = if (isNew) null else delGo; ActSheet.open.value = true }) { Text("⋯") }
+                    else if (!isNew && !locked) PlainButton(delGo) { Text(t("삭제"), color = OldColor.of(0xF0958C, lookOf(Store.theme.value))) }
                     if (!locked) OkButton({
                         needErr(o)?.let { (key, msg) -> errs = mapOf(key to msg); RecFocus.want.value = key; return@OkButton }
                         o = priceFix(o)

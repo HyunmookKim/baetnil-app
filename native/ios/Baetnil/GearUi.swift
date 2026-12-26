@@ -712,15 +712,24 @@ private struct GearHist: View {
     }
 }
 
+// 옛 ACT_LIST · actOv — 기록 창 머리줄 [⋯] 이 열고 닫는다
+@MainActor final class ActSheet: ObservableObject {
+    static let shared = ActSheet()
+    @Published var open = false
+    var del: (() -> Void)?
+}
+
 // ── 장비 창의 할 일 (옛 앱 mrActs: + 정비수첩 · + 정기점검 · + 고장 · + 제품 리뷰 · 교체)
 struct GearActs: View {
     let o: J; let edit: Bool; let set: (J) -> Void
     @ObservedObject private var gh = GearHub.shared
+    @ObservedObject private var sh = ActSheet.shared
     @State private var pop: GPop?
     var body: some View {
         if edit {
             let id = o.s("id") ?? ""
-            VStack(spacing: 8) {
+            // 옛 actOpen — 머리줄 [⋯] 을 누르면 단추 목록이 올라온다(제목 없음, 맨 끝 [닫기]). 삭제는 .warn
+            Color.clear.frame(height: 0).confirmationDialog(Text(verbatim: ""), isPresented: $sh.open, titleVisibility: .hidden) {
                 wide("+ 정비수첩") { pop = GPop(k: Kinds.mlog, o: Gear.mlogNew(["gearId": id, "title": ""]), isNew: true) }
                 wide("+ 정기점검") { pop = GPop(k: Kinds.maint, o: Kinds.maint.fresh().with(["grp": Gear.sysOf(o), "gearId": id]), isNew: true) }
                 wide("+ 고장") { pop = GPop(kind: "repair") }
@@ -730,6 +739,8 @@ struct GearActs: View {
                     pop = GPop(k: Kinds.review, o: r, isNew: true)
                 }
                 if !Gear.isRetired(o) { wide("교체") { replace() } }
+                if let d = sh.del { Button(I18n.t("삭제"), role: .destructive) { d() } }
+                Button(I18n.t("닫기"), role: .cancel) {}
             }
             .sheet(item: $pop) { p in pane(p) }
         }
@@ -739,7 +750,7 @@ struct GearActs: View {
         else { GRec(p: p) { pop = nil } }
     }
     private func wide(_ label: String, _ act: @escaping () -> Void) -> some View {
-        Button { act() } label: { Text(I18n.t(label)).frame(maxWidth: .infinity) }.buttonStyle(.mr)
+        Button(I18n.t(label)) { act() }
     }
     // 옛 앱 gearReplace — 지난 장비는 지우지 않고 「교체 이력」 에 남긴다. 점검 · 부품 · 계통 · 종류 · 도면 핀은 새것으로 옮긴다
     private func replace() {

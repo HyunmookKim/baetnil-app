@@ -533,9 +533,11 @@ struct RecEditView: View {
                         Task { @MainActor in if await Say.ask(q, ok: label) { o = fn(o) } }
                     } else { o = a.1(o) }
                 } } }
-                if let foot = k.foot { foot(o, !locked) { x in o = x } }
+                if let foot = k.foot, k.kind != "gear" { foot(o, !locked) { x in o = x } }
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            // 장비의 할 일은 폼 줄이 아니라 머리줄 [⋯] 목록 (옛 actOv) — 빈 줄이 생기지 않게 바탕에 단다
+            .background { if k.kind == "gear", let foot = k.foot { foot(o, !locked) { x in o = x } } }
             .onChange(of: vgo.focus) { f in if voy && f != nil { withAnimation { proxy.scrollTo("vlogs", anchor: .top) } } }
             .onChange(of: vgo.want) { w in if voy && w != nil { withAnimation { proxy.scrollTo("trkMap", anchor: .center) } } }
             }
@@ -544,7 +546,12 @@ struct RecEditView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { Task { await askLeave() } } }
                 // 옛 openMR .mrtop.nvbar — [취소] · 제목 · [삭제](.tab.acthead.warn) · [저장](.tab.on.nvsave 800). 삭제는 맨 아래가 아니라 머리줄에 (옛 4.120)
-                if !isNew && !locked { ToolbarItem(placement: .navigationBarTrailing) { Button { Task { await del() } } label: {
+                // 옛 actHead — 할 일이 삭제 하나뿐이면 그 단추, 여럿(장비)이면 [⋯]
+                if k.kind == "gear" && !locked { ToolbarItem(placement: .navigationBarTrailing) { Button {
+                    let dl: (() -> Void)? = isNew ? nil : { Task { await del() } }
+                    ActSheet.shared.del = dl; ActSheet.shared.open = true
+                } label: { Text(verbatim: "⋯") } } }
+                if k.kind != "gear" && !isNew && !locked { ToolbarItem(placement: .navigationBarTrailing) { Button { Task { await del() } } label: {
                     Text(I18n.t("삭제")).foregroundColor(OldColor.of(0xF0958C, Store.shared.theme)) } } }
                 if !locked { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) {
                     if let e = needErr(o) { errs = [e.0: e.1]; RecFocus.shared.want = e.0; return }

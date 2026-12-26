@@ -484,6 +484,9 @@ private fun GearHist(g: JsonObject, op: Opener) {
     }
 }
 
+// 옛 ACT_LIST · actOv — 기록 창 머리줄 [⋯] 이 열고 닫는다
+object ActSheet { val open = kotlinx.coroutines.flow.MutableStateFlow(false); var del: (() -> Unit)? = null }
+
 // ── 장비 창의 할 일 (옛 앱 mrActs: + 정비수첩 · + 정기점검 · + 고장 · + 제품 리뷰 · 교체)
 @Composable
 fun GearActs(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
@@ -493,31 +496,42 @@ fun GearActs(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
     val op = remember { Opener() }
     var asking by remember { mutableStateOf(false) }
     val id = o.s("id") ?: ""
-    PlainButton({ op.open(Kinds.mlog, Gear.mlogNew(mapOf("gearId" to id, "title" to "")), new = true) }, Modifier.fillMaxWidth()) { Text(t("+ 정비수첩")) }
-    PlainButton({ op.open(Kinds.maint, JsonObject(Kinds.maint.fresh() + mapOf("grp" to JsonPrimitive(Gear.sysOf(o)), "gearId" to JsonPrimitive(id))), new = true) },
-        Modifier.fillMaxWidth()) { Text(t("+ 정기점검")) }
-    PlainButton({ asking = true }, Modifier.fillMaxWidth()) { Text(t("+ 고장")) }
-    PlainButton({ op.open(Kinds.review, JsonObject(Kinds.review.fresh() + mapOf("gearId" to JsonPrimitive(id), "maker" to JsonPrimitive(o.s("maker") ?: ""),
-        "model" to JsonPrimitive(o.s("model") ?: ""), "kind" to JsonPrimitive(o.s("kind") ?: ""), "sys" to JsonPrimitive(o.s("sys") ?: ""))), new = true) },
-        Modifier.fillMaxWidth()) { Text(t("+ 제품 리뷰")) }
-    // 옛 앱 gearReplace — 지난 장비는 지우지 않고 「교체 이력」 에 남긴다. 점검 · 부품 · 계통 · 종류 · 도면 핀은 새것으로 옮긴다
-    if (!Gear.isRetired(o)) PlainButton({ scope.launch {
-        val mts = Gear.gearMaint(d, id); val pts = Gear.gearParts(d, id); val rps = Gear.gearRepair(d, id)
-        if (!Say.ask(I18n.tsub("\"{name}\" 을(를) 새것으로 교체합니다.", mapOf("name" to Gear.label(o))) + "\n\n" +
-                t("기존 장비는 삭제되지 않고 「교체 이력」에 남습니다.") + "\n\n" +
-                I18n.tsub("새 장비로 옮겨지는 항목: 정기점검 {a}건 · 부품 {b}개 · 계통 · 종류 · 도면 핀", mapOf("a" to mts.size, "b" to pts.size)) + "\n" +
-                I18n.tsub("기존 장비에 남는 항목: 수리 {n}건 · 제조사 · 모델 · 일련번호 · 사진", mapOf("n" to rps.size)), ok = t("교체"))) return@launch
-        val day = today()
-        val pin = o["pin"] as? JsonObject
-        val g = JsonObject(Gear.gearNew() + mapOf("sys" to JsonPrimitive(o.s("sys") ?: ""), "kind" to JsonPrimitive(o.s("kind") ?: ""),
-            "pin" to (pin?.let { p -> buildJsonObject { p["map"]?.let { put("map", it) }; p["x"]?.let { put("x", it) }; p["y"]?.let { put("y", it) } } } ?: JsonNull),
-            "since" to JsonPrimitive(day), "oldId" to JsonPrimitive(id)))
-        val old = JsonObject(o + mapOf("retired" to JsonPrimitive(day), "newId" to JsonPrimitive(g.s("id") ?: "")))
-        Store.put("maint", g); Store.put("maint", old); set(old)
-        mts.forEach { m -> Store.put("maint", JsonObject(m + ("gearId" to JsonPrimitive(g.s("id") ?: "")))) }
-        pts.forEach { x -> Store.put("items", JsonObject(x + ("gearId" to JsonPrimitive(g.s("id") ?: "")))) }
-        op.open(Kinds.gear, g)
-    } }, Modifier.fillMaxWidth()) { Text(t("교체")) }
+    // 옛 actOpen — 머리줄 [⋯] 을 누르면 단추 목록이 올라온다(제목 없음, 맨 끝 [닫기]). 삭제는 .warn
+    val open by ActSheet.open.collectAsState()
+    fun go(f: () -> Unit): () -> Unit = { ActSheet.open.value = false; f() }
+    if (open) androidx.compose.ui.window.Dialog({ ActSheet.open.value = false }) {
+      Surface(shape = OldCardShape, color = panelBg()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PlainButton(go { op.open(Kinds.mlog, Gear.mlogNew(mapOf("gearId" to id, "title" to "")), new = true) }, Modifier.fillMaxWidth()) { Text(t("+ 정비수첩")) }
+            PlainButton(go { op.open(Kinds.maint, JsonObject(Kinds.maint.fresh() + mapOf("grp" to JsonPrimitive(Gear.sysOf(o)), "gearId" to JsonPrimitive(id))), new = true) },
+                Modifier.fillMaxWidth()) { Text(t("+ 정기점검")) }
+            PlainButton(go { asking = true }, Modifier.fillMaxWidth()) { Text(t("+ 고장")) }
+            PlainButton(go { op.open(Kinds.review, JsonObject(Kinds.review.fresh() + mapOf("gearId" to JsonPrimitive(id), "maker" to JsonPrimitive(o.s("maker") ?: ""),
+                "model" to JsonPrimitive(o.s("model") ?: ""), "kind" to JsonPrimitive(o.s("kind") ?: ""), "sys" to JsonPrimitive(o.s("sys") ?: ""))), new = true) },
+                Modifier.fillMaxWidth()) { Text(t("+ 제품 리뷰")) }
+            // 옛 앱 gearReplace — 지난 장비는 지우지 않고 「교체 이력」 에 남긴다. 점검 · 부품 · 계통 · 종류 · 도면 핀은 새것으로 옮긴다
+            if (!Gear.isRetired(o)) PlainButton(go { scope.launch {
+                val mts = Gear.gearMaint(d, id); val pts = Gear.gearParts(d, id); val rps = Gear.gearRepair(d, id)
+                if (!Say.ask(I18n.tsub("\"{name}\" 을(를) 새것으로 교체합니다.", mapOf("name" to Gear.label(o))) + "\n\n" +
+                        t("기존 장비는 삭제되지 않고 「교체 이력」에 남습니다.") + "\n\n" +
+                        I18n.tsub("새 장비로 옮겨지는 항목: 정기점검 {a}건 · 부품 {b}개 · 계통 · 종류 · 도면 핀", mapOf("a" to mts.size, "b" to pts.size)) + "\n" +
+                        I18n.tsub("기존 장비에 남는 항목: 수리 {n}건 · 제조사 · 모델 · 일련번호 · 사진", mapOf("n" to rps.size)), ok = t("교체"))) return@launch
+                val day = today()
+                val pin = o["pin"] as? JsonObject
+                val g = JsonObject(Gear.gearNew() + mapOf("sys" to JsonPrimitive(o.s("sys") ?: ""), "kind" to JsonPrimitive(o.s("kind") ?: ""),
+                    "pin" to (pin?.let { p -> buildJsonObject { p["map"]?.let { put("map", it) }; p["x"]?.let { put("x", it) }; p["y"]?.let { put("y", it) } } } ?: JsonNull),
+                    "since" to JsonPrimitive(day), "oldId" to JsonPrimitive(id)))
+                val old = JsonObject(o + mapOf("retired" to JsonPrimitive(day), "newId" to JsonPrimitive(g.s("id") ?: "")))
+                Store.put("maint", g); Store.put("maint", old); set(old)
+                mts.forEach { m -> Store.put("maint", JsonObject(m + ("gearId" to JsonPrimitive(g.s("id") ?: "")))) }
+                pts.forEach { x -> Store.put("items", JsonObject(x + ("gearId" to JsonPrimitive(g.s("id") ?: "")))) }
+                op.open(Kinds.gear, g)
+            } }, Modifier.fillMaxWidth()) { Text(t("교체")) }
+            ActSheet.del?.let { d -> PlainButton(go(d), Modifier.fillMaxWidth()) { Text(t("삭제"), color = OldColor.of(0xF0958C, lookOf(Store.theme.value))) } }
+            PlainButton({ ActSheet.open.value = false }, Modifier.fillMaxWidth()) { Text(t("닫기")) }
+        }
+      }
+    }
     if (asking) RepairAsk(o) { asking = false }
     OpenerHost(op)
 }
