@@ -56,6 +56,8 @@ func typeSize(_ k: String) -> DynamicTypeSize { k == "big" ? .xxLarge : k == "bi
 // 앱 뿌리에 거는 것 — 바탕 · 글자 색 · 강조색 · 밝음/어둠 · 글자 크기
 struct LookRoot: ViewModifier {
     let theme: String, size: String
+    // ★ 옛 판(#panel · #mrPanel) 은 불투명하다 — 노을 #071522 · 흰색 #FFFFFF · 검정 #000000. 창(시트)은 판, 앱 뿌리만 노을 그림
+    var panel = true
     func body(content: Content) -> some View {
         let s = Sem.of(theme)
         content
@@ -63,7 +65,7 @@ struct LookRoot: ViewModifier {
             .foregroundStyle(s.text)
             .preferredColorScheme(s.dark ? .dark : .light)
             .dynamicTypeSize(typeSize(size))
-            .background { if theme == "sunset" { SunsetSky() } else { s.bg.ignoresSafeArea() } }
+            .background { if theme == "sunset" && !panel { SunsetSky() } else if theme == "sunset" { Color(hex: 0x071522).ignoresSafeArea() } else { s.bg.ignoresSafeArea() } }
             .id(theme + "/" + size)
     }
 }

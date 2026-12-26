@@ -56,7 +56,7 @@ struct BaetnilApp: App {
             }
             // 옛 #mobOv — 사람 빠짐 화면은 어느 화면 위에서든 덮는다
             .overlay { MobLayer() }
-            .modifier(LookRoot(theme: look.theme, size: look.size))   // 노을 · 흰색 · 검정, 글자 크기
+            .modifier(LookRoot(theme: look.theme, size: look.size, panel: false))   // 노을 · 흰색 · 검정, 글자 크기
             .onOpenURL { GIDSignIn.sharedInstance.handle($0) }   // 구글 로그인에서 돌아오는 주소
             // ★★★ 4.124 — 화면을 끈 동안 위치가 정말 들어왔는지 잰다 (옛 trkBgHide · trkBgShow)
             .onChange(of: phase) { p in
