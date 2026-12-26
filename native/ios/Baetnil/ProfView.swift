@@ -333,7 +333,7 @@ struct BpSocial: View {
                 }.buttonStyle(.mr)
                 OldGHead(name: I18n.t("댓글"), n: all.count)
                 if all.isEmpty {
-                    Text(I18n.t("아직 댓글이 없습니다. 해 보셨다면 경험을 남겨 주세요.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.t("아직 댓글이 없습니다. 해 보셨다면 경험을 남겨 주세요.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).padding(.top, 26)   /* 옛 .mrnone 왼쪽 */
                 }
                 ForEach(all) { c in
                     let cm = !me.isEmpty && c.s("by") == me

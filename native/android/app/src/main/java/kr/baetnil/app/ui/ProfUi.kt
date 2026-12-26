@@ -295,7 +295,7 @@ fun BpSocial(boatId: String, recId: String) {
             }) { Text(Like.text("bp", key, likeN.toDouble()), color = if (on) LocalSem.current.green else MaterialTheme.colorScheme.onSurface) }
         }
         OldGHead(t("댓글"), all.size)
-        if (all.isEmpty()) Text(t("아직 댓글이 없습니다. 해 보셨다면 경험을 남겨 주세요."), color = LocalSem.current.muted, fontSize = 14.sp)
+        if (all.isEmpty()) Text(t("아직 댓글이 없습니다. 해 보셨다면 경험을 남겨 주세요."), fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)), modifier = Modifier.padding(top = 26.dp))   /* 옛 .mrnone 왼쪽 */
         all.forEach { c ->
             val mine = me.isNotEmpty() && c.s("by") == me
             // 옛 .cmt{padding:10px 14px; border-bottom #12283e} · .cmthead{12.5px 600; span #93AABD} · .cmtbody{#dfe8f2; 14px; 1.6} · .ckdel{var(--td); 15px}

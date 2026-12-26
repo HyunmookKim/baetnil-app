@@ -394,7 +394,7 @@ private struct BerthOpenView: View {
                         if !fo.isEmpty { Text(fo).font(.bt(size: 11.5)).foregroundStyle(Sem.cur.muted) }
                         // ── 다녀온 이야기 (옛 앱 spotCmtHtml)
                         OldGHead(name: I18n.t("다녀온 이야기"), n: all.count)
-                        if all.isEmpty { Text(I18n.t("아직 없습니다. 다녀오셨다면 어땠는지 남겨 주세요.") + "\n" + I18n.t("사진도 함께 올리실 수 있습니다.")).foregroundStyle(Sem.cur.muted) }
+                        if all.isEmpty { Text(I18n.t("아직 없습니다. 다녀오셨다면 어땠는지 남겨 주세요.") + "\n" + I18n.t("사진도 함께 올리실 수 있습니다.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).padding(.top, 26)   /* 옛 .mrnone 왼쪽 */ }
                         ForEach(all) { c in
                             let cm = !me.isEmpty && c.s("by") == me
                             let cph = Array(Photos.strs(c.o["photos"]).prefix(Berth.CMT_PH_MAX))

@@ -543,7 +543,7 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
             Berth.fromOf(s).takeIf { it.isNotEmpty() }?.let { Text(it, fontSize = 11.5.sp, color = sem.muted) }
             // ── 다녀온 이야기 (옛 앱 spotCmtHtml)
             OldGHead(t("다녀온 이야기"), all.size)
-            if (all.isEmpty()) Text(t("아직 없습니다. 다녀오셨다면 어땠는지 남겨 주세요.") + "\n" + t("사진도 함께 올리실 수 있습니다."), color = sem.muted)
+            if (all.isEmpty()) Text(t("아직 없습니다. 다녀오셨다면 어땠는지 남겨 주세요.") + "\n" + t("사진도 함께 올리실 수 있습니다."), fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)), modifier = Modifier.padding(top = 26.dp))   /* 옛 .mrnone 왼쪽 */
             val me = Me.uid()
             all.forEach { c ->
                 val cm = me.isNotEmpty() && c.s("by") == me
