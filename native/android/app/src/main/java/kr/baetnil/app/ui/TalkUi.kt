@@ -433,7 +433,7 @@ fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit)
             }
             HorizontalDivider(color = OldColor.of(0x12283E, tlook))
             TrBar("community", id, (po.s("title") ?: "") + " " + (po.s("body") ?: ""), all.joinToString(" ") { it.s("text") ?: "" })
-            if (Talk.isHidden(po)) Text(t("신고가 누적되어 목록에서 숨겨진 글입니다."), color = sem.amber, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
+            if (Talk.isHidden(po)) Text(t("신고가 누적되어 목록에서 숨겨진 글입니다."), color = OldColor.of(0xE9A79E, lookOf(Store.theme.value)), fontSize = 12.5.sp, lineHeight = 1.65.em,   /* 옛 .hwarn */ modifier = Modifier.padding(vertical = 6.dp))
             RideHead(po)
             val blocks = Talk.objs(po["blocks"])
             Blocks(if (tv != null) Tr.blocks(blocks, tv.s("body")) else blocks)

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -364,7 +365,7 @@ private fun MarketOpen(m0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject)
             }
             HorizontalDivider(color = OldColor.of(0x12283E, mlook))
             TrBar("market", id, (m.s("title") ?: "") + " " + (m.s("note") ?: ""))
-            if (Market.isHidden(m)) Text(t("신고가 누적되어 목록에서 숨겨진 글입니다."), color = sem.amber, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
+            if (Market.isHidden(m)) Text(t("신고가 누적되어 목록에서 숨겨진 글입니다."), color = OldColor.of(0xE9A79E, lookOf(Store.theme.value)), fontSize = 12.5.sp, lineHeight = 1.65.em,   /* 옛 .hwarn */ modifier = Modifier.padding(vertical = 6.dp))
             MRow(t("가격")) { Text(Market.priceText(m).ifEmpty { t("가격 미정") }, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
             m.s("year")?.takeIf { it.isNotEmpty() }?.let { v -> MRow(t("연식")) { Text(v, fontWeight = FontWeight.Bold) } }
             m.s("hours")?.takeIf { it.isNotEmpty() }?.let { v ->

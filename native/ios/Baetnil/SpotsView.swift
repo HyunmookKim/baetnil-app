@@ -339,7 +339,7 @@ private struct BerthOpenView: View {
                         }.padding(.vertical, 10)
                         Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1)
                         if !seed { TrBar(coll: "spots", id: id, src: (x.s("name") ?? "") + " " + (x.s("note") ?? ""), cmt: all.map { $0.s("text") ?? "" }.joined(separator: " ")) }
-                        if Berth.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 자리입니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber).padding(.vertical, 6) }
+                        if Berth.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 자리입니다.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.65 - 4).foregroundStyle(OldColor.of(0xE9A79E, st.theme))   /* 옛 .hwarn */.padding(.vertical, 6) }
                         if Berth.unsure(x) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(I18n.t("아직 확인되지 않은 곳입니다.")).font(.bt(size: 14, weight: .bold))

@@ -269,7 +269,7 @@ private struct MarketOpenView: View {
                     }.padding(.vertical, 10)
                     Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1)
                     TrBar(coll: "market", id: x.id, src: (x.s("title") ?? "") + " " + (x.s("note") ?? ""))
-                    if Market.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).foregroundStyle(Sem.cur.amber).font(.bt(size: 14)) }
+                    if Market.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.65 - 4).foregroundStyle(OldColor.of(0xE9A79E, st.theme))   /* 옛 .hwarn */ }
                     MRow(label: I18n.t("가격")) {
                         Text(Market.priceText(x).isEmpty ? I18n.t("가격 미정") : Market.priceText(x)).font(.bt(size: 18, weight: .bold))
                     }

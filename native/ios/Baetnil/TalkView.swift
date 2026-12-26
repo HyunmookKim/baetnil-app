@@ -291,7 +291,7 @@ struct TalkOpenView: View {
                     Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1)
                     TrBar(coll: "community", id: p.id, src: (p.s("title") ?? "") + " " + (p.s("body") ?? ""),
                           cmt: all.map { $0.s("text") ?? "" }.joined(separator: " "))
-                    if Talk.isHidden(p) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).foregroundStyle(Sem.cur.amber).font(.bt(size: 14)) }
+                    if Talk.isHidden(p) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.65 - 4).foregroundStyle(OldColor.of(0xE9A79E, st.theme))   /* 옛 .hwarn */ }
                     RideHeadV(po: p)
                     let blocks = Talk.objs(p.o["blocks"])
                     Blocks(blocks: tv != nil ? tr.blocks(blocks, tv?.s("body")) : blocks)

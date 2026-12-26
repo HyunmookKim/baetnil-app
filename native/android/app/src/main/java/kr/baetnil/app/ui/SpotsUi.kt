@@ -494,7 +494,7 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
             }
             HorizontalDivider(color = OldColor.of(0x12283E, slook))
             if (!seed) TrBar("spots", id, (s.s("name") ?: "") + " " + (s.s("note") ?: ""), all.joinToString(" ") { it.s("text") ?: "" })
-            if (Berth.isHidden(s)) Text(t("신고가 누적되어 목록에서 숨겨진 자리입니다."), color = sem.amber, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
+            if (Berth.isHidden(s)) Text(t("신고가 누적되어 목록에서 숨겨진 자리입니다."), color = OldColor.of(0xE9A79E, lookOf(Store.theme.value)), fontSize = 12.5.sp, lineHeight = 1.65.em,   /* 옛 .hwarn */ modifier = Modifier.padding(vertical = 6.dp))
             if (Berth.unsure(s)) Column(Modifier.padding(vertical = 6.dp)) {
                 Text(t("아직 확인되지 않은 곳입니다."), fontWeight = FontWeight.Bold, color = sem.amber, fontSize = 14.sp)
                 Text(t("지도 데이터에 「마리나」로 표시되어 있어 추가한 곳입니다. 배를 댈 수 있는지, 위치가 맞는지 아직 아무도 확인하지 않았습니다."), color = sem.amber, fontSize = 14.sp)
