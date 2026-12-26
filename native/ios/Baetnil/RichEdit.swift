@@ -544,12 +544,29 @@ private struct RLine: UIViewRepresentable {
 }
 
 // 옛 앱 RICH_TOOLS — 워드패드에 있는 것을 그대로 둔다
+//   옛 .rtool .rtb — 바탕 · 테두리 없음(투명 1px) · 모서리 8 · var(--tx) 14px 700 · 안쪽 8×12 · 높이 38↑ · 누르는 동안 var(--acs), .red 는 글 · 테두리 빨강
+//   tbl — 옛 .qltblbar .rtb(표 도구줄): 바탕 var(--sf2) · 테두리 var(--bd) · 글 var(--th) 12px · 안쪽 6×10 · 높이 34↑
 private struct Tb<Face: View>: View {
     var red = false
+    var tbl = false
     let action: () -> Void
     @ViewBuilder let face: () -> Face
     var body: some View {
-        Button(action: action) { face().frame(minHeight: 28) }.buttonStyle(.bordered).tint(red ? Sem.cur.red : nil)
+        Button(action: action) { face() }.buttonStyle(RtbStyle(red: red, tbl: tbl, look: Store.shared.theme))
+    }
+}
+private struct RtbStyle: ButtonStyle {
+    let red: Bool; let tbl: Bool; let look: String
+    func makeBody(configuration c: Configuration) -> some View {
+        let fg = red ? OldColor.of(0xE4756A, look) : OldColor.of(tbl ? 0xF1F7FC : 0xD6E2EC, look)
+        let bg = c.isPressed ? OldColor.of(0x16344C, look) : tbl ? OldColor.of(0x132633, look) : Color.clear
+        let bd = red ? fg : tbl ? OldColor.of(0x1B2E3E, look) : Color.clear
+        return c.label
+            .font(.bt(size: tbl ? 12 : 14, weight: tbl ? .regular : .bold)).lineLimit(1)
+            .foregroundStyle(fg)
+            .padding(.horizontal, tbl ? 10 : 12).padding(.vertical, tbl ? 6 : 8).frame(minHeight: tbl ? 34 : 38)
+            .background(RoundedRectangle(cornerRadius: 8).fill(bg))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(bd, lineWidth: 1))
     }
 }
 
@@ -565,6 +582,7 @@ struct RichEdit: View {
     @State private var items: [PhotosPickerItem] = []
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            // 옛 .rtool — 바탕 var(--sf2) · 테두리 var(--bd) · 위 모서리 10 · 안쪽 6×7 · 사이 4
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
                     Tb(action: { doc.style("b") }) { Text(I18n.t("가")).fontWeight(.bold) }
@@ -581,8 +599,10 @@ struct RichEdit: View {
                     Tb(action: { photoMenu = true }) { Text(I18n.t("사진")) }
                     if doc.selPhoto != nil { Tb(red: true, action: { doc.delPhoto() }) { Text(I18n.t("사진 삭제")) } }
                     if let extra { extra }
-                }
+                }.padding(.horizontal, 7).padding(.vertical, 6)
             }
+            .background(UnevenRoundedRectangle10Top().fill(OldColor.of(0x132633, Store.shared.theme)))
+            .overlay(UnevenRoundedRectangle10Top().stroke(OldColor.of(0x1B2E3E, Store.shared.theme), lineWidth: 1))
             VStack(alignment: .leading, spacing: 6) {
                 let empty = doc.rows.count == 1 && (doc.rows.first as? TRow)?.text().length == 0
                 ForEach(doc.rows, id: \.id) { r in
@@ -689,12 +709,28 @@ private struct TableEdit: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 4) {
                         ForEach([("row+", "+ 줄"), ("col+", "+ 칸"), ("row-", "행 삭제"), ("col-", "칸 삭제"), ("head", "머리글 행"), ("kill", "표 삭제")], id: \.0) { it in
-                            Tb(red: it.0 == "kill", action: { doc.tblDo(tb, it.0) }) { Text(I18n.t(it.1)) }
+                            Tb(red: it.0 == "kill", tbl: true, action: { doc.tblDo(tb, it.0) }) { Text(I18n.t(it.1)) }
                         }
                     }.padding(6)
                 }
             }
         }
         .overlay(Rectangle().stroke(doc.tblOn == tb.id ? Sem.cur.accent : Sem.cur.line, lineWidth: 1))
+    }
+}
+
+// 옛 .rtool 위 모서리만 10 (iOS 16 에는 UnevenRoundedRectangle 이 없다)
+private struct UnevenRoundedRectangle10Top: Shape {
+    func path(in r: CGRect) -> Path {
+        let k: CGFloat = 10
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX, y: r.minY + k))
+        p.addQuadCurve(to: CGPoint(x: r.minX + k, y: r.minY), control: CGPoint(x: r.minX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX - k, y: r.minY))
+        p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.minY + k), control: CGPoint(x: r.maxX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+        p.closeSubpath()
+        return p
     }
 }

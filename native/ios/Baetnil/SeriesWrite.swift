@@ -49,8 +49,8 @@ struct SeriesWriteView: View {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 6) {
                                 ForEach(names, id: \.self) { n in
-                                    if sname.trimmingCharacters(in: .whitespaces) == n { Button(n) { sname = n }.buttonStyle(.ok).controlSize(.small) }
-                                    else { Button(n) { sname = n }.buttonStyle(.bordered).controlSize(.small) }
+                                    // 안드로이드 SeriesWrite 와 같다 — 옛 .tab / .tab.on
+                                    Button(n) { sname = n }.buttonStyle(OldTab(on: sname.trimmingCharacters(in: .whitespaces) == n, look: Store.shared.theme))
                                 }
                             }
                         }
