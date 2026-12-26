@@ -177,7 +177,7 @@ struct BridgeCard: View {
             }
             HStack(spacing: 8) {
                 Text(I18n.t("해도 높이")).frame(width: 80, alignment: .leading)
-                TextField("20.0", text: $quick).keyboardType(.decimalPad).font(.system(size: 16)).textFieldStyle(.roundedBorder).frame(width: 120)
+                TextField("20.0", text: $quick).keyboardType(.decimalPad).font(.system(size: 16)).textFieldStyle(.oldBox).frame(width: 120)
                 Text("m")
             }
             HStack(spacing: 6) {

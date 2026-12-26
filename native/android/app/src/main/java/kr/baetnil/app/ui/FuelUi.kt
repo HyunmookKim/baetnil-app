@@ -249,7 +249,7 @@ private fun LphForm(boat: JsonObject?, rate: Double?, mine: Double?, n: Int, onC
                  else t("만탱크 주유 기록이 2회 이상 있으면 자동으로 계산됩니다. 그 전에는 여기에 입력해 주세요."))
             OutlinedTextField(v, { v = it; err = "" }, label = { Text(t("L/시간")) }, placeholder = { Text(rate?.let { f1(it) } ?: "3.0") },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), isError = err.isNotEmpty(),
-                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp))
+                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors())
         } },
         confirmButton = { TextButton({
             val b = boat ?: return@TextButton onClose()
@@ -295,7 +295,7 @@ private fun LeftForm(boat: JsonObject?, m: Fuel.Model, fuel: List<JsonObject>, g
             OutlinedTextField(v, { v = it; err = "" }, label = { Text(t("연료 잔량 (L)")) },
                 placeholder = { Text(if (tank > 0) Math.round(tank).toString() else "") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), isError = err.isNotEmpty(),
-                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp))
+                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors())
         } },
         confirmButton = { TextButton({
             val fr = Fuel.GAUGE.firstOrNull { it.first == g }?.second
@@ -321,7 +321,7 @@ private fun PickForm(opts: List<Pair<String, String>>, cur: String, day0: String
         confirmButton = {}, dismissButton = { TextButton({ onDone(null, "") }) { Text(t("취소")) } })
     else AlertDialog({ onDone(null, "") }, title = { Text(t("직접 입력")) },
         text = { OutlinedTextField(d, { d = it; err = "" }, label = { Text(t("시작일")) }, singleLine = true, isError = err.isNotEmpty(),
-            supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp)) },
+            supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors()) },
         confirmButton = { TextButton({ if (!Logic.isDay(d.trim())) err = t("시작일을 입력해 주세요") else onDone("date", d.trim()) }) { Text(t("적용")) } },
         dismissButton = { TextButton({ onDone(null, "") }) { Text(t("취소")) } })
 }

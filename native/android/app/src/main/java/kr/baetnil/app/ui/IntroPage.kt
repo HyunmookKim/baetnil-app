@@ -122,7 +122,7 @@ private fun IntroText(onClose: () -> Unit, onOk: (List<JsonObject>) -> Unit) {
             OutlinedTextField(v, { v = it; err = "" }, Modifier.fillMaxWidth(), minLines = 5, label = { Text(t("내용")) },
                 textStyle = LocalTextStyle.current.copy(fontSize = 16.sp),
                 placeholder = { Text(t("배 소개, 연혁, 자랑거리 (사진과 함께 복사해 붙여넣어도 됩니다)")) },
-                isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null)
+                isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, shape = OldFieldShape, colors = oldFieldColors())
             Text(t("사진"), fontSize = 13.sp, color = sem.muted)
             photos.forEachIndexed { i, u ->
                 Column {

@@ -358,17 +358,17 @@ fun BoatSetup(onDone: () -> Unit) {
             Text(t("이 앱은 배 한 척을 기준으로 기록을 관리합니다.") + "\n" + t("먼저 배를 등록해 주세요. 입력한 내용은 언제든 수정할 수 있습니다."))
             OutlinedTextField(name, { name = it; err = false }, label = { Text(t("이름")) }, placeholder = { Text(t("예: 여수 Sunshine")) },
                 isError = err, supportingText = if (err) ({ Text(t("배 이름을 입력해 주세요.")) }) else null, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             TypePick(type, true) { type = it }
             OutlinedTextField(port, { port = it }, label = { Text(t("홈포트")) }, placeholder = { Text(t("예: 여수 원형마리나")) }, singleLine = true,
-                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             SeaMap(st, Modifier.fillMaxWidth().height((h * 0.40f).dp), pickMode = true)
             Text(t(hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(maker, { maker = it }, label = { Text(t("제조사")) }, placeholder = { Text(t("예: Beneteau")) }, singleLine = true,
-                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(model, { model = it }, label = { Text(t("모델")) }, placeholder = { Text(t("예: First 45f5")) }, singleLine = true,
-                    modifier = Modifier.weight(1f), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                    modifier = Modifier.weight(1f), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
                 YearPick(year, true, Modifier.width(110.dp)) { year = it }
             }
             Text(t("제조사·모델·연식은 나중에 도움을 요청할 때 상대방이 배를 파악하는 데 쓰입니다. 지금 모르시면 나중에 입력하셔도 됩니다."),

@@ -219,7 +219,7 @@ private fun WhoPicker(o: JsonObject, start: Pick, onClose: () -> Unit, onDone: (
             text = { Column {
                 Text(t("그룹 이름"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(name, { name = it; err = false }, Modifier.fillMaxWidth(), singleLine = true,
-                    textStyle = TextStyle(fontSize = 16.sp), placeholder = { Text(t("예: 주말 크루"), fontSize = 16.sp) })
+                    textStyle = TextStyle(fontSize = 16.sp), placeholder = { Text(t("예: 주말 크루"), fontSize = 16.sp) }, shape = OldFieldShape, colors = oldFieldColors())
                 if (err) Text(t("그룹 이름을 입력해 주세요"), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
             } },
             confirmButton = { TextButton({

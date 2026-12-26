@@ -120,6 +120,18 @@ fun OkButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolea
         ProvideTextStyle(MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight(550), letterSpacing = (-0.01).em)) { rs.content() } }
 }
 
+// ★ 옛 앱 #mrPanel input · #panel input (창 안 입력칸): 바탕 rgba(0,0,0,.28) · 테두리 1px var(--bd) · 모서리 10 ·
+//   고르면 테두리 rgba(156,198,232,.55) (#searchWrap input:focus) — 아이폰 OldFieldStyle 과 같다
+val OldFieldShape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
+@Composable
+fun oldFieldColors(): TextFieldColors {
+    val sem = LocalSem.current
+    val bg = if (sem.look == Look.Light) Color(0x47FAFAFA) else Color(0x47000000)
+    val fc = if (sem.look == Look.Light) Color(0x8C002347) else Color(0x8C9CC6E8)
+    return OutlinedTextFieldDefaults.colors(focusedContainerColor = bg, unfocusedContainerColor = bg, disabledContainerColor = bg,
+        errorContainerColor = bg, unfocusedBorderColor = sem.line, focusedBorderColor = fc, disabledBorderColor = sem.line.copy(alpha = sem.line.alpha * 0.6f))
+}
+
 // ★ 옛 앱 보통 단추 .mrbtn (2228줄) — background:rgba(9,24,39,.62); box-shadow:inset 0 0 0 1px rgba(255,255,255,.10); 글씨 --tx
 @Composable
 fun PlainButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,

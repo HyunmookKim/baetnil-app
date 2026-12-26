@@ -101,7 +101,7 @@ fun SeriesWrite(x: JsonObject?, rows: List<JsonObject>, onClose: () -> Unit, onS
         OutlinedTextField(v, { onV(it); err = emptyMap() }, Modifier.fillMaxWidth(), singleLine = true,
             label = { Text(t(label)) }, placeholder = { Text(t(ph)) }, isError = e.isNotEmpty(),
             supportingText = if (e.isNotEmpty()) ({ Text(e) }) else null,
-            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
     }
     FullPane(t(if (x != null) "연재 수정" else "연재 글 올리기"), onClose, right = {
         TextButton({ ok() }, enabled = !busy) { Text(t(if (x != null) "저장" else "올리기")) }

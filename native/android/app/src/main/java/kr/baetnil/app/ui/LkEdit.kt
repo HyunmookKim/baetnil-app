@@ -201,9 +201,9 @@ fun LkForm(edit: JsonObject?, n: Int, zones: List<String>, onDel: () -> Unit, on
                 else if (n > 0) I18n.tsub("이 칸에 물품 {n}개가 들어 있습니다", mapOf("n" to n)) else t("이 칸은 비어 있습니다"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             OutlinedTextField(label, { label = it; err = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("칸 이름")) },
-                placeholder = { Text(t("예: 싱크대 아래")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                placeholder = { Text(t("예: 싱크대 아래")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             OutlinedTextField(zone, { zone = it; err = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("구역")) },
-                placeholder = { Text(t("예: 갤리")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                placeholder = { Text(t("예: 갤리")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             if (zones.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 zones.forEach { z -> OldFilter(zone == z, { zone = z; err = "" }, { Text(t(z)) }) }
             }

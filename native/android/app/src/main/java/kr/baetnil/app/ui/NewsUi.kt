@@ -332,9 +332,9 @@ private fun SeriesApply(look: Look, onClose: () -> Unit, onSent: () -> Unit) {
                     }
                     OutlinedTextField(about, { about = it; err = false }, Modifier.fillMaxWidth().heightIn(min = 140.dp), label = { Text(t("작성할 글 소개")) },
                         placeholder = { Text(t("무엇을 얼마나 쓰실 생각인지 입력해 주세요")) }, isError = err,
-                        supportingText = if (err) ({ Text(t("어떤 글인지 입력해 주세요")) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), minLines = 5)
+                        supportingText = if (err) ({ Text(t("어떤 글인지 입력해 주세요")) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), minLines = 5, shape = OldFieldShape, colors = oldFieldColors())
                     OutlinedTextField(link, { link = it }, Modifier.fillMaxWidth(), label = { Text(t("그동안 쓰신 글 (선택)")) }, placeholder = { Text("https://…") },
-                        singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp))
+                        singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors())
                 }
             }
         }

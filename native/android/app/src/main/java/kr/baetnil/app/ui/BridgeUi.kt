@@ -183,7 +183,7 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(t("해도 높이"), Modifier.width(80.dp))
             OutlinedTextField(quick, { quick = it }, Modifier.width(120.dp), singleLine = true, placeholder = { Text("20.0") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             Text("m")
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -316,10 +316,10 @@ private fun HatForm(title: String, sub: String, edit: Bridge.Hat?, all: List<Bri
         Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (edit == null) OutlinedTextField(name, { name = it; errN = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("지역 이름")) },
             placeholder = { Text(t("예: 사키토마리")) }, isError = errN.isNotEmpty(), supportingText = if (errN.isNotEmpty()) ({ Text(errN) }) else null,
-            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
         OutlinedTextField(hat, { hat = it; errH = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("약최고고조위 (m)")) },
             placeholder = { Text("3.62") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            isError = errH.isNotEmpty(), supportingText = if (errH.isNotEmpty()) ({ Text(errH) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+            isError = errH.isNotEmpty(), supportingText = if (errH.isNotEmpty()) ({ Text(errH) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
     } }, confirmButton = { TextButton({
         val n = hat.replace(',', '.').toDoubleOrNull()
         if (edit == null) {
@@ -347,7 +347,7 @@ private fun TideInput(onClose: () -> Unit) {
         Text(t("한 줄에 하나씩 · 시각,높이cm"), color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(txt, { txt = it; err = "" }, Modifier.fillMaxWidth().heightIn(min = 140.dp), label = { Text(t("만조·간조 시각과 높이")) },
             placeholder = { Text("04:08,88\n10:01,291\n15:59,56\n22:35,335") }, minLines = 6, isError = err.isNotEmpty(),
-            supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+            supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
     } }, confirmButton = { TextButton({
         val rows = Bridge.parseRows(txt)
         if (rows.size < 2) { err = t("만조와 간조를 각각 하나 이상 입력해 주세요."); return@TextButton }

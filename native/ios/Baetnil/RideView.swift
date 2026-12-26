@@ -228,7 +228,7 @@ private struct RideForm: View {
                     chips(Talk.RIDE_CLOSE, { $0 == close }) { close = $0 }
                     lbl("한마디")
                     TextField(I18n.t("집결 장소, 준비물, 기타 전달 사항"), text: $note, axis: .vertical)
-                        .lineLimit(4...10).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                        .lineLimit(4...10).font(.system(size: 16)).textFieldStyle(.oldBox)
                         .onChange(of: note) { _ in err = nil }
                     errText("note")
                     Spacer(minLength: 40)

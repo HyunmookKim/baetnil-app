@@ -456,8 +456,8 @@ private fun AdminAdmins(go: AGo) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(t("상대방의 계정 번호를 붙여넣으세요"), fontSize = 13.sp, color = LocalSem.current.muted)
                         OutlinedTextField(uid, { uid = it; err = "" }, label = { Text(t("회원번호")) }, placeholder = { Text(t("상대가 복사해 준 번호")) },
-                            singleLine = true, isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null)
-                        OutlinedTextField(nm, { nm = it }, label = { Text(t("이름")) }, placeholder = { Text(t("다른 사람이 알아볼 수 있는 이름")) }, singleLine = true)
+                            singleLine = true, isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, shape = OldFieldShape, colors = oldFieldColors())
+                        OutlinedTextField(nm, { nm = it }, label = { Text(t("이름")) }, placeholder = { Text(t("다른 사람이 알아볼 수 있는 이름")) }, singleLine = true, shape = OldFieldShape, colors = oldFieldColors())
                     }
                 },
                 confirmButton = {
@@ -545,7 +545,7 @@ private fun PersonBody(uid: String, u: JsonObject?, a: JsonObject?, ban: JsonObj
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(I18n.tsub("{name} 님은 글과 댓글을 쓸 수 없게 됩니다. 읽기는 가능합니다.", mapOf("name" to name.ifEmpty { uid })), fontSize = 13.sp)
-                    OutlinedTextField(why, { why = it }, label = { Text(t("사유")) }, placeholder = { Text(t("나중에 차단 이유를 확인할 수 있도록")) })
+                    OutlinedTextField(why, { why = it }, label = { Text(t("사유")) }, placeholder = { Text(t("나중에 차단 이유를 확인할 수 있도록")) }, shape = OldFieldShape, colors = oldFieldColors())
                 }
             },
             confirmButton = {

@@ -618,7 +618,7 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
             }, Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text(t("제목")) }, placeholder = { Text(t("제목")) }, isError = errTitle.isNotEmpty(),
                 supportingText = if (errTitle.isNotEmpty()) ({ Text(errTitle) }) else null,
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             Text(t("내용"), fontSize = 13.sp, color = sem.muted)
             RichEdit(doc, t("내용을 입력해 주세요"), isError = errDoc.isNotEmpty(),
                 extra = if (boat != null) ({ PlainButton({ picking = true }) { Text(t("+ 내 배 정비 기록 추가"), fontSize = 14.sp) } }) else null)
@@ -841,7 +841,7 @@ private fun TalkComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
                 err = ""
             }, Modifier.fillMaxWidth(), minLines = 4,
                 label = { Text(t("내용")) }, placeholder = { Text(t("댓글을 입력해 주세요")) }, isError = err.isNotEmpty(),
-                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
         }
     }
 }
@@ -869,7 +869,7 @@ private fun TalkReport(po: JsonObject, onClose: () -> Unit, onOk: (JsonObject) -
             Text(t("신고 사유를 선택해 주세요"), color = sem.muted)
             PickField("사유", Report.REASONS.map { Opt(it.v, it.name, it.sub) }, why) { why = it }
             OutlinedTextField(memo, { memo = it }, Modifier.fillMaxWidth(), minLines = 3, label = { Text(t("추가 내용")) },
-                placeholder = { Text(t("없으면 비워 두세요")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                placeholder = { Text(t("없으면 비워 두세요")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
         }
     }
 }

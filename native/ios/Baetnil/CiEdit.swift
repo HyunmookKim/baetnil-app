@@ -154,7 +154,7 @@ private struct CiLine: View {
                 Menu { ForEach(Oth.CI_KINDS, id: \.0) { k, n in Button(I18n.t(n)) { d.t = k } } } label: { box(I18n.t(Oth.ciKindName(d.t))) }
                 if d.lab == "custom" {
                     HStack(spacing: 4) {
-                        TextField(I18n.t("직접 입력"), text: $d.cl).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                        TextField(I18n.t("직접 입력"), text: $d.cl).font(.system(size: 16)).textFieldStyle(.oldBox)
                         Button("▾") { d.lab = "" }      // ▾ 를 누르면 다시 목록에서 고른다
                     }
                 } else {
@@ -162,7 +162,7 @@ private struct CiLine: View {
                 }
             }
             TextField(I18n.t(Ci.ph(d.t)), text: $d.v).font(.system(size: 16)).keyboardType(Ci.kb(d.t))
-                .textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.roundedBorder)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.oldBox)
             if let err { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
             HStack(spacing: 8) {
                 Spacer()

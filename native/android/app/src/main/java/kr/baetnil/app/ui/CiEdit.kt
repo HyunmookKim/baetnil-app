@@ -147,14 +147,14 @@ private fun CiLine(draft: SnapshotStateList<Ci.D>, i: Int, c: Ci.D, err: String?
                 CiMenu(t(Oth.ciKindName(c.t)), Oth.CI_KINDS, Modifier.weight(1f)) { draft[i] = c.copy(t = it) }
                 if (c.lab == "custom") Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(c.cl, { v -> draft[i] = c.copy(cl = v.take(20)) }, Modifier.weight(1f), singleLine = true,
-                        placeholder = { Text(t("직접 입력"), fontSize = 16.sp) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                        placeholder = { Text(t("직접 입력"), fontSize = 16.sp) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
                     TextButton({ draft[i] = c.copy(lab = "") }) { Text("▾") }      // ▾ 를 누르면 다시 목록에서 고른다
                 }
                 else CiMenu(t(Oth.CI_LABS.firstOrNull { it.first == c.lab }?.second ?: "선택 안 함"), Oth.CI_LABS, Modifier.weight(1f)) { draft[i] = c.copy(lab = it) }
             }
             OutlinedTextField(c.v, { v -> draft[i] = c.copy(v = v) }, Modifier.fillMaxWidth(), singleLine = true, isError = err != null,
                 placeholder = { Text(t(Ci.ph(c.t)), fontSize = 16.sp) }, keyboardOptions = KeyboardOptions(keyboardType = Ci.kb(c.t)),
-                supportingText = err?.let { e -> @Composable { Text(e) } }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                supportingText = err?.let { e -> @Composable { Text(e) } }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
                 if (i > 0) PlainButton({ val x = draft.removeAt(i); draft.add(i - 1, x) }) { Text(t("위로 이동")) } else OChip(t("대표"), "good")
                 PlainButton({ draft.removeAt(i) }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }

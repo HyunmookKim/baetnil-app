@@ -42,7 +42,7 @@ struct PostWrite: View {
         VStack(alignment: .leading, spacing: 12) {
             PickField(label: "말머리", opts: Board.KINDS.filter { $0.v != "notice" || Board.canNotice(b) }, cur: kind) { kind = $0 }
             Text(I18n.t("제목")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t("제목"), text: $title).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+            TextField(I18n.t("제목"), text: $title).font(.system(size: 16)).textFieldStyle(.oldBox)
             if !err.isEmpty { Text(err).font(.system(size: 12)).foregroundStyle(Sem.cur.red) }
             Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
             RichEdit(doc: doc, placeholder: I18n.t("내용을 입력해 주세요"))
@@ -126,7 +126,7 @@ struct CommentWrite: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                 TextField(I18n.t("댓글을 입력해 주세요"), text: $v, axis: .vertical).lineLimit(3...8).font(.system(size: 16))
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.oldBox)
                 if !err.isEmpty { Text(err).font(.system(size: 12)).foregroundStyle(Sem.cur.red) }
                 Spacer()
             }

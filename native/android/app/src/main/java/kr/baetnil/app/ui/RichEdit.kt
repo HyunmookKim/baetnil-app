@@ -557,7 +557,7 @@ private fun TableEdit(doc: RichDoc, tb: TbRow) {
                     row.forEachIndexed { ci, c ->
                         val hd = tb.head && ri == 0
                         OutlinedTextField(c, { v -> row[ci] = v }, Modifier.width(120.dp).onFocusIn { doc.tblOn = tb.key; doc.focus = null; doc.selPhoto = null; tb.at = ri to ci },
-                            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp, fontWeight = if (hd) FontWeight.Bold else FontWeight.Normal), singleLine = false)
+                            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp, fontWeight = if (hd) FontWeight.Bold else FontWeight.Normal), singleLine = false, shape = OldFieldShape, colors = oldFieldColors())
                     }
                 }
             }

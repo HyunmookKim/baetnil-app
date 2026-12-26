@@ -137,7 +137,7 @@ fun SpotPick(cur: JsonObject?, onCancel: () -> Unit, onSaved: () -> Unit) {
                 Text(t("이름"), fontSize = 16.sp)
                 OutlinedTextField(name, { name = it; nameErr = null }, Modifier.weight(1f), singleLine = true,
                     textStyle = LocalTextStyle.current.copy(fontSize = 17.sp),
-                    placeholder = { Text(t("예: 안도항"), fontSize = 17.sp) }, isError = nameErr != null)
+                    placeholder = { Text(t("예: 안도항"), fontSize = 17.sp) }, isError = nameErr != null, shape = OldFieldShape, colors = oldFieldColors())
             }
             nameErr?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             SeaMap(st, Modifier.fillMaxWidth().height((h * 0.48f).dp), pickMode = true, onPick = { picked = it })

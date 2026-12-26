@@ -108,8 +108,8 @@ fun Check() {
             text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (isNew) Text(t("링크를 넣어 두면 항목에서 바로 열 수 있습니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(label, { label = it; err = null }, label = { Text(t("점검 항목")) }, placeholder = { Text(t("예: 연료 잔량 확인")) },
-                    singleLine = true, isError = err != null, supportingText = err?.let { e -> @Composable { Text(t(e)) } })
-                OutlinedTextField(url, { url = it }, label = { Text(t("링크 (없으면 비워 두세요)")) }, placeholder = { Text("https://") }, singleLine = true)
+                    singleLine = true, isError = err != null, supportingText = err?.let { e -> @Composable { Text(t(e)) } }, shape = OldFieldShape, colors = oldFieldColors())
+                OutlinedTextField(url, { url = it }, label = { Text(t("링크 (없으면 비워 두세요)")) }, placeholder = { Text("https://") }, singleLine = true, shape = OldFieldShape, colors = oldFieldColors())
                 if (canWho) Row(Modifier.fillMaxWidth().clickable { pickWho = true }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(t("담당자"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                     Text(if (who.isNotEmpty()) Tasks.ownerName(boat, who) else t("없음"))
@@ -164,7 +164,7 @@ private fun ListForm(l: JsonObject, all: List<JsonObject>, lists: List<JsonObjec
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (isNew) Text(t("출항 전, 입항 후처럼 상황별로 나눠 두면 찾기 쉽습니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(name, { name = it; err = null }, label = { Text(t("목록 이름")) }, placeholder = { Text(t("예: 출항 전 점검")) }, singleLine = true,
-                isError = err != null, supportingText = err?.let { e -> @Composable { Text(t(e)) } }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                isError = err != null, supportingText = err?.let { e -> @Composable { Text(t(e)) } }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             Text(t("반복"), fontWeight = FontWeight.SemiBold)
             CK_OPTS.forEach { (k, n, sub) ->
                 Row(Modifier.fillMaxWidth().clickable { cyc = k }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {

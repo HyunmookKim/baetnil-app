@@ -130,7 +130,7 @@ private struct IntroPageText: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(I18n.t("내용")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                     TextField(I18n.t("배 소개, 연혁, 자랑거리 (사진과 함께 복사해 붙여넣어도 됩니다)"), text: $v, axis: .vertical)
-                        .lineLimit(5...12).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                        .lineLimit(5...12).font(.system(size: 16)).textFieldStyle(.oldBox)
                     if !err.isEmpty { Text(err).font(.system(size: 12)).foregroundStyle(Sem.cur.red) }
                     Text(I18n.t("사진")).font(.system(size: 13)).foregroundStyle(Sem.cur.muted)
                     ForEach(Array(photos.enumerated()), id: \.offset) { i, u in

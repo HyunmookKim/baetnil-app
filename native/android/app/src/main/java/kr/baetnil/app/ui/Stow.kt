@@ -95,7 +95,7 @@ fun Stow() {
         val focusMgr = androidx.compose.ui.platform.LocalFocusManager.current
         OutlinedTextField(q, { q = it; srShow = true }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
             placeholder = { Text(t("물품 검색 (이름 또는 비고로 위치 찾기)")) }, singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), shape = OldFieldShape, colors = oldFieldColors())
         // 옛 #searchResults 는 도면 · 목록 위에 겹쳐 뜬다 (아래 화면은 그대로)
         Box(Modifier.weight(1f).fillMaxWidth()) {
         Column(Modifier.fillMaxSize()) {
@@ -227,13 +227,13 @@ internal fun ItemEdit(e: JsonObject, all: List<JsonObject>, isNew: Boolean = fal
         title = { Text(t(if (isNew) "물품 추가" else "물품 수정 (아래에서 사진 추가 가능)")) },   // 옛 startEdit · formTitle
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text(t("물품명")) }, singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { Text(t("물품명")) }, singleLine = true, shape = OldFieldShape, colors = oldFieldColors())
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedTextField(qty, { qty = it }, label = { Text(t("수량")) }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(unit, { unit = it }, label = { Text(t("단위")) }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(qty, { qty = it }, label = { Text(t("수량")) }, singleLine = true, modifier = Modifier.weight(1f), shape = OldFieldShape, colors = oldFieldColors())
+                    OutlinedTextField(unit, { unit = it }, label = { Text(t("단위")) }, singleLine = true, modifier = Modifier.weight(1f), shape = OldFieldShape, colors = oldFieldColors())
                 }
-                OutlinedTextField(min, { min = it }, label = { Text(t("최소 수량")) }, singleLine = true)
-                OutlinedTextField(note, { note = it }, label = { Text(t("비고")) })
+                OutlinedTextField(min, { min = it }, label = { Text(t("최소 수량")) }, singleLine = true, shape = OldFieldShape, colors = oldFieldColors())
+                OutlinedTextField(note, { note = it }, label = { Text(t("비고")) }, shape = OldFieldShape, colors = oldFieldColors())
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PickBtns(pk)
                 }

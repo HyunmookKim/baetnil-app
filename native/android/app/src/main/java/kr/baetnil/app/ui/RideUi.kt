@@ -173,7 +173,7 @@ private fun RideForm(o: JsonObject, boat: JsonObject?, onClose: () -> Unit, onOk
                     Chips(Talk.RIDE_CLOSE, { it == close }) { close = it }
                     Lbl("한마디")
                     OutlinedTextField(note, { note = it; err = null }, Modifier.fillMaxWidth().heightIn(min = 110.dp), minLines = 4,
-                        textStyle = TextStyle(fontSize = 16.sp), placeholder = { Text(t("집결 장소, 준비물, 기타 전달 사항"), fontSize = 16.sp) })
+                        textStyle = TextStyle(fontSize = 16.sp), placeholder = { Text(t("집결 장소, 준비물, 기타 전달 사항"), fontSize = 16.sp) }, shape = OldFieldShape, colors = oldFieldColors())
                     Err("note")
                     Spacer(Modifier.height(40.dp))
                 }

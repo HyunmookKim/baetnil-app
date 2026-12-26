@@ -183,7 +183,7 @@ private fun SuField(label: String, v: String, set: (String) -> Unit, ph: String,
         Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         OutlinedTextField(v, set, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text(ph) },
             isError = err != null, keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else kind),
-            visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None)
+            visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None, shape = OldFieldShape, colors = oldFieldColors())
         if (err != null) Text(t(err), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
     }
 }

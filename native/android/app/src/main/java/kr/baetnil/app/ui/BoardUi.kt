@@ -76,8 +76,7 @@ fun BoardScreen(boatId: String, onClose: () -> Unit) {
     val rows = Board.list(b).filter { Board.hit(it, q) }
     FullPane(t("게시판"), onClose) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp),
-                placeholder = { Text(t("제목 · 올린 사람으로 찾기")) })
+            SearchBox(t("제목 · 올린 사람으로 찾기"), q) { q = it }      // 옛 .qbox
             if (canW) Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.Center) {
                 OkButton({ scope.launch { if (needEdit("배 게시판에 글을 씁니다.")) write = "" } }) { Text(t("+ 글쓰기")) }
             }
@@ -191,7 +190,7 @@ private fun CommentWrite(onClose: () -> Unit, onOk: (String) -> Unit) {
         Column(Modifier.padding(16.dp)) {
             OutlinedTextField(v, { v = it; err = "" }, Modifier.fillMaxWidth(), minLines = 3, label = { Text(t("내용")) },
                 textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), placeholder = { Text(t("댓글을 입력해 주세요")) },
-                isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null)
+                isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, shape = OldFieldShape, colors = oldFieldColors())
         }
     }
 }
@@ -253,7 +252,7 @@ private fun PostWrite(b: JsonObject, id: String?, onClose: () -> Unit, onSaved: 
             OutlinedTextField(title, { title = it; err = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("제목")) },
                 textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), placeholder = { Text(t("제목")) },
                 isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null,
-                keyboardOptions = KeyboardOptions.Default)
+                keyboardOptions = KeyboardOptions.Default, shape = OldFieldShape, colors = oldFieldColors())
             Text(t("내용"), fontSize = 13.sp, color = sem.muted)
             RichEdit(doc, t("내용을 입력해 주세요"))
             PickField("외부 공개", listOf(Opt("0", "배 안에서만", "구성원만 볼 수 있습니다"),

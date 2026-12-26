@@ -186,5 +186,5 @@ fun FishRows(o: JsonObject, lid: String, edit: Boolean, set: (JsonObject) -> Uni
 private fun NumBox(v: String, ph: String = "", onSet: (String) -> Unit) {
     OutlinedTextField(v, { s -> onSet(s.filter { it.isDigit() || it == '.' }) }, Modifier.width(80.dp), singleLine = true,
         placeholder = if (ph.isNotEmpty()) ({ Text(ph) }) else null,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
 }

@@ -223,14 +223,14 @@ fun ProfEdit(onClose: () -> Unit) {
     }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(name, { name = it.take(20) }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(t("이름@@사람")) }, placeholder = { Text(MyName.get()) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                label = { Text(t("이름@@사람")) }, placeholder = { Text(MyName.get()) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             Text(t("배 명부와 게시판에 이 이름으로 표시됩니다. 비워 두면 계정 이름을 사용합니다."), fontSize = 13.sp, color = LocalSem.current.muted)
             OutlinedTextField(intro, { intro = it.take(200) }, Modifier.fillMaxWidth(), minLines = 3,
-                label = { Text(t("소개")) }, placeholder = { Text(t("어떤 배를 얼마나 탔는지, 무엇을 잘하는지")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                label = { Text(t("소개")) }, placeholder = { Text(t("어떤 배를 얼마나 탔는지, 무엇을 잘하는지")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             OutlinedTextField(seas, { seas = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(t("자주 타는 바다")) }, placeholder = { Text(t("여수 · 남해")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                label = { Text(t("자주 타는 바다")) }, placeholder = { Text(t("여수 · 남해")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             OutlinedTextField(want, { want = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(t("가고 싶은 곳")) }, placeholder = { Text(t("제주 · 대마도")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                label = { Text(t("가고 싶은 곳")) }, placeholder = { Text(t("제주 · 대마도")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             // 공개 범위 — 눌러서 고른다
             PickField("공개 범위", Prof.LEVELS.map { Opt(it.k, it.name, it.sub) }, lv) { lv = it }
             Text(Prof.lvWho(buildJsonObject { put("lv", lv) }), fontSize = 13.sp, color = LocalSem.current.muted)
@@ -382,7 +382,7 @@ private fun BpComment(onClose: () -> Unit, onOk: (String) -> Unit) {
                 err = ""
             }, Modifier.fillMaxWidth(), minLines = 4,
                 label = { Text(t("내용")) }, isError = err.isNotEmpty(),
-                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
         }
     }
 }

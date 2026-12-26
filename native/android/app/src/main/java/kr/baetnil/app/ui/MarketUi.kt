@@ -537,7 +537,7 @@ private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObjec
                 title = it
                 errTitle = ""
             }, Modifier.fillMaxWidth(), label = { Text(t("제목")) }, placeholder = { Text(t("예: 야마하 9.9마력 선외기")) }, singleLine = true,
-                isError = errTitle.isNotEmpty(), supportingText = if (errTitle.isNotEmpty()) ({ Text(errTitle) }) else null, textStyle = big)
+                isError = errTitle.isNotEmpty(), supportingText = if (errTitle.isNotEmpty()) ({ Text(errTitle) }) else null, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
             Text(t("품목"), color = sem.muted, fontSize = 13.sp)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Market.CATS.forEach { c -> OldFilter(cat == c.v, { cat = c.v }, { Text(t(c.name)) }) }
@@ -552,7 +552,7 @@ private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObjec
                 errPrice = ""
             }, Modifier.fillMaxWidth(), label = { Text(t("가격")) }, placeholder = { Text(t("숫자만")) }, singleLine = true, enabled = !(free || offer),
                 suffix = { Text(if (mcc.isNotEmpty()) Gear.curForCc(mcc) else Gear.curNow()) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                isError = errPrice.isNotEmpty(), supportingText = if (errPrice.isNotEmpty()) ({ Text(errPrice) }) else null, textStyle = big)
+                isError = errPrice.isNotEmpty(), supportingText = if (errPrice.isNotEmpty()) ({ Text(errPrice) }) else null, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 // 무료 나눔과 가격 제안은 같이 켤 수 없다
                 OldFilter(free, {
@@ -569,18 +569,18 @@ private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObjec
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(year, { year = it.filter { ch -> ch.isDigit() } }, Modifier.weight(1f), label = { Text(t("연식")) },
                     placeholder = { Text(t("예: 2015")) }, singleLine = true, suffix = { Text(t("년")) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), textStyle = big)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
                 OutlinedTextField(hours, { hours = it.filter { ch -> ch.isDigit() || ch == '.' } }, Modifier.weight(1f), label = { Text(t("사용 시간")) },
                     placeholder = { Text(t("예: 450")) }, singleLine = true, suffix = { Text("h") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), textStyle = big)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
             }
             Text(t("배와 엔진은 연식과 사용 시간이 가격을 좌우합니다. 아는 만큼 입력해 주세요."), fontSize = 13.sp, color = sem.muted)
             OutlinedTextField(place, { place = it }, Modifier.fillMaxWidth(), label = { Text(t("위치")) }, placeholder = { Text(t("예: 여수 원형마리나")) },
-                singleLine = true, textStyle = big)
+                singleLine = true, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
             OutlinedTextField(contact, { contact = it }, Modifier.fillMaxWidth(), label = { Text(t("연락")) },
-                placeholder = { Text(t("예: 010-0000-0000 / 게시판 쪽지")) }, singleLine = true, textStyle = big)
+                placeholder = { Text(t("예: 010-0000-0000 / 게시판 쪽지")) }, singleLine = true, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
             OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(t("설명")) }, minLines = 5,
-                placeholder = { Text(t("상태·수리 이력·구성품 등을 입력해 주세요")) }, textStyle = big)
+                placeholder = { Text(t("상태·수리 이력·구성품 등을 입력해 주세요")) }, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
             Box {
                 PlainButton({ photoMenu = true }) { Text(I18n.tsub("+ 사진 추가 ({n}장)", mapOf("n" to photos.size))) }
                 DropdownMenu(photoMenu, { photoMenu = false }) {

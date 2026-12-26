@@ -135,12 +135,12 @@ fun SpecScreen(boatId: String, onClose: () -> Unit) {
                         Text(if (v.isNotEmpty()) Oth.decL(v) + (if (unit.isEmpty()) "" else " $unit") else "—", fontWeight = FontWeight.Bold)
                     } else if (d.k in SpecDef.TEXT) {
                         OutlinedTextField(vals[d.k] ?: "", { vals[d.k] = it }, Modifier.weight(1f), singleLine = true,
-                            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), placeholder = { Text(t("예: Yanmar 4JH4E"), fontSize = 16.sp) })
+                            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), placeholder = { Text(t("예: Yanmar 4JH4E"), fontSize = 16.sp) }, shape = OldFieldShape, colors = oldFieldColors())
                         LaunchedEffect(vals[d.k]) { if ((vals[d.k] ?: "") != SpecDef.raw(sp, d.k)) { kotlinx.coroutines.delay(700); one(d.k) } }
                     } else {
                         OutlinedTextField(vals[d.k] ?: "", { vals[d.k] = it; errs.remove(d.k) }, Modifier.width(110.dp), singleLine = true,
                             textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            placeholder = { Text(SpecDef.DEF[d.k] ?: "", fontSize = 16.sp) })
+                            placeholder = { Text(SpecDef.DEF[d.k] ?: "", fontSize = 16.sp) }, shape = OldFieldShape, colors = oldFieldColors())
                         if (unit.isNotEmpty()) Text(" $unit")
                         LaunchedEffect(vals[d.k]) { if ((vals[d.k] ?: "") != SpecDef.raw(sp, d.k)) { kotlinx.coroutines.delay(900); one(d.k) } }
                     }

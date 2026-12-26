@@ -266,7 +266,7 @@ private fun BoatText(b: JsonObject, key: String, label: String, ph: String, lock
     var v by remember(b.s("id")) { mutableStateOf(b.s(key) ?: "") }
     LaunchedEffect(v) { if (v != (b.s(key) ?: "")) { delay(700); save(v) } }
     OutlinedTextField(v, { v = it }, modifier, label = { Text(t(label)) }, placeholder = { Text(t(ph)) }, singleLine = true,
-        textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+        textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
 }
 
 // ── 홈포트 위치 고르기 — 옛 앱 openPortPick (취소 · 홈포트 위치 · 저장 / 지도 52vh / 현재 위치로)

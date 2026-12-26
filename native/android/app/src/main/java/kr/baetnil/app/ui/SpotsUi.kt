@@ -676,7 +676,7 @@ private fun SpotComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
                 err = ""
             }, Modifier.fillMaxWidth(), minLines = 4,
                 label = { Text(t("내용")) }, placeholder = { Text(t("언제 다녀오셨는지도 함께 입력해 주시면 좋습니다")) }, isError = err.isNotEmpty(),
-                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             Text(t("사진"), color = sem.muted, fontSize = 13.sp)
             shots.forEachIndexed { i, u ->
                 Box {
@@ -931,7 +931,7 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
                     name = it
                     errName = ""
                 }, Modifier.fillMaxWidth(), label = { Text(t("이름")) }, placeholder = { Text(t("예: 안도항 물양장")) }, singleLine = true,
-                    isError = errName.isNotEmpty(), supportingText = if (errName.isNotEmpty()) ({ Text(errName) }) else null, textStyle = big)
+                    isError = errName.isNotEmpty(), supportingText = if (errName.isNotEmpty()) ({ Text(errName) }) else null, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
                 Text(t("종류"), color = sem.muted, fontSize = 13.sp)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Berth.KINDS.forEach { k -> OldFilter(kind.ifEmpty { "port" } == k.v, { kind = if (kind == k.v) "" else k.v }, { Text(t(k.name)) }) }
@@ -949,7 +949,7 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
                         val f = depthFrom
                         if (f != null && depth.trim() != numText(f["out"])) depthFrom = null
                     }, Modifier.width(130.dp), label = { Text(t("수심")) }, singleLine = true, suffix = { Text("m") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), textStyle = big)
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
                     OldFilter(lowTide, { lowTide = !lowTide }, { Text(t("저조위 기준")) })
                 }
                 PlainButton({ step = "depth" }, Modifier.fillMaxWidth()) { Text(t("수심계로 측정한 값을 입력하면 저조위 기준으로 환산합니다"), textAlign = TextAlign.Center) }
@@ -967,17 +967,17 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
                     Berth.BOTTOM.forEach { x -> OldFilter(bottom == x, { bottom = if (bottom == x) "" else x }, { Text(t(x)) }) }
                 }
                 OutlinedTextField(tideNote, { tideNote = it }, Modifier.fillMaxWidth(), label = { Text(t("물때")) },
-                    placeholder = { Text(t("예: 중조 이상에만 접안")) }, singleLine = true, textStyle = big)
+                    placeholder = { Text(t("예: 중조 이상에만 접안")) }, singleLine = true, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
                 Text(t("시설"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Berth.FAC.forEach { x -> OldFilter(x.k in fac, { fac = if (x.k in fac) fac - x.k else fac + x.k }, { Text(t(x.name)) }) }
                 }
                 OutlinedTextField(fee, { fee = it }, Modifier.fillMaxWidth(), label = { Text(t("요금")) },
-                    placeholder = { Text(t("예: 하루 3만원 / 무료")) }, singleLine = true, textStyle = big)
+                    placeholder = { Text(t("예: 하루 3만원 / 무료")) }, singleLine = true, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
                 OutlinedTextField(tel, { tel = it }, Modifier.fillMaxWidth(), label = { Text(t("연락처")) },
-                    placeholder = { Text(t("예: 061-000-0000")) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), textStyle = big)
+                    placeholder = { Text(t("예: 061-000-0000")) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
                 OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(t("한마디")) }, minLines = 4,
-                    placeholder = { Text(t("다녀와서 알게 된 것을 입력해 주세요")) }, textStyle = big)
+                    placeholder = { Text(t("다녀와서 알게 된 것을 입력해 주세요")) }, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
                 if (Berth.canPhoto(s)) {
                     photos.forEachIndexed { i, u ->
                         Box {

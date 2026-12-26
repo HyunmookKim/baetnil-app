@@ -192,19 +192,19 @@ private fun RosterEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
                 errFrom = ""
             }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("회비 시작일")) }, placeholder = { Text("2026-01-15") },
                 isError = errFrom.isNotEmpty(), supportingText = if (errFrom.isNotEmpty()) ({ Text(errFrom) }) else null,
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             OutlinedTextField(visit, { visit = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("방문 주기")) },
-                placeholder = { Text(t("예: 한 달에 한 번, 격주 토요일")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                placeholder = { Text(t("예: 한 달에 한 번, 격주 토요일")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             OutlinedTextField(awayTo, {
                 awayTo = it
                 errAway = ""
             }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("복귀 예정일")) }, placeholder = { Text("2026-08-20") },
                 isError = errAway.isNotEmpty(), supportingText = if (errAway.isNotEmpty()) ({ Text(errAway) }) else null,
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             OutlinedTextField(awayNote, { awayNote = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("부재 사유")) },
-                placeholder = { Text(t("예: 출장")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                placeholder = { Text(t("예: 출장")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             OutlinedTextField(memo, { memo = it }, Modifier.fillMaxWidth(), minLines = 3, label = { Text(t("메모")) },
-                placeholder = { Text(t("메모")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                placeholder = { Text(t("메모")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
         }
     }
 }
@@ -284,7 +284,7 @@ private fun RankEdit(boatId: String, id: String, onClose: () -> Unit) {
                                 Crew.renameRank(b, id, name)?.let { Store.saveBoat(it) }
                             }
                         }) { Text(t("저장")) }
-                    })
+                    }, shape = OldFieldShape, colors = oldFieldColors())
             }
             if (own) Text(t("선주 등급입니다. 이름만 바꿀 수 있고 권한은 낮출 수 없습니다."), fontSize = 13.sp, color = sem.muted)
             else Text(t("이 등급의 구성원이 각 화면에서 할 수 있는 일입니다.") + "\n" +
@@ -528,14 +528,14 @@ fun JoinByCode(onClose: () -> Unit) {
                 errCode = ""
             }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("참여 코드")) }, placeholder = { Text("b1723…") },
                 isError = errCode.isNotEmpty(), supportingText = if (errCode.isNotEmpty()) ({ Text(errCode) }) else null,
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             OutlinedTextField(msg, {
                 msg = it
                 errMsg = ""
             }, Modifier.fillMaxWidth(), minLines = 4, label = { Text(t("선장님께 한마디")) },
                 placeholder = { Text(t("누구인지, 어떻게 알게 되었는지 입력해 주세요")) },
                 isError = errMsg.isNotEmpty(), supportingText = if (errMsg.isNotEmpty()) ({ Text(errMsg) }) else null,
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
         }
     }
 }

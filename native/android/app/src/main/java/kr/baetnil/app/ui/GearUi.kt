@@ -106,7 +106,7 @@ fun AskText(title: String, init: String, sub: String = "", label: String = "", p
             OutlinedTextField(v, { v = it; err = "" }, Modifier.fillMaxWidth(), singleLine = true,
                 label = if (label.isNotEmpty()) ({ Text(t(label)) }) else null, placeholder = if (ph.isNotEmpty()) ({ Text(t(ph)) }) else null,
                 isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null,
-                textStyle = LocalTextStyle.current.copy(fontSize = 17.sp))
+                textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors())
         } },
         confirmButton = { TextButton({ val e = check(v); if (e != null) err = e else onDone(v) }) { Text(t(ok)) } },
         dismissButton = { TextButton({ onDone(null) }) { Text(t("취소")) } })
@@ -244,7 +244,7 @@ private fun HowStep(i: Int, x: JsonObject, edit: Boolean, onText: (String) -> Un
                 }
             }
             OutlinedTextField(x.s("v") ?: "", { onText(it) }, Modifier.fillMaxWidth(), readOnly = !edit, minLines = 2,
-                placeholder = { Text(t("이 단계의 작업 내용")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                placeholder = { Text(t("이 단계의 작업 내용")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             if (edit) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 PlainButton({ onMove(-1) }) { Text("↑") }
                 PlainButton({ onMove(1) }) { Text("↓") }
@@ -435,7 +435,7 @@ private fun GearTie(g: JsonObject) {
             LaunchedEffect(qn) { val vis = shown.map { it.key }.toSet(); find.forEach { if (it.key !in vis) picked.remove(it.key) } }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(q, { q = it }, Modifier.weight(1f), singleLine = true,
-                    placeholder = { Text(t("제목으로 검색 (부품은 검색어를 입력해야 표시됩니다)")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                    placeholder = { Text(t("제목으로 검색 (부품은 검색어를 입력해야 표시됩니다)")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
                 Text(shown.size.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             shown.forEach { TieRow(it) }

@@ -371,7 +371,7 @@ fun ReportForm(kind: String, target: String, extra: JsonObject = JsonObject(empt
                 }
             }
             OutlinedTextField(note, { note = it }, label = { Text(t("설명 (선택)")) }, placeholder = { Text(t("상황 설명")) }, minLines = 3,
-                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
         }
     }
 }
@@ -397,7 +397,7 @@ fun JoinForm(boatId: String, boatName: String, onClose: () -> Unit) {
             Text((if (boatName.isEmpty()) "" else "$boatName — ") + t("선주가 승인하면 배 목록에 나타납니다."), color = LocalSem.current.muted)
             OutlinedTextField(msg, { msg = it; err = false }, label = { Text(t("선장님께 한마디")) }, placeholder = { Text(t("누구인지, 어떻게 알게 되었는지 입력해 주세요")) },
                 minLines = 4, isError = err, supportingText = { if (err) Text(t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.")) },
-                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
         }
     }
 }

@@ -277,7 +277,7 @@ fun HmField(value: String, modifier: Modifier = Modifier, onSet: (String) -> Uni
         OutlinedTextField(txt, { txt = Hm.type(it) }, Modifier.width(110.dp).onFocusChanged { if (!it.isFocused && txt != Hm.norm(value)) commit() },
             singleLine = true, placeholder = { Text("--:--") }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { commit() }))
+            keyboardActions = KeyboardActions(onDone = { commit() }), shape = OldFieldShape, colors = oldFieldColors())
         val say = Hm.say(txt)
         if (say.isNotEmpty()) Text(say, fontSize = 12.sp, color = LocalSem.current.muted)
     }

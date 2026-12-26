@@ -74,7 +74,7 @@ fun SupportScreen(where: String, onClose: () -> Unit) {
                     Text(t("내용"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                     OutlinedTextField(text, { text = it; err = false }, Modifier.fillMaxWidth().heightIn(min = 150.dp), minLines = 6,
                         textStyle = TextStyle(fontSize = 16.sp),
-                        placeholder = { Text(t("어떤 화면에서 무엇을 하셨을 때 문제가 생겼는지 입력해 주시면 빨리 수정할 수 있습니다"), fontSize = 16.sp) })
+                        placeholder = { Text(t("어떤 화면에서 무엇을 하셨을 때 문제가 생겼는지 입력해 주시면 빨리 수정할 수 있습니다"), fontSize = 16.sp) }, shape = OldFieldShape, colors = oldFieldColors())
                     if (err) Text(t("내용을 입력해 주세요"), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                     Spacer(Modifier.height(40.dp))
                 }

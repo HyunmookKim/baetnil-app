@@ -308,7 +308,7 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
                 Text(t("날짜"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // 날짜 칸은 이 앱의 다른 날짜 칸과 같게 글자로 (2026-12-19), 다 치면 넣는다
                 var dt by remember(di) { mutableStateOf(di) }
-                OutlinedTextField(dt, { dt = it }, Modifier.width(160.dp), singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                OutlinedTextField(dt, { dt = it }, Modifier.width(160.dp), singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
                 LaunchedEffect(dt) {
                     val d = dt.trim()
                     if (d == di || !Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(d)) return@LaunchedEffect
@@ -482,7 +482,7 @@ fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                     }
                     // 친 그대로 창의 기록에 넣는다 ([저장] 이 그대로 담는다)
                     OutlinedTextField(g.s("text") ?: "", { v -> set(JsonObject(Leg.putLog(cur.value, id) { JsonObject(it + ("text" to JsonPrimitive(v))) } + ("seed" to JsonPrimitive(false)))) },
-                        Modifier.fillMaxWidth(), placeholder = { Text(t("내용")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
+                        Modifier.fillMaxWidth(), placeholder = { Text(t("내용")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(t("엔진"), color = grey, fontSize = 12.sp)
                         listOf("on" to "켜짐", "off" to "꺼짐", "keep" to "그대로").forEach { (v, l) ->

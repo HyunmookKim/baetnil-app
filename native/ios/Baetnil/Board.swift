@@ -75,7 +75,7 @@ struct BoardScreen: View {
         let rows = Board.list(b).filter { Board.hit($0, q) }
         return ScrollView {
             VStack(alignment: .leading, spacing: 8) {
-                TextField(I18n.t("제목 · 올린 사람으로 찾기"), text: $q).font(.system(size: 16)).textFieldStyle(.roundedBorder)
+                SearchBox(ph: I18n.t("제목 · 올린 사람으로 찾기"), q: $q)      // 옛 .qbox
                 if Perm.can(b, "board", "write") && !st.locked {   // 옛 .edt
                     HStack {
                         Spacer()
