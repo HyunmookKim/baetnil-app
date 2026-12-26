@@ -223,8 +223,9 @@ fun NotiSubsScreen(onClose: () -> Unit) {
 }
 
 @Composable
+// 옛 .notilbl{12px; #7b8794; 600; padding:14px 12px 2px}
 private fun NotiLbl(s: String) = Text(s, Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp),
-    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LocalSem.current.muted)
+    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x7B8794, lookOf(Store.theme.value)))
 
 // 켜고 끄는 줄 (옛 앱 openNoti row)
 @Composable

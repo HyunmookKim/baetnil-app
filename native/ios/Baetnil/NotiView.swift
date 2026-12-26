@@ -131,7 +131,8 @@ private struct NotiSoon: View {
 private struct NotiLbl: View {
     let s: String
     var body: some View {
-        Text(s).font(.bt(size: 12, weight: .bold)).foregroundStyle(Sem.cur.muted)
+        // 옛 .notilbl{12px; #7b8794; 600; padding:14px 12px 2px}
+        Text(s).font(.bt(size: 12, weight: .semibold)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme))
             .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 6)
     }
 }
