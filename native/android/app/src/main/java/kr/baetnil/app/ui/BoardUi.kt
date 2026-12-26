@@ -82,13 +82,15 @@ fun BoardScreen(boatId: String, onClose: () -> Unit) {
             }
             rows.forEach { p ->
                 val nc = Board.comments(p).size
-                Column(Modifier.fillMaxWidth().clickable { open = p.s("id") }.padding(vertical = 8.dp)) {
+                // 옛 .fleet{padding:11px 12px} · .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8}
+                val look = lookOf(Store.theme.collectAsState().value)
+                Column(Modifier.fillMaxWidth().clickable { open = p.s("id") }.padding(vertical = 11.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OChip(t(Board.kindName(p.s("kind"))), if (p.s("kind") == "notice") "notice" else "")
-                        Text(p.s("title") ?: "", Modifier.weight(1f, false), fontWeight = FontWeight.SemiBold)
+                        Text(p.s("title") ?: "", Modifier.weight(1f, false), fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = OldColor.of(0xDFE8F2, look))
                         if (nc > 0) OChip(t("댓글 {n}").replace("{n}", nc.toString()))
                     }
-                    Text((p.s("byName") ?: "") + " · " + Board.date(p), fontSize = 12.sp, color = sem.muted)
+                    Text((p.s("byName") ?: "") + " · " + Board.date(p), Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8A97A8, look))
                 }
                 HorizontalDivider()
             }

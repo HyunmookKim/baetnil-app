@@ -110,11 +110,12 @@ private struct BoardRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     OChip(s: I18n.t(Board.kindName(p.s("kind"))), kind: p.s("kind") == "notice" ? "notice" : "")
-                    Text(p.s("title") ?? "").fontWeight(.semibold).foregroundStyle(.primary)
+                    // 옛 .fleet .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8}
+                    Text(p.s("title") ?? "").font(.system(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
                     if nc > 0 { OChip(s: I18n.t("댓글 {n}").replacingOccurrences(of: "{n}", with: String(nc))) }
                 }
-                Text((p.s("byName") ?? "") + " · " + Board.date(p)).font(.system(size: 12)).foregroundStyle(Sem.cur.muted)
-            }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 8).contentShape(Rectangle())
+                Text((p.s("byName") ?? "") + " · " + Board.date(p)).font(.system(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
+            }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 11).contentShape(Rectangle())
         }.buttonStyle(.plain)
     }
 }
