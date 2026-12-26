@@ -546,21 +546,28 @@ struct TrBar: View {
     var body: some View {
         let _ = tr.ver
         switch tr.bar(coll, id, src, cmt) {
+        // 옛 .trbar{padding:8px 14px; #8a97a8; 12.5px; border-bottom #12283e} · 단추 .minib(원문 보기) · .minib.blu(번역 보기)
         case "on":
-            HStack {
-                Text(I18n.t("자동 번역된 글입니다")).font(.bt(size: 13)).foregroundStyle(.secondary)
+            line {
+                Text(I18n.t("자동 번역된 글입니다")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
                 Spacer()
-                Button(I18n.t("원문 보기")) { tr.off(coll, id) }.font(.bt(size: 13)).buttonStyle(.mr)
-            }.padding(.vertical, 4)
+                Button(I18n.t("원문 보기")) { tr.off(coll, id) }.buttonStyle(MiniStyle())
+            }
         case "busy":
-            Text(I18n.t("번역하는 중…")).font(.bt(size: 13)).foregroundStyle(.secondary).padding(.vertical, 4)
+            line { Text(I18n.t("번역하는 중…")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme)); Spacer() }
         case "go":
-            HStack {
+            line {
                 Spacer()
-                Button(I18n.t("번역 보기")) { tr.go(coll, id) }.font(.bt(size: 13)).buttonStyle(.mr)
-            }.padding(.vertical, 4)
+                Button(I18n.t("번역 보기")) { tr.go(coll, id) }.buttonStyle(MiniStyle(blu: true))
+            }
         default:
             EmptyView()
+        }
+    }
+    private func line<C: View>(@ViewBuilder _ c: () -> C) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) { c() }.padding(.vertical, 8)
+            Rectangle().fill(OldColor.of(0x12283E, Store.shared.theme)).frame(height: 1)
         }
     }
 }
