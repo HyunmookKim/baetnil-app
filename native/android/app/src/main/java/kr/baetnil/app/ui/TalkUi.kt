@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -421,13 +422,16 @@ fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit)
         }
     }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
-            Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // 옛 .postmeta{padding:10px 14px; #8a97a8; 12.5px; border-bottom #12283e}
+            val tlook = lookOf(Store.theme.collectAsState().value)
+            Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OChip(Talk.kindName(po.s("kind")))
                 Place.text(po).takeIf { it.isNotEmpty() }?.let { OChip(it) }
-                WhoOf(po, 13.sp, FontWeight.Normal)
+                WhoOf(po, 12.5.sp, FontWeight.Normal)
                 Text(listOf(po.s("boatName") ?: "", po.s("boatType") ?: "").filter { it.isNotEmpty() }.joinToString("") { " · $it" } + " · " + day10(po),
-                    fontSize = 13.sp, color = sem.muted)
+                    fontSize = 12.5.sp, color = OldColor.of(0x8A97A8, tlook))
             }
+            HorizontalDivider(color = OldColor.of(0x12283E, tlook))
             TrBar("community", id, (po.s("title") ?: "") + " " + (po.s("body") ?: ""), all.joinToString(" ") { it.s("text") ?: "" })
             if (Talk.isHidden(po)) Text(t("신고가 누적되어 목록에서 숨겨진 글입니다."), color = sem.amber, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
             RideHead(po)
@@ -443,22 +447,20 @@ fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit)
                     Text(Like.text("talk", id, likeN(po).toDouble()), color = if (on) sem.green else MaterialTheme.colorScheme.onSurface)
                 }
             }
-            Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(t("댓글"), fontWeight = FontWeight.Bold)
-                Text("${all.size}", color = sem.muted)
-            }
+            OldGHead(t("댓글"), all.size)
             all.forEach { c ->
                 val cm = me.isNotEmpty() && c.s("by") == me
-                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                // 옛 .cmt{padding:10px 14px; border-bottom #12283e} · .cmthead{12.5px 600; span #93AABD 400} · .cmtbody{#dfe8f2; 14px; 1.6; margin-top 4px}
+                Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        WhoOf(c)
-                        Text(day10(c), fontSize = 12.sp, color = sem.muted)
+                        WhoOf(c, 12.5.sp, FontWeight.SemiBold)
+                        Text(day10(c), fontSize = 12.5.sp, color = OldColor.of(0x93AABD, tlook))
                         Spacer(Modifier.weight(1f))
                         if ((cm || News.isAdmin("postDel")) && !locked) TextButton({ delCmt(c) }) { Text("✕", color = sem.muted) }
                     }
-                    Text(Tr.cmt(tv, c.s("id") ?: "", c.s("text")), fontSize = 15.sp)
+                    Text(Tr.cmt(tv, c.s("id") ?: "", c.s("text")), fontSize = 14.sp, lineHeight = 1.6.em, color = OldColor.of(0xDFE8F2, tlook))
                 }
-                HorizontalDivider()
+                HorizontalDivider(color = OldColor.of(0x12283E, tlook))
             }
             if (!locked) OkButton({ writeCmt() }, Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 48.dp)) { Text(t("댓글 쓰기")) }
             Spacer(Modifier.height(30.dp))

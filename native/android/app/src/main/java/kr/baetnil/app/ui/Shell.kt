@@ -565,3 +565,18 @@ private fun LockChip(locked: Boolean, onClick: () -> Unit) {
         Text(t(if (locked) "보기 전용" else "편집 중"), color = fg, fontSize = 12.5.sp)
     }
 }
+
+
+// 옛 무리 이름 .ghead — 마지막 규칙 margin-top 32px · padding-bottom 9px · b{10.5px; 600; #8FA6BA; .15em} · .gcnt{10.5px; #8AA0B4} · 아래 선
+@Composable
+fun OldGHead(name: String, n: Int? = null) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    Column(Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 2.dp)) {
+        Row(Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(name, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x8FA6BA, look), letterSpacing = 0.15.em)
+            Spacer(Modifier.weight(1f))
+            if (n != null) Text(n.toString(), fontSize = 10.5.sp, color = OldColor.of(0x8AA0B4, look))
+        }
+        HorizontalDivider(color = OldColor.of(0xFFFFFF, 0.055, look))
+    }
+}

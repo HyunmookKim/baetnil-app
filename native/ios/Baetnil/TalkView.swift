@@ -278,15 +278,17 @@ struct TalkOpenView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 6) {
+                    // 옛 .postmeta{padding:10px 14px; #8a97a8; 12.5px; border-bottom #12283e}
+                    HStack(spacing: 8) {
                         OChip(s: Talk.kindName(p.s("kind")))
                         if !Place.text(p).isEmpty { OChip(s: Place.text(p)) }
                         HStack(spacing: 0) {
-                            WhoOf(x: p, size: 13, weight: .regular).foregroundStyle(Sem.cur.muted)
+                            WhoOf(x: p, size: 12.5, weight: .regular).foregroundStyle(OldColor.of(0x8A97A8, st.theme))
                             Text([p.s("boatName") ?? "", p.s("boatType") ?? ""].filter { !$0.isEmpty }.map { " · " + $0 }.joined() + " · " + day10(p))
-                                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                                .font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, st.theme))
                         }
-                    }
+                    }.padding(.vertical, 4)
+                    Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1)
                     TrBar(coll: "community", id: p.id, src: (p.s("title") ?? "") + " " + (p.s("body") ?? ""),
                           cmt: all.map { $0.s("text") ?? "" }.joined(separator: " "))
                     if Talk.isHidden(p) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).foregroundStyle(Sem.cur.amber).font(.bt(size: 14)) }
@@ -300,24 +302,22 @@ struct TalkOpenView: View {
                     Button { Task { await likeUI() } } label: {
                         Text(Like.text("talk", p.id, Double(likeN(p)))).foregroundStyle(Like.on("talk", p.id) ? Sem.cur.green : Sem.cur.text)
                     }.buttonStyle(.mr).padding(.vertical, 12)
-                    HStack(spacing: 6) {
-                        Text(I18n.t("댓글")).fontWeight(.bold)
-                        Text("\(all.count)").foregroundStyle(Sem.cur.muted)
-                    }.padding(.vertical, 6)
+                    OldGHead(name: I18n.t("댓글"), n: all.count)
                     ForEach(all) { c in
                         let cm = !me.isEmpty && c.s("by") == me
+                        // 옛 .cmt{padding:10px 14px; border-bottom #12283e} · .cmthead{12.5px 600; span #93AABD} · .cmtbody{#dfe8f2; 14px; 1.6; margin-top 4px}
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 8) {
-                                WhoOf(x: c)
-                                Text(day10(c)).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
+                                WhoOf(x: c, size: 12.5, weight: .semibold)
+                                Text(day10(c)).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x93AABD, st.theme))
                                 Spacer()
                                 if (cm || news.isAdmin("postDel")) && !st.locked {
                                     Button("✕") { Task { await delCmt(c) } }.foregroundStyle(Sem.cur.muted)
                                 }
                             }
-                            Text(tr.cmt(tv, c.id, c.s("text"))).font(.bt(size: 15))
-                        }.padding(.vertical, 8)
-                        Divider()
+                            Text(tr.cmt(tv, c.id, c.s("text"))).font(.bt(size: 14)).lineSpacing(14 * 0.6 - 4).foregroundStyle(OldColor.of(0xDFE8F2, st.theme))
+                        }.padding(.vertical, 10)
+                        Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1)
                     }
                     if !st.locked {
                         Button { Task { await writeCmt() } } label: { Text(I18n.t("댓글 쓰기")).frame(maxWidth: .infinity, minHeight: 36) }

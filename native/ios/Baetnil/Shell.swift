@@ -568,3 +568,21 @@ private struct BoatChips: View {
         return out
     }
 }
+
+
+// 옛 무리 이름 .ghead — 마지막 규칙 margin-top 32px · padding-bottom 9px · b{10.5px; 600; #8FA6BA; .15em} · .gcnt{10.5px; #8AA0B4} · 아래 선
+struct OldGHead: View {
+    let name: String
+    var n: Int? = nil
+    @ObservedObject private var st = Store.shared
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(name).font(.bt(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x8FA6BA, st.theme))
+                Spacer()
+                if let n { Text(String(n)).font(.bt(size: 10.5)).foregroundStyle(OldColor.of(0x8AA0B4, st.theme)) }
+            }.padding(.horizontal, 2).padding(.bottom, 9)
+            Rectangle().fill(OldColor.of(0xFFFFFF, 0.055, st.theme)).frame(height: 1)
+        }.padding(.top, 32).padding(.bottom, 2)
+    }
+}
