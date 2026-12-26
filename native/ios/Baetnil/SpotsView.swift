@@ -265,15 +265,16 @@ private struct BerthRowV: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
                 if Berth.isHidden(s) { OChip(s: I18n.t("숨김"), kind: "notice") }
-                Text(nmS.isEmpty ? I18n.t("이름 없음") : nmS).fontWeight(.bold).lineLimit(2)
+                // 옛 .fleet .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8} · 다녀온 이야기 수 .tnum
+                Text(nmS.isEmpty ? I18n.t("이름 없음") : nmS).font(.system(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme)).lineLimit(2)
                 OChip(s: Berth.kindName(s.s("kind")))
                 if Pub.truthy(s.o["plan"]) { OChip(s: I18n.t("계획"), kind: "notice") }
                 if Berth.unsure(s) { OChip(s: I18n.t("확인 안 됨"), kind: "notice") }
-                if bCmtN(s) > 0 { Text("\(bCmtN(s))").font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+                if bCmtN(s) > 0 { TNum(s: "\(bCmtN(s))") }
             }
-            if !sub.isEmpty { Text(sub).font(.system(size: 13)).foregroundStyle(Sem.cur.muted) }
+            if !sub.isEmpty { Text(sub).font(.system(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme)) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 10).contentShape(Rectangle())
+        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 11).contentShape(Rectangle())
     }
 }
 

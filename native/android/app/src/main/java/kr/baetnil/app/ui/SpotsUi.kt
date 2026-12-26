@@ -311,18 +311,20 @@ private fun SpotRow(s: JsonObject, here: Pair<Double, Double>?, onOpen: () -> Un
     val sem = LocalSem.current
     val sh = Berth.shelterText(s)
     val nm = Berth.nm(s, here)
-    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    // 옛 .fleet{padding:11px 12px} · .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8} · 다녀온 이야기 수 .tnum
+    val look = lookOf(Store.theme.collectAsState().value)
+    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (Berth.isHidden(s)) OChip(t("숨김"), "notice")
             Text(Berth.showName(s).ifEmpty { t("이름 없음") }, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false))
+                modifier = Modifier.weight(1f, fill = false), fontSize = 14.5.sp, color = OldColor.of(0xDFE8F2, look))
             OChip(Berth.kindName(s.s("kind")))
             if (Pub.truthy(s["plan"])) OChip(t("계획"), "notice")
             if (Berth.unsure(s)) OChip(t("확인 안 됨"), "notice")
-            if (sCmtN(s) > 0) Text("${sCmtN(s)}", fontSize = 13.sp, color = sem.muted)
+            if (sCmtN(s) > 0) TNum("${sCmtN(s)}")
         }
         val sub = listOf(nm?.let { nmText(it) } ?: "", Berth.regionName(s.s("region")), Berth.depthText(s), sh).filter { it.isNotEmpty() }.joinToString(" · ")
-        if (sub.isNotEmpty()) Text(sub, fontSize = 13.sp, color = sem.muted)
+        if (sub.isNotEmpty()) Text(sub, fontSize = 12.sp, color = OldColor.of(0x8A97A8, look))
     }
 }
 
