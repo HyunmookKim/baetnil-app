@@ -54,7 +54,7 @@ private struct StartBox<C: View>: View {
             body0()
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Sem.cur.card))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
     }
 }
 

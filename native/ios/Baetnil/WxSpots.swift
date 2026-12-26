@@ -93,7 +93,7 @@ struct SpotList: View {
                 } label: { Text(I18n.t("삭제")).font(.system(size: 16)).foregroundStyle(Sem.cur.red).frame(minHeight: 44) }.buttonStyle(.borderless)
             }
         }
-        .padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
+        .padding(12).background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
     }
 }
 

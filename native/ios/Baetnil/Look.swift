@@ -20,6 +20,8 @@ struct Sem {
         muted: Color(hex: 0x233E55), accent: Color(hex: 0x002347), red: Color(hex: 0x830007), amber: Color(hex: 0x461000), green: Color(hex: 0x004F0F),
         tab: Color(hex: 0xEBEFF4), dark: false)
 
+    // 옛 마지막 .hcard,.wxbox,…{background:rgba(9,24,39,.55)} — 노을 그대로 · 흰색 · 검정은 btLook 값 (PlainStyle 과 같은 셈)
+    var glass: Color { !dark ? Color(hex: 0xEBF0F6).opacity(0.55) : bg == Sem.black.bg ? Color(hex: 0x1D1E20).opacity(0.92) : Color(hex: 0x091827).opacity(0.55) }
     static func of(_ k: String) -> Sem { k == "light" ? light : k == "black" ? black : sunset }
     static var cur: Sem { of(UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset") }
 }

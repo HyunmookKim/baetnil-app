@@ -351,7 +351,7 @@ private struct IntroCards: View {
                 Text(I18n.t("아무것도 저장하지 않습니다. 언제든 바꿔 보실 수 있습니다.")).font(.system(size: 14)).foregroundStyle(Sem.cur.muted)
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 16).fill(Sem.cur.card))
+            .background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
             VStack(alignment: .leading, spacing: 6) {
                 Text(I18n.t(!own ? "배가 없어도" : ja ? "출항 전 점검부터 정비와 항해까지" : "배 한 척의 기록을 한 곳에")).font(.system(size: 18, weight: .medium)) // 옛 .hct b{font-weight:500}
                 if own { Text(I18n.t(ja ? "출항 전 점검은 법으로 정해진 의무입니다." : "정비수첩이 중심입니다.")) }
@@ -370,7 +370,7 @@ private struct IntroCards: View {
                     .font(.system(size: 14)).foregroundStyle(Sem.cur.muted).padding(.top, 4)
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 16).fill(Sem.cur.card))
+            .background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
         }
     }
 }

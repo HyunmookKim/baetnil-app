@@ -216,7 +216,7 @@ struct BridgeCard: View {
                 }
             }
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
         .sheet(isPresented: $hatOpen) { HatPanel(place: place, locked: locked) }
         .sheet(isPresented: $tideOpen) { TideInputSheet() }
     }

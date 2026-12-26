@@ -120,7 +120,7 @@ struct WxView: View {
                     Task { @MainActor in if await needEdit("날씨 지점을 추가합니다.") { editing = nil; page = "pick" } }
                 } label: { Text(I18n.t("지점 직접 추가")).font(.system(size: 16)).frame(minHeight: 44) }.buttonStyle(.mr) }
             }.padding(.top, 6)
-        }.padding(16).frame(maxWidth: .infinity).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
+        }.padding(16).frame(maxWidth: .infinity).background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
     }
 
     // 옛 renderWeather — 불러오는 중 · 못 불러옴(다시 시도)
@@ -176,7 +176,7 @@ struct WxView: View {
                     Text(selLine(n)).font(.footnote)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Button("▶") { sel = min(hours.count - 1, i + 1) }.buttonStyle(.mr)
-            }.padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
+            }.padding(12).background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
             // ★ 옛 boatWxCard — 배 기준 경고 카드 (고른 시각으로 판단한다). 기준을 하나도 안 넣었으면 넣으라고 한 번 알려 준다
             // 옛 krCurrentKt — 조류예보(시계열)가 10km 안에 있으면 그것을 쓴다
             let cn: Cur.Near? = curNear()
@@ -245,7 +245,7 @@ struct WxView: View {
                     if from.isEmpty || from.contains("국립해양조사원") {
                         if let s = w.tide?["source"] as? String { Text(s).font(.caption2).foregroundStyle(.secondary) }
                     } else { Text(Names.nameFor(spot.0["name"] as? String) + " · " + from).font(.caption2).foregroundStyle(.secondary) }
-                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 12).fill(Sem.cur.card))
+                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
             }
             // 옛 bridgeCard — 표 밑 「다리 통과높이」 (기본 시각은 고른 시각)
             BridgeCard(place: place!, src: src, defTs: ts, boat: st.boat, locked: st.locked) { specOpen = true }
