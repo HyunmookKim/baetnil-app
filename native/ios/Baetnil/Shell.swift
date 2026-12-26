@@ -278,17 +278,17 @@ struct ShellView: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            if let b = st.boat {
-                Menu {
-                    ForEach(st.boats) { x in Button(x.s("name") ?? "") { st.pick(x.id) } }
-                    Divider()
-                    Button("+ " + I18n.t("배 등록")) { setup = true }
-                } label: { Text((b.s("name") ?? "") + " ▾").foregroundStyle(.primary) }
-            } else {
-                Button(I18n.t("배 등록하기") + " ▸") { setup = true }.foregroundStyle(.primary)
-            }
+            // 옛 applyBoatName — 「배 이름 · 홈포트 ▾」, 배가 없으면 「배 등록하기 ▸」. 누르면 계류장 (옛 #boatSub onclick="openFleet()")
+            //   옛 마지막 .sub{12px} · #boatSub{var(--th); 450; 넘치면 …}
+            let port = st.boat?.s("port") ?? ""
+            let bn: String = st.boat?.s("name") ?? ""
+            let tail: String = port.isEmpty ? "" : " · " + port
+            let nm: String = st.boat == nil ? I18n.t("배 등록하기") + " ▸" : bn + tail + " ▾"
+            Button { setStart = "berth"; settings = true } label: {
+                Text(nm).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xF1F7FC, st.theme)).lineLimit(1)
+            }.buttonStyle(.plain)
             // 옛 #syncState onclick="syncTap()" — 실패 이유가 있으면 보여 주고 다시 시도, 없으면 바로 다시 맞춘다
-            Text(st.status.isEmpty ? "" : I18n.t(st.status)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(st.status.isEmpty ? "" : I18n.t(st.status)).font(.bt(size: 10.5, weight: .medium)).foregroundStyle(OldColor.of(0x8AA0B4, st.theme)).lineLimit(1)
                 // ★ 옛 5.72 syncTap — 로그인 안 한 사람이 누르면 계정 화면(로그인)으로
                 .contentShape(Rectangle()).onTapGesture { if Login.user == nil { setStart = "acct"; settings = true } else { st.syncTap() } }
             Spacer()

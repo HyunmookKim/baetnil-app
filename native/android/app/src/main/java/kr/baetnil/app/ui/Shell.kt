@@ -134,7 +134,9 @@ fun Shell(onSignOut: () -> Unit) {
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             Column(Modifier.statusBarsPadding()) {
-                Header(boat?.s("name"), boats.map { (it.s("id") ?: "") to (it.s("name") ?: "") }, onNewBoat = { setup = true }, onMenu = { drawer = true }, onAcct = { setStart = "acct"; settings = true })
+                // 옛 applyBoatName — 「배 이름 · 홈포트 ▾」, 배가 없으면 「배 등록하기 ▸」. 누르면 계류장 (옛 #boatSub onclick="openFleet()")
+                Header(boat?.s("name")?.let { n -> n + (boat.s("port")?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: "") },
+                    onFleet = { setStart = "berth"; settings = true }, onMenu = { drawer = true }, onAcct = { setStart = "acct"; settings = true })
                 if (main.subs.isNotEmpty()) {
                     val sel = subSel[main] ?: main.subs.first().first
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
@@ -274,25 +276,20 @@ private fun Drawer(boatName: String?, onClose: () -> Unit, onPick: (String) -> U
 }
 
 @Composable
-private fun Header(name: String?, boats: List<Pair<String, String>>, onNewBoat: () -> Unit, onMenu: () -> Unit, onAcct: () -> Unit) {
-    var pick by remember { mutableStateOf(false) }
+private fun Header(name: String?, onFleet: () -> Unit, onMenu: () -> Unit, onAcct: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val status by Store.status.collectAsState()
     val locked by Store.locked.collectAsState()
     val scope = rememberCoroutineScope()
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box {
-            Text((name ?: t("배 등록하기")) + if (name != null) " ▾" else " ▸", fontSize = 16.sp,
-                modifier = Modifier.clickable { if (name == null) onNewBoat() else pick = true })
-            DropdownMenu(pick, { pick = false }) {
-                boats.forEach { (id, n) -> DropdownMenuItem({ Text(n) }, { pick = false; Store.pick(id) }) }
-                HorizontalDivider()
-                DropdownMenuItem({ Text("+ " + t("배 등록")) }, { pick = false; onNewBoat() })
-            }
-        }
+        // 옛 마지막 .sub{12px} · #boatSub{var(--th); 450; 넘치면 …; 폭 62% 까지} · #syncState{10.5px; 500; #8AA0B4; .02em}
+        val look = lookOf(Store.theme.collectAsState().value)
+        Text((name ?: t("배 등록하기")) + if (name != null) " ▾" else " ▸", fontSize = 12.sp, fontWeight = FontWeight(450),
+            color = OldColor.of(0xF1F7FC, look), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 220.dp).clickable { onFleet() })
         Spacer(Modifier.width(8.dp))
-        Text(if (status.isEmpty()) "" else t(status), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Text(if (status.isEmpty()) "" else t(status), fontSize = 10.5.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.02.em,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, color = OldColor.of(0x8AA0B4, look),
             // 옛 #syncState onclick="syncTap()" — 실패 이유가 있으면 보여 주고 다시 시도, 없으면 바로 다시 맞춘다
             modifier = Modifier.weight(1f).clickable {
                 // ★ 옛 5.72 syncTap — 로그인 안 한 사람이 누르면 계정 화면(로그인)으로
