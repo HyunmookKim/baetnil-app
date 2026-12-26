@@ -130,11 +130,12 @@ struct RosterScreen: View {
             ForEach(Crew.rows(b)) { m in
                 MemRow(m: m, sub: bits(b, m, seeDues)) {
                     // ★ 4.137 — 명부에서 그 사람 소개를 연다. 여기가 사람을 만나는 자리다.
-                    Button(I18n.t("소개@@남")) { prof = m }.buttonStyle(.mr)
+                    // 옛 .fbtns — [소개](.minib) · [기록](.minib.blu) · [등급](.minib) · [내보내기](.minib.red)
+                    Button(I18n.t("소개@@남")) { prof = m }.buttonStyle(MiniStyle())
                     if editD && !locked {
                         Button(I18n.t("기록@@회비")) {
                             Task { if await needEdit("회비 설정을 바꿉니다.") { edit = m } }
-                        }.buttonStyle(.mr)
+                        }.buttonStyle(MiniStyle(blu: true))
                     }
                     if canMem && Crew.canTouchMember(b, m.uid) && !locked {
                         Button(I18n.t("등급")) {
@@ -142,10 +143,8 @@ struct RosterScreen: View {
                                 if !(await needEdit("이 사람의 등급을 변경합니다.")) { return }
                                 if Crew.lower(b).isEmpty { Say.tell(I18n.t("부여할 수 있는 등급이 없습니다")) } else { rank = m }
                             }
-                        }.buttonStyle(.mr)
-                        Button { Task { await crewRemove(b, m) } } label: {
-                            Text(I18n.t("내보내기")).foregroundStyle(Sem.cur.red)
-                        }.buttonStyle(.mr)
+                        }.buttonStyle(MiniStyle())
+                        Button(I18n.t("내보내기")) { Task { await crewRemove(b, m) } }.buttonStyle(MiniStyle(red: true))
                     }
                 }
             }
@@ -497,14 +496,14 @@ struct JoinReqsScreen: View {
                             guard let b, Perm.can(b, "members", "write") else { return }
                             if await needEdit("참여 신청을 받습니다.") { take = v }
                         }
-                    }.buttonStyle(.ok)
+                    }.buttonStyle(MiniStyle(blu: true))      // 옛 .minib.blu
                     Button {
                         Task {
                             if !(await Say.ask(I18n.t("이 신청을 거절할까요?"), ok: I18n.t("거절하기"), warn: true)) { return }
                             try? await Crew.close(v.id, "rejected")
                             ver += 1
                         }
-                    } label: { Text(I18n.t("거절")).foregroundStyle(Sem.cur.red) }.buttonStyle(.mr)
+                    } label: { Text(I18n.t("거절")) }.buttonStyle(MiniStyle(red: true))      // 옛 .minib.red
                 }
             }
         }.padding(.vertical, 8)

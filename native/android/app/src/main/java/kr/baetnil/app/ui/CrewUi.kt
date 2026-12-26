@@ -105,18 +105,18 @@ fun RosterScreen(boatId: String, onClose: () -> Unit) {
                 if (seeDues && Crew.duesDue(b, m.uid)) bits.add(t("회비 미납"))
                 MemRow(m, bits.joinToString(" · ").ifEmpty { t("기록 없음") }) {
                     // ★ 4.137 — 명부에서 그 사람 소개를 연다. 여기가 사람을 만나는 자리다.
-                    PlainButton({ prof = m }) { Text(t("소개@@남")) }
-                    if (editD && !locked) PlainButton({
+                    MiniBtn(t("소개@@남")) { prof = m }
+                    if (editD && !locked) MiniBtn(t("기록@@회비"), blu = true) {
                         scope.launch { if (needEdit("회비 설정을 바꿉니다.")) edit = m }
-                    }) { Text(t("기록@@회비")) }
+                    }
                     if (canMem && Crew.canTouchMember(b, m.uid) && !locked) {
-                        PlainButton({
+                        MiniBtn(t("등급")) {
                             scope.launch {
                                 if (!needEdit("이 사람의 등급을 변경합니다.")) return@launch
                                 if (Crew.lower(b).isEmpty()) Say.tell(t("부여할 수 있는 등급이 없습니다")) else rank = m
                             }
-                        }) { Text(t("등급")) }
-                        PlainButton({ scope.launch { removeUI(b, m) } }) { Text(t("내보내기"), color = LocalSem.current.red) }
+                        }
+                        MiniBtn(t("내보내기"), red = true) { scope.launch { removeUI(b, m) } }
                     }
                 }
             }
@@ -357,19 +357,19 @@ fun JoinReqsScreen(boatId: String, onClose: () -> Unit) {
                         v.s("msg")?.ifEmpty { null }?.let { Text(it, modifier = Modifier.padding(vertical = 6.dp)) }
                         Text((v.s("ts") ?: "").take(10), fontSize = 13.sp, color = LocalSem.current.muted)
                         if (!locked) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-                            OkButton({
+                            MiniBtn(t("수락"), blu = true) {
                                 scope.launch {
                                     if (b == null || !Perm.can(b, "members", "write")) return@launch
                                     if (needEdit("참여 신청을 받습니다.")) take = v
                                 }
-                            }) { Text(t("수락")) }
-                            PlainButton({
+                            }
+                            MiniBtn(t("거절"), red = true) {
                                 scope.launch {
                                     if (!Say.ask(t("이 신청을 거절할까요?"), t("거절하기"), warn = true)) return@launch
                                     runCatching { Crew.close(v.s("id") ?: "", "rejected") }
                                     ver++
                                 }
-                            }) { Text(t("거절"), color = LocalSem.current.red) }
+                            }
                         }
                     }
                     HorizontalDivider()
