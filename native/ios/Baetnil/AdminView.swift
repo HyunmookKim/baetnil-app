@@ -784,14 +784,11 @@ private struct AdminFeat: View {
                 .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(16)
             ForEach(Feat.FEATURES, id: \.k) { f in
                 let on = !feat.off.contains(f.k)
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(I18n.t(f.name)).fontWeight(.semibold)
-                        Text(I18n.t(f.why)).font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted)
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                    AChip(s: I18n.t("잠금"), on: !on) { setFeat(f.k, false) }
-                    AChip(s: I18n.t("열림"), on: on) { setFeat(f.k, true) }
-                }.padding(.horizontal, 16).padding(.vertical, 8)
+                // 옛 adminFeat — .permrow · .permname · .permsub · .permb
+                PermRow(name: I18n.t(f.name), sub: I18n.t(f.why)) {
+                    LvButton(label: I18n.t("잠금"), on: !on) { setFeat(f.k, false) }
+                    LvButton(label: I18n.t("열림"), on: on) { setFeat(f.k, true) }
+                }.padding(.horizontal, 12)
             }
         }
     }

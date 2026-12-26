@@ -611,14 +611,11 @@ private fun AdminFeat() {
         t("잠가도 이미 올린 자료는 삭제되지 않습니다. 잠금을 해제하면 그대로 다시 보입니다."))
     Feat.FEATURES.forEach { f ->
         val on = f.k !in off
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(t(f.name), fontWeight = FontWeight.SemiBold)
-                Text(t(f.why), fontSize = 12.5.sp, color = LocalSem.current.muted)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OldFilter(!on, { setFeat(f.k, false) }, { Text(t("잠금")) })
-                OldFilter(on, { setFeat(f.k, true) }, { Text(t("열림")) })
+        // 옛 adminFeat — .permrow · .permname · .permsub · .permb
+        Box(Modifier.padding(horizontal = 12.dp)) {
+            PermRow(t(f.name), t(f.why)) {
+                PermB(t("잠금"), !on) { setFeat(f.k, false) }
+                PermB(t("열림"), on) { setFeat(f.k, true) }
             }
         }
     }
