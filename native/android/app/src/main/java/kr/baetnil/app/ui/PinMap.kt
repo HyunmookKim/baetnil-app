@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -438,17 +439,18 @@ fun MrMap(sub: String) {
         // 옛 #mrDrawTools — ↶ ↷ · 선 사각형 삼각형 · 벽 칸막이 점선 주의 표시 · 도면 🔓
         if (drawOn) FlowRow(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            PlainButton({ if (dgLock) shCanEdit() else LkEdit.undo(lkAll, allSh) }, enabled = undoN.first > 0) { Text("↶") }
-            PlainButton({ if (dgLock) shCanEdit() else LkEdit.redo(lkAll, allSh) }, enabled = undoN.second > 0) { Text("↷") }
+            // 옛 #mrUndoBtn · #mrRedoBtn .tab.lkt.undo — 18px, 못 누를 때 .35 (적재표 칸 그리기와 같다)
+            OldFilter(false, { if (dgLock) shCanEdit() else LkEdit.undo(lkAll, allSh) }, { Text("↶", fontSize = 18.sp, lineHeight = 18.sp) }, enabled = undoN.first > 0, offAlpha = 0.35f)
+            OldFilter(false, { if (dgLock) shCanEdit() else LkEdit.redo(lkAll, allSh) }, { Text("↷", fontSize = 18.sp, lineHeight = 18.sp) }, enabled = undoN.second > 0, offAlpha = 0.35f)
             listOf("line" to "선", "rect" to "사각형", "tri" to "삼각형").forEach { (k, l) ->
-                OldFilter(toolNow == k, { MrDraw.tool.value = k }, { Text(t(l)) }, enabled = !dgLock)
+                OldFilter(toolNow == k, { MrDraw.tool.value = k }, { Text(t(l)) }, enabled = !dgLock, offAlpha = 0.35f)
             }
+            // 옛 .tab.lkt.st — 마지막 .tab 은 border:none 이라 고른 것의 테두리 색은 보이지 않는다
             listOf("wall" to "벽", "part" to "칸막이", "dash" to "점선", "warn" to "주의", "note" to "표시").forEach { (id, l) ->
-                val col = OldColor.of(SH_STYLES[id]!!.color, look)
-                FilterChip(styleNow == id, { MrDraw.style.value = id }, { Text(t(l)) },
-                    border = if (styleNow == id) androidx.compose.foundation.BorderStroke(1.dp, col) else null)
+                OldFilter(styleNow == id, { MrDraw.style.value = id }, { Text(t(l)) })
             }
-            OldFilter(dgLock, { MrDraw.setLock(c, !dgLock) }, { Text(t("도면") + " " + if (dgLock) "🔒" else "🔓") })
+            // 옛 #mrLockBtn .lkt.lock.on — 바탕 #3a2a14 · 글 #f0c98a
+            OldFilter(dgLock, onBg = 0x3A2A14, onA = 1.0, onFg = 0xF0C98A, onClick = { MrDraw.setLock(c, !dgLock) }, label = { Text(t("도면") + " " + if (dgLock) "🔒" else "🔓") })
         }
         // 옛 #pinBanner
         if (target != null) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp)
