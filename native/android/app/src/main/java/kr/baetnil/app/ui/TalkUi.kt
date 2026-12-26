@@ -171,27 +171,27 @@ fun TalkScreen() {
             item("chips") {
                 Column {
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(kind.isEmpty(), { kind = "" }, { Text(t("전체")) })
-                        Talk.KINDS.forEach { k -> FilterChip(kind == k.v, { kind = k.v }, { Text(t(k.name)) }) }
+                        OldFilter(kind.isEmpty(), { kind = "" }, { Text(t("전체")) })
+                        Talk.KINDS.forEach { k -> OldFilter(kind == k.v, { kind = k.v }, { Text(t(k.name)) }) }
                     }
                     // ★ 옛 5.69 placeBar — 나라 띠 → (나라를 고르면) 그 나라 지역 띠. 글이 있는 나라·지역만 올린다
                     val pcs = remember(all) { Place.ccsIn(all) }
                     if (pcs.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(tcc.isEmpty(), { tcc = ""; region = "" }, { Text(t("전체")) })
-                        pcs.forEach { c -> FilterChip(tcc == c, { tcc = c; region = "" }, { Text(Cc.name(c)) }) }
+                        OldFilter(tcc.isEmpty(), { tcc = ""; region = "" }, { Text(t("전체")) })
+                        pcs.forEach { c -> OldFilter(tcc == c, { tcc = c; region = "" }, { Text(Cc.name(c)) }) }
                     }
                     val prs = remember(all, tcc) { if (tcc.isEmpty()) emptyList() else Place.regionsIn(all, tcc) }
                     if (prs.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(region.isEmpty(), { region = "" }, { Text(t("전 지역")) })
-                        prs.forEach { (v, nm) -> FilterChip(region == v, { region = v }, { Text(nm) }) }
+                        OldFilter(region.isEmpty(), { region = "" }, { Text(t("전 지역")) })
+                        prs.forEach { (v, nm) -> OldFilter(region == v, { region = v }, { Text(nm) }) }
                     }
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         // 줄 세우기가 바뀌면 받아 둔 것은 못 쓴다 (옛 앱 setTalkSort)
-                        FilterChip(sort == "ts", {
+                        OldFilter(sort == "ts", {
                             Talk.sort.value = "ts"
                             Lists.drop("talk")
                         }, { Text(t("최신순")) })
-                        FilterChip(sort == "likeN", {
+                        OldFilter(sort == "likeN", {
                             Talk.sort.value = "likeN"
                             Lists.drop("talk")
                         }, { Text(t("도움이 된 순")) })

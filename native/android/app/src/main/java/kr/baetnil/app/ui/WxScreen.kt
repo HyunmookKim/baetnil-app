@@ -126,10 +126,10 @@ fun WxScreen(onLogin: () -> Unit) {
         }
         // 머리 — 옛 앱 .wxspots: 「현재 위치」 · 지점마다 하나(이름은 nameFor) · 「지점 관리」(편집 중일 때만)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(place.id == "gps", { useGps() }, { Text(t("현재 위치"), fontSize = 16.sp) })
+            OldFilter(place.id == "gps", { useGps() }, { Text(t("현재 위치"), fontSize = 16.sp) })
             spots.forEach { s2 -> val id = s2.s("id") ?: ""
-                FilterChip(place.id == id, { Spots.pick(id) }, { Text(Names.nameFor(s2.s("name")), fontSize = 16.sp) }) }
-            if (!locked) FilterChip(false, { page = "list" }, { Text(t("지점 관리"), fontSize = 16.sp) })
+                OldFilter(place.id == id, { Spots.pick(id) }, { Text(Names.nameFor(s2.s("name")), fontSize = 16.sp) }) }
+            if (!locked) OldFilter(false, { page = "list" }, { Text(t("지점 관리"), fontSize = 16.sp) })
         }
         // 옛 wxUseGPS — 「현재 위치」 를 누르고 받는 동안
         if (busy) Text(t("현재 위치 확인 중…"), color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -228,8 +228,8 @@ fun ExploreScreen() {
     LaunchedEffect(biz) { Explore.load(biz) }
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!biz, { Explore.biz.value = false }, { Text(t("전체")) })
-            FilterChip(biz, { Explore.biz.value = true }, { Text(t("영업")) })
+            OldFilter(!biz, { Explore.biz.value = false }, { Text(t("전체")) })
+            OldFilter(biz, { Explore.biz.value = true }, { Text(t("영업")) })
         }
         SearchBox(t("배 이름 · 항구 · 제조사 · 모델로 찾기"), q) { q = it }
         val e = errs[biz]; val got = rowsAll[biz]

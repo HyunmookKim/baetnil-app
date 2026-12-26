@@ -495,8 +495,8 @@ fun Trash(onClose: () -> Unit) {
         }
         if (has.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(sub == "all", { sub = "all" }, { Text(t("전체") + " " + ordered.size) })
-            has.forEach { g -> FilterChip(sub == g.first, { sub = g.first }, { Text(t(g.second) + " " + ordered.count { it.g == g.first }) }) }
+            OldFilter(sub == "all", { sub = "all" }, { Text(t("전체") + " " + ordered.size) })
+            has.forEach { g -> OldFilter(sub == g.first, { sub = g.first }, { Text(t(g.second) + " " + ordered.count { it.g == g.first }) }) }
         }
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
             var last = ""

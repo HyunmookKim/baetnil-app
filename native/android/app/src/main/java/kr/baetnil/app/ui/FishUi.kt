@@ -73,7 +73,7 @@ fun TideRow(o: JsonObject, edit: Boolean) {
         if (edit) {
             Row(Modifier.padding(start = 80.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("west" to "서해식", "south" to "남해식", "jp" to "일본식", "sn" to "사리·조금").forEach { (k, l) ->
-                    FilterChip(st == k, { boat?.let { Store.saveBoat(JsonObject(it + ("tideStyle" to JsonPrimitive(k)))) } }, { Text(t(l), fontSize = 13.sp) })
+                    OldFilter(st == k, { boat?.let { Store.saveBoat(JsonObject(it + ("tideStyle" to JsonPrimitive(k)))) } }, { Text(t(l), fontSize = 13.sp) })
                 }
             }
             Text(t("지역마다 부르는 법이 다릅니다. 서해는 조금 다음이 무시, 남해는 바로 1물입니다.") + "\n" +
@@ -154,7 +154,7 @@ fun FishRows(o: JsonObject, lid: String, edit: Boolean, set: (JsonObject) -> Uni
         listOf("bait" to ("미끼" to Fish.BAITS), "rig" to ("채비" to Fish.RIGS)).forEach { (k, p) ->
             Text(t(p.first), color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                p.second.forEach { x -> FilterChip(f.s(k) == x, { put { JsonObject(it + (k to JsonPrimitive(if (it.s(k) == x) "" else x))) } }, { Text(x) }) }
+                p.second.forEach { x -> OldFilter(f.s(k) == x, { put { JsonObject(it + (k to JsonPrimitive(if (it.s(k) == x) "" else x))) } }, { Text(x) }) }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

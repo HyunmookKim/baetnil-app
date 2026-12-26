@@ -77,10 +77,10 @@ fun ReviewHead(all: List<JsonObject>) {
     val name = mapOf("prod" to "제품", "kind" to "부품 종류", "sys" to "계통")
     Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(cur == null, { RvDoor.set("", "") }, { Text(t("전체") + " " + d.all) })
-            if (d.mine > 0) FilterChip(cur?.first == "mine", { RvDoor.set("mine", "1") }, { Text(t("내 배 관련") + " " + d.mine) })
+            OldFilter(cur == null, { RvDoor.set("", "") }, { Text(t("전체") + " " + d.all) })
+            if (d.mine > 0) OldFilter(cur?.first == "mine", { RvDoor.set("mine", "1") }, { Text(t("내 배 관련") + " " + d.mine) })
             listOf("kind" to d.kind, "sys" to d.sys, "prod" to d.prod).filter { it.second.isNotEmpty() }.forEach { (k, l) ->
-                FilterChip(open == k || cur?.first == k, { RvDoor.toggle(k) }, { Text(t(name[k] ?: k) + " " + l.size + " " + if (open == k) "▴" else "▾") })
+                OldFilter(open == k || cur?.first == k, { RvDoor.toggle(k) }, { Text(t(name[k] ?: k) + " " + l.size + " " + if (open == k) "▴" else "▾") })
             }
         }
         val l = when (open) { "prod" -> d.prod; "kind" -> d.kind; "sys" -> d.sys; else -> emptyList() }
@@ -88,7 +88,7 @@ fun ReviewHead(all: List<JsonObject>) {
             verticalAlignment = Alignment.CenterVertically) {
             l.take(8).forEach { x ->
                 val lab = if (open == "prod") Pub.rvTitle(all.firstOrNull { Pub.prodKey(it.s("maker"), it.s("model")) == x.k }) else t(x.k)
-                FilterChip(cur == (open to x.k), { RvDoor.set(open, x.k) }, { Text(lab + " " + x.n) })
+                OldFilter(cur == (open to x.k), { RvDoor.set(open, x.k) }, { Text(lab + " " + x.n) })
             }
             if (l.size > 8) Text(I18n.tsub("외 {n}", mapOf("n" to l.size - 8)), fontSize = 13.sp, color = LocalSem.current.muted)
         }

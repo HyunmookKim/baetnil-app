@@ -175,19 +175,19 @@ fun MarketScreen() {
             item("chips") {
                 Column {
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(cat.isEmpty(), { cat = "" }, { Text(t("전체")) })
-                        Market.CATS.forEach { c -> FilterChip(cat == c.v, { cat = c.v }, { Text(t(c.name)) }) }
+                        OldFilter(cat.isEmpty(), { cat = "" }, { Text(t("전체")) })
+                        Market.CATS.forEach { c -> OldFilter(cat == c.v, { cat = c.v }, { Text(t(c.name)) }) }
                     }
                     // ★ 옛 5.69 placeBar — 나라 띠 → (나라를 고르면) 그 나라 지역 띠. 글이 있는 나라·지역만
                     val pcs = Place.ccsIn(list)
                     if (pcs.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(mcc.isEmpty(), { mcc = ""; mrg = "" }, { Text(t("전체")) })
-                        pcs.forEach { c -> FilterChip(mcc == c, { mcc = c; mrg = "" }, { Text(Cc.name(c)) }) }
+                        OldFilter(mcc.isEmpty(), { mcc = ""; mrg = "" }, { Text(t("전체")) })
+                        pcs.forEach { c -> OldFilter(mcc == c, { mcc = c; mrg = "" }, { Text(Cc.name(c)) }) }
                     }
                     val prs = if (mcc.isEmpty()) emptyList() else Place.regionsIn(list, mcc)
                     if (prs.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(mrg.isEmpty(), { mrg = "" }, { Text(t("전 지역")) })
-                        prs.forEach { (v, nm) -> FilterChip(mrg == v, { mrg = v }, { Text(nm) }) }
+                        OldFilter(mrg.isEmpty(), { mrg = "" }, { Text(t("전 지역")) })
+                        prs.forEach { (v, nm) -> OldFilter(mrg == v, { mrg = v }, { Text(nm) }) }
                     }
                     Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) { SearchBox(t("물건 이름 · 내용으로 찾기"), q) { q = it } }
                 }
@@ -379,7 +379,7 @@ private fun MarketOpen(m0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject)
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(t("상태"), color = sem.muted, modifier = Modifier.width(72.dp))
                     val cur = m.s("state")?.ifEmpty { null } ?: "sale"
-                    Market.STATES.forEach { s2 -> FilterChip(cur == s2.v, { setState(s2.v) }, { Text(t(s2.name)) }) }
+                    Market.STATES.forEach { s2 -> OldFilter(cur == s2.v, { setState(s2.v) }, { Text(t(s2.name)) }) }
                 }
             }
             MarketSafety()
@@ -540,7 +540,7 @@ private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObjec
                 isError = errTitle.isNotEmpty(), supportingText = if (errTitle.isNotEmpty()) ({ Text(errTitle) }) else null, textStyle = big)
             Text(t("품목"), color = sem.muted, fontSize = 13.sp)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Market.CATS.forEach { c -> FilterChip(cat == c.v, { cat = c.v }, { Text(t(c.name)) }) }
+                Market.CATS.forEach { c -> OldFilter(cat == c.v, { cat = c.v }, { Text(t(c.name)) }) }
             }
             // 옛 itemSetCc — 나라를 바꾸면 지역은 그 나라 것으로 새로 고른다. 돈 단위도 그 나라 것으로
             PickField("국가", Cc.options(Store.cc()).map { Opt(it.first, it.second, tr = false) }, mcc) { v ->
@@ -555,12 +555,12 @@ private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObjec
                 isError = errPrice.isNotEmpty(), supportingText = if (errPrice.isNotEmpty()) ({ Text(errPrice) }) else null, textStyle = big)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 // 무료 나눔과 가격 제안은 같이 켤 수 없다
-                FilterChip(free, {
+                OldFilter(free, {
                     free = !free
                     if (free) offer = false
                     errPrice = ""
                 }, { Text(t("무료 나눔")) })
-                FilterChip(offer, {
+                OldFilter(offer, {
                     offer = !offer
                     if (offer) free = false
                     errPrice = ""

@@ -425,11 +425,11 @@ fun MrMap(sub: String) {
     Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 10.dp)) {
         // 옛 #dgTabs — 도면 고르는 줄 + 「+ 도면」
         FlowRow(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
-            dg.keys.forEach { k -> FilterChip(k == kind, { setKind(k) }, { Text(dg.name(k)) }) }
+            dg.keys.forEach { k -> OldFilter(k == kind, { setKind(k) }, { Text(dg.name(k)) }) }
             PlainButton({ if (canEdit()) naming = "" }) { Text("+ " + t("도면")) }
             // 옛 #mrDrawTab — 도면 그리기 / 그리기 완료
-            FilterChip(drawOn, {
-                if (!drawOn && dg.rec(kind) == null) { Say.tell(t("먼저 도면을 선택하거나 올려 주세요")); return@FilterChip }
+            OldFilter(drawOn, {
+                if (!drawOn && dg.rec(kind) == null) { Say.tell(t("먼저 도면을 선택하거나 올려 주세요")); return@OldFilter }
                 if (!drawOn && target != null) PinMv.cancel()    // 그리기를 켜면 핀 지정은 그만둔다
                 if (drawOn) { LkEdit.clear(); drag = null }
                 MrDraw.on.value = !drawOn
@@ -441,14 +441,14 @@ fun MrMap(sub: String) {
             PlainButton({ if (dgLock) shCanEdit() else LkEdit.undo(lkAll, allSh) }, enabled = undoN.first > 0) { Text("↶") }
             PlainButton({ if (dgLock) shCanEdit() else LkEdit.redo(lkAll, allSh) }, enabled = undoN.second > 0) { Text("↷") }
             listOf("line" to "선", "rect" to "사각형", "tri" to "삼각형").forEach { (k, l) ->
-                FilterChip(toolNow == k, { MrDraw.tool.value = k }, { Text(t(l)) }, enabled = !dgLock)
+                OldFilter(toolNow == k, { MrDraw.tool.value = k }, { Text(t(l)) }, enabled = !dgLock)
             }
             listOf("wall" to "벽", "part" to "칸막이", "dash" to "점선", "warn" to "주의", "note" to "표시").forEach { (id, l) ->
                 val col = OldColor.of(SH_STYLES[id]!!.color, look)
                 FilterChip(styleNow == id, { MrDraw.style.value = id }, { Text(t(l)) },
                     border = if (styleNow == id) androidx.compose.foundation.BorderStroke(1.dp, col) else null)
             }
-            FilterChip(dgLock, { MrDraw.setLock(c, !dgLock) }, { Text(t("도면") + " " + if (dgLock) "🔒" else "🔓") })
+            OldFilter(dgLock, { MrDraw.setLock(c, !dgLock) }, { Text(t("도면") + " " + if (dgLock) "🔒" else "🔓") })
         }
         // 옛 #pinBanner
         if (target != null) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp)

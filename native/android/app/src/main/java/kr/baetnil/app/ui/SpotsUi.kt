@@ -228,13 +228,13 @@ fun SpotScreen() {
                 // 지금 자료에 실제로 있는 나라만 띠에 올린다 — 한 나라뿐이면 띠를 안 보인다 (옛 앱 spotCcBar)
                 if (ccs.size >= 2) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(ccNow.isEmpty(), { setCc("") }, { Text(t("전체")) })
-                    ccs.forEach { c -> FilterChip(ccNow == c.k, { setCc(c.k) }, { Text(t(c.name)) }) }
+                    OldFilter(ccNow.isEmpty(), { setCc("") }, { Text(t("전체")) })
+                    ccs.forEach { c -> OldFilter(ccNow == c.k, { setCc(c.k) }, { Text(t(c.name)) }) }
                 }
                 if (rgs.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(rgNow.isEmpty(), { srg = "" }, { Text(t("전 지역")) })
-                    rgs.forEach { r -> FilterChip(rgNow == r, { srg = r }, { Text(Berth.regionName(r)) }) }
+                    OldFilter(rgNow.isEmpty(), { srg = "" }, { Text(t("전 지역")) })
+                    rgs.forEach { r -> OldFilter(rgNow == r, { srg = r }, { Text(Berth.regionName(r)) }) }
                 }
                 // 다른 나라에서 배로 들어올 때 (옛 앱 borderLine · borderHelp)
                 Berth.border(ccNow)?.let { _ ->
@@ -245,8 +245,8 @@ fun SpotScreen() {
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(kindNow.isEmpty(), { setKind("") }, { Text(t("전체")) })
-                        Berth.KINDS.forEach { k -> FilterChip(kindNow == k.v, { setKind(k.v) }, { Text(t(k.name)) }) }
+                        OldFilter(kindNow.isEmpty(), { setKind("") }, { Text(t("전체")) })
+                        Berth.KINDS.forEach { k -> OldFilter(kindNow == k.v, { setKind(k.v) }, { Text(t(k.name)) }) }
                     }
                     Spacer(Modifier.width(6.dp))
                     OldSeg(listOf("list" to "목록", "map" to "지도"), view, Modifier.width(140.dp)) { setView(it) }      // 옛 .seg
@@ -934,12 +934,12 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
                     isError = errName.isNotEmpty(), supportingText = if (errName.isNotEmpty()) ({ Text(errName) }) else null, textStyle = big)
                 Text(t("종류"), color = sem.muted, fontSize = 13.sp)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Berth.KINDS.forEach { k -> FilterChip(kind.ifEmpty { "port" } == k.v, { kind = if (kind == k.v) "" else k.v }, { Text(t(k.name)) }) }
+                    Berth.KINDS.forEach { k -> OldFilter(kind.ifEmpty { "port" } == k.v, { kind = if (kind == k.v) "" else k.v }, { Text(t(k.name)) }) }
                 }
                 Text(t("바람막이"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                 Text(Rich.safe(t("여기서 <b>트여 있는</b> 방향을 눌러 주세요. 그 방향에서 바람이 불면 배가 흔들리거나 위험합니다.")), fontSize = 14.sp, color = sem.muted)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Berth.DIRS.forEach { x -> FilterChip(x in open, { open = if (x in open) open.filter { it != x } else open + x }, { Text(t(Berth.DIR_KO[x] ?: x)) }) }
+                    Berth.DIRS.forEach { x -> OldFilter(x in open, { open = if (x in open) open.filter { it != x } else open + x }, { Text(t(Berth.DIR_KO[x] ?: x)) }) }
                 }
                 Text(t("수심과 바닥"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -950,7 +950,7 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
                         if (f != null && depth.trim() != numText(f["out"])) depthFrom = null
                     }, Modifier.width(130.dp), label = { Text(t("수심")) }, singleLine = true, suffix = { Text("m") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), textStyle = big)
-                    FilterChip(lowTide, { lowTide = !lowTide }, { Text(t("저조위 기준")) })
+                    OldFilter(lowTide, { lowTide = !lowTide }, { Text(t("저조위 기준")) })
                 }
                 PlainButton({ step = "depth" }, Modifier.fillMaxWidth()) { Text(t("수심계로 측정한 값을 입력하면 저조위 기준으로 환산합니다"), textAlign = TextAlign.Center) }
                 val f = depthFrom
@@ -964,13 +964,13 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
                 }, color = sem.muted, fontSize = 14.sp)
                 Text(t("바닥"), color = sem.muted, fontSize = 13.sp)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Berth.BOTTOM.forEach { x -> FilterChip(bottom == x, { bottom = if (bottom == x) "" else x }, { Text(t(x)) }) }
+                    Berth.BOTTOM.forEach { x -> OldFilter(bottom == x, { bottom = if (bottom == x) "" else x }, { Text(t(x)) }) }
                 }
                 OutlinedTextField(tideNote, { tideNote = it }, Modifier.fillMaxWidth(), label = { Text(t("물때")) },
                     placeholder = { Text(t("예: 중조 이상에만 접안")) }, singleLine = true, textStyle = big)
                 Text(t("시설"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Berth.FAC.forEach { x -> FilterChip(x.k in fac, { fac = if (x.k in fac) fac - x.k else fac + x.k }, { Text(t(x.name)) }) }
+                    Berth.FAC.forEach { x -> OldFilter(x.k in fac, { fac = if (x.k in fac) fac - x.k else fac + x.k }, { Text(t(x.name)) }) }
                 }
                 OutlinedTextField(fee, { fee = it }, Modifier.fillMaxWidth(), label = { Text(t("요금")) },
                     placeholder = { Text(t("예: 하루 3만원 / 무료")) }, singleLine = true, textStyle = big)

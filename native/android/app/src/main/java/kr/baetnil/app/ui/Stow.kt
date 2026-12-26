@@ -83,7 +83,7 @@ fun Stow() {
             }
             // 옛 #pickTab · #lkEditTab — 편집 중일 때만 (.edt)
             if (!locked) PlainButton({ StowMv.pickStart(null) }) { Text(t("선택")) }
-            if (!locked && view == "map") FilterChip(lkOn, {
+            if (!locked && view == "map") OldFilter(lkOn, {
                 // ★ 그리기를 켜면 고르기는 그만둔다. 같은 손가락 끌기를 둘이 나눠 가질 수 없다 (옛 toggleLkEdit)
                 if (StowMv.pick.value != null) StowMv.cancel()
                 if (lkOn) LkEdit.clear()     // 편집을 끝내면 되돌리기 기록도 비운다

@@ -66,7 +66,7 @@ fun AdminScreen(onClose: () -> Unit) {
     if (tabs.none { it.first == tab }) tab = tabs.firstOrNull()?.first ?: "people"
     FullPane(t("운영자"), onClose) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            tabs.forEach { (k, n, _) -> FilterChip(tab == k, { tab = k }, { Text(t(n)) }) }
+            tabs.forEach { (k, n, _) -> OldFilter(tab == k, { tab = k }, { Text(t(n)) }) }
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
             key(tab, ver) {
@@ -120,7 +120,7 @@ private fun ASub(s: String) { if (s.isNotEmpty()) Text(s, fontSize = 12.5.sp, co
 private fun AChips(body: @Composable RowScope.() -> Unit) =
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), content = body)
 @Composable
-private fun AChip(s: String, on: Boolean = false, f: () -> Unit) = FilterChip(on, f, { Text(s) })
+private fun AChip(s: String, on: Boolean = false, f: () -> Unit) = OldFilter(on, f, { Text(s) })
 
 private fun fail(head: String, e: Throwable) = Say.tell(t(head) + (e.message ?: e.toString()), kind = "bad")
 private fun JsonObject.b(k: String) = (this[k] as? JsonPrimitive)?.booleanOrNull == true
@@ -617,8 +617,8 @@ private fun AdminFeat() {
                 Text(t(f.why), fontSize = 12.5.sp, color = LocalSem.current.muted)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(!on, { setFeat(f.k, false) }, { Text(t("잠금")) })
-                FilterChip(on, { setFeat(f.k, true) }, { Text(t("열림")) })
+                OldFilter(!on, { setFeat(f.k, false) }, { Text(t("잠금")) })
+                OldFilter(on, { setFeat(f.k, true) }, { Text(t("열림")) })
             }
         }
     }

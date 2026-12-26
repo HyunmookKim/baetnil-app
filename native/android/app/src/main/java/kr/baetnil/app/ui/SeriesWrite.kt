@@ -112,7 +112,7 @@ fun SeriesWrite(x: JsonObject?, rows: List<JsonObject>, onClose: () -> Unit, onS
             Field("sname", "연재 이름", sname, "예: 요트인을 위한 인공지능") { sname = it }
             val names = News.seriesNames(rows)
             if (names.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                names.forEach { n -> FilterChip(sname.trim() == n, { sname = n }, { Text(n) }) }
+                names.forEach { n -> OldFilter(sname.trim() == n, { sname = n }, { Text(n) }) }
             }
             Field("no", "회차", no, "1") { no = it.filter { c -> c.isDigit() || c == '.' } }
             Field("title", "제목", title, "제목") { title = it }

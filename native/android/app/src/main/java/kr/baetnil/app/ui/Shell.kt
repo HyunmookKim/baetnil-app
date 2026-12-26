@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -411,6 +412,18 @@ fun OldSeg(opts: List<Pair<String, String>>, sel: String, mod: Modifier = Modifi
                 Text(t(l), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = OldColor.of(if (on) 0xF1F7FC else 0x8AA0B4, look))
             }
+        }
+    }
+}
+
+/** 옛 .tab / .tchip 고르는 단추 (마지막 규칙 — .tchip 은 .tab 과 같은 유리 바탕 · 안쪽 선 · 고르면 .tab.on). 받는 값은 FilterChip 과 같은 차례 */
+@Composable
+fun OldFilter(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    Box(modifier.alpha(if (enabled) 1f else 0.45f).oldTab(selected, look) { if (enabled) onClick() }, contentAlignment = Alignment.Center) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides OldColor.of(if (selected) 0xCFE6F7 else 0xD6E2EC, look)) {
+            androidx.compose.material3.ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontSize = 13.sp, letterSpacing = (-0.01).em,
+                fontWeight = if (selected) FontWeight(550) else FontWeight(450))) { label() }
         }
     }
 }

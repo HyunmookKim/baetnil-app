@@ -183,7 +183,7 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
         Spacer(Modifier.weight(1f))
         if (onMap && k.kind == "repair") {
             val done by PinMv.showDone.collectAsState()
-            FilterChip(done, { PinMv.showDone.value = !done }, { Text(t("완료된 수리")) }, Modifier.padding(end = 8.dp))
+            OldFilter(done, { PinMv.showDone.value = !done }, { Text(t("완료된 수리")) }, Modifier.padding(end = 8.dp))
         }
         PlainButton({ PinMv.toggleView(k.kind) }) { Text(t(if (onMap) "목록" else "도면")) }
     }

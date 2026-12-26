@@ -162,8 +162,8 @@ fun LkTools(lockers: List<JsonObject>, shapes: List<JsonObject>) {
     FlowRow(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         PlainButton({ runUndo(false) }, enabled = depth.first > 0) { Text("↶") }
         PlainButton({ runUndo(true) }, enabled = depth.second > 0) { Text("↷") }
-        FilterChip(tool == "locker", { setTool("locker") }, { Text(t("수납칸")) }, enabled = !lkLock)
-        listOf("line" to "선", "rect" to "사각형", "tri" to "삼각형").forEach { (k, l) -> FilterChip(tool == k, { setTool(k) }, { Text(t(l)) }, enabled = !dgLock) }
+        OldFilter(tool == "locker", { setTool("locker") }, { Text(t("수납칸")) }, enabled = !lkLock)
+        listOf("line" to "선", "rect" to "사각형", "tri" to "삼각형").forEach { (k, l) -> OldFilter(tool == k, { setTool(k) }, { Text(t(l)) }, enabled = !dgLock) }
         // 도형 도구를 쓰고 있을 때만 모양 칩을 보여준다 (옛 paintShStyles)
         if (tool != "locker") listOf("wall" to "벽", "part" to "칸막이", "dash" to "점선", "warn" to "주의", "note" to "표시").forEach { (id, l) ->
             val col = OldColor.of(SH_STYLES[id]!!.color, look)
@@ -171,9 +171,9 @@ fun LkTools(lockers: List<JsonObject>, shapes: List<JsonObject>) {
                 border = if (style == id) androidx.compose.foundation.BorderStroke(1.dp, col) else null)
         }
         // 옛 toggleLkLock · toggleDgLock — 잠근 도구를 쓰고 있었으면 열려 있는 쪽으로 옮긴다
-        FilterChip(lkLock, { val v = !lkLock; LkEdit.setLock(c, v); if (v && tool == "locker" && !dgLock) setTool("rect", v, dgLock) else setTool(tool, v, dgLock) },
+        OldFilter(lkLock, { val v = !lkLock; LkEdit.setLock(c, v); if (v && tool == "locker" && !dgLock) setTool("rect", v, dgLock) else setTool(tool, v, dgLock) },
             { Text(t("수납칸@@잠금") + " " + if (lkLock) "🔒" else "🔓") })
-        FilterChip(dgLock, { val v = !dgLock; MrDraw.setLock(c, v); if (v && tool != "locker" && !lkLock) setTool("locker", lkLock, v) else setTool(tool, lkLock, v) },
+        OldFilter(dgLock, { val v = !dgLock; MrDraw.setLock(c, v); if (v && tool != "locker" && !lkLock) setTool("locker", lkLock, v) else setTool(tool, lkLock, v) },
             { Text(t("도형") + " " + if (dgLock) "🔒" else "🔓") })
     }
 }
@@ -192,7 +192,7 @@ fun LkForm(edit: JsonObject?, n: Int, zones: List<String>, onDel: () -> Unit, on
     @Composable fun pick(title: String, cur: String, opts: List<Triple<String, String, String>>, set: (String) -> Unit) {
         Text(t(title), fontWeight = FontWeight.Bold, fontSize = 13.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            opts.forEach { (v, nm, sub) -> FilterChip(cur == v, { set(v) }, { Column { Text(t(nm)); if (sub.isNotEmpty()) Text(t(sub), fontSize = 11.sp) } }) }
+            opts.forEach { (v, nm, sub) -> OldFilter(cur == v, { set(v) }, { Column { Text(t(nm)); if (sub.isNotEmpty()) Text(t(sub), fontSize = 11.sp) } }) }
         }
     }
     AlertDialog({ onDone(null) }, title = { Text(t(if (edit == null) "새 수납칸" else "수납칸 수정")) }, text = {
@@ -205,7 +205,7 @@ fun LkForm(edit: JsonObject?, n: Int, zones: List<String>, onDel: () -> Unit, on
             OutlinedTextField(zone, { zone = it; err = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("구역")) },
                 placeholder = { Text(t("예: 갤리")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp))
             if (zones.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                zones.forEach { z -> FilterChip(zone == z, { zone = z; err = "" }, { Text(t(z)) }) }
+                zones.forEach { z -> OldFilter(zone == z, { zone = z; err = "" }, { Text(t(z)) }) }
             }
             if (edit != null) {
                 pick("모양", shape, listOf(Triple("rect", "사각형", "기본"), Triple("circ", "원@@모양", "원형 수납칸"), Triple("tri", "삼각형", "선수·구석"))) { shape = it }
@@ -232,7 +232,7 @@ fun ShForm(sh: JsonObject, onDel: () -> Unit, onDone: (String?) -> Unit) {
             Text(t("도형은 그림일 뿐이라 물품이나 수납칸에는 영향이 없습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             Text(t("모양"), fontWeight = FontWeight.Bold, fontSize = 13.sp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("wall" to "벽", "part" to "칸막이", "dash" to "점선", "warn" to "주의", "note" to "표시").forEach { (id, l) -> FilterChip(st == id, { st = id }, { Text(t(l)) }) }
+                listOf("wall" to "벽", "part" to "칸막이", "dash" to "점선", "warn" to "주의", "note" to "표시").forEach { (id, l) -> OldFilter(st == id, { st = id }, { Text(t(l)) }) }
             }
             TextButton({ onDel() }) { Text(t("도형 삭제"), color = MaterialTheme.colorScheme.error) }
         }

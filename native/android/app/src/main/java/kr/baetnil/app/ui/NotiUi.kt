@@ -174,7 +174,7 @@ fun NotiCatsScreen(onClose: () -> Unit) {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     cats.forEach { c ->
                         val on = c in Noti.cats(cfg, kind)
-                        FilterChip(on, { notiCatToggle(kind, c) }, label = { Text(News.catName(c), fontSize = 16.sp) })
+                        OldFilter(on, { notiCatToggle(kind, c) }, label = { Text(News.catName(c), fontSize = 16.sp) })
                     }
                 }
             }
@@ -254,7 +254,7 @@ private fun NotiPick(lbl: String, opts: List<Int>, cur: Int, name: (Int) -> Stri
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
         Text(lbl, fontSize = 13.sp, color = LocalSem.current.muted)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            opts.forEach { v -> FilterChip(cur == v, { onPick(v) }, label = { Text(name(v), fontSize = 16.sp) }) }
+            opts.forEach { v -> OldFilter(cur == v, { onPick(v) }, label = { Text(name(v), fontSize = 16.sp) }) }
         }
     }
 }
