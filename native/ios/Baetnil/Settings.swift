@@ -119,16 +119,21 @@ struct SettingsView: View {
                             if BoatDel.canDel(b) && !st.locked { Button { askDel(b) } label: { Text(I18n.t("삭제")) }.buttonStyle(MiniStyle(red: true)) }
                         }
                     }
-                    Button(I18n.t("+ 배 등록하기")) { onNewBoat() }
-                    // 옛 앱 editGo(joinByCode) — 보기 전용이면 풀고 연다
-                    Button(I18n.t("참여 코드로 신청")) {
-                        if Login.user == nil {
-                            Say.tell(I18n.t("참여하려면 먼저 로그인해 주세요"))
-                        } else {
-                            if st.locked { st.setLocked(false) }
-                            join = true
-                        }
-                    }
+                    // 옛 openFleet 아래 — 가운데 [+ 배 등록하기][참여 코드로 신청] .mrbtn.big
+                    HStack(spacing: 8) {
+                        Spacer(minLength: 0)
+                        Button(I18n.t("+ 배 등록하기")) { onNewBoat() }.buttonStyle(MiniStyle(big: true))
+                        // 옛 앱 editGo(joinByCode) — 보기 전용이면 풀고 연다
+                        Button(I18n.t("참여 코드로 신청")) {
+                            if Login.user == nil {
+                                Say.tell(I18n.t("참여하려면 먼저 로그인해 주세요"))
+                            } else {
+                                if st.locked { st.setLocked(false) }
+                                join = true
+                            }
+                        }.buttonStyle(MiniStyle(big: true))
+                        Spacer(minLength: 0)
+                    }.padding(.vertical, 6).listRowBackground(Color.clear)
                 } header: {
                     Text(I18n.t("계류장"))
                 } footer: {

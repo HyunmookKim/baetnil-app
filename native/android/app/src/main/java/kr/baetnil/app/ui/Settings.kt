@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import kotlinx.serialization.json.*
 import kr.baetnil.app.Auth
 import kr.baetnil.app.I18n
@@ -173,19 +174,20 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                         if (kr.baetnil.app.data.BoatDel.canDel(b) && !lockedNow) { Spacer(Modifier.width(6.dp)); MiniBtn(t("삭제"), red = true) { askDel(b) } }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PlainButton(onNewBoat) { Text(t("+ 배 등록하기")) }
+                // 옛 openFleet 아래 — 가운데 [+ 배 등록하기][참여 코드로 신청] .mrbtn.big · .mrnone 설명
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                    MiniBtn(t("+ 배 등록하기"), big = true) { onNewBoat() }
                     // 옛 앱 editGo(joinByCode) — 보기 전용이면 풀고 연다
-                    PlainButton({
+                    MiniBtn(t("참여 코드로 신청"), big = true) {
                         if (Auth.user() == null) Say.tell(t("참여하려면 먼저 로그인해 주세요"))
                         else {
                             if (Store.locked.value) Store.setLocked(false)
                             page = "join"
                         }
-                    }) { Text(t("참여 코드로 신청")) }
+                    }
                 }
                 Text(t("배는 여러 척 등록할 수 있습니다. 위에서 배를 누르면 그 배로 바뀌고, 기록·날씨·물때가 모두 그 배 기준이 됩니다."),
-                    fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))
             }
             // 옛 openLook — 테마(이름 · 설명 · 「선택됨」/「선택」) · 글자 크기 · 보기 줄 · 아래 글
             if (page == "look") Sec(t("테마")) {
