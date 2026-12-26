@@ -431,12 +431,12 @@ fun CrewInfoRows(b: JsonObject) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(t("참여 코드"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(id, Modifier.weight(1f), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        PlainButton({
+        MiniBtn(t("복사"), blu = true) {
             val ok = runCatching {
                 (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("code", id))
             }.isSuccess
             if (ok) Say.tell(t("참여 코드를 복사했습니다.\n\n") + id, kind = "good") else Say.tell(t("참여 코드\n\n") + id)
-        }) { Text(t("복사")) }
+        }   /* 옛 .minib.blu */
     }
     val open = b["openJoin"]?.let { (it as? JsonPrimitive)?.booleanOrNull } != false
     Row(verticalAlignment = Alignment.CenterVertically) {

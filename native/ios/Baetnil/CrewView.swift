@@ -533,7 +533,7 @@ struct CrewInfoRows: View {
                 Button(I18n.t("복사")) {
                     UIPasteboard.general.string = b.id
                     Say.tell(I18n.t("참여 코드를 복사했습니다.\n\n") + b.id, kind: "good")
-                }.buttonStyle(.mr)
+                }.buttonStyle(MiniStyle(blu: true))   // 옛 .minib.blu
             }
             HStack {
                 Text(I18n.t("신청 받기")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)

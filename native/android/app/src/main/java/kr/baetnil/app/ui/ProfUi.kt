@@ -144,7 +144,7 @@ fun ProfCard() {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(t("회원번호"), fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.width(96.dp))
             Text(Me.uid().ifEmpty { "—" }, fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.weight(1f))
-            PlainButton({
+            MiniBtn(t("복사"), blu = true) {
                 val u = Me.uid()
                 if (u.isEmpty()) {
                     Say.tell(t("로그인한 뒤에 이용할 수 있습니다"))
@@ -154,7 +154,7 @@ fun ProfCard() {
                     }.isSuccess
                     if (ok) Say.tell(t("내 계정 번호를 복사했습니다.\n\n") + u, kind = "good") else Say.tell(t("내 회원번호\n\n") + u)
                 }
-            }) { Text(t("복사")) }
+            }   /* 옛 .minib.blu */
         }
         Text(t("운영자 지정을 요청할 때 이 번호를 알려 주세요."), fontSize = 13.sp, color = LocalSem.current.muted)
     }

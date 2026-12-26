@@ -167,7 +167,7 @@ struct ProfCard: View {
             HStack(spacing: 10) {
                 Text(I18n.t("회원번호")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(width: 96, alignment: .leading)
                 Text(Me.uid().isEmpty ? "—" : Me.uid()).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
-                Button(I18n.t("복사")) { copyUid() }.buttonStyle(.mr)
+                Button(I18n.t("복사")) { copyUid() }.buttonStyle(MiniStyle(blu: true))   // 옛 .minib.blu
             }
             Text(I18n.t("운영자 지정을 요청할 때 이 번호를 알려 주세요.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
         }
