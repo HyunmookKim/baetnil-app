@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #697
+결과: failure
+커밋: 7c3faa1 새 앱(아이폰): 창(시트) 바탕 옛 판 색 — 노을에서 #071522 불투명 (앱 뿌리만 노을 그림)
+시작: 2026-12-26T07:10:16Z · 끝: 2026-12-26T07:25:18Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51913634289
+
+── 작업: build → cancelled
+
