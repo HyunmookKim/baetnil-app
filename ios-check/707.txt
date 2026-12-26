@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #707
+결과: failure
+커밋: f0444f6 새 앱: 남은 기본 파란 단추를 옛 .mrbtn.ok 로 — 연락처 [전화 걸기] · 항해 [지금 출발/도착] · 첫 설정 …
+시작: 2026-12-26T12:03:50Z · 끝: 2026-12-26T12:18:52Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51944999357
+
+── 작업: build → cancelled
+
