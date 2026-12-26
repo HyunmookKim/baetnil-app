@@ -501,7 +501,7 @@ private fun MlogBody(x: JsonObject, howId: String, pv: (Pv) -> Unit, howOpen: (S
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(trIn("mlog", m.id(), "title", m.s("title") ?: ""), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
                 if (n > 0) OChip(I18n.tsub("{n}단계", mapOf("n" to n)))
-                if (Pub.truthy(m["hard"])) Text(Gear.hardText((numOf(m["hard"]) ?: 0.0).toInt()), fontSize = 13.sp)
+                if (Pub.truthy(m["hard"])) Text(Gear.hardText((numOf(m["hard"]) ?: 0.0).toInt()), fontSize = 12.5.sp, letterSpacing = 1.sp, color = OldColor.of(0xE8B33C, lookOf(Store.theme.value)))   /* 옛 .rvst */
             }
             Text(sub, fontSize = 12.sp, color = LocalSem.current.muted)
         }
@@ -549,7 +549,7 @@ private fun ReviewRow(r: JsonObject, boatId: String, on: Boolean, pv: (List<Stri
             .padding(vertical = 10.dp, horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(Modifier.padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(trIn("review", r.id(), "title", title), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
-                if ((numOf(r["stars"]) ?: 0.0) > 0) Text(Oth.rvStarText(r["stars"]), fontSize = 13.sp)
+                if ((numOf(r["stars"]) ?: 0.0) > 0) Text(Oth.rvStarText(r["stars"]), fontSize = 12.5.sp, letterSpacing = 1.sp, color = OldColor.of(0xE8B33C, lookOf(Store.theme.value)))   /* 옛 .rvst */
                 if (isB) OChip(t("배"))
             }
             LRow("제품", if (prod.isNotEmpty() && prod != r.s("title")) prod else "")

@@ -482,7 +482,7 @@ struct BoatPageCover: View {
                         HStack(spacing: 6) {
                             Text(trIn("mlog", m.id, "title", m.s("title") ?? "")).font(.bt(size: 15.5, weight: .semibold))
                             if n > 0 { OChip(s: I18n.tsub("{n}단계", ["n": n])) }
-                            if Pub.truthy(m.o["hard"]) { Text(Gear.hardText(Int(Pub.num(m.o["hard"]) ?? 0))).font(.bt(size: 13)) }
+                            if Pub.truthy(m.o["hard"]) { Text(Gear.hardText(Int(Pub.num(m.o["hard"]) ?? 0))).font(.bt(size: 12.5)).kerning(1).foregroundStyle(OldColor.of(0xE8B33C, Store.shared.theme))   /* 옛 .rvst */ }
                         }
                         Text(sub).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10).contentShape(Rectangle())
@@ -536,7 +536,7 @@ struct BoatPageCover: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Text(trIn("review", r.id, "title", title)).font(.bt(size: 15.5, weight: .semibold))
-                if (Pub.num(r.o["stars"]) ?? 0) > 0 { Text(Oth.rvStarText(r.o["stars"])).font(.bt(size: 13)) }
+                if (Pub.num(r.o["stars"]) ?? 0) > 0 { Text(Oth.rvStarText(r.o["stars"])).font(.bt(size: 12.5)).kerning(1).foregroundStyle(OldColor.of(0xE8B33C, Store.shared.theme))   /* 옛 .rvst */ }
                 if isB { OChip(s: I18n.t("배")) }
             }.padding(.bottom, 4)
             LRow(lbl: "제품", v: !prod.isEmpty && prod != r.s("title") ? prod : "")

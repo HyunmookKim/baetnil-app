@@ -208,8 +208,8 @@ private fun ExpRow(kind: String, o: Oth.Row) {
             Text(title, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             if (kind == "voyage" && r.arr("photos").isNotEmpty()) OChip(I18n.tsub("사진 {n}", mapOf("n" to r.arr("photos").size)))
             if (kind == "maint") OChip(I18n.tsub("{n}단계", mapOf("n" to r.arr("how").size)))
-            if (kind == "maint") numOf(r["hard"])?.takeIf { it > 0 }?.let { Text(Gear.hardText(it.toInt()), fontSize = 13.sp) }
-            if ((kind == "review" || kind == "boatrv") && (numOf(r["stars"]) ?: 0.0) > 0) Text(Oth.rvStarText(r["stars"]), fontSize = 13.sp)
+            if (kind == "maint") numOf(r["hard"])?.takeIf { it > 0 }?.let { Text(Gear.hardText(it.toInt()), fontSize = 12.5.sp, letterSpacing = 1.sp, color = OldColor.of(0xE8B33C, lookOf(Store.theme.value)))   /* 옛 .rvst */ }
+            if ((kind == "review" || kind == "boatrv") && (numOf(r["stars"]) ?: 0.0) > 0) Text(Oth.rvStarText(r["stars"]), fontSize = 12.5.sp, letterSpacing = 1.sp, color = OldColor.of(0xE8B33C, lookOf(Store.theme.value)))   /* 옛 .rvst */
         }
         subs.forEach { Text(it, fontSize = 13.5.sp, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         Text(listOf(o.b.s("name"), o.b.s("port")).filter { !it.isNullOrEmpty() }.joinToString(" · "), fontSize = 13.5.sp, color = muted)

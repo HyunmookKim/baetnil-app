@@ -144,8 +144,8 @@ private struct ExpRow: View {
                 Text(title).fontWeight(.bold).lineLimit(2)
                 if kind == "voyage", !r.arr("photos").isEmpty { OChip(s: I18n.tsub("사진 {n}", ["n": r.arr("photos").count])) }
                 if kind == "maint" { OChip(s: I18n.tsub("{n}단계", ["n": r.arr("how").count])) }
-                if kind == "maint", let h = Pub.num(r.o["hard"]), h > 0 { Text(Gear.hardText(Int(h))).font(.bt(size: 13)) }
-                if (kind == "review" || kind == "boatrv"), (Pub.num(r.o["stars"]) ?? 0) > 0 { Text(Oth.rvStarText(r.o["stars"])).font(.bt(size: 13)) }
+                if kind == "maint", let h = Pub.num(r.o["hard"]), h > 0 { Text(Gear.hardText(Int(h))).font(.bt(size: 12.5)).kerning(1).foregroundStyle(OldColor.of(0xE8B33C, Store.shared.theme))   /* 옛 .rvst */ }
+                if (kind == "review" || kind == "boatrv"), (Pub.num(r.o["stars"]) ?? 0) > 0 { Text(Oth.rvStarText(r.o["stars"])).font(.bt(size: 12.5)).kerning(1).foregroundStyle(OldColor.of(0xE8B33C, Store.shared.theme))   /* 옛 .rvst */ }
             }
             ForEach(subs, id: \.self) { s in Text(s).font(.bt(size: 13.5)).foregroundStyle(Sem.cur.muted).lineLimit(2) }
             Text([o.b.s("name"), o.b.s("port")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
