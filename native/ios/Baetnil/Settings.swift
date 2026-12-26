@@ -387,9 +387,10 @@ struct TrashView: View {
                 if !r.sub.isEmpty { Text(r.sub).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x5A5F66, look)) }
             }
             Spacer()
-            Button(I18n.t("복원"), action: r.restore).buttonStyle(.borderless)
+            // 옛 .trestore (초록 바탕 #13351f · 테두리 #2faa6a · 글 #7aefaa) · .tdelp (바탕 없음 · 테두리 #5a2a2a · 글 #c87a7a) — 12px · 안쪽 6×10 · 모서리 5
+            Button(I18n.t("복원"), action: r.restore).buttonStyle(TrashBtnStyle(restore: true, look: look))
             Button(I18n.t("완전삭제")) { ask = (r.purgeMsg, r.purge); asking = true }
-                .buttonStyle(.borderless).foregroundStyle(Sem.cur.red)
+                .buttonStyle(TrashBtnStyle(restore: false, look: look))
         }
     }
 
@@ -561,5 +562,19 @@ struct SetLabel: View {
             Text(title).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, st.theme))
             if !sub.isEmpty { Text(sub).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, st.theme)) }
         }.padding(.vertical, 4)
+    }
+}
+
+/// 옛 휴지통 줄 .trestore · .tdelp
+private struct TrashBtnStyle: ButtonStyle {
+    let restore: Bool; let look: String
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label
+            .font(.bt(size: 12)).lineLimit(1)
+            .foregroundStyle(OldColor.of(restore ? 0x7AEFAA : 0xC87A7A, look))
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: 5).fill(restore ? OldColor.of(0x13351F, look) : Color.clear))
+            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(OldColor.of(restore ? 0x2FAA6A : 0x5A2A2A, look), lineWidth: 1))
+            .opacity(c.isPressed ? 0.7 : 1)
     }
 }
