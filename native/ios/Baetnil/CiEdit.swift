@@ -167,8 +167,9 @@ private struct CiLine: View {
             if let err { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
             HStack(spacing: 8) {
                 Spacer()
-                if first { OChip(s: I18n.t("대표"), kind: "good") } else { Button(I18n.t("위로 이동"), action: up).buttonStyle(.mr) }
-                Button(I18n.t("삭제"), role: .destructive, action: del).buttonStyle(.mr)
+                // 옛 .ciline — [위로 이동](.minib) 또는 「대표」 · [삭제](.minib.red)
+                if first { OChip(s: I18n.t("대표"), kind: "good") } else { Button(I18n.t("위로 이동"), action: up).buttonStyle(MiniStyle()) }
+                Button(I18n.t("삭제"), action: del).buttonStyle(MiniStyle(red: true))
             }
         }
     }

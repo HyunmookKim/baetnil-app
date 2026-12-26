@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kr.baetnil.app.Auth
 import kr.baetnil.app.t
+import kr.baetnil.app.data.Store
 
 // ★ 첫 화면 — 옛 앱 openWelcome 과 같은 글·같은 차례 (사장님 2026-10-02 「앱을 처음 켜면 로그인 화면부터」).
 //   로그인 단추 · 이메일은 AuthFlow 가 맡는다 — 동의(openAgree)가 로그인 앞에 선다.
@@ -84,14 +85,16 @@ internal fun MrRow(content: @Composable () -> Unit) {
 
 // 옛 앱 .minib (옅게 채운 바탕 --sf2 · 글씨 --tx, 모서리 11) · .minib.blu (--acs 바탕 · 강조색 글씨) · .mrbtn.big (높이 46 · 모서리 9 · 14px)
 @Composable
-fun MiniBtn(label: String, modifier: Modifier = Modifier, blu: Boolean = false, big: Boolean = false, onClick: () -> Unit) {
+fun MiniBtn(label: String, modifier: Modifier = Modifier, blu: Boolean = false, big: Boolean = false, red: Boolean = false, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val dark = cs.background.luminance() < 0.5f
-    val bg = if (blu) (if (dark) cs.primary.copy(alpha = 0.19f) else cs.primaryContainer) else cs.surfaceVariant
+    // 옛 .minib.red{rgba(228,117,106,.15) 바탕 · var(--red) 글씨}
+    val rc = OldColor.of(0xE4756A, lookOf(Store.theme.value))
+    val bg = if (red) rc.copy(alpha = rc.alpha * 0.15f) else if (blu) (if (dark) cs.primary.copy(alpha = 0.19f) else cs.primaryContainer) else cs.surfaceVariant
     Box(modifier.heightIn(min = if (big) 46.dp else 34.dp).clip(RoundedCornerShape(if (big) 9.dp else 11.dp)).background(bg)
         .clickable(onClick = onClick).padding(horizontal = if (big) 20.dp else 14.dp, vertical = if (big) 11.dp else 7.dp),
         contentAlignment = Alignment.Center) {
-        Text(label, color = if (blu) cs.primary else cs.onSurface, fontSize = if (big) 14.sp else 12.5.sp,
+        Text(label, color = if (red) rc else if (blu) cs.primary else cs.onSurface, fontSize = if (big) 14.sp else 12.5.sp,
             fontWeight = if (big) FontWeight.SemiBold else FontWeight.Normal)
     }
 }

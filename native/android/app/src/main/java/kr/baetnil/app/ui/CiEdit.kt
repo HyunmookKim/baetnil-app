@@ -156,8 +156,9 @@ private fun CiLine(draft: SnapshotStateList<Ci.D>, i: Int, c: Ci.D, err: String?
                 placeholder = { Text(t(Ci.ph(c.t)), fontSize = 16.sp) }, keyboardOptions = KeyboardOptions(keyboardType = Ci.kb(c.t)),
                 supportingText = err?.let { e -> @Composable { Text(e) } }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                if (i > 0) PlainButton({ val x = draft.removeAt(i); draft.add(i - 1, x) }) { Text(t("위로 이동")) } else OChip(t("대표"), "good")
-                PlainButton({ draft.removeAt(i) }) { Text(t("삭제"), color = MaterialTheme.colorScheme.error) }
+                // 옛 .ciline — [위로 이동](.minib) 또는 「대표」 · [삭제](.minib.red)
+                if (i > 0) MiniBtn(t("위로 이동")) { val x = draft.removeAt(i); draft.add(i - 1, x) } else OChip(t("대표"), "good")
+                MiniBtn(t("삭제"), red = true) { draft.removeAt(i) }
             }
         }
     }

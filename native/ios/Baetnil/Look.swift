@@ -139,13 +139,15 @@ extension ButtonStyle where Self == WarnStyle { static var warn: WarnStyle { War
 struct MiniStyle: ButtonStyle {
     var blu = false
     var big = false
+    var red = false   // 옛 .minib.red{rgba(228,117,106,.15) 바탕 · var(--red) 글씨}
     static func sf2(_ s: Sem) -> Color { s.dark ? (s.bg == Sem.black.bg ? Color(hex: 0x1D1E20) : Color(hex: 0x132633)) : Color(hex: 0xDDF3FF) }
     func makeBody(configuration c: Configuration) -> some View {
         let s = Sem.cur
-        let fill = blu ? (s.dark ? s.accent.opacity(0.19) : Color(hex: 0xD0EFFF)) : MiniStyle.sf2(s)
+        let rc = OldColor.of(0xE4756A, !s.dark ? "light" : (s.bg == Sem.black.bg ? "black" : "sunset"))   // var(--red)
+        let fill = red ? rc.opacity(0.15) : blu ? (s.dark ? s.accent.opacity(0.19) : Color(hex: 0xD0EFFF)) : MiniStyle.sf2(s)
         return c.label
             .font(.bt(size: big ? 14 : 12.5, weight: big ? .semibold : .regular))
-            .foregroundStyle(blu ? s.accent : s.text)
+            .foregroundStyle(red ? rc : blu ? s.accent : s.text)
             .padding(.horizontal, big ? 20 : 14).padding(.vertical, big ? 11 : 7)
             .frame(minHeight: big ? 46 : 34)
             .background(RoundedRectangle(cornerRadius: big ? 9 : 11).fill(fill))
