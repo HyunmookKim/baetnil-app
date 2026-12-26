@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kr.baetnil.app.Auth
@@ -115,7 +116,8 @@ fun WipeScreen(onClose: () -> Unit, onSignOut: () -> Unit) {
                     Box(Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 12.dp), contentAlignment = Alignment.Center) {
                         MiniBtn(t("파일로 먼저 저장하기"), big = true) { scope.launch { backupData() } }
                     }
-                    Text(t("삭제되는 항목"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+                    Text(t("삭제되는 항목"), Modifier.padding(top = 14.dp, bottom = 2.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.em,
+                        color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))   /* 옛 #mrPanel.full .mrsecthead */
                     Line(t("내 배"), if (mine.isNotEmpty()) mine.joinToString(", ") { it.s("name") ?: "" } else t("없음"),
                         I18n.tsub("{n}척", mapOf("n" to mine.size)))
                     Line(t("배 기록"), t("물품·정비·수리·항해일지·서류·도면·게시판"))
@@ -128,11 +130,12 @@ fun WipeScreen(onClose: () -> Unit, onSignOut: () -> Unit) {
                             wEsc(guest.joinToString(", ") { it.s("name") ?: "" })), color = muted)
                         Text(t("그 배의 기록은 삭제되지 않습니다. 다만 명부에 이름이 남을 수 있으니, 먼저 그 배의 선주에게 내보내 달라고 요청하시는 것이 좋습니다."), color = muted)
                     }
-                    Text(t("남는 것"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+                    Text(t("남는 것"), Modifier.padding(top = 14.dp, bottom = 2.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.em,
+                        color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))   /* 옛 #mrPanel.full .mrsecthead */
                     Line(t("커뮤니티 글·댓글"), t("글쓴이는 「탈퇴한 회원」으로 보입니다"),
                         if (cntFail) t("계산 불가") else cnt?.let { I18n.tsub("글 {a}개 · 댓글 {b}개", mapOf("a" to it.keep, "b" to it.cmt)) } ?: t("집계 중…"))
-                    Text(t("탈퇴해도 커뮤니티에 쓴 글과 댓글은 삭제되지 않습니다. 삭제하고 싶은 글·댓글은 탈퇴하기 전에 직접 삭제해 주세요."), color = muted)
-                    Text(t("문의·신고 기록 등은 정한 기간 동안 따로 보관합니다 (개인정보처리방침 참고)."), color = muted)
+                    Text(t("탈퇴해도 커뮤니티에 쓴 글과 댓글은 삭제되지 않습니다. 삭제하고 싶은 글·댓글은 탈퇴하기 전에 직접 삭제해 주세요."), fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))   /* 옛 .mrnone 왼쪽 */
+                    Text(t("문의·신고 기록 등은 정한 기간 동안 따로 보관합니다 (개인정보처리방침 참고)."), fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))   /* 옛 .mrnone 왼쪽 */
                     Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                         MiniBtn(t("계정 삭제"), big = true, red = true) { ask = true }   /* 옛 .mrbtn.big.warn */
                     }
