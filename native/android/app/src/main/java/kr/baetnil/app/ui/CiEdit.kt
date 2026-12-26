@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import kotlinx.serialization.json.*
 import kr.baetnil.app.data.*
 import kr.baetnil.app.t
@@ -131,7 +132,8 @@ fun CiEditScreen(b: JsonObject, onClose: () -> Unit) {
             TextButton({ save() }) { Text(t("저장"), fontWeight = FontWeight.Bold) }
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(t("맨 위 연락처가 대표 연락처입니다.") + " " + t("공개 설정에서 연락처를 켜야 다른 사람에게 표시됩니다."), fontSize = 13.sp, color = LocalSem.current.muted)
+            Text(t("맨 위 연락처가 대표 연락처입니다.") + " " + t("공개 설정에서 연락처를 켜야 다른 사람에게 표시됩니다."),
+                fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))   /* 옛 .mrnone 왼쪽 */
             draft.forEachIndexed { i, c -> CiLine(draft, i, c, errs[i]) }
             if (draft.size < Ci.MAX) PlainButton({ draft.add(Ci.D()) }) { Text(t("+ 연락처 추가")) }
             Spacer(Modifier.height(40.dp))

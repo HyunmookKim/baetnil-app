@@ -127,7 +127,7 @@ struct CiEditScreen: View {
     var body: some View {
         Form {
             Text(I18n.t("맨 위 연락처가 대표 연락처입니다.") + " " + I18n.t("공개 설정에서 연락처를 켜야 다른 사람에게 표시됩니다."))
-                .font(.footnote).foregroundStyle(Sem.cur.muted)
+                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
             ForEach($draft) { $d in
                 let id = d.id
                 Section { CiLine(d: $d, first: draft.first?.id == id, err: errs[id], up: { up(id) }, del: { draft.removeAll { $0.id == id } }) }
