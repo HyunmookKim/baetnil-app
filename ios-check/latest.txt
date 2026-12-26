@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #703
+워크플로: iOS build check (ios-check) #704
 결과: success
-커밋: 2c42994 새 앱: 제원 [저장](.mrbtn.big.ok) · [날씨 한계값 다시 계산](.mrbtn.big) 옛 모양 (두 앱)
-시작: 2026-12-26T09:20:47Z · 끝: 2026-12-26T09:35:00Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51927441433
+커밋: 6368412 새 앱: 회원명부 줄 「회비 미납」 만 옛 .due 빨강 (#FF9A8A) (두 앱)
+시작: 2026-12-26T09:49:54Z · 끝: 2026-12-26T09:54:34Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51930548238
 
 ── 작업: build → success
   1. Set up job → success
