@@ -327,14 +327,11 @@ private fun HatForm(title: String, sub: String, edit: Bridge.Hat?, all: List<Bri
         }
     }
     FullPane(title, { onDone(null) }, foot = { FormFoot(if (edit == null) "추가" else "저장", okGo, { onDone(null) }) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (edit == null) OutlinedTextField(name, { name = it; errN = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("지역 이름")) },
-                    placeholder = { Text(t("예: 사키토마리")) }, isError = errN.isNotEmpty(), supportingText = if (errN.isNotEmpty()) ({ Text(errN) }) else null,
-                    textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-                OutlinedTextField(hat, { hat = it; errH = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("약최고고조위 (m)")) },
-                    placeholder = { Text("3.62") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    isError = errH.isNotEmpty(), supportingText = if (errH.isNotEmpty()) ({ Text(errH) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+        // 옛 #formBody — #formSub · .frow
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                FormSub(sub)
+                if (edit == null) FField("지역 이름", name, { name = it; errN = "" }, ph = "예: 사키토마리", err = errN)
+                FField("약최고고조위 (m)", hat, { hat = it; errH = "" }, ph = "3.62", err = errH, num = true, phRaw = true)
         }
     }
 }
@@ -354,11 +351,10 @@ private fun TideInput(onClose: () -> Unit) {
         Bridge.saveManual(c, rows); onClose()
     }
     FullPane(t("오늘 물때 입력"), onClose, foot = { FormFoot("저장", okGo, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(t("한 줄에 하나씩 · 시각,높이cm"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedTextField(txt, { txt = it; err = "" }, Modifier.fillMaxWidth().heightIn(min = 140.dp), label = { Text(t("만조·간조 시각과 높이")) },
-                    placeholder = { Text("04:08,88\n10:01,291\n15:59,56\n22:35,335") }, minLines = 6, isError = err.isNotEmpty(),
-                    supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+        // 옛 #formBody — #formSub · .frow
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                FormSub("한 줄에 하나씩 · 시각,높이cm")
+                FField("만조·간조 시각과 높이", txt, { txt = it; err = "" }, ph = "04:08,88\n10:01,291\n15:59,56\n22:35,335", multi = true, rows = 6, err = err, phRaw = true)
         }
     }
 }

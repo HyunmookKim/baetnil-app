@@ -357,16 +357,12 @@ private struct HatFormSheet: View {
     @State private var errH = ""
     var body: some View {
         NavigationStack {
-            Form {
-                Text(sub).foregroundStyle(.secondary)
-                if edit == nil {
-                    TextField(I18n.t("예: 사키토마리"), text: $name).font(.bt(size: 16))
-                    if !errN.isEmpty { Text(errN).foregroundStyle(.red).font(.footnote) }
-                }
-                TextField("3.62", text: $hat).keyboardType(.decimalPad).font(.bt(size: 16))
-                if !errH.isEmpty { Text(errH).foregroundStyle(.red).font(.footnote) }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FormSub(text: sub)
+                if edit == nil { FField(label: "지역 이름", v: $name, ph: "예: 사키토마리", err: errN) }
+                FField(label: "약최고고조위 (m)", v: $hat, ph: "3.62", err: errH, num: true)
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             // 옛 약최고고조위 추가 · 수정 openForm — 맨 아래 [취소] [추가/저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -397,15 +393,11 @@ private struct TideInputSheet: View {
     @State private var err = ""
     var body: some View {
         NavigationStack {
-            Form {
-                Text(I18n.t("한 줄에 하나씩 · 시각,높이cm")).foregroundStyle(.secondary)
-                Section(I18n.t("만조·간조 시각과 높이")) {
-                    TextEditor(text: $txt).font(.bt(size: 16)).frame(minHeight: 140)
-                    if txt.isEmpty { Text("04:08,88\n10:01,291\n15:59,56\n22:35,335").font(.footnote).foregroundStyle(.secondary) }
-                }
-                if !err.isEmpty { Text(err).foregroundStyle(.red).font(.footnote) }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FormSub(text: "한 줄에 하나씩 · 시각,높이cm")
+                FField(label: "만조·간조 시각과 높이", v: $txt, ph: "04:08,88\n10:01,291\n15:59,56\n22:35,335", multi: true, rows: 6, err: err)
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t("오늘 물때 입력")).navigationBarTitleDisplayMode(.inline)
             // 옛 tideInput openForm — 맨 아래 [취소] [저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {
