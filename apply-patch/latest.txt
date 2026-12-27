@@ -1,8 +1,8 @@
-워크플로: 패치 붙이기 (apply-patch) #21
+워크플로: 패치 붙이기 (apply-patch) #22
 결과: success
-커밋: 9ea565d 패치 붙이기
-시작: 2026-12-19T12:01:44Z · 끝: 2026-12-19T12:02:07Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/50484844653
+커밋: bd16bb0 5.74 — 내보낸 회원·삭제한 등급·비운 제원이 되살아나던 것 고침, 작은 것 다섯 (패치)
+시작: 2026-12-27T00:47:21Z · 끝: 2026-12-27T00:47:51Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52033652931
 
 ── 작업: apply → success
   1. Set up job → success
