@@ -138,8 +138,10 @@ private fun RideForm(o: JsonObject, boat: JsonObject?, onClose: () -> Unit, onOk
             }
         }
     }
-    @Composable fun Lbl(s: String) { Text(t(s), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp)) }
-    @Composable fun Err(k: String) { err?.takeIf { it.first == k }?.let { Text(it.second, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) } }
+    // 옛 .frow label (#8ab4d8 12.5 · 아래 5) — 칸 사이 13px · 옛 .ferr (12.5 빨강, 칸 밑 5)
+    @Composable fun Lbl(s: String) { FLabel(s, Modifier.padding(top = 13.dp, bottom = 5.dp)) }
+    @Composable fun Err(k: String) { err?.takeIf { it.first == k }?.let {
+        Text(it.second, Modifier.padding(top = 5.dp), color = OldColor.of(0xE4756A, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp) } }
     // 옛 rideEdit openForm — 화면 전체 · 고르는 칸은 .fopt(모두 6개 밑이라 펼친다, 모집 대상은 여러 개 고르기) · 맨 아래 [취소] [저장/게시판에 올리기]
     val okGo: () -> Unit = okGo@{
                         // 옛 onOk 검사
@@ -170,8 +172,7 @@ private fun RideForm(o: JsonObject, boat: JsonObject?, onClose: () -> Unit, onOk
                     Lbl("모집 마감")
                     Chips(Talk.RIDE_CLOSE, { it == close }) { close = it }
                     Lbl("한마디")
-                    OutlinedTextField(note, { note = it; err = null }, Modifier.fillMaxWidth().heightIn(min = 110.dp), minLines = 4,
-                        textStyle = TextStyle(fontSize = 16.sp), placeholder = { Text(t("집결 장소, 준비물, 기타 전달 사항"), fontSize = 16.sp) }, shape = OldFieldShape, colors = oldFieldColors())
+                    FField("", note, { note = it; err = null }, ph = "집결 장소, 준비물, 기타 전달 사항", multi = true, rows = 4)
                     Err("note")
                     Spacer(Modifier.height(40.dp))
                 }

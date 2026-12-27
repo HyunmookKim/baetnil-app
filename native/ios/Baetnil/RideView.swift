@@ -204,9 +204,10 @@ private struct RideForm: View {
             }
         }
     }
-    private func lbl(_ s: String) -> some View { Text(I18n.t(s)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.top, 6) }
+    // 옛 .frow label (#8ab4d8 12.5) — 칸 사이 13px · 옛 .ferr (12.5 빨강)
+    private func lbl(_ s: String) -> some View { FLabel(text: s).padding(.top, 5) }
     @ViewBuilder private func errText(_ k: String) -> some View {
-        if let e = err, e.0 == k { Text(e.1).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
+        if let e = err, e.0 == k { Text(e.1).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, Store.shared.theme)) }
     }
     var body: some View {
         let on = o.b("rideOn")
@@ -231,8 +232,7 @@ private struct RideForm: View {
                     lbl("모집 마감")
                     chips(Talk.RIDE_CLOSE, { $0 == close }) { close = $0 }
                     lbl("한마디")
-                    TextField(I18n.t("집결 장소, 준비물, 기타 전달 사항"), text: $note, axis: .vertical)
-                        .lineLimit(4...10).font(.bt(size: 16)).textFieldStyle(.oldBox)
+                    FField(label: "", v: $note, ph: "집결 장소, 준비물, 기타 전달 사항", multi: true, rows: 4)
                         .onChange(of: note) { _ in err = nil }
                     errText("note")
                     Spacer(minLength: 40)
