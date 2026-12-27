@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #712
+결과: failure
+커밋: 7d35e2a 5.74 — 내보내진 배 가리기를 서버 명단으로 (손님 등급 회원을 잘못 볼 수 있던 것, 안드로이드 14 검사에서 드러남)…
+시작: 2026-12-27T01:06:02Z · 끝: 2026-12-27T01:21:04Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52035704689
+
+── 작업: build → cancelled
+
