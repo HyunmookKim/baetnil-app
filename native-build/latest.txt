@@ -1,11 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #335
-결과: cancelled
-커밋: 04b48ac 새 앱: 옛 openForm 고르기 칸(.fpick · .fopt) FoptPick — 체크리스트 반복 · 어디에 넣을까요 …
-시작: 2026-12-27T17:32:34Z · 끝: 2026-12-27T17:34:24Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52142285937
+워크플로: 새 앱 빌드 (native-build) #336
+결과: success
+커밋: 6f84723 새 앱: 항해 기간 「직접 입력」 · 연료 「시작 시점」(.fopt → 둘째 창 날짜) · 운영자 지정 · 글쓰기 차단 · …
+시작: 2026-12-27T17:36:48Z · 끝: 2026-12-27T17:58:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52146175561
 
-── 작업: ios → cancelled
-
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success

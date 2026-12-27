@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #336
+결과: success
+커밋: 6f84723 새 앱: 항해 기간 「직접 입력」 · 연료 「시작 시점」(.fopt → 둘째 창 날짜) · 운영자 지정 · 글쓰기 차단 · …
+시작: 2026-12-27T17:36:48Z · 끝: 2026-12-27T17:58:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52146175561
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
