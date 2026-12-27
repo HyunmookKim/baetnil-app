@@ -25,6 +25,15 @@ final class Cloud: @unchecked Sendable {
         return snap.documents.map { d in var o = d.data(); o["id"] = d.documentID; return o }
     }
 
+    // ★ 웹 5.74 __boatLeft — 서버 명단에 정말 내가 없는가 (내보내진 배 가리기 — dropLeftBoats)
+    //   배 문서를 바로 읽어 보고 거절당했는지로 가리면 안 된다 — 「손님」 등급은 회원이어도 그 읽기가 거절된다.
+    //   「내가 회원인 배」 를 서버에 물어, 이 기기에 담아 둔 답(fromCache)이 아니라 서버의 답일 때만 믿는다. 못 물으면 false
+    func boatLeft(uid: String, id: String) async -> Bool {
+        guard let snap = try? await db.collection("boats").whereField(FieldPath(["members", uid]), isGreaterThan: "").getDocuments(source: .server) else { return false }
+        if snap.metadata.isFromCache { return false }
+        return !snap.documents.contains { $0.documentID == id }
+    }
+
     private func full(_ boatId: String, _ coll: String) async throws -> Pulled {
         let snap = try await db.collection("boats").document(boatId).collection(coll).getDocuments()
         var u = ""

@@ -181,7 +181,12 @@ struct RosterScreen: View {
     let msg = I18n.tsub("{name} 님을 이 배에서 내보낼까요?", ["name": m.name]) + "\n\n"
         + I18n.t("이 배의 기록을 더 이상 볼 수 없습니다.\n다시 참여시키려면 새로 참여 신청을 받아야 합니다.")
     if !(await Say.ask(msg, ok: I18n.t("내보내기"), warn: true)) { return }
-    if let nb = Crew.removeMember(b, m.uid) { Store.shared.saveBoat(nb) }
+    guard let nb = Crew.removeMember(b, m.uid) else { return }
+    // ★ 웹 5.74 removeMemberUI — saveBoatCloud(b) (quiet 아님): 클라우드에서 못 지웠으면 알린다 (로그인 전이면 말없이 나중에)
+    if !(await Store.shared.saveBoatNow(nb)) && !Me.uid().isEmpty {
+        Say.tell(I18n.t("배 정보를 클라우드에 올리지 못했습니다.\n\n") + I18n.t("이 기기에는 저장되어 있으며, 인터넷에 연결되면 다시 올립니다.\n")
+            + I18n.t("다른 기기에서는 아직 안 보일 수 있습니다."), big: true)
+    }
 }
 
 // 날짜 글 칸 하나 (옛 앱 openForm 의 글 칸 · formErr)

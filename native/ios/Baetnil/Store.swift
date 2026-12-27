@@ -309,17 +309,56 @@ final class Store: ObservableObject {
         try? await db.q.write { d in try BoatRow(id: id, json: json, updatedAt: now, dirty: true).save(d) }
         Pub.refresh()
         guard uid != nil else { return false }
-        let ok = await Store.putBoatDoc(id, json)
-        if ok { try? await db.q.write { d in try BoatRow(id: id, json: json, updatedAt: now, dirty: false).save(d) } }
+        let up = try? await Store.upBoat(id, json)
+        let ok = up != nil
+        if let up { try? await db.q.write { d in try BoatRow(id: id, json: up, updatedAt: now, dirty: false).save(d) } }
         kick()
         return ok
     }
     // 배 문서 한 장을 올린다 (옛 __saveBoat — BOAT_FIELDS 만, merge). 글자로 받아 안에서 푼다
     nonisolated private static func putBoatDoc(_ id: String, _ json: String) async -> Bool {
-        let o = JSONText.obj(json)
+        (try? await upBoat(id, json)) != nil
+    }
+    // ★ 웹 5.74 __saveBoat — 지금 클라우드의 명단을 보고 맞춘 뒤 올린다. 읽고 쓰는 사이에 다른 저장이 끼면 처음부터 다시 한다(runTransaction).
+    //   따로 읽고 따로 쓰면, 느린 인터넷에서 먼저 출발한 저장이 내보낸 뒤에 도착해 그 사람을 되살린다.
+    //   내보낸 사람 · 삭제한 등급은 클라우드에서 정말 지운다(memGone — 권한이 있을 때만). 맞춘 배 문서(글자)를 돌려준다 — 기기에도 그것을 둔다
+    nonisolated private static func boatBody(_ o: [String: Any], _ cb: [String: Any]?) -> [String: Any] {
         var body: [String: Any] = [:]
         for k in BOAT_FIELDS { body[k] = o[k] ?? NSNull() }
-        do { try await Firestore.firestore().collection("boats").document(id).setData(body, merge: true); return true } catch { return false }
+        if let at = o["memAt"] as? [String: Any], !at.isEmpty { body["memAt"] = at }
+        for (k, ids) in MemAt.gone(o, cb) where !ids.isEmpty {
+            var m = body[k] as? [String: Any] ?? [:]
+            for i in ids { m[i] = FieldValue.delete() }
+            body[k] = m
+        }
+        return body
+    }
+    nonisolated static func upBoat(_ id: String, _ json: String) async throws -> String {
+        let fs = Firestore.firestore()
+        let ref = fs.collection("boats").document(id)
+        do {
+            // ★ 안에서는 글자(id · json)만 붙잡는다 — 바깥 것을 붙잡으면 Swift 6 가 Sendable 로 막을 수 있다
+            let r = try await fs.runTransaction({ (tx: FirebaseFirestore.Transaction, errp: NSErrorPointer) -> Any? in
+                let tref = Firestore.firestore().collection("boats").document(id)
+                let snap: DocumentSnapshot
+                do { snap = try tx.getDocument(tref) } catch let e as NSError { errp?.pointee = e; return nil }
+                let o = JSONText.obj(json)
+                let cb: [String: Any]? = snap.exists ? snap.data() : nil
+                let m = cb != nil ? MemAt.merge(o, cb) : o
+                tx.setData(boatBody(m, cb), forDocument: tref, merge: true)
+                return JSONText.str(m)
+            })
+            return (r as? String) ?? json
+        } catch {
+            // 아직 없는 배(처음 올리는 배)는 규칙이 읽기를 거절한다 — 그대로 새로 올린다. 그 밖(인터넷)은 못 올린 것이다.
+            //   ★ 새 배는 만든 사람이 선주다. 선주가 아닌데 거절당했으면 볼 권한이 없는 것이라 쓰지 않는다
+            let ne = error as NSError
+            let me = FirebaseApp.app() != nil ? Auth.auth().currentUser?.uid : nil
+            guard ne.domain == FirestoreErrorDomain, ne.code == FirestoreErrorCode.permissionDenied.rawValue,
+                  BoatDrop.ownedBy(JSONText.obj(json), me) else { throw error }
+            try await ref.setData(boatBody(JSONText.obj(json), nil), merge: true)
+            return json
+        }
     }
 
     // ── 배 공개(Pub)가 쓰는 읽기 — 지운 것은 빼고
@@ -497,6 +536,7 @@ final class Store: ObservableObject {
             await MainActor.run {
                 let s = Store.shared
                 s.running = false
+                s.dropBoatsDone(out.dropped)   // 웹 5.74 dropLeftBoats — 지금 배였으면 다른 배로
                 s.migrateRanksAll()      // 옛 mergeCloudBoats — 받은 배마다 migrateRanks
                 // ★ 옛 __initCloud — 받기가 안 되면 까닭을 정확히 말한다(옛 cloudErrText · cloudErrHelp).
                 //   「오프라인」 한 마디로 뭉개면 사람이 엉뚱한 곳을 고친다(옛 앱: 한도 초과를 오프라인이라 띄웠던 일).
@@ -602,6 +642,7 @@ final class Store: ObservableObject {
         var ok = true; var status = "동기화됨"; var err: (any Error)? = nil
         // 옛 pushNow · saveBoatCloud 가 한 번은 크게 하던 말의 재료 — 배 정보 못 올림 · 기록 못 올림(남은 건수) · 권한 없어 못 올린 자료
         var boatFail = false; var pushFail = false; var unsent = 0; var skipped: [String] = []
+        var dropped: [String] = []        // 웹 5.74 dropLeftBoats — 나를 내보내 내린 배
     }
     // ══ 옛 FORMAT_FIXERS · runFormatFixers (안드로이드 Store.runFormatFixers 와 같다)
     //   받아온 뒤에 이 차례로만 돈다: ckRepair → itemRepair → fuelMarkAt → voyHoursFill
@@ -869,8 +910,14 @@ final class Store: ObservableObject {
             //    목록을 못 받으면 「배 목록을 받지 못함 · 눌러서 확인」, 나머지는 계속한다
             // ★ let 으로 받는다 — var 를 db.q.write 안에서 쓰면 Swift 6 가 막는다 (dafe6ca 빌드 실패: captured var 'list')
             let list: [String]
+            var listOk = true
             do { list = try await cloud.myBoats(uid: me).map { JSONText.str($0) } }
-            catch { out.status = "배 목록을 받지 못함 · 눌러서 확인"; out.err = error; list = [] }
+            catch { out.status = "배 목록을 받지 못함 · 눌러서 확인"; out.err = error; list = []; listOk = false }
+            // ★ 웹 5.74 dropLeftBoats — 나를 내보낸 배는 이 기기에서도 내린다 (목록을 제대로 받았을 때만). 뒤처리(지금 배 바꾸기)는 끝나고 메인에서
+            if listOk {
+                let ids = Set(list.map { Val.str(JSONText.obj($0)["id"]) })
+                out.dropped = await BoatDrop.dropLeft(BoatDropLocal(db), me, ids) { id in await cloud.boatLeft(uid: me, id: id) }
+            }
             try await db.q.write { d in
                 for cj in list {
                     let cb = JSONText.obj(cj); let id = Val.str(cb["id"])
@@ -887,8 +934,8 @@ final class Store: ObservableObject {
                         }
                         if let v = cb[k], !(v is NSNull), !old.dirty { o[k] = v }
                     }
-                    o["members"] = ((cb["members"] as? [String: Any]) ?? [:]).merging((o["members"] as? [String: Any]) ?? [:]) { _, x in x }
-                    o["memberNames"] = ((cb["memberNames"] as? [String: Any]) ?? [:]).merging((o["memberNames"] as? [String: Any]) ?? [:]) { _, x in x }
+                    // ★ 웹 5.74 — 그냥 합치면 내보낸 사람이 되살아난다. memMerge 가 나중에 바꾼 쪽을 따른다
+                    o = MemAt.merge(o, cb)
                     var nr = old; nr.json = JSONText.str(o); try nr.save(d)
                 }
             }
@@ -896,11 +943,9 @@ final class Store: ObservableObject {
             let dirty = try await db.q.read { d in try BoatRow.filter(Column("dirty") == true).fetchAll(d) }
             for b in dirty {
                 let o = JSONText.obj(b.json)
-                var body: [String: Any] = [:]
-                for k in BOAT_FIELDS { body[k] = o[k] ?? NSNull() }
                 do {
-                    try await Firestore.firestore().collection("boats").document(b.id).setData(body, merge: true)
-                    try await db.q.write { d in var r = b; r.dirty = false; try r.save(d) }
+                    let up = try await Store.upBoat(b.id, b.json)
+                    try await db.q.write { d in var r = b; r.json = up; r.dirty = false; try r.save(d) }
                     await BoatIdx.put(o)      // 운영자 목록 한 줄 (옛 __saveBoat → __boatIndex.put) — 안 돼도 배 저장은 된 것이다
                 } catch { out.status = "배 정보 올리지 못함 · 눌러서 확인"; out.err = error; out.boatFail = true }   // 옛 saveBoat — 기기에는 저장, 다음에 다시 올린다
             }
