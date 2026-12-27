@@ -728,7 +728,7 @@ struct FField: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 11)
             .background(RoundedRectangle(cornerRadius: 8).fill(OldColor.of(0x0C1E30, Store.shared.theme)))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OldColor.of(!err.isEmpty ? 0xE4756A : (on ? 0x4AD9FF : 0x24486C, Store.shared.theme)), lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OldColor.of(!err.isEmpty ? 0xE4756A : (on ? 0x4AD9FF : 0x24486C), Store.shared.theme), lineWidth: 1))
             .onChange(of: v) { x in if max > 0 && x.count > max { v = String(x.prefix(max)) } }
             if !chips.isEmpty {
                 FlowWrap(sp: 6) {

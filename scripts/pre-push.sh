@@ -85,6 +85,12 @@ step "줄 끝 설명 안에 꼬리 블록이 들어감 (// … { Text( )"
 cm=$(grep -nE "\)\s*//[^\"]*\{ *(Text|Icon|Image|Label)\(" native/android/app/src/main/java/kr/baetnil/app/*.kt native/android/app/src/main/java/kr/baetnil/app/*/*.kt native/ios/Baetnil/*.swift || true)
 if [ -n "$cm" ]; then echo "$cm" | head -10; bad "설명(//)은 꼬리 블록 뒤에"; fi
 
+# ★ 2026-12-28 — 색 함수의 테마 인자를 세 갈래(? :) 괄호 안에 넣은 실수 (a500233 Shell.swift:731
+#   「OldColor.of(c ? A : (on ? B : C, look))」 → 「static method 'of' expects 2 separate arguments」). 맥이 없어 여기서 못 잡는다.
+step "색 함수 테마 인자가 세 갈래 괄호 안에 들어감 (OldColor.of(… ? A : B, look))"
+oc=$(grep -nE "[?:] *\\([^()]*\\? *0x[0-9A-Fa-f]{6} *: *0x[0-9A-Fa-f]{6}, *(look|Store\\.shared\\.theme|st\\.theme|theme)\\)" native/android/app/src/main/java/kr/baetnil/app/*/*.kt native/ios/Baetnil/*.swift || true)
+if [ -n "$oc" ]; then echo "$oc" | head -10; bad "테마 인자는 세 갈래 괄호 밖에"; fi
+
 # 4) 코틀린 컴파일러가 있으면 문법 · 겹침 · 꼬리표 오류를 미리 봅니다.
 T=${KOTLINC_TOOLS:-/home/claude/tools}
 if [ -x "$T/kotlinc/bin/kotlinc" ]; then
