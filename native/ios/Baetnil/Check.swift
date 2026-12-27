@@ -206,16 +206,14 @@ private struct ItemEdit: View {
                 Section(I18n.t("링크 (없으면 비워 두세요)")) {
                     TextField("https://", text: $url).font(.bt(size: 16)).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 }
+                // 옛 editCheckItem 의 「담당자」 · 「목록」 pick 칸 — 6개 밑이면 .fopt 를 펼치고, 그 이상이면 접어 둔다
                 if canWho {
-                    Picker(I18n.t("담당자"), selection: $who) {
-                        Text(I18n.t("없음")).tag("")
-                        ForEach(Crew.rows(st.boat)) { m in Text(m.name).tag(m.uid) }
-                    }
+                    FormPick(label: "담당자", opts: [GOpt(v: "", name: "없음", sub: "담당자 없음")] + Crew.rows(st.boat).map { GOpt(v: $0.uid, name: $0.name, sub: $0.rankName, tr: false) },
+                             cur: who) { who = $0 }.listRowBackground(Color.clear)
                 }
                 if canList {
-                    Picker(I18n.t("목록"), selection: $lid) {
-                        ForEach(lists) { l in Text((l.s("name") ?? "") + " · " + cycName(l)).tag(l.id) }
-                    }
+                    FormPick(label: "목록", opts: lists.map { GOpt(v: $0.id, name: $0.s("name") ?? "", sub: cycName($0), tr: false) }, cur: lid) { lid = $0 }
+                        .listRowBackground(Color.clear)
                 }
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게

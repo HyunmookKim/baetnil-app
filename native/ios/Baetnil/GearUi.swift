@@ -427,8 +427,9 @@ struct GearStateRow: View {
     }
     @ViewBuilder private func pane(_ p: GPop, _ open: [J]) -> some View {
         if p.kind == "pick" {
-            PickSheet(title: Gear.label(o), opts: [GOpt(v: "ok", name: "이상 없음"), GOpt(v: "bad", name: "고장", sub: "수리목록에 추가됩니다")],
-                      cur: open.isEmpty ? "ok" : "bad") { v in picked(v, open) }
+            // 옛 gearStatePick openForm — 「상태」(.fopt 둘) · 맨 아래 [취소] [선택]
+            PickPane(title: Gear.label(o), label: "상태", opts: [GOpt(v: "ok", name: "이상 없음"), GOpt(v: "bad", name: "고장", sub: "수리목록에 추가됩니다")],
+                     cur: open.isEmpty ? "ok" : "bad") { v in picked(v, open) }
         } else if p.kind == "repair" {
             RepairAsk(g: o) { pop = nil }
         } else {

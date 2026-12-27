@@ -763,3 +763,15 @@ struct PickPane: View {
         .modifier(LookRoot(theme: Store.shared.theme, size: Store.shared.size))
     }
 }
+
+// 옛 openForm 의 pick 칸 (5.63) — 칸이 여럿인 창에서 고를 것이 6개 이상이면 접어 둔다(누르면 목록), 아니면 .fopt 를 다 보인다
+struct FormPick: View {
+    let label: String
+    let opts: [GOpt]
+    let cur: String
+    let pick: (String) -> Void
+    var body: some View {
+        if opts.count >= 6 { PickField(label: label, opts: opts, cur: cur, onPick: pick) }
+        else { FoptPick(label: label, opts: opts.map { ($0.v, $0.tr ? I18n.t($0.name) : $0.name, $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, cur: cur, pick: pick) }
+    }
+}

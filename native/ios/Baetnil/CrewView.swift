@@ -469,7 +469,8 @@ struct JoinReqsScreen: View {
             if let b {
                 let opts = rankOpts(b)
                 let nm0 = v.s("name") ?? ""
-                PickSheet(title: nm0.isEmpty ? I18n.t("참여 신청") : nm0, opts: opts, cur: opts.last?.v ?? "") { role in
+                // 옛 approveJoin openForm — sub 「어떤 권한으로 받을까요?」 · 「등급」(.fopt) · 맨 아래 [취소] [수락]
+                PickPane(title: nm0.isEmpty ? I18n.t("참여 신청") : nm0, label: "등급", opts: opts, cur: opts.last?.v ?? "", okText: "수락", sub: "어떤 권한으로 받을까요?") { role in
                     take = nil
                     guard let role else { return }
                     let nb = Crew.admit(b, v.s("uid") ?? "", role, nm0)

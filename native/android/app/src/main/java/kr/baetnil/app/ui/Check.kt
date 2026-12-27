@@ -124,14 +124,10 @@ fun Check() {
                 OutlinedTextField(label, { label = it; err = null }, label = { Text(t("점검 항목")) }, placeholder = { Text(t("예: 연료 잔량 확인")) },
                     singleLine = true, isError = err != null, supportingText = err?.let { e -> @Composable { Text(t(e)) } }, shape = OldFieldShape, colors = oldFieldColors())
                 OutlinedTextField(url, { url = it }, label = { Text(t("링크 (없으면 비워 두세요)")) }, placeholder = { Text("https://") }, singleLine = true, shape = OldFieldShape, colors = oldFieldColors())
-                if (canWho) Row(Modifier.fillMaxWidth().clickable { pickWho = true }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(t("담당자"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    Text(if (who.isNotEmpty()) Tasks.ownerName(boat, who) else t("없음"))
-                }
-                if (canList) Row(Modifier.fillMaxWidth().clickable { pickList = true }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(t("목록"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    Text(lists.firstOrNull { it.s("id") == lid }?.s("name") ?: "")
-                }
+                // 옛 editCheckItem 의 「담당자」 · 「목록」 pick 칸 — 6개 밑이면 .fopt 를 펼치고, 그 이상이면 접어 둔다
+                if (canWho) FormPick("담당자", whoOpts(boat), who) { who = it }
+                if (canList) FormPick("목록", lists.map { l ->
+                    Opt(l.s("id") ?: "", l.s("name") ?: "", when (l.s("cycle")) { "w" -> "매주 초기화"; "n" -> "반복 안 함"; else -> "매일 초기화" }, tr = false) }, lid) { lid = it }
             }
         }
         if (pickWho) PickList(t("담당자"), whoOpts(boat), who) { v -> pickWho = false; if (v != null) who = v }

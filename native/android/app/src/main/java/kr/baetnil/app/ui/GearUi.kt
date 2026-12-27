@@ -304,7 +304,8 @@ fun GearStateRow(o: JsonObject, edit: Boolean) {
         if (edit) PlainButton({ pick = true }, Modifier.weight(1f)) { Text(txt, color = col, fontWeight = FontWeight.Bold) }
         else Text(txt, Modifier.weight(1f), color = col, fontWeight = FontWeight.Bold)
     }
-    if (pick) PickList(Gear.label(o), listOf(Opt("ok", "이상 없음"), Opt("bad", "고장", "수리목록에 추가됩니다")), if (open.isNotEmpty()) "bad" else "ok") { v ->
+    // 옛 gearStatePick openForm — 「상태」(.fopt 둘) · 맨 아래 [취소] [선택]
+    if (pick) PickPane(Gear.label(o), "상태", listOf(Opt("ok", "이상 없음"), Opt("bad", "고장", "수리목록에 추가됩니다")), if (open.isNotEmpty()) "bad" else "ok") { v ->
         pick = false
         if (v == "bad") { if (open.isNotEmpty()) op.open(Kinds.repair, open[0]) else asking = true }
         else if (v == "ok" && open.isNotEmpty()) scope.launch {

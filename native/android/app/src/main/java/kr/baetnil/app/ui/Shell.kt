@@ -666,3 +666,9 @@ fun PickPane(title: String, label: String, opts: List<Opt>, cur: String, okText:
         }
     }
 }
+
+// 옛 openForm 의 pick 칸 (5.63) — 칸이 여럿인 창에서 고를 것이 6개 이상이면 접어 둔다(누르면 목록), 아니면 .fopt 를 다 보인다
+@Composable
+fun FormPick(label: String, opts: List<Opt>, cur: String, onPick: (String) -> Unit) {
+    if (opts.size >= 6) PickField(label, opts, cur, onPick) else FoptPick(label, opts, cur, onPick)
+}

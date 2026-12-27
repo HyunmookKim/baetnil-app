@@ -413,7 +413,8 @@ fun JoinReqsScreen(boatId: String, onClose: () -> Unit) {
     val v = take
     if (b != null && v != null) {
         val opts = rankOpts(b)
-        PickList(v.s("name")?.ifEmpty { null } ?: t("참여 신청"), opts, opts.lastOrNull()?.v ?: "") { role ->
+        // 옛 approveJoin openForm — sub 「어떤 권한으로 받을까요?」 · 「등급」(.fopt) · 맨 아래 [취소] [수락]
+        PickPane(v.s("name")?.ifEmpty { null } ?: t("참여 신청"), "등급", opts, opts.lastOrNull()?.v ?: "", okText = "수락", sub = "어떤 권한으로 받을까요?") { role ->
             take = null
             if (role != null) {
                 val nm = v.s("name") ?: ""
