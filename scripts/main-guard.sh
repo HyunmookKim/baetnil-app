@@ -11,6 +11,20 @@ J=$(gh api "repos/$R/actions/runs?head_sha=$sha&per_page=100" 2>/dev/null) || { 
 cnt() { echo "$J" | python3 -c "import json,sys; d=json.load(sys.stdin); print(sum(1 for r in d.get('workflow_runs',[]) if r.get('path')=='$1' and r.get('conclusion')=='success'))"; }
 a=$(cnt .github/workflows/android-compile.yml); i=$(cnt .github/workflows/ios-check.yml)
 s=${sha:0:7}
+# 이 sha 에 기록이 없으면, 그 쪽 파일이 한 글자도 안 바뀐 바로 앞 조상에서 통과한 기록을 찾는다 (검사 입력이 똑같다).
+#   안드로이드 컴파일은 native/android 가 바뀐 푸시에만 돌고(paths), 스크립트만 고친 커밋에 맥을 다시 돌리지 않으려는 것.
+anc_ok() {   # $1 = 워크플로 경로, 나머지 = 그 검사가 보는 파일
+  local wf=$1; shift
+  for anc in $(git rev-list --max-count=40 "$sha" | tail -n +2); do
+    git diff --quiet "$anc" "$sha" -- "$@" || return 1
+    JA=$(gh api "repos/$R/actions/runs?head_sha=$anc&per_page=100" 2>/dev/null) || return 1
+    n=$(echo "$JA" | python3 -c "import json,sys; d=json.load(sys.stdin); print(sum(1 for r in d.get('workflow_runs',[]) if r.get('path')=='$wf' and r.get('conclusion')=='success'))")
+    if [ "${n:-0}" -ge 1 ]; then echo "main-guard: $* 는 ${anc:0:7} 과 똑같음 — 그 통과 기록으로 봄"; return 0; fi
+  done
+  return 1
+}
+[ "${a:-0}" -ge 1 ] || { anc_ok .github/workflows/android-compile.yml native/android ci/native-android.sh && a=1; }
+[ "${i:-0}" -ge 1 ] || { anc_ok .github/workflows/ios-check.yml native/ios ci/native-ios.sh .github/workflows/ios-check.yml && i=1; }
 if [ "${a:-0}" -ge 1 ] && [ "${i:-0}" -ge 1 ]; then echo "main-guard: $s 안드로이드 컴파일 · 아이폰 검사 둘 다 통과 기록 있음"; exit 0; fi
 echo "main-guard: $s 는 main 에 못 올립니다 — 안드로이드 컴파일 성공 ${a:-0}번 · 아이폰 검사 성공 ${i:-0}번."
 echo "  이 sha 를 브랜치(claude/**)에 올려 두 검사를 통과시킨 뒤 다시 합치세요. (아이폰 검사: ios-check.yml 을 그 브랜치로 dispatch)"
