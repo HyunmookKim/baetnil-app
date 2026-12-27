@@ -257,18 +257,16 @@ struct ShFormSheet: View {
         NavigationStack {
             Form {
                 Text(I18n.t("도형은 그림일 뿐이라 물품이나 수납칸에는 영향이 없습니다.")).font(.footnote).foregroundStyle(.secondary)
-                Section(I18n.t("모양")) {
-                    ForEach(["wall", "part", "dash", "warn", "note"], id: \.self) { id in
-                        Button { st = id } label: { HStack { Image(systemName: st == id ? "largecircle.fill.circle" : "circle"); Text(I18n.t(SH_NAME[id] ?? "")) } }.buttonStyle(.plain)
-                    }
-                }
-                Button(I18n.t("도형 삭제"), role: .destructive) { dismiss(); onDel() }
+                // 옛 shMenu openForm — 「모양」 고르기(.fopt 다섯)
+                FoptPick(label: "모양", opts: ["wall", "part", "dash", "warn", "note"].map { ($0, I18n.t(SH_NAME[$0] ?? ""), "") }, cur: st) { st = $0 }
+                    .listRowBackground(Color.clear)
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("도형 수정")).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil); dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) { onDone(st); dismiss() } }
+            // 맨 아래 [도형 삭제] [취소] [저장]
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: "저장", onOk: { onDone(st); dismiss() }, onCancel: { onDone(nil); dismiss() },
+                         delText: "도형 삭제", onDel: { dismiss(); onDel() })
             }
         }
         .onAppear { let v = sh.s("s") ?? ""; st = SH_STYLES[v] != nil ? v : "wall" }

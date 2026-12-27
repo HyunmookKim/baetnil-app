@@ -128,6 +128,9 @@ private fun RideForm(o: JsonObject, boat: JsonObject?, onClose: () -> Unit, onOk
     var note by remember { mutableStateOf(o.s("rideNote") ?: "") }
     var err by remember { mutableStateOf<Pair<String, String>?>(null) }
     @Composable fun Chips(opts: List<Talk.K>, isOn: (String) -> Boolean, tap: (String) -> Unit) {
+        FoptPickBy("", opts.map { Opt(it.v, it.name, it.sub) }, isOn, tap)
+    }
+    @Composable fun ChipsOld(opts: List<Talk.K>, isOn: (String) -> Boolean, tap: (String) -> Unit) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             opts.forEach { k ->
                 val lbl = t(k.name) + if (k.sub.isNotEmpty()) " · " + t(k.sub) else ""
@@ -137,26 +140,21 @@ private fun RideForm(o: JsonObject, boat: JsonObject?, onClose: () -> Unit, onOk
     }
     @Composable fun Lbl(s: String) { Text(t(s), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp)) }
     @Composable fun Err(k: String) { err?.takeIf { it.first == k }?.let { Text(it.second, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) } }
-    Dialog({ onClose() }, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = panelBg()) {
-            Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton({ onClose() }) { Text(t("취소")) }
-                    Text(t(if (on) "모집 수정" else "같이 탈 사람 구하기"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                    TextButton({
+    // 옛 rideEdit openForm — 화면 전체 · 고르는 칸은 .fopt(모두 6개 밑이라 펼친다, 모집 대상은 여러 개 고르기) · 맨 아래 [취소] [저장/게시판에 올리기]
+    val okGo: () -> Unit = okGo@{
                         // 옛 onOk 검사
-                        if (want.isEmpty()) { err = "want" to t("어떤 분을 구하시는지 하나 이상 선택해 주세요"); return@TextButton }
-                        if (Ride.MONEY.containsMatchIn(note)) { err = "note" to t("금액은 입력할 수 없습니다.\n\n") + Talk.rideLaw(); return@TextButton }
+                        if (want.isEmpty()) { err = "want" to t("어떤 분을 구하시는지 하나 이상 선택해 주세요"); return@okGo }
+                        if (Ride.MONEY.containsMatchIn(note)) { err = "note" to t("금액은 입력할 수 없습니다.\n\n") + Talk.rideLaw(); return@okGo }
                         // ★ 밖으로 나가는 글 — 글판에 그대로 올라간다 (옛 filter:true)
-                        if (!Pub.badOk(listOf(note))) return@TextButton
+                        if (!Pub.badOk(listOf(note))) return@okGo
                         val c = close.toIntOrNull() ?: 0
                         onOk(JsonObject(o + mapOf(
                             "rideOn" to JsonPrimitive(true), "rideN" to JsonPrimitive(n.toIntOrNull() ?: 1), "rideTrip" to JsonPrimitive(trip),
                             "rideWant" to JsonArray(want.map { JsonPrimitive(it) }), "rideCost" to JsonPrimitive(cost),
                             "rideClose" to JsonPrimitive(c), "rideUntil" to JsonPrimitive(Ride.deadline(o.s("date"), c)),
                             "rideNote" to JsonPrimitive(note.trim()))))
-                    }) { Text(t(if (on) "저장" else "게시판에 올리기")) }
-                }
+    }
+    FullPane(t(if (on) "모집 수정" else "같이 탈 사람 구하기"), { onClose() }, foot = { FormFoot(if (on) "저장" else "게시판에 올리기", okGo, { onClose() }) }) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(Talk.rideLaw(), fontSize = 13.sp, lineHeight = 20.sp, color = grey)
                     Lbl("모집 인원")
@@ -177,8 +175,6 @@ private fun RideForm(o: JsonObject, boat: JsonObject?, onClose: () -> Unit, onOk
                     Err("note")
                     Spacer(Modifier.height(40.dp))
                 }
-            }
-        }
     }
 }
 

@@ -335,18 +335,9 @@ private struct SeriesApply: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(I18n.t("운영자가 확인한 후 켜 드립니다. 켜지면 뉴스 ▸ 연재에 글쓰기 버튼이 나타납니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                     Text(I18n.t("글 종류")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
-                    ForEach([(true, "직접 쓴 글", "항해기 · 정비기 · 기고"), (false, "옮긴 글", "원작자 허락을 받아 옮긴 글")], id: \.1) { v, n, s in
-                        let on = mine == v
-                        Button { mine = v } label: {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(I18n.t(n)).font(.bt(size: 17, weight: .semibold)).foregroundStyle(.primary)
-                                Text(I18n.t(s)).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
-                            }.frame(maxWidth: .infinity, alignment: .leading).padding(14)
-                            .background(RoundedRectangle(cornerRadius: 12).fill(on ? Color.accentColor.opacity(0.18) : Color.clear))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(on ? Color.accentColor : Color.gray.opacity(0.5), lineWidth: 1))
-                            .contentShape(Rectangle())
-                        }.buttonStyle(.plain)
-                    }
+                    // 옛 .fopt 둘 (6개 밑이라 펼친다)
+                    FoptPick(opts: [("1", I18n.t("직접 쓴 글"), I18n.t("항해기 · 정비기 · 기고")), ("0", I18n.t("옮긴 글"), I18n.t("원작자 허락을 받아 옮긴 글"))],
+                             cur: mine ? "1" : "0") { mine = $0 == "1" }
                     Text(I18n.t("작성할 글 소개")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                     ZStack(alignment: .topLeading) {
                         if about.isEmpty { Text(I18n.t("무엇을 얼마나 쓰실 생각인지 입력해 주세요")).font(.bt(size: 17)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 5).padding(.vertical, 8) }
@@ -361,10 +352,8 @@ private struct SeriesApply: View {
             .navigationTitle(I18n.t("연재자 신청"))
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: about) { _ in err = false }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("보내기")) { send() } }
-            }
+            // 옛 applySeries openForm — 맨 아래 [취소] [보내기]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "보내기", onOk: { send() }, onCancel: onClose) }
         }
     }
     private func send() {

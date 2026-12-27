@@ -293,14 +293,9 @@ private fun SeriesApply(look: Look, onClose: () -> Unit, onSent: () -> Unit) {
     var about by remember { mutableStateOf("") }
     var link by remember { mutableStateOf("") }
     var err by remember { mutableStateOf(false) }
-    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = panelBg()) {
-            Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClose) { Text(t("취소")) }
-                    Text(t("연재자 신청"), Modifier.weight(1f), fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    TextButton({
-                        if (about.trim().isEmpty()) { err = true; return@TextButton }
+    // 옛 applySeries openForm — 화면 전체 · 글 종류(.fopt) · 맨 아래 [취소] [보내기]
+    val okGo: () -> Unit = okGo@{
+                        if (about.trim().isEmpty()) { err = true; return@okGo }
                         scope.launch {
                             // 옮긴 글은 허락이 조건이다 — 신청 단계에서 미리 알려 둔다
                             if (!mine && !Say.ask(t("옮긴 글은 저자·매체·원문 링크가 모두 있어야 등록됩니다.\n") + t("저작권자의 허락도 미리 받으셔야 합니다.\n\n확인하셨으면 신청하시겠습니까?"), t("신청하기"))) return@launch
@@ -319,27 +314,19 @@ private fun SeriesApply(look: Look, onClose: () -> Unit, onSent: () -> Unit) {
                                     .onFailure { Say.tell(t("메일 앱을 열지 못했습니다.") + "\n\n" + tsub("{addr}으로 보내 주세요.", mapOf("addr" to "help@baetnil.com")), kind = "bad") }
                             }
                         }
-                    }) { Text(t("보내기")) }
-                }
+    }
+    FullPane(t("연재자 신청"), onClose, foot = { FormFoot("보내기", okGo, onClose) }) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(t("운영자가 확인한 후 켜 드립니다. 켜지면 뉴스 ▸ 연재에 글쓰기 버튼이 나타납니다."), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(t("글 종류"), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    listOf(Triple(true, "직접 쓴 글", "항해기 · 정비기 · 기고"), Triple(false, "옮긴 글", "원작자 허락을 받아 옮긴 글")).forEach { (v, n, s) ->
-                        val on = mine == v
-                        Column(Modifier.fillMaxWidth().border(1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-                            .background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, RoundedCornerShape(12.dp)).clickable { mine = v }.padding(14.dp)) {
-                            Text(t(n), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                            Text(t(s), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
+                    // 옛 .fopt 둘 (6개 밑이라 펼친다)
+                    FoptPick("", listOf(Opt("1", "직접 쓴 글", "항해기 · 정비기 · 기고"), Opt("0", "옮긴 글", "원작자 허락을 받아 옮긴 글")), if (mine) "1" else "0") { mine = it == "1" }
                     OutlinedTextField(about, { about = it; err = false }, Modifier.fillMaxWidth().heightIn(min = 140.dp), label = { Text(t("작성할 글 소개")) },
                         placeholder = { Text(t("무엇을 얼마나 쓰실 생각인지 입력해 주세요")) }, isError = err,
                         supportingText = if (err) ({ Text(t("어떤 글인지 입력해 주세요")) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), minLines = 5, shape = OldFieldShape, colors = oldFieldColors())
                     OutlinedTextField(link, { link = it }, Modifier.fillMaxWidth(), label = { Text(t("그동안 쓰신 글 (선택)")) }, placeholder = { Text("https://…") },
                         singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors())
                 }
-            }
-        }
     }
 }
 

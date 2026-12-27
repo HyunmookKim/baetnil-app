@@ -693,13 +693,15 @@ struct FormFoot: View {
 struct FoptPick: View {
     var label: String = ""
     let opts: [(String, String, String)]
-    let cur: String
+    var cur: String = ""
+    // 여러 개 고르기(옛 picks — 「하나 고르기와 생김새를 같게 둔다」)는 isOn 으로 켜진 것을 알린다
+    var isOn: ((String) -> Bool)? = nil
     let pick: (String) -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             if !label.isEmpty { Text(I18n.t(label)).font(.bt(size: 13)).foregroundStyle(Color(hex: 0x93AABD)) }
             ForEach(opts, id: \.0) { o in
-                let on = o.0 == cur
+                let on = isOn?(o.0) ?? (o.0 == cur)
                 Button { pick(o.0) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(o.1).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(Color(hex: on ? 0xCFEFFF : 0xDFE8F2))

@@ -634,11 +634,15 @@ fun ActBox(acts: List<HeadAct>, onClose: () -> Unit) {
 //   .fpick{column;gap:7px}  .fopt{bg #0c1e30;border #24486c;radius 9;padding 11×13;min-height 40}
 //   .fopt b{#dfe8f2 14.5px 700}  .fopt span{#8a97a8 12px}  .fopt.on{border #4ad9ff;bg #12314a} .fopt.on b{#cfefff}
 @Composable
-fun FoptPick(label: String, opts: List<Opt>, cur: String, onPick: (String) -> Unit) {
+fun FoptPick(label: String, opts: List<Opt>, cur: String, onPick: (String) -> Unit) = FoptPickBy(label, opts, { it == cur }, onPick)
+
+// 여러 개 고르기(옛 picks — 「하나 고르기와 생김새를 같게 둔다」)도 같은 단추를 쓴다 — 켜졌는지는 isOn 이 정한다
+@Composable
+fun FoptPickBy(label: String, opts: List<Opt>, isOn: (String) -> Boolean, onPick: (String) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         if (label.isNotEmpty()) Text(t(label), fontSize = 13.sp, color = androidx.compose.ui.graphics.Color(0xFF93AABD))
         opts.forEach { o ->
-            val on = o.v == cur
+            val on = isOn(o.v)
             Column(Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(9.dp))
                 .background(androidx.compose.ui.graphics.Color(if (on) 0xFF12314A else 0xFF0C1E30))
                 .border(1.dp, androidx.compose.ui.graphics.Color(if (on) 0xFF4AD9FF else 0xFF24486C), androidx.compose.foundation.shape.RoundedCornerShape(9.dp))

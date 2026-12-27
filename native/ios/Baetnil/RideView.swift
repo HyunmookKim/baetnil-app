@@ -191,7 +191,11 @@ private struct RideForm: View {
                                 "rideNote": note.trimmingCharacters(in: .whitespacesAndNewlines)]
         onOk(o.with(m))
     }
+    // 옛 rideEdit 의 pick · picks 칸 — 고를 것이 모두 6개 밑이라 .fopt 를 펼친다 (모집 대상은 여러 개 고르기)
     @ViewBuilder private func chips(_ opts: [Talk.K], _ isOn: @escaping (String) -> Bool, _ tap: @escaping (String) -> Void) -> some View {
+        FoptPick(opts: opts.map { ($0.v, I18n.t($0.name), $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, isOn: isOn, pick: tap)
+    }
+    @ViewBuilder private func chipsOld(_ opts: [Talk.K], _ isOn: @escaping (String) -> Bool, _ tap: @escaping (String) -> Void) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 6)], alignment: .leading, spacing: 6) {
             ForEach(opts, id: \.v) { k in
                 let lbl: String = k.sub.isEmpty ? I18n.t(k.name) : I18n.t(k.name) + " · " + I18n.t(k.sub)
@@ -236,10 +240,8 @@ private struct RideForm: View {
             }
             .navigationTitle(I18n.t(on ? "모집 수정" : "같이 탈 사람 구하기"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onClose() } }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t(on ? "저장" : "게시판에 올리기")) { done() } }
-            }
+            // 옛 rideEdit openForm — 맨 아래 [취소] [저장/게시판에 올리기]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: on ? "저장" : "게시판에 올리기", onOk: { done() }, onCancel: { onClose() }) }
         }
         .onAppear { load() }
     }

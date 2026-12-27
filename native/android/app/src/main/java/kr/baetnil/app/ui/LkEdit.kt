@@ -232,14 +232,11 @@ fun LkForm(edit: JsonObject?, n: Int, zones: List<String>, onDel: () -> Unit, on
 @Composable
 fun ShForm(sh: JsonObject, onDel: () -> Unit, onDone: (String?) -> Unit) {
     var st by remember { mutableStateOf(sh.s("s")?.takeIf { it in SH_STYLES } ?: "wall") }
-    AlertDialog({ onDone(null) }, title = { Text(t("도형 수정")) }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 옛 shMenu openForm — sub · 「모양」 고르기(.fopt 다섯) · 맨 아래 [도형 삭제] [취소] [저장]
+    FullPane(t("도형 수정"), { onDone(null) }, foot = { FormFoot("저장", { onDone(st) }, { onDone(null) }, delText = "도형 삭제", onDel = onDel) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(t("도형은 그림일 뿐이라 물품이나 수납칸에는 영향이 없습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-            Text(t("모양"), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("wall" to "벽", "part" to "칸막이", "dash" to "점선", "warn" to "주의", "note" to "표시").forEach { (id, l) -> OldFilter(st == id, { st = id }, { Text(t(l)) }) }
-            }
-            TextButton({ onDel() }) { Text(t("도형 삭제"), color = MaterialTheme.colorScheme.error) }
+            FoptPick("모양", listOf("wall" to "벽", "part" to "칸막이", "dash" to "점선", "warn" to "주의", "note" to "표시").map { (id, l) -> Opt(id, l) }, st) { st = it }
         }
-    }, confirmButton = { TextButton({ onDone(st) }) { Text(t("저장")) } }, dismissButton = { TextButton({ onDone(null) }) { Text(t("취소")) } })
+    }
 }
