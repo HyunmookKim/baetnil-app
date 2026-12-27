@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #748
+결과: cancelled
+커밋: 774ff72 새 앱(아이폰): FField 테두리 색 — 테마 인자가 세 갈래 괄호 안에 들어간 것 고침 (a500233 아이폰 빌드 실…
+시작: 2026-12-27T21:26:09Z · 끝: 2026-12-27T21:31:12Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52173898120
+
+── 작업: build → cancelled
+
