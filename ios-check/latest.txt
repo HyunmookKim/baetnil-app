@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #722
+워크플로: iOS build check (ios-check) #723
 결과: success
-커밋: c989660 5.74 아이폰 검사 다시 (깃허브 맥 서버를 못 잡은 것으로 보임)
-시작: 2026-12-27T05:35:12Z · 끝: 2026-12-27T05:39:01Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52063559882
+커밋: bff1b7d 새 앱: 웹 5.74 사전에 맞춰 리뷰 빈 안내 「제품 리뷰 · 배 리뷰」 (두 앱)
+시작: 2026-12-27T06:11:14Z · 끝: 2026-12-27T06:15:53Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52067164481
 
 ── 작업: build → success
   1. Set up job → success
