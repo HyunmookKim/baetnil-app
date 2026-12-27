@@ -748,6 +748,30 @@ struct FField: View {
     }
 }
 
+// 옛 openForm 의 날짜 칸 (.frow input[type=date]) — 글 칸과 같은 상자 안에 날짜 고르기
+struct FDate: View {
+    let label: String
+    @Binding var d: Date
+    var err = ""
+    var body: some View {
+        let look = Store.shared.theme
+        VStack(alignment: .leading, spacing: 5) {
+            if !label.isEmpty { FLabel(text: label) }
+            HStack {
+                DatePicker("", selection: $d, displayedComponents: .date).labelsHidden().datePickerStyle(.compact)
+                    .tint(OldColor.of(0x4AD9FF, look))
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .frame(minHeight: 44)
+            .background(RoundedRectangle(cornerRadius: 8).fill(OldColor.of(0x0C1E30, look)))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OldColor.of(err.isEmpty ? 0x24486C : 0xE4756A, look), lineWidth: 1))
+            if !err.isEmpty { Text(err).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, look)) }
+        }
+        .padding(.bottom, 13)
+    }
+}
+
 struct FoptPick: View {
     var label: String = ""
     let opts: [(String, String, String)]

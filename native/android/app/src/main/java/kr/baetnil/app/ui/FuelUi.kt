@@ -311,20 +311,19 @@ private fun PickForm(opts: List<Pair<String, String>>, cur: String, day0: String
     var err by remember { mutableStateOf("") }
     // 옛 ehFromPick openForm — 고르기 칸 하나(.fopt 셋을 다 보인다), 맨 아래 [취소] [적용]. 「직접 입력」 을 고르고 [적용] 이면 둘째 창
     if (step == 0) FullPane(t("시작 시점"), { onDone(null, "") }, foot = { FormFoot("적용", { if (k == "date") step = 1 else onDone(k, "") }, { onDone(null, "") }) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
             FoptPick("", opts.map { (v, l) -> Opt(v, l) }, k) { k = it }
         }
     }
     // 둘째 창 — 「직접 입력」 · 시작일(날짜 칸, 눌러서 고른다) · [취소] [적용]
     else FullPane(t("직접 입력"), { onDone(null, "") }, foot = { FormFoot("적용", {
         if (!Logic.isDay(d.trim())) err = t("시작일을 입력해 주세요") else onDone("date", d.trim()) }, { onDone(null, "") }) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("시작일"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            PlainButton({
+        // 옛 #formBody — .frow 날짜 칸
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            FDate("시작일", d, err = err) {
                 val x = runCatching { java.time.LocalDate.parse(d.trim()) }.getOrDefault(java.time.LocalDate.now())
                 android.app.DatePickerDialog(c, { _, y, m, dd -> d = java.time.LocalDate.of(y, m + 1, dd).toString(); err = "" }, x.year, x.monthValue - 1, x.dayOfMonth).show()
-            }, Modifier.fillMaxWidth()) { Text(d.ifEmpty { "—" }, fontSize = 16.sp) }
-            if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+            }
         }
     }
 }

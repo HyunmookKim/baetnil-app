@@ -201,12 +201,10 @@ private fun PerPick(r: VoyPer.R?, onDone: (String?, String?) -> Unit) {
             else onDone(a, b)
     }
     FullPane(t("직접 입력"), { onDone(null, null) }, foot = { FormFoot("적용", okGo, { onDone(null, null) }) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("시작일"), fontSize = 13.sp)
-            PlainButton({ pickDay(a) { a = it } }, Modifier.fillMaxWidth()) { Text(a.ifEmpty { "—" }, fontSize = 16.sp) }
-            Text(t("종료일"), fontSize = 13.sp)
-            PlainButton({ pickDay(b) { b = it } }, Modifier.fillMaxWidth()) { Text(b.ifEmpty { "—" }, fontSize = 16.sp) }
-            if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+        // 옛 #formBody — .frow 날짜 칸 둘
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            FDate("시작일", a, err = if (err.isNotEmpty() && !Logic.isDay(a)) err else "") { pickDay(a) { a = it; err = "" } }
+            FDate("종료일", b, err = if (err.isNotEmpty() && Logic.isDay(a)) err else "") { pickDay(b) { b = it; err = "" } }
         }
     }
 }

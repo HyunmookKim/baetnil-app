@@ -708,6 +708,22 @@ fun FField(label: String, v: String, onV: (String) -> Unit, ph: String = "", mul
     }
 }
 
+// 옛 openForm 의 날짜 칸 (.frow input[type=date]) — 글 칸과 같은 상자, 누르면 날짜 고르기
+@Composable
+fun FDate(label: String, v: String, err: String = "", onClick: () -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val shp = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+    Column(Modifier.fillMaxWidth().padding(bottom = 13.dp)) {
+        if (label.isNotEmpty()) FLabel(label)
+        Box(Modifier.fillMaxWidth().clip(shp).background(OldColor.of(0x0C1E30, look), shp)
+            .border(1.dp, OldColor.of(if (err.isNotEmpty()) 0xE4756A else 0x24486C, look), shp).clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 11.dp)) {
+            Text(v.ifEmpty { "—" }, fontSize = 16.sp, color = OldColor.of(if (v.isEmpty()) 0xA9A9A9 else 0xDFE8F2, look), lineHeight = 20.sp)
+        }
+        if (err.isNotEmpty()) Text(err, Modifier.padding(top = 5.dp), fontSize = 12.5.sp, color = OldColor.of(0xE4756A, look), lineHeight = 18.sp)
+    }
+}
+
 // 옛 openForm({ fields: [하나뿐인 pick] }) — 장비 · 계통 고르기처럼 칸이 하나뿐인 창. 접지 않고 .fopt 를 다 보이고, 맨 아래 [취소] [okText]
 @Composable
 fun PickPane(title: String, label: String, opts: List<Opt>, cur: String, okText: String = "선택", sub: String = "", onDone: (String?) -> Unit) {

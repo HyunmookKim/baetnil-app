@@ -187,11 +187,11 @@ struct VoyPerPick: View {
     @State private var b = Date()
     var body: some View {
         NavigationStack {
-            Form {
-                DatePicker(I18n.t("시작일"), selection: $a, displayedComponents: .date)
-                DatePicker(I18n.t("종료일"), selection: $b, displayedComponents: .date)
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FDate(label: "시작일", d: $a)
+                FDate(label: "종료일", d: $b)
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t("직접 입력")).navigationBarTitleDisplayMode(.inline)
             // 옛 voyPerPick openForm — 맨 아래 [취소] [적용]
             .safeAreaInset(edge: .bottom, spacing: 0) {

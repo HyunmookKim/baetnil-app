@@ -356,16 +356,14 @@ private struct PickForm: View {
     //   둘째 창 — 「직접 입력」 · 시작일(날짜 칸) · [취소] [적용]
     var body: some View {
         NavigationStack {
-            Form {
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
                 if step == 0 {
                     FoptPick(opts: opts.map { ($0.0, I18n.t($0.1), "") }, cur: k ?? cur) { k = $0 }
-                        .listRowBackground(Color.clear)
                 } else {
-                    DatePicker(I18n.t("시작일"), selection: $day, displayedComponents: .date).onChange(of: day) { _ in err = "" }
-                    if !err.isEmpty { Text(err).font(.caption).foregroundStyle(Sem.cur.red) }
+                    FDate(label: "시작일", d: $day, err: err).onChange(of: day) { _ in err = "" }
                 }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t(step == 0 ? "시작 시점" : "직접 입력")).navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 FormFoot(okText: "적용", onOk: {
