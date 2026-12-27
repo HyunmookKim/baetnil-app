@@ -368,9 +368,9 @@ private struct HatFormSheet: View {
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil); dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t(edit == nil ? "추가" : "저장")) { ok() } }
+            // 옛 약최고고조위 추가 · 수정 openForm — 맨 아래 [취소] [추가/저장]
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: edit == nil ? "추가" : "저장", onOk: { ok() }, onCancel: { onDone(nil); dismiss() })
             }
         }
         .onAppear { if let edit { hat = String(edit.hat) } }
@@ -407,13 +407,13 @@ private struct TideInputSheet: View {
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("오늘 물때 입력")).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) {
+            // 옛 tideInput openForm — 맨 아래 [취소] [저장]
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: "저장", onOk: {
                     let rows = Bridge.parseRows(txt)
                     if rows.count < 2 { err = I18n.t("만조와 간조를 각각 하나 이상 입력해 주세요."); return }
                     Bridge.shared.saveManual(rows); dismiss()
-                } }
+                }, onCancel: { dismiss() })
             }
         }
         .onAppear {

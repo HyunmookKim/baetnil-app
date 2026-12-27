@@ -1,6 +1,8 @@
 package kr.baetnil.app.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -243,22 +245,23 @@ private fun Tag(s: String, c: androidx.compose.ui.graphics.Color? = null) {
 private fun LphForm(boat: JsonObject?, rate: Double?, mine: Double?, n: Int, onClose: () -> Unit) {
     var v by remember { mutableStateOf(mine?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() } ?: "") }
     var err by remember { mutableStateOf("") }
-    AlertDialog(onClose, title = { Text(t("L/시간")) },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 옛 openForm — 화면 전체 쓰기 창, 맨 아래 [취소] [저장]
+    val okGo: () -> Unit = okGo@{
+            val b = boat ?: return@okGo onClose()
+            if (v.isBlank()) { Fuel.setPut(b, mapOf("lph" to JsonNull)); onClose(); return@okGo }
+            val x = v.trim().toDoubleOrNull()
+            if (x == null || !(x > 0)) { err = t("0보다 큰 값을 입력해 주세요."); return@okGo }
+            Fuel.setPut(b, mapOf("lph" to JsonPrimitive(x))); onClose()
+    }
+    FullPane(t("L/시간"), onClose, foot = { FormFoot("저장", okGo, onClose) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(if (rate != null) I18n.tsub("앱 계산값은 {v} L/h입니다 (구간 {n}개). 실제 값이 다르면 여기에 입력해 주세요.", mapOf("v" to f1(rate), "n" to n))
                  else t("만탱크 주유 기록이 2회 이상 있으면 자동으로 계산됩니다. 그 전에는 여기에 입력해 주세요."))
             OutlinedTextField(v, { v = it; err = "" }, label = { Text(t("L/시간")) }, placeholder = { Text(rate?.let { f1(it) } ?: "3.0") },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), isError = err.isNotEmpty(),
                 supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors())
-        } },
-        confirmButton = { TextButton({
-            val b = boat ?: return@TextButton onClose()
-            if (v.isBlank()) { Fuel.setPut(b, mapOf("lph" to JsonNull)); onClose(); return@TextButton }
-            val x = v.trim().toDoubleOrNull()
-            if (x == null || !(x > 0)) { err = t("0보다 큰 값을 입력해 주세요."); return@TextButton }
-            Fuel.setPut(b, mapOf("lph" to JsonPrimitive(x))); onClose()
-        }) { Text(t("저장")) } },
-        dismissButton = { TextButton(onClose) { Text(t("취소")) } })
+        }
+    }
 }
 
 // 옛 앱 fuelEditLeft — 현재 잔량 창 (게이지 배는 눈금을 누른다). 덮어쓰지 않고 「잔량 확인」 으로 쌓는다
@@ -277,8 +280,16 @@ private fun LeftForm(boat: JsonObject?, m: Fuel.Model, fuel: List<JsonObject>, g
         (if (tank > 0) " " + I18n.tsub("탱크 {L}L.", mapOf("L" to Math.round(tank))) else "") +
         (todayFill?.let { " " + I18n.tsub("오늘 {t}에 주유하신 {L}L를 포함한 현재 잔량을 입력해 주세요.",
             mapOf("t" to Logic.hm(it.s("time") ?: "").ifEmpty { "—" }, "L" to fmtNum(Logic.pf(it, "liters") ?: 0.0))) } ?: "")
-    AlertDialog(onClose, title = { Text(t("현재 잔량")) },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 옛 openForm — 화면 전체 쓰기 창, 맨 아래 [취소] [저장]
+    val okGo: () -> Unit = okGo@{
+            val fr = Fuel.GAUGE.firstOrNull { it.first == g }?.second
+            val n = if (fr != null && v.isBlank()) Math.round(tank * fr).toDouble() else v.trim().toDoubleOrNull()
+            if (n == null || !n.isFinite() || n < 0) { err = t("0 이상의 값을 입력해 주세요."); return@okGo }
+            if (tank > 0 && n > tank) { err = I18n.tsub("탱크 용량({L}L)보다 많습니다.", mapOf("L" to Math.round(tank))); return@okGo }
+            Fuel.levelAdd(n, if (fr != null) g else ""); onClose()
+    }
+    FullPane(t("현재 잔량"), onClose, foot = { FormFoot("저장", okGo, onClose) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(sub)
             if (gauge) {
                 Text(t("연료 게이지"), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -296,15 +307,8 @@ private fun LeftForm(boat: JsonObject?, m: Fuel.Model, fuel: List<JsonObject>, g
                 placeholder = { Text(if (tank > 0) Math.round(tank).toString() else "") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), isError = err.isNotEmpty(),
                 supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors())
-        } },
-        confirmButton = { TextButton({
-            val fr = Fuel.GAUGE.firstOrNull { it.first == g }?.second
-            val n = if (fr != null && v.isBlank()) Math.round(tank * fr).toDouble() else v.trim().toDoubleOrNull()
-            if (n == null || !n.isFinite() || n < 0) { err = t("0 이상의 값을 입력해 주세요."); return@TextButton }
-            if (tank > 0 && n > tank) { err = I18n.tsub("탱크 용량({L}L)보다 많습니다.", mapOf("L" to Math.round(tank))); return@TextButton }
-            Fuel.levelAdd(n, if (fr != null) g else ""); onClose()
-        }) { Text(t("저장")) } },
-        dismissButton = { TextButton(onClose) { Text(t("취소")) } })
+        }
+    }
 }
 
 // 옛 앱 ehFromPick · ehTotPick — 「시작 시점」 고르기, 「직접 입력」 이면 「시작일」 을 한 번 더

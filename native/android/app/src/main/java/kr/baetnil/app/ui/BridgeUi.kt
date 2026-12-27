@@ -312,27 +312,31 @@ private fun HatForm(title: String, sub: String, edit: Bridge.Hat?, all: List<Bri
     var name by remember { mutableStateOf("") }
     var hat by remember { mutableStateOf(edit?.hat?.toString() ?: "") }
     var errN by remember { mutableStateOf("") }; var errH by remember { mutableStateOf("") }
-    AlertDialog({ onDone(null) }, title = { Text(title) }, text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (edit == null) OutlinedTextField(name, { name = it; errN = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("지역 이름")) },
-            placeholder = { Text(t("예: 사키토마리")) }, isError = errN.isNotEmpty(), supportingText = if (errN.isNotEmpty()) ({ Text(errN) }) else null,
-            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-        OutlinedTextField(hat, { hat = it; errH = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("약최고고조위 (m)")) },
-            placeholder = { Text("3.62") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            isError = errH.isNotEmpty(), supportingText = if (errH.isNotEmpty()) ({ Text(errH) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-    } }, confirmButton = { TextButton({
+    // 옛 약최고고조위 추가 · 수정 openForm — 화면 전체, 맨 아래 [취소] [추가/저장]
+    val okGo: () -> Unit = okGo@{
         val n = hat.replace(',', '.').toDoubleOrNull()
         if (edit == null) {
             val nm = name.trim()
-            if (nm.isEmpty()) { errN = t("지역 이름을 입력해 주세요"); return@TextButton }
-            if (n == null || !(n > 0)) { errH = t("약최고고조위를 미터 단위 숫자로 입력해 주세요"); return@TextButton }
-            if (all.any { it.name == nm }) { errN = t("이미 등록된 이름입니다."); return@TextButton }
+            if (nm.isEmpty()) { errN = t("지역 이름을 입력해 주세요"); return@okGo }
+            if (n == null || !(n > 0)) { errH = t("약최고고조위를 미터 단위 숫자로 입력해 주세요"); return@okGo }
+            if (all.any { it.name == nm }) { errN = t("이미 등록된 이름입니다."); return@okGo }
             onDone(nm to n)
         } else {
-            if (n == null || !(n > 0)) { errH = t("미터 단위 숫자로 입력해 주세요"); return@TextButton }
+            if (n == null || !(n > 0)) { errH = t("미터 단위 숫자로 입력해 주세요"); return@okGo }
             onDone(edit.name to n)
         }
-    }) { Text(t(if (edit == null) "추가" else "저장")) } }, dismissButton = { TextButton({ onDone(null) }) { Text(t("취소")) } })
+    }
+    FullPane(title, { onDone(null) }, foot = { FormFoot(if (edit == null) "추가" else "저장", okGo, { onDone(null) }) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (edit == null) OutlinedTextField(name, { name = it; errN = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("지역 이름")) },
+                    placeholder = { Text(t("예: 사키토마리")) }, isError = errN.isNotEmpty(), supportingText = if (errN.isNotEmpty()) ({ Text(errN) }) else null,
+                    textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+                OutlinedTextField(hat, { hat = it; errH = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("약최고고조위 (m)")) },
+                    placeholder = { Text("3.62") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    isError = errH.isNotEmpty(), supportingText = if (errH.isNotEmpty()) ({ Text(errH) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+        }
+    }
 }
 
 // 옛 tideInput — 오늘 물때 입력 (한 줄에 하나씩 · 시각,높이cm)
@@ -343,16 +347,20 @@ private fun TideInput(onClose: () -> Unit) {
     var txt by remember { mutableStateOf(if (cur?.s("date") == Bridge.today()) cur.arr("rows").mapNotNull { it as? JsonObject }
         .joinToString("\n") { (it.s("time") ?: "") + "," + (it.n("cm")?.toInt() ?: 0) } else "") }
     var err by remember { mutableStateOf("") }
-    AlertDialog(onClose, title = { Text(t("오늘 물때 입력")) }, text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(t("한 줄에 하나씩 · 시각,높이cm"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedTextField(txt, { txt = it; err = "" }, Modifier.fillMaxWidth().heightIn(min = 140.dp), label = { Text(t("만조·간조 시각과 높이")) },
-            placeholder = { Text("04:08,88\n10:01,291\n15:59,56\n22:35,335") }, minLines = 6, isError = err.isNotEmpty(),
-            supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-    } }, confirmButton = { TextButton({
+    // 옛 tideInput openForm — 화면 전체, 맨 아래 [취소] [저장]
+    val okGo: () -> Unit = okGo@{
         val rows = Bridge.parseRows(txt)
-        if (rows.size < 2) { err = t("만조와 간조를 각각 하나 이상 입력해 주세요."); return@TextButton }
+        if (rows.size < 2) { err = t("만조와 간조를 각각 하나 이상 입력해 주세요."); return@okGo }
         Bridge.saveManual(c, rows); onClose()
-    }) { Text(t("저장")) } }, dismissButton = { TextButton(onClose) { Text(t("취소")) } })
+    }
+    FullPane(t("오늘 물때 입력"), onClose, foot = { FormFoot("저장", okGo, onClose) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(t("한 줄에 하나씩 · 시각,높이cm"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(txt, { txt = it; err = "" }, Modifier.fillMaxWidth().heightIn(min = 140.dp), label = { Text(t("만조·간조 시각과 높이")) },
+                    placeholder = { Text("04:08,88\n10:01,291\n15:59,56\n22:35,335") }, minLines = 6, isError = err.isNotEmpty(),
+                    supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+        }
+    }
 }
 
 // 옛 wxwarn · wxfoot 의 조화상수 갈래 — 안내와 출처. ★ 출처는 지우지 마십시오 — 면허(CC BY 4.0) 조건입니다.

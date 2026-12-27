@@ -286,9 +286,9 @@ private struct LphForm: View {
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("L/시간")).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onClose() } }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) { save() } }
+            // 옛 fuelEditLph openForm — 맨 아래 [취소] [저장]
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: "저장", onOk: { save() }, onCancel: { onClose() })
             }
         }
         .onAppear { if let x = mine { v = x == x.rounded() ? String(Int64(x)) : String(x) } }
@@ -343,9 +343,9 @@ private struct LeftForm: View {
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("현재 잔량")).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onClose() } }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) { save(tank) } }
+            // 옛 fuelEditLeft openForm — 맨 아래 [취소] [저장]
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: "저장", onOk: { save(tank) }, onCancel: { onClose() })
             }
         }
         .onAppear { if let now = m.left, !gauge { v = String(jr(now.left)) } }
