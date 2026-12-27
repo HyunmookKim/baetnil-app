@@ -29,12 +29,13 @@ struct PostWrite: View {
     var body: some View {
         NavigationStack {
             ScrollView { form.padding(.horizontal, 16) }
+                // 옛 writePost openForm — 맨 아래 [글 삭제](고칠 때) [취소] [올리기/저장]
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    FormFoot(okText: p != nil ? "저장" : "올리기", onOk: { ok() }, onCancel: onClose, enabled: !busy,
+                             delText: p != nil ? "글 삭제" : nil, onDel: p != nil ? { del() } : nil)
+                }
                 .navigationTitle(I18n.t(p != nil ? "글 수정" : "새 글"))
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                    ToolbarItem(placement: .confirmationAction) { Button(I18n.t(p != nil ? "저장" : "올리기")) { ok() }.disabled(busy) }
-                }
         }
     }
 
@@ -48,9 +49,6 @@ struct PostWrite: View {
             RichEdit(doc: doc, placeholder: I18n.t("내용을 입력해 주세요"))
             PickField(label: "외부 공개", opts: Self.PUBS, cur: pub) { pub = $0 }
             if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
-            if p != nil {
-                Button { del() } label: { Text(I18n.t("글 삭제")).foregroundStyle(Sem.cur.red).frame(maxWidth: .infinity) }.buttonStyle(.mr)
-            }
             Spacer().frame(height: 40)
         }
     }

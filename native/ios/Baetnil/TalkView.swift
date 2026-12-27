@@ -587,19 +587,18 @@ private struct TalkWriteView: View {
                              extra: st.boat != nil ? AnyView(Button(I18n.t("+ 내 배 정비 기록 추가")) { picking = true }.buttonStyle(.mr).font(.bt(size: 14))) : nil)
                     if !errDoc.isEmpty { Text(errDoc).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
-                    if let po, Talk.canDel(po) {
-                        Button(I18n.t("글 삭제"), role: .destructive) { Task { await delPost(po) } }
-                    }
                     Spacer().frame(height: 30)
                 }.padding(.horizontal, 16)
             }
             .onChange(of: title) { _ in errTitle = "" }
+            // 옛 writeTalk openForm — 맨 아래 [글 삭제](지울 수 있을 때) [취소] [올리기/저장]
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                let dp = po.flatMap { Talk.canDel($0) ? $0 : nil }
+                FormFoot(okText: po != nil ? "저장" : "올리기", onOk: { ok() }, onCancel: onClose, enabled: !busy,
+                         delText: dp != nil ? "글 삭제" : nil, onDel: dp.map { x -> () -> Void in { Task { await delPost(x) } } })
+            }
             .navigationTitle(I18n.t(po != nil ? "글 수정" : "새 글"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t(po != nil ? "저장" : "올리기")) { ok() }.disabled(busy) }
-            }
         }
         .modifier(LookRoot(theme: st.theme, size: st.size))
         .sheet(isPresented: $picking) {

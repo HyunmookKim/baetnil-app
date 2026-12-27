@@ -18,6 +18,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.ui.graphics.Color
@@ -278,7 +280,8 @@ private fun ExpBoatRow(x: JsonObject) {
 
 // 화면 하나를 통째로 덮는 창 — 머리줄(뒤로 · 제목 · 오른쪽 단추)
 @Composable
-fun FullPane(title: String, onBack: () -> Unit, right: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+fun FullPane(title: String, onBack: () -> Unit, right: @Composable RowScope.() -> Unit = {}, foot: (@Composable () -> Unit)? = null,
+             content: @Composable ColumnScope.() -> Unit) {
     Dialog(onBack, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = panelBg()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -289,7 +292,8 @@ fun FullPane(title: String, onBack: () -> Unit, right: @Composable RowScope.() -
                         overflow = TextOverflow.Ellipsis, color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
                     right()
                 }
-                content()
+                // 옛 openForm .formFoot — 쓰는 창은 맨 아래에 [삭제] [취소] [확인] (FormFoot)
+                if (foot == null) content() else { Column(Modifier.weight(1f).fillMaxWidth()) { content() }; foot() }
             }
         }
     }
@@ -405,5 +409,25 @@ fun JoinForm(boatId: String, boatName: String, onClose: () -> Unit) {
                 minLines = 4, isError = err, supportingText = { if (err) Text(t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.")) },
                 modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
         }
+    }
+}
+
+/** 옛 openForm .formFoot — 위 선 #1e3a5a · 안쪽 12 16 · 사이 9. .fbtn(나눠 가짐 · 모서리 9 · 안쪽 13 · 15px 700 · 바탕 #14304a · 테두리 #2a5a8a · 글 #9ed0f5),
+ *  .fbtn.go(테두리 #4ad9ff · 글 #cfefff), .fbtn.del(제 너비 · 바탕 없음 · 테두리 #7A3A30 · 글 #FF9A8A 600) — [삭제] [취소] [확인] 차례 */
+@Composable
+fun FormFoot(okText: String, onOk: () -> Unit, onCancel: () -> Unit, enabled: Boolean = true, delText: String? = null, onDel: (() -> Unit)? = null) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val line = OldColor.of(0x1E3A5A, look)
+    val sh = RoundedCornerShape(9.dp)
+    @Composable fun Fb(label: String, mod: Modifier, bg: Int?, bd: Int, fg: Int, w: FontWeight, on: Boolean, f: () -> Unit) =
+        Box(mod.alpha(if (on) 1f else 0.45f).clip(sh).background(if (bg != null) OldColor.of(bg, look) else androidx.compose.ui.graphics.Color.Transparent)
+            .border(1.dp, OldColor.of(bd, look), sh).clickable(enabled = on, onClick = f).padding(13.dp), contentAlignment = Alignment.Center) {
+            Text(label, fontSize = 15.sp, fontWeight = w, color = OldColor.of(fg, look), maxLines = 1)
+        }
+    Row(Modifier.fillMaxWidth().drawBehind { drawLine(line, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) }
+        .navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (delText != null && onDel != null) Fb(t(delText), Modifier, null, 0x7A3A30, 0xFF9A8A, FontWeight.SemiBold, true, onDel)
+        Fb(t("취소"), Modifier.weight(1f), 0x14304A, 0x2A5A8A, 0x9ED0F5, FontWeight.Bold, true, onCancel)
+        Fb(t(okText), Modifier.weight(1f), 0x14304A, 0x4AD9FF, 0xCFEFFF, FontWeight.Bold, enabled, onOk)
     }
 }

@@ -652,3 +652,36 @@ struct ActBoxView: View {
         .presentationDragIndicator(.hidden)
     }
 }
+
+/// 옛 openForm .formFoot — 위 선 #1e3a5a · 안쪽 12 16 · 사이 9 (안드로이드 FormFoot 와 같다).
+/// .fbtn(나눠 가짐 · 모서리 9 · 안쪽 13 · 15px 700 · 바탕 #14304a · 테두리 #2a5a8a · 글 #9ed0f5), .fbtn.go(테두리 #4ad9ff · 글 #cfefff),
+/// .fbtn.del(제 너비 · 바탕 없음 · 테두리 #7A3A30 · 글 #FF9A8A 600) — [삭제] [취소] [확인] 차례
+struct FormFoot: View {
+    let okText: String
+    let onOk: () -> Void
+    let onCancel: () -> Void
+    var enabled = true
+    var delText: String? = nil
+    var onDel: (() -> Void)? = nil
+    var body: some View {
+        let look = Store.shared.theme
+        VStack(spacing: 0) {
+            Rectangle().fill(OldColor.of(0x1E3A5A, look)).frame(height: 1)
+            HStack(spacing: 9) {
+                if let delText, let onDel { fb(delText, nil, 0x7A3A30, 0xFF9A8A, .semibold, grow: false, on: true, onDel) }
+                fb("취소", 0x14304A, 0x2A5A8A, 0x9ED0F5, .bold, grow: true, on: true, onCancel)
+                fb(okText, 0x14304A, 0x4AD9FF, 0xCFEFFF, .bold, grow: true, on: enabled, onOk)
+            }.padding(.horizontal, 16).padding(.vertical, 12)
+        }.background(Sem.cur.bg)
+    }
+    private func fb(_ label: String, _ bg: Int?, _ bd: Int, _ fg: Int, _ w: Font.Weight, grow: Bool, on: Bool, _ f: @escaping () -> Void) -> some View {
+        let look = Store.shared.theme
+        return Button(action: f) {
+            Text(I18n.t(label)).font(.bt(size: 15, weight: w)).foregroundStyle(OldColor.of(fg, look)).lineLimit(1)
+                .padding(13).frame(maxWidth: grow ? .infinity : nil)
+                .background(RoundedRectangle(cornerRadius: 9).fill(bg.map { OldColor.of($0, look) } ?? Color.clear))
+                .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(OldColor.of(bd, look), lineWidth: 1))
+                .contentShape(Rectangle())
+        }.buttonStyle(.plain).disabled(!on).opacity(on ? 1 : 0.45)
+    }
+}

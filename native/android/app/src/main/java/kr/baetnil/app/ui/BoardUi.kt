@@ -259,9 +259,17 @@ private fun PostWrite(b: JsonObject, id: String?, onClose: () -> Unit, onSaved: 
             onSaved(newId)
         }
     }
-    FullPane(t(if (p != null) "글 수정" else "새 글"), onClose, right = {
-        TextButton({ ok() }, enabled = !busy) { Text(t(if (p != null) "저장" else "올리기")) }
-    }) {
+    // 옛 writePost openForm — del: 「글 삭제」(고칠 때) · 맨 아래 [글 삭제] [취소] [올리기/저장]
+    val delGo: (() -> Unit)? = if (p != null) ({ scope.launch {
+                if (!Say.ask(t("이 글을 삭제할까요?"), ok = t("삭제"), warn = true)) return@launch
+                if (!Board.canEdit(b, p)) { Say.tell(t("이 글은 삭제할 수 없습니다")); return@launch }
+                Photos.drop(Board.blocksOf(p).filter { it.s("t") == "photo" }.mapNotNull { it.s("v") } +
+                    p.arr("thumbs").mapNotNull { (it as? JsonPrimitive)?.contentOrNull })
+                Board.save(b, Board.posts(b).filter { it.s("id") != p.s("id") })
+                onSaved(null)
+    } ; Unit }) else null
+    FullPane(t(if (p != null) "글 수정" else "새 글"), onClose,
+        foot = { FormFoot(if (p != null) "저장" else "올리기", { ok() }, onClose, enabled = !busy, delText = "글 삭제", onDel = delGo) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PickField("말머리", kinds, kind) { kind = it }
             OutlinedTextField(title, { title = it; err = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("제목")) },
@@ -273,14 +281,6 @@ private fun PostWrite(b: JsonObject, id: String?, onClose: () -> Unit, onSaved: 
             PickField("외부 공개", listOf(Opt("0", "배 안에서만", "구성원만 볼 수 있습니다"),
                 Opt("1", "공개", "배 소개 페이지에 실립니다 (게시판 공개가 켜져 있을 때)")), pub) { pub = it }
             if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
-            if (p != null) PlainButton({ scope.launch {
-                if (!Say.ask(t("이 글을 삭제할까요?"), ok = t("삭제"), warn = true)) return@launch
-                if (!Board.canEdit(b, p)) { Say.tell(t("이 글은 삭제할 수 없습니다")); return@launch }
-                Photos.drop(Board.blocksOf(p).filter { it.s("t") == "photo" }.mapNotNull { it.s("v") } +
-                    p.arr("thumbs").mapNotNull { (it as? JsonPrimitive)?.contentOrNull })
-                Board.save(b, Board.posts(b).filter { it.s("id") != p.s("id") })
-                onSaved(null)
-            } }, Modifier.fillMaxWidth()) { Text(t("글 삭제"), color = sem.red) }
             Spacer(Modifier.height(40.dp))
         }
     }

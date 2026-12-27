@@ -603,9 +603,23 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
             busy = false
         }
     }
-    FullPane(t(if (po != null) "글 수정" else "새 글"), onClose, right = {
-        TextButton({ ok() }, enabled = !busy) { Text(t(if (po != null) "저장" else "올리기")) }
-    }) {
+    // 옛 writeTalk openForm — del: 「글 삭제」(지울 수 있을 때) · 맨 아래 [글 삭제] [취소] [올리기/저장]
+    val delGo: (() -> Unit)? = if (po != null && Talk.canDel(po)) ({
+                scope.launch {
+                    if (!needEdit("커뮤니티 글을 삭제합니다.")) return@launch
+                    if (!Say.ask(t("이 글을 삭제할까요?\n\n되돌릴 수 없습니다."), ok = t("삭제"), warn = true)) return@launch
+                    try {
+                        Talk.del(po.s("id") ?: "")
+                        Photos.drop(Photos.urlsOf(po))
+                        onDeleted()
+                    } catch (e: Exception) {
+                        Say.tell(t("삭제하지 못했습니다.\n\n") + (e.message ?: e.toString()), kind = "bad")
+                    }
+                }
+                Unit
+    }) else null
+    FullPane(t(if (po != null) "글 수정" else "새 글"), onClose,
+        foot = { FormFoot(if (po != null) "저장" else "올리기", { ok() }, onClose, enabled = !busy, delText = "글 삭제", onDel = delGo) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // ★★★ 4.103 — 「올리면 누구나 본다」 를 올리기 전에 말한다
             Text(t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."),
@@ -627,19 +641,6 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
                 extra = if (boat != null) ({ PlainButton({ picking = true }) { Text(t("+ 내 배 정비 기록 추가"), fontSize = 14.sp) } }) else null)
             if (errDoc.isNotEmpty()) Text(errDoc, color = sem.red, fontSize = 13.sp)
             if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
-            if (po != null && Talk.canDel(po)) TextButton({
-                scope.launch {
-                    if (!needEdit("커뮤니티 글을 삭제합니다.")) return@launch
-                    if (!Say.ask(t("이 글을 삭제할까요?\n\n되돌릴 수 없습니다."), ok = t("삭제"), warn = true)) return@launch
-                    try {
-                        Talk.del(po.s("id") ?: "")
-                        Photos.drop(Photos.urlsOf(po))
-                        onDeleted()
-                    } catch (e: Exception) {
-                        Say.tell(t("삭제하지 못했습니다.\n\n") + (e.message ?: e.toString()), kind = "bad")
-                    }
-                }
-            }) { Text(t("글 삭제"), color = sem.red) }
             Spacer(Modifier.height(30.dp))
         }
     }
