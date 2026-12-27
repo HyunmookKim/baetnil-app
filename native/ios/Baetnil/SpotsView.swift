@@ -987,7 +987,7 @@ private struct BerthWriteView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("올리기")) { save() }.disabled(busy) }
+                ToolbarItem(placement: .confirmationAction) { Button { save() } label: { Text(I18n.t("올리기")).fontWeight(.heavy) }.buttonStyle(OldTab(on: true, look: Store.shared.theme)).disabled(busy) }   // 옛 .tab.on.nvsave
             }
         }
         .confirmationDialog(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count]), isPresented: $photoMenu) {
@@ -1249,7 +1249,7 @@ private struct BerthDepthView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onCancel) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("적용")) { apply() }.disabled(low == nil) }
+                ToolbarItem(placement: .confirmationAction) { Button { apply() } label: { Text(I18n.t("적용")).fontWeight(.heavy) }.buttonStyle(OldTab(on: low != nil, look: Store.shared.theme)).disabled(low == nil) }   // 옛 .tab.nvsave (값이 있을 때만 .on)
             }
         }
         .task {

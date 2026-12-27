@@ -622,9 +622,10 @@ private struct LegPick: View {
         GeometryReader { geo in
             VStack(spacing: 0) {
                 HStack {
-                    Button(I18n.t("취소")) { done(nil) }
+                    // 옛 .nvbar — [취소](.tab.nvL) · 제목 · [저장](.tab.on.nvsave 800, 고르기 전에는 누를 수 없다)
+                    Button(I18n.t("취소")) { done(nil) }.buttonStyle(OldTab(on: false, look: Store.shared.theme))
                     Text(I18n.t("지도를 눌러 위치를 지정해 주세요")).fontWeight(.bold).frame(maxWidth: .infinity)
-                    Button(I18n.t("저장")) { done(picked) }.disabled(picked == nil)
+                    Button { done(picked) } label: { Text(I18n.t("저장")).fontWeight(.heavy) }.buttonStyle(OldTab(on: true, look: Store.shared.theme)).disabled(picked == nil)
                 }.padding(12)
                 SeaMap(st: st, pickMode: true, onPick: { picked = $0 }).frame(height: geo.size.height * 0.8)
             }

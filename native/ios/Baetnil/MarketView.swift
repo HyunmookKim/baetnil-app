@@ -558,7 +558,7 @@ private struct MarketWriteView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("올리기")) { save() }.disabled(busy) }
+                ToolbarItem(placement: .confirmationAction) { Button { save() } label: { Text(I18n.t("올리기")).fontWeight(.heavy) }.buttonStyle(OldTab(on: true, look: Store.shared.theme)).disabled(busy) }   // 옛 .tab.on.nvsave
             }
         }
         .modifier(LookRoot(theme: st.theme, size: st.size))
