@@ -1,0 +1,1 @@
+{"runs":[{"workflow":"android-e2e.yml","inputs":{"api":"35","kind":"release"}}]}
