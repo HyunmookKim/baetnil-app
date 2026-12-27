@@ -137,7 +137,7 @@ fun OthersScreen(kind: String) {
                     NoneText(t(if (q.isEmpty()) why[kind] ?: "" else "검색 결과가 없습니다"))
                     if (q.isEmpty()) Text(t(when (kind) {
                         "maint" -> "내 정비 기록에 「정비 절차」를 입력하고 공개를 켜면 여기에 표시됩니다."
-                        "review", "boatrv" -> "위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰」를 켜면 여기에 표시됩니다."
+                        "review", "boatrv" -> "위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰 · 배 리뷰」를 켜면 여기에 표시됩니다."
                         else -> "배 공개 설정에서 「항해일지」를 켜면 여기에 표시됩니다."
                     }), color = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value)), fontSize = 13.sp)
                 } else {
