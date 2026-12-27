@@ -160,25 +160,21 @@ private fun ListForm(l: JsonObject, all: List<JsonObject>, lists: List<JsonObjec
         its.forEach { Store.deleteRec("checkt", "check", it) }
         onDone(null)
     }
-    AlertDialog({ onDone(null) }, title = { Text(t(if (isNew) "새 체크리스트" else "체크리스트 수정")) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 옛 addCheckList · editCheckList openForm — 화면 전체 쓰기 창(반복은 .fopt 고르기), 맨 아래 [목록 삭제](고칠 때) [취소] [만들기/저장]
+    val okGo: () -> Unit = okGo@{
+        val v = name.trim()
+        if (v.isEmpty()) { err = "목록 이름을 넣어 주세요"; return@okGo }
+        Store.put("checkt", JsonObject(l + mapOf("name" to JsonPrimitive(v), "cycle" to JsonPrimitive(cyc))))
+        onDone(l.s("id"))
+    }
+    FullPane(t(if (isNew) "새 체크리스트" else "체크리스트 수정"), { onDone(null) },
+        foot = { FormFoot(if (isNew) "만들기" else "저장", okGo, { onDone(null) }, delText = if (!isNew) "목록 삭제" else null, onDel = if (!isNew) ({ del(); Unit }) else null) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (isNew) Text(t("출항 전, 입항 후처럼 상황별로 나눠 두면 찾기 쉽습니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(name, { name = it; err = null }, label = { Text(t("목록 이름")) }, placeholder = { Text(t("예: 출항 전 점검")) }, singleLine = true,
-                isError = err != null, supportingText = err?.let { e -> @Composable { Text(t(e)) } }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            Text(t("반복"), fontWeight = FontWeight.SemiBold)
-            CK_OPTS.forEach { (k, n, sub) ->
-                Row(Modifier.fillMaxWidth().clickable { cyc = k }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(cyc == k, { cyc = k })
-                    Column { Text(t(n), fontSize = 16.sp); Text(t(sub), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                }
-            }
-            if (!isNew) TextButton({ del() }) { Text(t("목록 삭제"), color = MaterialTheme.colorScheme.error) }
-        } },
-        confirmButton = { TextButton({
-            val v = name.trim()
-            if (v.isEmpty()) { err = "목록 이름을 넣어 주세요"; return@TextButton }
-            Store.put("checkt", JsonObject(l + mapOf("name" to JsonPrimitive(v), "cycle" to JsonPrimitive(cyc))))
-            onDone(l.s("id"))
-        }) { Text(t(if (isNew) "만들기" else "저장")) } },
-        dismissButton = { TextButton({ onDone(null) }) { Text(t("취소")) } })
+                isError = err != null, supportingText = err?.let { e -> @Composable { Text(t(e)) } }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors(),
+                modifier = Modifier.fillMaxWidth())
+            PickField("반복", CK_OPTS.map { (k, n, sub) -> Opt(k, n, sub) }, cyc) { cyc = it }
+        }
+    }
 }

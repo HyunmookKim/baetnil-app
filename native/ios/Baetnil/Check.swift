@@ -140,13 +140,13 @@ private struct ListEdit: View {
                     if let err { Text(I18n.t(err)).font(.footnote).foregroundStyle(Sem.cur.red) }
                 }
                 Section(I18n.t("반복")) { ForEach(CK_OPTS, id: \.0) { o in opt(o) } }
-                if !isNew { Button(I18n.t("목록 삭제"), role: .destructive) { del() } }
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t(isNew ? "새 체크리스트" : "체크리스트 수정"))
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onClose(nil) } }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t(isNew ? "만들기" : "저장")) { save() } }
+            // 옛 addCheckList · editCheckList openForm — 맨 아래 [목록 삭제](고칠 때) [취소] [만들기/저장]
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: isNew ? "만들기" : "저장", onOk: { save() }, onCancel: { onClose(nil) },
+                         delText: isNew ? nil : "목록 삭제", onDel: isNew ? nil : { del() })
             }
             .onAppear { name = l.s("name") ?? ""; cyc = l.s("cycle") ?? "d" }
         }
