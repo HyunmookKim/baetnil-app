@@ -161,7 +161,7 @@ struct GearPickRow: View {
             } else {
                 Text(shown).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let g = now { Button(I18n.t("장비 보기")) { pop = GPop(k: Kinds.gear, o: g) }.buttonStyle(.borderless) }
+            if let g = now { Button(I18n.t("장비 보기")) { pop = GPop(k: Kinds.gear, o: g) }.buttonStyle(MiniStyle(blu: true)) }   // 옛 .minib.blu
         }
         .sheet(item: $pop) { p in pane(p, d, typed) }
     }
@@ -242,7 +242,7 @@ struct MlogLinks: View {
             } else {
                 Text(g.map { Gear.label($0) } ?? "—").fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let g { Button(I18n.t("장비 보기")) { pop = GPop(k: Kinds.gear, o: g) }.buttonStyle(.borderless) }
+            if let g { Button(I18n.t("장비 보기")) { pop = GPop(k: Kinds.gear, o: g) }.buttonStyle(MiniStyle(blu: true)) }   // 옛 .minib.blu
         }
     }
 }
@@ -595,7 +595,7 @@ private struct GearTie: View {
                     if let r = Gear.recOf(d, c.kind, c.id), Gear.gid(r) == gid { Store.shared.put(Gear.collOf(c.kind), r.with(["gearId": ""])) }
                 }
                 last = []
-            }.buttonStyle(.borderless)
+            }.buttonStyle(MiniStyle())   // 옛 gearTieUndo .minib
         }
     }
     private func tieRow(_ c: Gear.Tie) -> some View {
