@@ -145,6 +145,7 @@ private struct WhoPicker: View {
     var onDone: ([String]) -> Void
     @ObservedObject private var st = Store.shared
     @State private var who: [String]
+    @State private var ask: FormAsk? = nil      // 옛 planWhoSaveSet openForm 글 칸 하나
     init(o: J, start: Pick, onClose: @escaping () -> Void, onDone: @escaping ([String]) -> Void) {
         self.o = o; self.start = start; self.onClose = onClose; self.onDone = onDone
         _who = State(initialValue: start.who)
@@ -218,7 +219,8 @@ private struct WhoPicker: View {
                         if who.isEmpty { Say.tell(I18n.t("먼저 사람을 선택해 주세요.")); return }
                         let w = who
                         Task { @MainActor in
-                            guard let name = await Say.askText(I18n.t("그룹으로 저장"), I18n.t("그룹 이름"), ph: I18n.t("예: 주말 크루"), ok: I18n.t("저장"), warn: false) else { return }
+                            // 옛 planWhoSaveSet openForm — 「그룹 이름」 칸 하나 · 맨 아래 [취소] [저장]
+                            guard let name = await FormAsk.run($ask, title: I18n.t("그룹으로 저장"), label: "그룹 이름", ph: "예: 주말 크루", ok: "저장") else { return }
                             let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
                             if n.isEmpty { Say.tell(I18n.t("그룹 이름을 입력해 주세요")); return }
                             guard let b = Store.shared.boat, let nb = PlanNoti.setSave(b, n, w) else { return }
@@ -229,6 +231,7 @@ private struct WhoPicker: View {
                 }
             }
             .navigationTitle(I18n.t(crew ? "동승자 선택" : "알릴 사람 선택"))
+            .formAsk($ask)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 // 옛 앱 — 뒤로 가기는 고른 것을 넣지 않고 닫는다 ([완료] 만 넣는다)

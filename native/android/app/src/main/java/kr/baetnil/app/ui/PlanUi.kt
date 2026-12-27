@@ -211,25 +211,13 @@ private fun WhoPicker(o: JsonObject, start: Pick, onClose: () -> Unit, onDone: (
             }
         }
     }
-    if (saveAsk) {
-        var name by remember { mutableStateOf("") }
-        var err by remember { mutableStateOf(false) }
-        AlertDialog({ saveAsk = false },
-            title = { Text(t("그룹으로 저장")) },
-            text = { Column {
-                Text(t("그룹 이름"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedTextField(name, { name = it; err = false }, Modifier.fillMaxWidth(), singleLine = true,
-                    textStyle = TextStyle(fontSize = 16.sp), placeholder = { Text(t("예: 주말 크루"), fontSize = 16.sp) }, shape = OldFieldShape, colors = oldFieldColors())
-                if (err) Text(t("그룹 이름을 입력해 주세요"), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
-            } },
-            confirmButton = { TextButton({
-                val n = name.trim()
-                if (n.isEmpty()) { err = true; return@TextButton }
-                val b = boat ?: return@TextButton
-                PlanNoti.setSave(b, n, who)?.let { Store.saveBoat(it) }
-                saveAsk = false
-                Say.tell(t("그룹으로 저장했습니다."), kind = "good")
-            }) { Text(t("저장")) } },
-            dismissButton = { TextButton({ saveAsk = false }) { Text(t("취소")) } })
+    // 옛 planWhoSaveSet openForm — 「그룹 이름」 칸 하나 · 맨 아래 [취소] [저장]
+    if (saveAsk) AskText(t("그룹으로 저장"), "", label = "그룹 이름", ph = "예: 주말 크루", ok = "저장", form = true,
+        check = { if (it.trim().isEmpty()) t("그룹 이름을 입력해 주세요") else null }) { v ->
+        saveAsk = false
+        val n = v?.trim() ?: return@AskText
+        val b = boat ?: return@AskText
+        PlanNoti.setSave(b, n, who)?.let { Store.saveBoat(it) }
+        Say.tell(t("그룹으로 저장했습니다."), kind = "good")
     }
 }
