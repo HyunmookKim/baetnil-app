@@ -1,6 +1,8 @@
 package kr.baetnil.app.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
@@ -106,9 +108,16 @@ fun Stow() {
             return@Column
         }
         if (lockers.isEmpty()) {
-            Column(Modifier.padding(top = 24.dp)) {
-                Text(t("아직 수납칸이 없습니다"), fontWeight = FontWeight.Bold)
-                Text(t("이 배의 도면과 수납칸을 만들면 여기에 표시됩니다."))
+            // 옛 renderList — .emptybox (바탕 .05 · 점선 .14 · 모서리 12 · 안쪽 22×16 · b 15px var(--th) · div 12.5px var(--tx))
+            val lk = lookOf(Store.theme.collectAsState().value)
+            val dash = OldColor.of(0xFFFFFF, 0.14, lk)
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).background(OldColor.of(0xFFFFFF, 0.05, lk), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .drawBehind { drawRoundRect(dash, cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))) }
+                .padding(horizontal = 16.dp, vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(t("아직 수납칸이 없습니다"), Modifier.padding(bottom = 10.dp), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xF1F7FC, lk))
+                Text(t("이 배의 도면과 수납칸을 만들면 여기에 표시됩니다."), fontSize = 12.5.sp, lineHeight = 23.sp, color = OldColor.of(0xD6E2EC, lk),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
             return@Column
         }
@@ -119,22 +128,15 @@ fun Stow() {
         LazyColumn(Modifier.fillMaxSize()) {
             zones.forEach { z ->
                 val locs = lockers.filter { it.s("zone") == z }
-                item(key = "z_$z") {
-                    Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp)) {
-                        Text(t(z), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Text(t(if (locs.firstOrNull()?.b("deck2") == true) "2층" else "1층"), fontSize = 12.sp)
-                    }
-                }
+                item(key = "z_$z") { ZoneHead(t(z), t(if (locs.firstOrNull()?.b("deck2") == true) "2층" else "1층")) }
                 locs.forEach { l ->
                     val lid = l.s("id")
                     val top = sortItems(items.filter { it.s("lockerId") == lid && it.s("parentId") == null }, sort)
                     item(key = "l_$lid") {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("▸ " + t(l.s("label") ?: ""), modifier = Modifier.weight(1f))
-                            // 옛 renderList [+ 추가] — 도면으로 가서 그 칸을 연다
-                            TextButton({ StowMv.inBox.value = null; StowMv.open.value = lid; StowMv.view.value = "map" }) { Text("+ " + t("추가")) }
-                        }
-                        if (top.isEmpty()) Text("—", Modifier.padding(start = 12.dp))
+                        // 옛 renderList [+ 추가] — 도면으로 가서 그 칸을 연다
+                        LkHead("▸ " + t(l.s("label") ?: ""), l.b("wall")) { StowMv.inBox.value = null; StowMv.open.value = lid; StowMv.view.value = "map" }
+                        if (top.isEmpty()) Text("—", Modifier.fillMaxWidth().padding(vertical = 4.dp), color = OldColor.of(0x93AABD, lookOf(Store.theme.collectAsState().value)),
+                            fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                     top.forEach { it ->
                         item(key = it.s("id")!!) { ListRow(it, false, locked, items) { edit = it } }
@@ -146,12 +148,10 @@ fun Stow() {
             }
             if (strayTop.isNotEmpty()) {
                 item(key = "stray") {
-                    Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp)) {
-                        Text(t("미배치"), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Text(kr.baetnil.app.I18n.tsub("{n}개", mapOf("n" to strayTop.size)), fontSize = 12.sp)
-                    }
-                    Text("▸ " + t("수납칸을 찾지 못한 물품"))
-                    Text(t("기록은 그대로 있습니다. 도면에서 칸을 만든 뒤 [이동]으로 옮겨 주세요."), fontSize = 12.sp)
+                    ZoneHead(t("미배치"), kr.baetnil.app.I18n.tsub("{n}개", mapOf("n" to strayTop.size)))
+                    LkHead("▸ " + t("수납칸을 찾지 못한 물품"), false, null)
+                    Text(t("기록은 그대로 있습니다. 도면에서 칸을 만든 뒤 [이동]으로 옮겨 주세요."), Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        fontSize = 12.sp, color = OldColor.of(0x93AABD, lookOf(Store.theme.collectAsState().value)))
                 }
                 sortItems(strayTop, sort).forEach { it ->
                     item(key = "s_" + it.s("id")) { ListRow(it, false, locked, items) { edit = it } }
@@ -270,4 +270,26 @@ internal fun ItemEdit(e: JsonObject, all: List<JsonObject>, isNew: Boolean = fal
                 TextButton(onClose) { Text(t("취소")) }
             }
         })
+}
+
+/** 옛 .zh — 12px 700 #6aa8cc · 글자 사이 1px · 아래 선 #1e3a5a · 아래 5 · 밖 6, .fl 10px #93AABD */
+@Composable
+private fun ZoneHead(name: String, fl: String) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val c = OldColor.of(0x1E3A5A, look)
+    Row(Modifier.fillMaxWidth().padding(top = 14.dp).drawBehind { drawLine(c, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height), 1.dp.toPx()) }
+        .padding(bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(name, Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, color = OldColor.of(0x6AA8CC, look))
+        Text(fl, fontSize = 10.sp, color = OldColor.of(0x93AABD, look))
+    }
+    Spacer(Modifier.height(6.dp))
+}
+/** 옛 .lkh — 12px, .lbl #8ac0e8 (벽 칸 .w #d8b878), 단추 바탕 없음 #93AABD 12px */
+@Composable
+private fun LkHead(label: String, wall: Boolean, onAdd: (() -> Unit)?) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(if (wall) 0xD8B878 else 0x8AC0E8, look))
+        if (onAdd != null) Text("+ " + t("추가"), Modifier.clickable(onClick = onAdd).padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp, color = OldColor.of(0x93AABD, look))
+    }
 }

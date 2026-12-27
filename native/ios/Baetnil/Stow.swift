@@ -82,26 +82,35 @@ struct StowView: View {
             if view == "map" {
                 ScrollView { StowPlan(lockers: lks, items: its, locked: st.locked) }
             } else if lks.isEmpty {
-                VStack(alignment: .leading) {
-                    Text(I18n.t("아직 수납칸이 없습니다")).bold()
-                    Text(I18n.t("이 배의 도면과 수납칸을 만들면 여기에 표시됩니다."))
-                }.padding(.top, 24)
+                // 옛 renderList — .emptybox (바탕 .05 · 점선 .14 · 모서리 12 · 안쪽 22×16 · b 15px var(--th) · div 12.5px var(--tx))
+                VStack(spacing: 0) {
+                    Text(I18n.t("아직 수납칸이 없습니다")).font(.bt(size: 15, weight: .bold)).foregroundStyle(OldColor.of(0xF1F7FC, st.theme)).padding(.bottom, 10)
+                    Text(I18n.t("이 배의 도면과 수납칸을 만들면 여기에 표시됩니다.")).font(.bt(size: 12.5)).lineSpacing(10).foregroundStyle(OldColor.of(0xD6E2EC, st.theme))
+                }
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 16).padding(.vertical, 22).frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 12).fill(OldColor.of(0xFFFFFF, 0.05, st.theme)))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OldColor.of(0xFFFFFF, 0.14, st.theme), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                .padding(.vertical, 6)
                 Spacer()
             } else {
             List {
                 let zones = lks.compactMap { $0.s("zone") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
                 ForEach(zones, id: \.self) { z in
                     let locs = lks.filter { $0.s("zone") == z }
-                    Section(I18n.t(z) + "  ·  " + I18n.t(locs.first?.b("deck2") == true ? "2층" : "1층")) {
+                    Section {
                         ForEach(locs) { l in
+                            // 옛 .lkh — 12px, .lbl #8ac0e8 (벽 칸 .w #d8b878), 단추 바탕 없음 #93AABD 12px
                             HStack {
-                                Text("▸ " + I18n.t(l.s("label") ?? ""))
+                                Text("▸ " + I18n.t(l.s("label") ?? "")).font(.bt(size: 12)).foregroundStyle(OldColor.of(l.b("wall") ? 0xD8B878 : 0x8AC0E8, st.theme))
                                 Spacer()
                                 // 옛 renderList [+ 추가] — 도면으로 가서 그 칸을 연다
-                                Button("+ " + I18n.t("추가")) { mv.inBox = nil; mv.open = l.id; mv.view = "map" }.buttonStyle(.borderless)
+                                Button { mv.inBox = nil; mv.open = l.id; mv.view = "map" } label: {
+                                    Text("+ " + I18n.t("추가")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x93AABD, st.theme))
+                                }.buttonStyle(.borderless)
                             }
                             let top = sortItems(its.filter { $0.s("lockerId") == l.id && $0.s("parentId") == nil }, mv.sort)
-                            if top.isEmpty { Text("—").foregroundStyle(.secondary) }
+                            if top.isEmpty { Text("—").font(.bt(size: 12)).foregroundStyle(OldColor.of(0x93AABD, st.theme)).frame(maxWidth: .infinity) }
                             ForEach(top) { it in
                                 ListRow(it: it, child: false, locked: st.locked, items: its) { isNew = false; edit = it }
                                 if it.b("box") { ForEach(sortItems(its.filter { $0.s("parentId") == it.id }, mv.sort)) { c in
@@ -109,24 +118,22 @@ struct StowView: View {
                                 } }
                             }
                         }
-                    }
+                    } header: { ZoneHead(name: I18n.t(z), fl: I18n.t(locs.first?.b("deck2") == true ? "2층" : "1층"), look: st.theme) }
                 }
                 // ★ 4.135 — 부모 상자가 없어진 아이도 여기서는 윗줄로 본다. 안 그러면 또 사라진다
                 let stray = its.filter { x in guard let l = x.s("lockerId") else { return true }; return lockerOf[l] == nil }
                 let strayTop = stray.filter { x in guard let p = x.s("parentId") else { return true }; return !alive.contains(p) }
                 if !strayTop.isEmpty {
                     Section {
-                        Text("▸ " + I18n.t("수납칸을 찾지 못한 물품"))
-                        Text(I18n.t("기록은 그대로 있습니다. 도면에서 칸을 만든 뒤 [이동]으로 옮겨 주세요.")).font(.caption)
+                        Text("▸ " + I18n.t("수납칸을 찾지 못한 물품")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AC0E8, st.theme))
+                        Text(I18n.t("기록은 그대로 있습니다. 도면에서 칸을 만든 뒤 [이동]으로 옮겨 주세요.")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x93AABD, st.theme))
                         ForEach(sortItems(strayTop, mv.sort)) { it in
                             ListRow(it: it, child: false, locked: st.locked, items: its) { isNew = false; edit = it }
                             if it.b("box") { ForEach(sortItems(its.filter { $0.s("parentId") == it.id }, mv.sort)) { c in
                                 ListRow(it: c, child: true, locked: st.locked, items: its) { isNew = false; edit = c }
                             } }
                         }
-                    } header: {
-                        HStack { Text(I18n.t("미배치")).bold(); Spacer(); Text(I18n.tsub("{n}개", ["n": strayTop.count])).font(.caption) }
-                    }
+                    } header: { ZoneHead(name: I18n.t("미배치"), fl: I18n.tsub("{n}개", ["n": strayTop.count]), look: st.theme) }
                 }
                 Text(I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", ["a": its.count, "b": lks.count])).font(.caption)
             }.listStyle(.plain)
@@ -248,5 +255,20 @@ struct ItemEditView: View {
             Store.shared.put("items", rec.with(["photos": st.photos]))
         }
         onClose()
+    }
+}
+
+/// 옛 .zh — 12px 700 #6aa8cc · 글자 사이 1px · 아래 선 #1e3a5a · 아래 5, .fl 10px #93AABD (안드로이드 ZoneHead 와 같다)
+private struct ZoneHead: View {
+    let name: String; let fl: String; let look: String
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(name).font(.bt(size: 12, weight: .bold)).tracking(1).foregroundStyle(OldColor.of(0x6AA8CC, look))
+                Spacer()
+                Text(fl).font(.bt(size: 10)).foregroundStyle(OldColor.of(0x93AABD, look))
+            }.padding(.bottom, 5)
+            Rectangle().fill(OldColor.of(0x1E3A5A, look)).frame(height: 1)
+        }.textCase(nil)
     }
 }
