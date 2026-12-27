@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #718
+워크플로: iOS build check (ios-check) #719
 결과: success
-커밋: d7f56ec 5.74 마지막 검사 (안드로이드 15·14·13 · 아이폰 세 기기)
-시작: 2026-12-27T02:16:05Z · 끝: 2026-12-27T02:25:25Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52043154142
+커밋: 835b0cd 5.74 — 볼 권한이 없는 배에는 저장을 시도하지 않는다 (안드로이드 15 #179) (패치)
+시작: 2026-12-27T03:04:17Z · 끝: 2026-12-27T03:09:09Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52048161341
 
 ── 작업: build → success
   1. Set up job → success
