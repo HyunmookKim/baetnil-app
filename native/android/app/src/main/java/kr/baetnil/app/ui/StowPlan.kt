@@ -862,7 +862,7 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
     val pickSet by StowMv.pickSet.collectAsState()
     var open by remember { mutableStateOf<String?>(null) }
     var edit by remember { mutableStateOf<JsonObject?>(null) }
-    var add by remember { mutableStateOf(false) }
+    var freshId by remember { mutableStateOf(Store.newNumId()) }      // 새 물품 칸 — 넣을 때마다 새 번호
     val box = inBox?.let { b -> items.firstOrNull { it.s("id") == b } }
     if (inBox != null && box == null) StowMv.inBox.value = null
     val sortMode by StowMv.sort.collectAsState()      // 옛 renderPanelItems — sortItems(currentList()) 는 지금 고른 줄 세우기를 쓴다
@@ -895,6 +895,15 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
                 HorizontalDivider(color = OldColor.of(0xFFFFFF, 0.06, look))
                 if (pickOn) Text(kr.baetnil.app.I18n.tsub("{n}개 선택", mapOf("n" to pickSet.size)), Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.Bold)
                 LazyColumn(Modifier.weight(1f)) {
+                    // ★ 옛 #panel .pform — 아무것도 안 고칠 때는 목록 맨 위 제자리 (잠금 · 고르기 때는 감춘다)
+                    if (!locked && !pickOn && edit == null) item(key = "pform") {
+                        val fresh = remember(freshId, inBox) { buildJsonObject {
+                            put("id", freshId); put("lockerId", l["id"]!!); put("locker", l["label"] ?: JsonNull); put("zone", l["zone"] ?: JsonNull)
+                            put("name", ""); put("qty", "1"); put("unit", ""); put("note", ""); put("min", JsonNull); put("gearId", "")
+                            put("photos", JsonArray(emptyList())); put("box", false); put("parentId", inBox?.let { b -> box?.get("id") } ?: JsonNull)
+                        } }
+                        PForm(fresh, items, isNew = true, incard = false) { freshId = Store.newNumId() }
+                    }
                     if (list.isEmpty()) item {
                         Text(t("등록된 물품 없음"), Modifier.fillMaxWidth().padding(top = 14.dp), color = OldColor.of(0x2A4A6A, look),
                             fontSize = px(12f), textAlign = TextAlign.Center)
@@ -902,6 +911,8 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
                     items(list, key = { it.s("id")!! }) { it ->
                         val tap = if (it.b("box") && box == null) ({ StowMv.inBox.value = it.s("id"); open = null }) else ({ open = if (open == it.s("id")) null else it.s("id") })
                         ItemRow(it, false, open == it.s("id"), locked, items, lockers, tap, { edit = it })
+                        // ★ 옛 pformPlace — 고치는 중이면 물품 칸이 그 물품 카드 안으로 옮겨 간다 (.pform.incard)
+                        if (!locked && edit?.s("id") == it.s("id")) PForm(it, items, isNew = false, incard = true) { edit = null }
                     }
                     // 옛 bindHold 둘째 갈래 — 빈 곳에서 길게 누르면 고르기 모드 (짧은 진동 한 번). 손가락이 움직이면 넘기기다
                     item {
@@ -914,21 +925,11 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
                     }
                 }
                 PickBar(items, lockers, locked)
-                if (!locked && !pickOn) OkButton({ add = true }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text("+ " + t("추가")) }
                 Text(kr.baetnil.app.I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", mapOf("a" to items.size, "b" to lockers.size)) +
                     (if (stray > 0) " · " + kr.baetnil.app.I18n.tsub("미배치 {n}개", mapOf("n" to stray)) else ""),
                     Modifier.padding(top = 6.dp), fontSize = px(11f), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-    }
-    edit?.let { e -> ItemEdit(e, items, onClose = { edit = null }) }
-    if (add) {
-        val fresh = buildJsonObject {
-            put("id", Store.newNumId()); put("lockerId", l["id"]!!); put("locker", l["label"] ?: JsonNull); put("zone", l["zone"] ?: JsonNull)
-            put("name", ""); put("qty", "1"); put("unit", ""); put("note", ""); put("min", JsonNull); put("gearId", "")
-            put("photos", JsonArray(emptyList())); put("box", false); put("parentId", inBox?.let { b -> box?.get("id") } ?: JsonNull)
-        }
-        ItemEdit(fresh, items, isNew = true, onClose = { add = false })
     }
 }
 

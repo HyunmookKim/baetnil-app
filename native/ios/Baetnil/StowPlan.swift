@@ -955,6 +955,7 @@ private struct LockerPanel: View {
     @State private var open: String? = nil
     @State private var edit: J? = nil
     @State private var isNew = false
+    @State private var freshId: Int64 = 0      // 새 물품 칸 — 넣을 때마다 새 번호 (처음 번호는 onAppear 에서)
 
     var body: some View {
         let inBox = mv.inBox
@@ -985,6 +986,12 @@ private struct LockerPanel: View {
             Rectangle().fill(OldColor.of(0xFFFFFF, 0.06, look)).frame(height: 1)
             if mv.pickOn { Text(I18n.tsub("{n}개 선택", ["n": mv.pickSet.count])).bold().padding(.vertical, 6) }
             List {
+                // ★ 옛 #panel .pform — 아무것도 안 고칠 때는 목록 맨 위 제자리 (잠금 · 고르기 때는 감춘다)
+                if !locked && !mv.pickOn && edit == nil {
+                    PForm(e: fresh(box), all: items, isNew: true, incard: false) { freshId = Store.newNumId() }
+                        .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                }
                 if list.isEmpty {
                     Text(I18n.t("등록된 물품 없음")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x2A4A6A, look))
                         .frame(maxWidth: .infinity).padding(.top, 14).listRowBackground(Color.clear)
@@ -994,6 +1001,11 @@ private struct LockerPanel: View {
                             onTap: { if it.b("box") && box == nil { mv.inBox = it.id; open = nil } else { open = open == it.id ? nil : it.id } },
                             onEdit: { isNew = false; edit = it })
                         .listRowBackground(Color.clear)
+                    // ★ 옛 pformPlace — 고치는 중이면 물품 칸이 그 물품 카드 안으로 옮겨 간다 (.pform.incard)
+                    if !locked && edit?.id == it.id {
+                        PForm(e: it, all: items, isNew: false, incard: true) { edit = nil }
+                            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                    }
                 }
                 // 옛 bindHold 둘째 갈래 — 빈 곳에서 길게 누르면 고르기 모드 (애플 햅틱 가벼운 충돌 한 번)
                 Color.clear.frame(height: 160).contentShape(Rectangle())
@@ -1005,21 +1017,18 @@ private struct LockerPanel: View {
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
             }.listStyle(.plain)
             PickBar(items: items, lockers: lockers, locked: locked)
-            if !locked && !mv.pickOn {
-                Button { add(box) } label: { Text("+ " + I18n.t("추가")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.ok)
-            }
             Text(I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", ["a": items.count, "b": lockers.count])
                  + (stray > 0 ? " · " + I18n.tsub("미배치 {n}개", ["n": stray]) : ""))
                 .font(.bt(size: 11)).foregroundStyle(Sem.cur.muted).padding(.top, 6)
         }
         .padding(16)
         .presentationDetents([.fraction(0.86)])
-        .sheet(item: $edit) { e in ItemEditView(e: e, all: items, isNew: isNew) { edit = nil }.modifier(LookRoot(theme: store.theme, size: store.size)) }
         .onChange(of: items.map(\.id)) { ids in if let b = mv.inBox, !ids.contains(b) { mv.inBox = nil } }
+        .onAppear { if freshId == 0 { freshId = Store.newNumId() } }
     }
-    private func add(_ box: J?) {
-        isNew = true
-        edit = J(o: ["id": Store.newNumId(), "lockerId": l.o["id"] ?? NSNull(), "locker": l.o["label"] ?? NSNull(), "zone": l.o["zone"] ?? NSNull(),
+    // 새 물품 칸의 바탕 — 넣을 때마다 새 번호 (freshId)
+    private func fresh(_ box: J?) -> J {
+        J(o: ["id": freshId, "lockerId": l.o["id"] ?? NSNull(), "locker": l.o["label"] ?? NSNull(), "zone": l.o["zone"] ?? NSNull(),
                      "name": "", "qty": "1", "unit": "", "note": "", "min": NSNull(), "gearId": "", "photos": [Any](), "box": false,
                      "parentId": box?.o["id"] ?? NSNull()])
     }

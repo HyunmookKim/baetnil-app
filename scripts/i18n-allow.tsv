@@ -1,4 +1,6 @@
 Admin.kt	자동검사
+Admin.kt	자동검사|심사용
+Admin.swift	심사용
 Admin.swift	자동검사
 Auth.kt	구글 로그인 설정이 없는 빌드입니다
 Berth.kt	(마리나|요트하버|요트항|ヨットハーバー|マリーナ)$
@@ -48,11 +50,13 @@ News.kt	(시|군)$
 News.kt	(제주|남해서부)
 News.kt	(특별자치도|특별자치시|광역시|특별시)$
 News.kt	[가-힣]
+News.kt	[뱃일] 
 News.kt	^(.*?)(먼바다|앞바다)$
 News.kt	^(.*?)(주의보|경보|예비)$
 News.kt	^(.+?)(?=북부|중부|남부|서부|동부|서해|남해|동해|북쪽|남쪽|서쪽|동쪽|남서쪽|남동쪽|안쪽|바깥|$)
 News.kt	건조
 News.kt	경보
+News.kt	계정 $em
 News.kt	규정
 News.kt	기상
 News.kt	남동쪽
@@ -65,6 +69,7 @@ News.kt	동부
 News.kt	동쪽
 News.kt	동해
 News.kt	레이스
+News.kt	로그인 안 함
 News.kt	먼바다
 News.kt	바깥
 News.kt	보던 곳 $where
@@ -80,8 +85,9 @@ News.kt	안쪽
 News.kt	앞바다
 News.kt	앱 
 News.kt	예비
-News.kt	온라인
+News.kt	옛사진 $it
 News.kt	오프라인
+News.kt	온라인
 News.kt	인천·경기
 News.kt	제주도
 News.kt	주의보
@@ -107,11 +113,13 @@ News.swift	(서해중부|인천|경기)
 News.swift	(시|군)$
 News.swift	(제주|남해서부)
 News.swift	(특별자치도|특별자치시|광역시|특별시)$
+News.swift	[뱃일] 
 News.swift	^(.*?)(먼바다|앞바다)$
 News.swift	^(.*?)(주의보|경보|예비)$
 News.swift	^(.+?)(?=북부|중부|남부|서부|동부|서해|남해|동해|북쪽|남쪽|서쪽|동쪽|남서쪽|남동쪽|안쪽|바깥|$)
 News.swift	건조
 News.swift	경보
+News.swift	계정 
 News.swift	규정
 News.swift	기상
 News.swift	남동쪽
@@ -124,6 +132,7 @@ News.swift	동부
 News.swift	동쪽
 News.swift	동해
 News.swift	레이스
+News.swift	로그인 안 함
 News.swift	먼바다
 News.swift	바깥
 News.swift	보던 곳 
@@ -139,8 +148,9 @@ News.swift	안쪽
 News.swift	앞바다
 News.swift	앱 
 News.swift	예비
-News.swift	온라인
+News.swift	옛사진 \(Photos.oldN)
 News.swift	오프라인
+News.swift	온라인
 News.swift	인천·경기
 News.swift	제주도
 News.swift	주의보
@@ -168,6 +178,28 @@ NewsView.swift	앱
 NewsView.swift	옮긴 글 (허락 필요)
 Noti.kt	^(\\d{1,2})\\s*[:시]?\\s*(\\d{1,2})$
 Noti.swift	^(\\d{1,2})\\s*[:시]?\\s*(\\d{1,2})$
+PForm.kt	개
+PForm.kt	권
+PForm.kt	롤
+PForm.kt	묶음
+PForm.kt	벌
+PForm.kt	병
+PForm.kt	세트
+PForm.kt	장
+PForm.kt	짝
+PForm.kt	켤레
+PForm.kt	통
+PForm.swift	개
+PForm.swift	권
+PForm.swift	롤
+PForm.swift	묶음
+PForm.swift	벌
+PForm.swift	병
+PForm.swift	세트
+PForm.swift	장
+PForm.swift	짝
+PForm.swift	켤레
+PForm.swift	통
 Port.kt	옛 기기용
 Pub.kt	개년
 Pub.kt	개놈
@@ -188,6 +220,7 @@ Pub.kt	씨발
 Pub.kt	씨발놈
 Pub.kt	씨빨
 Pub.kt	자동검사
+Pub.kt	자동검사|심사용
 Pub.kt	좆
 Pub.kt	지랄
 Pub.kt	창녀
@@ -206,6 +239,7 @@ Pub.swift	시발자
 Pub.swift	시발점
 Pub.swift	시발지
 Pub.swift	시발항
+Pub.swift	심사용
 Pub.swift	썅
 Pub.swift	씨발
 Pub.swift	씨발놈
@@ -219,20 +253,25 @@ Ride.kt	[0-9][0-9,.]*\\s*(원|만원|천원|만 원|천 원)
 Ride.swift	[0-9][0-9,.]*\\s*(원|만원|천원|만 원|천 원)
 Settings.kt	한국어
 Settings.swift	한국어
+Setup.kt	한국어
+SetupView.swift	한국어
 Spots.kt	$it 홈포트
 Spots.swift	 홈포트
+Store.kt	^(\\d{1,2})\\s*[:시]\\s*(\\d{2})
+Store.swift	^(\\d{1,2})\\s*[:시]\\s*(\\d{2})
 Stow.kt	상자
 Stow.swift	상자
 Talk.kt	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\u3040-\\u30ff\\u4e00-\\u9fff\\u0400-\\u04ff]+
-VoyList.kt	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\u3040-\\u30ff\\u4e00-\\u9fff\\u0400-\\u04ff]+
-VoyList.swift	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\x{3040}-\\x{30ff}\\x{4e00}-\\x{9fff}\\x{0400}-\\x{04ff}]+
 Talk.kt	는
 Talk.kt	은
 Talk.swift	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\u{3040}-\\u{30ff}\\u{4e00}-\\u{9fff}\\u{0400}-\\u{04ff}]+
 Talk.swift	는
 Talk.swift	은
+VoyList.kt	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\u3040-\\u30ff\\u4e00-\\u9fff\\u0400-\\u04ff]+
+VoyList.swift	[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ\\x{3040}-\\x{30ff}\\x{4e00}-\\x{9fff}\\x{0400}-\\x{04ff}]+
 Welcome.kt	가입
 Welcome.swift	가입
+WxScreen.kt	국립해양조사원
 WxScreen.kt	금
 WxScreen.kt	목
 WxScreen.kt	비 mm
@@ -243,6 +282,7 @@ WxScreen.kt	토
 WxScreen.kt	파고 m
 WxScreen.kt	풍속 kt
 WxScreen.kt	화
+WxView.swift	국립해양조사원
 WxView.swift	금
 WxView.swift	목
 WxView.swift	비 mm
@@ -254,21 +294,3 @@ WxView.swift	토
 WxView.swift	파고 m
 WxView.swift	풍속 kt
 WxView.swift	화
-News.kt	계정 $em
-News.kt	로그인 안 함
-News.kt	[뱃일] 
-News.swift	계정 
-News.swift	로그인 안 함
-News.swift	[뱃일] 
-Setup.kt	한국어
-SetupView.swift	한국어
-Admin.kt	자동검사|심사용
-Pub.kt	자동검사|심사용
-Admin.swift	심사용
-Pub.swift	심사용
-News.kt	옛사진 $it
-News.swift	옛사진 \(Photos.oldN)
-WxScreen.kt	국립해양조사원
-WxView.swift	국립해양조사원
-Store.kt	^(\\d{1,2})\\s*[:시]\\s*(\\d{2})
-Store.swift	^(\\d{1,2})\\s*[:시]\\s*(\\d{2})
