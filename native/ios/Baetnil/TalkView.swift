@@ -850,13 +850,10 @@ private struct TalkCommentForm: View {
     @State private var err = ""
     var body: some View {
         NavigationStack {
-            Form {
-                Section(I18n.t("내용")) {
-                    TextField(I18n.t("댓글을 입력해 주세요"), text: $text, axis: .vertical).lineLimit(4...10).font(.bt(size: 16))
-                    if !err.isEmpty { Text(err).foregroundStyle(Sem.cur.red) }
-                }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FField(label: "내용", v: $text, ph: "댓글을 입력해 주세요", multi: true, rows: 4, err: err)
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .onChange(of: text) { _ in err = "" }
             .navigationTitle(I18n.t("댓글"))
             .navigationBarTitleDisplayMode(.inline)
@@ -884,16 +881,13 @@ private struct TalkReportForm: View {
     @State private var memo = ""
     var body: some View {
         NavigationStack {
-            Form {
-                Text(I18n.t("신고 사유를 선택해 주세요")).foregroundStyle(Sem.cur.muted)
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FormSub(text: "신고 사유를 선택해 주세요")
                 // 옛 openForm pick — 칸이 둘이고 사유가 여섯이라 접어 둔다(누르면 목록)
-                FormPick(label: "사유", opts: Report.REASONS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: why) { why = $0 }
-                    .listRowBackground(Color.clear)
-                Section(I18n.t("추가 내용")) {
-                    TextField(I18n.t("없으면 비워 두세요"), text: $memo, axis: .vertical).lineLimit(3...8).font(.bt(size: 16))
-                }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+                FormPick(label: "사유", opts: Report.REASONS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: why) { why = $0 }.padding(.bottom, 13)
+                FField(label: "추가 내용", v: $memo, ph: "없으면 비워 두세요", multi: true, rows: 3)
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t("글 신고"))
             .navigationBarTitleDisplayMode(.inline)
             // 옛 openForm — 맨 아래 [취소] [신고]

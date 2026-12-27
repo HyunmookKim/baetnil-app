@@ -425,13 +425,11 @@ private struct BpComment: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(I18n.t("해 보셨거나 가 보셨다면 경험을 남겨 주세요")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    TextField("", text: $text, axis: .vertical).lineLimit(4...12)
-                        .font(.bt(size: 16)).textFieldStyle(.oldBox)
-                    if !err.isEmpty { Text(err).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
-                }.padding(16)
+                // 옛 #formBody — #formSub · .frow
+                VStack(alignment: .leading, spacing: 0) {
+                    FormSub(text: "해 보셨거나 가 보셨다면 경험을 남겨 주세요")
+                    FField(label: "내용", v: $text, multi: true, rows: 4, err: err)
+                }.padding(.horizontal, 16).padding(.vertical, 12)
             }
             .onChange(of: text) { _ in err = "" }
             .navigationTitle(I18n.t("댓글"))

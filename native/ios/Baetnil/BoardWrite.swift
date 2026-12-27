@@ -121,14 +121,13 @@ struct CommentWrite: View {
     @State private var err = ""
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                TextField(I18n.t("댓글을 입력해 주세요"), text: $v, axis: .vertical).lineLimit(3...8).font(.bt(size: 16))
-                    .textFieldStyle(.oldBox)
-                if !err.isEmpty { Text(err).font(.bt(size: 12)).foregroundStyle(Sem.cur.red) }
+            // 옛 #formBody — .frow
+            VStack(alignment: .leading, spacing: 0) {
+                FField(label: "내용", v: $v, ph: "댓글을 입력해 주세요", multi: true, rows: 3, err: err)
                 Spacer()
             }
-            .padding(16)
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .onChange(of: v) { _ in err = "" }
             .navigationTitle(I18n.t("댓글"))
             .navigationBarTitleDisplayMode(.inline)
             // 옛 openForm — 맨 아래 [취소] [올리기]

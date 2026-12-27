@@ -13,21 +13,15 @@ struct SupportView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(I18n.t("불편한 점, 이상한 점, 필요한 기능을 알려 주세요")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
-                    Text(I18n.t("문의 유형")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
+                // 옛 #formBody — #formSub · .frow
+                VStack(alignment: .leading, spacing: 0) {
+                    FormSub(text: "불편한 점, 이상한 점, 필요한 기능을 알려 주세요")
                     // 옛 .fpick · .fopt — 넷이라 펼친다 (이름 · 설명)
-                    FoptPick(opts: News.SUPPORT_ASK.map { ($0.v, I18n.t($0.name), I18n.t($0.sub)) }, cur: kind) { kind = $0 }
-                    Text(I18n.t("내용")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
-                    ZStack(alignment: .topLeading) {
-                        if text.isEmpty {
-                            Text(I18n.t("어떤 화면에서 무엇을 하셨을 때 문제가 생겼는지 입력해 주시면 빨리 수정할 수 있습니다"))
-                                .font(.bt(size: 17)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 5).padding(.vertical, 8)
-                        }
-                        TextEditor(text: $text).font(.bt(size: 17)).frame(minHeight: 150).scrollContentBackground(.hidden)
-                    }.padding(6).overlay(RoundedRectangle(cornerRadius: 8).stroke(err ? Sem.cur.red : Color.gray.opacity(0.5), lineWidth: 1))
-                    if err { Text(I18n.t("내용을 입력해 주세요")).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
-                }.padding(16)
+                    FoptPick(label: "문의 유형", opts: News.SUPPORT_ASK.map { ($0.v, I18n.t($0.name), I18n.t($0.sub)) }, cur: kind) { kind = $0 }
+                        .padding(.bottom, 13)
+                    FField(label: "내용", v: $text, ph: "어떤 화면에서 무엇을 하셨을 때 문제가 생겼는지 입력해 주시면 빨리 수정할 수 있습니다", multi: true, rows: 6,
+                           err: err ? I18n.t("내용을 입력해 주세요") : "")
+                }.padding(.horizontal, 16).padding(.vertical, 12)
             }
             .navigationTitle(I18n.t("고객센터"))
             .navigationBarTitleDisplayMode(.inline)

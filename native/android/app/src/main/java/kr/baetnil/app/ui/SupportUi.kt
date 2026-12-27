@@ -51,16 +51,14 @@ fun SupportScreen(where: String, onClose: () -> Unit) {
                         }
     }
     FullPane(t("고객센터"), { onClose() }, foot = { FormFoot("보내기", okGo, { onClose() }) }) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(t("불편한 점, 이상한 점, 필요한 기능을 알려 주세요"), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(t("문의 유형"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+        // 옛 #formBody — #formSub · .frow
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    FormSub("불편한 점, 이상한 점, 필요한 기능을 알려 주세요")
                     // 옛 .fpick · .fopt — 넷이라 펼친다 (이름 · 설명)
-                    FoptPick("", News.SUPPORT_ASK.map { Opt(it.v, it.name, it.sub) }, kind) { kind = it }
-                    Text(t("내용"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-                    OutlinedTextField(text, { text = it; err = false }, Modifier.fillMaxWidth().heightIn(min = 150.dp), minLines = 6,
-                        textStyle = TextStyle(fontSize = 16.sp),
-                        placeholder = { Text(t("어떤 화면에서 무엇을 하셨을 때 문제가 생겼는지 입력해 주시면 빨리 수정할 수 있습니다"), fontSize = 16.sp) }, shape = OldFieldShape, colors = oldFieldColors())
-                    if (err) Text(t("내용을 입력해 주세요"), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                    FoptPick("문의 유형", News.SUPPORT_ASK.map { Opt(it.v, it.name, it.sub) }, kind) { kind = it }
+                    Spacer(Modifier.height(13.dp))
+                    FField("내용", text, { text = it; err = false }, ph = "어떤 화면에서 무엇을 하셨을 때 문제가 생겼는지 입력해 주시면 빨리 수정할 수 있습니다", multi = true, rows = 6,
+                        err = if (err) t("내용을 입력해 주세요") else "")
                     Spacer(Modifier.height(40.dp))
                 }
     }

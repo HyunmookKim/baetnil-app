@@ -840,12 +840,7 @@ private fun TalkComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
     }
     FullPane(t("댓글"), onClose, foot = { FormFoot("올리기", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
-            OutlinedTextField(text, {
-                text = it
-                err = ""
-            }, Modifier.fillMaxWidth(), minLines = 4,
-                label = { Text(t("내용")) }, placeholder = { Text(t("댓글을 입력해 주세요")) }, isError = err.isNotEmpty(),
-                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+            FField("내용", text, { text = it; err = "" }, ph = "댓글을 입력해 주세요", multi = true, rows = 4, err = err)
         }
     }
 }
@@ -870,10 +865,9 @@ private fun TalkReport(po: JsonObject, onClose: () -> Unit, onOk: (JsonObject) -
     }
     FullPane(t("글 신고"), onClose, foot = { FormFoot("신고", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(t("신고 사유를 선택해 주세요"), color = sem.muted)
+            FormSub("신고 사유를 선택해 주세요")
             FormPick("사유", Report.REASONS.map { Opt(it.v, it.name, it.sub) }, why) { why = it }
-            OutlinedTextField(memo, { memo = it }, Modifier.fillMaxWidth(), minLines = 3, label = { Text(t("추가 내용")) },
-                placeholder = { Text(t("없으면 비워 두세요")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+            FField("추가 내용", memo, { memo = it }, ph = "없으면 비워 두세요", multi = true, rows = 3)
         }
     }
 }

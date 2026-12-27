@@ -373,8 +373,7 @@ fun ReportForm(kind: String, target: String, extra: JsonObject = JsonObject(empt
             FormSub("무엇이 문제인지 알려 주세요")
             // 옛 openForm pick — 칸이 둘이고 사유가 여섯이라 접어 둔다(누르면 목록)
             FormPick("사유", Report.REASONS.map { Opt(it.v, it.name, it.sub) }, reason) { reason = it }
-            OutlinedTextField(note, { note = it }, label = { Text(t("설명 (선택)")) }, placeholder = { Text(t("상황 설명")) }, minLines = 3,
-                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+            FField("설명 (선택)", note, { note = it }, ph = "상황 설명", multi = true, rows = 3)
         }
     }
 }
@@ -397,10 +396,9 @@ fun JoinForm(boatId: String, boatName: String, onClose: () -> Unit) {
     }
     FullPane(t("참여 신청@@보내기"), onClose, foot = { FormFoot("신청", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text((if (boatName.isEmpty()) "" else "$boatName — ") + t("선주가 승인하면 배 목록에 나타납니다."), color = LocalSem.current.muted)
-            OutlinedTextField(msg, { msg = it; err = false }, label = { Text(t("선장님께 한마디")) }, placeholder = { Text(t("누구인지, 어떻게 알게 되었는지 입력해 주세요")) },
-                minLines = 4, isError = err, supportingText = { if (err) Text(t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.")) },
-                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+            FormSub((if (boatName.isEmpty()) "" else "$boatName — ") + t("선주가 승인하면 배 목록에 나타납니다."))
+            FField("선장님께 한마디", msg, { msg = it; err = false }, ph = "누구인지, 어떻게 알게 되었는지 입력해 주세요", multi = true, rows = 4,
+                err = if (err) t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.") else "")
         }
     }
 }

@@ -376,13 +376,8 @@ private fun BpComment(onClose: () -> Unit, onOk: (String) -> Unit) {
     }
     FullPane(t("댓글"), onClose, foot = { FormFoot("등록", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
-            Text(t("해 보셨거나 가 보셨다면 경험을 남겨 주세요"), fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.padding(bottom = 8.dp))
-            OutlinedTextField(text, {
-                text = it
-                err = ""
-            }, Modifier.fillMaxWidth(), minLines = 4,
-                label = { Text(t("내용")) }, isError = err.isNotEmpty(),
-                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+            FormSub("해 보셨거나 가 보셨다면 경험을 남겨 주세요")
+            FField("내용", text, { text = it; err = "" }, multi = true, rows = 4, err = err)
         }
     }
 }

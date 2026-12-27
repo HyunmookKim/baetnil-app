@@ -302,16 +302,13 @@ struct ReportForm: View {
     @State private var note = ""
     var body: some View {
         NavigationStack {
-            Form {
-                Text(I18n.t("무엇이 문제인지 알려 주세요")).foregroundStyle(Sem.cur.muted)   // 옛 #formSub
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FormSub(text: "무엇이 문제인지 알려 주세요")
                 // 옛 openForm pick — 칸이 둘이고 사유가 여섯이라 접어 둔다(누르면 목록)
-                FormPick(label: "사유", opts: Report.REASONS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: reason) { reason = $0 }
-                    .listRowBackground(Color.clear)
-                Section(I18n.t("설명 (선택)")) {
-                    TextField(I18n.t("상황 설명"), text: $note, axis: .vertical).lineLimit(3...8).font(.bt(size: 16))
-                }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+                FormPick(label: "사유", opts: Report.REASONS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: reason) { reason = $0 }.padding(.bottom, 13)
+                FField(label: "설명 (선택)", v: $note, ph: "상황 설명", multi: true, rows: 3)
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t("신고하기"))
             // 옛 openForm — 맨 아래 [취소] [보내기]
             .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "보내기", onOk: { send() }, onCancel: onClose) }
@@ -337,14 +334,12 @@ struct JoinForm: View {
     @State private var err = false
     var body: some View {
         NavigationStack {
-            Form {
-                Text((boatName.isEmpty ? "" : boatName + " — ") + I18n.t("선주가 승인하면 배 목록에 나타납니다.")).foregroundStyle(Sem.cur.muted)
-                Section(I18n.t("선장님께 한마디")) {
-                    TextField(I18n.t("누구인지, 어떻게 알게 되었는지 입력해 주세요"), text: $msg, axis: .vertical).lineLimit(4...10).font(.bt(size: 16))
-                    if err { Text(I18n.t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.")).foregroundStyle(Sem.cur.red) }
-                }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FormSub(text: (boatName.isEmpty ? "" : boatName + " — ") + I18n.t("선주가 승인하면 배 목록에 나타납니다."))
+                FField(label: "선장님께 한마디", v: $msg, ph: "누구인지, 어떻게 알게 되었는지 입력해 주세요", multi: true, rows: 4,
+                       err: err ? I18n.t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.") : "")
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t("참여 신청@@보내기"))
             // 옛 openForm — 맨 아래 [취소] [신청]
             .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "신청", onOk: { send() }, onCancel: onClose) }

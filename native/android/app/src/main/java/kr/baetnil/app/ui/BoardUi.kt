@@ -205,9 +205,7 @@ private fun CommentWrite(onClose: () -> Unit, onOk: (String) -> Unit) {
     }
     FullPane(t("댓글"), onClose, foot = { FormFoot("올리기", okGo, onClose) }) {
         Column(Modifier.padding(16.dp)) {
-            OutlinedTextField(v, { v = it; err = "" }, Modifier.fillMaxWidth(), minLines = 3, label = { Text(t("내용")) },
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), placeholder = { Text(t("댓글을 입력해 주세요")) },
-                isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, shape = OldFieldShape, colors = oldFieldColors())
+            FField("내용", v, { v = it; err = "" }, ph = "댓글을 입력해 주세요", multi = true, rows = 3, err = err)
         }
     }
 }

@@ -640,17 +640,19 @@ fun FoptPick(label: String, opts: List<Opt>, cur: String, onPick: (String) -> Un
 // 여러 개 고르기(옛 picks — 「하나 고르기와 생김새를 같게 둔다」)도 같은 단추를 쓴다 — 켜졌는지는 isOn 이 정한다
 @Composable
 fun FoptPickBy(label: String, opts: List<Opt>, isOn: (String) -> Boolean, onPick: (String) -> Unit) {
+    // ★ 옛 앱은 밝은 테마에서 CSS 색을 다 바꿔 그린다 (OldColor) — 고르기 단추도 같이
+    val look = lookOf(Store.theme.collectAsState().value)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         if (label.isNotEmpty()) FLabel(label, Modifier.padding(bottom = 0.dp))   // 옛 .frow label (아래 5px 는 .fpick gap 과 겹친다)
         opts.forEach { o ->
             val on = isOn(o.v)
             Column(Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(9.dp))
-                .background(androidx.compose.ui.graphics.Color(if (on) 0xFF12314A else 0xFF0C1E30))
-                .border(1.dp, androidx.compose.ui.graphics.Color(if (on) 0xFF4AD9FF else 0xFF24486C), androidx.compose.foundation.shape.RoundedCornerShape(9.dp))
+                .background(OldColor.of(if (on) 0x12314A else 0x0C1E30, look))
+                .border(1.dp, OldColor.of(if (on) 0x4AD9FF else 0x24486C, look), androidx.compose.foundation.shape.RoundedCornerShape(9.dp))
                 .clickable { onPick(o.v) }.padding(horizontal = 13.dp, vertical = 11.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(if (o.tr) t(o.name) else o.name, color = androidx.compose.ui.graphics.Color(if (on) 0xFFCFEFFF else 0xFFDFE8F2), fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
-                if (o.sub.isNotEmpty()) Text(t(o.sub), color = androidx.compose.ui.graphics.Color(0xFF8A97A8), fontSize = 12.sp)
+                Text(if (o.tr) t(o.name) else o.name, color = OldColor.of(if (on) 0xCFEFFF else 0xDFE8F2, look), fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+                if (o.sub.isNotEmpty()) Text(t(o.sub), color = OldColor.of(0x8A97A8, look), fontSize = 12.sp)
             }
         }
     }
@@ -659,23 +661,24 @@ fun FoptPickBy(label: String, opts: List<Opt>, isOn: (String) -> Boolean, onPick
 // 옛 #formSub — 창 제목 밑 설명 줄 (#8a97a8 12.5px, 아래 6px)
 @Composable
 fun FormSub(text: String) {
-    Text(t(text), Modifier.fillMaxWidth().padding(bottom = 6.dp), fontSize = 12.5.sp, color = androidx.compose.ui.graphics.Color(0xFF8A97A8))
+    Text(t(text), Modifier.fillMaxWidth().padding(bottom = 6.dp), fontSize = 12.5.sp, color = OldColor.of(0x8A97A8, lookOf(Store.theme.collectAsState().value)))
 }
 
 // 옛 .frow label — 칸 이름은 칸 위에 (#8ab4d8 12.5px, 아래 5px)
 @Composable
 fun FLabel(text: String, mod: Modifier = Modifier.padding(bottom = 5.dp)) {
-    Text(t(text), mod, fontSize = 12.5.sp, color = androidx.compose.ui.graphics.Color(0xFF8AB4D8))
+    Text(t(text), mod, fontSize = 12.5.sp, color = OldColor.of(0x8AB4D8, lookOf(Store.theme.collectAsState().value)))
 }
 
 // ★ 옛 openForm 의 글 칸 (.frow input · textarea) — 칸 이름 위 · 바탕 #0c1e30 · 테두리 #24486c(누르면 #4ad9ff, 틀리면 .frow.bad 빨강) ·
 //   모서리 8 · 글자 #dfe8f2 16px · 안쪽 11×12 · 칸 사이 13px. 틀린 말(.ferr)은 칸 밑 12.5px 빨강.
-//   테마와 상관없이 이 색이다 (옛 CSS 에 테마별 .frow 규칙이 없다)
+//   밝은 테마는 옛 앱처럼 이 색들을 바꿔 그린다 (OldColor)
 @Composable
 fun FField(label: String, v: String, onV: (String) -> Unit, ph: String = "", multi: Boolean = false, rows: Int = 3, err: String = "",
            num: Boolean = false, max: Int = 0, mod: Modifier = Modifier, phRaw: Boolean = false) {
     var focus by remember { mutableStateOf(false) }
-    val C = androidx.compose.ui.graphics.Color
+    val look = lookOf(Store.theme.collectAsState().value)
+    fun C(x: Long) = OldColor.of((x and 0xFFFFFF).toInt(), look)
     val shp = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
     Column(mod.fillMaxWidth().padding(bottom = 13.dp)) {
         if (label.isNotEmpty()) FLabel(label)

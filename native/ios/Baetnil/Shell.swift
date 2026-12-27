@@ -694,13 +694,13 @@ struct FormFoot: View {
 struct FormSub: View {
     let text: String
     var body: some View {
-        Text(I18n.t(text)).font(.bt(size: 12.5)).foregroundStyle(Color(hex: 0x8A97A8)).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 6)
+        Text(I18n.t(text)).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 6)
     }
 }
 // 옛 .frow label — 칸 이름은 칸 위에 (#8ab4d8 12.5px)
 struct FLabel: View {
     let text: String
-    var body: some View { Text(I18n.t(text)).font(.bt(size: 12.5)).foregroundStyle(Color(hex: 0x8AB4D8)) }
+    var body: some View { Text(I18n.t(text)).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8AB4D8, Store.shared.theme)) }
 }
 // ★ 옛 openForm 의 글 칸 (.frow input · textarea) — 칸 이름 위(아래 5px) · 바탕 #0c1e30 · 테두리 #24486c(누르면 #4ad9ff, 틀리면 .frow.bad 빨강) ·
 //   모서리 8 · 글자 #dfe8f2 16px · 안쪽 11×12 · 칸 사이 13px. 틀린 말(.ferr)은 칸 밑 12.5px 빨강. 테마와 상관없이 이 색이다
@@ -714,20 +714,20 @@ struct FField: View {
             if !label.isEmpty { FLabel(text: label) }
             ZStack(alignment: .topLeading) {
                 // 자리 글은 브라우저 기본(darkGray)
-                if v.isEmpty && !ph.isEmpty { Text(I18n.t(ph)).font(.bt(size: 16)).foregroundStyle(Color(hex: 0xA9A9A9)).allowsHitTesting(false) }
+                if v.isEmpty && !ph.isEmpty { Text(I18n.t(ph)).font(.bt(size: 16)).foregroundStyle(OldColor.of(0xA9A9A9, Store.shared.theme)).allowsHitTesting(false) }
                 if multi {
                     TextField("", text: $v, axis: .vertical).lineLimit(rows...Swift.max(rows, 12))
-                        .font(.bt(size: 16)).foregroundStyle(Color(hex: 0xDFE8F2)).tint(Color(hex: 0xDFE8F2)).focused($on)
+                        .font(.bt(size: 16)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme)).tint(OldColor.of(0xDFE8F2, Store.shared.theme)).focused($on)
                 } else {
                     TextField("", text: $v).keyboardType(num ? .decimalPad : .default)
-                        .font(.bt(size: 16)).foregroundStyle(Color(hex: 0xDFE8F2)).tint(Color(hex: 0xDFE8F2)).focused($on)
+                        .font(.bt(size: 16)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme)).tint(OldColor.of(0xDFE8F2, Store.shared.theme)).focused($on)
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 11)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color(hex: 0x0C1E30)))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(hex: !err.isEmpty ? 0xE4756A : (on ? 0x4AD9FF : 0x24486C)), lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 8).fill(OldColor.of(0x0C1E30, Store.shared.theme)))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OldColor.of(!err.isEmpty ? 0xE4756A : (on ? 0x4AD9FF : 0x24486C, Store.shared.theme)), lineWidth: 1))
             .onChange(of: v) { x in if max > 0 && x.count > max { v = String(x.prefix(max)) } }
-            if !err.isEmpty { Text(err).font(.bt(size: 12.5)).foregroundStyle(Color(hex: 0xE4756A)) }
+            if !err.isEmpty { Text(err).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, Store.shared.theme)) }
         }
         .padding(.bottom, 13)
     }
@@ -747,13 +747,13 @@ struct FoptPick: View {
                 let on = isOn?(o.0) ?? (o.0 == cur)
                 Button { pick(o.0) } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(o.1).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(Color(hex: on ? 0xCFEFFF : 0xDFE8F2))
-                        if !o.2.isEmpty { Text(o.2).font(.bt(size: 12)).foregroundStyle(Color(hex: 0x8A97A8)) }
+                        Text(o.1).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(on ? 0xCFEFFF : 0xDFE8F2, Store.shared.theme))
+                        if !o.2.isEmpty { Text(o.2).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme)) }
                     }
                     .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
                     .padding(.horizontal, 13).padding(.vertical, 11)
-                    .background(RoundedRectangle(cornerRadius: 9).fill(Color(hex: on ? 0x12314A : 0x0C1E30)))
-                    .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color(hex: on ? 0x4AD9FF : 0x24486C), lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 9).fill(OldColor.of(on ? 0x12314A : 0x0C1E30, Store.shared.theme)))
+                    .overlay(RoundedRectangle(cornerRadius: 9).stroke(OldColor.of(on ? 0x4AD9FF : 0x24486C, Store.shared.theme), lineWidth: 1))
                     .contentShape(Rectangle())
                 }.buttonStyle(.plain)
             }
