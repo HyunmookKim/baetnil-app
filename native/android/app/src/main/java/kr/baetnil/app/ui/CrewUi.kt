@@ -499,7 +499,7 @@ private fun MemberEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
     FullPane(m.name, onClose, foot = { FormFoot("저장", { Crew.assignRank(b, m.uid, role)?.let { Store.saveBoat(it) }; onClose() }, onClose,
         delText = "내보내기", onDel = delGo) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(t("이 사람의 등급"), fontSize = 13.sp, color = LocalSem.current.muted)
+            FormSub("이 사람의 등급")
             FoptPick("등급", rankOpts(b), role) { role = it }
         }
     }

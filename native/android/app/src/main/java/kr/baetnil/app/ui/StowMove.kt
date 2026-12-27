@@ -451,7 +451,7 @@ fun MvAskBox(lid: String, boxes: List<JsonObject>, items: List<JsonObject>, lock
     // 옛 mvAskBox openForm — 화면 전체, 고르기는 .fopt, 맨 아래 [취소] [추가]
     FullPane(t("어디에 넣을까요"), onClose, foot = { FormFoot("추가", { onClose(); StowMv.mvDo(v, lid, items, lockers) }, onClose) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(I18n.tsub("{locker} 안에 상자가 있습니다.", mapOf("locker" to t(l?.s("label") ?: ""))), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FormSub(I18n.tsub("{locker} 안에 상자가 있습니다.", mapOf("locker" to t(l?.s("label") ?: ""))))   // 옛 #formSub
             FoptPick("", opts.map { (k, name, sub) -> Opt(k, name, sub, tr = false) }, v) { v = it }
         }
     }

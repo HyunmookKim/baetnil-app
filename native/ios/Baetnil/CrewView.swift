@@ -599,7 +599,7 @@ private struct MemberEdit: View {
         NavigationStack {
             // 옛 editMember openForm — sub 「이 사람의 등급」 · 「등급」(.fopt, 칸 하나라 펼친다) · 맨 아래 [내보내기] [취소] [저장]
             Form {
-                Text(I18n.t("이 사람의 등급")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                FormSub(text: "이 사람의 등급")
                 FoptPick(label: "등급", opts: rankOpts(b).map { ($0.v, $0.name, $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, cur: role) { role = $0 }
                     .listRowBackground(Color.clear)
             }

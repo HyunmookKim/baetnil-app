@@ -121,8 +121,9 @@ private fun IntroWrite(b: JsonObject, intro: List<JsonObject>, onClose: () -> Un
     }
     // 옛 editIntro openForm — 맨 아래 [취소] [저장]
     FullPane(t("배 소개글"), onClose, foot = { FormFoot("저장", { ok() }, onClose, enabled = !busy) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(t("내용"), fontSize = 13.sp, color = sem.muted)
+        // 옛 #formBody — .frow
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            FLabel("내용")
             RichEdit(doc, t("배 소개, 연혁, 자랑거리를 자유롭게 쓰세요"))
             if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
         }

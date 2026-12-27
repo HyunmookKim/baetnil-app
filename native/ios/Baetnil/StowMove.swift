@@ -450,7 +450,7 @@ struct MvAskBox: View {
             // 옛 mvAskBox openForm — 고르기는 .fopt, 맨 아래 [취소] [추가]
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(I18n.tsub("{locker} 안에 상자가 있습니다.", ["locker": lname])).foregroundStyle(Sem.cur.muted)
+                    FormSub(text: I18n.tsub("{locker} 안에 상자가 있습니다.", ["locker": lname]))   // 옛 #formSub
                     FoptPick(opts: opts, cur: cur) { v = $0 }
                 }.padding(16)
             }

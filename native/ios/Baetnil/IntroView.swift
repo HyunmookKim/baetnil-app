@@ -125,7 +125,7 @@ private struct IntroWrite: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    FLabel(text: "내용")
                     RichEdit(doc: doc, placeholder: I18n.t("배 소개, 연혁, 자랑거리를 자유롭게 쓰세요"))
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                 }.padding(.horizontal, 16)

@@ -242,13 +242,12 @@ struct ShFormSheet: View {
     @State private var st = "wall"
     var body: some View {
         NavigationStack {
-            Form {
-                Text(I18n.t("도형은 그림일 뿐이라 물품이나 수납칸에는 영향이 없습니다.")).font(.footnote).foregroundStyle(.secondary)
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FormSub(text: "도형은 그림일 뿐이라 물품이나 수납칸에는 영향이 없습니다.")
                 // 옛 shMenu openForm — 「모양」 고르기(.fopt 다섯)
                 FoptPick(label: "모양", opts: ["wall", "part", "dash", "warn", "note"].map { ($0, I18n.t(SH_NAME[$0] ?? ""), "") }, cur: st) { st = $0 }
-                    .listRowBackground(Color.clear)
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t("도형 수정")).navigationBarTitleDisplayMode(.inline)
             // 맨 아래 [도형 삭제] [취소] [저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {

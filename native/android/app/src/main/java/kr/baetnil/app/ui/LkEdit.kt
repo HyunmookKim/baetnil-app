@@ -228,8 +228,9 @@ fun ShForm(sh: JsonObject, onDel: () -> Unit, onDone: (String?) -> Unit) {
     var st by remember { mutableStateOf(sh.s("s")?.takeIf { it in SH_STYLES } ?: "wall") }
     // 옛 shMenu openForm — sub · 「모양」 고르기(.fopt 다섯) · 맨 아래 [도형 삭제] [취소] [저장]
     FullPane(t("도형 수정"), { onDone(null) }, foot = { FormFoot("저장", { onDone(st) }, { onDone(null) }, delText = "도형 삭제", onDel = onDel) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("도형은 그림일 뿐이라 물품이나 수납칸에는 영향이 없습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+        // 옛 #formBody — #formSub · .fpick
+        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            FormSub("도형은 그림일 뿐이라 물품이나 수납칸에는 영향이 없습니다.")
             FoptPick("모양", listOf("wall" to "벽", "part" to "칸막이", "dash" to "점선", "warn" to "주의", "note" to "표시").map { (id, l) -> Opt(id, l) }, st) { st = it }
         }
     }
