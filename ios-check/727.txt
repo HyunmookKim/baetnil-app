@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #727
+결과: failure
+커밋: 8f57a74 iOS build check
+시작: 2026-12-27T07:08:19Z · 끝: 2026-12-27T07:23:22Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52073049199
+
+── 작업: build → cancelled
+
