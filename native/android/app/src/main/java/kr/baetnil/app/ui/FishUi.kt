@@ -162,7 +162,8 @@ fun FishRows(o: JsonObject, lid: String, edit: Boolean, set: (JsonObject) -> Uni
             Text(t("어종을 누르면 한 마리씩 추가 · 오른쪽 칸은 가장 큰 것의 길이(cm)"), fontSize = 12.sp, color = sem.muted)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Fish.SPECIES.forEach { x -> AssistChip({ if (x == "기타") other = true else add(x) }, { Text(t(x) + if (x == "기타") " " + t("직접") else "") }) }
+            // 옛 .tchip (마지막 규칙 — .tab 과 같은 모양) — 미끼 · 채비와 같다
+            Fish.SPECIES.forEach { x -> OldFilter(false, { if (x == "기타") other = true else add(x) }, { Text(t(x) + if (x == "기타") " " + t("직접") else "") }) }
         }
         cs.forEach { c ->
             val cid = c.s("id") ?: return@forEach

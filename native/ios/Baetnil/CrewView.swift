@@ -34,7 +34,7 @@ struct CrewTabs: View {
                             } else if k == "board" && !Perm.can(b, "board", "view") {
                                 Say.tell(I18n.t("게시판을 볼 권한이 없습니다"))
                             } else { onOpen(k) }
-                        }.buttonStyle(.mr)
+                        }.buttonStyle(OldTab(on: false, look: Store.shared.theme))   // 옛 boatHead .bsubs .tab
                     }
                 }
             }

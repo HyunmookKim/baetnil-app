@@ -43,7 +43,8 @@ fun CrewTabs(b: JsonObject, onOpen: (String) -> Unit) {
     if (list.isEmpty()) return
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         list.forEach { (k, n, _) ->
-            AssistChip({
+            // 옛 boatHead .bsubs .tab
+            OldFilter(false, onClick = {
                 // 옛 앱 openMyTasks — 볼 권한이 없으면 열지 않고 말해 준다
                 if (k == "tasks" && !Perm.can(b, "task", "view")) Say.tell(t("할 일을 볼 권한이 없습니다"))
                 // 옛 앱 openRoster · openRanks — 볼(쓸) 권한이 없으면 열지 않고 말해 준다
@@ -51,7 +52,7 @@ fun CrewTabs(b: JsonObject, onOpen: (String) -> Unit) {
                 else if (k == "ranks" && !Perm.can(b, "ranks", "write")) Say.tell(t("등급을 설정할 권한이 없습니다"))
                 else if (k == "board" && !Perm.can(b, "board", "view")) Say.tell(t("게시판을 볼 권한이 없습니다"))
                 else onOpen(k)
-            }, { Text(t(n)) })
+            }, label = { Text(t(n)) })
         }
     }
 }

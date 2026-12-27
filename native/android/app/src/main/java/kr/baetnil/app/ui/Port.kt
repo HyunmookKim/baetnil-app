@@ -221,8 +221,9 @@ fun BoatInfo(boatId: String, onNew: () -> Unit = {}, onJoin: () -> Unit = {}, on
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // 옛 boatHead — 기본정보 · 제원 · … (제원은 그 배의 칸 편집기, SpecUi.kt)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip({ crew = "spec" }, { Text(t("제원")) })
-                AssistChip({ crew = "intro" }, { Text(t("배 소개")) })
+                // 옛 boatHead .bsubs .tab — 기본정보(지금 화면) · 제원 · 배 소개
+                OldFilter(false, { crew = "spec" }, { Text(t("제원")) })
+                OldFilter(false, { crew = "intro" }, { Text(t("배 소개")) })
             }
             CrewTabs(b) { crew = it }
             BoatText(b, "name", "이름", "예: 여수 Sunshine", locked) { field("name", JsonPrimitive(it)) }
