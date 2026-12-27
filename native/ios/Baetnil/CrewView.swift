@@ -255,10 +255,8 @@ private struct RosterEdit: View {
             .onChange(of: awayTo) { _ in errAway = "" }
             .navigationTitle(m.name)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onClose() } }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) { save() } }
-            }
+            // 옛 openForm — 맨 아래 [취소] [저장]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "저장", onOk: { save() }, onCancel: { onClose() }) }
         }
     }
     private func bad(_ s: String) -> Bool { !s.isEmpty && s.range(of: "^\\d{4}-\\d{2}-\\d{2}$", options: .regularExpression) == nil }
@@ -646,9 +644,8 @@ struct JoinByCode: View {
         .onChange(of: code) { _ in errCode = "" }
         .onChange(of: msg) { _ in errMsg = "" }
         .navigationTitle(I18n.t("참여 코드로 신청"))
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) { Button(I18n.t("신청")) { send() } }
-        }
+        // 옛 joinByCode openForm — 맨 아래 [취소] [신청]
+        .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "신청", onOk: { send() }, onCancel: onClose) }
     }
     private func send() {
         let c = code.trimmingCharacters(in: .whitespacesAndNewlines)

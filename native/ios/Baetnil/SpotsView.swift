@@ -620,10 +620,8 @@ private struct BerthReportForm: View {
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("정박지 신고"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("신고")) { onOk(why) } }
-            }
+            // 옛 openForm — 맨 아래 [취소] [신고]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "신고", onOk: { onOk(why) }, onCancel: onClose) }
         }
     }
 }

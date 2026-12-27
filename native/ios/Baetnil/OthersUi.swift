@@ -323,10 +323,8 @@ struct ReportForm: View {
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("신고하기"))
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("보내기")) { send() } }
-            }
+            // 옛 openForm — 맨 아래 [취소] [보내기]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "보내기", onOk: { send() }, onCancel: onClose) }
         }
     }
     private func send() {
@@ -358,10 +356,8 @@ struct JoinForm: View {
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("참여 신청@@보내기"))
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("신청")) { send() } }
-            }
+            // 옛 openForm — 맨 아래 [취소] [신청]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "신청", onOk: { send() }, onCancel: onClose) }
         }
     }
     private func send() {

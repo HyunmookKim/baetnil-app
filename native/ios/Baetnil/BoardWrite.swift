@@ -131,10 +131,8 @@ struct CommentWrite: View {
             .padding(16)
             .navigationTitle(I18n.t("댓글"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("올리기")) { ok() } }
-            }
+            // 옛 openForm — 맨 아래 [취소] [올리기]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "올리기", onOk: { ok() }, onCancel: onClose) }
         }
     }
     private func ok() {

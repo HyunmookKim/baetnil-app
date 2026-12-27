@@ -860,10 +860,8 @@ private struct TalkCommentForm: View {
             .onChange(of: text) { _ in err = "" }
             .navigationTitle(I18n.t("댓글"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("올리기")) { ok() } }
-            }
+            // 옛 openForm — 맨 아래 [취소] [올리기]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "올리기", onOk: { ok() }, onCancel: onClose) }
         }
     }
     private func ok() {
@@ -909,10 +907,8 @@ private struct TalkReportForm: View {
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("글 신고"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("신고")) { ok() } }
-            }
+            // 옛 openForm — 맨 아래 [취소] [신고]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "신고", onOk: { ok() }, onCancel: onClose) }
         }
     }
     private func ok() {
