@@ -1,0 +1,306 @@
+diff --git a/tests/e2e_runner.js b/tests/e2e_runner.js
+index ad0c0fc..36cde94 100644
+--- a/tests/e2e_runner.js
++++ b/tests/e2e_runner.js
+@@ -812,2 +812,66 @@
+   });
++  // ★ 5.74 — 내보낸 회원이 되살아나던 것 (사장님: 「내보내기 했는데 왜 다시 회원으로 들어와 있지?」)
++  //   진짜 서버에서 계정 둘로 본다: 받기 → B 에게 배가 보임 → 내보내기 → 서버 명단에 없음 → 옛 명단을 든 기기가 저장해도 안 살아남 → B 는 못 봄
++  async function serverBoat(){ var L = await window.__myBoats(); return (L || []).find(function(x){ return String(x.id) === S.boat; }) || null; }
++  async function boatHere(){
++    await until(function(){ return boats.some(function(b){ return String(b.id) === S.boat; }); }, 40000, '클라우드에서 배 받아옴');
++    if(String(currentBoatId) !== S.boat) await switchBoat(S.boat);
++    unlock(); await sleep(4000);
++  }
++  step('A — 참여 신청 수락', async function(){
++    await signOut(); await emailLogin(S.a, false); await boatHere();
++    var L = await window.__invites.pending(S.boat);
++    var v = (L || []).find(function(x){ return String(x.uid) === S.b.uid; });
++    if(!v) throw new Error('B 의 신청이 안 보임');
++    approveJoin(v.id, v.uid, '자동검사B'); await sleep(500); formOk();
++    var t0 = Date.now(), sb = null;
++    while(Date.now() - t0 < 30000){ sb = await serverBoat(); if(sb && sb.members[S.b.uid]) break; await sleep(1500); }
++    if(!sb || !sb.members[S.b.uid]) throw new Error('서버 명단에 B 가 안 들어감');
++  });
++  step('B — 받아 준 배가 보이는가', async function(){
++    await signOut(); await emailLogin(S.b, false); await boatHere();
++    if(await window.__boatDenied(S.boat)) throw new Error('회원인데 서버가 거절');
++    S.old = JSON.stringify(curBoat()); keep(S);          // B 기기에 남은 옛 명단 (아래에서 쓴다)
++  });
++  step('A — B 내보내기 · 서버 명단에서 정말 지워지는가', async function(){
++    await signOut(); await emailLogin(S.a, false); await boatHere();
++    var b = curBoat(), was = b.members[S.b.uid];
++    if(!was) throw new Error('A 기기 명단에 B 가 없음');
++    await removeMemberUI(S.b.uid);
++    var sb = null, t0 = Date.now();
++    while(Date.now() - t0 < 30000){ sb = await serverBoat(); if(sb && !sb.members[S.b.uid]) break; await sleep(1500); }
++    if(!sb) throw new Error('서버 배를 못 읽음');
++    if(sb.members[S.b.uid] || (sb.memberNames || {})[S.b.uid]) throw new Error('서버 명단에 아직 있음');
++    if(!sb.members[S.a.uid]) throw new Error('선주가 명단에서 사라짐');
++    // 옛 명단을 든 다른 기기 흉내 — 도장 없이 B 가 들어 있는 채로 저장하고 다시 받아온다
++    b = curBoat(); b.members[S.b.uid] = was; b.memAt = {};
++    if(!(await saveBoatCloud(b, true))) throw new Error('저장 실패');
++    sb = await serverBoat();
++    if(sb.members[S.b.uid]) throw new Error('옛 기기가 저장하자 되살아남');
++    b.members[S.b.uid] = was; b.memAt = {};
++    await mergeCloudBoats();
++    if(curBoat().members[S.b.uid]) throw new Error('받아오자 기기 명단에 되살아남');
++    await shot('32b-removed');
++  });
++  step('A — 삭제한 등급 · 비운 제원이 되살아나지 않는가', async function(){
++    unlock(); var b = curBoat(), r = addRank(b, '검사등급');
++    setBoatSpec('engine', '검사엔진');
++    if(!r || !(await saveBoatCloud(b, true))) throw new Error('등급 저장 실패');
++    var sb = await serverBoat();
++    if(!sb.ranks[r.id] || sb.spec.engine !== '검사엔진') throw new Error('서버에 안 올라감');
++    delRank(b, r.id); setBoatSpec('engine', '');
++    if(!(await saveBoatCloud(b, true))) throw new Error('저장 실패');
++    await mergeCloudBoats(); sb = await serverBoat();
++    if(sb.ranks[r.id] || curBoat().ranks[r.id]) throw new Error('삭제한 등급이 남음');
++    if(sb.spec.engine || curBoat().spec.engine) throw new Error('비운 제원이 남음');
++  });
++  step('B — 내보낸 뒤에는 배 기록을 볼 수 없는가', async function(){
++    await signOut(); await emailLogin(S.b, false); await sleep(4000);
++    if(await serverBoat()) throw new Error('서버가 아직 배를 내줌');
++    if(!(await window.__boatDenied(S.boat))) throw new Error('서버가 배 읽기를 거절하지 않음');
++    if(!boats.some(function(x){ return String(x.id) === S.boat; })) boats.push(JSON.parse(S.old));
++    await mergeCloudBoats();
++    if(boats.some(function(x){ return String(x.id) === S.boat; })) throw new Error('이 기기에 배가 남아 있음');
++    delete S.old; keep(S);
++  });
+   step('B — A 의 글 신고', async function(){
+diff --git a/tests/jptermtest.js b/tests/jptermtest.js
+index 334f54a..a8ac3cd 100644
+--- a/tests/jptermtest.js
++++ b/tests/jptermtest.js
+@@ -46,3 +46,3 @@ T('①-5 때를 가리키는 「出港前」은 그대로 남아 있다 (다 갈
+ // ── ② 계류지
+-T('②-1 ★ 「停泊地」가 남아 있지 않다', src.indexOf('停泊地') < 0,
++T('②-1 ★ 「停泊地」가 남아 있지 않다', src.replace(/元停泊地/g,'').indexOf('停泊地') < 0,
+   (src.match(/[^\n]{0,60}停泊地[^\n]{0,40}/) || [''])[0]);
+diff --git a/www/index.html b/www/index.html
+index cd013cf..5acf9dc 100644
+--- a/www/index.html
++++ b/www/index.html
+@@ -3314,3 +3314,3 @@ const I18N = {
+     '내 정비 기록에 「정비 절차」를 입력하고 공개를 켜면 여기에 표시됩니다.':'To show yours here, add Steps to a maintenance record and turn on sharing.',
+-    '위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰」를 켜면 여기에 표시됩니다.':'Use the + Product review button above to write the first one. Turn on Product reviews in Boat visibility to show them here.',
++    '위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰 · 배 리뷰」를 켜면 여기에 표시됩니다.':'Use the button above to write the first review. Turn on “Product reviews · boat reviews” in Boat visibility to show it here.',
+     '배 공개 설정에서 「항해일지」를 켜면 여기에 표시됩니다.':'Turn on Logbook in Boat visibility to show it here.',
+@@ -4886,2 +4886,3 @@ const I18N = {
+     '배 이름 · 항구 · 제조사 · 모델로 찾기':'Search by boat name, port, builder or model',
++    '제조사 · 모델로 찾기':'Search by builder or model',
+     '배 이름을 입력해 주세요.':'Enter the boat\'s name.',
+@@ -6994,3 +6995,3 @@ const I18N = {
+     '내 정비 기록에 「정비 절차」를 입력하고 공개를 켜면 여기에 표시됩니다.':'Заполните поле «Порядок работ» в своей записи о ТО и включите публикацию — запись появится здесь.',
+-    '위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰」를 켜면 여기에 표시됩니다.':'Нажмите кнопку выше и оставьте первый отзыв. Включите «Отзывы о товарах · отзывы о судах» в разделе «Публикация судна» — и отзывы появятся здесь.',
++    '위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰 · 배 리뷰」를 켜면 여기에 표시됩니다.':'Нажмите кнопку выше и оставьте первый отзыв. Включите «Отзывы о товарах · отзывы о судах» в разделе «Публикация судна» — и отзывы появятся здесь.',
+     '배 공개 설정에서 「항해일지」를 켜면 여기에 표시됩니다.':'Включите «Судовой журнал» в разделе «Публикация судна» — и он появится здесь.',
+@@ -8565,2 +8566,3 @@ const I18N = {
+     '배 이름 · 항구 · 제조사 · 모델로 찾기':'Поиск по названию, порту, верфи или модели',
++    '제조사 · 모델로 찾기':'Поиск по верфи или модели',
+     '배 이름을 입력해 주세요.':'Введите название судна.',
+@@ -10685,3 +10687,3 @@ const I18N = {
+     '내 정비 기록에 「정비 절차」를 입력하고 공개를 켜면 여기에 표시됩니다.':'ご自分の整備記録に「整備手順」を入力して公開をオンにすると、ここに表示されます。',
+-    '위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰」를 켜면 여기에 표시됩니다.':'上のボタンから最初のレビューを書いてみましょう。船の公開設定で「パーツレビュー」をオンにすると、ここに表示されます。',
++    '위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰 · 배 리뷰」를 켜면 여기에 표시됩니다.':'上のボタンから最初のレビューを書いてみましょう。船の公開設定で「パーツレビュー・船のレビュー」をオンにすると、ここに表示されます。',
+     '배 공개 설정에서 「항해일지」를 켜면 여기에 표시됩니다.':'船の公開設定で「航海日誌」をオンにすると、ここに表示されます。',
+@@ -12282,2 +12284,3 @@ const I18N = {
+     '배 이름 · 항구 · 제조사 · 모델로 찾기':'船名・港・メーカー・モデルで検索',
++    '제조사 · 모델로 찾기':'メーカー・モデルで検索',
+     '배 이름을 입력해 주세요.':'船名を入力してください。',
+@@ -20398,2 +20401,3 @@ function delRank(b, id){
+   delete b.ranks[id];
++  memStamp(b, id, true);
+   // 이 등급이던 사람은 맨 아래 등급으로 내린다 — 아무 등급도 없으면 앱이 막힌다
+@@ -20402,3 +20406,3 @@ function delRank(b, id){
+   Object.keys(b.members || {}).forEach(uid=>{
+-    if(String(b.members[uid]) === String(id)) b.members[uid] = last.id;
++    if(String(b.members[uid]) === String(id)){ b.members[uid] = last.id; memStamp(b, uid, false); }
+   });
+@@ -20433,2 +20437,3 @@ function assignRank(b, uid, rankId){
+   b.members[uid] = r.id;
++  memStamp(b, uid, false);
+   return r;
+@@ -22131,4 +22136,3 @@ async function renderTalk(){
+         ? `<div class="mrnone" style="text-align:left">${esc(t('「도움됐어요」를 많이 받은 순서입니다. 아주 오래된 글은 여기에 표시되지 않을 수 있습니다.'))}</div>` : '')
+-    + `<div class="mrrow" style="justify-content:flex-end;padding:8px 12px">
+-        <button class="mrbtn ok edt" onclick="writeTalk()">${esc(t('글쓰기'))}</button></div>`
++    // 5.74 — 「글쓰기」 버튼은 오른쪽 아래 「+ 글쓰기」 하나만 (둘이 같이 떠 있었다)
+     + (rows || `<div class="mrnone">${esc(t('아직 글이 없습니다. 첫 글을 써 보세요.'))}</div>`)
+@@ -23607,2 +23611,3 @@ async function openExplore(biz){
+                review: t('제품 · 제조사 · 종류로 찾기'),
++               boatrv: t('제조사 · 모델로 찾기'),
+                boat:   t('배 이름 · 항구 · 제조사 · 모델로 찾기') };
+@@ -23727,3 +23732,3 @@ function expRowsHtml(){
+             : ((kind === 'review' || kind === 'boatrv')
+-                ? esc(t('위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰」를 켜면 여기에 표시됩니다.'))
++                ? esc(t('위에 있는 쓰기 버튼으로 첫 리뷰를 남겨 보세요. 배 공개 설정에서 「제품 리뷰 · 배 리뷰」를 켜면 여기에 표시됩니다.'))
+                 : esc(t('배 공개 설정에서 「항해일지」를 켜면 여기에 표시됩니다.')))}</div>`);
+@@ -23763,3 +23768,3 @@ function expRowsHtml(){
+                    r.work && tsub('소요 시간 {v}', { v: durText(r.work) || r.work })]
+-                  .filter(Boolean).join(' · ');
++                  .filter((x, i, a) => x && a.indexOf(x) === i).join(' · ');   // 5.74 — 장비 이름과 종류가 같으면 한 번만
+       return `<div class="fleet" onclick="expOpen('${jsq(b.id)}','maint','${jsq(String(r.id))}')">
+@@ -25131,2 +25136,43 @@ function memberRows(b){
+ }
++// ★★★ 5.74 — 내보낸 사람·삭제한 등급이 되살아나던 것 (사장님: 「내보내기 했는데 왜 다시 회원으로 들어와 있지?」)
++//   클라우드에는 「합쳐서 저장」(merge) 으로 올라간다. 지도(map)에서 빠진 칸은 그 방식으로는 지워지지 않는다 —
++//   그래서 내보낸 사람이 서버 명단에 남고, 받아올 때마다 다시 회원이 됐다.
++//   ★ 그래서 누가 언제 바뀌었는지를 memAt 에 적는다. 양수 = 내보냈다(등급은 삭제했다), 음수 = 넣었다·등급을 바꿨다.
++//     숫자는 그 일이 있었던 때라, 두 기기의 명단이 다르면 나중 것이 맞다.
++function memStamp(b, id, gone){
++  if(!b.memAt) b.memAt = {};
++  const n = Math.max(Date.now(), Math.abs(Number(b.memAt[id]) || 0) + 1);
++  b.memAt[id] = gone ? n : -n;
++}
++// 이 기기의 명단(b)을 클라우드 명단(cb)과 맞춘다. b 를 고친다.
++function memMerge(b, cb){
++  if(!b || !cb) return b;
++  const LA = b.memAt || {}, CA = cb.memAt || {}, at = {};
++  new Set(Object.keys(LA).concat(Object.keys(CA))).forEach(k => {
++    const l = Number(LA[k]) || 0, c = Number(CA[k]) || 0;
++    at[k] = Math.abs(l) > Math.abs(c) ? l : c;
++  });
++  const LM = b.members || {}, CM = cb.members || {}, mem = {};
++  new Set(Object.keys(CM).concat(Object.keys(LM))).forEach(u => {
++    if((at[u] || 0) > 0) return;                       // 내보낸 사람
++    const 내것 = Math.abs(Number(LA[u]) || 0) > Math.abs(Number(CA[u]) || 0);
++    const v = 내것 ? (LM[u] || CM[u]) : (CM[u] || LM[u]);
++    if(v) mem[u] = v;
++  });
++  const nm = Object.assign({}, cb.memberNames || {}, b.memberNames || {});
++  Object.keys(nm).forEach(u => { if((at[u] || 0) > 0) delete nm[u]; });
++  b.members = mem; b.memberNames = nm;
++  if(Object.keys(at).length) b.memAt = at;
++  if(b.ranks) Object.keys(b.ranks).forEach(r => { if((at[r] || 0) > 0) delete b.ranks[r]; });
++  return b;
++}
++// 클라우드에서 정말 지울 칸들. 내게 그 권한이 있을 때만 — 없으면 서버가 저장을 통째로 거절한다.
++function memGone(b, cb){
++  const at = (b && b.memAt) || {}, out = { members:[], memberNames:[], ranks:[] };
++  if(!b || !cb) return out;
++  const g = (m, ok) => ok ? Object.keys(m || {}).filter(k => (at[k] || 0) > 0) : [];
++  const mOk = can(b, 'members', 'write'), rOk = can(b, 'ranks', 'write');
++  out.members = g(cb.members, mOk); out.memberNames = g(cb.memberNames, mOk); out.ranks = g(cb.ranks, rOk);
++  return out;
++}
+ function removeMember(b, uid){
+@@ -25141,2 +25187,3 @@ function removeMember(b, uid){
+   if(b.memberNames) delete b.memberNames[uid];
++  memStamp(b, uid, true);
+   return b;
+@@ -25308,3 +25355,3 @@ async function removeMemberUI(uid){
+   saveLocal();
+-  saveBoatCloud(b, true).then(()=>openRoster());
++  saveBoatCloud(b).then(()=>openRoster());   // ★ 5.74 — 클라우드에서 못 지웠으면 알린다
+ }
+@@ -25637,2 +25684,3 @@ function approveJoin(inviteId, uid, name){
+       b.members[uid] = v.role;
++      memStamp(b, uid, false);          // 전에 내보낸 사람을 다시 받아도 이 순간부터는 회원이다
+       b.memberNames = b.memberNames || {};
+@@ -26582,3 +26630,4 @@ function setBoatSpec(key, v){
+   const raw = String(v==null?'':v).trim();
+-  if(!raw){ delete b.spec[key]; saveMR(); saveBoatCloud(b); return; }
++  // ★ 5.74 — 칸을 없애면 클라우드(합쳐서 저장)에는 옛 값이 남아 되살아난다. 빈 값으로 덮어쓴다.
++  if(!raw){ b.spec[key] = ''; saveMR(); saveBoatCloud(b); return; }
+   if(BOAT_SPEC[key] && BOAT_SPEC[key].text){ b.spec[key] = raw; saveMR(); saveBoatCloud(b); return; }
+@@ -27582,2 +27631,30 @@ async function cloudPull(){
+ // 같은 계정인데도 기록이 하나도 안 보였다.
++// ★ 5.74 — 나를 내보낸 배는 이 기기에서도 내린다. 내보내기 창이 「상대방은 더 이상 이 배의 기록을 볼 수 없습니다」 라고 말한다.
++//   ★ 내가 선주인 배는 절대 건드리지 않는다. 서버가 「권한 없음」 이라고 분명히 답한 배만 내린다 —
++//     인터넷이 끊겼거나 느린 것은 그 답이 아니다.
++async function dropLeftBoats(list){
++  const uid = window.__user && window.__user.uid;
++  if(!uid || !window.__boatDenied) return 0;
++  const 있음 = new Set((list || []).map(x => String(x.id))), 나감 = [];
++  for(const b of boats.slice()){
++    const id = String(b && b.id);
++    if(!b || 있음.has(id) || !(b.members || {})[uid] || boatOwnedBy(b, uid)) continue;
++    let no = false;
++    try{ no = await window.__boatDenied(id); }catch(_){}
++    if(no === true) 나감.push(id);
++  }
++  if(!나감.length) return 0;
++  for(const id of 나감){ try{ await delBoatData(id); }catch(_){} boatDirty.delete(id); }
++  try{ saveDirtyList(); }catch(_){}
++  boats = boats.filter(b => 나감.indexOf(String(b.id)) < 0);
++  if(나감.indexOf(String(currentBoatId)) >= 0){
++    currentBoatId = boats.length ? boats[0].id : null;
++    window.currentBoatId = currentBoatId;
++    try{ await idbSet('curboat', currentBoatId); }catch(_){}
++    try{ await loadBoatData(); }catch(_){}
++  }
++  try{ saveLocal(); }catch(_){}
++  try{ clearSyncBase(); }catch(_){}
++  return 나감.length;
++}
+ async function mergeCloudBoats(){
+@@ -27591,3 +27668,5 @@ async function mergeCloudBoats(){
+   }
+-  if(!Array.isArray(list) || !list.length) return false;
++  if(!Array.isArray(list)) return false;
++  await dropLeftBoats(list);
++  if(!list.length) return false;
+   const have = {};
+@@ -27601,5 +27680,3 @@ async function mergeCloudBoats(){
+       //   나중에 켠 기기의 것만 남고 한 사람이 사라진다.
+-      //   내보내기는 따로 있으니, 합쳐도 원하지 않는 사람이 남지 않는다.
+-      const mergedMembers = Object.assign({}, cb.members || {}, old.members || {});
+-      const mergedNames   = Object.assign({}, cb.memberNames || {}, old.memberNames || {});
++      // ★ 5.74 — 그냥 합치면 내보낸 사람이 되살아난다. memMerge 가 나중에 바꾼 쪽을 따른다 (아래에서 부른다).
+       // 아직 클라우드에 못 올린 배는 먼저 올려 보고, 올라간 뒤에 받는다.
+@@ -27631,4 +27708,3 @@ async function mergeCloudBoats(){
+       });
+-      old.members = mergedMembers;
+-      old.memberNames = mergedNames;
++      memMerge(old, cb);
+       migrateRanks(old);
+@@ -28241,3 +28317,3 @@ function lkAdd(rect, zone, label){
+ // sw.js 의 캐시 이름(baetnil-x.y)과 같아야 한다 — 검사에서 확인한다.
+-const APP_VER = '5.73';
++const APP_VER = '5.74';
+ // 수납칸 모양. 좌표(x,y,w,h)는 그대로 두고 겉모습만 바꾼다 —
+@@ -40799,2 +40875,4 @@ function spotNoteRest(s){
+ }
++// ★ 5.74 — 한글 이름이 없던 네 곳
++Object.assign(SPOT_NM, {"jp|東京湾マリーナ":["도쿄만 마리나","Tokyo Wan Marina","Марина Токио-Ван","東京湾マリーナ"],"jp|女川町ビジターバース":["오나가와 방문 선석","Onagawa Visitor Berth","Гостевой причал Онагава","女川町ビジターバース"],"jp|ステラポラリス（スカンジナビア）元停泊地":["스텔라 폴라리스(스칸디나비아) 옛 정박지","Former Mooring of Stella Polaris (Scandinavia)","Бывшая стоянка судна «Стелла Поларис» («Скандинавия»)","ステラポラリス（スカンジナビア）元停泊地"],"jp|小型船着場":["소형선 선착장","Small Boat Landing","Причал для малых судов","小型船着場"]});
+ function spotNmRow(s){
+@@ -53487,2 +53565,10 @@ window.__boot = 'start';
+         ? window.__boatFields : Object.keys(BOAT_DEFAULTS);
++      // ★ 5.74 — 올리기 전에 지금 클라우드의 명단을 보고 맞춘다. 옛 명단을 든 기기가 내보낸 사람을 되살리지 못하게.
++      let cb = null;
++      try{ const s = await getDoc(doc(fdb, 'boats', String(boat.id))); if(s.exists()) cb = s.data(); }
++      catch(e){
++        // 아직 없는 배(처음 올리는 배)는 규칙이 읽기를 거절한다 — 그대로 새로 올린다. 그 밖(인터넷)은 못 올린 것이다.
++        if(!e || e.code !== 'permission-denied'){ console.warn('배 저장 실패', e && (e.code || e.message)); return false; }
++      }
++      if(cb) memMerge(boat, cb);
+       const body = {};
+@@ -53493,2 +53579,9 @@ window.__boot = 'start';
+       });
++      if(boat.memAt && Object.keys(boat.memAt).length) body.memAt = boat.memAt;
++      const 지울것 = memGone(boat, cb);
++      Object.keys(지울것).forEach(k => {
++        if(!지울것[k].length) return;
++        body[k] = Object.assign({}, body[k] || {});
++        지울것[k].forEach(id => { body[k][id] = deleteField(); });
++      });
+       try{
+@@ -53521,2 +53614,8 @@ window.__boot = 'start';
+     // members 는 uid → 등급id 지도라서, 그 칸이 있는지로 거를 수 있다.
++    // ★ 5.74 — 서버가 「이 배를 볼 권한이 없다」 고 분명히 답했는가 (내보내진 배 가리기 — dropLeftBoats)
++    window.__boatDenied = async id => {
++      if(!fauth.currentUser) return false;
++      try{ await getDoc(doc(fdb, 'boats', String(id))); return false; }
++      catch(e){ return !!e && e.code === 'permission-denied'; }
++    };
+     window.__myBoats = async () => {
+diff --git a/www/sw.js b/www/sw.js
+index 5e31fa5..e697591 100644
+--- a/www/sw.js
++++ b/www/sw.js
+@@ -1,2 +1,2 @@
+-const CACHE = 'baetnil-5.73';
++const CACHE = 'baetnil-5.74';
+ const TILES = 'baetnil-tiles';   // 지도 타일 전용 (앱 버전을 올려도 지우지 않는다)
