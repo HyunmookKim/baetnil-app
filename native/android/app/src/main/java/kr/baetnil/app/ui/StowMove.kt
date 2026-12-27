@@ -309,17 +309,17 @@ internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Bo
                 }, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             // 수량 고치는 자리 — 선택 중에는 안 보인다. 잠그면 − + 를 감춘다 (수는 그대로)
-            if (!pickOn) {
-                if (!locked) TextButton({ step(it, -1) }, Modifier.width(38.dp)) { Text("−") }
-                Text((it.s("qty") ?: "") + (it.s("unit") ?: ""))
-                if (!locked) TextButton({ step(it, 1) }, Modifier.width(38.dp)) { Text("+") }
-            }
+            if (!pickOn) QAdj((it.s("qty") ?: "") + (it.s("unit") ?: ""), locked, look, { step(it, -1) }, { step(it, 1) })
             if (photos.isNotEmpty()) Box(Modifier.padding(start = 4.dp)) {
                 Thumb(photos[0], 36, { view = 0 }, null)
                 if (photos.size > 1) Text("+" + (photos.size - 1), Modifier.align(Alignment.BottomEnd), fontSize = 10.sp, color = OldColor.of(0xFFFFFF, look))
             }
             // ★ 4.93 — 줄마다 ⋮ (길게 누르기가 유일한 길이면 안 된다)
-            if (!pickOn && !locked) TextButton({ scope.launch { StowMv.menu(it, items, lockers, locked) } }, Modifier.width(36.dp)) { Text("⋮") }
+            // 옛 .itdots — 너비 34 · 높이 38↑ · 바탕 없음 · var(--tm) 17px · 모서리 9
+            if (!pickOn && !locked) Box(Modifier.width(34.dp).heightIn(min = 38.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(9.dp))
+                .clickable { scope.launch { StowMv.menu(it, items, lockers, locked) } }, contentAlignment = Alignment.Center) {
+                Text("⋮", fontSize = 17.sp, lineHeight = 17.sp, color = OldColor.of(0x6E8497, look))
+            }
         }
         // 열린 물품 카드 (옛 itemCardHTML) — 이 안에서 도면으로 건너간다
         if (opened && !pickOn) Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -486,5 +486,25 @@ fun SearchResults(q: String, items: List<JsonObject>, lockers: List<JsonObject>,
             }
             HorizontalDivider(color = OldColor.of(0xFFFFFF, 0.06, look))
         }
+    }
+}
+
+/** 옛 .qadj — [−][수][+] 한 덩어리. 단추 38×42 · 테두리 rgba(255,255,255,.14) · 바탕 .05 · var(--th) 18px,
+ *  수 칸 46↑ × 42 · 13.5px 600 · 바탕 rgba(0,0,0,.18) · 위아래 선. [+] 는 border-left:0 이라 수와 [+] 사이에는 선이 없다.
+ *  잠그면(body.locked) − + 를 감추고 수 칸만 사방 테두리 · 모서리 9 */
+@Composable
+private fun QAdj(q: String, locked: Boolean, look: Look, minus: () -> Unit, plus: () -> Unit) {
+    val line = OldColor.of(0xFFFFFF, 0.14, look)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(9.dp)
+    @Composable fun Qn() = Box(Modifier.widthIn(min = 46.dp).height(42.dp).background(OldColor.of(0x000000, 0.18, look)).padding(horizontal = 4.dp),
+        contentAlignment = Alignment.Center) { Text(q, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0xF1F7FC, look), maxLines = 1) }
+    if (locked) { Box(Modifier.clip(sh).border(1.dp, line, sh)) { Qn() }; return }
+    @Composable fun Btn(s: String, f: () -> Unit) = Box(Modifier.width(38.dp).height(42.dp).background(OldColor.of(0xFFFFFF, 0.05, look)).clickable(onClick = f),
+        contentAlignment = Alignment.Center) { Text(s, fontSize = 18.sp, lineHeight = 18.sp, color = OldColor.of(0xF1F7FC, look)) }
+    Row(Modifier.height(42.dp).clip(sh).border(1.dp, line, sh), verticalAlignment = Alignment.CenterVertically) {
+        Btn("−", minus)
+        Box(Modifier.width(1.dp).fillMaxHeight().background(line))
+        Qn()
+        Btn("+", plus)
     }
 }
