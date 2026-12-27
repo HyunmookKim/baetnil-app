@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #735
+워크플로: iOS build check (ios-check) #736
 결과: success
-커밋: 6f84723 새 앱: 항해 기간 「직접 입력」 · 연료 「시작 시점」(.fopt → 둘째 창 날짜) · 운영자 지정 · 글쓰기 차단 · …
-시작: 2026-12-27T17:36:48Z · 끝: 2026-12-27T17:41:26Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52146175510
+커밋: 14c6978 iOS build check
+시작: 2026-12-27T18:03:18Z · 끝: 2026-12-27T18:18:28Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52149369621
 
 ── 작업: build → success
   1. Set up job → success
