@@ -20,7 +20,7 @@ const i0=src.indexOf('window.__saveBoat = async (boat) => {'), i1=src.indexOf('\
     if(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length){ if(!t[k]||typeof t[k]!=='object'||Array.isArray(t[k])) t[k]={}; merge(t[k],v); } else t[k]=v; } };
   const uid=()=>window.__user.uid;
   const getDoc=async r=>{ if(!net) throw Object.assign(new Error('net'),{code:'unavailable'}); const d=SV[r]; if(!d||!d.members[uid()]) throw Object.assign(new Error('no'),{code:'permission-denied'}); return { exists:()=>true, data:()=>cp(d) }; };
-  const setDoc=async(r,b)=>{ if(!net) throw new Error('net'); if(SV[r]&&!SV[r].members[uid()]) throw Object.assign(new Error('no'),{code:'permission-denied'}); SV[r]=SV[r]||{}; merge(SV[r],b); ver++; };
+  let 쓴수=0; const setDoc=async(r,b)=>{ 쓴수++; if(!net) throw new Error('net'); if(SV[r]&&!SV[r].members[uid()]) throw Object.assign(new Error('no'),{code:'permission-denied'}); SV[r]=SV[r]||{}; merge(SV[r],b); ver++; };
   // 흉내 트랜잭션 — 읽은 뒤 다른 저장이 끼면 처음부터 다시 (진짜와 같게)
   let ver=0, 늦게=null; const runTransaction=async(_,fn)=>{ for(let n=0;n<5;n++){ const v0=ver; let w=null; await fn({ get:getDoc, set:(r,b)=>{ w=[r,b]; } }); if(늦게){ const f=늦게; 늦게=null; await f(); } if(ver!==v0) continue; await setDoc(w[0],w[1]); return; } throw new Error('contention'); };
   new Function('fauth','doc','fdb','getDoc','setDoc','deleteField','BOAT_DEFAULTS','runTransaction','netWait','NET_SEC','fsSafe',SAVE)({ get currentUser(){ return window.__user; } },(d,c,id)=>id,null,getDoc,setDoc,()=>DEL,{},runTransaction,p=>p,15,x=>x);
@@ -40,6 +40,7 @@ const i0=src.indexOf('window.__saveBoat = async (boat) => {'), i1=src.indexOf('\
   // 옛 버전(5.73) 기기가 되살려 놓으면 5.74 가 다시 지운다
   SV.B1.members.x=mid; on('me',폰); await mergeCloudBoats(); out.v573local=cp(boats[0].members); await window.__saveBoat(boats[0]); out.v573srv=cp(SV.B1.members);
   // 내보내진 사람의 기기
+  on('x',cp(x기기)); { const n0=쓴수; out.xSave=await window.__saveBoat(boats[0]); out.xTry=쓴수-n0; }
   on('x',x기기); await mergeCloudBoats(); out.xGone=boats.length;
   // 인터넷이 없을 때는 남의 배도 안 내린다 / 선주의 배는 거절당해도 안 내린다
   on('x',[cp(B)]); net=false; window.__myBoats=async()=>[]; await mergeCloudBoats(); out.offlineKeep=boats.length; net=true;
@@ -65,7 +66,7 @@ const i0=src.indexOf('window.__saveBoat = async (boat) => {'), i1=src.indexOf('\
  ok(!R.phone.x,'기기 명단에서도',R.phone); ok(!R.oldSave.x&&!R.oldLocal.x,'옛 명단을 든 기기가 저장해도 안 살아난다',[R.oldSave,R.oldLocal]);
  ok(R.race===false,'읽고 쓰는 사이에 내보내기가 끝나도 안 살아난다');
  ok(!R.v573local.x&&!R.v573srv.x,'5.73 기기가 되살려 놓아도 다시 지운다',[R.v573local,R.v573srv]);
- ok(R.xGone===0,'내보내진 사람 기기에서 배가 내려간다',R.xGone); ok(R.offlineKeep===1,'인터넷이 없으면 안 내린다'); ok(R.ownerKeep===1,'선주의 배는 절대 안 내린다');
+ ok(R.xSave===false&&R.xTry===0,'내보내진 사람의 저장은 시도조차 안 한다',[R.xSave,R.xTry]); ok(R.xGone===0,'내보내진 사람 기기에서 배가 내려간다',R.xGone); ok(R.offlineKeep===1,'인터넷이 없으면 안 내린다'); ok(R.ownerKeep===1,'선주의 배는 절대 안 내린다');
  ok(!!R.again.x&&!!R.againLocal.x,'다시 받으면 회원으로 남는다',[R.again,R.againLocal]); ok(R.rank[0]&&R.rank[1],'바꾼 등급을 옛 기기가 되돌리지 못한다',R.rank);
  ok(/클라우드에 올리지 못했습니다/.test(R.offTell)&&R.offSrv,'인터넷 없이 내보내면 못 올렸다고 알린다',R.offTell); ok(!R.offLater[0]&&!R.offLater[1],'이어지면 서버에서도 지워진다',R.offLater);
  ok(R.rk1&&!R.rk2[0]&&!R.rk2[1],'삭제한 등급이 되살아나지 않는다',R.rk2); ok(!R.spec[0]&&!R.spec[1],'비운 제원이 되살아나지 않는다',R.spec);

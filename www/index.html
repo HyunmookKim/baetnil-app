@@ -53591,7 +53591,9 @@ window.__boot = 'start';
           }), NET_SEC);
         }catch(e){
           // 아직 없는 배(처음 올리는 배)는 규칙이 읽기를 거절한다 — 그대로 새로 올린다. 그 밖(인터넷)은 못 올린 것이다.
-          if(!e || e.code !== 'permission-denied') throw e;
+          //   ★ 새 배는 만든 사람이 선주다. 선주가 아닌데 거절당했으면 볼 권한이 없는 것이라 쓰지 않는다 —
+          //     쓰면 서버는 거절하는데, 그 답이 올 때까지 이 기기에는 내가 회원인 것처럼 보인다(안드로이드 15 검사 #179 에서 드러남).
+          if(!e || e.code !== 'permission-denied' || !boatOwnedBy(boat, fauth.currentUser && fauth.currentUser.uid)) throw e;
           await setDoc(ref, 짓기(null), { merge:true });
         }
         try{ await window.__boatIndex.put(boat); }catch(_){}   // 운영자 목록 한 줄 — 안 돼도 배 저장은 된 것이다
