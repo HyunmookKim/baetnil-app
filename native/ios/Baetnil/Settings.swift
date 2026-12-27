@@ -22,6 +22,7 @@ struct SettingsView: View {
     @State private var wipe = false
     @State private var relog = 0      // 로그인한 뒤 계정 화면을 다시 그린다 (옛 emailSignIn → openAccount)
     @State private var pickFile = false
+    @State private var ask: FormAsk? = nil      // 옛 openForm 글 칸 하나 (배 삭제 확인)
 
     // 옛 askDelBoat — 되돌릴 수 없으므로 무엇이 사라지는지 정확히 알린다. 그 뒤 배 이름을 그대로 적어야 지운다
     private func askDel(_ b: J) {
@@ -42,8 +43,9 @@ struct SettingsView: View {
                 if v != "del" { return }
                 break
             }
-            guard let v = await Say.askText(I18n.t("배 삭제 확인"), I18n.tsub("되돌릴 수 없습니다. 지우려면 '{name}' 을 그대로 적어 주세요.", ["name": nm]),
-                                            ph: nm, ok: I18n.t("삭제")) else { return }
+            // 옛 askDelBoat openForm — 「배 이름」 칸 하나 · 맨 아래 [취소] [삭제]
+            guard let v = await FormAsk.run($ask, title: I18n.t("배 삭제 확인"), sub: I18n.tsub("되돌릴 수 없습니다. 지우려면 '{name}' 을 그대로 적어 주세요.", ["name": nm]),
+                                            label: "배 이름", ph: nm, ok: "삭제") else { return }
             if v.trimmingCharacters(in: .whitespacesAndNewlines) != nm.trimmingCharacters(in: .whitespacesAndNewlines) {
                 Say.tell(I18n.t("이름이 일치하지 않아 삭제하지 않았습니다"), big: true); return
             }
@@ -52,7 +54,8 @@ struct SettingsView: View {
         }
     }
 
-    var body: some View {
+    var body: some View { body0.formAsk($ask) }
+    @ViewBuilder private var body0: some View {
         if start == "acct" && relog >= 0 && Login.user == nil {
             // ★ 옛 openAccount — 로그인하지 않은 사람에게는 로그인 화면(동의 → 로그인 · 회원가입)
             AuthFlowView(start: "acct", onDone: { relog += 1; Store.shared.kick(); Task { await Loc.pushAgree() } }, onExit: onClose)

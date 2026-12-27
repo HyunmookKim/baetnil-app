@@ -13,6 +13,7 @@ struct WipeView: View {
     @State private var cntFail = false
     // 진행 상태 — "" 처음 화면, run 삭제 중, relogin 다시 로그인, fail 못 지움, done 지움
     @State private var stt = ""
+    @State private var ask: FormAsk? = nil      // 옛 askWipe openForm 글 칸 하나
 
     private var mine: [J] { st.boats.filter { BoatDel.canDel($0) } }
     private var guest: [J] { st.boats.filter { !BoatDel.canDel($0) } }
@@ -29,9 +30,10 @@ struct WipeView: View {
     private func askWipe() {
         Task {
             // 옛 askWipe — 확인 창 한 번으로는 잘못 눌린다. 정해진 글자를 그대로 적게 한다
-            guard let v = await Say.askText(I18n.t("정말 삭제할까요"),
-                I18n.tsub("되돌릴 수 없습니다. 계속하려면 아래에 «{word}»를 그대로 입력해 주세요.", ["word": I18n.t(Wipe.WORD)]),
-                ph: I18n.t(Wipe.WORD), ok: I18n.t("삭제")) else { return }
+            // 옛 askWipe openForm — 「확인 문구」 칸 하나 · 맨 아래 [취소] [삭제]
+            guard let v = await FormAsk.run($ask, title: I18n.t("정말 삭제할까요"),
+                sub: I18n.tsub("되돌릴 수 없습니다. 계속하려면 아래에 «{word}»를 그대로 입력해 주세요.", ["word": I18n.t(Wipe.WORD)]),
+                label: "확인 문구", ph: Wipe.WORD, ok: "삭제") else { return }
             if !Wipe.wordOk(v, I18n.t(Wipe.WORD)) { Say.tell(I18n.t("입력한 문구가 일치하지 않아 삭제하지 않았습니다."), big: true); return }
             await doWipe()
         }
@@ -68,7 +70,8 @@ struct WipeView: View {
         }
     }
 
-    var body: some View {
+    var body: some View { body0.formAsk($ask) }
+    private var body0: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 switch stt {

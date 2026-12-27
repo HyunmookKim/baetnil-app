@@ -775,3 +775,30 @@ struct FormPick: View {
         else { FoptPick(label: label, opts: opts.map { ($0.v, $0.tr ? I18n.t($0.name) : $0.name, $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, cur: cur, pick: pick) }
     }
 }
+
+// 옛 openForm({ fields: [글 칸 하나] }) 를 기다리는 꼴로 — Say.askText(작은 알림창) 대신 화면 전체 쓰기 창(AskSheet form)
+//   쓰는 곳: @State var ask: FormAsk? · .formAsk($ask) · let v = await FormAsk.run($ask, …)
+@MainActor final class FormAskDone { var done: ((String?) -> Void)?; func fire(_ v: String?) { let d = done; done = nil; d?(v) } }
+struct FormAsk: Identifiable {
+    let id = UUID()
+    let title: String; var sub = ""; var label = ""; var ph = ""; var ok = "확인"
+    let box: FormAskDone
+    @MainActor static func run(_ b: Binding<FormAsk?>, title: String, sub: String = "", label: String = "", ph: String = "", ok: String = "확인") async -> String? {
+        await withCheckedContinuation { (c: CheckedContinuation<String?, Never>) in
+            let box = FormAskDone()
+            box.done = { v in c.resume(returning: v) }
+            b.wrappedValue = FormAsk(title: title, sub: sub, label: label, ph: ph, ok: ok, box: box)
+        }
+    }
+}
+extension View {
+    func formAsk(_ b: Binding<FormAsk?>) -> some View {
+        let cur = b.wrappedValue
+        return self.sheet(item: b, onDismiss: { cur?.box.fire(nil) }) { a in
+            AskSheet(title: a.title, initial: "", sub: a.sub, label: a.label, ph: a.ph, ok: a.ok, form: true) { v in
+                b.wrappedValue = nil
+                a.box.fire(v)
+            }
+        }
+    }
+}
