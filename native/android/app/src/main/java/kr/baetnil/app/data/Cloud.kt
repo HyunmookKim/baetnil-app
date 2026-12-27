@@ -36,6 +36,16 @@ class Cloud(private val db: FirebaseFirestore = FirebaseFirestore.getInstance())
         db.collection("boats").whereGreaterThan(FieldPath.of("members", uid), "").get().await()
             .documents.map { d -> JsonObject(Json.fromFs(d.data).jsonObject + ("id" to JsonPrimitive(d.id))) }
 
+    // ★ 웹 5.74 __boatLeft — 서버 명단에 정말 내가 없는가 (내보내진 배 가리기 — dropLeftBoats)
+    //   배 문서를 바로 읽어 보고 거절당했는지로 가리면 안 된다 — 「손님」 등급은 회원이어도 그 읽기가 거절된다.
+    //   「내가 회원인 배」 를 서버에 물어, 이 기기에 담아 둔 답(fromCache)이 아니라 서버의 답일 때만 믿는다.
+    suspend fun boatLeft(uid: String, id: String): Boolean {
+        val snap = db.collection("boats").whereGreaterThan(FieldPath.of("members", uid), "")
+            .get(com.google.firebase.firestore.Source.SERVER).await()
+        if (snap.metadata.isFromCache) return false
+        return snap.documents.none { it.id == id }
+    }
+
     private suspend fun full(boatId: String, coll: String): Pulled {
         val snap = db.collection("boats").document(boatId).collection(coll).get().await()
         var u = ""
