@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
@@ -640,7 +641,7 @@ fun FoptPick(label: String, opts: List<Opt>, cur: String, onPick: (String) -> Un
 @Composable
 fun FoptPickBy(label: String, opts: List<Opt>, isOn: (String) -> Boolean, onPick: (String) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        if (label.isNotEmpty()) Text(t(label), fontSize = 13.sp, color = androidx.compose.ui.graphics.Color(0xFF93AABD))
+        if (label.isNotEmpty()) FLabel(label, Modifier.padding(bottom = 0.dp))   // 옛 .frow label (아래 5px 는 .fpick gap 과 겹친다)
         opts.forEach { o ->
             val on = isOn(o.v)
             Column(Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(9.dp))
@@ -655,13 +656,54 @@ fun FoptPickBy(label: String, opts: List<Opt>, isOn: (String) -> Boolean, onPick
     }
 }
 
+// 옛 #formSub — 창 제목 밑 설명 줄 (#8a97a8 12.5px, 아래 6px)
+@Composable
+fun FormSub(text: String) {
+    Text(t(text), Modifier.fillMaxWidth().padding(bottom = 6.dp), fontSize = 12.5.sp, color = androidx.compose.ui.graphics.Color(0xFF8A97A8))
+}
+
+// 옛 .frow label — 칸 이름은 칸 위에 (#8ab4d8 12.5px, 아래 5px)
+@Composable
+fun FLabel(text: String, mod: Modifier = Modifier.padding(bottom = 5.dp)) {
+    Text(t(text), mod, fontSize = 12.5.sp, color = androidx.compose.ui.graphics.Color(0xFF8AB4D8))
+}
+
+// ★ 옛 openForm 의 글 칸 (.frow input · textarea) — 칸 이름 위 · 바탕 #0c1e30 · 테두리 #24486c(누르면 #4ad9ff, 틀리면 .frow.bad 빨강) ·
+//   모서리 8 · 글자 #dfe8f2 16px · 안쪽 11×12 · 칸 사이 13px. 틀린 말(.ferr)은 칸 밑 12.5px 빨강.
+//   테마와 상관없이 이 색이다 (옛 CSS 에 테마별 .frow 규칙이 없다)
+@Composable
+fun FField(label: String, v: String, onV: (String) -> Unit, ph: String = "", multi: Boolean = false, rows: Int = 3, err: String = "",
+           num: Boolean = false, max: Int = 0, mod: Modifier = Modifier, phRaw: Boolean = false) {
+    var focus by remember { mutableStateOf(false) }
+    val C = androidx.compose.ui.graphics.Color
+    val shp = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+    Column(mod.fillMaxWidth().padding(bottom = 13.dp)) {
+        if (label.isNotEmpty()) FLabel(label)
+        androidx.compose.foundation.text.BasicTextField(v, { onV(if (max > 0) it.take(max) else it) },
+            Modifier.fillMaxWidth().onFocusChanged { focus = it.isFocused }.background(C(0xFF0C1E30), shp)
+                .border(1.dp, C(when { err.isNotEmpty() -> 0xFFE4756A; focus -> 0xFF4AD9FF; else -> 0xFF24486C }), shp)
+                .padding(horizontal = 12.dp, vertical = 11.dp),
+            singleLine = !multi, minLines = if (multi) rows else 1,
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, color = C(0xFFDFE8F2), lineHeight = if (multi) 24.sp else 20.sp),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(C(0xFFDFE8F2)),
+            keyboardOptions = if (num) androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal)
+                else androidx.compose.foundation.text.KeyboardOptions.Default,
+            decorationBox = { inner -> Box {
+                // 자리 글은 브라우저 기본(darkGray)
+                if (v.isEmpty() && ph.isNotEmpty()) Text(if (phRaw) ph else t(ph), fontSize = 16.sp, color = C(0xFFA9A9A9), lineHeight = if (multi) 24.sp else 20.sp)
+                inner()
+            } })
+        if (err.isNotEmpty()) Text(err, Modifier.padding(top = 5.dp), fontSize = 12.5.sp, color = C(0xFFE4756A), lineHeight = 18.sp)
+    }
+}
+
 // 옛 openForm({ fields: [하나뿐인 pick] }) — 장비 · 계통 고르기처럼 칸이 하나뿐인 창. 접지 않고 .fopt 를 다 보이고, 맨 아래 [취소] [okText]
 @Composable
 fun PickPane(title: String, label: String, opts: List<Opt>, cur: String, okText: String = "선택", sub: String = "", onDone: (String?) -> Unit) {
     var v by remember { mutableStateOf(cur) }
     FullPane(title, { onDone(null) }, foot = { FormFoot(okText, { onDone(v) }, { onDone(null) }) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (sub.isNotEmpty()) Text(t(sub), fontSize = 13.sp, color = androidx.compose.ui.graphics.Color(0xFF93AABD))   // 옛 #formSub
+            if (sub.isNotEmpty()) FormSub(sub)
             FoptPick(label, opts, v) { v = it }
         }
     }

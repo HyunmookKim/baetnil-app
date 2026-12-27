@@ -690,6 +690,49 @@ struct FormFoot: View {
 //   .fpick{column;gap:7px}  .fopt{bg #0c1e30;border #24486c;radius 9;padding 11×13;min-height 40}
 //   .fopt b{#dfe8f2 14.5px 700}  .fopt span{#8a97a8 12px}  .fopt.on{border #4ad9ff;bg #12314a} .fopt.on b{#cfefff}
 //   opts 는 (값, 이름, 설명) — 이름 · 설명은 이미 옮긴 글로 넘긴다.
+// 옛 #formSub — 창 제목 밑 설명 줄 (#8a97a8 12.5px, 아래 6px)
+struct FormSub: View {
+    let text: String
+    var body: some View {
+        Text(I18n.t(text)).font(.bt(size: 12.5)).foregroundStyle(Color(hex: 0x8A97A8)).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 6)
+    }
+}
+// 옛 .frow label — 칸 이름은 칸 위에 (#8ab4d8 12.5px)
+struct FLabel: View {
+    let text: String
+    var body: some View { Text(I18n.t(text)).font(.bt(size: 12.5)).foregroundStyle(Color(hex: 0x8AB4D8)) }
+}
+// ★ 옛 openForm 의 글 칸 (.frow input · textarea) — 칸 이름 위(아래 5px) · 바탕 #0c1e30 · 테두리 #24486c(누르면 #4ad9ff, 틀리면 .frow.bad 빨강) ·
+//   모서리 8 · 글자 #dfe8f2 16px · 안쪽 11×12 · 칸 사이 13px. 틀린 말(.ferr)은 칸 밑 12.5px 빨강. 테마와 상관없이 이 색이다
+struct FField: View {
+    let label: String
+    @Binding var v: String
+    var ph = ""; var multi = false; var rows = 3; var err = ""; var num = false; var max = 0
+    @FocusState private var on: Bool
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            if !label.isEmpty { FLabel(text: label) }
+            ZStack(alignment: .topLeading) {
+                // 자리 글은 브라우저 기본(darkGray)
+                if v.isEmpty && !ph.isEmpty { Text(I18n.t(ph)).font(.bt(size: 16)).foregroundStyle(Color(hex: 0xA9A9A9)).allowsHitTesting(false) }
+                if multi {
+                    TextField("", text: $v, axis: .vertical).lineLimit(rows...Swift.max(rows, 12))
+                        .font(.bt(size: 16)).foregroundStyle(Color(hex: 0xDFE8F2)).tint(Color(hex: 0xDFE8F2)).focused($on)
+                } else {
+                    TextField("", text: $v).keyboardType(num ? .decimalPad : .default)
+                        .font(.bt(size: 16)).foregroundStyle(Color(hex: 0xDFE8F2)).tint(Color(hex: 0xDFE8F2)).focused($on)
+                }
+            }
+            .padding(.horizontal, 12).padding(.vertical, 11)
+            .background(RoundedRectangle(cornerRadius: 8).fill(Color(hex: 0x0C1E30)))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(hex: !err.isEmpty ? 0xE4756A : (on ? 0x4AD9FF : 0x24486C)), lineWidth: 1))
+            .onChange(of: v) { x in if max > 0 && x.count > max { v = String(x.prefix(max)) } }
+            if !err.isEmpty { Text(err).font(.bt(size: 12.5)).foregroundStyle(Color(hex: 0xE4756A)) }
+        }
+        .padding(.bottom, 13)
+    }
+}
+
 struct FoptPick: View {
     var label: String = ""
     let opts: [(String, String, String)]
@@ -699,7 +742,7 @@ struct FoptPick: View {
     let pick: (String) -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            if !label.isEmpty { Text(I18n.t(label)).font(.bt(size: 13)).foregroundStyle(Color(hex: 0x93AABD)) }
+            if !label.isEmpty { FLabel(text: label) }   // 옛 .frow label
             ForEach(opts, id: \.0) { o in
                 let on = isOn?(o.0) ?? (o.0 == cur)
                 Button { pick(o.0) } label: {
@@ -753,7 +796,7 @@ struct PickPane: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                if !sub.isEmpty { Text(I18n.t(sub)).font(.bt(size: 13)).foregroundStyle(Color(hex: 0x93AABD)).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 8) }   // 옛 #formSub
+                if !sub.isEmpty { FormSub(text: sub).padding(.horizontal, 16).padding(.top, 12) }
                 FoptPick(label: label, opts: opts.map { ($0.v, $0.tr ? I18n.t($0.name) : $0.name, $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, cur: v ?? cur) { v = $0 }
                     .padding(16)
             }

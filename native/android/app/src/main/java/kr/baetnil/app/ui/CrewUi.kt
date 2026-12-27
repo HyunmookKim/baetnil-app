@@ -214,28 +214,17 @@ private fun RosterEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
             }
     }
     FullPane(m.name, onClose, foot = { FormFoot("저장", okGo, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text((if (nd != null) I18n.tsub("다음 납부일 {d}", mapOf("d" to nd)) else t("회비 없음")) +
-                (if (paid > 0) " · " + I18n.tsub("납부 {n}회", mapOf("n" to paid)) else ""), fontSize = 13.sp, color = LocalSem.current.muted)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            FormSub((if (nd != null) I18n.tsub("다음 납부일 {d}", mapOf("d" to nd)) else t("회비 없음")) +
+                (if (paid > 0) " · " + I18n.tsub("납부 {n}회", mapOf("n" to paid)) else ""))
+            // 옛 openForm pick — 넷이라 펼친다
             FormPick("회비 주기", Crew.DUES.map { Opt(it.v, it.name, it.sub) }, cyc) { cyc = it }
-            OutlinedTextField(from, {
-                from = it
-                errFrom = ""
-            }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("회비 시작일")) }, placeholder = { Text("2026-01-15") },
-                isError = errFrom.isNotEmpty(), supportingText = if (errFrom.isNotEmpty()) ({ Text(errFrom) }) else null,
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            OutlinedTextField(visit, { visit = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("방문 주기")) },
-                placeholder = { Text(t("예: 한 달에 한 번, 격주 토요일")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            OutlinedTextField(awayTo, {
-                awayTo = it
-                errAway = ""
-            }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("복귀 예정일")) }, placeholder = { Text("2026-08-20") },
-                isError = errAway.isNotEmpty(), supportingText = if (errAway.isNotEmpty()) ({ Text(errAway) }) else null,
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            OutlinedTextField(awayNote, { awayNote = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("부재 사유")) },
-                placeholder = { Text(t("예: 출장")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            OutlinedTextField(memo, { memo = it }, Modifier.fillMaxWidth(), minLines = 3, label = { Text(t("메모")) },
-                placeholder = { Text(t("메모")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+            Spacer(Modifier.height(13.dp))
+            FField("회비 시작일", from, { from = it; errFrom = "" }, ph = "2026-01-15", err = errFrom, phRaw = true)
+            FField("방문 주기", visit, { visit = it }, ph = "예: 한 달에 한 번, 격주 토요일")
+            FField("복귀 예정일", awayTo, { awayTo = it; errAway = "" }, ph = "2026-08-20", err = errAway, phRaw = true)
+            FField("부재 사유", awayNote, { awayNote = it }, ph = "예: 출장")
+            FField("메모", memo, { memo = it }, ph = "메모", multi = true, rows = 3)
         }
     }
 }
@@ -551,21 +540,10 @@ fun JoinByCode(onClose: () -> Unit) {
             }
     }
     FullPane(t("참여 코드로 신청"), onClose, foot = { FormFoot("신청", okGo, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(t("「배 둘러보기」에 없는 배는 선주에게 받은 참여 코드로 신청합니다"), color = LocalSem.current.muted)
-            OutlinedTextField(code, {
-                code = it
-                errCode = ""
-            }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("참여 코드")) }, placeholder = { Text("b1723…") },
-                isError = errCode.isNotEmpty(), supportingText = if (errCode.isNotEmpty()) ({ Text(errCode) }) else null,
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            OutlinedTextField(msg, {
-                msg = it
-                errMsg = ""
-            }, Modifier.fillMaxWidth(), minLines = 4, label = { Text(t("선장님께 한마디")) },
-                placeholder = { Text(t("누구인지, 어떻게 알게 되었는지 입력해 주세요")) },
-                isError = errMsg.isNotEmpty(), supportingText = if (errMsg.isNotEmpty()) ({ Text(errMsg) }) else null,
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            FormSub("「배 둘러보기」에 없는 배는 선주에게 받은 참여 코드로 신청합니다")
+            FField("참여 코드", code, { code = it; errCode = "" }, ph = "b1723…", err = errCode, phRaw = true)
+            FField("선장님께 한마디", msg, { msg = it; errMsg = "" }, ph = "누구인지, 어떻게 알게 되었는지 입력해 주세요", multi = true, rows = 4, err = errMsg)
         }
     }
 }

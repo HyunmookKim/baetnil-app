@@ -138,7 +138,17 @@ struct AskSheet: View {
     var body: some View {
         if form {
             NavigationStack {
-                fields.safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: ok, onOk: { okNow() }, onCancel: { onDone(nil) }) }
+                // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if !sub.isEmpty { FormSub(text: sub) }
+                        FField(label: label, v: $v, ph: ph, err: err)
+                    }.padding(.horizontal, 16).padding(.vertical, 12)
+                }
+                .onChange(of: v) { _ in err = "" }
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: ok, onOk: { okNow() }, onCancel: { onDone(nil) }) }
             }
             .onAppear { v = initial; focus = true }
         } else {

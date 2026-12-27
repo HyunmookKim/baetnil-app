@@ -109,7 +109,11 @@ fun AskText(title: String, init: String, sub: String = "", label: String = "", p
     }
     // ★ 옛 openForm 의 글 칸 하나(form) — 화면 전체 쓰기 창, 맨 아래 [취소] [ok]. 옛 askText(작은 창)는 그대로 작은 창
     if (form) FullPane(title, { onDone(null) }, foot = { FormFoot(ok, { val e = check(v); if (e != null) err = e else onDone(v) }, { onDone(null) }) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { field() }
+        // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            if (sub.isNotEmpty()) FormSub(sub)
+            FField(label, v, { v = it; err = "" }, ph = ph, err = err)
+        }
     }
     else AlertDialog({ onDone(null) }, title = { Text(title) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { field() } },

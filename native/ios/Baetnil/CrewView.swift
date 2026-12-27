@@ -199,23 +199,14 @@ struct RosterScreen: View {
 }
 
 // 날짜 글 칸 하나 (옛 앱 openForm 의 글 칸 · formErr)
+// 옛 openForm .frow — FField(칸 이름 위 · 어두운 칸 · 틀리면 빨간 줄) 로 그린다
 private struct CrewField: View {
     let label: String
     let ph: String
     @Binding var v: String
     var err = ""
     var multi = false
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(I18n.t(label)).font(.footnote).foregroundStyle(Sem.cur.muted)
-            if multi {
-                TextField(ph, text: $v, axis: .vertical).lineLimit(3...8).font(.bt(size: 17))
-            } else {
-                TextField(ph, text: $v).font(.bt(size: 17)).autocorrectionDisabled()
-            }
-            if !err.isEmpty { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
-        }
-    }
+    var body: some View { FField(label: label, v: $v, ph: ph, multi: multi, err: err) }
 }
 
 // ── 한 사람의 명부 기록 (옛 앱 editRoster · askPay)
@@ -248,18 +239,17 @@ private struct RosterEdit: View {
         let nd = Crew.nextDueDate(r.s("duesFrom"), r.s("duesCycle"))
         let paid = r.arr("pays").count
         NavigationStack {
-            Form {
-                Text((nd.map { I18n.tsub("다음 납부일 {d}", ["d": $0]) } ?? I18n.t("회비 없음"))
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FormSub(text: (nd.map { I18n.tsub("다음 납부일 {d}", ["d": $0]) } ?? I18n.t("회비 없음"))
                      + (paid > 0 ? " · " + I18n.tsub("납부 {n}회", ["n": paid]) : ""))
-                    .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                 FormPick(label: "회비 주기", opts: Crew.DUES.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: cyc) { cyc = $0 }
+                    .padding(.bottom, 13)
                 CrewField(label: "회비 시작일", ph: "2026-01-15", v: $from, err: errFrom)
                 CrewField(label: "방문 주기", ph: I18n.t("예: 한 달에 한 번, 격주 토요일"), v: $visit)
                 CrewField(label: "복귀 예정일", ph: "2026-08-20", v: $awayTo, err: errAway)
                 CrewField(label: "부재 사유", ph: I18n.t("예: 출장"), v: $awayNote)
                 CrewField(label: "메모", ph: I18n.t("메모"), v: $memo, multi: true)
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .onChange(of: from) { _ in errFrom = "" }
             .onChange(of: awayTo) { _ in errAway = "" }
             .navigationTitle(m.name)
@@ -645,12 +635,11 @@ struct JoinByCode: View {
     @State private var errCode = ""
     @State private var errMsg = ""
     var body: some View {
-        Form {
-            Text(I18n.t("「배 둘러보기」에 없는 배는 선주에게 받은 참여 코드로 신청합니다")).foregroundStyle(Sem.cur.muted)
+        ScrollView { VStack(alignment: .leading, spacing: 0) {
+            FormSub(text: "「배 둘러보기」에 없는 배는 선주에게 받은 참여 코드로 신청합니다")
             CrewField(label: "참여 코드", ph: "b1723…", v: $code, err: errCode)
             CrewField(label: "선장님께 한마디", ph: I18n.t("누구인지, 어떻게 알게 되었는지 입력해 주세요"), v: $msg, err: errMsg, multi: true)
-        }
-        .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+        }.padding(.horizontal, 16).padding(.vertical, 12) }
         .onChange(of: code) { _ in errCode = "" }
         .onChange(of: msg) { _ in errMsg = "" }
         .navigationTitle(I18n.t("참여 코드로 신청"))
