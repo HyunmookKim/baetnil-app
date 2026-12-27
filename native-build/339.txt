@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #339
+결과: success
+커밋: 91e9ecc main-guard: 그 쪽 파일이 안 바뀐 커밋은 바로 앞 조상의 통과 기록으로 본다 (안드로이드 컴파일은 paths 로만 돎)
+시작: 2026-12-27T22:05:02Z · 끝: 2026-12-27T22:34:40Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52178449002
+
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
