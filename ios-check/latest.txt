@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #749
+워크플로: iOS build check (ios-check) #750
 결과: success
-커밋: 06cc05b iOS build check
-시작: 2026-12-27T21:46:57Z · 끝: 2026-12-27T22:01:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52174490911
+커밋: 91e9ecc main-guard: 그 쪽 파일이 안 바뀐 커밋은 바로 앞 조상의 통과 기록으로 본다 (안드로이드 컴파일은 paths 로만 돎)
+시작: 2026-12-27T22:05:02Z · 끝: 2026-12-27T22:09:14Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52178448978
 
 ── 작업: build → success
   1. Set up job → success
