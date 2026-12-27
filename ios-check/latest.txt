@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #737
+워크플로: iOS build check (ios-check) #738
 결과: success
-커밋: c1b4f4e iOS build check
-시작: 2026-12-27T18:23:16Z · 끝: 2026-12-27T18:27:31Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52151871183
+커밋: 316cabf iOS build check
+시작: 2026-12-27T19:29:40Z · 끝: 2026-12-27T19:34:21Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52159926731
 
 ── 작업: build → success
   1. Set up job → success
