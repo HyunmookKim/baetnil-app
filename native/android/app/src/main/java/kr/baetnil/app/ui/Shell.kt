@@ -582,3 +582,50 @@ fun OldGHead(name: String, n: Int? = null) {
         HorizontalDivider(color = OldColor.of(0xFFFFFF, 0.055, look))
     }
 }
+
+// ══ 옛 ACT_LIST · actHead · actOpen — 머리줄 할 일. 하나면 그대로 .tab 단추, 여럿이면 [⋯] 하나로 모아 아래에서 올라오는 칸(.actbox)
+//   「위에 또는 아래만 버튼이 있으면 … 다시 올라가야한다」 — 할 일은 머리줄에 모은다. 손가락으로 누르는 칸은 크게.
+data class HeadAct(val name: String, val warn: Boolean = false, val run: () -> Unit)
+
+@Composable
+fun ActHead(acts: List<HeadAct>) {
+    if (acts.isEmpty()) return
+    var open by remember { mutableStateOf(false) }
+    if (acts.size == 1) OldFilter(false, acts[0].run, { Text(t(acts[0].name)) })
+    else OldFilter(false, { open = true }, { Text("⋯") })
+    if (open) ActBox(acts) { open = false }
+}
+
+/** 옛 .actbox — 바탕 var(--sf) · 위 선 var(--bd) · 위 모서리 18 · 안쪽 10×14 · 손잡이 38×4 · 단추(.actlist button) 52↑ · 15.5px 700 · 모서리 12 ·
+ *  바탕 var(--sf2) · 테두리 var(--bd) · 글 var(--th), .warn #E08A8A / #5A3030 · 맨 끝 [닫기](.actcancel 50↑ · 바탕 없음 · #C4C8CD) */
+@Composable
+fun ActBox(acts: List<HeadAct>, onClose: () -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    androidx.compose.ui.window.Dialog(onClose, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null, onClick = onClose),
+            contentAlignment = Alignment.BottomCenter) {
+            val top = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)
+            Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().clip(top).background(OldColor.of(0x0E1D2B, look)).border(1.dp, OldColor.of(0x1B2E3E, look), top)
+                .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
+                .navigationBarsPadding().padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 14.dp)) {
+                Box(Modifier.padding(top = 4.dp, bottom = 12.dp).align(Alignment.CenterHorizontally).size(38.dp, 4.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(999.dp))
+                    .background(OldColor.of(0x1B2E3E, look)))
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    acts.forEach { a ->
+                        val sh = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+                        Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(sh).background(OldColor.of(0x132633, look))
+                            .border(1.dp, OldColor.of(if (a.warn) 0x5A3030 else 0x1B2E3E, look), sh)
+                            .clickable { onClose(); a.run() }.padding(horizontal = 16.dp, vertical = 14.dp), contentAlignment = Alignment.CenterStart) {
+                            Text(t(a.name), fontSize = 15.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(if (a.warn) 0xE08A8A else 0xF1F7FC, look))
+                        }
+                    }
+                }
+                val sh = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+                Box(Modifier.padding(top = 10.dp).fillMaxWidth().heightIn(min = 50.dp).clip(sh).border(1.dp, OldColor.of(0x1B2E3E, look), sh).clickable(onClick = onClose),
+                    contentAlignment = Alignment.Center) {
+                    Text(t("닫기"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xC4C8CD, look))
+                }
+            }
+        }
+    }
+}

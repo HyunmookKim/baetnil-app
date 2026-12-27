@@ -60,14 +60,8 @@ struct PostView: View {
         return a
     }
     @ViewBuilder private func tools(_ b: J, _ p: J, _ canW: Bool) -> some View {
-        let acts = actList(b, p, canW)
-        if acts.count == 1 {
-            Button(I18n.t(acts[0].0), action: acts[0].1)
-        } else if !acts.isEmpty {
-            Menu {
-                ForEach(acts.indices, id: \.self) { i in Button(I18n.t(acts[i].0), action: acts[i].1) }
-            } label: { Image(systemName: "ellipsis") }
-        }
+        // 옛 actHead — 하나면 .tab 단추, 여럿이면 [⋯] → 아래에서 올라오는 칸(.actbox)
+        ActHead(acts: actList(b, p, canW).map { HeadAct(name: $0.0, run: $0.1) })
     }
 
     // 옛 likeBtn('post') — 배 게시판은 배 자료라 배 문서에 숫자를 둔다

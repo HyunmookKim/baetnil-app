@@ -590,3 +590,65 @@ struct OldGHead: View {
         }.padding(.top, 32).padding(.bottom, 2)
     }
 }
+
+// ══ 옛 ACT_LIST · actHead · actOpen — 머리줄 할 일 (안드로이드 ActHead · ActBox 와 같다).
+//   하나면 그대로 .tab 단추, 여럿이면 [⋯] 하나로 모아 아래에서 올라오는 칸(.actbox). 손가락으로 누르는 칸은 크게.
+struct HeadAct {
+    let name: String
+    var warn = false
+    let run: () -> Void
+}
+struct ActHead: View {
+    let acts: [HeadAct]
+    @State private var open = false
+    @State private var pending: Int?          // 고른 할 일 — 칸이 다 내려간 뒤에 한다 (내려가는 동안 다른 창을 띄우면 안 뜬다)
+    var body: some View {
+        if acts.count == 1 {
+            Button(I18n.t(acts[0].name)) { acts[0].run() }.buttonStyle(OldTab(on: false, look: Store.shared.theme))
+        } else if !acts.isEmpty {
+            Button { open = true } label: { Text(verbatim: "⋯") }.buttonStyle(OldTab(on: false, look: Store.shared.theme))
+                .sheet(isPresented: $open, onDismiss: { if let i = pending, i < acts.count { acts[i].run() }; pending = nil }) {
+                    ActBoxView(acts: acts, close: { open = false }, pick: { i in pending = i; open = false })
+                }
+        }
+    }
+}
+/// 옛 .actbox — 바탕 var(--sf) · 손잡이 38×4 · 단추(.actlist button) 52↑ · 15.5px 700 · 모서리 12 · 바탕 var(--sf2) · 테두리 var(--bd) · 글 var(--th),
+/// .warn #E08A8A / #5A3030 · 맨 끝 [닫기](.actcancel 50↑ · 바탕 없음 · #C4C8CD)
+struct ActBoxView: View {
+    let acts: [HeadAct]
+    let close: () -> Void
+    let pick: (Int) -> Void                   // 부르는 쪽이 칸을 닫고, 다 내려간 뒤(onDismiss)에 그 할 일을 한다
+    var body: some View {
+        let look = Store.shared.theme
+        VStack(spacing: 0) {
+            Capsule().fill(OldColor.of(0x1B2E3E, look)).frame(width: 38, height: 4).padding(.top, 4).padding(.bottom, 12)
+            ScrollView {
+                VStack(spacing: 8) {
+                    ForEach(acts.indices, id: \.self) { i in
+                        let a = acts[i]
+                        Button { pick(i) } label: {
+                            Text(I18n.t(a.name)).font(.bt(size: 15.5, weight: .bold)).foregroundStyle(OldColor.of(a.warn ? 0xE08A8A : 0xF1F7FC, look))
+                                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading).padding(.horizontal, 16)
+                                .background(RoundedRectangle(cornerRadius: 12).fill(OldColor.of(0x132633, look)))
+                                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OldColor.of(a.warn ? 0x5A3030 : 0x1B2E3E, look), lineWidth: 1))
+                                .contentShape(Rectangle())
+                        }.buttonStyle(.plain)
+                    }
+                }
+            }
+            Button(action: close) {
+                Text(I18n.t("닫기")).font(.bt(size: 15, weight: .bold)).foregroundStyle(OldColor.of(0xC4C8CD, look))
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OldColor.of(0x1B2E3E, look), lineWidth: 1))
+                    .contentShape(Rectangle())
+            }.buttonStyle(.plain).padding(.top, 10)
+        }
+        .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 14)
+        .frame(maxWidth: 520)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(OldColor.of(0x0E1D2B, look).ignoresSafeArea())
+        .presentationDetents([.height(CGFloat(acts.count) * 60 + 120), .large])
+        .presentationDragIndicator(.hidden)
+    }
+}

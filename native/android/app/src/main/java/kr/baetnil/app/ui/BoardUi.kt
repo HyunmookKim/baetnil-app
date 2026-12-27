@@ -128,13 +128,8 @@ private fun PostView(b: JsonObject, id: String, onClose: () -> Unit, onEdit: () 
     )
     var menu by remember { mutableStateOf(false) }
     FullPane(p.s("title") ?: "", onClose, right = {
-        if (acts.size == 1) TextButton(acts[0].second) { Text(t(acts[0].first)) }
-        else if (acts.isNotEmpty()) Box {
-            TextButton({ menu = true }) { Text("⋯") }
-            DropdownMenu(menu, { menu = false }) {
-                acts.forEach { a -> DropdownMenuItem({ Text(t(a.first)) }, { menu = false; a.second() }) }
-            }
-        }
+        // 옛 actHead — 하나면 .tab 단추, 여럿이면 [⋯] → 아래에서 올라오는 칸(.actbox)
+        ActHead(acts.map { HeadAct(it.first, false, it.second) })
     }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             // 옛 .postmeta{padding:10px 14px; #8a97a8; 12.5px; border-bottom #12283e}

@@ -469,16 +469,8 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
         if (Berth.canDel(s) && !locked) SpotAct(if (Berth.overSeed(s)) "공공 자료로 되돌리기" else "삭제", true) { delSpot() } else null
     )
     FullPane(name, onClose, right = {
-        if (acts.size == 1) TextButton(acts[0].run) { Text(t(acts[0].name), color = if (acts[0].warn) sem.red else MaterialTheme.colorScheme.primary) }
-        else if (acts.isNotEmpty()) Box {
-            IconButton({ menu = true }) { Icon(Icons.Outlined.MoreHoriz, contentDescription = null) }
-            DropdownMenu(menu, { menu = false }) {
-                acts.forEach { a -> DropdownMenuItem({ Text(t(a.name), color = if (a.warn) sem.red else MaterialTheme.colorScheme.onSurface) }, {
-                    menu = false
-                    a.run()
-                }) }
-            }
-        }
+        // 옛 actHead — 하나면 .tab 단추, 여럿이면 [⋯] → 아래에서 올라오는 칸(.actbox, 삭제는 .warn)
+        ActHead(acts.map { HeadAct(it.name, it.warn, it.run) })
     }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
             // 표에 적힌 이름으로 보일 때는 원래 이름을 밑에 둔다 — 현지 표지판 · 해도와 맞춰야 한다

@@ -310,14 +310,8 @@ private struct MarketOpenView: View {
                 ToolbarItem(placement: .principal) { Text(tr.pick(tv, "title", x.s("title"))).fontWeight(.bold).lineLimit(1) }
                 // ★ 4.122 — 신고·지우기는 [⋯] 안으로 (보기 전용이면 지우기는 뺀다 — 옛 앱 actSet edit)
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    if Market.canDel(x) && !st.locked {
-                        Menu {
-                            Button(I18n.t("신고")) { reportUI() }
-                            Button(I18n.t("삭제"), role: .destructive) { Task { await delItem() } }
-                        } label: { Image(systemName: "ellipsis") }
-                    } else {
-                        Button(I18n.t("신고")) { reportUI() }
-                    }
+                    // 옛 actHead — 하나면 .tab 단추, 여럿이면 [⋯] → 아래에서 올라오는 칸(.actbox, 삭제는 .warn)
+                    ActHead(acts: [HeadAct(name: "신고") { reportUI() }] + (Market.canDel(x) && !st.locked ? [HeadAct(name: "삭제", warn: true) { Task { await delItem() } }] : []))
                 }
             }
             .navigationBarTitleDisplayMode(.inline)

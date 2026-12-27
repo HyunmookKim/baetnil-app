@@ -408,16 +408,8 @@ fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit)
             Act("이 사람 차단", false) { scope.launch { Hide.mutePersonUI(po.s("by"), po.s("byName") ?: "") { onClose() } } } else null
     )
     FullPane(Tr.pick(tv, "title", po.s("title")), onClose, right = {
-        if (acts.size == 1) TextButton(acts[0].run) { Text(t(acts[0].name), color = if (acts[0].warn) sem.red else MaterialTheme.colorScheme.primary) }
-        else if (acts.isNotEmpty()) Box {
-            IconButton({ menu = true }) { Icon(Icons.Outlined.MoreHoriz, contentDescription = null) }
-            DropdownMenu(menu, { menu = false }) {
-                acts.forEach { a -> DropdownMenuItem({ Text(t(a.name), color = if (a.warn) sem.red else MaterialTheme.colorScheme.onSurface) }, {
-                    menu = false
-                    a.run()
-                } ) }
-            }
-        }
+        // 옛 actHead — 하나면 .tab 단추, 여럿이면 [⋯] → 아래에서 올라오는 칸(.actbox, 삭제 · 차단은 .warn)
+        ActHead(acts.map { HeadAct(it.name, it.warn, it.run) })
     }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
             // 옛 .postmeta{padding:10px 14px; #8a97a8; 12.5px; border-bottom #12283e}

@@ -552,7 +552,8 @@ struct RecEditView: View {
                     ActSheet.shared.del = dl; ActSheet.shared.open = true
                 } label: { Text(verbatim: "⋯") } } }
                 if k.kind != "gear" && !isNew && !locked { ToolbarItem(placement: .navigationBarTrailing) { Button { Task { await del() } } label: {
-                    Text(I18n.t("삭제")).foregroundColor(OldColor.of(0xF0958C, Store.shared.theme)) } } }
+                    // .tab.acthead.warn — 옛 CSS 에 .tab.warn 규칙이 없어 보통 .tab 과 같은 색이다 (빨강은 [⋯] 칸 안의 .actlist button.warn 만)
+                    Text(I18n.t("삭제")) } } }
                 if !locked { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) {
                     if let e = needErr(o) { errs = [e.0: e.1]; RecFocus.shared.want = e.0; return }
                     o = priceFix(o)
