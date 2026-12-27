@@ -27630,17 +27630,17 @@ async function cloudPull(){
 // 배 등록 화면이 뜨고, 거기서 만든 배는 폰의 배와 id 가 달라서
 // 같은 계정인데도 기록이 하나도 안 보였다.
 // ★ 5.74 — 나를 내보낸 배는 이 기기에서도 내린다. 내보내기 창이 「상대방은 더 이상 이 배의 기록을 볼 수 없습니다」 라고 말한다.
-//   ★ 내가 선주인 배는 절대 건드리지 않는다. 서버가 「권한 없음」 이라고 분명히 답한 배만 내린다 —
+//   ★ 내가 선주인 배는 절대 건드리지 않는다. 서버가 「너는 이 배의 회원이 아니다」 라고 분명히 답한 배만 내린다 —
 //     인터넷이 끊겼거나 느린 것은 그 답이 아니다.
 async function dropLeftBoats(list){
   const uid = window.__user && window.__user.uid;
-  if(!uid || !window.__boatDenied) return 0;
+  if(!uid || !window.__boatLeft) return 0;
   const 있음 = new Set((list || []).map(x => String(x.id))), 나감 = [];
   for(const b of boats.slice()){
     const id = String(b && b.id);
     if(!b || 있음.has(id) || !(b.members || {})[uid] || boatOwnedBy(b, uid)) continue;
     let no = false;
-    try{ no = await window.__boatDenied(id); }catch(_){}
+    try{ no = await window.__boatLeft(id); }catch(_){}
     if(no === true) 나감.push(id);
   }
   if(!나감.length) return 0;
@@ -53612,11 +53612,15 @@ window.__boot = 'start';
     // 이것이 없으면 다른 기기에서 켤 때 기기에 배가 없어 새로 만들게 되고,
     // 서로 다른 boats/{id} 를 보게 되어 동기화가 통째로 안 된 것처럼 보인다.
     // members 는 uid → 등급id 지도라서, 그 칸이 있는지로 거를 수 있다.
-    // ★ 5.74 — 서버가 「이 배를 볼 권한이 없다」 고 분명히 답했는가 (내보내진 배 가리기 — dropLeftBoats)
-    window.__boatDenied = async id => {
+    // ★ 5.74 — 서버 명단에 정말 내가 없는가 (내보내진 배 가리기 — dropLeftBoats)
+    //   배 문서를 바로 읽어 보고 거절당했는지로 가리면 안 된다 — 「손님」 등급은 회원이어도 그 읽기가 거절된다(5.74 검사에서 드러남).
+    //   「내가 회원인 배」 를 서버에 물어, 이 기기에 담아 둔 답(fromCache)이 아니라 서버의 답일 때만 믿는다.
+    window.__boatLeft = async id => {
       if(!fauth.currentUser) return false;
-      try{ await getDoc(doc(fdb, 'boats', String(id))); return false; }
-      catch(e){ return !!e && e.code === 'permission-denied'; }
+      const snap = await getDocs(query(collection(fdb, 'boats'),
+        where(new FieldPath('members', fauth.currentUser.uid), '>', '')));
+      if(!snap.metadata || snap.metadata.fromCache !== false) return false;
+      return !snap.docs.some(d => String(d.id) === String(id));
     };
     window.__myBoats = async () => {
       if(!fauth.currentUser) return [];

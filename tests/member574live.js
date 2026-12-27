@@ -24,7 +24,7 @@ const i0=src.indexOf('window.__saveBoat = async (boat) => {'), i1=src.indexOf('\
   new Function('fauth','doc','fdb','getDoc','setDoc','deleteField','BOAT_DEFAULTS',SAVE)({ get currentUser(){ return window.__user; } },(d,c,id)=>id,null,getDoc,setDoc,()=>DEL,{});
   window.__boatIndex={ put:async()=>{} };
   window.__myBoats=async()=>Object.keys(SV).filter(k=>SV[k].members[uid()]).map(k=>Object.assign(cp(SV[k]),{id:k}));
-  window.__boatDenied=async id=>{ try{ await getDoc(id); return false; }catch(e){ return e.code==='permission-denied'; } };
+  window.__boatLeft=async id=>net && !(SV[id]&&SV[id].members[uid()]);
   window.cloudPull=async()=>{}; 
   const on=(u,L)=>{ window.__user={uid:u}; boats=L; currentBoatId=L.length?L[0].id:null; window.currentBoatId=currentBoatId; };
   const B={ id:'B1', name:'견본', type:'sail', members:{}, memberNames:{me:'선주',x:'성주나',y:'다른이'}, ranks:{}, spec:{engine:'Yanmar'} }; seedRanks(B);

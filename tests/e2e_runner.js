@@ -830,8 +830,11 @@
   });
   step('B — 받아 준 배가 보이는가', async function(){
     await signOut(); await emailLogin(S.b, false); await boatHere();
-    if(await window.__boatDenied(S.boat)) throw new Error('회원인데 서버가 거절');
     S.old = JSON.stringify(curBoat()); keep(S);          // B 기기에 남은 옛 명단 (아래에서 쓴다)
+    if(await window.__boatLeft(S.boat)) throw new Error('회원인데 명단에 없다고 함');
+    await mergeCloudBoats();
+    if(!boats.some(function(x){ return String(x.id) === S.boat; })) throw new Error('회원의 배가 내려감');
+    var c = await cloud.pullColl('items'); if(!c) throw new Error('회원인데 물품을 못 받음');
   });
   step('A — B 내보내기 · 서버 명단에서 정말 지워지는가', async function(){
     await signOut(); await emailLogin(S.a, false); await boatHere();
@@ -868,8 +871,11 @@
   step('B — 내보낸 뒤에는 배 기록을 볼 수 없는가', async function(){
     await signOut(); await emailLogin(S.b, false); await sleep(4000);
     if(await serverBoat()) throw new Error('서버가 아직 배를 내줌');
-    if(!(await window.__boatDenied(S.boat))) throw new Error('서버가 배 읽기를 거절하지 않음');
+    if(!(await window.__boatLeft(S.boat))) throw new Error('서버 명단에 아직 있음');
     if(!boats.some(function(x){ return String(x.id) === S.boat; })) boats.push(JSON.parse(S.old));
+    currentBoatId = S.boat; window.currentBoatId = S.boat;
+    var 열림 = false; try{ 열림 = !!(await cloud.pullColl('items')); }catch(_){}
+    if(열림) throw new Error('내보낸 뒤에도 물품이 열림');
     await mergeCloudBoats();
     if(boats.some(function(x){ return String(x.id) === S.boat; })) throw new Error('이 기기에 배가 남아 있음');
     delete S.old; keep(S);
