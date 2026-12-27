@@ -1,8 +1,8 @@
-워크플로: 패치 붙이기 (apply-patch) #25
+워크플로: 패치 붙이기 (apply-patch) #26
 결과: success
-커밋: 7e5841a 5.74 — 느린 인터넷에서 먼저 출발한 저장이 내보낸 회원을 되살리지 못하게 (읽고 쓰기를 한 묶음으로) (패치)
-시작: 2026-12-27T02:15:07Z · 끝: 2026-12-27T02:15:37Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52043044372
+커밋: 835b0cd 5.74 — 볼 권한이 없는 배에는 저장을 시도하지 않는다 (안드로이드 15 #179) (패치)
+시작: 2026-12-27T03:04:17Z · 끝: 2026-12-27T03:04:35Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52048161369
 
 ── 작업: apply → success
   1. Set up job → success
