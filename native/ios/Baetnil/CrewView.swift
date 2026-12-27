@@ -252,7 +252,7 @@ private struct RosterEdit: View {
                 Text((nd.map { I18n.tsub("다음 납부일 {d}", ["d": $0]) } ?? I18n.t("회비 없음"))
                      + (paid > 0 ? " · " + I18n.tsub("납부 {n}회", ["n": paid]) : ""))
                     .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                PickField(label: "회비 주기", opts: Crew.DUES.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: cyc) { cyc = $0 }
+                FormPick(label: "회비 주기", opts: Crew.DUES.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: cyc) { cyc = $0 }
                 CrewField(label: "회비 시작일", ph: "2026-01-15", v: $from, err: errFrom)
                 CrewField(label: "방문 주기", ph: I18n.t("예: 한 달에 한 번, 격주 토요일"), v: $visit)
                 CrewField(label: "복귀 예정일", ph: "2026-08-20", v: $awayTo, err: errAway)

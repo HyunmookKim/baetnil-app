@@ -411,20 +411,9 @@ private struct MarketReportForm: View {
         NavigationStack {
             Form {
                 Text(I18n.t("무엇이 잘못됐나요?")).foregroundStyle(Sem.cur.muted)
-                Section(I18n.t("사유")) {
-                    ForEach(Report.REASONS, id: \.v) { r in
-                        Button { why = r.v } label: {
-                            HStack {
-                                VStack(alignment: .leading) {
-                                    Text(I18n.t(r.name)).fontWeight(.bold)
-                                    Text(I18n.t(r.sub)).font(.caption).foregroundStyle(Sem.cur.muted)
-                                }
-                                Spacer()
-                                if why == r.v { Image(systemName: "checkmark") }
-                            }.contentShape(Rectangle())
-                        }.buttonStyle(.plain)
-                    }
-                }
+                // 옛 openForm pick — 칸이 하나뿐이라 .fopt 를 다 보인다
+                FoptPick(label: "사유", opts: Report.REASONS.map { ($0.v, I18n.t($0.name), I18n.t($0.sub)) }, cur: why) { why = $0 }
+                    .listRowBackground(Color.clear)
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("물건 신고"))

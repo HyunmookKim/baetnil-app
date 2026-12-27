@@ -571,7 +571,7 @@ private struct TalkWriteView: View {
                     // ★★★ 4.103 — 「올리면 누구나 본다」 를 올리기 전에 말한다
                     Text(I18n.t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."))
                         .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    PickField(label: "말머리", opts: Talk.KINDS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: kind) { kind = $0 }
+                    FormPick(label: "말머리", opts: Talk.KINDS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: kind) { kind = $0 }
                     // 옛 placeFields — 국가를 바꾸면 지역 목록이 그 나라 것으로 바뀐다. 지역이 없는 나라는 지역 칸을 감춘다
                     PickField(label: "국가", opts: Cc.options(st.cc).map { GOpt(v: $0.0, name: $0.1, tr: false) }, cur: pcc) { v in pcc = v; region = Place.defaultRegion(v, st.boat) }
                     if !Place.regions(pcc).isEmpty {
@@ -886,20 +886,9 @@ private struct TalkReportForm: View {
         NavigationStack {
             Form {
                 Text(I18n.t("신고 사유를 선택해 주세요")).foregroundStyle(Sem.cur.muted)
-                Section(I18n.t("사유")) {
-                    ForEach(Report.REASONS, id: \.v) { r in
-                        Button { why = r.v } label: {
-                            HStack {
-                                VStack(alignment: .leading) {
-                                    Text(I18n.t(r.name)).fontWeight(.bold)
-                                    Text(I18n.t(r.sub)).font(.caption).foregroundStyle(Sem.cur.muted)
-                                }
-                                Spacer()
-                                if why == r.v { Image(systemName: "checkmark") }
-                            }.contentShape(Rectangle())
-                        }.buttonStyle(.plain)
-                    }
-                }
+                // 옛 openForm pick — 칸이 둘이고 사유가 여섯이라 접어 둔다(누르면 목록)
+                FormPick(label: "사유", opts: Report.REASONS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: why) { why = $0 }
+                    .listRowBackground(Color.clear)
                 Section(I18n.t("추가 내용")) {
                     TextField(I18n.t("없으면 비워 두세요"), text: $memo, axis: .vertical).lineLimit(3...8).font(.bt(size: 16))
                 }

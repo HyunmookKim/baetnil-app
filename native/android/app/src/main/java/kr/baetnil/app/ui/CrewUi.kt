@@ -217,7 +217,7 @@ private fun RosterEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text((if (nd != null) I18n.tsub("다음 납부일 {d}", mapOf("d" to nd)) else t("회비 없음")) +
                 (if (paid > 0) " · " + I18n.tsub("납부 {n}회", mapOf("n" to paid)) else ""), fontSize = 13.sp, color = LocalSem.current.muted)
-            PickField("회비 주기", Crew.DUES.map { Opt(it.v, it.name, it.sub) }, cyc) { cyc = it }
+            FormPick("회비 주기", Crew.DUES.map { Opt(it.v, it.name, it.sub) }, cyc) { cyc = it }
             OutlinedTextField(from, {
                 from = it
                 errFrom = ""

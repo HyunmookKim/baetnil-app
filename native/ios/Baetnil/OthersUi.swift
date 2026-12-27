@@ -303,20 +303,10 @@ struct ReportForm: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(I18n.t("사유")) {
-                    ForEach(Report.REASONS, id: \.v) { r in
-                        Button { reason = r.v } label: {
-                            HStack {
-                                VStack(alignment: .leading) {
-                                    Text(I18n.t(r.name)).fontWeight(.bold)
-                                    Text(I18n.t(r.sub)).font(.caption).foregroundStyle(Sem.cur.muted)
-                                }
-                                Spacer()
-                                if reason == r.v { Image(systemName: "checkmark") }
-                            }.contentShape(Rectangle())
-                        }.buttonStyle(.plain)
-                    }
-                }
+                Text(I18n.t("무엇이 문제인지 알려 주세요")).foregroundStyle(Sem.cur.muted)   // 옛 #formSub
+                // 옛 openForm pick — 칸이 둘이고 사유가 여섯이라 접어 둔다(누르면 목록)
+                FormPick(label: "사유", opts: Report.REASONS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: reason) { reason = $0 }
+                    .listRowBackground(Color.clear)
                 Section(I18n.t("설명 (선택)")) {
                     TextField(I18n.t("상황 설명"), text: $note, axis: .vertical).lineLimit(3...8).font(.bt(size: 16))
                 }

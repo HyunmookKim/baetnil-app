@@ -624,7 +624,7 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
             // ★★★ 4.103 — 「올리면 누구나 본다」 를 올리기 전에 말한다
             Text(t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."),
                 fontSize = 13.sp, color = sem.muted)
-            PickField("말머리", Talk.KINDS.map { Opt(it.v, it.name, it.sub) }, kind) { kind = it }
+            FormPick("말머리", Talk.KINDS.map { Opt(it.v, it.name, it.sub) }, kind) { kind = it }
             // 옛 placeFields — 국가를 바꾸면 지역 목록이 그 나라 것으로 바뀐다. 지역이 없는 나라는 지역 칸을 감춘다
             PickField("국가", Cc.options(Store.cc()).map { Opt(it.first, it.second, tr = false) }, pcc) { v -> pcc = v; region = Place.defaultRegion(v, boat) }
             val rOpts = Place.regions(pcc)
@@ -871,7 +871,7 @@ private fun TalkReport(po: JsonObject, onClose: () -> Unit, onOk: (JsonObject) -
     FullPane(t("글 신고"), onClose, foot = { FormFoot("신고", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(t("신고 사유를 선택해 주세요"), color = sem.muted)
-            PickField("사유", Report.REASONS.map { Opt(it.v, it.name, it.sub) }, why) { why = it }
+            FormPick("사유", Report.REASONS.map { Opt(it.v, it.name, it.sub) }, why) { why = it }
             OutlinedTextField(memo, { memo = it }, Modifier.fillMaxWidth(), minLines = 3, label = { Text(t("추가 내용")) },
                 placeholder = { Text(t("없으면 비워 두세요")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
         }

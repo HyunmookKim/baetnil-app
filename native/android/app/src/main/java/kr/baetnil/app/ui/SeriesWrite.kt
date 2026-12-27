@@ -108,7 +108,7 @@ fun SeriesWrite(x: JsonObject?, rows: List<JsonObject>, onClose: () -> Unit, onS
         foot = { FormFoot(if (x != null) "저장" else "올리기", { ok() }, onClose, enabled = !busy) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(t("옮긴 글은 저자 · 매체 · 원문 링크가 반드시 있어야 합니다 (허락 조건). 직접 쓴 글은 저자만 있으면 됩니다."), fontSize = 13.sp, color = sem.muted)
-            PickField("글 종류", listOf(Opt("1", "직접 쓴 글", "기고 · 연재"), Opt("0", "옮긴 글", "원작자 허락을 받아 옮긴 글")), if (mine) "1" else "0") { mine = it == "1" }
+            FormPick("글 종류", listOf(Opt("1", "직접 쓴 글", "기고 · 연재"), Opt("0", "옮긴 글", "원작자 허락을 받아 옮긴 글")), if (mine) "1" else "0") { mine = it == "1" }
             Field("sname", "연재 이름", sname, "예: 요트인을 위한 인공지능") { sname = it }
             val names = News.seriesNames(rows)
             if (names.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

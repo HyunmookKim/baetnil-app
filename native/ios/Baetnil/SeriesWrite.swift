@@ -41,7 +41,7 @@ struct SeriesWriteView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(I18n.t("옮긴 글은 저자 · 매체 · 원문 링크가 반드시 있어야 합니다 (허락 조건). 직접 쓴 글은 저자만 있으면 됩니다."))
                         .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    PickField(label: "글 종류", opts: [GOpt(v: "1", name: "직접 쓴 글", sub: "기고 · 연재"), GOpt(v: "0", name: "옮긴 글", sub: "원작자 허락을 받아 옮긴 글")],
+                    FormPick(label: "글 종류", opts: [GOpt(v: "1", name: "직접 쓴 글", sub: "기고 · 연재"), GOpt(v: "0", name: "옮긴 글", sub: "원작자 허락을 받아 옮긴 글")],
                               cur: mine ? "1" : "0") { mine = $0 == "1" }
                     SWField(label: "연재 이름", ph: "예: 요트인을 위한 인공지능", v: $sname, err: err["sname"])
                     let names = News.seriesNames(rows)

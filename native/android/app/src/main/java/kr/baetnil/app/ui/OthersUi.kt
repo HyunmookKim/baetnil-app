@@ -370,16 +370,9 @@ fun ReportForm(kind: String, target: String, extra: JsonObject = JsonObject(empt
     }
     FullPane(t("신고하기"), onClose, foot = { FormFoot("보내기", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("사유"), fontSize = 13.sp, color = LocalSem.current.muted)
-            Report.REASONS.forEach { r ->
-                Row(Modifier.fillMaxWidth().clickable { reason = r.v }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(t(r.name), fontWeight = FontWeight.Bold)
-                        Text(t(r.sub), fontSize = 12.sp, color = LocalSem.current.muted)
-                    }
-                    if (reason == r.v) Icon(Icons.Outlined.Check, contentDescription = null)
-                }
-            }
+            Text(t("무엇이 문제인지 알려 주세요"), fontSize = 13.sp, color = androidx.compose.ui.graphics.Color(0xFF93AABD))   // 옛 #formSub
+            // 옛 openForm pick — 칸이 둘이고 사유가 여섯이라 접어 둔다(누르면 목록)
+            FormPick("사유", Report.REASONS.map { Opt(it.v, it.name, it.sub) }, reason) { reason = it }
             OutlinedTextField(note, { note = it }, label = { Text(t("설명 (선택)")) }, placeholder = { Text(t("상황 설명")) }, minLines = 3,
                 modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
         }
