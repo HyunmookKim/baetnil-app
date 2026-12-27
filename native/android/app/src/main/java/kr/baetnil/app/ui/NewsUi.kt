@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
@@ -114,7 +115,8 @@ fun NewsScreen() {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
             listOf(Triple("kr", News.homeName(), nNew(mine)), Triple("ww", t("세계 소식"), nNew(world)), Triple("sr", t("연재"), 0)).forEach { (k, n, cnt) ->
                 TextButton({ sub = k; News.newsSub = k; Tr.newsReset() }) {
-                    Text(n, fontSize = 15.sp, color = if (sub == k) th else tm)
+                    // 옛 .subrow button — 15px 450 -.015em var(--tm), .on var(--th) 550
+                    Text(n, fontSize = 15.sp, color = if (sub == k) th else tm, fontWeight = if (sub == k) FontWeight(550) else FontWeight(450), letterSpacing = (-0.015).em)
                     if (cnt > 0) Text(cnt.toString(), Modifier.padding(start = 5.dp).background(OldColor.of(0x1A4A7A, look), RoundedCornerShape(7.dp))
                         .border(1.dp, OldColor.of(0x2A6AA0, look), RoundedCornerShape(7.dp)).padding(horizontal = 5.dp), fontSize = 10.sp, color = OldColor.of(0xBFE6FF, look))
                 }
@@ -359,8 +361,8 @@ private fun SeriesView(x: JsonObject, rows: List<JsonObject>, look: Look, onOpen
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(Tr.row("series", sid, "title", x.s("title")), Modifier.weight(1f).padding(start = 8.dp), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = th)
                     // ★ 4.120 — 할 일은 머리줄에 모은다. 긴 글 끝까지 내려가지 않아도 닿는다
-                    onEdit?.let { f -> TextButton(f) { Text(t("수정")) } }
-                    onDel?.let { f -> TextButton(f) { Text(t("삭제"), color = LocalSem.current.red) } }
+                    // 옛 openSeries actSet([수정, 삭제(.warn)]) → actHead — 하나면 .tab 단추, 둘이면 [⋯] → 아래에서 올라오는 칸
+                    ActHead(listOfNotNull(onEdit?.let { HeadAct("수정", false, it) }, onDel?.let { HeadAct("삭제", true, it) }))
                     TextButton(onClose) { Text("✕", fontSize = 20.sp) }
                 }
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
