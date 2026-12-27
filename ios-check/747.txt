@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #747
+결과: failure
+커밋: a500233 새 앱: 날짜 칸(항해 기간 직접 입력 · 연료 시작일)을 옛 .frow input[type=date] 모양으로 — FDat…
+시작: 2026-12-27T20:53:06Z · 끝: 2026-12-27T21:08:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52169904610
+
+── 작업: build → cancelled
+
