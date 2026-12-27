@@ -631,16 +631,16 @@ private fun SpotComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var photoMenu by remember { mutableStateOf(false) }
     val pk = rememberPicker(true) { files -> resizeEach(files) { url -> shots = (shots + url).take(Berth.CMT_PH_MAX) } }
-    FullPane(t("다녀온 이야기"), onClose, right = {
-        TextButton({
-            if (busy) return@TextButton
+    // 옛 spotCmtWrite openForm — 맨 아래 [취소] [등록]
+    val okGo: () -> Unit = okGo@{
+            if (busy) return@okGo
             val v = text.trim()
             if (v.isEmpty() && shots.isEmpty()) {
                 err = t("내용을 입력해 주세요")
-                return@TextButton
+                return@okGo
             }
             // ★ 밖으로 나가는 글 — 여기서 거른다 (옛 앱 openForm filter)
-            if (!Pub.badOk(listOf(v))) return@TextButton
+            if (!Pub.badOk(listOf(v))) return@okGo
             busy = true
             scope.launch {
                 var ph = emptyList<String>()
@@ -666,8 +666,8 @@ private fun SpotComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
                     put("thumbs", JsonArray(th.map { JsonPrimitive(it) }))
                 })
             }
-        }, enabled = !busy) { Text(t("등록")) }
-    }) {
+    }
+    FullPane(t("다녀온 이야기"), onClose, foot = { FormFoot("등록", okGo, onClose, enabled = !busy) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(t("수심 · 바닥 · 접안 상태처럼 다음 사람에게 도움이 될 내용을 남겨 주세요"), color = sem.muted, fontSize = 14.sp)
             OutlinedTextField(text, {

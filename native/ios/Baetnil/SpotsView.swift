@@ -663,10 +663,8 @@ private struct BerthCmtForm: View {
             .onChange(of: text) { _ in err = "" }
             .navigationTitle(I18n.t("다녀온 이야기"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("등록")) { save() }.disabled(busy) }
-            }
+            // 옛 spotCmtWrite openForm — 맨 아래 [취소] [등록]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "등록", onOk: { save() }, onCancel: onClose, enabled: !busy) }
         }
         .confirmationDialog(I18n.tsub("+ 사진 추가 ({n}장)", ["n": shots.count]), isPresented: $photoMenu) {
             Button(I18n.t("촬영")) { cam = true }
