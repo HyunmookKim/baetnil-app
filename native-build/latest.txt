@@ -1,15 +1,11 @@
-워크플로: 새 앱 빌드 (native-build) #336
-결과: success
-커밋: 6f84723 새 앱: 항해 기간 「직접 입력」 · 연료 「시작 시점」(.fopt → 둘째 창 날짜) · 운영자 지정 · 글쓰기 차단 · …
-시작: 2026-12-27T17:36:48Z · 끝: 2026-12-27T17:58:01Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52146175561
+워크플로: 새 앱 빌드 (native-build) #337
+결과: failure
+커밋: a500233 새 앱: 날짜 칸(항해 기간 직접 입력 · 연료 시작일)을 옛 .frow input[type=date] 모양으로 — FDat…
+시작: 2026-12-27T20:53:06Z · 끝: 2026-12-27T21:08:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52169904612
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
+── 작업: ios → null
+
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
