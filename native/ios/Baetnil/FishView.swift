@@ -156,7 +156,8 @@ struct FishRows: View {
                     Text(I18n.t("어종을 누르면 한 마리씩 추가 · 오른쪽 칸은 가장 큰 것의 길이(cm)")).font(.bt(size: 12)).foregroundStyle(muted)
                 }
                 ChipGrid(items: Fish.SPECIES) { x in
-                    Button(I18n.t(x) + (x == "기타" ? " " + I18n.t("직접") : "")) { if x == "기타" { other = true } else { add(x) } }.buttonStyle(.mr)
+                    // 옛 .tchip (마지막 규칙 — .tab 과 같은 모양) — 미끼 · 채비와 같다
+                    Button(I18n.t(x) + (x == "기타" ? " " + I18n.t("직접") : "")) { if x == "기타" { other = true } else { add(x) } }.buttonStyle(OldTab(on: false, look: Store.shared.theme))
                 }
                 ForEach(cs) { c in
                     HStack(spacing: 6) {

@@ -208,8 +208,9 @@ struct BoatInfo: View {
                         // 옛 앱 BOAT_TABS2 — 회원명부 · 등급 설정 · 참여신청 · 공개설정
                         // 옛 boatHead — 기본정보 · 제원 · … (제원은 그 배의 칸 편집기, SpecView.swift)
                         HStack(spacing: 8) {
-                            Button(I18n.t("제원")) { crew = "spec" }.buttonStyle(.mr)
-                            Button(I18n.t("배 소개")) { crew = "intro" }.buttonStyle(.mr)
+                            // 옛 boatHead .bsubs .tab — 기본정보(지금 화면) · 제원 · 배 소개
+                            Button(I18n.t("제원")) { crew = "spec" }.buttonStyle(OldTab(on: false, look: Store.shared.theme))
+                            Button(I18n.t("배 소개")) { crew = "intro" }.buttonStyle(OldTab(on: false, look: Store.shared.theme))
                         }
                         CrewTabs(b: b) { crew = $0 }
                         BoatText(b: b, key: "name", label: "이름", ph: "예: 여수 Sunshine", locked: locked) { field(b, "name", $0) }
