@@ -127,7 +127,7 @@ fun GearPickRow(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
         Text(t("장비"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (edit) PlainButton({ pick = true }, Modifier.weight(1f)) { Text(v) }
         else Text(now?.let { Gear.label(it) } ?: typed.ifEmpty { "—" }, Modifier.weight(1f), fontWeight = FontWeight.Bold)
-        if (now != null) TextButton({ op.open(Kinds.gear, now) }) { Text(t("장비 보기")) }
+        if (now != null) MiniBtn(t("장비 보기"), blu = true) { op.open(Kinds.gear, now) }      // 옛 .minib.blu
     }
     if (pick) {
         val pri = Gear.sysFor(o.s("grp") ?: "")
@@ -179,7 +179,7 @@ fun MlogLinks(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                     }
                 }
             } else Text(g?.let { Gear.label(it) } ?: "—", Modifier.weight(1f), fontWeight = FontWeight.Bold)
-            if (g != null) TextButton({ op.open(Kinds.gear, g) }) { Text(t("장비 보기")) }
+            if (g != null) MiniBtn(t("장비 보기"), blu = true) { op.open(Kinds.gear, g) }      // 옛 .minib.blu
         }
     }
     Text(t("정비 절차"), Modifier.padding(top = 16.dp), fontWeight = FontWeight.Bold)
@@ -401,10 +401,11 @@ private fun GearTie(g: JsonObject) {
     val find = remember(d, g, cs) { Gear.findRows(d, cs.map { it.key }.toSet()) }
     if (last.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
         Text(I18n.tsub("방금 {n}건을 연결했습니다.", mapOf("n" to last.size)), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-        TextButton({
+        // 옛 gearTieUndo — .minib
+        MiniBtn(t("되돌리기")) {
             last.forEach { c -> Gear.recOf(d, c.kind, c.id)?.takeIf { Gear.gid(it) == gid }?.let { r -> Store.put(Gear.collOf(c.kind), JsonObject(r + ("gearId" to JsonPrimitive("")))) } }
             last = emptyList()
-        }) { Text(t("되돌리기")) }
+        }
     }
     @Composable fun TieRow(c: Gear.Tie) {
         Row(Modifier.fillMaxWidth().clickable { picked[c.key] = !(picked[c.key] ?: false) }, verticalAlignment = Alignment.CenterVertically,
