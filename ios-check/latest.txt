@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #719
+워크플로: iOS build check (ios-check) #720
 결과: success
-커밋: 835b0cd 5.74 — 볼 권한이 없는 배에는 저장을 시도하지 않는다 (안드로이드 15 #179) (패치)
-시작: 2026-12-27T03:04:17Z · 끝: 2026-12-27T03:09:09Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52048161341
+커밋: 4353197 5.74 검사 — 볼 권한 고친 뒤 전체
+시작: 2026-12-27T03:05:03Z · 끝: 2026-12-27T03:09:57Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52048241931
 
 ── 작업: build → success
   1. Set up job → success
