@@ -1,4 +1,5 @@
 import UIKit
+import SwiftUI
 
 // ★ 옛 앱 ask · tell · snack 를 그대로 — 화면 어디서든(화면이 없는 Trk 같은 곳에서도) 부른다. 안드로이드 Say.kt 와 같다.
 //   · tell(글)            — 화면 아래 잠깐 알림 (옛 4.101). 3초, 글이 40자 넘으면 5초.
@@ -54,29 +55,18 @@ enum Say {
             return
         }
         showing = true
-        if let bs = j.btns {
-            let a = UIAlertController(title: j.title, message: j.msg.isEmpty ? nil : j.msg, preferredStyle: .alert)
-            var cancelUsed = false
-            for b in bs {
-                let style: UIAlertAction.Style = b.warn ? .destructive : (b.v == nil && !cancelUsed) ? .cancel : .default
-                if b.v == nil { cancelUsed = true }
-                let act = UIAlertAction(title: b.name, style: style) { _ in MainActor.assumeIsolated {
-                    q.removeFirst(); showing = false; j.got?(b.v); next()
-                } }
-                a.addAction(act)
-                if b.ok { a.preferredAction = act }
-            }
-            vc.present(a, animated: true); return
+        // ★ 옛 #tellOv .tellbox — 시스템 알림창 대신 옛 상자를 맨 위 화면에 덮어 띄운다 (안드로이드 Say.kt TellBox 와 같다)
+        let box = TellBoxView(title: j.title ?? "", msg: j.msg, ph: j.ph, btns: j.btns, ok: j.ok, no: j.no, warn: j.warn) { v, txt in
+            vc.presentedViewController?.dismiss(animated: true)
+            q.removeFirst(); showing = false
+            if j.btns != nil { j.got?(v) } else { let yes = v != nil; j.done(yes); j.got?(yes ? txt : nil) }
+            next()
         }
-        let a = UIAlertController(title: j.title, message: j.msg, preferredStyle: .alert)
-        if let ph = j.ph { a.addTextField { tf in tf.placeholder = ph; tf.font = .systemFont(ofSize: 17); tf.autocorrectionType = .no; tf.autocapitalizationType = .none } }
-        func fin(_ v: Bool) {
-            let txt = a.textFields?.first?.text ?? ""
-            q.removeFirst(); showing = false; j.done(v); j.got?(v ? txt : nil); next()
-        }
-        if let n = j.no { a.addAction(UIAlertAction(title: n, style: .cancel) { _ in MainActor.assumeIsolated { fin(false) } }) }
-        a.addAction(UIAlertAction(title: j.ok, style: j.warn ? .destructive : .default) { _ in MainActor.assumeIsolated { fin(true) } })
-        vc.present(a, animated: true)
+        let h = UIHostingController(rootView: box)
+        h.modalPresentationStyle = .overFullScreen
+        h.modalTransitionStyle = .crossDissolve
+        h.view.backgroundColor = .clear
+        vc.present(h, animated: true)
     }
 
     // ── 옛 앱 #snack — 화면 아래 70pt 위, 바탕 #132633 · 테두리는 종류대로
@@ -129,5 +119,77 @@ enum Say {
         DispatchQueue.main.asyncAfter(deadline: .now() + (act != nil || msg.count > 40 ? 5 : 3)) {
             MainActor.assumeIsolated { if snackSeq == me { snackView?.removeFromSuperview(); snackView = nil } }
         }
+    }
+}
+
+
+// ★ 옛 #tellOv(바탕 rgba(3,10,17,.72)) .tellbox — 바탕 --sf · 테두리 --bd · 모서리 16 · 안쪽 20 18 14 · 너비 340 까지.
+//   .telltit(--th 16 800) · .tellmsg(--tx 14.5 · 줄 1.6) · .tellinp(--sf2 · --bd · 모서리 10 · 15 · 높이 44 · 위 12)
+//   .tellbtns(오른쪽 · 사이 8 · 위 16) · 단추 알약 42(.col 46 · 너비 다) — 기본 --sf2/--bd/#C4C8CD · .ok --ac/--acd · .warn 바탕 없음 #5A3030/#E08A8A
+//   done(v, 글): 고르기는 그 단추 값(닫으면 nil), 묻기는 확인이면 "1"
+struct TellBoxView: View {
+    let title: String; let msg: String; let ph: String?; let btns: [Say.Btn]?; let ok: String; let no: String?; let warn: Bool
+    let done: (String?, String) -> Void
+    @State private var txt = ""
+    @FocusState private var focus: Bool
+    private struct Pal { let sf, sf2, bd, th, tx, ac, acd: Color }
+    private var pal: Pal {
+        switch UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset" {
+        case "light": return Pal(sf: Color(hex: 0xEBEFF4), sf2: Color(hex: 0xDDF3FF), bd: Color(hex: 0xDAF0FF), th: Color(hex: 0x010305), tx: Color(hex: 0x040E17), ac: Color(hex: 0x002347), acd: Color(hex: 0xEDF1F6))
+        case "black": return Pal(sf: Color(hex: 0x040505), sf2: Color(hex: 0x090B0C), bd: Color(hex: 0x101214), th: Color(hex: 0xF5F6F7), tx: Color(hex: 0xDFE0E1), ac: Color(hex: 0xBCC1C5), acd: Color(hex: 0x010101))
+        default: return Pal(sf: Color(hex: 0x0E1D2B), sf2: Color(hex: 0x132633), bd: Color(hex: 0x1B2E3E), th: Color(hex: 0xF1F7FC), tx: Color(hex: 0xD6E2EC), ac: Color(hex: 0x9CC6E8), acd: Color(hex: 0x08131F))
+        }
+    }
+    private func btn(_ name: String, _ kind: String, col: Bool, _ f: @escaping () -> Void) -> some View {
+        let p = pal; let look = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"
+        let bg: Color = kind == "ok" ? p.ac : kind == "warn" ? .clear : p.sf2
+        let bd: Color = kind == "ok" ? p.ac : kind == "warn" ? OldColor.of(0x5A3030, look) : p.bd
+        let fg: Color = kind == "ok" ? p.acd : kind == "warn" ? OldColor.of(0xE08A8A, look) : OldColor.of(0xC4C8CD, look)
+        return Button(action: f) {
+            Text(name).font(.bt(size: 14, weight: .bold)).foregroundStyle(fg).lineLimit(2)
+                .padding(.horizontal, 17).padding(.vertical, 10)
+                .frame(maxWidth: col ? .infinity : nil, minHeight: col ? 46 : 42)
+                .background(Capsule().fill(bg)).overlay(Capsule().strokeBorder(bd, lineWidth: 1))
+        }.buttonStyle(.plain)
+    }
+    var body: some View {
+        let p = pal
+        ZStack {
+            Color(red: 3/255, green: 10/255, blue: 17/255).opacity(0.72).ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 0) {
+                if !title.isEmpty { Text(title).font(.bt(size: 16, weight: .heavy)).foregroundStyle(p.th).padding(.bottom, 8) }
+                if !msg.isEmpty {
+                    ScrollView { Text(msg).font(.bt(size: 14.5)).foregroundStyle(p.tx).lineSpacing(6).frame(maxWidth: .infinity, alignment: .leading) }
+                        .frame(maxHeight: UIScreen.main.bounds.height * 0.46).fixedSize(horizontal: false, vertical: true)
+                }
+                if let ph {
+                    TextField(ph, text: $txt).font(.bt(size: 15)).foregroundStyle(p.tx).focused($focus)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .padding(.horizontal, 12).padding(.vertical, 10).frame(minHeight: 44)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(p.sf2))
+                        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(p.bd, lineWidth: 1))
+                        .padding(.top, 12)
+                }
+                if let bs = btns {
+                    VStack(spacing: 8) {
+                        ForEach(Array(bs.enumerated()), id: \.offset) { _, b in
+                            btn(b.name, b.ok ? "ok" : b.warn ? "warn" : "", col: true) { done(b.v, "") }
+                        }
+                    }.padding(.top, 16)
+                } else {
+                    HStack(spacing: 8) {
+                        Spacer(minLength: 0)
+                        if let no { btn(no, "", col: false) { done(nil, txt) } }
+                        btn(ok, warn ? "warn" : "ok", col: false) { done("1", txt) }
+                    }.padding(.top, 16)
+                }
+            }
+            .padding(.top, 20).padding(.horizontal, 18).padding(.bottom, 14)
+            .frame(maxWidth: 340)
+            .background(RoundedRectangle(cornerRadius: 16).fill(p.sf))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(p.bd, lineWidth: 1))
+            .padding(22)
+        }
+        .onAppear { if ph != nil { focus = true } }
     }
 }
