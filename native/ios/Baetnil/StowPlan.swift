@@ -964,17 +964,25 @@ private struct LockerPanel: View {
         let zl = I18n.t(l.s("zone") ?? "") + " · " + I18n.t(l.s("label") ?? "")
         let stray = items.filter { x in guard let k = x.s("lockerId") else { return true }; return !lockers.contains { $0.id == k } }.count
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                if box != nil { Button("‹") { mv.inBox = nil; open = nil }.font(.title2) }
-                VStack(alignment: .leading) {
+            // 옛 #panel .ph — [←](상자 안일 때만) · .pz(10.5px 600 .12em #93AABD) · .pl(19px 500 var(--th)) · .x(20px #B8CADA, 44×44) · 아래 선 .06
+            HStack(spacing: 10) {
+                if box != nil {
+                    Button { mv.inBox = nil; open = nil } label: {
+                        Text("←").font(.bt(size: 20)).foregroundStyle(OldColor.of(0xB8CADA, look)).padding(.horizontal, 9).padding(.vertical, 3)
+                    }.buttonStyle(.plain)
+                }
+                VStack(alignment: .leading, spacing: 0) {
                     Text(box != nil ? zl : I18n.t(l.s("zone") ?? "") + " · " + I18n.t(l.b("deck2") ? "2층" : "1층"))
-                        .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x9DB3C6, look))
-                    Text(box != nil ? "📦 " + (box!.s("name") ?? "") : I18n.t(l.s("label") ?? "")).fontWeight(.bold)
+                        .font(.bt(size: 10.5, weight: .semibold)).tracking(1.26).foregroundStyle(OldColor.of(0x93AABD, look))
+                    Text(box != nil ? "📦 " + (box!.s("name") ?? "") : I18n.t(l.s("label") ?? ""))
+                        .font(.bt(size: 19, weight: .medium)).tracking(-0.38).foregroundStyle(OldColor.of(0xF1F7FC, look))
                 }
                 Spacer()
-                Button("×", action: onClose).font(.title2)
-            }.padding(.bottom, 8)
-            Divider()
+                Button(action: onClose) {
+                    Text("×").font(.bt(size: 20)).foregroundStyle(OldColor.of(0xB8CADA, look)).frame(minWidth: 44, minHeight: 44)
+                }.buttonStyle(.plain)
+            }.padding(.top, 2).padding(.bottom, 12)
+            Rectangle().fill(OldColor.of(0xFFFFFF, 0.06, look)).frame(height: 1)
             if mv.pickOn { Text(I18n.tsub("{n}개 선택", ["n": mv.pickSet.count])).bold().padding(.vertical, 6) }
             List {
                 if list.isEmpty {

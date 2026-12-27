@@ -52,6 +52,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
@@ -876,16 +877,22 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxWidth().fillMaxHeight(0.86f), shape = RoundedCornerShape(16.dp)) {
             Column(Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (box != null) TextButton({ StowMv.inBox.value = null; open = null }) { Text("‹") }
+                // 옛 #panel .ph — [←](상자 안일 때만) · .pz(10.5px 600 .12em #93AABD) · .pl(19px 500 var(--th)) · .x(20px #B8CADA, 44×44) · 아래 선 .06
+                Row(Modifier.padding(top = 2.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (box != null) Box(Modifier.clickable { StowMv.inBox.value = null; open = null }.padding(horizontal = 9.dp, vertical = 3.dp)) {
+                        Text("←", fontSize = px(20f), color = OldColor.of(0xB8CADA, look))
+                    }
                     Column(Modifier.weight(1f)) {
                         Text(if (box != null) zl else t(l.s("zone") ?: "") + " · " + t(if (l.b("deck2")) "2층" else "1층"),
-                            color = OldColor.of(0x9DB3C6, look), fontSize = px(12f))
-                        Text(if (box != null) "📦 " + (box.s("name") ?: "") else t(l.s("label") ?: ""), fontWeight = FontWeight.Bold)
+                            color = OldColor.of(0x93AABD, look), fontSize = px(10.5f), fontWeight = FontWeight.SemiBold, letterSpacing = 0.12.em)
+                        Text(if (box != null) "📦 " + (box.s("name") ?: "") else t(l.s("label") ?: ""),
+                            fontSize = px(19f), fontWeight = FontWeight.Medium, letterSpacing = (-0.02).em, color = OldColor.of(0xF1F7FC, look))
                     }
-                    TextButton(onClose) { Text("×") }
+                    Box(Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
+                        Text("×", fontSize = px(20f), color = OldColor.of(0xB8CADA, look))
+                    }
                 }
-                HorizontalDivider()
+                HorizontalDivider(color = OldColor.of(0xFFFFFF, 0.06, look))
                 if (pickOn) Text(kr.baetnil.app.I18n.tsub("{n}개 선택", mapOf("n" to pickSet.size)), Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.Bold)
                 LazyColumn(Modifier.weight(1f)) {
                     if (list.isEmpty()) item {
