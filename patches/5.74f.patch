@@ -1,0 +1,29 @@
+diff --git a/tests/member574live.js b/tests/member574live.js
+index 7503128..0fda6d7 100644
+--- a/tests/member574live.js
++++ b/tests/member574live.js
+@@ -22,3 +22,3 @@ const i0=src.indexOf('window.__saveBoat = async (boat) => {'), i1=src.indexOf('\
+   const getDoc=async r=>{ if(!net) throw Object.assign(new Error('net'),{code:'unavailable'}); const d=SV[r]; if(!d||!d.members[uid()]) throw Object.assign(new Error('no'),{code:'permission-denied'}); return { exists:()=>true, data:()=>cp(d) }; };
+-  const setDoc=async(r,b)=>{ if(!net) throw new Error('net'); if(SV[r]&&!SV[r].members[uid()]) throw Object.assign(new Error('no'),{code:'permission-denied'}); SV[r]=SV[r]||{}; merge(SV[r],b); ver++; };
++  let 쓴수=0; const setDoc=async(r,b)=>{ 쓴수++; if(!net) throw new Error('net'); if(SV[r]&&!SV[r].members[uid()]) throw Object.assign(new Error('no'),{code:'permission-denied'}); SV[r]=SV[r]||{}; merge(SV[r],b); ver++; };
+   // 흉내 트랜잭션 — 읽은 뒤 다른 저장이 끼면 처음부터 다시 (진짜와 같게)
+@@ -42,2 +42,3 @@ const i0=src.indexOf('window.__saveBoat = async (boat) => {'), i1=src.indexOf('\
+   // 내보내진 사람의 기기
++  on('x',cp(x기기)); { const n0=쓴수; out.xSave=await window.__saveBoat(boats[0]); out.xTry=쓴수-n0; }
+   on('x',x기기); await mergeCloudBoats(); out.xGone=boats.length;
+@@ -67,3 +68,3 @@ const i0=src.indexOf('window.__saveBoat = async (boat) => {'), i1=src.indexOf('\
+  ok(!R.v573local.x&&!R.v573srv.x,'5.73 기기가 되살려 놓아도 다시 지운다',[R.v573local,R.v573srv]);
+- ok(R.xGone===0,'내보내진 사람 기기에서 배가 내려간다',R.xGone); ok(R.offlineKeep===1,'인터넷이 없으면 안 내린다'); ok(R.ownerKeep===1,'선주의 배는 절대 안 내린다');
++ ok(R.xSave===false&&R.xTry===0,'내보내진 사람의 저장은 시도조차 안 한다',[R.xSave,R.xTry]); ok(R.xGone===0,'내보내진 사람 기기에서 배가 내려간다',R.xGone); ok(R.offlineKeep===1,'인터넷이 없으면 안 내린다'); ok(R.ownerKeep===1,'선주의 배는 절대 안 내린다');
+  ok(!!R.again.x&&!!R.againLocal.x,'다시 받으면 회원으로 남는다',[R.again,R.againLocal]); ok(R.rank[0]&&R.rank[1],'바꾼 등급을 옛 기기가 되돌리지 못한다',R.rank);
+diff --git a/www/index.html b/www/index.html
+index 85f0d6e..f0c1f38 100644
+--- a/www/index.html
++++ b/www/index.html
+@@ -53593,3 +53593,5 @@ window.__boot = 'start';
+           // 아직 없는 배(처음 올리는 배)는 규칙이 읽기를 거절한다 — 그대로 새로 올린다. 그 밖(인터넷)은 못 올린 것이다.
+-          if(!e || e.code !== 'permission-denied') throw e;
++          //   ★ 새 배는 만든 사람이 선주다. 선주가 아닌데 거절당했으면 볼 권한이 없는 것이라 쓰지 않는다 —
++          //     쓰면 서버는 거절하는데, 그 답이 올 때까지 이 기기에는 내가 회원인 것처럼 보인다(안드로이드 15 검사 #179 에서 드러남).
++          if(!e || e.code !== 'permission-denied' || !boatOwnedBy(boat, fauth.currentUser && fauth.currentUser.uid)) throw e;
+           await setDoc(ref, 짓기(null), { merge:true });
