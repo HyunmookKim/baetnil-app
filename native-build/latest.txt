@@ -1,15 +1,11 @@
-워크플로: 새 앱 빌드 (native-build) #334
-결과: success
-커밋: 6c0749e 새 앱: 연락처 수정 · 날씨 지점 머리줄 [취소][저장] 옛 .tab.nvL · .tab.on.nvsave (두 앱)
-시작: 2026-12-27T06:56:26Z · 끝: 2026-12-27T07:14:54Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52071813959
+워크플로: 새 앱 빌드 (native-build) #335
+결과: failure
+커밋: 04b48ac 새 앱: 옛 openForm 고르기 칸(.fpick · .fopt) FoptPick — 체크리스트 반복 · 어디에 넣을까요 …
+시작: 2026-12-27T17:05:36Z · 끝: 2026-12-27T17:20:38Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52142285937
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
+── 작업: ios → cancelled
+
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
