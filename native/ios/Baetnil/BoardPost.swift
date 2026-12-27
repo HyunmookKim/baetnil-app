@@ -125,6 +125,10 @@ private struct PostCmt: View {
         Task { @MainActor in
             guard await needEdit("댓글을 삭제합니다."),
                   await Say.ask(I18n.t("이 댓글을 삭제할까요?"), ok: I18n.t("삭제"), warn: true) else { return }
+            // 옛 delComment — 누른 사이에 권한이 바뀌었을 수 있으니 지울 때 다시 본다 (내 댓글은 쓰기, 남의 댓글은 전체 권한)
+            let bb = st.boats.first(where: { $0.id == b.id }) ?? b
+            let mine = c.s("by") == Board.me
+            if !(mine ? Perm.can(bb, "board", "write") : Perm.can(bb, "board", "full")) { Say.tell(I18n.t("이 댓글은 삭제할 수 없습니다")); return }
             let cid = c.id
             Board.update(b, postId) { x in x.with(["comments": Board.comments(x).filter { $0.id != cid }.map { $0.o }]) }
         }

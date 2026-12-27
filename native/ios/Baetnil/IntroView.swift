@@ -65,7 +65,11 @@ struct IntroScreen: View {
                             HStack(spacing: 8) {
                                 Spacer()
                                 Button(I18n.t(intro.isEmpty ? "소개글 쓰기" : "소개글 수정")) {
-                                    Task { @MainActor in if await needEdit("배 소개글을 수정합니다.") { writing = true } }
+                                    Task { @MainActor in
+                                        // 옛 editIntro — 권한부터 본다 (누른 사이에 바뀌었을 수 있다)
+                                        if !Perm.can(st.boats.first(where: { $0.id == boatId }), "publish", "write") { Say.tell(I18n.t("수정할 권한이 없습니다")); return }
+                                        if await needEdit("배 소개글을 수정합니다.") { writing = true }
+                                    }
                                 }.buttonStyle(.ok)
                                 Button("+ " + I18n.t("유튜브")) { Task { @MainActor in if await needEdit("배 소개에 추가합니다.") { video = true } } }.buttonStyle(.mr)
                                 Spacer()

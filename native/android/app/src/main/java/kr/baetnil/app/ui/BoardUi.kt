@@ -165,6 +165,8 @@ private fun PostView(b: JsonObject, id: String, onClose: () -> Unit, onEdit: () 
                         if (canDel) TextButton({ scope.launch {
                             if (!needEdit("댓글을 삭제합니다.")) return@launch
                             if (!Say.ask(t("이 댓글을 삭제할까요?"), ok = t("삭제"), warn = true)) return@launch
+                            // 옛 delComment — 누른 사이에 권한이 바뀌었을 수 있으니 지울 때 다시 본다 (내 댓글은 쓰기, 남의 댓글은 전체 권한)
+                            if (!(if (mine) Perm.can(b, "board", "write") else Perm.can(b, "board", "full"))) { Say.tell(t("이 댓글은 삭제할 수 없습니다")); return@launch }
                             Board.save(b, Board.posts(b).map { x -> if (x.s("id") == id)
                                 JsonObject(x + ("comments" to JsonArray(Board.comments(x).filter { it.s("id") != c.s("id") }))) else x })
                         } }) { Text("✕", color = OldColor.of(0x6B8298, plook), fontSize = 15.sp) }

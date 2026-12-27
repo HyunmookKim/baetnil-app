@@ -69,7 +69,10 @@ fun IntroScreen(boatId: String, onPublish: () -> Unit, onClose: () -> Unit) {
             }
             if (canEd) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                    OkButton({ scope.launch { if (needEdit("배 소개글을 수정합니다.")) writing = true } }) {
+                    OkButton({ scope.launch {
+                        // 옛 editIntro — 권한부터 본다 (누른 사이에 바뀌었을 수 있다)
+                        if (!Perm.can(boats.firstOrNull { it.s("id") == boatId }, "publish", "write")) { Say.tell(t("수정할 권한이 없습니다")); return@launch }
+                        if (needEdit("배 소개글을 수정합니다.")) writing = true } }) {
                         Text(t(if (intro.isNotEmpty()) "소개글 수정" else "소개글 쓰기"))
                     }
                     PlainButton({ scope.launch { if (needEdit("배 소개에 추가합니다.")) video = true } }) { Text("+ " + t("유튜브")) }
