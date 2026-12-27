@@ -28,7 +28,7 @@ struct PostWrite: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView { form.padding(.horizontal, 16) }
+            ScrollView { form.padding(.horizontal, 16).padding(.vertical, 12) }
                 // 옛 writePost openForm — 맨 아래 [글 삭제](고칠 때) [취소] [올리기/저장]
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     FormFoot(okText: p != nil ? "저장" : "올리기", onOk: { ok() }, onCancel: onClose, enabled: !busy,
@@ -40,13 +40,12 @@ struct PostWrite: View {
     }
 
     private var form: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            FormPick(label: "말머리", opts: Board.KINDS.filter { $0.v != "notice" || Board.canNotice(b) }, cur: kind) { kind = $0 }
-            Text(I18n.t("제목")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t("제목"), text: $title).font(.bt(size: 16)).textFieldStyle(.oldBox)
-            if !err.isEmpty { Text(err).font(.bt(size: 12)).foregroundStyle(Sem.cur.red) }
-            Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-            RichEdit(doc: doc, placeholder: I18n.t("내용을 입력해 주세요"))
+        // 옛 #formBody — .frow (칸 사이 13px)
+        VStack(alignment: .leading, spacing: 0) {
+            FormPick(label: "말머리", opts: Board.KINDS.filter { $0.v != "notice" || Board.canNotice(b) }, cur: kind) { kind = $0 }.padding(.bottom, 13)
+            FField(label: "제목", v: $title, ph: "제목", err: err)
+            FLabel(text: "내용").padding(.bottom, 5)
+            RichEdit(doc: doc, placeholder: I18n.t("내용을 입력해 주세요")).padding(.bottom, 13)
             FormPick(label: "외부 공개", opts: Self.PUBS, cur: pub) { pub = $0 }
             if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
             Spacer().frame(height: 40)

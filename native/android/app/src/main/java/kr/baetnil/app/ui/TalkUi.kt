@@ -620,23 +620,19 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
     }) else null
     FullPane(t(if (po != null) "글 수정" else "새 글"), onClose,
         foot = { FormFoot(if (po != null) "저장" else "올리기", { ok() }, onClose, enabled = !busy, delText = "글 삭제", onDel = delGo) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // 옛 #formBody — #formSub · .frow (칸 사이 13px)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
             // ★★★ 4.103 — 「올리면 누구나 본다」 를 올리기 전에 말한다
-            Text(t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."),
-                fontSize = 13.sp, color = sem.muted)
+            FormSub("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다.")
             FormPick("말머리", Talk.KINDS.map { Opt(it.v, it.name, it.sub) }, kind) { kind = it }
+            Spacer(Modifier.height(13.dp))
             // 옛 placeFields — 국가를 바꾸면 지역 목록이 그 나라 것으로 바뀐다. 지역이 없는 나라는 지역 칸을 감춘다
             PickField("국가", Cc.options(Store.cc()).map { Opt(it.first, it.second, tr = false) }, pcc) { v -> pcc = v; region = Place.defaultRegion(v, boat) }
+            Spacer(Modifier.height(13.dp))
             val rOpts = Place.regions(pcc)
-            if (rOpts.isNotEmpty()) PickField("지역", rOpts.map { Opt(it.first, it.second, tr = false) }, region) { region = it }
-            OutlinedTextField(title, {
-                title = it
-                errTitle = ""
-            }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(t("제목")) }, placeholder = { Text(t("제목")) }, isError = errTitle.isNotEmpty(),
-                supportingText = if (errTitle.isNotEmpty()) ({ Text(errTitle) }) else null,
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            Text(t("내용"), fontSize = 13.sp, color = sem.muted)
+            if (rOpts.isNotEmpty()) { PickField("지역", rOpts.map { Opt(it.first, it.second, tr = false) }, region) { region = it }; Spacer(Modifier.height(13.dp)) }
+            FField("제목", title, { title = it; errTitle = "" }, ph = "제목", err = errTitle)
+            FLabel("내용")
             RichEdit(doc, t("내용을 입력해 주세요"), isError = errDoc.isNotEmpty(),
                 extra = if (boat != null) ({ PlainButton({ picking = true }) { Text(t("+ 내 배 정비 기록 추가"), fontSize = 14.sp) } }) else null)
             if (errDoc.isNotEmpty()) Text(errDoc, color = sem.red, fontSize = 13.sp)

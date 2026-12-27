@@ -270,14 +270,14 @@ private fun PostWrite(b: JsonObject, id: String?, onClose: () -> Unit, onSaved: 
     } ; Unit }) else null
     FullPane(t(if (p != null) "글 수정" else "새 글"), onClose,
         foot = { FormFoot(if (p != null) "저장" else "올리기", { ok() }, onClose, enabled = !busy, delText = "글 삭제", onDel = delGo) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // 옛 #formBody — .frow (칸 사이 13px)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
             FormPick("말머리", kinds, kind) { kind = it }
-            OutlinedTextField(title, { title = it; err = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("제목")) },
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), placeholder = { Text(t("제목")) },
-                isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null,
-                keyboardOptions = KeyboardOptions.Default, shape = OldFieldShape, colors = oldFieldColors())
-            Text(t("내용"), fontSize = 13.sp, color = sem.muted)
+            Spacer(Modifier.height(13.dp))
+            FField("제목", title, { title = it; err = "" }, ph = "제목", err = err)
+            FLabel("내용")
             RichEdit(doc, t("내용을 입력해 주세요"))
+            Spacer(Modifier.height(13.dp))
             FormPick("외부 공개", listOf(Opt("0", "배 안에서만", "구성원만 볼 수 있습니다"),
                 Opt("1", "공개", "배 소개 페이지에 실립니다 (게시판 공개가 켜져 있을 때)")), pub) { pub = it }
             if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)

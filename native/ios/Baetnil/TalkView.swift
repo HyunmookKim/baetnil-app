@@ -567,28 +567,26 @@ private struct TalkWriteView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                // 옛 #formBody — #formSub · .frow (칸 사이 13px)
+                VStack(alignment: .leading, spacing: 0) {
                     // ★★★ 4.103 — 「올리면 누구나 본다」 를 올리기 전에 말한다
-                    Text(I18n.t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."))
-                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    FormPick(label: "말머리", opts: Talk.KINDS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: kind) { kind = $0 }
+                    FormSub(text: "올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다.")
+                    FormPick(label: "말머리", opts: Talk.KINDS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: kind) { kind = $0 }.padding(.bottom, 13)
                     // 옛 placeFields — 국가를 바꾸면 지역 목록이 그 나라 것으로 바뀐다. 지역이 없는 나라는 지역 칸을 감춘다
                     PickField(label: "국가", opts: Cc.options(st.cc).map { GOpt(v: $0.0, name: $0.1, tr: false) }, cur: pcc) { v in pcc = v; region = Place.defaultRegion(v, st.boat) }
+                        .padding(.bottom, 13)
                     if !Place.regions(pcc).isEmpty {
                         PickField(label: "지역", opts: Place.regions(pcc).map { GOpt(v: $0.0, name: $0.1, tr: false) }, cur: region) { region = $0 }
+                            .padding(.bottom, 13)
                     }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(I18n.t("제목")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                        TextField(I18n.t("제목"), text: $title).font(.bt(size: 16)).textFieldStyle(.oldBox)
-                        if !errTitle.isEmpty { Text(errTitle).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
-                    }
-                    Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    FField(label: "제목", v: $title, ph: "제목", err: errTitle)
+                    FLabel(text: "내용").padding(.bottom, 5)
                     RichEdit(doc: doc, placeholder: I18n.t("내용을 입력해 주세요"), isError: !errDoc.isEmpty,
                              extra: st.boat != nil ? AnyView(Button(I18n.t("+ 내 배 정비 기록 추가")) { picking = true }.buttonStyle(.mr).font(.bt(size: 14))) : nil)
                     if !errDoc.isEmpty { Text(errDoc).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                     Spacer().frame(height: 30)
-                }.padding(.horizontal, 16)
+                }.padding(.horizontal, 16).padding(.vertical, 12)
             }
             .onChange(of: title) { _ in errTitle = "" }
             // 옛 writeTalk openForm — 맨 아래 [글 삭제](지울 수 있을 때) [취소] [올리기/저장]
