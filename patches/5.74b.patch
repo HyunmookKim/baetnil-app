@@ -1,0 +1,66 @@
+diff --git a/tests/e2e_runner.js b/tests/e2e_runner.js
+index 36cde94..92b0c04 100644
+--- a/tests/e2e_runner.js
++++ b/tests/e2e_runner.js
+@@ -832,4 +832,7 @@
+     await signOut(); await emailLogin(S.b, false); await boatHere();
+-    if(await window.__boatDenied(S.boat)) throw new Error('회원인데 서버가 거절');
+     S.old = JSON.stringify(curBoat()); keep(S);          // B 기기에 남은 옛 명단 (아래에서 쓴다)
++    if(await window.__boatLeft(S.boat)) throw new Error('회원인데 명단에 없다고 함');
++    await mergeCloudBoats();
++    if(!boats.some(function(x){ return String(x.id) === S.boat; })) throw new Error('회원의 배가 내려감');
++    var c = await cloud.pullColl('items'); if(!c) throw new Error('회원인데 물품을 못 받음');
+   });
+@@ -870,4 +873,7 @@
+     if(await serverBoat()) throw new Error('서버가 아직 배를 내줌');
+-    if(!(await window.__boatDenied(S.boat))) throw new Error('서버가 배 읽기를 거절하지 않음');
++    if(!(await window.__boatLeft(S.boat))) throw new Error('서버 명단에 아직 있음');
+     if(!boats.some(function(x){ return String(x.id) === S.boat; })) boats.push(JSON.parse(S.old));
++    currentBoatId = S.boat; window.currentBoatId = S.boat;
++    var 열림 = false; try{ 열림 = !!(await cloud.pullColl('items')); }catch(_){}
++    if(열림) throw new Error('내보낸 뒤에도 물품이 열림');
+     await mergeCloudBoats();
+diff --git a/tests/member574live.js b/tests/member574live.js
+index 8f46428..2430809 100644
+--- a/tests/member574live.js
++++ b/tests/member574live.js
+@@ -26,3 +26,3 @@ const i0=src.indexOf('window.__saveBoat = async (boat) => {'), i1=src.indexOf('\
+   window.__myBoats=async()=>Object.keys(SV).filter(k=>SV[k].members[uid()]).map(k=>Object.assign(cp(SV[k]),{id:k}));
+-  window.__boatDenied=async id=>{ try{ await getDoc(id); return false; }catch(e){ return e.code==='permission-denied'; } };
++  window.__boatLeft=async id=>net && !(SV[id]&&SV[id].members[uid()]);
+   window.cloudPull=async()=>{}; 
+diff --git a/www/index.html b/www/index.html
+index 5acf9dc..51d294e 100644
+--- a/www/index.html
++++ b/www/index.html
+@@ -27632,3 +27632,3 @@ async function cloudPull(){
+ // ★ 5.74 — 나를 내보낸 배는 이 기기에서도 내린다. 내보내기 창이 「상대방은 더 이상 이 배의 기록을 볼 수 없습니다」 라고 말한다.
+-//   ★ 내가 선주인 배는 절대 건드리지 않는다. 서버가 「권한 없음」 이라고 분명히 답한 배만 내린다 —
++//   ★ 내가 선주인 배는 절대 건드리지 않는다. 서버가 「너는 이 배의 회원이 아니다」 라고 분명히 답한 배만 내린다 —
+ //     인터넷이 끊겼거나 느린 것은 그 답이 아니다.
+@@ -27636,3 +27636,3 @@ async function dropLeftBoats(list){
+   const uid = window.__user && window.__user.uid;
+-  if(!uid || !window.__boatDenied) return 0;
++  if(!uid || !window.__boatLeft) return 0;
+   const 있음 = new Set((list || []).map(x => String(x.id))), 나감 = [];
+@@ -27642,3 +27642,3 @@ async function dropLeftBoats(list){
+     let no = false;
+-    try{ no = await window.__boatDenied(id); }catch(_){}
++    try{ no = await window.__boatLeft(id); }catch(_){}
+     if(no === true) 나감.push(id);
+@@ -53614,7 +53614,11 @@ window.__boot = 'start';
+     // members 는 uid → 등급id 지도라서, 그 칸이 있는지로 거를 수 있다.
+-    // ★ 5.74 — 서버가 「이 배를 볼 권한이 없다」 고 분명히 답했는가 (내보내진 배 가리기 — dropLeftBoats)
+-    window.__boatDenied = async id => {
++    // ★ 5.74 — 서버 명단에 정말 내가 없는가 (내보내진 배 가리기 — dropLeftBoats)
++    //   배 문서를 바로 읽어 보고 거절당했는지로 가리면 안 된다 — 「손님」 등급은 회원이어도 그 읽기가 거절된다(5.74 검사에서 드러남).
++    //   「내가 회원인 배」 를 서버에 물어, 이 기기에 담아 둔 답(fromCache)이 아니라 서버의 답일 때만 믿는다.
++    window.__boatLeft = async id => {
+       if(!fauth.currentUser) return false;
+-      try{ await getDoc(doc(fdb, 'boats', String(id))); return false; }
+-      catch(e){ return !!e && e.code === 'permission-denied'; }
++      const snap = await getDocs(query(collection(fdb, 'boats'),
++        where(new FieldPath('members', fauth.currentUser.uid), '>', '')));
++      if(!snap.metadata || snap.metadata.fromCache !== false) return false;
++      return !snap.docs.some(d => String(d.id) === String(id));
+     };
