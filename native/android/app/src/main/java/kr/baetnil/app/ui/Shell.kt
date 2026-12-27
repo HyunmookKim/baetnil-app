@@ -673,9 +673,10 @@ fun FLabel(text: String, mod: Modifier = Modifier.padding(bottom = 5.dp)) {
 // ★ 옛 openForm 의 글 칸 (.frow input · textarea) — 칸 이름 위 · 바탕 #0c1e30 · 테두리 #24486c(누르면 #4ad9ff, 틀리면 .frow.bad 빨강) ·
 //   모서리 8 · 글자 #dfe8f2 16px · 안쪽 11×12 · 칸 사이 13px. 틀린 말(.ferr)은 칸 밑 12.5px 빨강.
 //   밝은 테마는 옛 앱처럼 이 색들을 바꿔 그린다 (OldColor)
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun FField(label: String, v: String, onV: (String) -> Unit, ph: String = "", multi: Boolean = false, rows: Int = 3, err: String = "",
-           num: Boolean = false, max: Int = 0, mod: Modifier = Modifier, phRaw: Boolean = false) {
+           num: Boolean = false, max: Int = 0, mod: Modifier = Modifier, phRaw: Boolean = false, chips: List<String> = emptyList()) {
     var focus by remember { mutableStateOf(false) }
     val look = lookOf(Store.theme.collectAsState().value)
     fun C(x: Long) = OldColor.of((x and 0xFFFFFF).toInt(), look)
@@ -696,6 +697,13 @@ fun FField(label: String, v: String, onV: (String) -> Unit, ph: String = "", mul
                 if (v.isEmpty() && ph.isNotEmpty()) Text(if (phRaw) ph else t(ph), fontSize = 16.sp, color = C(0xFFA9A9A9), lineHeight = if (multi) 24.sp else 20.sp)
                 inner()
             } })
+        // 옛 .fchips · .fchip — 칸 밑 고를 거리(구역 등). 누르면 그 말이 칸에 들어간다 (formChip)
+        if (chips.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val cs = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+            chips.forEach { c -> Box(Modifier.clip(cs).background(C(0xFF12283E)).border(1.dp, C(0xFF24486C), cs).clickable { onV(c) }
+                .padding(horizontal = 11.dp, vertical = 5.dp)) { Text(t(c), fontSize = 12.sp, color = C(0xFF9ED0F5)) } }
+        }
         if (err.isNotEmpty()) Text(err, Modifier.padding(top = 5.dp), fontSize = 12.5.sp, color = C(0xFFE4756A), lineHeight = 18.sp)
     }
 }

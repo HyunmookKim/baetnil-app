@@ -709,6 +709,7 @@ struct FField: View {
     @Binding var v: String
     var ph = ""; var multi = false; var rows = 3; var err = ""; var num = false; var max = 0
     var url = false          // 링크 칸 — 주소 자판 · 첫 글자 대문자 안 함
+    var chips: [String] = [] // 옛 .fchips — 칸 밑 고를 거리(구역 등). 누르면 그 말이 칸에 들어간다 (formChip)
     @FocusState private var on: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -729,6 +730,18 @@ struct FField: View {
             .background(RoundedRectangle(cornerRadius: 8).fill(OldColor.of(0x0C1E30, Store.shared.theme)))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OldColor.of(!err.isEmpty ? 0xE4756A : (on ? 0x4AD9FF : 0x24486C, Store.shared.theme)), lineWidth: 1))
             .onChange(of: v) { x in if max > 0 && x.count > max { v = String(x.prefix(max)) } }
+            if !chips.isEmpty {
+                FlowWrap(sp: 6) {
+                    ForEach(chips, id: \.self) { c in
+                        Button { v = c } label: {
+                            Text(I18n.t(c)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x9ED0F5, Store.shared.theme))
+                                .padding(.horizontal, 11).padding(.vertical, 5)
+                                .background(RoundedRectangle(cornerRadius: 14).fill(OldColor.of(0x12283E, Store.shared.theme)))
+                                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(OldColor.of(0x24486C, Store.shared.theme), lineWidth: 1))
+                        }.buttonStyle(.plain)
+                    }
+                }.padding(.top, 2)
+            }
             if !err.isEmpty { Text(err).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, Store.shared.theme)) }
         }
         .padding(.bottom, 13)

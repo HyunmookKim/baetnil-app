@@ -192,37 +192,31 @@ fun LkForm(edit: JsonObject?, n: Int, zones: List<String>, onDel: () -> Unit, on
     var kind by remember { mutableStateOf(if (edit?.b("wall") == true) "wall" else "box") }
     var size by remember { mutableStateOf("1") }
     var err by remember { mutableStateOf("") }
-    @Composable fun pick(title: String, cur: String, opts: List<Triple<String, String, String>>, set: (String) -> Unit) {
-        Text(t(title), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            opts.forEach { (v, nm, sub) -> OldFilter(cur == v, { set(v) }, { Column { Text(t(nm)); if (sub.isNotEmpty()) Text(t(sub), fontSize = 11.sp) } }) }
-        }
-    }
+    var errK by remember { mutableStateOf("") }   // 어느 칸 밑에 빨간 줄을 띄울까 (label · zone)
     // 옛 openForm — 화면 전체 쓰기 창, 맨 아래 [수납칸 삭제](고칠 때) [취소] [만들기/저장]
     val okGo: () -> Unit = okGo@{
-        if (label.trim().isEmpty() || zone.trim().isEmpty()) { err = t("칸 이름과 구역을 모두 입력해 주세요"); return@okGo }
+        // 옛 formErr('label' | 'zone') — 빈 칸 밑에 빨간 줄
+        if (label.trim().isEmpty()) { err = t("칸 이름과 구역을 모두 입력해 주세요"); errK = "label"; return@okGo }
+        if (zone.trim().isEmpty()) { err = t("칸 이름과 구역을 모두 입력해 주세요"); errK = "zone"; return@okGo }
         onDone(mapOf("label" to label.trim(), "zone" to zone.trim(), "shape" to shape, "deck" to deck, "kind" to kind, "size" to size))
     }
     FullPane(t(if (edit == null) "새 수납칸" else "수납칸 수정"), { onDone(null) },
         foot = { FormFoot(if (edit == null) "만들기" else "저장", okGo, { onDone(null) }, delText = if (edit != null) "수납칸 삭제" else null, onDel = if (edit != null) onDel else null) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(if (edit == null) t("물품이 들어가는 칸입니다. 벽이나 구획선은 \"선·네모·세모\"로 그리세요.")
-                else if (n > 0) I18n.tsub("이 칸에 물품 {n}개가 들어 있습니다", mapOf("n" to n)) else t("이 칸은 비어 있습니다"),
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-            OutlinedTextField(label, { label = it; err = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("칸 이름")) },
-                placeholder = { Text(t("예: 싱크대 아래")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            OutlinedTextField(zone, { zone = it; err = "" }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("구역")) },
-                placeholder = { Text(t("예: 갤리")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            if (zones.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                zones.forEach { z -> OldFilter(zone == z, { zone = z; err = "" }, { Text(t(z)) }) }
-            }
+        // 옛 #formBody — #formSub · .frow · .fchips · .fpick(.fopt — 칸이 여럿이어도 둘 · 셋이라 펼친다)
+        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            FormSub(if (edit == null) "물품이 들어가는 칸입니다. 벽이나 구획선은 \"선·네모·세모\"로 그리세요."
+                else if (n > 0) I18n.tsub("이 칸에 물품 {n}개가 들어 있습니다", mapOf("n" to n)) else t("이 칸은 비어 있습니다"))
+            FField("칸 이름", label, { label = it; err = "" }, ph = "예: 싱크대 아래", err = if (errK == "label") err else "")
+            FField("구역", zone, { zone = it; err = "" }, ph = "예: 갤리", chips = zones, err = if (errK == "zone") err else "")
             if (edit != null) {
-                pick("모양", shape, listOf(Triple("rect", "사각형", "기본"), Triple("circ", "원@@모양", "원형 수납칸"), Triple("tri", "삼각형", "선수·구석"))) { shape = it }
-                pick("층", deck, listOf(Triple("1", "1층", "선실 안"), Triple("2", "2층 (갑판)", "연보라로 표시"))) { deck = it }
-                pick("종류", kind, listOf(Triple("box", "수납칸", "물품을 보관합니다"), Triple("wall", "벽면·선반", "점선으로 표시"))) { kind = it }
-                pick("크기", size, listOf(Triple("0.8", "작게", "20% 축소"), Triple("1", "그대로", "원본"), Triple("1.2", "크게", "20% 확대"))) { size = it }
+                @Composable fun fp(title: String, cur: String, opts: List<Triple<String, String, String>>, set: (String) -> Unit) {
+                    FormPick(title, opts.map { (v, nm, sub) -> Opt(v, nm, sub) }, cur, set); Spacer(Modifier.height(13.dp))
+                }
+                fp("모양", shape, listOf(Triple("rect", "사각형", "기본"), Triple("circ", "원@@모양", "원형 수납칸"), Triple("tri", "삼각형", "선수·구석"))) { shape = it }
+                fp("층", deck, listOf(Triple("1", "1층", "선실 안"), Triple("2", "2층 (갑판)", "연보라로 표시"))) { deck = it }
+                fp("종류", kind, listOf(Triple("box", "수납칸", "물품을 보관합니다"), Triple("wall", "벽면·선반", "점선으로 표시"))) { kind = it }
+                fp("크기", size, listOf(Triple("0.8", "작게", "20% 축소"), Triple("1", "그대로", "원본"), Triple("1.2", "크게", "20% 확대"))) { size = it }
             }
-            if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
         }
     }
 }

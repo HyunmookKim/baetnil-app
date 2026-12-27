@@ -184,45 +184,30 @@ struct LkFormSheet: View {
     @State private var kind = "box"
     @State private var size = "1"
     @State private var err = ""
+    @State private var errK = ""      // 어느 칸 밑에 빨간 줄을 띄울까 (label · zone)
     private var subText: String {
         if edit == nil { return I18n.t("물품이 들어가는 칸입니다. 벽이나 구획선은 \"선·네모·세모\"로 그리세요.") }
         return n > 0 ? I18n.tsub("이 칸에 물품 {n}개가 들어 있습니다", ["n": n]) : I18n.t("이 칸은 비어 있습니다")
     }
+    // 옛 openForm pick — 둘 · 셋이라 .fopt 를 다 보인다
     private func picker(_ title: String, _ cur: Binding<String>, _ opts: [(String, String, String)]) -> some View {
-        Section(I18n.t(title)) {
-            ForEach(opts, id: \.0) { o in
-                Button { cur.wrappedValue = o.0 } label: {
-                    HStack {
-                        Image(systemName: cur.wrappedValue == o.0 ? "largecircle.fill.circle" : "circle")
-                        Text(I18n.t(o.1))
-                        Text(I18n.t(o.2)).font(.footnote).foregroundStyle(.secondary)
-                    }
-                }.buttonStyle(.plain)
-            }
-        }
+        FormPick(label: title, opts: opts.map { GOpt(v: $0.0, name: $0.1, sub: $0.2) }, cur: cur.wrappedValue) { cur.wrappedValue = $0 }
+            .padding(.bottom, 13)
     }
     var body: some View {
         NavigationStack {
-            Form {
-                Text(subText).font(.footnote).foregroundStyle(.secondary)
-                Section(I18n.t("칸 이름")) { TextField(I18n.t("예: 싱크대 아래"), text: $label).font(.bt(size: 16)) }
-                Section(I18n.t("구역")) {
-                    TextField(I18n.t("예: 갤리"), text: $zone).font(.bt(size: 16))
-                    if !zones.isEmpty {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack { ForEach(zones, id: \.self) { z in Button(I18n.t(z)) { zone = z }.buttonStyle(OldTab(on: zone == z, look: Store.shared.theme)) } }
-                        }
-                    }
-                }
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FormSub(text: subText)
+                FField(label: "칸 이름", v: $label, ph: "예: 싱크대 아래", err: errK == "label" ? err : "")
+                FField(label: "구역", v: $zone, ph: "예: 갤리", err: errK == "zone" ? err : "", chips: zones)
                 if edit != nil {
                     picker("모양", $shape, [("rect", "사각형", "기본"), ("circ", "원@@모양", "원형 수납칸"), ("tri", "삼각형", "선수·구석")])
                     picker("층", $deck, [("1", "1층", "선실 안"), ("2", "2층 (갑판)", "연보라로 표시")])
                     picker("종류", $kind, [("box", "수납칸", "물품을 보관합니다"), ("wall", "벽면·선반", "점선으로 표시")])
                     picker("크기", $size, [("0.8", "작게", "20% 축소"), ("1", "그대로", "원본"), ("1.2", "크게", "20% 확대")])
                 }
-                if !err.isEmpty { Text(err).foregroundStyle(.red).font(.footnote) }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t(edit == nil ? "새 수납칸" : "수납칸 수정")).navigationBarTitleDisplayMode(.inline)
             // 옛 openForm — 맨 아래 [수납칸 삭제](고칠 때) [취소] [만들기/저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -241,7 +226,9 @@ struct LkFormSheet: View {
     }
     private func ok() {
         let l = label.trimmingCharacters(in: .whitespaces), z = zone.trimmingCharacters(in: .whitespaces)
-        if l.isEmpty || z.isEmpty { err = I18n.t("칸 이름과 구역을 모두 입력해 주세요"); return }
+        // 옛 formErr('label' | 'zone') — 빈 칸 밑에 빨간 줄
+        if l.isEmpty { err = I18n.t("칸 이름과 구역을 모두 입력해 주세요"); errK = "label"; return }
+        if z.isEmpty { err = I18n.t("칸 이름과 구역을 모두 입력해 주세요"); errK = "zone"; return }
         onDone(["label": l, "zone": z, "shape": shape, "deck": deck, "kind": kind, "size": size]); dismiss()
     }
 }
