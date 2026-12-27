@@ -98,7 +98,7 @@ fun SearchBox(ph: String, q: String, onQ: (String) -> Unit) {
 data class BoatOpen(val boatId: String, val sec: String = "", val rid: String = "")
 
 // ── 남의 배 탭 (옛 앱 expKind = expSub)
-private val PH = mapOf("voyage" to "항구 · 배 이름으로 찾기", "maint" to "정비 항목 · 계통으로 찾기", "review" to "제품 · 제조사 · 종류로 찾기", "boatrv" to "제품 · 제조사 · 종류로 찾기")
+private val PH = mapOf("voyage" to "항구 · 배 이름으로 찾기", "maint" to "정비 항목 · 계통으로 찾기", "review" to "제품 · 제조사 · 종류로 찾기", "boatrv" to "제조사 · 모델로 찾기")
 @Composable
 fun OthersScreen(kind: String) {
     val biz by Explore.biz.collectAsState()
@@ -191,7 +191,8 @@ private fun ExpRow(kind: String, o: Oth.Row) {
         "maint" -> {
             val g = Tr.word(r.s("gear") ?: "").ifEmpty { listOfNotNull(r.s("maker"), r.s("model")).filter { it.isNotEmpty() }.joinToString(" ") }
             val w = if (Pub.truthy(r["work"])) I18n.tsub("소요 시간 {v}", mapOf("v" to Oth.durOf(r["work"]))) else null
-            listOf(listOf(g, r.s("kind")?.takeIf { it.isNotEmpty() }?.let { t(it) }, r.s("date"), w).filter { !it.isNullOrEmpty() }.joinToString(" · "))
+            // 웹 5.74 — 장비 이름과 종류가 같으면 한 번만 (.filter((x, i, a) => x && a.indexOf(x) === i))
+            listOf(listOf(g, r.s("kind")?.takeIf { it.isNotEmpty() }?.let { t(it) }, r.s("date"), w).filter { !it.isNullOrEmpty() }.distinct().joinToString(" · "))
         }
         else -> {
             val tags = mutableListOf<String>()

@@ -30,6 +30,24 @@ const names = ['MAINT_COMMON', 'MAINT_BY_TYPE', 'GRP_MAP', 'CHECK_DEFAULTS', 'CO
 const ctx = { t: s => '\u0001' + s, out: {} };
 vm.createContext(ctx);
 for(const n of names) vm.runInContext('out.' + n + ' = ' + grab(n) + ';', ctx);
+// ★ 웹 5.74 — 표를 만든 뒤 Object.assign(SPOT_NM, {…}) 로 덧붙인 줄도 따른다 (「한글 이름이 없던 네 곳」).
+//   덧붙인 것을 빼먹으면 새 앱에만 이름이 없다.
+for(const n of names){
+  const key = 'Object.assign(' + n + ',';
+  for(let i = html.indexOf(key); i >= 0; i = html.indexOf(key, i + 1)){
+    let j = i + key.length;
+    while(/\s/.test(html[j])) j++;
+    if(html[j] !== '{') continue;
+    let d = 0, k = j, q = null;
+    for(; k < html.length; k++){
+      const c = html[k];
+      if(q){ if(c === '\\'){ k++; continue; } if(c === q) q = null; continue; }
+      if(c === '"' || c === "'" || c === '`'){ q = c; continue; }
+      if(c === '{') d++; else if(c === '}'){ d--; if(d === 0) break; }
+    }
+    vm.runInContext('Object.assign(out.' + n + ', ' + html.slice(j, k + 1) + ');', ctx);
+  }
+}
 const json = JSON.stringify(ctx.out);
 for(const p of ['native/android/app/src/main/assets/i18n/seeds.json', 'native/ios/Baetnil/i18n/seeds.json']){
   fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true });

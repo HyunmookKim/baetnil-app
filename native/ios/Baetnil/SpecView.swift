@@ -40,11 +40,12 @@ struct SpecScreen: View {
     @State private var errs: [String: String] = [:]
     @State private var loaded = false
 
-    // 옛 setBoatSpec — 비우면 지우고, 글 칸은 그대로, 숫자는 검사해서 맞을 때만
+    // 옛 setBoatSpec — 비우면 빈 값으로 덮고, 글 칸은 그대로, 숫자는 검사해서 맞을 때만
     private func put(_ cur: J, _ k: String, _ v: String) -> J? {
         var m = (cur.o["spec"] as? [String: Any]) ?? [:]
         let raw = v.trimmingCharacters(in: .whitespaces)
-        if raw.isEmpty { m.removeValue(forKey: k) }
+        // ★ 웹 5.74 — 칸을 없애면 클라우드(합쳐서 저장)에는 옛 값이 남아 되살아난다. 빈 값으로 덮어쓴다
+        if raw.isEmpty { m[k] = "" }
         else if SpecDef.TEXT.contains(k) { m[k] = raw }
         else {
             let n = Double(raw.replacingOccurrences(of: ",", with: "."))

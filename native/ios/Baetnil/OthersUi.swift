@@ -67,7 +67,7 @@ struct OthersView: View {
     @State private var q = ""
     @State private var open: BoatOpen?
     @State private var write: CalOpen?
-    private static let PH = ["voyage": "항구 · 배 이름으로 찾기", "maint": "정비 항목 · 계통으로 찾기", "review": "제품 · 제조사 · 종류로 찾기", "boatrv": "제품 · 제조사 · 종류로 찾기"]
+    private static let PH = ["voyage": "항구 · 배 이름으로 찾기", "maint": "정비 항목 · 계통으로 찾기", "review": "제품 · 제조사 · 종류로 찾기", "boatrv": "제조사 · 모델로 찾기"]
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
@@ -168,7 +168,9 @@ private struct ExpRow: View {
         if kind == "maint" {
             let g = (r.s("gear") ?? "").isEmpty ? [r.s("maker"), r.s("model")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ") : tr.word(r.s("gear")!)
             let w: String? = Pub.truthy(r.o["work"]) ? I18n.tsub("소요 시간 {v}", ["v": Oth.durOf(r.o["work"])]) : nil
-            return [[g, (r.s("kind") ?? "").isEmpty ? nil : I18n.t(r.s("kind")!), r.s("date"), w].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")]
+            // 웹 5.74 — 장비 이름과 종류가 같으면 한 번만 (.filter((x, i, a) => x && a.indexOf(x) === i))
+            var seen = Set<String>()
+            return [[g, (r.s("kind") ?? "").isEmpty ? nil : I18n.t(r.s("kind")!), r.s("date"), w].compactMap { $0 }.filter { !$0.isEmpty && seen.insert($0).inserted }.joined(separator: " · ")]
         }
         var tags: [String] = []
         if Pub.truthy(r.o["year"]) { tags.append(I18n.tsub("{n}년식", ["n": Val.str(r.o["year"])])) }
