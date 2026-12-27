@@ -810,6 +810,70 @@
     setv('ff0', S.boat); setv('ff1', '자동검사 참여 신청'); formOk();
     await sleep(3000); await shot('32-join');
   });
+  // ★ 5.74 — 내보낸 회원이 되살아나던 것 (사장님: 「내보내기 했는데 왜 다시 회원으로 들어와 있지?」)
+  //   진짜 서버에서 계정 둘로 본다: 받기 → B 에게 배가 보임 → 내보내기 → 서버 명단에 없음 → 옛 명단을 든 기기가 저장해도 안 살아남 → B 는 못 봄
+  async function serverBoat(){ var L = await window.__myBoats(); return (L || []).find(function(x){ return String(x.id) === S.boat; }) || null; }
+  async function boatHere(){
+    await until(function(){ return boats.some(function(b){ return String(b.id) === S.boat; }); }, 40000, '클라우드에서 배 받아옴');
+    if(String(currentBoatId) !== S.boat) await switchBoat(S.boat);
+    unlock(); await sleep(4000);
+  }
+  step('A — 참여 신청 수락', async function(){
+    await signOut(); await emailLogin(S.a, false); await boatHere();
+    var L = await window.__invites.pending(S.boat);
+    var v = (L || []).find(function(x){ return String(x.uid) === S.b.uid; });
+    if(!v) throw new Error('B 의 신청이 안 보임');
+    approveJoin(v.id, v.uid, '자동검사B'); await sleep(500); formOk();
+    var t0 = Date.now(), sb = null;
+    while(Date.now() - t0 < 30000){ sb = await serverBoat(); if(sb && sb.members[S.b.uid]) break; await sleep(1500); }
+    if(!sb || !sb.members[S.b.uid]) throw new Error('서버 명단에 B 가 안 들어감');
+  });
+  step('B — 받아 준 배가 보이는가', async function(){
+    await signOut(); await emailLogin(S.b, false); await boatHere();
+    if(await window.__boatDenied(S.boat)) throw new Error('회원인데 서버가 거절');
+    S.old = JSON.stringify(curBoat()); keep(S);          // B 기기에 남은 옛 명단 (아래에서 쓴다)
+  });
+  step('A — B 내보내기 · 서버 명단에서 정말 지워지는가', async function(){
+    await signOut(); await emailLogin(S.a, false); await boatHere();
+    var b = curBoat(), was = b.members[S.b.uid];
+    if(!was) throw new Error('A 기기 명단에 B 가 없음');
+    await removeMemberUI(S.b.uid);
+    var sb = null, t0 = Date.now();
+    while(Date.now() - t0 < 30000){ sb = await serverBoat(); if(sb && !sb.members[S.b.uid]) break; await sleep(1500); }
+    if(!sb) throw new Error('서버 배를 못 읽음');
+    if(sb.members[S.b.uid] || (sb.memberNames || {})[S.b.uid]) throw new Error('서버 명단에 아직 있음');
+    if(!sb.members[S.a.uid]) throw new Error('선주가 명단에서 사라짐');
+    // 옛 명단을 든 다른 기기 흉내 — 도장 없이 B 가 들어 있는 채로 저장하고 다시 받아온다
+    b = curBoat(); b.members[S.b.uid] = was; b.memAt = {};
+    if(!(await saveBoatCloud(b, true))) throw new Error('저장 실패');
+    sb = await serverBoat();
+    if(sb.members[S.b.uid]) throw new Error('옛 기기가 저장하자 되살아남');
+    b.members[S.b.uid] = was; b.memAt = {};
+    await mergeCloudBoats();
+    if(curBoat().members[S.b.uid]) throw new Error('받아오자 기기 명단에 되살아남');
+    await shot('32b-removed');
+  });
+  step('A — 삭제한 등급 · 비운 제원이 되살아나지 않는가', async function(){
+    unlock(); var b = curBoat(), r = addRank(b, '검사등급');
+    setBoatSpec('engine', '검사엔진');
+    if(!r || !(await saveBoatCloud(b, true))) throw new Error('등급 저장 실패');
+    var sb = await serverBoat();
+    if(!sb.ranks[r.id] || sb.spec.engine !== '검사엔진') throw new Error('서버에 안 올라감');
+    delRank(b, r.id); setBoatSpec('engine', '');
+    if(!(await saveBoatCloud(b, true))) throw new Error('저장 실패');
+    await mergeCloudBoats(); sb = await serverBoat();
+    if(sb.ranks[r.id] || curBoat().ranks[r.id]) throw new Error('삭제한 등급이 남음');
+    if(sb.spec.engine || curBoat().spec.engine) throw new Error('비운 제원이 남음');
+  });
+  step('B — 내보낸 뒤에는 배 기록을 볼 수 없는가', async function(){
+    await signOut(); await emailLogin(S.b, false); await sleep(4000);
+    if(await serverBoat()) throw new Error('서버가 아직 배를 내줌');
+    if(!(await window.__boatDenied(S.boat))) throw new Error('서버가 배 읽기를 거절하지 않음');
+    if(!boats.some(function(x){ return String(x.id) === S.boat; })) boats.push(JSON.parse(S.old));
+    await mergeCloudBoats();
+    if(boats.some(function(x){ return String(x.id) === S.boat; })) throw new Error('이 기기에 배가 남아 있음');
+    delete S.old; keep(S);
+  });
   step('B — A 의 글 신고', async function(){
     switchTab('community'); setComSub('talk'); await sleep(2000);
     var seen = function(){
