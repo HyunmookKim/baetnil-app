@@ -277,11 +277,7 @@ struct ItemRow: View {
                 }
                 Spacer(minLength: 4)
                 // 수량 고치는 자리 — 선택 중에는 안 보인다. 잠그면 − + 를 감춘다 (수는 그대로)
-                if !mv.pickOn {
-                    if !locked { Button("−") { stepQty(it, -1) }.buttonStyle(.borderless).frame(width: 32) }
-                    Text((it.s("qty") ?? "") + (it.s("unit") ?? ""))
-                    if !locked { Button("+") { stepQty(it, 1) }.buttonStyle(.borderless).frame(width: 32) }
-                }
+                if !mv.pickOn { QAdj(q: (it.s("qty") ?? "") + (it.s("unit") ?? ""), locked: locked, look: look, minus: { stepQty(it, -1) }, plus: { stepQty(it, 1) }) }
                 if let p0 = photos.first {
                     ZStack(alignment: .bottomTrailing) {
                         Thumb(src: p0, size: 36, onOpen: { view = ViewAt(id: 0) }, onDel: nil)
@@ -290,7 +286,10 @@ struct ItemRow: View {
                 }
                 // ★ 4.93 — 줄마다 ⋮ (길게 누르기가 유일한 길이면 안 된다)
                 if !mv.pickOn && !locked {
-                    Button("⋮") { Task { await mv.menu(it, items, lockers, locked) } }.buttonStyle(.borderless).frame(width: 30)
+                    // 옛 .itdots — 너비 34 · 높이 38↑ · 바탕 없음 · var(--tm) 17px · 모서리 9
+                    Button { Task { await mv.menu(it, items, lockers, locked) } } label: {
+                        Text("⋮").font(.bt(size: 17)).foregroundStyle(OldColor.of(0x6E8497, look)).frame(width: 34).frame(minHeight: 38).contentShape(Rectangle())
+                    }.buttonStyle(.plain)
                 }
             }
             .padding(.leading, 8).padding(.vertical, 4)
@@ -507,5 +506,34 @@ struct SearchResults: View {
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(OldColor.of(0xFFFFFF, 0.10, look), lineWidth: 1))
         .shadow(color: .black.opacity(0.55), radius: 17, y: 14)
         .padding(.horizontal, 8).padding(.top, 4)
+    }
+}
+
+/// 옛 .qadj — [−][수][+] 한 덩어리 (안드로이드 QAdj 와 같다). 단추 38×42 · 테두리 rgba(255,255,255,.14) · 바탕 .05 · var(--th) 18px,
+/// 수 칸 46↑ × 42 · 13.5px 600 · 바탕 rgba(0,0,0,.18). [+] 는 border-left:0 이라 수와 [+] 사이에는 선이 없다.
+/// 잠그면(body.locked) − + 를 감추고 수 칸만 사방 테두리 · 모서리 9
+private struct QAdj: View {
+    let q: String; let locked: Bool; let look: String
+    let minus: () -> Void; let plus: () -> Void
+    var body: some View {
+        let line = OldColor.of(0xFFFFFF, 0.14, look)
+        let qn = Text(q).font(.bt(size: 13.5, weight: .semibold)).foregroundStyle(OldColor.of(0xF1F7FC, look)).lineLimit(1)
+            .padding(.horizontal, 4).frame(minWidth: 46).frame(height: 42).background(OldColor.of(0x000000, 0.18, look))
+        if locked {
+            qn.clipShape(RoundedRectangle(cornerRadius: 9)).overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(line, lineWidth: 1))
+        } else {
+            HStack(spacing: 0) {
+                btn("−", minus)
+                Rectangle().fill(line).frame(width: 1, height: 42)
+                qn
+                btn("+", plus)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 9)).overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(line, lineWidth: 1))
+        }
+    }
+    private func btn(_ s: String, _ f: @escaping () -> Void) -> some View {
+        Button(action: f) {
+            Text(s).font(.bt(size: 18)).foregroundStyle(OldColor.of(0xF1F7FC, look)).frame(width: 38, height: 42).background(OldColor.of(0xFFFFFF, 0.05, look))
+        }.buttonStyle(.plain)
     }
 }
