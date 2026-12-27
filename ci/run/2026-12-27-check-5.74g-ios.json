@@ -1,0 +1,1 @@
+{"runs":[{"workflow":"ios-e2e.yml","inputs":{"devices":"all"}}]}
