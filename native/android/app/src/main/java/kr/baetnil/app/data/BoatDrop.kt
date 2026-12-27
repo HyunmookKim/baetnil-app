@@ -52,6 +52,21 @@ object BoatDrop {
         return gone
     }
 
+    // ★ 웹 5.74 dropLeftBoats — 나를 내보낸 배는 이 기기에서도 내린다. 내보내기 창이 「상대방은 더 이상 이 배의 기록을 볼 수 없습니다」 라고 말한다.
+    //   ★ 내가 선주인 배는 절대 건드리지 않는다. 서버가 「너는 이 배의 회원이 아니다」 라고 분명히 답한 배만 내린다 —
+    //     인터넷이 끊겼거나 느린 것은 그 답이 아니다 (left 가 true 일 때만). 받은 목록(list)에 있는 배 · 내가 구성원이 아닌 배도 안 건드린다
+    suspend fun dropLeft(db: Db, uid: String, list: Set<String>, left: suspend (String) -> Boolean): List<String> {
+        val gone = ArrayList<String>()
+        for (b in db.boats()) {
+            val o = Json.parse(b.json).jsonObject
+            if (b.id in list || (o["members"] as? JsonObject)?.containsKey(uid) != true || ownedBy(o, uid)) continue
+            val no = try { left(b.id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { false }
+            if (no) gone.add(b.id)
+        }
+        gone.forEach { runCatching { db.dropAll(it) } }
+        return gone
+    }
+
     // 넣어 둔 배 — 클라우드에 못 올린 채 내려간 배를 주인 uid 밑에 적어 둔다 (옛 STASH_KEY 'bt_stash')
     private fun stashAll(db: Db): JsonObject = runCatching { Json.parse(db.stashGet() ?: "{}").jsonObject }.getOrDefault(JsonObject(emptyMap()))
     private fun stash(db: Db, o: JsonObject, json: String) {

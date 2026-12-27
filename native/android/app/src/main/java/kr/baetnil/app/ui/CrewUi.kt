@@ -159,7 +159,10 @@ private suspend fun removeUI(b: JsonObject, m: Crew.Mem) {
     if (!needEdit("이 사람을 배에서 내보냅니다.")) return
     if (!Say.ask(I18n.tsub("{name} 님을 이 배에서 내보낼까요?", mapOf("name" to m.name)) + "\n\n" +
             t("이 배의 기록을 더 이상 볼 수 없습니다.\n다시 참여시키려면 새로 참여 신청을 받아야 합니다."), t("내보내기"), warn = true)) return
-    Crew.removeMember(b, m.uid)?.let { Store.saveBoat(it) }
+    val nb = Crew.removeMember(b, m.uid) ?: return
+    // ★ 웹 5.74 removeMemberUI — saveBoatCloud(b) (quiet 아님): 클라우드에서 못 지웠으면 알린다
+    if (!Store.saveBoatNow(nb) && kr.baetnil.app.Auth.user() != null) Say.tell(t("배 정보를 클라우드에 올리지 못했습니다.\n\n") + t("이 기기에는 저장되어 있으며, 인터넷에 연결되면 다시 올립니다.\n") +
+        t("다른 기기에서는 아직 안 보일 수 있습니다."), big = true)
 }
 
 // ── 한 사람의 명부 기록 (옛 앱 editRoster · askPay)

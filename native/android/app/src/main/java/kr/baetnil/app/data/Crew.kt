@@ -145,11 +145,14 @@ object Crew {
             Say.tell(t("등급은 최소 하나 이상 있어야 합니다."))
             return null
         }
-        val nb = b.put("ranks", ranks(b).drop(id))
+        var nb = MemAt.stamp(b.put("ranks", ranks(b).drop(id)), id, true)     // 웹 5.74 memStamp — 삭제한 등급
         // 이 등급이던 사람은 맨 아래 등급으로 내린다 — 아무 등급도 없으면 앱이 막힌다
         val last = rankList(nb).last().s("id") ?: ""
+        val moved = members(nb).filter { (_, v) -> strOf(v) == id }.keys
         val mem = JsonObject(members(nb).mapValues { (_, v) -> if (strOf(v) == id) JsonPrimitive(last) else v })
-        return nb.put("members", mem)
+        nb = nb.put("members", mem)
+        moved.forEach { uid -> nb = MemAt.stamp(nb, uid, false) }                // 웹 5.74 — 등급을 바꾼 사람
+        return nb
     }
     fun setPerm(b: JsonObject, id: String, key: String, level: String): JsonObject? {
         val r = rankOf(b, id) ?: return null
@@ -184,7 +187,7 @@ object Crew {
             Say.tell(t("선주가 한 명뿐입니다.\n선주 넘기기를 먼저 해 주세요."))
             return null
         }
-        return b.put("members", members(b).put(uid, JsonPrimitive(rankId)))
+        return MemAt.stamp(b.put("members", members(b).put(uid, JsonPrimitive(rankId))), uid, false)   // 웹 5.74 memStamp
     }
     fun removeMember(b: JsonObject, uid: String): JsonObject? {
         if (members(b)[uid] == null) return null
@@ -198,12 +201,13 @@ object Crew {
             return null
         }
         val names = (b["memberNames"] as? JsonObject) ?: JsonObject(emptyMap())
-        return b.put("members", members(b).drop(uid)).put("memberNames", names.drop(uid))
+        return MemAt.stamp(b.put("members", members(b).drop(uid)).put("memberNames", names.drop(uid)), uid, true)   // 웹 5.74 memStamp — 내보냈다
     }
     // 참여 신청 받기 (옛 앱 approveJoin 의 등록 부분)
     fun admit(b: JsonObject, uid: String, rankId: String, name: String): JsonObject {
         val names = (b["memberNames"] as? JsonObject) ?: JsonObject(emptyMap())
-        return b.put("members", members(b).put(uid, JsonPrimitive(rankId)))
+        // 웹 5.74 memStamp — 전에 내보낸 사람을 다시 받아도 이 순간부터는 회원이다
+        return MemAt.stamp(b.put("members", members(b).put(uid, JsonPrimitive(rankId))), uid, false)
             .put("memberNames", names.put(uid, JsonPrimitive(name.ifEmpty { "이름 미등록" })))
     }
     // 내가 줄 수 있는 등급 — 나보다 낮은 자리만

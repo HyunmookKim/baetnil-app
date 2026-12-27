@@ -274,6 +274,46 @@ object Store {
         kick(); Pub.refresh()
     }
 
+    // ★ 웹 5.74 __saveBoat — 지금 클라우드의 명단을 보고 맞춘 뒤 올린다. 읽고 쓰는 사이에 다른 저장이 끼면 처음부터 다시 한다(runTransaction).
+    //   따로 읽고 따로 쓰면, 느린 인터넷에서 먼저 출발한 저장이 내보낸 뒤에 도착해 그 사람을 되살린다.
+    //   내보낸 사람 · 삭제한 등급은 클라우드에서 정말 지운다(memGone — 권한이 있을 때만). 맞춘 배 문서를 돌려준다(기기에도 그것을 둔다)
+    private fun boatBody(o: JsonObject, cb: JsonObject?): HashMap<String, Any?> {
+        val body = HashMap<String, Any?>()
+        BOAT_FIELDS.forEach { k -> body[k] = o[k]?.let { Json.toFs(it) } }
+        (o["memAt"] as? JsonObject)?.takeIf { it.isNotEmpty() }?.let { body["memAt"] = Json.toFs(it) }
+        MemAt.gone(o, cb).forEach { (k, ids) ->
+            if (ids.isEmpty()) return@forEach
+            @Suppress("UNCHECKED_CAST")
+            val m = HashMap<String, Any?>((body[k] as? Map<String, Any?>) ?: emptyMap())
+            ids.forEach { m[it] = com.google.firebase.firestore.FieldValue.delete() }
+            body[k] = m
+        }
+        return body
+    }
+    private suspend fun upBoat(o: JsonObject): JsonObject {
+        val fs = FirebaseFirestore.getInstance()
+        val ref = fs.collection("boats").document(o.s("id")!!)
+        var out = o
+        try {
+            fs.runTransaction { tx ->
+                val snap = tx.get(ref)
+                val cb = if (snap.exists()) Json.fromFs(snap.data).jsonObject else null
+                val m = if (cb != null) MemAt.merge(o, cb) else o
+                tx.set(ref, boatBody(m, cb), SetOptions.merge())
+                out = m
+                null
+            }.await()
+        } catch (e: com.google.firebase.firestore.FirebaseFirestoreException) {
+            // 아직 없는 배(처음 올리는 배)는 규칙이 읽기를 거절한다 — 그대로 새로 올린다. 그 밖(인터넷)은 못 올린 것이다.
+            //   ★ 새 배는 만든 사람이 선주다. 선주가 아닌데 거절당했으면 볼 권한이 없는 것이라 쓰지 않는다
+            if (e.code != com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED ||
+                !BoatDrop.ownedBy(o, kr.baetnil.app.Auth.user()?.uid)) throw e
+            ref.set(boatBody(o, null), SetOptions.merge()).await()
+            out = o
+        }
+        return out
+    }
+
     // 옛 saveBoatCloud(b, true) — 기기에 두고, 바로 클라우드에 올려 본다. 올라갔는지를 돌려준다
     //   (옛 approveJoin — 안 올라갔는데 「받았습니다」 라고 하면 다음 받아오기에서 사라진다)
     suspend fun saveBoatNow(o: JsonObject): Boolean {
@@ -282,11 +322,9 @@ object Store {
         db.recs().putBoat(row)
         Pub.refresh()
         if (kr.baetnil.app.Auth.user() == null) return false
-        val body = HashMap<String, Any?>()
-        BOAT_FIELDS.forEach { k -> body[k] = o[k]?.let { Json.toFs(it) } }
         val ok = runCatching {
-            FirebaseFirestore.getInstance().collection("boats").document(id).set(body, SetOptions.merge()).await()
-            db.recs().putBoat(row.copy(dirty = false))
+            val up = upBoat(o)
+            db.recs().putBoat(row.copy(json = Json.str(up), dirty = false))
         }.isSuccess
         kick()
         return ok
@@ -489,13 +527,16 @@ object Store {
             db.recs().putBoat(b.copy(json = Json.str(nb), dirty = true))
         }
         // ① 내 배 목록 (옛 mergeCloudBoats — 구성원은 덮지 않고 합친다, 연료 설정은 나중에 고친 쪽)
-        val mine = db.recs().boats().associateBy { it.id }
         // 옛 mergeCloudBoats — 목록을 못 받으면 「배 목록을 받지 못함 · 눌러서 확인」, 나머지는 계속한다
         val cloudBoats = try { c.myBoats(me) } catch (e: CancellationException) { throw e } catch (e: Exception) {
-            lastErr = errLine(e); warn = "배 목록을 받지 못함 · 눌러서 확인"; status.value = warn!!; emptyList() }
-        for (cb in cloudBoats) {
+            lastErr = errLine(e); warn = "배 목록을 받지 못함 · 눌러서 확인"; status.value = warn!!; null }
+        // ★ 웹 5.74 dropLeftBoats — 나를 내보낸 배는 이 기기에서도 내린다 (목록을 제대로 받았을 때만)
+        if (cloudBoats != null) runCatching { BoatDrop.dropLeft(dropDb, me, cloudBoats.mapNotNull { it.s("id") }.toSet()) { id -> c.boatLeft(me, id) }.also { dropBoatsDone(it) } }
+            .onFailure { if (it is CancellationException) throw it }
+        val mine2 = db.recs().boats().associateBy { it.id }
+        for (cb in cloudBoats.orEmpty()) {
             val id = cb.s("id")!!
-            val old = mine[id]
+            val old = mine2[id]
             if (old == null) { db.recs().putBoat(Boat(id, Json.str(cb), System.currentTimeMillis())); continue }
             val o = Json.parse(old.json).jsonObject.toMutableMap()
             for (k in BOAT_FIELDS) {
@@ -507,19 +548,16 @@ object Store {
                 }
                 val v = cb[k]; if (v != null && v !is JsonNull && !old.dirty) o[k] = v
             }
-            o["members"] = JsonObject((cb["members"]?.jsonObjectOrNull() ?: emptyMap()) + (o["members"]?.jsonObjectOrNull() ?: emptyMap()))
-            o["memberNames"] = JsonObject((cb["memberNames"]?.jsonObjectOrNull() ?: emptyMap()) + (o["memberNames"]?.jsonObjectOrNull() ?: emptyMap()))
-            db.recs().putBoat(old.copy(json = Json.str(JsonObject(o))))
+            // ★ 웹 5.74 — 그냥 합치면 내보낸 사람이 되살아난다. memMerge 가 나중에 바꾼 쪽을 따른다
+            db.recs().putBoat(old.copy(json = Json.str(MemAt.merge(JsonObject(o), cb))))
         }
         migrateRanksAll()      // 옛 mergeCloudBoats — 받은 배마다 migrateRanks
         // ② 폰에서 고친 배 올리기 (옛 __saveBoat — BOAT_FIELDS 만, merge)
         for (b in db.recs().boats().filter { it.dirty }) {
             val o = Json.parse(b.json).jsonObject
-            val body = HashMap<String, Any?>()
-            BOAT_FIELDS.forEach { k -> body[k] = o[k]?.let { Json.toFs(it) } }
             runCatching {
-                FirebaseFirestore.getInstance().collection("boats").document(b.id).set(body, SetOptions.merge()).await()
-                db.recs().putBoat(b.copy(dirty = false))
+                val up = upBoat(o)
+                db.recs().putBoat(b.copy(json = Json.str(up), dirty = false))
                 BoatIdx.put(o)      // 운영자 목록 한 줄 (옛 __saveBoat → __boatIndex.put) — 안 돼도 배 저장은 된 것이다
             }.onFailure { e ->     // 옛 saveBoat — 「배 정보 올리지 못함 · 눌러서 확인」 (기기에는 저장, 다음에 다시 올린다)
                 if (e is CancellationException) throw e
