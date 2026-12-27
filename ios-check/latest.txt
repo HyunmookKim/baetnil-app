@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #728
+워크플로: iOS build check (ios-check) #729
 결과: success
-커밋: b8bd9b4 iOS build check
-시작: 2026-12-27T07:46:39Z · 끝: 2026-12-27T07:51:24Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52077034447
+커밋: 511cf60 iOS build check
+시작: 2026-12-27T07:54:02Z · 끝: 2026-12-27T07:57:59Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52077793296
 
 ── 작업: build → success
   1. Set up job → success
