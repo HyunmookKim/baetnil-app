@@ -1,0 +1,90 @@
+diff --git a/tests/member574live.js b/tests/member574live.js
+index 2430809..7503128 100644
+--- a/tests/member574live.js
++++ b/tests/member574live.js
+@@ -22,4 +22,6 @@ const i0=src.indexOf('window.__saveBoat = async (boat) => {'), i1=src.indexOf('\
+   const getDoc=async r=>{ if(!net) throw Object.assign(new Error('net'),{code:'unavailable'}); const d=SV[r]; if(!d||!d.members[uid()]) throw Object.assign(new Error('no'),{code:'permission-denied'}); return { exists:()=>true, data:()=>cp(d) }; };
+-  const setDoc=async(r,b)=>{ if(!net) throw new Error('net'); if(SV[r]&&!SV[r].members[uid()]) throw Object.assign(new Error('no'),{code:'permission-denied'}); SV[r]=SV[r]||{}; merge(SV[r],b); };
+-  new Function('fauth','doc','fdb','getDoc','setDoc','deleteField','BOAT_DEFAULTS',SAVE)({ get currentUser(){ return window.__user; } },(d,c,id)=>id,null,getDoc,setDoc,()=>DEL,{});
++  const setDoc=async(r,b)=>{ if(!net) throw new Error('net'); if(SV[r]&&!SV[r].members[uid()]) throw Object.assign(new Error('no'),{code:'permission-denied'}); SV[r]=SV[r]||{}; merge(SV[r],b); ver++; };
++  // 흉내 트랜잭션 — 읽은 뒤 다른 저장이 끼면 처음부터 다시 (진짜와 같게)
++  let ver=0, 늦게=null; const runTransaction=async(_,fn)=>{ for(let n=0;n<5;n++){ const v0=ver; let w=null; await fn({ get:getDoc, set:(r,b)=>{ w=[r,b]; } }); if(늦게){ const f=늦게; 늦게=null; await f(); } if(ver!==v0) continue; await setDoc(w[0],w[1]); return; } throw new Error('contention'); };
++  new Function('fauth','doc','fdb','getDoc','setDoc','deleteField','BOAT_DEFAULTS','runTransaction','netWait','NET_SEC','fsSafe',SAVE)({ get currentUser(){ return window.__user; } },(d,c,id)=>id,null,getDoc,setDoc,()=>DEL,{},runTransaction,p=>p,15,x=>x);
+   window.__boatIndex={ put:async()=>{} };
+@@ -33,4 +35,6 @@ const i0=src.indexOf('window.__saveBoat = async (boat) => {'), i1=src.indexOf('\
+   const 폰=boats, 컴=cp(boats), x기기=cp(boats);                                // 컴·x기기 = 옛 명단을 든 다른 기기
+-  await removeMemberUI('x'); out.afterRemove=cp(SV.B1); out.phone=cp(폰[0].members);
++  await removeMemberUI('x'); await new Promise(r=>setTimeout(r,200)); out.afterRemove=cp(SV.B1); out.phone=cp(폰[0].members);
+   on('me',컴); await window.__saveBoat(컴[0]); out.oldSave=cp(SV.B1.members); out.oldLocal=cp(컴[0].members);
++  // 느린 저장이 읽은 뒤, 그 사이에 내보내기가 끝난 경우
++  { const z=cp(SV.B1); SV.B1.members.q=mid; SV.B1.memAt=Object.assign({},SV.B1.memAt); on('me',폰); await mergeCloudBoats(); const 느린=cp(boats[0]), 빠른=boats[0]; 늦게=async()=>{ removeMember(빠른,'q'); await window.__saveBoat(빠른); }; await window.__saveBoat(느린); out.race=!!SV.B1.members.q; }
+   // 옛 버전(5.73) 기기가 되살려 놓으면 5.74 가 다시 지운다
+@@ -61,2 +65,3 @@ const i0=src.indexOf('window.__saveBoat = async (boat) => {'), i1=src.indexOf('\
+  ok(!R.phone.x,'기기 명단에서도',R.phone); ok(!R.oldSave.x&&!R.oldLocal.x,'옛 명단을 든 기기가 저장해도 안 살아난다',[R.oldSave,R.oldLocal]);
++ ok(R.race===false,'읽고 쓰는 사이에 내보내기가 끝나도 안 살아난다');
+  ok(!R.v573local.x&&!R.v573srv.x,'5.73 기기가 되살려 놓아도 다시 지운다',[R.v573local,R.v573srv]);
+diff --git a/www/index.html b/www/index.html
+index 51d294e..85f0d6e 100644
+--- a/www/index.html
++++ b/www/index.html
+@@ -53472,3 +53472,3 @@ window.__boot = 'start';
+     const { getFirestore, collection, getDocs: _getDocs, getDoc: _getDoc, doc,
+-            setDoc: _setDoc, updateDoc: _updateDoc, deleteDoc: _deleteDoc,
++            setDoc: _setDoc, updateDoc: _updateDoc, deleteDoc: _deleteDoc, runTransaction,
+             query, where, orderBy, limit, startAfter, writeBatch, FieldPath, collectionGroup,
+@@ -53565,25 +53565,33 @@ window.__boot = 'start';
+         ? window.__boatFields : Object.keys(BOAT_DEFAULTS);
+-      // ★ 5.74 — 올리기 전에 지금 클라우드의 명단을 보고 맞춘다. 옛 명단을 든 기기가 내보낸 사람을 되살리지 못하게.
+-      let cb = null;
+-      try{ const s = await getDoc(doc(fdb, 'boats', String(boat.id))); if(s.exists()) cb = s.data(); }
+-      catch(e){
+-        // 아직 없는 배(처음 올리는 배)는 규칙이 읽기를 거절한다 — 그대로 새로 올린다. 그 밖(인터넷)은 못 올린 것이다.
+-        if(!e || e.code !== 'permission-denied'){ console.warn('배 저장 실패', e && (e.code || e.message)); return false; }
+-      }
+-      if(cb) memMerge(boat, cb);
+-      const body = {};
+-      keys.forEach(k => {
+-        const v = boat[k];
+-        body[k] = (v === undefined || v === null)
+-          ? (k in BOAT_DEFAULTS ? BOAT_DEFAULTS[k] : null) : v;
+-      });
+-      if(boat.memAt && Object.keys(boat.memAt).length) body.memAt = boat.memAt;
+-      const 지울것 = memGone(boat, cb);
+-      Object.keys(지울것).forEach(k => {
+-        if(!지울것[k].length) return;
+-        body[k] = Object.assign({}, body[k] || {});
+-        지울것[k].forEach(id => { body[k][id] = deleteField(); });
+-      });
++      const ref = doc(fdb, 'boats', String(boat.id));
++      const 짓기 = cb => {
++        const body = {};
++        keys.forEach(k => {
++          const v = boat[k];
++          body[k] = (v === undefined || v === null)
++            ? (k in BOAT_DEFAULTS ? BOAT_DEFAULTS[k] : null) : v;
++        });
++        if(boat.memAt && Object.keys(boat.memAt).length) body.memAt = boat.memAt;
++        const 지울것 = memGone(boat, cb);
++        Object.keys(지울것).forEach(k => {
++          if(!지울것[k].length) return;
++          body[k] = Object.assign({}, body[k] || {});
++          지울것[k].forEach(id => { body[k][id] = deleteField(); });
++        });
++        return body;
++      };
+       try{
+-        await setDoc(doc(fdb, 'boats', String(boat.id)), body, { merge:true });
++        // ★ 5.74 — 지금 클라우드의 명단을 보고 맞춘 뒤 올린다. 읽고 쓰는 사이에 다른 저장이 끼면 처음부터 다시 한다(runTransaction).
++        //   따로 읽고 따로 쓰면, 느린 인터넷에서 먼저 출발한 저장이 내보낸 뒤에 도착해 그 사람을 되살린다(아이폰 검사 #67 에서 드러남).
++        try{
++          await netWait(runTransaction(fdb, async tx => {
++            const s = await tx.get(ref), cb = s.exists() ? s.data() : null;
++            if(cb) memMerge(boat, cb);
++            tx.set(ref, fsSafe(짓기(cb)), { merge:true });
++          }), NET_SEC);
++        }catch(e){
++          // 아직 없는 배(처음 올리는 배)는 규칙이 읽기를 거절한다 — 그대로 새로 올린다. 그 밖(인터넷)은 못 올린 것이다.
++          if(!e || e.code !== 'permission-denied') throw e;
++          await setDoc(ref, 짓기(null), { merge:true });
++        }
+         try{ await window.__boatIndex.put(boat); }catch(_){}   // 운영자 목록 한 줄 — 안 돼도 배 저장은 된 것이다
