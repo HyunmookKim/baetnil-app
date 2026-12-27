@@ -53470,7 +53470,7 @@ window.__boot = 'start';
     //   이 오류는 던져지지 않고 기록으로만 남는 때가 있다 — 그러면 오류줄(showErr)로는 못 듣는다.
     try{ onLog(x => { try{ if(fsDead(x && (x.message || (x.args || []).join(' ')))) fsRecover(); }catch(_){} }, { level:'error' }); }catch(_){}
     const { getFirestore, collection, getDocs: _getDocs, getDoc: _getDoc, doc,
-            setDoc: _setDoc, updateDoc: _updateDoc, deleteDoc: _deleteDoc,
+            setDoc: _setDoc, updateDoc: _updateDoc, deleteDoc: _deleteDoc, runTransaction,
             query, where, orderBy, limit, startAfter, writeBatch, FieldPath, collectionGroup,
             getCountFromServer, increment, deleteField, arrayUnion, arrayRemove } =
       await 받기('firebase-firestore', './firebase/firestore.js');
@@ -53563,29 +53563,37 @@ window.__boot = 'start';
       if(!fauth.currentUser || !boat || !boat.id) return false;
       const keys = (window.__boatFields && window.__boatFields.length)
         ? window.__boatFields : Object.keys(BOAT_DEFAULTS);
-      // ★ 5.74 — 올리기 전에 지금 클라우드의 명단을 보고 맞춘다. 옛 명단을 든 기기가 내보낸 사람을 되살리지 못하게.
-      let cb = null;
-      try{ const s = await getDoc(doc(fdb, 'boats', String(boat.id))); if(s.exists()) cb = s.data(); }
-      catch(e){
-        // 아직 없는 배(처음 올리는 배)는 규칙이 읽기를 거절한다 — 그대로 새로 올린다. 그 밖(인터넷)은 못 올린 것이다.
-        if(!e || e.code !== 'permission-denied'){ console.warn('배 저장 실패', e && (e.code || e.message)); return false; }
-      }
-      if(cb) memMerge(boat, cb);
-      const body = {};
-      keys.forEach(k => {
-        const v = boat[k];
-        body[k] = (v === undefined || v === null)
-          ? (k in BOAT_DEFAULTS ? BOAT_DEFAULTS[k] : null) : v;
-      });
-      if(boat.memAt && Object.keys(boat.memAt).length) body.memAt = boat.memAt;
-      const 지울것 = memGone(boat, cb);
-      Object.keys(지울것).forEach(k => {
-        if(!지울것[k].length) return;
-        body[k] = Object.assign({}, body[k] || {});
-        지울것[k].forEach(id => { body[k][id] = deleteField(); });
-      });
+      const ref = doc(fdb, 'boats', String(boat.id));
+      const 짓기 = cb => {
+        const body = {};
+        keys.forEach(k => {
+          const v = boat[k];
+          body[k] = (v === undefined || v === null)
+            ? (k in BOAT_DEFAULTS ? BOAT_DEFAULTS[k] : null) : v;
+        });
+        if(boat.memAt && Object.keys(boat.memAt).length) body.memAt = boat.memAt;
+        const 지울것 = memGone(boat, cb);
+        Object.keys(지울것).forEach(k => {
+          if(!지울것[k].length) return;
+          body[k] = Object.assign({}, body[k] || {});
+          지울것[k].forEach(id => { body[k][id] = deleteField(); });
+        });
+        return body;
+      };
       try{
-        await setDoc(doc(fdb, 'boats', String(boat.id)), body, { merge:true });
+        // ★ 5.74 — 지금 클라우드의 명단을 보고 맞춘 뒤 올린다. 읽고 쓰는 사이에 다른 저장이 끼면 처음부터 다시 한다(runTransaction).
+        //   따로 읽고 따로 쓰면, 느린 인터넷에서 먼저 출발한 저장이 내보낸 뒤에 도착해 그 사람을 되살린다(아이폰 검사 #67 에서 드러남).
+        try{
+          await netWait(runTransaction(fdb, async tx => {
+            const s = await tx.get(ref), cb = s.exists() ? s.data() : null;
+            if(cb) memMerge(boat, cb);
+            tx.set(ref, fsSafe(짓기(cb)), { merge:true });
+          }), NET_SEC);
+        }catch(e){
+          // 아직 없는 배(처음 올리는 배)는 규칙이 읽기를 거절한다 — 그대로 새로 올린다. 그 밖(인터넷)은 못 올린 것이다.
+          if(!e || e.code !== 'permission-denied') throw e;
+          await setDoc(ref, 짓기(null), { merge:true });
+        }
         try{ await window.__boatIndex.put(boat); }catch(_){}   // 운영자 목록 한 줄 — 안 돼도 배 저장은 된 것이다
         return true;
       }catch(e){ console.warn('배 저장 실패', e.code || e.message); return false; }
