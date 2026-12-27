@@ -122,17 +122,18 @@ fun SpotPick(cur: JsonObject?, onCancel: () -> Unit, onSaved: () -> Unit) {
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onCancel) { Text(t("취소")) }
+            // 옛 wxSpot .nvbar — [취소](.tab.nvL) · 제목 · [저장](.tab.on.nvsave 800)
+            OldFilter(false, onCancel, { Text(t("취소")) })
             Text(t(if (cur != null) "지점 수정" else "날씨 지점 추가"), Modifier.weight(1f), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            TextButton({
+            OldFilter(true, onClick = {
                 // 옛 앱 wxSpotSave — 이름이 먼저, 그다음 자리
                 val n = name.trim()
-                if (n.isEmpty()) { nameErr = t("지점 이름을 입력해 주세요"); return@TextButton }
+                if (n.isEmpty()) { nameErr = t("지점 이름을 입력해 주세요"); return@OldFilter }
                 val p = picked ?: st.pick
-                if (p == null) { Say.tell(t("지도를 눌러 위치를 지정해 주세요")); return@TextButton }
+                if (p == null) { Say.tell(t("지도를 눌러 위치를 지정해 주세요")); return@OldFilter }
                 Spots.save(cur?.s("id"), n, p.lat, p.lon)
                 onSaved()
-            }) { Text(t("저장")) }
+            }, label = { Text(t("저장"), fontWeight = FontWeight.ExtraBold) })
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

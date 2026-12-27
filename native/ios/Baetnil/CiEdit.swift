@@ -136,7 +136,8 @@ struct CiEditScreen: View {
         }
         .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
         .navigationTitle(I18n.t("연락처 수정")).navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) { save() } } }
+        // 옛 ciEdit .nvbar — [저장](.tab.on.nvsave 800)
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button { save() } label: { Text(I18n.t("저장")).fontWeight(.heavy) }.buttonStyle(OldTab(on: true, look: Store.shared.theme)) } }
         .onAppear { load() }
     }
     private func up(_ id: UUID) {

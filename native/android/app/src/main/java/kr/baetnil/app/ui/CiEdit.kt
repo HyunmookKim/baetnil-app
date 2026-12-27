@@ -127,9 +127,10 @@ fun CiEditScreen(b: JsonObject, onClose: () -> Unit) {
     }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClose) { Text(t("취소")) }
+            // 옛 ciEdit .nvbar — [취소](.tab.nvL) · 제목 · [저장](.tab.on.nvsave 800)
+            OldFilter(false, onClose, { Text(t("취소")) })
             Text(t("연락처 수정"), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            TextButton({ save() }) { Text(t("저장"), fontWeight = FontWeight.Bold) }
+            OldFilter(true, { save() }, { Text(t("저장"), fontWeight = FontWeight.ExtraBold) })
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(t("맨 위 연락처가 대표 연락처입니다.") + " " + t("공개 설정에서 연락처를 켜야 다른 사람에게 표시됩니다."),
