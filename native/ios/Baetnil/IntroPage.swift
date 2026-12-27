@@ -127,16 +127,14 @@ private struct IntroPageText: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(I18n.t("내용")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    TextField(I18n.t("배 소개, 연혁, 자랑거리 (사진과 함께 복사해 붙여넣어도 됩니다)"), text: $v, axis: .vertical)
-                        .lineLimit(5...12).font(.bt(size: 16)).textFieldStyle(.oldBox)
-                    if !err.isEmpty { Text(err).font(.bt(size: 12)).foregroundStyle(Sem.cur.red) }
+                // 옛 #formBody — .frow
+                VStack(alignment: .leading, spacing: 0) {
+                    FField(label: "내용", v: $v, ph: "배 소개, 연혁, 자랑거리 (사진과 함께 복사해 붙여넣어도 됩니다)", multi: true, rows: 5, err: err)
                     // 옛 openForm 의 photos 칸 (label 「사진」 · 64 썸네일 · 번호 · ✕ · 「아직 사진이 없습니다」 · [+ 사진 추가])
-                    Text(I18n.t("사진")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    FLabel(text: "사진").padding(.bottom, 5)
                     FormPhotos(list: photos, onFiles: { files in resizeEach(files) { photos.append($0) } }, onDel: { i in if photos.indices.contains(i) { photos.remove(at: i) } })
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
-                }.padding(16)
+                }.padding(.horizontal, 16).padding(.vertical, 12)
             }
             .navigationTitle(I18n.t("글"))
             .navigationBarTitleDisplayMode(.inline)

@@ -668,16 +668,12 @@ private fun SpotComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
             }
     }
     FullPane(t("다녀온 이야기"), onClose, foot = { FormFoot("등록", okGo, onClose, enabled = !busy) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(t("수심 · 바닥 · 접안 상태처럼 다음 사람에게 도움이 될 내용을 남겨 주세요"), color = sem.muted, fontSize = 14.sp)
-            OutlinedTextField(text, {
-                text = it
-                err = ""
-            }, Modifier.fillMaxWidth(), minLines = 4,
-                label = { Text(t("내용")) }, placeholder = { Text(t("언제 다녀오셨는지도 함께 입력해 주시면 좋습니다")) }, isError = err.isNotEmpty(),
-                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+        // 옛 #formBody — #formSub · .frow
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            FormSub("수심 · 바닥 · 접안 상태처럼 다음 사람에게 도움이 될 내용을 남겨 주세요")
+            FField("내용", text, { text = it; err = "" }, ph = "언제 다녀오셨는지도 함께 입력해 주시면 좋습니다", multi = true, rows = 4, err = err)
             // 옛 openForm 의 photos 칸 (label 「사진」 · 64 썸네일 · 번호 · ✕ · 「아직 사진이 없습니다」 · [+ 사진 추가])
-            Text(t("사진"), color = sem.muted, fontSize = 13.sp)
+            FLabel("사진")
             FormPhotos(shots, pk, canAdd = shots.size < Berth.CMT_PH_MAX) { i -> shots = shots.filterIndexed { j, _ -> j != i } }
             if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
         }
