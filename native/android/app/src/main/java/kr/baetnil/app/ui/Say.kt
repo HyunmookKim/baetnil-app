@@ -2,6 +2,8 @@ package kr.baetnil.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -73,28 +75,19 @@ fun SayHost() {
     val q by Say.q.collectAsState()
     val look = lookOf(Store.theme.collectAsState().value)
     q.firstOrNull()?.let { j ->
-        AlertDialog({ Say.done(j, false) },
-            text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(j.msg) } },
-            confirmButton = { TextButton({ Say.done(j, true) }) {
-                Text(j.ok, fontWeight = FontWeight.Bold, color = if (j.warn) OldColor.of(0xE4756A, look) else MaterialTheme.colorScheme.primary)
-            } },
-            dismissButton = j.no?.let { n -> { TextButton({ Say.done(j, false) }) { Text(n) } } })
+        // 옛 tellShow — .tellbox · .tellmsg · .tellbtns [닫기] [확인(.ok · warn 이면 .warn)]
+        TellBox({ Say.done(j, false) }, msg = j.msg) {
+            j.no?.let { n -> TellBtn(n) { Say.done(j, false) } }
+            TellBtn(j.ok, if (j.warn) "warn" else "ok") { Say.done(j, true) }
+        }
     }
     val ch by Say.choice.collectAsState()
     ch?.let { c ->
         fun fin(v: String?) { if (Say.choice.value === c) Say.choice.value = null; c.res.complete(v) }
-        AlertDialog({ fin(null) }, title = { Text(c.title) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (c.msg.isNotEmpty()) Text(c.msg, Modifier.padding(bottom = 6.dp), lineHeight = 21.sp)
-                    c.btns.forEach { b ->
-                        if (b.ok) OkButton({ fin(b.v) }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(b.name) }
-                        else PlainButton({ fin(b.v) }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) {
-                            Text(b.name, color = if (b.warn) OldColor.of(0xE4756A, look) else MaterialTheme.colorScheme.onSurface)
-                        }
-                    }
-                }
-            }, confirmButton = {})
+        // 옛 tellShow({title, btns}) — 단추가 여럿이면 .tellbtns.col (한 줄에 하나, 너비 다 · 높이 46)
+        TellBox({ fin(null) }, title = c.title, msg = c.msg, col = true) {
+            c.btns.forEach { b -> TellBtn(b.name, when { b.ok -> "ok"; b.warn -> "warn"; else -> "" }, col = true) { fin(b.v) } }
+        }
     }
     val s by Say.snack.collectAsState()
     s?.let { sn ->
@@ -113,4 +106,61 @@ fun SayHost() {
             }
         }
     }
+}
+
+
+/** ★ 옛 #tellOv .tellbox — 바탕 --sf · 테두리 --bd · 모서리 16 · 안쪽 20 18 14 · 너비 340 까지.
+ *  .telltit(--th 16px 800, 아래 8) · .tellmsg(--tx 14.5px · 줄 1.6 · 46vh 넘으면 굴림) · .tellbtns(오른쪽 · 사이 8 · 위 16) */
+@Composable
+fun TellBox(onDismiss: () -> Unit, title: String = "", msg: String = "", col: Boolean = false, extra: @Composable () -> Unit = {}, btns: @Composable () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val shp = RoundedCornerShape(16.dp)
+    androidx.compose.ui.window.Dialog(onDismiss, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
+        Box(Modifier.fillMaxWidth().padding(22.dp), contentAlignment = Alignment.Center) {
+            Column(Modifier.widthIn(max = 340.dp).fillMaxWidth().background(cs.surface, shp).border(1.dp, cs.outline, shp)
+                .padding(start = 18.dp, end = 18.dp, top = 20.dp, bottom = 14.dp)) {
+                if (title.isNotEmpty()) Text(title, Modifier.padding(bottom = 8.dp), color = cs.onSecondaryContainer, fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold, lineHeight = 21.6.sp)
+                if (msg.isNotEmpty()) Column(Modifier.heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.46f).dp)
+                    .verticalScroll(rememberScrollState())) {
+                    Text(msg, color = cs.onSurface, fontSize = 14.5.sp, lineHeight = 23.2.sp)
+                }
+                extra()
+                if (col) Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { btns() }
+                else Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) { btns() }
+            }
+        }
+    }
+}
+
+/** 옛 .tellbtns button — 둥근 알약 · 높이 42(.col 46, 너비 다) · 안쪽 10×17 · 14px 700.
+ *  기본: 바탕 --sf2 · 테두리 --bd · 글 #C4C8CD / .ok: 바탕 · 테두리 --ac · 글 --acd / .warn: 바탕 없음 · 테두리 #5A3030 · 글 #E08A8A */
+@Composable
+fun TellBtn(label: String, kind: String = "", col: Boolean = false, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val look = lookOf(Store.theme.collectAsState().value)
+    val shp = RoundedCornerShape(999.dp)
+    val bg = when (kind) { "ok" -> cs.primary; "warn" -> androidx.compose.ui.graphics.Color.Transparent; else -> cs.surfaceVariant }
+    val bd = when (kind) { "ok" -> cs.primary; "warn" -> OldColor.of(0x5A3030, look); else -> cs.outline }
+    val fg = when (kind) { "ok" -> cs.onPrimary; "warn" -> OldColor.of(0xE08A8A, look); else -> OldColor.of(0xC4C8CD, look) }
+    Box((if (col) Modifier.fillMaxWidth().heightIn(min = 46.dp) else Modifier.heightIn(min = 42.dp))
+        .clip(shp).background(bg, shp).border(1.dp, bd, shp)
+        .clickable(onClick = onClick).padding(horizontal = 17.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+        Text(label, color = fg, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+    }
+}
+
+/** 옛 .tellinp — askText 의 입력칸 (바탕 --sf2 · 테두리 --bd · 모서리 10 · 15px · 높이 44 · 안쪽 10×12 · 위 12) */
+@Composable
+fun TellInput(v: String, onV: (String) -> Unit, ph: String = "") {
+    val cs = MaterialTheme.colorScheme
+    val shp = RoundedCornerShape(10.dp)
+    androidx.compose.foundation.text.BasicTextField(v, onV, Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = 44.dp)
+        .background(cs.surfaceVariant, shp).border(1.dp, cs.outline, shp).padding(horizontal = 12.dp, vertical = 10.dp),
+        singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 15.sp, color = cs.onSurface),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(cs.onSurface),
+        decorationBox = { inner -> Box(contentAlignment = Alignment.CenterStart) {
+            if (v.isEmpty() && ph.isNotEmpty()) Text(ph, fontSize = 15.sp, color = cs.onSurfaceVariant)
+            inner()
+        } })
 }

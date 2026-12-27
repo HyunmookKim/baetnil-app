@@ -115,10 +115,14 @@ fun AskText(title: String, init: String, sub: String = "", label: String = "", p
             FField(label, v, { v = it; err = "" }, ph = ph, err = err)
         }
     }
-    else AlertDialog({ onDone(null) }, title = { Text(title) },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { field() } },
-        confirmButton = { TextButton({ val e = check(v); if (e != null) err = e else onDone(v) }) { Text(t(ok)) } },
-        dismissButton = { TextButton({ onDone(null) }) { Text(t("취소")) } })
+    // 옛 askText — tellShow 상자(.tellbox) 안 입력칸 .tellinp · [취소] [확인(.ok)]
+    else TellBox({ onDone(null) }, title = title, msg = sub, extra = {
+        TellInput(v, { v = it; err = "" }, if (ph.isNotEmpty()) t(ph) else "")
+        if (err.isNotEmpty()) Text(err, Modifier.padding(top = 5.dp), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.error)
+    }) {
+        TellBtn(t("취소")) { onDone(null) }
+        TellBtn(t(ok), "ok") { val e = check(v); if (e != null) err = e else onDone(v) }
+    }
 }
 
 // ── 정기점검 · 수리의 「장비」 줄 (옛 앱 gearPickRow · gearPick · gearMakeFor)
