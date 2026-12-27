@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #332
+워크플로: 새 앱 빌드 (native-build) #333
 결과: success
-커밋: f0444f6 새 앱: 남은 기본 파란 단추를 옛 .mrbtn.ok 로 — 연락처 [전화 걸기] · 항해 [지금 출발/도착] · 첫 설정 …
-시작: 2026-12-26T12:03:50Z · 끝: 2026-12-26T12:25:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/51944999378
+커밋: bff1b7d 새 앱: 웹 5.74 사전에 맞춰 리뷰 빈 안내 「제품 리뷰 · 배 리뷰」 (두 앱)
+시작: 2026-12-27T06:11:14Z · 끝: 2026-12-27T06:29:17Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52067164511
 
 ── 작업: android → success
   1. Set up job → success
