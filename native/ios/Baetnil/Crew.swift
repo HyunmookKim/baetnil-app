@@ -164,12 +164,15 @@ enum Crew {
         }
         var all = ranks(b)
         all.removeValue(forKey: id)
-        let nb = b.with(["ranks": all])
+        let nb = MemAt.stamp(b.with(["ranks": all]), id, true)      // 웹 5.74 memStamp — 삭제한 등급
         // 이 등급이던 사람은 맨 아래 등급으로 내린다 — 아무 등급도 없으면 앱이 막힌다
         let last = rankList(nb).last?.id ?? ""
         var mem = members(nb)
-        for (k, v) in mem where Val.str(v) == id { mem[k] = last }
-        return nb.with(["members": mem])
+        var moved: [String] = []
+        for (k, v) in mem where Val.str(v) == id { mem[k] = last; moved.append(k) }
+        var out = nb.with(["members": mem])
+        for u in moved { out = MemAt.stamp(out, u, false) }          // 웹 5.74 — 등급을 바꾼 사람
+        return out
     }
     static func setPerm(_ b: J, _ id: String, _ key: String, _ level: String) -> J? {
         guard let r = rankOf(b, id) else { return nil }
@@ -207,7 +210,7 @@ enum Crew {
         }
         var mem = members(b)
         mem[uid] = rankId
-        return b.with(["members": mem])
+        return MemAt.stamp(b.with(["members": mem]), uid, false)     // 웹 5.74 memStamp
     }
     static func removeMember(_ b: J, _ uid: String) -> J? {
         if members(b)[uid] == nil { return nil }
@@ -224,7 +227,7 @@ enum Crew {
         mem.removeValue(forKey: uid)
         var nm = names(b)
         nm.removeValue(forKey: uid)
-        return b.with(["members": mem, "memberNames": nm])
+        return MemAt.stamp(b.with(["members": mem, "memberNames": nm]), uid, true)   // 웹 5.74 memStamp — 내보냈다
     }
     // 참여 신청 받기 (옛 앱 approveJoin 의 등록 부분)
     static func admit(_ b: J, _ uid: String, _ rankId: String, _ name: String) -> J {
@@ -232,7 +235,8 @@ enum Crew {
         mem[uid] = rankId
         var nm = names(b)
         nm[uid] = name.isEmpty ? "이름 미등록" : name
-        return b.with(["members": mem, "memberNames": nm])
+        // 웹 5.74 memStamp — 전에 내보낸 사람을 다시 받아도 이 순간부터는 회원이다
+        return MemAt.stamp(b.with(["members": mem, "memberNames": nm]), uid, false)
     }
     // 내가 줄 수 있는 등급 — 나보다 낮은 자리만
     static func lower(_ b: J?) -> [J] { rankList(b).filter { pos($0) > myPos(b) } }
