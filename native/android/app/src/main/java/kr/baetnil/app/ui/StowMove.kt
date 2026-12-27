@@ -44,6 +44,7 @@ object StowMv {
     val pickSet = MutableStateFlow<List<String>>(emptyList())   // 고른 차례대로 (합치기는 맨 처음 것이 남는다)
     val focus = MutableStateFlow<Pair<String, Long>?>(null)    // 옛 mapFocusLocker — 확대할 칸
     val hl = MutableStateFlow<String?>(null)          // 옛 hlId — 검색에서 고른 물품을 칸 차림에서 2.5초 노랗게
+    val editReq = MutableStateFlow<String?>(null)     // 옛 startEdit — 칸 창을 열면서 이 물품을 카드 안에서 고친다
     private var seq = 0L
     // 옛 mvBack온자리 — 도면에서 고르기 전에 있던 자리 (뒤로 가면 그 자리로)
     private var backView: String? = null; private var backOpen: String? = null; private var backBox: String? = null
@@ -67,6 +68,10 @@ object StowMv {
         if (p != null) { inBox.value = p.s("id"); open.value = p.s("lockerId") } else { inBox.value = null; open.value = it.s("lockerId") }
         val id = it.s("id"); hl.value = id
         Photos.scope.launch { kotlinx.coroutines.delay(2500); if (hl.value == id) hl.value = null }
+    }
+    // 옛 startEdit — 칸 창(#panel)을 열고 그 물품 카드 안에 물품 칸을 연다. 화면(도면 · 목록)은 그대로 둔다
+    fun startEdit(it: JsonObject) {
+        inBox.value = it.s("parentId"); editReq.value = it.s("id"); open.value = it.s("lockerId")
     }
     // 옛 toggleView — 목록으로 가면 도면이 없으니 고르기도 그만두고 칸 차림도 닫는다
     fun toggleView() {

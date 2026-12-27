@@ -19,6 +19,7 @@ final class StowMv: ObservableObject {
     @Published var pickSet: [String] = []       // 고른 차례대로 (합치기는 맨 처음 것이 남는다)
     @Published var focus: MvFocus? = nil        // 옛 mapFocusLocker — 확대할 칸
     @Published var hl: String? = nil            // 옛 hlId — 검색에서 고른 물품을 칸 차림에서 2.5초 노랗게
+    @Published var editReq: String? = nil       // 옛 startEdit — 칸 창을 열면서 이 물품을 카드 안에서 고친다
     let maint = RecList()                       // 물품 카드의 「장비」 줄
     private var seq = 0
     // 도면에서 고르기 전에 있던 자리 (취소하면 그 자리로)
@@ -37,6 +38,8 @@ final class StowMv: ObservableObject {
         view = "map"; focusOn(lk)
     }
     // 옛 goToItem — 검색 결과를 누르면: 결과를 닫고 도면으로, 그 칸(상자면 상자 속)을 열고 그 물품을 2.5초 표시
+    // 옛 startEdit — 칸 창(#panel)을 열고 그 물품 카드 안에 물품 칸을 연다. 화면(도면 · 목록)은 그대로 둔다
+    func startEdit(_ it: J) { inBox = it.s("parentId"); editReq = it.id; open = it.s("lockerId") }
     func goToItem(_ it: J, _ items: [J]) {
         view = "map"
         if let p = it.s("parentId"), let b = find(items, p) { inBox = p; open = b.s("lockerId") }

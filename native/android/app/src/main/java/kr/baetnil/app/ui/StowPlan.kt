@@ -854,7 +854,7 @@ private fun ZoomBtn(label: String, desc: String, look: Look, onClick: () -> Unit
 
 // ── 칸 물품 창 — 옛 앱 openLocker · renderPanelItems · openBox
 @Composable
-private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<JsonObject>, locked: Boolean, onClose: () -> Unit) {
+internal fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<JsonObject>, locked: Boolean, onClose: () -> Unit) {
     val look = lookOf(Store.theme.collectAsState().value)
     val lid = l.s("id")
     val inBox by StowMv.inBox.collectAsState()
@@ -863,6 +863,13 @@ private fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<Js
     var open by remember { mutableStateOf<String?>(null) }
     var edit by remember { mutableStateOf<JsonObject?>(null) }
     var freshId by remember { mutableStateOf(Store.newNumId()) }      // 새 물품 칸 — 넣을 때마다 새 번호
+    // 옛 startEdit — 목록 화면에서 [수정] 으로 열린 칸 창이면 그 물품 카드 안에서 바로 고친다
+    val editReq by StowMv.editReq.collectAsState()
+    LaunchedEffect(editReq, items) {
+        val id = editReq ?: return@LaunchedEffect
+        items.firstOrNull { it.s("id") == id }?.let { edit = it; open = id }
+        StowMv.editReq.value = null
+    }
     val box = inBox?.let { b -> items.firstOrNull { it.s("id") == b } }
     if (inBox != null && box == null) StowMv.inBox.value = null
     val sortMode by StowMv.sort.collectAsState()      // 옛 renderPanelItems — sortItems(currentList()) 는 지금 고른 줄 세우기를 쓴다

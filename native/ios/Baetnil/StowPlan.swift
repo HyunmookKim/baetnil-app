@@ -947,7 +947,7 @@ private struct ZoomBtn: View {
 }
 
 // ── 칸 물품 창 — 옛 앱 openLocker · renderPanelItems · openBox
-private struct LockerPanel: View {
+struct LockerPanel: View {
     let l: J, items: [J], lockers: [J], locked: Bool
     let onClose: () -> Void
     @ObservedObject private var store = Store.shared
@@ -1024,7 +1024,14 @@ private struct LockerPanel: View {
         .padding(16)
         .presentationDetents([.fraction(0.86)])
         .onChange(of: items.map(\.id)) { ids in if let b = mv.inBox, !ids.contains(b) { mv.inBox = nil } }
-        .onAppear { if freshId == 0 { freshId = Store.newNumId() } }
+        .onAppear { if freshId == 0 { freshId = Store.newNumId() }; takeReq() }
+        .onChange(of: mv.editReq) { _ in takeReq() }
+    }
+    // 옛 startEdit — 목록 화면에서 [수정] 으로 열린 칸 창이면 그 물품 카드 안에서 바로 고친다
+    private func takeReq() {
+        guard let id = mv.editReq else { return }
+        if let it = items.first(where: { $0.id == id }) { isNew = false; edit = it; open = id }
+        mv.editReq = nil
     }
     // 새 물품 칸의 바탕 — 넣을 때마다 새 번호 (freshId)
     private func fresh(_ box: J?) -> J {

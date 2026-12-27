@@ -52,6 +52,8 @@ fun Stow() {
     val sort by StowMv.sort.collectAsState()
     var sortOpen by remember { mutableStateOf(false) }
     var edit by remember { mutableStateOf<JsonObject?>(null) }
+    // 옛 startEdit — 칸이 있는 물품은 그 칸 창을 열어 카드 안에서 고친다. 칸을 못 찾은(미배치) 물품만 작은 창으로 고친다
+    fun goEdit(it: JsonObject) { if (lockers.any { l -> l.s("id") == it.s("lockerId") }) StowMv.startEdit(it) else edit = it }
     var addTo by remember { mutableStateOf<JsonObject?>(null) }
     // 옛 앱 view — 처음은 「도면」. 단추 글은 갈 곳(도면이면 「목록」, 목록이면 「도면」). 옮기기 · 도면 보기가 같은 것을 바꾼다
     val view by StowMv.view.collectAsState()
@@ -139,9 +141,9 @@ fun Stow() {
                             fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                     top.forEach { it ->
-                        item(key = it.s("id")!!) { ListRow(it, false, locked, items) { edit = it } }
+                        item(key = it.s("id")!!) { ListRow(it, false, locked, items) { goEdit(it) } }
                         if (it.b("box")) sortItems(kids(it.s("id")), sort).forEach { c ->
-                            item(key = c.s("id")!!) { ListRow(c, true, locked, items) { edit = c } }
+                            item(key = c.s("id")!!) { ListRow(c, true, locked, items) { goEdit(c) } }
                         }
                     }
                 }
@@ -154,9 +156,9 @@ fun Stow() {
                         fontSize = 12.sp, color = OldColor.of(0x93AABD, lookOf(Store.theme.collectAsState().value)))
                 }
                 sortItems(strayTop, sort).forEach { it ->
-                    item(key = "s_" + it.s("id")) { ListRow(it, false, locked, items) { edit = it } }
+                    item(key = "s_" + it.s("id")) { ListRow(it, false, locked, items) { goEdit(it) } }
                     if (it.b("box")) sortItems(kids(it.s("id")), sort).forEach { c ->
-                        item(key = "s_" + c.s("id")) { ListRow(c, true, locked, items) { edit = c } }
+                        item(key = "s_" + c.s("id")) { ListRow(c, true, locked, items) { goEdit(c) } }
                     }
                 }
             }
@@ -170,6 +172,10 @@ fun Stow() {
     }
 
     edit?.let { e -> ItemEdit(e, items, onClose = { edit = null }) }
+    // 옛 #panel 은 도면 · 목록 어디서나 뜬다 — 목록 화면에서 연 칸 창 (도면 화면은 StowPlan 이 띄운다)
+    val listOpen by StowMv.open.collectAsState()
+    if (view != "map") listOpen?.let { id -> lockers.firstOrNull { it.s("id") == id }?.let { l ->
+        LockerPanel(l, items, lockers, locked) { StowMv.open.value = null; StowMv.inBox.value = null } } }
     addTo?.let { l ->
         val fresh = buildJsonObject {
             put("id", Store.newNumId()); put("lockerId", l["id"]!!); put("locker", l["label"] ?: JsonNull); put("zone", l["zone"] ?: JsonNull)

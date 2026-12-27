@@ -112,9 +112,9 @@ struct StowView: View {
                             let top = sortItems(its.filter { $0.s("lockerId") == l.id && $0.s("parentId") == nil }, mv.sort)
                             if top.isEmpty { Text("—").font(.bt(size: 12)).foregroundStyle(OldColor.of(0x93AABD, st.theme)).frame(maxWidth: .infinity) }
                             ForEach(top) { it in
-                                ListRow(it: it, child: false, locked: st.locked, items: its) { isNew = false; edit = it }
+                                ListRow(it: it, child: false, locked: st.locked, items: its) { goEdit(it, lks) }
                                 if it.b("box") { ForEach(sortItems(its.filter { $0.s("parentId") == it.id }, mv.sort)) { c in
-                                    ListRow(it: c, child: true, locked: st.locked, items: its) { isNew = false; edit = c }
+                                    ListRow(it: c, child: true, locked: st.locked, items: its) { goEdit(c, lks) }
                                 } }
                             }
                         }
@@ -128,9 +128,9 @@ struct StowView: View {
                         Text("▸ " + I18n.t("수납칸을 찾지 못한 물품")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AC0E8, st.theme))
                         Text(I18n.t("기록은 그대로 있습니다. 도면에서 칸을 만든 뒤 [이동]으로 옮겨 주세요.")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x93AABD, st.theme))
                         ForEach(sortItems(strayTop, mv.sort)) { it in
-                            ListRow(it: it, child: false, locked: st.locked, items: its) { isNew = false; edit = it }
+                            ListRow(it: it, child: false, locked: st.locked, items: its) { goEdit(it, lks) }
                             if it.b("box") { ForEach(sortItems(its.filter { $0.s("parentId") == it.id }, mv.sort)) { c in
-                                ListRow(it: c, child: true, locked: st.locked, items: its) { isNew = false; edit = c }
+                                ListRow(it: c, child: true, locked: st.locked, items: its) { goEdit(c, lks) }
                             } }
                         }
                     } header: { ZoneHead(name: I18n.t("미배치"), fl: I18n.tsub("{n}개", ["n": strayTop.count]), look: st.theme) }
@@ -143,6 +143,18 @@ struct StowView: View {
         .onAppear { watch() }
         .onChange(of: st.cur) { _ in watch() }
         .sheet(item: $edit) { e in ItemEditView(e: e, all: its, isNew: isNew) { edit = nil } }
+        // 옛 #panel 은 도면 · 목록 어디서나 뜬다 — 목록 화면에서 연 칸 창 (도면 화면은 StowPlan 이 띄운다)
+        .sheet(isPresented: Binding(get: { mv.view != "map" && mv.open != nil && lks.contains { $0.id == mv.open } },
+                                    set: { if !$0 { mv.open = nil; mv.inBox = nil } })) {
+            if let l = lks.first(where: { $0.id == mv.open }) {
+                LockerPanel(l: l, items: its, lockers: lks, locked: st.locked) { mv.open = nil; mv.inBox = nil }
+                    .modifier(LookRoot(theme: st.theme, size: Store.shared.size))
+            }
+        }
+    }
+    // 옛 startEdit — 칸이 있는 물품은 그 칸 창을 열어 카드 안에서 고친다. 칸을 못 찾은(미배치) 물품만 작은 창으로 고친다
+    private func goEdit(_ it: J, _ lks: [J]) {
+        if lks.contains(where: { $0.id == it.s("lockerId") }) { mv.startEdit(it) } else { isNew = false; edit = it }
     }
 }
 
