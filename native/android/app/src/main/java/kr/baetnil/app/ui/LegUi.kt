@@ -577,9 +577,10 @@ private fun LegPick(start: LL?, onClose: () -> Unit, onSave: (LL) -> Unit) {
         Surface(Modifier.fillMaxSize(), color = panelBg()) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClose) { Text(t("취소")) }
+                    // 옛 .nvbar — [취소](.tab.nvL) · 제목 · [저장](.tab.on.nvsave 800, 고르기 전에는 누를 수 없다)
+                    OldFilter(false, onClose, { Text(t("취소")) })
                     Text(t("지도를 눌러 위치를 지정해 주세요"), Modifier.weight(1f), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                    TextButton({ picked?.let(onSave) }, enabled = picked != null) { Text(t("저장")) }
+                    OldFilter(true, { picked?.let(onSave) }, { Text(t("저장"), fontWeight = FontWeight.ExtraBold) }, enabled = picked != null)
                 }
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
                     SeaMap(st, Modifier.fillMaxWidth().height((h * 0.7f).dp), pickMode = true, onPick = { picked = it })

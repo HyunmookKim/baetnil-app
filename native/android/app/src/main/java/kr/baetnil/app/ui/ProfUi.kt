@@ -220,7 +220,7 @@ fun ProfEdit(onClose: () -> Unit) {
         }
     }
     FullPane(t("프로필 수정"), { back() }, right = {
-        TextButton({ save() }, enabled = !busy) { Text(t("저장")) }
+        OldFilter(true, { save() }, { Text(t("저장"), fontWeight = FontWeight.ExtraBold) }, enabled = !busy)     // 옛 .tab.on.nvsave
     }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(name, { name = it.take(20) }, Modifier.fillMaxWidth(), singleLine = true,

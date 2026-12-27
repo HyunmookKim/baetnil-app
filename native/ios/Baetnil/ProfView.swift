@@ -265,7 +265,7 @@ struct ProfEdit: View {
                     Button { Task { await back() } } label: { Image(systemName: "chevron.left") }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(I18n.t("저장")) { Task { await save() } }.disabled(busy)
+                    Button { Task { await save() } } label: { Text(I18n.t("저장")).fontWeight(.heavy) }.buttonStyle(OldTab(on: true, look: Store.shared.theme)).disabled(busy)   // 옛 .tab.on.nvsave
                 }
             }
         }

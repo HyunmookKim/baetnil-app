@@ -918,7 +918,7 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
             }
         }
         else -> FullPane(t(if (s != null) "정박지 수정" else "정박지 올리기"), onBack = { if (move) step = "pick" else onClose() }, right = {
-            TextButton({ save() }, enabled = !busy) { Text(t("올리기")) }
+            OldFilter(true, { save() }, { Text(t("올리기"), fontWeight = FontWeight.ExtraBold) }, enabled = !busy)     // 옛 .tab.on.nvsave
         }) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (move) TextButton({ step = "pick" }) { Text(t("← 위치")) }
@@ -1098,7 +1098,10 @@ private fun SpotDepthCalc(lat: Double, lon: Double, cur: Double?, onCancel: () -
     }
     @Composable
     fun B(label: String, f: () -> Unit) = PlainButton(f, Modifier.widthIn(min = 52.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) { Text(label) }
-    FullPane(t("수심 환산"), onCancel, right = { TextButton({ apply() }, enabled = low != null) { Text(t("적용")) } }) {
+    FullPane(t("수심 환산"), onCancel, right = {
+        // 옛 .tab.nvsave — 환산할 값이 있을 때만 .on
+        OldFilter(low != null, { if (low != null) apply() }, { Text(t("적용"), fontWeight = FontWeight.ExtraBold) })
+    }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (loading) {
                 NoneText(t("물때 정보를 불러오는 중…"))
