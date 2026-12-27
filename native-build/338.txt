@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #338
+결과: failure
+커밋: 774ff72 새 앱(아이폰): FField 테두리 색 — 테마 인자가 세 갈래 괄호 안에 들어간 것 고침 (a500233 아이폰 빌드 실…
+시작: 2026-12-27T21:26:09Z · 끝: 2026-12-27T21:41:11Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52173898111
+
+── 작업: ios → cancelled
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
