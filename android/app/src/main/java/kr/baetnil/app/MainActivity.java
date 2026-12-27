@@ -31,6 +31,11 @@ public class MainActivity extends BridgeActivity {
         //     에뮬레이터 소프트웨어 그리기(swiftshader) 탓으로 밝혀졌다(화면 높이가 바뀌면 굳음 → swangle 로 바꾸니 통과).
         //   ★ 화면을 다시 만들기 전(super.onCreate 앞)에 불러야 첫 화면부터 그렇게 그린다.
         if (Build.VERSION.SDK_INT < 35) {
+            // ★★★ 5.74 — 안드로이드 12~14 화면 맨 위에 흰 「Baetnil」 제목 줄이 떠서 앱 머리줄을 가리던 것 (5.34 부터).
+            //   EdgeToEdge.enable 은 그 자리에서 창을 만든다. 그런데 이때는 아직 켜질 때 쓰는 모양(Theme.SplashScreen)이라,
+            //   제목 줄이 있는 기본 모양으로 창이 만들어졌다. 캐퍼시터가 제목 줄 없는 모양으로 바꾸는 것은 그 뒤다.
+            //   → 창을 만들기 전에 먼저 제목 줄 없는 모양으로 바꾼다 (캐퍼시터 BridgeActivity 가 쓰는 바로 그 모양).
+            setTheme(R.style.AppTheme_NoActionBar);
             try { EdgeToEdge.enable(this); } catch (Exception ignored) {}
         }
         super.onCreate(savedInstanceState);

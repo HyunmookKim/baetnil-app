@@ -9,8 +9,9 @@ let ok = 0, bad = 0;
 const T = (n, c, w) => { if(c){ ok++; console.log('통과: ' + n); } else { bad++; console.log('★ 실패: ' + n + (w !== undefined ? ' — ' + JSON.stringify(w).slice(0, 300) : '')); } };
 const M = fs.readFileSync(__dirname + '/../android/app/src/main/java/kr/baetnil/app/MainActivity.java', 'utf8');
 const G = fs.readFileSync(__dirname + '/../android/app/build.gradle', 'utf8');
-T('14 이하에서 EdgeToEdge.enable 을 super.onCreate 앞에서 부른다',
-  /if \(Build\.VERSION\.SDK_INT < 35\) \{\s*try \{ EdgeToEdge\.enable\(this\); \}[\s\S]{0,80}\}\s*super\.onCreate\(savedInstanceState\);/.test(M));
+// ★ 5.74 — 그 앞에 setTheme 이 없으면 안드로이드 12~14 맨 위에 흰 「Baetnil」 제목 줄이 떠서 머리줄을 가린다 (5.34~5.73)
+T('14 이하에서 제목 줄 없는 모양으로 바꾼 뒤 EdgeToEdge.enable 을 super.onCreate 앞에서 부른다',
+  /if \(Build\.VERSION\.SDK_INT < 35\) \{\s*(?:\/\/[^\n]*\s*)*(?:setTheme\(R\.style\.AppTheme_NoActionBar\);\s*)try \{ EdgeToEdge\.enable\(this\); \}[\s\S]{0,80}\}\s*super\.onCreate\(savedInstanceState\);/.test(M));
 T('MainActivity 는 지원 중단된 setStatusBarColor 를 부르지 않는다', !/\.setStatusBarColor\(/.test(M));
 T('14 이하용 시스템 UI 표시 지우기(5.21)를 뺐다', !/setSystemUiVisibility\(/.test(M));
 T('위 높이는 14 이하에서만 __sat 으로 보낸다', /Build\.VERSION\.SDK_INT < 35 && top > 0[\s\S]{0,240}window\.__sat/.test(M));
