@@ -35,15 +35,10 @@ fun SupportScreen(where: String, onClose: () -> Unit) {
         runCatching { ctx.startActivity(Intent(Intent.ACTION_SENDTO, News.supportMailUri(k, msg, where)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             .onFailure { Say.tell(t("메일 앱을 열지 못했습니다.") + "\n\n" + I18n.tsub("{addr}으로 보내 주세요.", mapOf("addr" to News.SUPPORT_MAIL)), kind = "bad") }
     }
-    Dialog({ onClose() }, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = panelBg()) {
-            Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton({ onClose() }) { Text(t("취소")) }
-                    Text(t("고객센터"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                    TextButton({
+    // 옛 openSupport openForm — 화면 전체 · 맨 아래 [취소] [보내기]
+    val okGo: () -> Unit = okGo@{
                         val msg = text.trim()
-                        if (msg.isEmpty()) { err = true; return@TextButton }
+                        if (msg.isEmpty()) { err = true; return@okGo }
                         val k = kind
                         onClose()
                         scope.launch {
@@ -54,23 +49,13 @@ fun SupportScreen(where: String, onClose: () -> Unit) {
                                 else -> if (Say.ask(t("보내지 못했습니다.\n\n") + r + t("\n\n메일로 보내시겠습니까?"), t("보내기"))) mail(k, msg)
                             }
                         }
-                    }) { Text(t("보내기")) }
-                }
+    }
+    FullPane(t("고객센터"), { onClose() }, foot = { FormFoot("보내기", okGo, { onClose() }) }) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(t("불편한 점, 이상한 점, 필요한 기능을 알려 주세요"), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(t("문의 유형"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-                    // 옛 .fpick · .fopt — 눌러서 고른다 (이름 · 설명)
-                    News.SUPPORT_ASK.forEach { k ->
-                        val on = kind == k.v
-                        val body: @Composable () -> Unit = {
-                            Column(Modifier.fillMaxWidth()) {
-                                Text(t(k.name), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                                Text(t(k.sub), fontSize = 13.sp)
-                            }
-                        }
-                        if (on) OkButton({ kind = k.v }, Modifier.fillMaxWidth()) { body() }
-                        else PlainButton({ kind = k.v }, Modifier.fillMaxWidth()) { body() }
-                    }
+                    // 옛 .fpick · .fopt — 넷이라 펼친다 (이름 · 설명)
+                    FoptPick("", News.SUPPORT_ASK.map { Opt(it.v, it.name, it.sub) }, kind) { kind = it }
                     Text(t("내용"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                     OutlinedTextField(text, { text = it; err = false }, Modifier.fillMaxWidth().heightIn(min = 150.dp), minLines = 6,
                         textStyle = TextStyle(fontSize = 16.sp),
@@ -78,7 +63,5 @@ fun SupportScreen(where: String, onClose: () -> Unit) {
                     if (err) Text(t("내용을 입력해 주세요"), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                     Spacer(Modifier.height(40.dp))
                 }
-            }
-        }
     }
 }

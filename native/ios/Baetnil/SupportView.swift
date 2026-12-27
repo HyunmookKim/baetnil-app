@@ -16,19 +16,8 @@ struct SupportView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(I18n.t("불편한 점, 이상한 점, 필요한 기능을 알려 주세요")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                     Text(I18n.t("문의 유형")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
-                    // 옛 .fpick · .fopt — 눌러서 고른다 (이름 · 설명)
-                    ForEach(News.SUPPORT_ASK, id: \.v) { k in
-                        let on = kind == k.v
-                        Button { kind = k.v } label: {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(I18n.t(k.name)).font(.bt(size: 17, weight: .semibold)).foregroundStyle(.primary)
-                                Text(I18n.t(k.sub)).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
-                            }.frame(maxWidth: .infinity, alignment: .leading).padding(14)
-                            .background(RoundedRectangle(cornerRadius: 12).fill(on ? Color.accentColor.opacity(0.18) : Color.clear))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(on ? Color.accentColor : Color.gray.opacity(0.5), lineWidth: 1))
-                            .contentShape(Rectangle())
-                        }.buttonStyle(.plain)
-                    }
+                    // 옛 .fpick · .fopt — 넷이라 펼친다 (이름 · 설명)
+                    FoptPick(opts: News.SUPPORT_ASK.map { ($0.v, I18n.t($0.name), I18n.t($0.sub)) }, cur: kind) { kind = $0 }
                     Text(I18n.t("내용")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
                     ZStack(alignment: .topLeading) {
                         if text.isEmpty {
@@ -43,10 +32,8 @@ struct SupportView: View {
             .navigationTitle(I18n.t("고객센터"))
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: text) { _ in err = false }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("보내기")) { send() } }
-            }
+            // 옛 openSupport openForm — 맨 아래 [취소] [보내기]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "보내기", onOk: { send() }, onCancel: onClose) }
         }
     }
 
