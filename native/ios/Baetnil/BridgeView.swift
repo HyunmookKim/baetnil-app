@@ -188,31 +188,31 @@ struct BridgeCard: View {
             result(quickClr, cur, ad, mg, bt, good, warn, bad)
             HStack(spacing: 4) {
                 Text(I18n.t("배 높이") + " " + (ad > 0 ? f2(ad) + "m" : I18n.t("미입력"))).font(.footnote)
-                if !locked && boat != nil { Button(I18n.t("변경"), action: onSpec).font(.footnote) }
+                if !locked && boat != nil { Button(I18n.t("변경"), action: onSpec).buttonStyle(.mr) }
                 Text(I18n.t("· 여유") + " " + String(format: "%.1f", mg) + "m").font(.footnote)
-                if !locked && boat != nil { Button(I18n.t("변경"), action: onSpec).font(.footnote) }
+                if !locked && boat != nil { Button(I18n.t("변경"), action: onSpec).buttonStyle(.mr) }
             }
             if src == nil {
                 HStack {
                     Text(I18n.t("물때 자료가 아직 없습니다. 만조·간조를 직접 입력할 수도 있습니다.")).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                    if !locked { Button(I18n.t("직접 입력")) { tideOpen = true }.font(.footnote) }
+                    if !locked { Button(I18n.t("직접 입력")) { tideOpen = true }.buttonStyle(.mr) }
                 }
             } else if src?.manual == true {
                 HStack {
                     Text(I18n.t("직접 입력한 만조·간조 사용 중")).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                    if !locked { Button(I18n.t("수정")) { tideOpen = true }.font(.footnote) }
+                    if !locked { Button(I18n.t("수정")) { tideOpen = true }.buttonStyle(.mr) }
                 }
             } else if src?.est == true {
                 HStack {
                     Text(I18n.t("참고용 물때를 사용하고 있습니다. 정확한 값을 아시면 직접 입력해 주세요. 입력한 값을 사용합니다.")).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                    if !locked { Button(I18n.t("직접 입력")) { tideOpen = true }.font(.footnote) }
+                    if !locked { Button(I18n.t("직접 입력")) { tideOpen = true }.buttonStyle(.mr) }
                 }
             } else if let s = src, s.hc {
                 HStack {
                     Text(I18n.tsub(s.model ? "위성 조석 모형(EOT20)의 {spot} 부근({km}km) 조화상수로 계산한 물때입니다." : "{spot} 조위관측소({km}km)의 조화상수로 계산한 물때입니다.",
                                    ["spot": Names.nameFor(s.name), "km": String(Int((s.dist ?? 0).rounded()))]))
                         .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                    if !locked { Button(I18n.t("직접 입력")) { tideOpen = true }.font(.footnote) }
+                    if !locked { Button(I18n.t("직접 입력")) { tideOpen = true }.buttonStyle(.mr) }
                 }
             }
         }
@@ -295,7 +295,7 @@ private struct HatPanel: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text(I18n.t("기준값 (약최고고조위 HAT)")).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
-                    Button(I18n.t("닫기")) { dismiss() }
+                    Button(I18n.t("닫기")) { dismiss() }.buttonStyle(.mr)      // 옛 .mrtop .mrbtn
                 }
                 Text(I18n.t("해도의 교량 높이는 이 기준면을 기준으로 표기됩니다. 통과 높이 = 해도 높이 + (기준값 − 조위). 기준값은 지역마다 다르므로 항해하는 지역에 맞게 선택해 주세요."))
                     .font(.footnote).foregroundStyle(.secondary)
@@ -331,12 +331,12 @@ private struct HatPanel: View {
                 HStack { Image(systemName: Val.str(sel["mode"]) == "manual" && Val.str(sel["name"]) == x.name ? "largecircle.fill.circle" : "circle")
                     Text(I18n.t(x.name)).bold(); Text(f2(x.hat)) }
             }.buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading)
-            Button(I18n.t("수정")) { if locked { Say.tell(I18n.t("편집 모드에서 수정할 수 있습니다.")) } else { form = x } }.font(.footnote)
+            Button(I18n.t("수정")) { if locked { Say.tell(I18n.t("편집 모드에서 수정할 수 있습니다.")) } else { form = x } }.buttonStyle(.mr)
             if !x.builtin {
                 Button(I18n.t("삭제")) {
                     if locked { return }
                     Task { if await Say.ask(I18n.tsub("\"{name}\" 기준값을 삭제할까요?", ["name": x.name]), ok: I18n.t("삭제"), warn: true) { br.delHat(x.name) } }
-                }.font(.footnote)
+                }.buttonStyle(.warn)      // 옛 .mrbtn.warn
             }
         }
     }
