@@ -145,10 +145,8 @@ private struct IntroPageText: View {
             }
             .navigationTitle(I18n.t("글"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("추가")) { ok() }.disabled(busy) }
-            }
+            // 옛 introAdd openForm — 맨 아래 [취소] [추가]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "추가", onOk: { ok() }, onCancel: onClose, enabled: !busy) }
         }
     }
     private func ok() {

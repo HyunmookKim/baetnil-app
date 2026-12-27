@@ -117,7 +117,8 @@ private fun IntroText(onClose: () -> Unit, onOk: (List<JsonObject>) -> Unit) {
             onOk(out)
         }
     }
-    FullPane(t("글"), onClose, right = { TextButton({ ok() }, enabled = !busy) { Text(t("추가")) } }) {
+    // 옛 introAdd openForm — 맨 아래 [취소] [추가]
+    FullPane(t("글"), onClose, foot = { FormFoot("추가", { ok() }, onClose, enabled = !busy) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(v, { v = it; err = "" }, Modifier.fillMaxWidth(), minLines = 5, label = { Text(t("내용")) },
                 textStyle = LocalTextStyle.current.copy(fontSize = 16.sp),

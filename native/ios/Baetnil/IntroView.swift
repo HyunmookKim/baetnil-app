@@ -128,10 +128,8 @@ private struct IntroWrite: View {
             }
             .navigationTitle(I18n.t("배 소개글"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) { ok() }.disabled(busy) }
-            }
+            // 옛 editIntro openForm — 맨 아래 [취소] [저장]
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "저장", onOk: { ok() }, onCancel: onClose, enabled: !busy) }
         }
     }
     private func ok() {
