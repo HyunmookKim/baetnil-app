@@ -316,16 +316,15 @@ private fun SeriesApply(look: Look, onClose: () -> Unit, onSent: () -> Unit) {
                         }
     }
     FullPane(t("연재자 신청"), onClose, foot = { FormFoot("보내기", okGo, onClose) }) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(t("운영자가 확인한 후 켜 드립니다. 켜지면 뉴스 ▸ 연재에 글쓰기 버튼이 나타납니다."), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(t("글 종류"), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // 옛 #formBody — #formSub · .frow
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    FormSub("운영자가 확인한 후 켜 드립니다. 켜지면 뉴스 ▸ 연재에 글쓰기 버튼이 나타납니다.")
                     // 옛 .fopt 둘 (6개 밑이라 펼친다)
-                    FoptPick("", listOf(Opt("1", "직접 쓴 글", "항해기 · 정비기 · 기고"), Opt("0", "옮긴 글", "원작자 허락을 받아 옮긴 글")), if (mine) "1" else "0") { mine = it == "1" }
-                    OutlinedTextField(about, { about = it; err = false }, Modifier.fillMaxWidth().heightIn(min = 140.dp), label = { Text(t("작성할 글 소개")) },
-                        placeholder = { Text(t("무엇을 얼마나 쓰실 생각인지 입력해 주세요")) }, isError = err,
-                        supportingText = if (err) ({ Text(t("어떤 글인지 입력해 주세요")) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), minLines = 5, shape = OldFieldShape, colors = oldFieldColors())
-                    OutlinedTextField(link, { link = it }, Modifier.fillMaxWidth(), label = { Text(t("그동안 쓰신 글 (선택)")) }, placeholder = { Text("https://…") },
-                        singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors())
+                    FoptPick("글 종류", listOf(Opt("1", "직접 쓴 글", "항해기 · 정비기 · 기고"), Opt("0", "옮긴 글", "원작자 허락을 받아 옮긴 글")), if (mine) "1" else "0") { mine = it == "1" }
+                    Spacer(Modifier.height(13.dp))
+                    FField("작성할 글 소개", about, { about = it; err = false }, ph = "무엇을 얼마나 쓰실 생각인지 입력해 주세요", multi = true, rows = 5,
+                        err = if (err) t("어떤 글인지 입력해 주세요") else "")
+                    FField("그동안 쓰신 글 (선택)", link, { link = it }, ph = "https://…", phRaw = true)
                 }
     }
 }

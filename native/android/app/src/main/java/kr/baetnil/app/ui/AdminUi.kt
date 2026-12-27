@@ -462,11 +462,11 @@ private fun AdminAdmins(go: AGo) {
                         }
             }
             FullPane(t("운영자 지정"), { add = false }, foot = { FormFoot("지정", okGo, { add = false }) }) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(t("상대방의 계정 번호를 붙여넣으세요"), fontSize = 13.sp, color = LocalSem.current.muted)
-                        OutlinedTextField(uid, { uid = it; err = "" }, label = { Text(t("회원번호")) }, placeholder = { Text(t("상대가 복사해 준 번호")) },
-                            singleLine = true, isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, shape = OldFieldShape, colors = oldFieldColors())
-                        OutlinedTextField(nm, { nm = it }, label = { Text(t("이름")) }, placeholder = { Text(t("다른 사람이 알아볼 수 있는 이름")) }, singleLine = true, shape = OldFieldShape, colors = oldFieldColors())
+                // 옛 #formBody — #formSub · .frow
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        FormSub("상대방의 계정 번호를 붙여넣으세요")
+                        FField("회원번호", uid, { uid = it; err = "" }, ph = "상대가 복사해 준 번호", err = err)
+                        FField("이름", nm, { nm = it }, ph = "다른 사람이 알아볼 수 있는 이름")
                 }
             }
         }
@@ -546,9 +546,10 @@ private fun PersonBody(uid: String, u: JsonObject?, a: JsonObject?, ban: JsonObj
                     }
         }
         FullPane(t("글쓰기 차단"), { banAsk = false }, foot = { FormFoot("차단", okGo, { banAsk = false }) }) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(I18n.tsub("{name} 님은 글과 댓글을 쓸 수 없게 됩니다. 읽기는 가능합니다.", mapOf("name" to name.ifEmpty { uid })), fontSize = 13.sp)
-                    OutlinedTextField(why, { why = it }, label = { Text(t("사유")) }, placeholder = { Text(t("나중에 차단 이유를 확인할 수 있도록")) }, shape = OldFieldShape, colors = oldFieldColors())
+            // 옛 #formBody — #formSub · .frow
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    FormSub(I18n.tsub("{name} 님은 글과 댓글을 쓸 수 없게 됩니다. 읽기는 가능합니다.", mapOf("name" to name.ifEmpty { uid })))
+                    FField("사유", why, { why = it }, ph = "나중에 차단 이유를 확인할 수 있도록")
             }
         }
     }

@@ -786,11 +786,13 @@ struct OForm<Content: View>: View {
     @ViewBuilder var content: () -> Content
     var body: some View {
         NavigationStack {
-            Form {
-                if !sub.isEmpty { Text(sub).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
-                content()
+            // 옛 #formBody — #formSub · .frow
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if !sub.isEmpty { FormSub(text: sub) }
+                    content()
+                }.padding(.horizontal, 16).padding(.vertical, 12)
             }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t(title)).navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: okText, onOk: onOk, onCancel: onCancel) }
         }

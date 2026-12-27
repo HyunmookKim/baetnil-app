@@ -582,8 +582,8 @@ private struct AdminAdmins: View {
         .sheet(isPresented: $add) {
             OForm(title: "운영자 지정", sub: I18n.t("상대방의 계정 번호를 붙여넣으세요"), okText: "지정",
                   onOk: { if save() { add = false } }, onCancel: { add = false }) {
-                Section(I18n.t("회원번호")) { TextField(I18n.t("상대가 복사해 준 번호"), text: $uid).font(.bt(size: 16)) }
-                Section(I18n.t("이름")) { TextField(I18n.t("다른 사람이 알아볼 수 있는 이름"), text: $nm).font(.bt(size: 16)) }
+                FField(label: "회원번호", v: $uid, ph: "상대가 복사해 준 번호")
+                FField(label: "이름", v: $nm, ph: "다른 사람이 알아볼 수 있는 이름")
             }
         }
     }
@@ -647,7 +647,7 @@ struct PersonScreen: View {
         .sheet(isPresented: $banAsk) {
             OForm(title: "글쓰기 차단", sub: I18n.tsub("{name} 님은 글과 댓글을 쓸 수 없게 됩니다. 읽기는 가능합니다.", ["name": (u?.s("name")).flatMap { $0.isEmpty ? nil : $0 } ?? uid]),
                   okText: "차단", onOk: { banAsk = false; doBan() }, onCancel: { banAsk = false }) {
-                Section(I18n.t("사유")) { TextField(I18n.t("나중에 차단 이유를 확인할 수 있도록"), text: $why).font(.bt(size: 16)) }
+                FField(label: "사유", v: $why, ph: "나중에 차단 이유를 확인할 수 있도록")
             }
         }
     }

@@ -96,31 +96,27 @@ fun SeriesWrite(x: JsonObject?, rows: List<JsonObject>, onClose: () -> Unit, onS
         }
     }
     @Composable
-    fun Field(k: String, label: String, v: String, ph: String, onV: (String) -> Unit) {
+    fun Field(k: String, label: String, v: String, ph: String, chips: List<String> = emptyList(), onV: (String) -> Unit) {
         val e = err[k] ?: ""
-        OutlinedTextField(v, { onV(it); err = emptyMap() }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text(t(label)) }, placeholder = { Text(t(ph)) }, isError = e.isNotEmpty(),
-            supportingText = if (e.isNotEmpty()) ({ Text(e) }) else null,
-            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+        FField(label, v, { onV(it); err = emptyMap() }, ph = ph, err = e, chips = chips)   // 옛 .frow
     }
     // 옛 writeSeries openForm — 맨 아래 [취소] [올리기/저장]
     FullPane(t(if (x != null) "연재 수정" else "연재 글 올리기"), onClose,
         foot = { FormFoot(if (x != null) "저장" else "올리기", { ok() }, onClose, enabled = !busy) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(t("옮긴 글은 저자 · 매체 · 원문 링크가 반드시 있어야 합니다 (허락 조건). 직접 쓴 글은 저자만 있으면 됩니다."), fontSize = 13.sp, color = sem.muted)
+        // 옛 #formBody — #formSub · .frow (칸 사이 13px)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            FormSub("옮긴 글은 저자 · 매체 · 원문 링크가 반드시 있어야 합니다 (허락 조건). 직접 쓴 글은 저자만 있으면 됩니다.")
             FormPick("글 종류", listOf(Opt("1", "직접 쓴 글", "기고 · 연재"), Opt("0", "옮긴 글", "원작자 허락을 받아 옮긴 글")), if (mine) "1" else "0") { mine = it == "1" }
-            Field("sname", "연재 이름", sname, "예: 요트인을 위한 인공지능") { sname = it }
-            val names = News.seriesNames(rows)
-            if (names.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                names.forEach { n -> OldFilter(sname.trim() == n, { sname = n }, { Text(n) }) }
-            }
+            Spacer(Modifier.height(13.dp))
+            // ★ 어느 연재에 속하는가. 이미 있는 이름은 옛 .fchip 으로 준다 (손으로 다시 적으면 한 글자만 달라도 딴 묶음이 된다)
+            Field("sname", "연재 이름", sname, "예: 요트인을 위한 인공지능", chips = News.seriesNames(rows)) { sname = it }
             Field("no", "회차", no, "1") { no = it.filter { c -> c.isDigit() || c == '.' } }
             Field("title", "제목", title, "제목") { title = it }
             Field("author", "저자", author, "작성자") { author = it }
             Field("origTitle", "원제", origTitle, "옮긴 글일 때만") { origTitle = it }
             Field("source", "매체", source, "옮긴 글일 때만 · 예: Yacht Russia") { source = it }
             Field("link", "원문 링크", link, "옮긴 글일 때만 · https://…") { link = it }
-            Text(t("본문"), fontSize = 13.sp, color = sem.muted)
+            FLabel("본문")
             RichEdit(doc, t("본문"), isError = err.containsKey("doc"))
             err["doc"]?.let { Text(it, color = sem.red, fontSize = 13.sp) }
             if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)

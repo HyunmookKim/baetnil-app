@@ -38,35 +38,25 @@ struct SeriesWriteView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(I18n.t("옮긴 글은 저자 · 매체 · 원문 링크가 반드시 있어야 합니다 (허락 조건). 직접 쓴 글은 저자만 있으면 됩니다."))
-                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                // 옛 #formBody — #formSub · .frow (칸 사이 13px)
+                VStack(alignment: .leading, spacing: 0) {
+                    FormSub(text: "옮긴 글은 저자 · 매체 · 원문 링크가 반드시 있어야 합니다 (허락 조건). 직접 쓴 글은 저자만 있으면 됩니다.")
                     FormPick(label: "글 종류", opts: [GOpt(v: "1", name: "직접 쓴 글", sub: "기고 · 연재"), GOpt(v: "0", name: "옮긴 글", sub: "원작자 허락을 받아 옮긴 글")],
-                              cur: mine ? "1" : "0") { mine = $0 == "1" }
-                    SWField(label: "연재 이름", ph: "예: 요트인을 위한 인공지능", v: $sname, err: err["sname"])
-                    let names = News.seriesNames(rows)
-                    if !names.isEmpty {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 6) {
-                                ForEach(names, id: \.self) { n in
-                                    // 안드로이드 SeriesWrite 와 같다 — 옛 .tab / .tab.on
-                                    Button(n) { sname = n }.buttonStyle(OldTab(on: sname.trimmingCharacters(in: .whitespaces) == n, look: Store.shared.theme))
-                                }
-                            }
-                        }
-                    }
+                              cur: mine ? "1" : "0") { mine = $0 == "1" }.padding(.bottom, 13)
+                    // ★ 어느 연재에 속하는가. 이미 있는 이름은 옛 .fchip 으로 준다 (손으로 다시 적으면 한 글자만 달라도 딴 묶음이 된다)
+                    SWField(label: "연재 이름", ph: "예: 요트인을 위한 인공지능", v: $sname, err: err["sname"], chips: News.seriesNames(rows))
                     SWField(label: "회차", ph: "1", v: $no, err: err["no"], num: true)
                     SWField(label: "제목", ph: "제목", v: $title, err: err["title"])
                     SWField(label: "저자", ph: "작성자", v: $author, err: err["author"])
                     SWField(label: "원제", ph: "옮긴 글일 때만", v: $origTitle, err: err["origTitle"])
                     SWField(label: "매체", ph: "옮긴 글일 때만 · 예: Yacht Russia", v: $source, err: err["source"])
                     SWField(label: "원문 링크", ph: "옮긴 글일 때만 · https://…", v: $link, err: err["link"])
-                    Text(I18n.t("본문")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    FLabel(text: "본문").padding(.bottom, 5)
                     RichEdit(doc: doc, placeholder: I18n.t("본문"), isError: err["doc"] != nil, extra: nil)
                     if let e = err["doc"] { Text(e).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                     Spacer().frame(height: 30)
-                }.padding(.horizontal, 16)
+                }.padding(.horizontal, 16).padding(.vertical, 12)
             }
             .navigationTitle(I18n.t(x != nil ? "연재 수정" : "연재 글 올리기"))
             .navigationBarTitleDisplayMode(.inline)
@@ -137,13 +127,9 @@ private struct SWField: View {
     @Binding var v: String
     let err: String?
     var num = false
+    var chips: [String] = []
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(I18n.t(label)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t(ph), text: $v).font(.bt(size: 16)).textFieldStyle(.oldBox)
-                .keyboardType(num ? .decimalPad : .default)
-            if let err { Text(err).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
-        }
+        FField(label: label, v: $v, ph: ph, err: err ?? "", num: num, chips: chips)   // 옛 .frow
     }
 }
 

@@ -332,22 +332,16 @@ private struct SeriesApply: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(I18n.t("운영자가 확인한 후 켜 드립니다. 켜지면 뉴스 ▸ 연재에 글쓰기 버튼이 나타납니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
-                    Text(I18n.t("글 종류")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
+                // 옛 #formBody — #formSub · .frow
+                VStack(alignment: .leading, spacing: 0) {
+                    FormSub(text: "운영자가 확인한 후 켜 드립니다. 켜지면 뉴스 ▸ 연재에 글쓰기 버튼이 나타납니다.")
                     // 옛 .fopt 둘 (6개 밑이라 펼친다)
-                    FoptPick(opts: [("1", I18n.t("직접 쓴 글"), I18n.t("항해기 · 정비기 · 기고")), ("0", I18n.t("옮긴 글"), I18n.t("원작자 허락을 받아 옮긴 글"))],
-                             cur: mine ? "1" : "0") { mine = $0 == "1" }
-                    Text(I18n.t("작성할 글 소개")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
-                    ZStack(alignment: .topLeading) {
-                        if about.isEmpty { Text(I18n.t("무엇을 얼마나 쓰실 생각인지 입력해 주세요")).font(.bt(size: 17)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 5).padding(.vertical, 8) }
-                        TextEditor(text: $about).font(.bt(size: 17)).frame(minHeight: 140).scrollContentBackground(.hidden)
-                    }.padding(6).overlay(RoundedRectangle(cornerRadius: 8).stroke(err ? Sem.cur.red : Color.gray.opacity(0.5), lineWidth: 1))
-                    if err { Text(I18n.t("어떤 글인지 입력해 주세요")).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
-                    Text(I18n.t("그동안 쓰신 글 (선택)")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
-                    TextField("https://…", text: $link).font(.bt(size: 17)).textFieldStyle(.oldBox)
-                        .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                }.padding(16)
+                    FoptPick(label: "글 종류", opts: [("1", I18n.t("직접 쓴 글"), I18n.t("항해기 · 정비기 · 기고")), ("0", I18n.t("옮긴 글"), I18n.t("원작자 허락을 받아 옮긴 글"))],
+                             cur: mine ? "1" : "0") { mine = $0 == "1" }.padding(.bottom, 13)
+                    FField(label: "작성할 글 소개", v: $about, ph: "무엇을 얼마나 쓰실 생각인지 입력해 주세요", multi: true, rows: 5,
+                           err: err ? I18n.t("어떤 글인지 입력해 주세요") : "")
+                    FField(label: "그동안 쓰신 글 (선택)", v: $link, ph: "https://…", url: true)
+                }.padding(.horizontal, 16).padding(.vertical, 12)
             }
             .navigationTitle(I18n.t("연재자 신청"))
             .navigationBarTitleDisplayMode(.inline)
