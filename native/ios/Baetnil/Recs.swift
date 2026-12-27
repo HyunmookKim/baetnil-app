@@ -544,23 +544,23 @@ struct RecEditView: View {
             .navigationTitle(I18n.t(k.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { Task { await askLeave() } } }
+                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { Task { await askLeave() } }.buttonStyle(OldTab(on: false, look: Store.shared.theme)) }   // 옛 .tab.nvL
                 // 옛 openMR .mrtop.nvbar — [취소] · 제목 · [삭제](.tab.acthead.warn) · [저장](.tab.on.nvsave 800). 삭제는 맨 아래가 아니라 머리줄에 (옛 4.120)
                 // 옛 actHead — 할 일이 삭제 하나뿐이면 그 단추, 여럿(장비)이면 [⋯]
                 if k.kind == "gear" && !locked { ToolbarItem(placement: .navigationBarTrailing) { Button {
                     let dl: (() -> Void)? = isNew ? nil : { Task { await del() } }
                     ActSheet.shared.del = dl; ActSheet.shared.open = true
-                } label: { Text(verbatim: "⋯") } } }
+                } label: { Text(verbatim: "⋯") }.buttonStyle(OldTab(on: false, look: Store.shared.theme)) } }
                 if k.kind != "gear" && !isNew && !locked { ToolbarItem(placement: .navigationBarTrailing) { Button { Task { await del() } } label: {
                     // .tab.acthead.warn — 옛 CSS 에 .tab.warn 규칙이 없어 보통 .tab 과 같은 색이다 (빨강은 [⋯] 칸 안의 .actlist button.warn 만)
-                    Text(I18n.t("삭제")) } } }
-                if !locked { ToolbarItem(placement: .confirmationAction) { Button(I18n.t("저장")) {
+                    Text(I18n.t("삭제")) }.buttonStyle(OldTab(on: false, look: Store.shared.theme)) } }
+                if !locked { ToolbarItem(placement: .confirmationAction) { Button {
                     if let e = needErr(o) { errs = [e.0: e.1]; RecFocus.shared.want = e.0; return }
                     o = priceFix(o)
                     live.open = false; live.saved = true
                     let now = Set(Photos.urlsOf(o)); Photos.drop(Photos.urlsOf(start).filter { !now.contains($0) })
                     if voy { Trk.saveVoyage(o); planSave(o) } else { Store.shared.put(k.coll, o) }
-                    onClose() } } }
+                    onClose() } label: { Text(I18n.t("저장")).fontWeight(.heavy) }.buttonStyle(OldTab(on: true, look: Store.shared.theme)) } }   // 옛 .tab.on.nvsave 800
             }
             .onChange(of: tick.n) { _ in reread() }
             // 정비 절차 단계 사진이 다 올라갔을 때 창이 아직 열려 있나 본다 (GearUi HowBlock)
