@@ -160,15 +160,20 @@ struct VoyHead: View {
     @ViewBuilder private func nav(_ r: VoyPer.R) -> some View {
         let title = vp.title(vp.per, r)
         // 직접 입력은 넘기지 않는다 — 고른 기간만 보여 주고, 누르면 다시 고친다
+        // 옛 .calhead.pernav — ‹ 제목 › (.calnav 26px var(--tx) · 누름 자리 44×44 · 못 누를 때 .25, .calym 17px 800 var(--th)) · 안쪽 8 10 0 · 사이 6
+        let look = Store.shared.theme
         if vp.per.k == "c" {
-            Button(title) { pick = true }.font(.bt(size: 16, weight: .bold))
+            Button { pick = true } label: { Text(title).font(.bt(size: 17, weight: .heavy)).foregroundStyle(OldColor.of(0xF1F7FC, look)).padding(.vertical, 8) }
+                .buttonStyle(.plain).padding(.horizontal, 10).padding(.top, 8)
         } else {
-            HStack(spacing: 12) {
-                Button("‹") { vp.move(vp.per, -1) }.font(.bt(size: 22))
-                Text(title).font(.bt(size: 16, weight: .bold))
-                Button("›") { vp.move(vp.per, 1) }.font(.bt(size: 22)).disabled(!vp.next(vp.per))
+            let on = vp.next(vp.per)
+            HStack(spacing: 6) {
+                Button { vp.move(vp.per, -1) } label: { Text("‹").font(.bt(size: 26)).foregroundStyle(OldColor.of(0xD6E2EC, look)).frame(minWidth: 44, minHeight: 44) }.buttonStyle(.plain)
+                Text(title).font(.bt(size: 17, weight: .heavy)).foregroundStyle(OldColor.of(0xF1F7FC, look)).lineLimit(1)
+                Button { vp.move(vp.per, 1) } label: { Text("›").font(.bt(size: 26)).foregroundStyle(OldColor.of(0xD6E2EC, look)).frame(minWidth: 44, minHeight: 44) }
+                    .buttonStyle(.plain).opacity(on ? 1 : 0.25).disabled(!on)
                 Spacer()
-            }
+            }.padding(.horizontal, 10).padding(.top, 8)
         }
     }
 

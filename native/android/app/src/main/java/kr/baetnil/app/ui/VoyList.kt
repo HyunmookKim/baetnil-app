@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -165,12 +166,17 @@ private fun PerSeg(k: String, on: (String) -> Unit) {
 @Composable
 private fun PerNav(p: VoyPer.P, r: VoyPer.R, onPick: () -> Unit) {
     val title = VoyPer.title(p, r)
-    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    // 옛 .calhead.pernav — ‹ 제목 › (.calnav 26px var(--tx) · 누름 자리 44×44 · 못 누를 때 .25, .calym 17px 800 var(--th)) · 안쪽 8 10 0 · 사이 6
+    val look = lookOf(Store.theme.collectAsState().value)
+    val th = OldColor.of(0xF1F7FC, look)
+    Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         // 직접 입력은 넘기지 않는다 — 고른 기간만 보여 주고, 누르면 다시 고친다
-        if (p.k == "c") { TextButton(onPick) { Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold) }; return@Row }
-        TextButton({ VoyPer.move(p, -1) }) { Text("‹", fontSize = 20.sp) }
-        Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        TextButton({ VoyPer.move(p, 1) }, enabled = VoyPer.next(p)) { Text("›", fontSize = 20.sp) }
+        if (p.k == "c") { Text(title, Modifier.clickable(onClick = onPick).padding(vertical = 8.dp), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = th); return@Row }
+        @Composable fun Nav(s: String, on: Boolean, f: () -> Unit) = Box(Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp).alpha(if (on) 1f else 0.25f)
+            .clickable(enabled = on, onClick = f), contentAlignment = Alignment.Center) { Text(s, fontSize = 26.sp, lineHeight = 26.sp, color = OldColor.of(0xD6E2EC, look)) }
+        Nav("‹", true) { VoyPer.move(p, -1) }
+        Text(title, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = th, maxLines = 1)
+        Nav("›", VoyPer.next(p)) { VoyPer.move(p, 1) }
         Spacer(Modifier.weight(1f))
     }
 }
