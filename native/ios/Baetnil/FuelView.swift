@@ -274,17 +274,13 @@ private struct LphForm: View {
     @State private var err = ""
     var body: some View {
         NavigationStack {
-            Form {
-                Text(rate != nil ? I18n.tsub("앱 계산값은 {v} L/h입니다 (구간 {n}개). 실제 값이 다르면 여기에 입력해 주세요.", ["v": f1(rate!), "n": n])
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FormSub(text: rate != nil ? I18n.tsub("앱 계산값은 {v} L/h입니다 (구간 {n}개). 실제 값이 다르면 여기에 입력해 주세요.", ["v": f1(rate!), "n": n])
                      : I18n.t("만탱크 주유 기록이 2회 이상 있으면 자동으로 계산됩니다. 그 전에는 여기에 입력해 주세요."))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(I18n.t("L/시간")).font(.footnote).foregroundStyle(.secondary)
-                    TextField(rate.map { f1($0) } ?? "3.0", text: $v).keyboardType(.decimalPad).font(.bt(size: 17))
-                        .onChange(of: v) { _ in err = "" }
-                    if !err.isEmpty { Text(err).font(.caption).foregroundStyle(Sem.cur.red) }
-                }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+                FField(label: "L/시간", v: $v, ph: rate.map { f1($0) } ?? "3.0", err: err, num: true)
+                    .onChange(of: v) { _ in err = "" }
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t("L/시간")).navigationBarTitleDisplayMode(.inline)
             // 옛 fuelEditLph openForm — 맨 아래 [취소] [저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -319,29 +315,17 @@ private struct LeftForm: View {
             (todayFill.map { f in " " + I18n.tsub("오늘 {t}에 주유하신 {L}L를 포함한 현재 잔량을 입력해 주세요.",
                 ["t": { let h = Logic.hm(f.s("time") ?? ""); return h.isEmpty ? "—" : h }(), "L": fmtNum(Logic.pf(f, "liters") ?? 0)]) } ?? "")
         return NavigationStack {
-            Form {
-                Text(sub)
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FormSub(text: sub)
+                // 옛 pick 「연료 게이지」 — 다섯이라 .fopt 를 다 보인다 (이름 ¼ · 설명 그만큼의 L)
                 if gauge {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(I18n.t("연료 게이지")).foregroundStyle(.secondary)
-                        HStack(spacing: 4) {
-                            ForEach(Fuel.GAUGE, id: \.0) { k, fr in
-                                let lab = VStack(spacing: 0) { Text(Fuel.gaugeShow(k)).font(.bt(size: 17)); Text(String(jr(tank * fr)) + " L").font(.bt(size: 11)) }
-                                    .frame(maxWidth: .infinity)
-                                if g == k { Button { g = k } label: { lab }.buttonStyle(.ok) }
-                                else { Button { g = k } label: { lab }.buttonStyle(.mr) }
-                            }
-                        }
-                    }
+                    FoptPick(label: "연료 게이지", opts: Fuel.GAUGE.map { k, fr in (k, Fuel.gaugeShow(k), Oth.nU(String(jr(tank * fr)), "L")) }, cur: g) { g = $0 }
+                        .padding(.bottom, 13)
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(I18n.t("연료 잔량 (L)")).font(.footnote).foregroundStyle(.secondary)
-                    TextField(tank > 0 ? String(jr(tank)) : "", text: $v).keyboardType(.decimalPad).font(.bt(size: 17))
-                        .onChange(of: v) { _ in err = "" }
-                    if !err.isEmpty { Text(err).font(.caption).foregroundStyle(Sem.cur.red) }
-                }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+                FField(label: "연료 잔량 (L)", v: $v, ph: tank > 0 ? String(jr(tank)) : "", err: err, num: true)
+                    .onChange(of: v) { _ in err = "" }
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t("현재 잔량")).navigationBarTitleDisplayMode(.inline)
             // 옛 fuelEditLeft openForm — 맨 아래 [취소] [저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {

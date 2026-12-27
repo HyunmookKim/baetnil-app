@@ -254,12 +254,11 @@ private fun LphForm(boat: JsonObject?, rate: Double?, mine: Double?, n: Int, onC
             Fuel.setPut(b, mapOf("lph" to JsonPrimitive(x))); onClose()
     }
     FullPane(t("L/시간"), onClose, foot = { FormFoot("저장", okGo, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(if (rate != null) I18n.tsub("앱 계산값은 {v} L/h입니다 (구간 {n}개). 실제 값이 다르면 여기에 입력해 주세요.", mapOf("v" to f1(rate), "n" to n))
+        // 옛 #formBody — #formSub · .frow
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            FormSub(if (rate != null) I18n.tsub("앱 계산값은 {v} L/h입니다 (구간 {n}개). 실제 값이 다르면 여기에 입력해 주세요.", mapOf("v" to f1(rate), "n" to n))
                  else t("만탱크 주유 기록이 2회 이상 있으면 자동으로 계산됩니다. 그 전에는 여기에 입력해 주세요."))
-            OutlinedTextField(v, { v = it; err = "" }, label = { Text(t("L/시간")) }, placeholder = { Text(rate?.let { f1(it) } ?: "3.0") },
-                singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), isError = err.isNotEmpty(),
-                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors())
+            FField("L/시간", v, { v = it; err = "" }, ph = rate?.let { f1(it) } ?: "3.0", err = err, num = true, phRaw = true)
         }
     }
 }
@@ -289,24 +288,15 @@ private fun LeftForm(boat: JsonObject?, m: Fuel.Model, fuel: List<JsonObject>, g
             Fuel.levelAdd(n, if (fr != null) g else ""); onClose()
     }
     FullPane(t("현재 잔량"), onClose, foot = { FormFoot("저장", okGo, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(sub)
+        // 옛 #formBody — #formSub · .frow
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            FormSub(sub)
+            // 옛 pick 「연료 게이지」 — 다섯이라 .fopt 를 다 보인다 (이름 ¼ · 설명 그만큼의 L)
             if (gauge) {
-                Text(t("연료 게이지"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Fuel.GAUGE.forEach { (k, fr) ->
-                        val on = g == k
-                        val lab: @Composable () -> Unit = { Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(Fuel.gaugeShow(k), fontSize = 17.sp); Text(Math.round(tank * fr).toString() + " L", fontSize = 11.sp) } }
-                        if (on) OkButton({ g = k }, Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { lab() }
-                        else PlainButton({ g = k }, Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) { lab() }
-                    }
-                }
+                FoptPick("연료 게이지", Fuel.GAUGE.map { (k, fr) -> Opt(k, Fuel.gaugeShow(k), Oth.nU(Math.round(tank * fr).toString(), "L"), tr = false) }, g) { g = it }
+                Spacer(Modifier.height(13.dp))
             }
-            OutlinedTextField(v, { v = it; err = "" }, label = { Text(t("연료 잔량 (L)")) },
-                placeholder = { Text(if (tank > 0) Math.round(tank).toString() else "") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), isError = err.isNotEmpty(),
-                supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors())
+            FField("연료 잔량 (L)", v, { v = it; err = "" }, ph = if (tank > 0) Math.round(tank).toString() else "", err = err, num = true, phRaw = true)
         }
     }
 }
