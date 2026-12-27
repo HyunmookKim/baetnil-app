@@ -409,13 +409,12 @@ private struct MarketReportForm: View {
     @State private var why = Report.REASONS.first?.v ?? "spam"
     var body: some View {
         NavigationStack {
-            Form {
-                Text(I18n.t("무엇이 잘못됐나요?")).foregroundStyle(Sem.cur.muted)
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                FormSub(text: "무엇이 잘못됐나요?")
                 // 옛 openForm pick — 칸이 하나뿐이라 .fopt 를 다 보인다
                 FoptPick(label: "사유", opts: Report.REASONS.map { ($0.v, I18n.t($0.name), I18n.t($0.sub)) }, cur: why) { why = $0 }
-                    .listRowBackground(Color.clear)
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t("물건 신고"))
             .navigationBarTitleDisplayMode(.inline)
             // 옛 openForm — 맨 아래 [취소] [신고]
