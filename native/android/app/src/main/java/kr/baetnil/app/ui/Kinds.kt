@@ -85,7 +85,7 @@ object Kinds {
             F("status", "상태", FT.Select, STATUS, help = "status"),
             F("created", "발견", FT.Date),
             F("doneDate", "완료", FT.Date),
-            F("grp", "계통"),
+            F("grp", "계통", FT.Grp, listOf("" to "선택 안 함")),
             F("note", "메모", FT.Multi)),
         fresh = { obj("id" to Store.newId(), "grp" to "", "title" to "", "status" to "open", "note" to "", "photos" to empty, "pin" to null, "created" to today(), "doneDate" to "") },
         order = { l -> l.sortedWith(compareBy<JsonObject> { if (it.s("status") == "done") 1 else 0 }.thenByDescending { it.s("created") ?: "" }) },
@@ -96,7 +96,7 @@ object Kinds {
         // 옛 앱 openMR('repair') — 완료 날짜는 완료일 때만
         fieldsOf = { o -> listOf(F("title", "내용", ph = "고장·수리 내용"), F("status", "상태", FT.Select, STATUS, help = "status"), F("created", "발견", FT.Date)) +
             (if (o.s("status") == "done") listOf(F("doneDate", "완료", FT.Date)) else emptyList()) +
-            listOf(F("grp", "계통"), F("note", "메모", FT.Multi)) },
+            listOf(F("grp", "계통", FT.Grp, listOf("" to "선택 안 함")), F("note", "메모", FT.Multi)) },
         // 옛 앱 — 계통 밑에 장비 줄 · 「이 수리의 정비수첩」 · 「+ 정비수첩에 수리 방법 기록」
         after = { f, o, edit, set -> if (f.key == "grp") { GearPickRow(o, edit, set); MlogList(o, edit, repair = true) } },
         // 옛 앱 mrStatus — 완료로 바꾸면 완료일을 오늘로, 아니면 비운다
@@ -265,7 +265,7 @@ object Kinds {
         },
         fields = listOf(
             F("name", "이름", ph = "점검 항목 이름"),
-            F("grp", "계통"),
+            F("grp", "계통", FT.Grp),
             F("months", "주기", FT.Num, int = true, help = "cycle"),
             F("unit", "단위", FT.Select, listOf("d" to "일", "w" to "주", "m" to "개월")),
             F("hrs", "엔진", FT.Num, unit = "시간"),
@@ -275,7 +275,7 @@ object Kinds {
         // ★ 옛 앱 mCycleRow · mSoonRow — 안내 줄은 달력·엔진 칸 상태에 따라, 「임박」 은 달력 주기가 있을 때만
         fieldsOf = { o -> listOf(
             F("name", "이름", ph = "점검 항목 이름"),
-            F("grp", "계통"),
+            F("grp", "계통", FT.Grp),
             F("months", "주기", FT.Num, int = true, help = "cycle"),
             F("unit", "단위", FT.Select, listOf("d" to "일", "w" to "주", "m" to "개월")),
             F("hrs", "엔진", FT.Num, unit = "시간", hint = if (hrsOn(o) && !Logic.mHasMonths(o)) "" else if (hrsOn(o)) "달력과 엔진 시간 중 먼저 돌아오는 기한을 알려 드립니다."

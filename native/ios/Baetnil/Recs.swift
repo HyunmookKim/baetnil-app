@@ -1,7 +1,7 @@
 import SwiftUI
 
 // ★ 기록 목록·기록 창 — 안드로이드 Recs.kt 와 같다. 옛 앱 openMR 의 칸을 Kinds.swift 에 그대로 옮겼다.
-enum FT { case text, multi, date, time, num, check, select, stars, yesNo, dur }
+enum FT { case text, multi, date, time, num, check, select, stars, yesNo, dur, grp }   // grp — 옛 grpPick (정기점검 · 수리의 계통)
 
 struct F {
     let key: String; let label: String; var type: FT = .text; var opts: [(String, String)] = []
@@ -767,6 +767,8 @@ private struct FieldView: View {
     let f: F; let o: J; let edit: Bool; var seed = false; var err: String? = nil; let set: (Any) -> Void
     @State private var hh = ""
     @State private var mm = ""
+    @State private var grpPop: GPop? = nil              // 옛 grpPick 창 (kind: pick · type)
+    @StateObject private var grpAll = RecList()         // 옛 maintRows — allGrps 에 쓴다
     @ObservedObject private var rf = RecFocus.shared
     @FocusState private var focused: Bool
     private func takeFocus() {
@@ -786,6 +788,17 @@ private struct FieldView: View {
     @ViewBuilder private func note(_ look: String) -> some View {
         if let err { Text(err).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xE4756A, look)).padding(.leading, 15) }
         else if !f.hint.isEmpty && (edit || f.type != .check) { Text(I18n.t(f.hint)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.leading, 15) }
+    }
+    // 옛 allGrps (maintRows = 장비 · 정비수첩이 아닌 것) — 지금 값이 목록에 없으면 끝에 붙인다
+    private func grpList(_ cur: String) -> [String] {
+        var gs = BoatType.allGrps(Store.shared.boat?.s("type"), grpAll.rows.filter { Kinds.maint.match($0) })
+        if !cur.isEmpty && !gs.contains(cur) { gs.append(cur) }
+        return gs
+    }
+    // 옛 mrGrpSet — 그 사람 말로 적은 것을 한국어 열쇠로 되돌려 저장 (keyBack(v, allGrps().concat(GEAR_SYS)))
+    private func grpSet(_ v: String, _ gs: [String], _ dflt: String) {
+        let back = (gs + Gear.SYS).first { $0 == v || I18n.t($0) == v } ?? v
+        set(back.isEmpty ? dflt : back)
     }
     @ViewBuilder private var content: some View {
         let label = I18n.t(f.label)
@@ -810,6 +823,43 @@ private struct FieldView: View {
                     }.frame(minHeight: 44).contentShape(Rectangle())
                 }.disabled(!edit)
             } under: { note(look) }
+        case .grp:
+            // ★ 옛 grpPick · mrPickBtn(.mrpickb) — 누르면 고르기 창(계통 하나 · [선택]). 목록에 없는 것은 「직접 입력」 → askText('계통').
+            //   정기점검은 비우지 않는다(기본 「기타」), 수리는 비워 둘 수 있다(「선택 안 함」, opts 로 알린다) (옛 5.27)
+            let rep = !f.opts.isEmpty
+            let dflt = rep ? "" : "기타"
+            MrRowV(label: label, help: f.help, look: look) {
+                Button { if edit { grpPop = GPop(kind: "pick") } } label: {
+                    HStack {
+                        Text(cur.isEmpty && rep ? (edit ? I18n.t("선택 안 함") : "—") : I18n.t(cur.isEmpty ? dflt : cur))
+                            .font(.bt(size: 15)).foregroundStyle(th).lineLimit(1)
+                        Spacer(minLength: 0)
+                        if edit { Image(systemName: "chevron.down").font(.bt(size: 11, weight: .semibold)).foregroundStyle(OldColor.of(0x6E8497, look)) }   // 옛 .mrpickb 꺾쇠
+                    }.frame(minHeight: 44).contentShape(Rectangle())
+                }.buttonStyle(.plain).disabled(!edit)
+            } under: { note(look) }
+            .onAppear { grpAll.watch(Store.shared.boat?.id, "maint") }
+            .sheet(item: $grpPop) { p in
+                let gs = grpList(cur)
+                if p.kind == "pick" {
+                    PickPane(title: (o.s("name") ?? "").isEmpty ? ((o.s("title") ?? "").isEmpty ? I18n.t(rep ? "수리" : "정기점검") : o.s("title")!) : o.s("name")!,
+                             label: "계통",
+                             opts: (rep ? [GOpt(v: "", name: "선택 안 함")] : []) + gs.map { GOpt(v: $0, name: $0) } + [GOpt(v: "__new", name: "직접 입력")],
+                             cur: cur.isEmpty ? dflt : cur) { v in
+                        guard let v else { grpPop = nil; return }
+                        if v == "__new" { grpPop = GPop(kind: "type"); return }
+                        grpPop = nil
+                        if v.isEmpty { set(""); return }
+                        grpSet(v, gs, dflt)
+                    }
+                } else {
+                    AskSheet(title: I18n.t("계통"), initial: "") { s in
+                        grpPop = nil
+                        let x = (s ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                        if !x.isEmpty { grpSet(x, gs, dflt) }
+                    }
+                }
+            }
         case .stars:
             MrRowV(label: label, help: f.help, look: look) {
                 Spacer(minLength: 0)

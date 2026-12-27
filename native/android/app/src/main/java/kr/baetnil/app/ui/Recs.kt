@@ -36,7 +36,7 @@ import kr.baetnil.app.t
 // ★ 기록 목록·기록 창 — 옛 앱 openMR(정비수첩·수리·연료·엔진 가동·장비·정기점검·리뷰·항해·연락처·문서·일정)을 한 틀로.
 //   칸 이름·차례·고를 것은 옛 앱 창에서 그대로 옮겼다(Kinds.kt). 저장하면 고친 때(_m)가 찍히고 뒤에서 올라간다.
 //   지우면 옛 앱처럼 휴지통(mrtrash: '<kind>_<id>')으로 간다.
-enum class FT { Text, Multi, Date, Time, Num, Check, Select, Stars, YesNo, Dur }
+enum class FT { Text, Multi, Date, Time, Num, Check, Select, Stars, YesNo, Dur, Grp }   // Grp — 옛 grpPick (정기점검 · 수리의 계통)
 
 data class F(val key: String, val label: String, val type: FT = FT.Text, val opts: List<Pair<String, String>> = emptyList(),
              val ph: String = "", val unit: String = "", val hint: String = "", val int: Boolean = false,
@@ -624,6 +624,35 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
                     }
                 }
             }
+        }
+        FT.Grp -> {
+            // ★ 옛 grpPick · mrPickBtn(.mrpickb) — 누르면 고르기 창(계통 하나 · [선택]). 목록에 없는 것은 「직접 입력」 → askText('계통').
+            //   정기점검은 비우지 않는다(기본 「기타」), 수리는 비워 둘 수 있다(「선택 안 함」, opts 로 알린다) (옛 5.27)
+            val rep = f.opts.isNotEmpty()
+            val dflt = if (rep) "" else "기타"
+            val all by Store.recs("maint").collectAsState(initial = emptyList())
+            var pick by remember { mutableStateOf(false) }
+            var typing by remember { mutableStateOf(false) }
+            // 옛 allGrps (maintRows = 장비 · 정비수첩이 아닌 것) — 지금 값이 목록에 없으면 끝에 붙인다
+            val gs = BoatType.allGrps(Store.boatNowOrNull()?.s("type"), all.filter(Kinds.maint.match)).let { if (cur.isNotEmpty() && cur !in it) it + cur else it }
+            // 옛 mrGrpSet — 그 사람 말로 적은 것을 한국어 열쇠로 되돌려 저장 (keyBack(v, allGrps().concat(GEAR_SYS)))
+            fun setG(v: String) {
+                val back = (gs + Gear.SYS).firstOrNull { it == v || t(it) == v } ?: v
+                set(JsonPrimitive(back.ifEmpty { dflt }))
+            }
+            MrRow(label, f.help, { note() }) {
+                Row(Modifier.weight(1f).heightIn(min = 44.dp).clickable(enabled = edit) { pick = true }, verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (cur.isEmpty() && rep) (if (edit) t("선택 안 함") else "—") else t(cur.ifEmpty { dflt }), Modifier.weight(1f),
+                        fontSize = 15.sp, fontWeight = FontWeight(450), color = th, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    if (edit) Text("⌄", color = OldColor.of(0x6E8497, look), fontSize = 14.sp)       // 옛 .mrpickb 오른쪽 꺾쇠
+                }
+            }
+            if (pick) PickPane((o.s("name") ?: o.s("title") ?: "").ifBlank { t(if (rep) "수리" else "정기점검") }, "계통",
+                (if (rep) listOf(Opt("", "선택 안 함")) else emptyList()) + gs.map { Opt(it, it) } + Opt("__new", "직접 입력"), cur.ifEmpty { dflt }) { v ->
+                pick = false
+                when (v) { null -> Unit; "__new" -> typing = true; "" -> set(JsonPrimitive("")); else -> setG(v) }
+            }
+            if (typing) AskText(t("계통"), "") { v -> typing = false; v?.trim()?.ifEmpty { null }?.let { setG(it) } }
         }
         FT.Stars -> MrRow(label, f.help) {
             Spacer(Modifier.weight(1f))

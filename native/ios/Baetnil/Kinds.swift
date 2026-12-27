@@ -70,7 +70,7 @@ enum Kinds {
                  F(key: "status", label: "상태", type: .select, opts: [("open","고장"),("progress","진행중"),("done","완료")], help: "status"),
                  F(key: "created", label: "발견", type: .date)]
         if o.s("status") == "done" { l.append(F(key: "doneDate", label: "완료", type: .date)) }
-        l.append(F(key: "grp", label: "계통"))
+        l.append(F(key: "grp", label: "계통", type: .grp, opts: [("", "선택 안 함")]))
         l.append(F(key: "note", label: "메모", type: .multi))
         return l
     }
@@ -97,7 +97,7 @@ enum Kinds {
                  F(key: "status", label: "상태", type: .select, opts: STATUS, help: "status"),
                  F(key: "created", label: "발견", type: .date),
                  F(key: "doneDate", label: "완료", type: .date),
-                 F(key: "grp", label: "계통"),
+                 F(key: "grp", label: "계통", type: .grp, opts: [("", "선택 안 함")]),
                  F(key: "note", label: "메모", type: .multi)],
         fresh: { J(o: ["id": Store.newId(), "grp": "", "title": "", "status": "open", "note": "", "photos": [Any](), "pin": NSNull(), "created": today(), "doneDate": ""]) },
         order: { $0.sorted { a, b in let x = a.s("status") == "done", y = b.s("status") == "done"; return x != y ? !x : (a.s("created") ?? "") > (b.s("created") ?? "") } },
@@ -338,7 +338,7 @@ enum Kinds {
         sub: maintSub,
         subB: { o, _ in (Gear.gearOf(GearHub.shared.db, o.s("gearId")).map { Gear.label($0) + " · " } ?? "") + maintSub(o) },
         fields: [F(key: "name", label: "이름", ph: "점검 항목 이름"),
-                 F(key: "grp", label: "계통"),
+                 F(key: "grp", label: "계통", type: .grp),
                  F(key: "months", label: "주기", type: .num, int: true, help: "cycle"),
                  F(key: "unit", label: "단위", type: .select, opts: [("d","일"),("w","주"),("m","개월")]),
                  F(key: "hrs", label: "엔진", type: .num, unit: "시간"),
@@ -368,7 +368,7 @@ enum Kinds {
             let hint = hrsOn(o) && !Logic.mHasMonths(o) ? "" : hrsOn(o) ? "달력과 엔진 시간 중 먼저 돌아오는 기한을 알려 드립니다."
                 : "엔진 시간 기준으로 하는 작업이면 「엔진」 칸에 시간을 입력하세요. 비워 두면 달력으로만 계산합니다."
             var l = [F(key: "name", label: "이름", ph: "점검 항목 이름"),
-                     F(key: "grp", label: "계통"),
+                     F(key: "grp", label: "계통", type: .grp),
                      F(key: "months", label: "주기", type: .num, int: true, help: "cycle"),
                      F(key: "unit", label: "단위", type: .select, opts: [("d","일"),("w","주"),("m","개월")]),
                      F(key: "hrs", label: "엔진", type: .num, unit: "시간", hint: hint),
