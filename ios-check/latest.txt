@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #731
+워크플로: iOS build check (ios-check) #732
 결과: success
-커밋: 04b48ac iOS build check
-시작: 2026-12-27T08:18:43Z · 끝: 2026-12-27T08:28:35Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52080423758
+커밋: 04b48ac 새 앱: 옛 openForm 고르기 칸(.fpick · .fopt) FoptPick — 체크리스트 반복 · 어디에 넣을까요 …
+시작: 2026-12-27T17:05:36Z · 끝: 2026-12-27T17:10:15Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52142285957
 
 ── 작업: build → success
   1. Set up job → success
