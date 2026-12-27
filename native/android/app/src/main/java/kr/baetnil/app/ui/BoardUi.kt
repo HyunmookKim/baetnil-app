@@ -194,14 +194,14 @@ private fun PostView(b: JsonObject, id: String, onClose: () -> Unit, onEdit: () 
 private fun CommentWrite(onClose: () -> Unit, onOk: (String) -> Unit) {
     var v by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
-    FullPane(t("댓글"), onClose, right = {
-        TextButton({
+    // 옛 openForm — 맨 아래 [취소] [올리기]
+    val okGo: () -> Unit = okGo@{
             val s = v.trim()
-            if (s.isEmpty()) { err = t("내용을 입력해 주세요"); return@TextButton }
-            if (!Pub.badOk(listOf(s))) return@TextButton          // ★ 밖으로 나가는 글 (옛 openForm filter)
+            if (s.isEmpty()) { err = t("내용을 입력해 주세요"); return@okGo }
+            if (!Pub.badOk(listOf(s))) return@okGo          // ★ 밖으로 나가는 글 (옛 openForm filter)
             onOk(s)
-        }) { Text(t("올리기")) }
-    }) {
+    }
+    FullPane(t("댓글"), onClose, foot = { FormFoot("올리기", okGo, onClose) }) {
         Column(Modifier.padding(16.dp)) {
             OutlinedTextField(v, { v = it; err = "" }, Modifier.fillMaxWidth(), minLines = 3, label = { Text(t("내용")) },
                 textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), placeholder = { Text(t("댓글을 입력해 주세요")) },

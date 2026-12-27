@@ -181,11 +181,11 @@ private fun RosterEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
     val nd = Crew.nextDueDate(r.s("duesFrom"), r.s("duesCycle"))
     val paid = objsOf(r["pays"]).size
     val bad = { s: String -> s.isNotEmpty() && !Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(s) }
-    FullPane(m.name, onClose, right = {
-        TextButton({
+    // 옛 editRoster openForm — 맨 아래 [취소] [저장]
+    val okGo: () -> Unit = okGo@{
             errFrom = if (bad(from.trim())) t("날짜는 2026-08-20 형식으로 입력해 주세요") else ""
             errAway = if (bad(awayTo.trim())) t("날짜는 2026-08-20 형식으로 입력해 주세요") else ""
-            if (errFrom.isNotEmpty() || errAway.isNotEmpty()) return@TextButton
+            if (errFrom.isNotEmpty() || errAway.isNotEmpty()) return@okGo
             val patch = buildJsonObject {
                 put("duesAmount", 0)          // ★ 금액은 안 담는다 (옛 값도 여기서 지워진다)
                 put("duesCycle", cyc)
@@ -195,7 +195,7 @@ private fun RosterEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
                 put("awayNote", awayNote.trim())
                 put("memo", memo.trim())
             }
-            val nb = Crew.setRoster(b, m.uid, patch) ?: return@TextButton
+            val nb = Crew.setRoster(b, m.uid, patch) ?: return@okGo
             Store.saveBoat(nb)
             onClose()
             // 회비를 냈는지 바로 물어본다 — 따로 들어가게 하면 아무도 안 적는다
@@ -203,8 +203,8 @@ private fun RosterEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
                 if (!Say.ask(I18n.tsub("{name} 님의 회비 납부일이 지났습니다.", mapOf("name" to m.name)) + "\n\n" + t("지금 납부한 것으로 기록할까요?"), t("기록하기"))) return@launch
                 Crew.payDues(nb, m.uid)?.let { Store.saveBoat(it) }
             }
-        }) { Text(t("저장")) }
-    }) {
+    }
+    FullPane(m.name, onClose, foot = { FormFoot("저장", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text((if (nd != null) I18n.tsub("다음 납부일 {d}", mapOf("d" to nd)) else t("회비 없음")) +
                 (if (paid > 0) " · " + I18n.tsub("납부 {n}회", mapOf("n" to paid)) else ""), fontSize = 13.sp, color = LocalSem.current.muted)
@@ -515,21 +515,21 @@ fun JoinByCode(onClose: () -> Unit) {
     var msg by remember { mutableStateOf("") }
     var errCode by remember { mutableStateOf("") }
     var errMsg by remember { mutableStateOf("") }
-    FullPane(t("참여 코드로 신청"), onClose, right = {
-        TextButton({
+    // 옛 openForm — 맨 아래 [취소] [신청]
+    val okGo: () -> Unit = okGo@{
             val c = code.trim()
             val m = msg.trim()
             if (c.isEmpty()) {
                 errCode = t("참여 코드를 입력해 주세요")
-                return@TextButton
+                return@okGo
             }
             if (boats.any { it.s("id") == c }) {
                 Say.tell(t("이미 이 배의 구성원입니다"))
-                return@TextButton
+                return@okGo
             }
             if (m.isEmpty()) {
                 errMsg = t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.")
-                return@TextButton
+                return@okGo
             }
             onClose()
             crewScope.launch {
@@ -540,8 +540,8 @@ fun JoinByCode(onClose: () -> Unit) {
                     Say.tell(t("신청하지 못했습니다") + ": " + (e.message ?: e.toString()), kind = "bad")
                 }
             }
-        }) { Text(t("신청")) }
-    }) {
+    }
+    FullPane(t("참여 코드로 신청"), onClose, foot = { FormFoot("신청", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(t("「배 둘러보기」에 없는 배는 선주에게 받은 참여 코드로 신청합니다"), color = LocalSem.current.muted)
             OutlinedTextField(code, {

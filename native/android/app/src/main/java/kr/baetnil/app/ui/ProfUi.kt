@@ -363,18 +363,18 @@ fun BpSocial(boatId: String, recId: String) {
 private fun BpComment(onClose: () -> Unit, onOk: (String) -> Unit) {
     var text by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
-    FullPane(t("댓글"), onClose, right = {
-        TextButton({
+    // 옛 openForm — 맨 아래 [취소] [등록]
+    val okGo: () -> Unit = okGo@{
             val v = text.trim()
             if (v.isEmpty()) {
                 err = t("내용을 입력해 주세요")
-                return@TextButton
+                return@okGo
             }
             // ★ 밖으로 나가는 글 — 여기서 거른다 (옛 앱 openForm filter)
-            if (!Pub.badOk(listOf(v))) return@TextButton
+            if (!Pub.badOk(listOf(v))) return@okGo
             onOk(v)
-        }) { Text(t("등록")) }
-    }) {
+    }
+    FullPane(t("댓글"), onClose, foot = { FormFoot("등록", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
             Text(t("해 보셨거나 가 보셨다면 경험을 남겨 주세요"), fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.padding(bottom = 8.dp))
             OutlinedTextField(text, {

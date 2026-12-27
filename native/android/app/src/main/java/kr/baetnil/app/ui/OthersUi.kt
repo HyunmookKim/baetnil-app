@@ -357,18 +357,18 @@ fun ReportForm(kind: String, target: String, extra: JsonObject = JsonObject(empt
     var reason by remember { mutableStateOf("spam") }
     var note by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-    FullPane(t("신고하기"), onClose, right = {
-        TextButton({
+    // 옛 openForm — 맨 아래 [취소] [보내기]
+    val okGo: () -> Unit = okGo@{
             val b0 = Report.body(kind, target, reason, note)
-            if (b0 == null) { Say.tell(t("신고를 접수하지 못했습니다"), kind = "bad"); return@TextButton }
+            if (b0 == null) { Say.tell(t("신고를 접수하지 못했습니다"), kind = "bad"); return@okGo }
             val b = JsonObject(b0 + extra)
             onClose()
             scope.launch {
                 try { Report.send(b); Say.tell(t(good) + (more?.let { "\n\n" + t(it) } ?: ""), kind = "good") }
                 catch (e: Exception) { Say.tell(t("보내지 못했습니다: ") + (e.message ?: e.toString()), kind = "bad") }
             }
-        }) { Text(t("보내기")) }
-    }) {
+    }
+    FullPane(t("신고하기"), onClose, foot = { FormFoot("보내기", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(t("사유"), fontSize = 13.sp, color = LocalSem.current.muted)
             Report.REASONS.forEach { r ->
@@ -392,17 +392,17 @@ fun JoinForm(boatId: String, boatName: String, onClose: () -> Unit) {
     var msg by remember { mutableStateOf("") }
     var err by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    FullPane(t("참여 신청@@보내기"), onClose, right = {
-        TextButton({
+    // 옛 openForm — 맨 아래 [취소] [신청]
+    val okGo: () -> Unit = okGo@{
             val m = msg.trim()
-            if (m.isEmpty()) { err = true; return@TextButton }
+            if (m.isEmpty()) { err = true; return@okGo }
             onClose()
             scope.launch {
                 try { Invite.request(boatId, m); Say.tell(t("신청했습니다.") + "\n\n" + t("선주가 승인하면 배 목록에 나타납니다."), kind = "good") }
                 catch (e: Exception) { Say.tell(t("신청하지 못했습니다") + ": " + (e.message ?: e.toString()), kind = "bad") }
             }
-        }) { Text(t("신청")) }
-    }) {
+    }
+    FullPane(t("참여 신청@@보내기"), onClose, foot = { FormFoot("신청", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text((if (boatName.isEmpty()) "" else "$boatName — ") + t("선주가 승인하면 배 목록에 나타납니다."), color = LocalSem.current.muted)
             OutlinedTextField(msg, { msg = it; err = false }, label = { Text(t("선장님께 한마디")) }, placeholder = { Text(t("누구인지, 어떻게 알게 되었는지 입력해 주세요")) },

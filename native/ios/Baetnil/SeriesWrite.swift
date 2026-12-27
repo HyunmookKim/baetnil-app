@@ -70,9 +70,9 @@ struct SeriesWriteView: View {
             }
             .navigationTitle(I18n.t(x != nil ? "연재 수정" : "연재 글 올리기"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t(x != nil ? "저장" : "올리기")) { ok() }.disabled(busy) }
+            // 옛 writeSeries openForm — 맨 아래 [취소] [올리기/저장]
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: x != nil ? "저장" : "올리기", onOk: { ok() }, onCancel: onClose, enabled: !busy)
             }
         }
         .modifier(LookRoot(theme: st.theme, size: st.size))

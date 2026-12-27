@@ -611,7 +611,8 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
 @Composable
 private fun SpotReport(onClose: () -> Unit, onOk: (String) -> Unit) {
     var why by remember { mutableStateOf(Report.REASONS.first().v) }
-    FullPane(t("정박지 신고"), onClose, right = { TextButton({ onOk(why) }) { Text(t("신고")) } }) {
+    // 옛 openForm — 맨 아래 [취소] [신고]
+    FullPane(t("정박지 신고"), onClose, foot = { FormFoot("신고", { onOk(why) }, onClose) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(t("무엇이 잘못됐나요?"), color = LocalSem.current.muted)
             PickField("사유", Report.REASONS.map { Opt(it.v, it.name, it.sub) }, why) { why = it }

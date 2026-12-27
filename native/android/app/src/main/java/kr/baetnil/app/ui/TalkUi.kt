@@ -822,14 +822,14 @@ private suspend fun pinShot(ctx: Context, pin: JsonObject): String? = withContex
 private fun TalkComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
     var text by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
-    FullPane(t("댓글"), onClose, right = {
-        TextButton({
+    // 옛 openForm — 맨 아래 [취소] [올리기]
+    val okGo: () -> Unit = okGo@{
             val v = text.trim()
             if (v.isEmpty()) {
                 err = t("내용을 입력해 주세요")
-                return@TextButton
+                return@okGo
             }
-            if (!Pub.badOk(listOf(v))) return@TextButton
+            if (!Pub.badOk(listOf(v))) return@okGo
             onOk(buildJsonObject {
                 put("id", Store.newId())
                 put("by", Me.uid())
@@ -837,8 +837,8 @@ private fun TalkComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
                 put("text", text)
                 put("ts", News.isoNow())
             })
-        }) { Text(t("올리기")) }
-    }) {
+    }
+    FullPane(t("댓글"), onClose, foot = { FormFoot("올리기", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
             OutlinedTextField(text, {
                 text = it
@@ -856,8 +856,8 @@ private fun TalkReport(po: JsonObject, onClose: () -> Unit, onOk: (JsonObject) -
     var why by remember { mutableStateOf("spam") }
     var memo by remember { mutableStateOf("") }
     val sem = LocalSem.current
-    FullPane(t("글 신고"), onClose, right = {
-        TextButton({
+    // 옛 openForm — 맨 아래 [취소] [신고]
+    val okGo: () -> Unit = okGo@{
             val me = Me.uid()
             val next = (po["reports"] as? JsonObject ?: JsonObject(emptyMap())).toMutableMap()
             next[me] = JsonPrimitive(why.ifEmpty { "etc" })
@@ -867,8 +867,8 @@ private fun TalkReport(po: JsonObject, onClose: () -> Unit, onOk: (JsonObject) -
                 put("reportN", n)
                 put("hidden", n >= Talk.HIDE_AT)
             })
-        }) { Text(t("신고")) }
-    }) {
+    }
+    FullPane(t("글 신고"), onClose, foot = { FormFoot("신고", okGo, onClose) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(t("신고 사유를 선택해 주세요"), color = sem.muted)
             PickField("사유", Report.REASONS.map { Opt(it.v, it.name, it.sub) }, why) { why = it }
