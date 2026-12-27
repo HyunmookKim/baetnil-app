@@ -499,18 +499,15 @@ fun GearActs(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
     // 옛 actOpen — 머리줄 [⋯] 을 누르면 단추 목록이 올라온다(제목 없음, 맨 끝 [닫기]). 삭제는 .warn
     val open by ActSheet.open.collectAsState()
     fun go(f: () -> Unit): () -> Unit = { ActSheet.open.value = false; f() }
-    if (open) androidx.compose.ui.window.Dialog({ ActSheet.open.value = false }) {
-      Surface(shape = OldCardShape, color = panelBg()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            PlainButton(go { op.open(Kinds.mlog, Gear.mlogNew(mapOf("gearId" to id, "title" to "")), new = true) }, Modifier.fillMaxWidth()) { Text(t("+ 정비수첩")) }
-            PlainButton(go { op.open(Kinds.maint, JsonObject(Kinds.maint.fresh() + mapOf("grp" to JsonPrimitive(Gear.sysOf(o)), "gearId" to JsonPrimitive(id))), new = true) },
-                Modifier.fillMaxWidth()) { Text(t("+ 정기점검")) }
-            PlainButton(go { asking = true }, Modifier.fillMaxWidth()) { Text(t("+ 고장")) }
-            PlainButton(go { op.open(Kinds.review, JsonObject(Kinds.review.fresh() + mapOf("gearId" to JsonPrimitive(id), "maker" to JsonPrimitive(o.s("maker") ?: ""),
+    // 옛 .actbox — 공통 ActBox (아래에서 올라오는 칸 · 삭제는 .warn · 맨 끝 [닫기])
+    if (open) ActBox(listOfNotNull(
+            HeadAct("+ 정비수첩") { op.open(Kinds.mlog, Gear.mlogNew(mapOf("gearId" to id, "title" to "")), new = true) },
+            HeadAct("+ 정기점검") { op.open(Kinds.maint, JsonObject(Kinds.maint.fresh() + mapOf("grp" to JsonPrimitive(Gear.sysOf(o)), "gearId" to JsonPrimitive(id))), new = true) },
+            HeadAct("+ 고장") { asking = true },
+            HeadAct("+ 제품 리뷰") { op.open(Kinds.review, JsonObject(Kinds.review.fresh() + mapOf("gearId" to JsonPrimitive(id), "maker" to JsonPrimitive(o.s("maker") ?: ""),
                 "model" to JsonPrimitive(o.s("model") ?: ""), "kind" to JsonPrimitive(o.s("kind") ?: ""), "sys" to JsonPrimitive(o.s("sys") ?: ""))), new = true) },
-                Modifier.fillMaxWidth()) { Text(t("+ 제품 리뷰")) }
             // 옛 앱 gearReplace — 지난 장비는 지우지 않고 「교체 이력」 에 남긴다. 점검 · 부품 · 계통 · 종류 · 도면 핀은 새것으로 옮긴다
-            if (!Gear.isRetired(o)) PlainButton(go { scope.launch {
+            if (Gear.isRetired(o)) null else HeadAct("교체") { scope.launch {
                 val mts = Gear.gearMaint(d, id); val pts = Gear.gearParts(d, id); val rps = Gear.gearRepair(d, id)
                 if (!Say.ask(I18n.tsub("\"{name}\" 을(를) 새것으로 교체합니다.", mapOf("name" to Gear.label(o))) + "\n\n" +
                         t("기존 장비는 삭제되지 않고 「교체 이력」에 남습니다.") + "\n\n" +
@@ -526,12 +523,9 @@ fun GearActs(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                 mts.forEach { m -> Store.put("maint", JsonObject(m + ("gearId" to JsonPrimitive(g.s("id") ?: "")))) }
                 pts.forEach { x -> Store.put("items", JsonObject(x + ("gearId" to JsonPrimitive(g.s("id") ?: "")))) }
                 op.open(Kinds.gear, g)
-            } }, Modifier.fillMaxWidth()) { Text(t("교체")) }
-            ActSheet.del?.let { d -> PlainButton(go(d), Modifier.fillMaxWidth()) { Text(t("삭제"), color = OldColor.of(0xF0958C, lookOf(Store.theme.value))) } }
-            PlainButton({ ActSheet.open.value = false }, Modifier.fillMaxWidth()) { Text(t("닫기")) }
-        }
-      }
-    }
+            } },
+            ActSheet.del?.let { d -> HeadAct("삭제", true, d) }
+    )) { ActSheet.open.value = false }
     if (asking) RepairAsk(o) { asking = false }
     OpenerHost(op)
 }

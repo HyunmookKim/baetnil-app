@@ -102,11 +102,9 @@ struct BoatPageCover: View {
                     Text(x.map { Names.nameFor($0.s("name")) } ?? "").fontWeight(.bold).lineLimit(1)
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
+                    // 옛 actSet([신고, 차단하기(.warn)]) → actHead [⋯] → 아래에서 올라오는 칸(.actbox)
                     if x != nil {
-                        Menu {
-                            Button(I18n.t("신고")) { reportUI() }
-                            Button(I18n.t("차단하기"), role: .destructive) { Task { await hideUI() } }
-                        } label: { Image(systemName: "ellipsis") }
+                        ActHead(acts: [HeadAct(name: "신고") { reportUI() }, HeadAct(name: "차단하기", warn: true) { Task { await hideUI() } }])
                     }
                 }
             }

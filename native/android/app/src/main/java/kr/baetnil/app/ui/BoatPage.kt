@@ -185,13 +185,8 @@ fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
                     IconButton({ back() }) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
                     Text(x?.let { Names.nameFor(it.s("name")) } ?: "", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (x != null) Box {
-                        IconButton({ menu = true }) { Icon(Icons.Outlined.MoreHoriz, contentDescription = null) }
-                        DropdownMenu(menu, { menu = false }) {
-                            DropdownMenuItem({ Text(t("신고")) }, { menu = false; reportUI() })
-                            DropdownMenuItem({ Text(t("차단하기"), color = LocalSem.current.red) }, { menu = false; hideUI() })
-                        }
-                    }
+                    // 옛 actSet([신고, 차단하기(.warn)]) → actHead [⋯] → 아래에서 올라오는 칸(.actbox)
+                    if (x != null) ActHead(listOf(HeadAct("신고") { reportUI() }, HeadAct("차단하기", true) { hideUI() }))
                 }
                 val cur = x
                 if (cur == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }

@@ -431,15 +431,10 @@ private struct BerthOpenView: View {
                 ToolbarItem(placement: .principal) { Text(name).fontWeight(.bold).lineLimit(1) }
                 // ★ 관 자료에는 [⋯] 이 없다. 사람이 올린 곳만 신고 · 지우기(관 자료 위에 덮은 것은 「공공 자료로 되돌리기」)
                 ToolbarItem(placement: .navigationBarTrailing) {
+                    // 옛 actHead — 하나면 .tab 단추, 여럿이면 [⋯] → 아래에서 올라오는 칸(.actbox, 지우기는 .warn)
                     if !seed {
-                        if canDel {
-                            Menu {
-                                Button(I18n.t("신고")) { reportUI() }
-                                Button(I18n.t(Berth.overSeed(x) ? "공공 자료로 되돌리기" : "삭제"), role: .destructive) { Task { await delSpot() } }
-                            } label: { Image(systemName: "ellipsis") }
-                        } else {
-                            Button(I18n.t("신고")) { reportUI() }
-                        }
+                        ActHead(acts: [HeadAct(name: "신고") { reportUI() }]
+                            + (canDel ? [HeadAct(name: Berth.overSeed(x) ? "공공 자료로 되돌리기" : "삭제", warn: true) { Task { await delSpot() } }] : []))
                     }
                 }
             }

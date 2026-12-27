@@ -725,23 +725,27 @@ struct GearActs: View {
     @ObservedObject private var gh = GearHub.shared
     @ObservedObject private var sh = ActSheet.shared
     @State private var pop: GPop?
+    @State private var pending: Int?          // 고른 할 일 — 칸이 다 내려간 뒤에 한다
     var body: some View {
         if edit {
             let id = o.s("id") ?? ""
             // 옛 actOpen — 머리줄 [⋯] 을 누르면 단추 목록이 올라온다(제목 없음, 맨 끝 [닫기]). 삭제는 .warn
-            Color.clear.frame(height: 0).confirmationDialog(Text(verbatim: ""), isPresented: $sh.open, titleVisibility: .hidden) {
-                wide("+ 정비수첩") { pop = GPop(k: Kinds.mlog, o: Gear.mlogNew(["gearId": id, "title": ""]), isNew: true) }
-                wide("+ 정기점검") { pop = GPop(k: Kinds.maint, o: Kinds.maint.fresh().with(["grp": Gear.sysOf(o), "gearId": id]), isNew: true) }
-                wide("+ 고장") { pop = GPop(kind: "repair") }
-                wide("+ 제품 리뷰") {
-                    let r = Kinds.review.fresh().with(["gearId": id, "maker": o.s("maker") ?? "", "model": o.s("model") ?? "",
-                                                        "kind": o.s("kind") ?? "", "sys": o.s("sys") ?? ""])
+            // 옛 .actbox — 공통 ActBoxView (아래에서 올라오는 칸 · 삭제는 .warn · 맨 끝 [닫기])
+            let o0 = o
+            let acts: [HeadAct] = [
+                HeadAct(name: "+ 정비수첩") { pop = GPop(k: Kinds.mlog, o: Gear.mlogNew(["gearId": id, "title": ""]), isNew: true) },
+                HeadAct(name: "+ 정기점검") { pop = GPop(k: Kinds.maint, o: Kinds.maint.fresh().with(["grp": Gear.sysOf(o0), "gearId": id]), isNew: true) },
+                HeadAct(name: "+ 고장") { pop = GPop(kind: "repair") },
+                HeadAct(name: "+ 제품 리뷰") {
+                    let r = Kinds.review.fresh().with(["gearId": id, "maker": o0.s("maker") ?? "", "model": o0.s("model") ?? "",
+                                                        "kind": o0.s("kind") ?? "", "sys": o0.s("sys") ?? ""])
                     pop = GPop(k: Kinds.review, o: r, isNew: true)
+                },
+            ] + (Gear.isRetired(o) ? [] : [HeadAct(name: "교체") { replace() }]) + (sh.del.map { d in [HeadAct(name: "삭제", warn: true) { d() }] } ?? [])
+            Color.clear.frame(height: 0)
+                .sheet(isPresented: $sh.open, onDismiss: { if let i = pending, i < acts.count { acts[i].run() }; pending = nil }) {
+                    ActBoxView(acts: acts, close: { sh.open = false }, pick: { i in pending = i; sh.open = false })
                 }
-                if !Gear.isRetired(o) { wide("교체") { replace() } }
-                if let d = sh.del { Button(I18n.t("삭제"), role: .destructive) { d() } }
-                Button(I18n.t("닫기"), role: .cancel) {}
-            }
             .sheet(item: $pop) { p in pane(p) }
         }
     }

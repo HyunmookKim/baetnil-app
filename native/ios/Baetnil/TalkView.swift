@@ -374,16 +374,8 @@ struct TalkOpenView: View {
         return acts
     }
     @ViewBuilder private func actsView(_ p: J, _ mine: Bool, _ me: String) -> some View {
-        let acts = actList(p, mine, me)
-        if acts.count == 1 {
-            Button(I18n.t(acts[0].name), role: acts[0].warn ? .destructive : nil, action: acts[0].run)
-        } else if !acts.isEmpty {
-            Menu {
-                ForEach(acts.indices, id: \.self) { i in
-                    Button(I18n.t(acts[i].name), role: acts[i].warn ? .destructive : nil, action: acts[i].run)
-                }
-            } label: { Image(systemName: "ellipsis") }
-        }
+        // 옛 actHead — 하나면 .tab 단추, 여럿이면 [⋯] → 아래에서 올라오는 칸(.actbox, 삭제 · 차단은 .warn)
+        ActHead(acts: actList(p, mine, me).map { HeadAct(name: $0.name, warn: $0.warn, run: $0.run) })
     }
     private var cur: J { po ?? po0 }
     private func delPost() async {

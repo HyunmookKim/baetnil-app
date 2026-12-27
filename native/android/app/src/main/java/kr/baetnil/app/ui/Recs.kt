@@ -404,7 +404,8 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                     } }
                     // 옛 actHead — 할 일이 하나(삭제)뿐이면 그 단추, 여럿(장비: + 정비수첩 · + 정기점검 · + 고장 · + 제품 리뷰 · 교체 · 삭제)이면 [⋯]
                     if (k.kind == "gear" && !locked) PlainButton({ ActSheet.del = if (isNew) null else delGo; ActSheet.open.value = true }) { Text("⋯") }
-                    else if (!isNew && !locked) PlainButton(delGo) { Text(t("삭제"), color = OldColor.of(0xF0958C, lookOf(Store.theme.value))) }
+                    // .tab.acthead.warn — 옛 CSS 에 .tab.warn 규칙이 없어 보통 .tab 과 같은 색이다 (빨강은 [⋯] 칸 안의 .actlist button.warn 만)
+                    else if (!isNew && !locked) OldFilter(false, delGo, { Text(t("삭제")) })
                     if (!locked) OkButton({
                         needErr(o)?.let { (key, msg) -> errs = mapOf(key to msg); RecFocus.want.value = key; return@OkButton }
                         o = priceFix(o)
