@@ -1,0 +1,1 @@
+{"runs":[{"workflow":"android-e2e.yml","inputs":{"api":"35","kind":"release"}},{"workflow":"android-e2e.yml","inputs":{"api":"34","kind":"release"}},{"workflow":"android-e2e.yml","inputs":{"api":"33","kind":"release"}},{"workflow":"ios-e2e.yml","inputs":{"devices":"all"}}]}
