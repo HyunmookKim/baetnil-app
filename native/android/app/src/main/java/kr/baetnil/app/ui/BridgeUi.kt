@@ -178,7 +178,7 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t("다리 통과높이"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
             if (cur != null) Text(t("기준") + " " + cur.first.name + " " + f2(cur.first.hat) + (if (cur.second) t("(자동)") else ""), fontSize = 13.sp, color = muted)
-            TextButton({ hatOpen = true }) { Text(t("지역")) }
+            PlainButton({ hatOpen = true }) { Text(t("지역")) }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(t("해도 높이"), Modifier.width(80.dp))
@@ -198,7 +198,7 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
                 val p = v.split(":"); val h = p.getOrNull(0)?.toIntOrNull(); val mi = p.getOrNull(1)?.toIntOrNull()
                 if (h != null && mi != null) bridgeT = dt.withHour(h.coerceIn(0, 23)).withMinute(mi.coerceIn(0, 59)).toInstant().toEpochMilli()
             }
-            if (!locked) TextButton({ bridgeT = System.currentTimeMillis() }) { Text(t("지금")) }
+            if (!locked) PlainButton({ bridgeT = System.currentTimeMillis() }) { Text(t("지금")) }
         }
         // 결과 (옛 bridgeResult)
         if (quickClr != null && !(ad > 0)) {
@@ -228,27 +228,27 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(t("배 높이") + " " + (if (ad > 0) f2(ad) + "m" else t("미입력")), fontSize = 13.sp)
-            if (!locked && boat != null) TextButton(onSpec) { Text(t("변경")) }
+            if (!locked && boat != null) PlainButton(onSpec) { Text(t("변경")) }
             Text(t("· 여유") + " " + "%.1f".format(java.util.Locale.ROOT, mg) + "m", fontSize = 13.sp)
-            if (!locked && boat != null) TextButton(onSpec) { Text(t("변경")) }
+            if (!locked && boat != null) PlainButton(onSpec) { Text(t("변경")) }
         }
         when {
             src == null -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(t("물때 자료가 아직 없습니다. 만조·간조를 직접 입력할 수도 있습니다."), Modifier.weight(1f), fontSize = 12.sp, color = muted)
-                if (!locked) TextButton({ tideOpen = true }) { Text(t("직접 입력")) }
+                if (!locked) PlainButton({ tideOpen = true }) { Text(t("직접 입력")) }
             }
             src.manual -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(t("직접 입력한 만조·간조 사용 중"), Modifier.weight(1f), fontSize = 12.sp, color = muted)
-                if (!locked) TextButton({ tideOpen = true }) { Text(t("수정")) }
+                if (!locked) PlainButton({ tideOpen = true }) { Text(t("수정")) }
             }
             src.est -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(t("참고용 물때를 사용하고 있습니다. 정확한 값을 아시면 직접 입력해 주세요. 입력한 값을 사용합니다."), Modifier.weight(1f), fontSize = 12.sp, color = muted)
-                if (!locked) TextButton({ tideOpen = true }) { Text(t("직접 입력")) }
+                if (!locked) PlainButton({ tideOpen = true }) { Text(t("직접 입력")) }
             }
             src.hc -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(I18n.tsub(if (src.model) "위성 조석 모형(EOT20)의 {spot} 부근({km}km) 조화상수로 계산한 물때입니다." else "{spot} 조위관측소({km}km)의 조화상수로 계산한 물때입니다.",
                     mapOf("spot" to Names.nameFor(src.name), "km" to Math.round(src.dist ?: 0.0).toString())), Modifier.weight(1f), fontSize = 12.sp, color = muted)
-                if (!locked) TextButton({ tideOpen = true }) { Text(t("직접 입력")) }
+                if (!locked) PlainButton({ tideOpen = true }) { Text(t("직접 입력")) }
             }
             else -> {}
         }
@@ -272,7 +272,7 @@ private fun HatPanel(place: WxPlace, locked: Boolean, onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(t("기준값 (약최고고조위 HAT)"), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                TextButton(onClose) { Text(t("닫기")) }
+                PlainButton(onClose) { Text(t("닫기")) }
             }
             Text(t("해도의 교량 높이는 이 기준면을 기준으로 표기됩니다. 통과 높이 = 해도 높이 + (기준값 − 조위). 기준값은 지역마다 다르므로 항해하는 지역에 맞게 선택해 주세요."),
                 fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -283,9 +283,9 @@ private fun HatPanel(place: WxPlace, locked: Boolean, onClose: () -> Unit) {
             @Composable fun one(x: Bridge.Hat) = Row(verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(sel.s("mode") == "manual" && sel.s("name") == x.name, { Bridge.pick(c, x.name) })
                 Text(t(x.name), fontWeight = FontWeight.Bold); Text(" " + f2(x.hat), Modifier.weight(1f))
-                TextButton({ if (locked) Say.tell(t("편집 모드에서 수정할 수 있습니다.")) else form = x }) { Text(t("수정")) }
-                if (!x.builtin) TextButton({
-                    if (locked) return@TextButton
+                PlainButton({ if (locked) Say.tell(t("편집 모드에서 수정할 수 있습니다.")) else form = x }) { Text(t("수정")) }
+                if (!x.builtin) WarnButton({      // 옛 .mrbtn.warn
+                    if (locked) return@WarnButton
                     scope.launch { if (Say.ask(I18n.tsub("\"{name}\" 기준값을 삭제할까요?", mapOf("name" to x.name)), ok = t("삭제"), warn = true)) Bridge.delHat(c, x.name) }
                 }) { Text(t("삭제")) }
             }
