@@ -420,8 +420,8 @@ private struct SeriesView: View {
                 Text(tr.row("series", x.id, "title", x.s("title"))).font(.bt(size: 17, weight: .bold)).foregroundStyle(th).padding(.leading, 8)
                 Spacer()
                 // ★ 4.120 — 할 일은 머리줄에 모은다. 긴 글 끝까지 내려가지 않아도 닿는다
-                if let onEdit { Button(I18n.t("수정"), action: onEdit) }
-                if let onDel { Button(I18n.t("삭제"), role: .destructive, action: onDel) }
+                // 옛 openSeries actSet([수정, 삭제(.warn)]) → actHead — 하나면 .tab 단추, 둘이면 [⋯] → 아래에서 올라오는 칸
+                ActHead(acts: [onEdit.map { HeadAct(name: "수정", run: $0) }, onDel.map { HeadAct(name: "삭제", warn: true, run: $0) }].compactMap { $0 })
                 Button(action: onClose) { Text("✕").font(.bt(size: 20)).padding(8) }
             }.padding(.horizontal, 8).padding(.vertical, 6)
             ScrollView {
