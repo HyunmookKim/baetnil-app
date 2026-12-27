@@ -148,7 +148,7 @@ fun WipeScreen(onClose: () -> Unit, onSignOut: () -> Unit) {
     if (ask) AskText(t("정말 삭제할까요"), "",
         I18n.tsub("되돌릴 수 없습니다. 계속하려면 아래에 «{word}»를 그대로 입력해 주세요.", mapOf("word" to t(Wipe.WORD))),
         "확인 문구", Wipe.WORD, "삭제",
-        check = { v -> if (!Wipe.wordOk(v, t(Wipe.WORD))) t("입력한 문구가 일치하지 않아 삭제하지 않았습니다.") else null }) { v ->
+        form = true, check = { v -> if (!Wipe.wordOk(v, t(Wipe.WORD))) t("입력한 문구가 일치하지 않아 삭제하지 않았습니다.") else null }) { v ->
         ask = false
         if (v != null) doWipe()
     }

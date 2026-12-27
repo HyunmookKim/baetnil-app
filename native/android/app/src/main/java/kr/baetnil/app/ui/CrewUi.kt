@@ -282,7 +282,7 @@ fun RanksScreen(boatId: String, onClose: () -> Unit) {
         }
     }
     if (b != null && add) AskText(t("새 등급"), "", t("이름은 배에 맞게 지으세요 (예: 기관장, 갑판원, 낚시꾼)"), t("등급 이름"), t("예: 기관장"), "만들기",
-        check = { if (it.trim().isEmpty()) t("등급 이름을 입력해 주세요") else null }) { v ->
+        form = true, check = { if (it.trim().isEmpty()) t("등급 이름을 입력해 주세요") else null }) { v ->
         add = false
         if (v != null) Crew.addRank(b, v)?.let { Store.saveBoat(it) }
     }

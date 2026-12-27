@@ -315,7 +315,7 @@ struct RanksScreen: View {
         .sheet(isPresented: $add) {
             AskSheet(title: I18n.t("새 등급"), initial: "", sub: I18n.t("이름은 배에 맞게 지으세요 (예: 기관장, 갑판원, 낚시꾼)"),
                      label: "등급 이름", ph: "예: 기관장", ok: "만들기",
-                     check: { $0.trimmingCharacters(in: .whitespaces).isEmpty ? I18n.t("등급 이름을 입력해 주세요") : nil }) { v in
+                     check: { $0.trimmingCharacters(in: .whitespaces).isEmpty ? I18n.t("등급 이름을 입력해 주세요") : nil }, form: true) { v in
                 add = false
                 if let v, let b = st.boats.first(where: { $0.id == boatId }), let nb = Crew.addRank(b, v) { st.saveBoat(nb) }
             }.modifier(LookRoot(theme: st.theme, size: st.size))

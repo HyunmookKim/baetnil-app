@@ -114,31 +114,43 @@ struct AskSheet: View {
     let title: String; let initial: String
     var sub = ""; var label = ""; var ph = ""; var ok = "확인"
     var check: (String) -> String? = { _ in nil }
+    // ★ 옛 openForm 의 글 칸 하나(form) — 화면 전체 쓰기 창, 맨 아래 [취소] [ok]. 옛 askText(작은 창)는 그대로 작은 창
+    var form = false
     let onDone: (String?) -> Void
     @State private var v = ""
     @State private var err = ""
     @FocusState private var focus: Bool
-    var body: some View {
-        NavigationStack {
-            Form {
-                if !sub.isEmpty { Text(sub).foregroundStyle(Sem.cur.muted) }
-                VStack(alignment: .leading, spacing: 4) {
-                    if !label.isEmpty { Text(I18n.t(label)).font(.footnote).foregroundStyle(Sem.cur.muted) }
-                    TextField(I18n.t(ph), text: $v).font(.bt(size: 17)).focused($focus)
-                    if !err.isEmpty { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
-                }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
-            .onChange(of: v) { _ in err = "" }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil) } }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t(ok)) { if let e = check(v) { err = e } else { onDone(v) } } }
+    private var fields: some View {
+        Form {
+            if !sub.isEmpty { Text(sub).foregroundStyle(Sem.cur.muted) }
+            VStack(alignment: .leading, spacing: 4) {
+                if !label.isEmpty { Text(I18n.t(label)).font(.footnote).foregroundStyle(Sem.cur.muted) }
+                TextField(I18n.t(ph), text: $v).font(.bt(size: 17)).focused($focus)
+                if !err.isEmpty { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
             }
         }
-        .onAppear { v = initial; focus = true }
-        .presentationDetents([.medium])
+        .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+        .onChange(of: v) { _ in err = "" }
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+    private func okNow() { if let e = check(v) { err = e } else { onDone(v) } }
+    var body: some View {
+        if form {
+            NavigationStack {
+                fields.safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: ok, onOk: { okNow() }, onCancel: { onDone(nil) }) }
+            }
+            .onAppear { v = initial; focus = true }
+        } else {
+            NavigationStack {
+                fields.toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil) } }
+                    ToolbarItem(placement: .confirmationAction) { Button(I18n.t(ok)) { okNow() } }
+                }
+            }
+            .onAppear { v = initial; focus = true }
+            .presentationDetents([.medium])
+        }
     }
 }
 
@@ -457,7 +469,7 @@ struct RepairAsk: View {
     var body: some View {
         AskSheet(title: I18n.t("+ 고장"), initial: "", sub: I18n.tsub("{gear} · 수리목록에 추가됩니다", ["gear": Gear.label(g)]),
                  label: "내용", ph: "고장·수리 내용", ok: "추가",
-                 check: { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? I18n.t("내용을 입력해 주세요") : nil }) { v in
+                 check: { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? I18n.t("내용을 입력해 주세요") : nil }, form: true) { v in
             close()
             guard let s = v?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty else { return }
             let sys = Gear.sysOf(g)

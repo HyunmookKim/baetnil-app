@@ -115,7 +115,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
     delName?.let { b ->
         val nm = b.s("name") ?: ""
         AskText(t("배 삭제 확인"), "", I18n.tsub("되돌릴 수 없습니다. 지우려면 '{name}' 을 그대로 적어 주세요.", mapOf("name" to nm)),
-            "배 이름", nm, "삭제", check = { v -> if (v.trim() != nm.trim()) t("이름이 일치하지 않아 삭제하지 않았습니다") else null }) { v ->
+            "배 이름", nm, "삭제", form = true, check = { v -> if (v.trim() != nm.trim()) t("이름이 일치하지 않아 삭제하지 않았습니다") else null }) { v ->
             delName = null
             if (v != null) scope.launch {
                 Store.delBoat(b.s("id")!!)

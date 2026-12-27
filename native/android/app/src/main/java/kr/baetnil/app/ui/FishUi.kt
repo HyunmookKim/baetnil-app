@@ -179,7 +179,7 @@ fun FishRows(o: JsonObject, lid: String, edit: Boolean, set: (JsonObject) -> Uni
     }
     // 목록에 없는 어종 — 직접 넣는다 (옛 openForm 어종 직접 입력)
     if (other) AskText(t("어종 직접 입력"), "", sub = t("목록에 없는 항목을 직접 입력해 주세요"), label = "어종", ph = "예: 열기", ok = "추가",
-        check = { v -> if (v.trim().isEmpty()) t("어종을 입력해 주세요") else null }) { v -> other = false; v?.let { add(it) } }
+        form = true, check = { v -> if (v.trim().isEmpty()) t("어종을 입력해 주세요") else null }) { v -> other = false; v?.let { add(it) } }
 }
 
 // 숫자 칸 — 친 그대로 넣는다 (창의 [저장] 이 담는다)

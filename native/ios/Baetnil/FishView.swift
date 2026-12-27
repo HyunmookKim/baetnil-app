@@ -175,7 +175,7 @@ struct FishRows: View {
             // 목록에 없는 어종 — 직접 넣는다 (옛 openForm 어종 직접 입력)
             .sheet(isPresented: $other) {
                 AskSheet(title: I18n.t("어종 직접 입력"), initial: "", sub: I18n.t("목록에 없는 항목을 직접 입력해 주세요"), label: "어종", ph: "예: 열기", ok: "추가",
-                         check: { v in v.trimmingCharacters(in: .whitespaces).isEmpty ? I18n.t("어종을 입력해 주세요") : nil }) { v in
+                         check: { v in v.trimmingCharacters(in: .whitespaces).isEmpty ? I18n.t("어종을 입력해 주세요") : nil }, form: true) { v in
                     other = false
                     if let v { add(v) }
                 }

@@ -95,7 +95,7 @@ struct IntroScreen: View {
                                  if s.isEmpty { return I18n.t("내용을 입력해 주세요") }
                                  if s.range(of: "^https?://", options: .regularExpression) == nil { return I18n.t("주소는 https:// 로 시작해야 합니다") }
                                  return nil
-                             }) { v in
+                             }, form: true) { v in
                         video = false
                         guard let s = v?.trimmingCharacters(in: .whitespaces) else { return }
                         if !Pub.badOk([s]) { return }          // ★ 밖으로 나가는 글 — 배 둘러보기에 그대로 실린다 (옛 openForm filter)

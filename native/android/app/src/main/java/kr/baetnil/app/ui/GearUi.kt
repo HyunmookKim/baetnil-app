@@ -97,17 +97,22 @@ fun PickList(title: String, opts: List<Opt>, cur: String, onPick: (String?) -> U
 // 옛 앱 askText · openForm 의 글 칸 하나
 @Composable
 fun AskText(title: String, init: String, sub: String = "", label: String = "", ph: String = "", ok: String = "확인",
-            check: (String) -> String? = { null }, onDone: (String?) -> Unit) {
+            check: (String) -> String? = { null }, form: Boolean = false, onDone: (String?) -> Unit) {
     var v by remember { mutableStateOf(init) }
     var err by remember { mutableStateOf("") }
-    AlertDialog({ onDone(null) }, title = { Text(title) },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (sub.isNotEmpty()) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(v, { v = it; err = "" }, Modifier.fillMaxWidth(), singleLine = true,
-                label = if (label.isNotEmpty()) ({ Text(t(label)) }) else null, placeholder = if (ph.isNotEmpty()) ({ Text(t(ph)) }) else null,
-                isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null,
-                textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors())
-        } },
+    val field: @Composable () -> Unit = {
+        if (sub.isNotEmpty()) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedTextField(v, { v = it; err = "" }, Modifier.fillMaxWidth(), singleLine = true,
+            label = if (label.isNotEmpty()) ({ Text(t(label)) }) else null, placeholder = if (ph.isNotEmpty()) ({ Text(t(ph)) }) else null,
+            isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null,
+            textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors())
+    }
+    // ★ 옛 openForm 의 글 칸 하나(form) — 화면 전체 쓰기 창, 맨 아래 [취소] [ok]. 옛 askText(작은 창)는 그대로 작은 창
+    if (form) FullPane(title, { onDone(null) }, foot = { FormFoot(ok, { val e = check(v); if (e != null) err = e else onDone(v) }, { onDone(null) }) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { field() }
+    }
+    else AlertDialog({ onDone(null) }, title = { Text(title) },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { field() } },
         confirmButton = { TextButton({ val e = check(v); if (e != null) err = e else onDone(v) }) { Text(t(ok)) } },
         dismissButton = { TextButton({ onDone(null) }) { Text(t("취소")) } })
 }
@@ -321,7 +326,7 @@ fun GearStateRow(o: JsonObject, edit: Boolean) {
 @Composable
 private fun RepairAsk(g: JsonObject, onClose: () -> Unit) {
     AskText(t("+ 고장"), "", sub = I18n.tsub("{gear} · 수리목록에 추가됩니다", mapOf("gear" to Gear.label(g))), label = "내용", ph = "고장·수리 내용", ok = "추가",
-        check = { if (it.trim().isEmpty()) t("내용을 입력해 주세요") else null }) { v ->
+        form = true, check = { if (it.trim().isEmpty()) t("내용을 입력해 주세요") else null }) { v ->
         onClose()
         val s = v?.trim() ?: return@AskText
         val sys = Gear.sysOf(g)

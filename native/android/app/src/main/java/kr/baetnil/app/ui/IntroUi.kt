@@ -90,7 +90,7 @@ fun IntroScreen(boatId: String, onPublish: () -> Unit, onClose: () -> Unit) {
     }
     // 옛 addIntro('video') — 유튜브 주소 한 칸
     if (video) AskText(t("유튜브 링크"), "", label = "유튜브 주소", ph = "https://youtu.be/...", ok = "추가",
-        check = { v -> val s = v.trim(); if (s.isEmpty()) t("내용을 입력해 주세요") else if (!Regex("^https?://").containsMatchIn(s)) t("주소는 https:// 로 시작해야 합니다") else null }) { v ->
+        form = true, check = { v -> val s = v.trim(); if (s.isEmpty()) t("내용을 입력해 주세요") else if (!Regex("^https?://").containsMatchIn(s)) t("주소는 https:// 로 시작해야 합니다") else null }) { v ->
         video = false
         val s = v?.trim() ?: return@AskText
         if (!Pub.badOk(listOf(s))) return@AskText          // ★ 밖으로 나가는 글 — 배 둘러보기에 그대로 실린다 (옛 openForm filter)
