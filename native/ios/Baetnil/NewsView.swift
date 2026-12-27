@@ -120,7 +120,8 @@ struct NewsView: View {
                     ForEach([("kr", News.homeName(), nNew(mine)), ("ww", I18n.t("세계 소식"), nNew(world)), ("sr", I18n.t("연재"), 0)], id: \.0) { k, n, cnt in
                         Button { sub = k; nw.newsSub = k; tr.newsReset() } label: {
                             HStack(spacing: 5) {
-                                Text(n).font(.bt(size: 15)).foregroundStyle(sub == k ? th : tm)
+                                // 옛 .subrow button — 15px 450 -.015em var(--tm), .on var(--th) 550
+                                Text(n).font(.bt(size: 15, weight: sub == k ? .medium : .regular)).tracking(-0.225).foregroundStyle(sub == k ? th : tm)
                                 if cnt > 0 {
                                     Text("\(cnt)").font(.bt(size: 10)).foregroundStyle(OldColor.of(0xBFE6FF, look)).padding(.horizontal, 5)
                                         .background(RoundedRectangle(cornerRadius: 7).fill(OldColor.of(0x1A4A7A, look)))
