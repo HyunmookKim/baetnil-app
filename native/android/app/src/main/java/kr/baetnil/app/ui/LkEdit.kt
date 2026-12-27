@@ -198,8 +198,14 @@ fun LkForm(edit: JsonObject?, n: Int, zones: List<String>, onDel: () -> Unit, on
             opts.forEach { (v, nm, sub) -> OldFilter(cur == v, { set(v) }, { Column { Text(t(nm)); if (sub.isNotEmpty()) Text(t(sub), fontSize = 11.sp) } }) }
         }
     }
-    AlertDialog({ onDone(null) }, title = { Text(t(if (edit == null) "새 수납칸" else "수납칸 수정")) }, text = {
-        Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 옛 openForm — 화면 전체 쓰기 창, 맨 아래 [수납칸 삭제](고칠 때) [취소] [만들기/저장]
+    val okGo: () -> Unit = okGo@{
+        if (label.trim().isEmpty() || zone.trim().isEmpty()) { err = t("칸 이름과 구역을 모두 입력해 주세요"); return@okGo }
+        onDone(mapOf("label" to label.trim(), "zone" to zone.trim(), "shape" to shape, "deck" to deck, "kind" to kind, "size" to size))
+    }
+    FullPane(t(if (edit == null) "새 수납칸" else "수납칸 수정"), { onDone(null) },
+        foot = { FormFoot(if (edit == null) "만들기" else "저장", okGo, { onDone(null) }, delText = if (edit != null) "수납칸 삭제" else null, onDel = if (edit != null) onDel else null) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(if (edit == null) t("물품이 들어가는 칸입니다. 벽이나 구획선은 \"선·네모·세모\"로 그리세요.")
                 else if (n > 0) I18n.tsub("이 칸에 물품 {n}개가 들어 있습니다", mapOf("n" to n)) else t("이 칸은 비어 있습니다"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
@@ -215,14 +221,10 @@ fun LkForm(edit: JsonObject?, n: Int, zones: List<String>, onDel: () -> Unit, on
                 pick("층", deck, listOf(Triple("1", "1층", "선실 안"), Triple("2", "2층 (갑판)", "연보라로 표시"))) { deck = it }
                 pick("종류", kind, listOf(Triple("box", "수납칸", "물품을 보관합니다"), Triple("wall", "벽면·선반", "점선으로 표시"))) { kind = it }
                 pick("크기", size, listOf(Triple("0.8", "작게", "20% 축소"), Triple("1", "그대로", "원본"), Triple("1.2", "크게", "20% 확대"))) { size = it }
-                TextButton({ onDel() }) { Text(t("수납칸 삭제"), color = MaterialTheme.colorScheme.error) }
             }
             if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
         }
-    }, confirmButton = { TextButton({
-        if (label.trim().isEmpty() || zone.trim().isEmpty()) { err = t("칸 이름과 구역을 모두 입력해 주세요"); return@TextButton }
-        onDone(mapOf("label" to label.trim(), "zone" to zone.trim(), "shape" to shape, "deck" to deck, "kind" to kind, "size" to size))
-    }) { Text(t(if (edit == null) "만들기" else "저장")) } }, dismissButton = { TextButton({ onDone(null) }) { Text(t("취소")) } })
+    }
 }
 
 // 옛 shMenu — 그려 둔 도형을 톡 눌렀을 때: 모양을 바꾸거나 지운다

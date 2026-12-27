@@ -219,15 +219,15 @@ struct LkFormSheet: View {
                     picker("층", $deck, [("1", "1층", "선실 안"), ("2", "2층 (갑판)", "연보라로 표시")])
                     picker("종류", $kind, [("box", "수납칸", "물품을 보관합니다"), ("wall", "벽면·선반", "점선으로 표시")])
                     picker("크기", $size, [("0.8", "작게", "20% 축소"), ("1", "그대로", "원본"), ("1.2", "크게", "20% 확대")])
-                    Button(I18n.t("수납칸 삭제"), role: .destructive) { dismiss(); onDel() }
                 }
                 if !err.isEmpty { Text(err).foregroundStyle(.red).font(.footnote) }
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t(edit == nil ? "새 수납칸" : "수납칸 수정")).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil); dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t(edit == nil ? "만들기" : "저장")) { ok() } }
+            // 옛 openForm — 맨 아래 [수납칸 삭제](고칠 때) [취소] [만들기/저장]
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: edit == nil ? "만들기" : "저장", onOk: { ok() }, onCancel: { onDone(nil); dismiss() },
+                         delText: edit != nil ? "수납칸 삭제" : nil, onDel: edit != nil ? { dismiss(); onDel() } : nil)
             }
         }
         .onAppear {
