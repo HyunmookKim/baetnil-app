@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -192,20 +194,21 @@ private fun PerPick(r: VoyPer.R?, onDone: (String?, String?) -> Unit) {
         val d = runCatching { LocalDate.parse(v) }.getOrDefault(LocalDate.now())
         android.app.DatePickerDialog(c, { _, y, m, dd -> set(LocalDate.of(y, m + 1, dd).toString()); err = "" }, d.year, d.monthValue - 1, d.dayOfMonth).show()
     }
-    AlertDialog({ onDone(null, null) }, title = { Text(t("직접 입력")) },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 옛 openForm — 화면 전체 쓰기 창, 맨 아래 [취소] [적용]
+    val okGo: () -> Unit = okGo@{
+            if (!Logic.isDay(a)) err = t("시작일을 입력해 주세요")
+            else if (!Logic.isDay(b)) err = t("종료일을 입력해 주세요")
+            else onDone(a, b)
+    }
+    FullPane(t("직접 입력"), { onDone(null, null) }, foot = { FormFoot("적용", okGo, { onDone(null, null) }) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(t("시작일"), fontSize = 13.sp)
             PlainButton({ pickDay(a) { a = it } }, Modifier.fillMaxWidth()) { Text(a.ifEmpty { "—" }, fontSize = 16.sp) }
             Text(t("종료일"), fontSize = 13.sp)
             PlainButton({ pickDay(b) { b = it } }, Modifier.fillMaxWidth()) { Text(b.ifEmpty { "—" }, fontSize = 16.sp) }
             if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
-        } },
-        confirmButton = { TextButton({
-            if (!Logic.isDay(a)) err = t("시작일을 입력해 주세요")
-            else if (!Logic.isDay(b)) err = t("종료일을 입력해 주세요")
-            else onDone(a, b)
-        }) { Text(t("적용")) } },
-        dismissButton = { TextButton({ onDone(null, null) }) { Text(t("취소")) } })
+        }
+    }
 }
 
 // 옛 .vsec — 「예정된 항해」 · 「지난 항해」

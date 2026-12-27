@@ -167,8 +167,9 @@ struct GearPickRow: View {
     }
     @ViewBuilder private func pane(_ p: GPop, _ d: Gear.Db, _ typed: String) -> some View {
         if p.kind == "pick" {
-            PickSheet(title: nzs(o.s("name")) ?? nzs(o.s("title")) ?? I18n.t("장비"), opts: opts(d),
-                      cur: typed.isEmpty ? (o.s("gearId") ?? "") : "__type") { x in picked(x) }
+            // 옛 gearPick openForm — 칸 하나(「장비」 .fopt), 맨 아래 [취소] [선택]
+            PickPane(title: nzs(o.s("name")) ?? nzs(o.s("title")) ?? I18n.t("장비"), label: "장비", opts: opts(d),
+                     cur: typed.isEmpty ? (o.s("gearId") ?? "") : "__type") { x in picked(x) }
         } else if p.kind == "type" {
             AskSheet(title: I18n.t("장비"), initial: o.s("gearName") ?? "") { s in
                 pop = nil

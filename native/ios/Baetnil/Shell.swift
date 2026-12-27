@@ -715,3 +715,47 @@ struct FoptPick: View {
         }
     }
 }
+
+// 옛 openForm 의 작은 창 — 제목 · sub · 칸들 · 맨 아래 [취소] [okText] (.formFoot). 알림창(.alert) 대신 쓴다.
+struct OForm<Content: View>: View {
+    let title: String
+    var sub: String = ""
+    let okText: String
+    let onOk: () -> Void
+    let onCancel: () -> Void
+    @ViewBuilder var content: () -> Content
+    var body: some View {
+        NavigationStack {
+            Form {
+                if !sub.isEmpty { Text(sub).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+                content()
+            }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            .navigationTitle(I18n.t(title)).navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: okText, onOk: onOk, onCancel: onCancel) }
+        }
+        .modifier(LookRoot(theme: Store.shared.theme, size: Store.shared.size))
+    }
+}
+
+// 옛 openForm({ fields: [하나뿐인 pick] }) — 장비 · 계통 고르기처럼 칸이 하나뿐인 창. 접지 않고 .fopt 를 다 보이고, 맨 아래 [취소] [okText]
+struct PickPane: View {
+    let title: String
+    var label: String = ""
+    let opts: [GOpt]
+    let cur: String
+    var okText: String = "선택"
+    let done: (String?) -> Void
+    @State private var v: String? = nil
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                FoptPick(label: label, opts: opts.map { ($0.v, $0.tr ? I18n.t($0.name) : $0.name, $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, cur: v ?? cur) { v = $0 }
+                    .padding(16)
+            }
+            .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: okText, onOk: { done(v ?? cur) }, onCancel: { done(nil) }) }
+        }
+        .modifier(LookRoot(theme: Store.shared.theme, size: Store.shared.size))
+    }
+}

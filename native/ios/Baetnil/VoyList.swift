@@ -193,9 +193,9 @@ struct VoyPerPick: View {
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t("직접 입력")).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { done(nil, nil) } }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("적용")) { done(VoyPer.str(a), VoyPer.str(b)) } }
+            // 옛 voyPerPick openForm — 맨 아래 [취소] [적용]
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: "적용", onOk: { done(VoyPer.str(a), VoyPer.str(b)) }, onCancel: { done(nil, nil) })
             }
         }
         .onAppear {

@@ -578,21 +578,24 @@ private struct AdminAdmins: View {
         }
         .task { do { list = try await Adm.admins() } catch { failed = true } }
         // 명부에 아직 없는 사람은 계정 번호를 받아 세운다
-        .alert(I18n.t("운영자 지정"), isPresented: $add) {
-            TextField(I18n.t("상대가 복사해 준 번호"), text: $uid)
-            TextField(I18n.t("다른 사람이 알아볼 수 있는 이름"), text: $nm)
-            Button(I18n.t("지정")) { save() }
-            Button(I18n.t("취소"), role: .cancel) {}
-        } message: { Text(I18n.t("상대방의 계정 번호를 붙여넣으세요")) }
+        // 옛 adminAdd openForm — 회원번호 · 이름, 맨 아래 [취소] [지정]
+        .sheet(isPresented: $add) {
+            OForm(title: "운영자 지정", sub: I18n.t("상대방의 계정 번호를 붙여넣으세요"), okText: "지정",
+                  onOk: { if save() { add = false } }, onCancel: { add = false }) {
+                Section(I18n.t("회원번호")) { TextField(I18n.t("상대가 복사해 준 번호"), text: $uid).font(.bt(size: 16)) }
+                Section(I18n.t("이름")) { TextField(I18n.t("다른 사람이 알아볼 수 있는 이름"), text: $nm).font(.bt(size: 16)) }
+            }
+        }
     }
-    private func save() {
+    @discardableResult private func save() -> Bool {
         let u = uid.trimmingCharacters(in: .whitespaces)
-        if u.isEmpty { Say.tell(I18n.t("계정 번호를 입력해 주세요")); return }
-        if (list ?? []).contains(where: { $0.s("uid") == u }) { Say.tell(I18n.t("이미 운영자입니다")); return }
+        if u.isEmpty { Say.tell(I18n.t("계정 번호를 입력해 주세요")); return false }
+        if (list ?? []).contains(where: { $0.s("uid") == u }) { Say.tell(I18n.t("이미 운영자입니다")); return false }
         let name = nm.trimmingCharacters(in: .whitespaces)
         Task { @MainActor in
             do { try await Adm.adminSet(u, ["name": name, "perms": ["postDel": true]]); go.person(u) } catch { fail("지정하지 못했습니다.\n\n", error) }
         }
+        return true
     }
 }
 private struct AdminRow: View {
@@ -640,12 +643,12 @@ struct PersonScreen: View {
             ban = News.shared.isAdmin("userBan") ? (try? await Adm.banOne(uid)) ?? nil : nil
             loaded = true
         }
-        .alert(I18n.t("글쓰기 차단"), isPresented: $banAsk) {
-            TextField(I18n.t("나중에 차단 이유를 확인할 수 있도록"), text: $why)
-            Button(I18n.t("차단"), role: .destructive) { doBan() }
-            Button(I18n.t("취소"), role: .cancel) {}
-        } message: {
-            Text(I18n.tsub("{name} 님은 글과 댓글을 쓸 수 없게 됩니다. 읽기는 가능합니다.", ["name": (u?.s("name")).flatMap { $0.isEmpty ? nil : $0 } ?? uid]))
+        // 옛 personBan openForm — 사유, 맨 아래 [취소] [차단]
+        .sheet(isPresented: $banAsk) {
+            OForm(title: "글쓰기 차단", sub: I18n.tsub("{name} 님은 글과 댓글을 쓸 수 없게 됩니다. 읽기는 가능합니다.", ["name": (u?.s("name")).flatMap { $0.isEmpty ? nil : $0 } ?? uid]),
+                  okText: "차단", onOk: { banAsk = false; doBan() }, onCancel: { banAsk = false }) {
+                Section(I18n.t("사유")) { TextField(I18n.t("나중에 차단 이유를 확인할 수 있도록"), text: $why).font(.bt(size: 16)) }
+            }
         }
     }
     private func doBan() {

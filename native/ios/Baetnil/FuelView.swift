@@ -364,41 +364,37 @@ private struct LeftForm: View {
 private struct PickForm: View {
     let opts: [(String, String)]; let cur: String; let day0: String; let onDone: (String?, String) -> Void
     @State private var step = 0
+    @State private var k: String? = nil
     @State private var d = ""
+    @State private var day = Date()
     @State private var err = ""
+    // 옛 ehFromPick openForm — 고르기 칸 하나(.fopt 셋을 다 보인다), 맨 아래 [취소] [적용]. 「직접 입력」 을 고르고 [적용] 이면 둘째 창
+    //   둘째 창 — 「직접 입력」 · 시작일(날짜 칸) · [취소] [적용]
     var body: some View {
         NavigationStack {
             Form {
                 if step == 0 {
-                    ForEach(opts, id: \.0) { k, l in
-                        Button { if k == "date" { step = 1 } else { onDone(k, "") } } label: {
-                            HStack {
-                                Image(systemName: k == cur ? "largecircle.fill.circle" : "circle")
-                                Text(I18n.t(l)).font(.bt(size: 17))
-                                Spacer()
-                            }.contentShape(Rectangle())
-                        }.buttonStyle(.plain)
-                    }
+                    FoptPick(opts: opts.map { ($0.0, I18n.t($0.1), "") }, cur: k ?? cur) { k = $0 }
+                        .listRowBackground(Color.clear)
                 } else {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(I18n.t("시작일")).font(.footnote).foregroundStyle(.secondary)
-                        TextField("", text: $d).font(.bt(size: 17)).onChange(of: d) { _ in err = "" }
-                        if !err.isEmpty { Text(err).font(.caption).foregroundStyle(Sem.cur.red) }
-                    }
+                    DatePicker(I18n.t("시작일"), selection: $day, displayedComponents: .date).onChange(of: day) { _ in err = "" }
+                    if !err.isEmpty { Text(err).font(.caption).foregroundStyle(Sem.cur.red) }
                 }
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t(step == 0 ? "시작 시점" : "직접 입력")).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil, "") } }
-                if step == 1 {
-                    ToolbarItem(placement: .confirmationAction) { Button(I18n.t("적용")) {
-                        let x = d.trimmingCharacters(in: .whitespaces)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: "적용", onOk: {
+                    if step == 0 {
+                        let v = k ?? cur
+                        if v == "date" { step = 1 } else { onDone(v, "") }
+                    } else {
+                        let x = VoyPer.str(day)
                         if !Logic.isDay(x) { err = I18n.t("시작일을 입력해 주세요") } else { onDone("date", x) }
-                    } }
-                }
+                    }
+                }, onCancel: { onDone(nil, "") })
             }
         }
-        .onAppear { d = day0 }
+        .onAppear { d = day0; if let x = VoyPer.day(day0) { day = x } }
     }
 }

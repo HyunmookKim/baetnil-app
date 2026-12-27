@@ -314,18 +314,27 @@ private fun LeftForm(boat: JsonObject?, m: Fuel.Model, fuel: List<JsonObject>, g
 // 옛 앱 ehFromPick · ehTotPick — 「시작 시점」 고르기, 「직접 입력」 이면 「시작일」 을 한 번 더
 @Composable
 private fun PickForm(opts: List<Pair<String, String>>, cur: String, day0: String, onDone: (String?, String) -> Unit) {
+    val c = androidx.compose.ui.platform.LocalContext.current
     var step by remember { mutableStateOf(0) }
+    var k by remember { mutableStateOf(cur) }
     var d by remember { mutableStateOf(day0) }
     var err by remember { mutableStateOf("") }
-    if (step == 0) AlertDialog({ onDone(null, "") }, title = { Text(t("시작 시점")) },
-        text = { Column {
-            opts.forEach { (k, l) -> Row(Modifier.fillMaxWidth().clickable { if (k == "date") step = 1 else onDone(k, "") }.padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically) { RadioButton(k == cur, null); Spacer(Modifier.width(8.dp)); Text(t(l), fontSize = 17.sp) } }
-        } },
-        confirmButton = {}, dismissButton = { TextButton({ onDone(null, "") }) { Text(t("취소")) } })
-    else AlertDialog({ onDone(null, "") }, title = { Text(t("직접 입력")) },
-        text = { OutlinedTextField(d, { d = it; err = "" }, label = { Text(t("시작일")) }, singleLine = true, isError = err.isNotEmpty(),
-            supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 17.sp), shape = OldFieldShape, colors = oldFieldColors()) },
-        confirmButton = { TextButton({ if (!Logic.isDay(d.trim())) err = t("시작일을 입력해 주세요") else onDone("date", d.trim()) }) { Text(t("적용")) } },
-        dismissButton = { TextButton({ onDone(null, "") }) { Text(t("취소")) } })
+    // 옛 ehFromPick openForm — 고르기 칸 하나(.fopt 셋을 다 보인다), 맨 아래 [취소] [적용]. 「직접 입력」 을 고르고 [적용] 이면 둘째 창
+    if (step == 0) FullPane(t("시작 시점"), { onDone(null, "") }, foot = { FormFoot("적용", { if (k == "date") step = 1 else onDone(k, "") }, { onDone(null, "") }) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            FoptPick("", opts.map { (v, l) -> Opt(v, l) }, k) { k = it }
+        }
+    }
+    // 둘째 창 — 「직접 입력」 · 시작일(날짜 칸, 눌러서 고른다) · [취소] [적용]
+    else FullPane(t("직접 입력"), { onDone(null, "") }, foot = { FormFoot("적용", {
+        if (!Logic.isDay(d.trim())) err = t("시작일을 입력해 주세요") else onDone("date", d.trim()) }, { onDone(null, "") }) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(t("시작일"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PlainButton({
+                val x = runCatching { java.time.LocalDate.parse(d.trim()) }.getOrDefault(java.time.LocalDate.now())
+                android.app.DatePickerDialog(c, { _, y, m, dd -> d = java.time.LocalDate.of(y, m + 1, dd).toString(); err = "" }, x.year, x.monthValue - 1, x.dayOfMonth).show()
+            }, Modifier.fillMaxWidth()) { Text(d.ifEmpty { "—" }, fontSize = 16.sp) }
+            if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+        }
+    }
 }

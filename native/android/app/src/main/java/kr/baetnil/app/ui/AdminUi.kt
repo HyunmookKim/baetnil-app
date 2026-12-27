@@ -450,29 +450,25 @@ private fun AdminAdmins(go: AGo) {
             var uid by remember { mutableStateOf("") }
             var nm by remember { mutableStateOf("") }
             var err by remember { mutableStateOf("") }
-            AlertDialog({ add = false },
-                title = { Text(t("운영자 지정")) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(t("상대방의 계정 번호를 붙여넣으세요"), fontSize = 13.sp, color = LocalSem.current.muted)
-                        OutlinedTextField(uid, { uid = it; err = "" }, label = { Text(t("회원번호")) }, placeholder = { Text(t("상대가 복사해 준 번호")) },
-                            singleLine = true, isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, shape = OldFieldShape, colors = oldFieldColors())
-                        OutlinedTextField(nm, { nm = it }, label = { Text(t("이름")) }, placeholder = { Text(t("다른 사람이 알아볼 수 있는 이름")) }, singleLine = true, shape = OldFieldShape, colors = oldFieldColors())
-                    }
-                },
-                confirmButton = {
-                    TextButton({
+            // 옛 adminAdd openForm — 화면 전체, 맨 아래 [취소] [지정]
+            val okGo: () -> Unit = okGo@{
                         val u = uid.trim()
-                        if (u.isEmpty()) { err = t("계정 번호를 입력해 주세요"); return@TextButton }
-                        if (list.any { it.s("uid") == u }) { Say.tell(t("이미 운영자입니다")); return@TextButton }
+                        if (u.isEmpty()) { err = t("계정 번호를 입력해 주세요"); return@okGo }
+                        if (list.any { it.s("uid") == u }) { Say.tell(t("이미 운영자입니다")); return@okGo }
                         add = false
                         adminScope.launch {
                             runCatching { Adm.adminSet(u, mapOf("name" to nm.trim(), "perms" to mapOf("postDel" to true))) }
                                 .onSuccess { go.person(u) }.onFailure { fail("지정하지 못했습니다.\n\n", it) }
                         }
-                    }) { Text(t("지정")) }
-                },
-                dismissButton = { TextButton({ add = false }) { Text(t("취소")) } })
+            }
+            FullPane(t("운영자 지정"), { add = false }, foot = { FormFoot("지정", okGo, { add = false }) }) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(t("상대방의 계정 번호를 붙여넣으세요"), fontSize = 13.sp, color = LocalSem.current.muted)
+                        OutlinedTextField(uid, { uid = it; err = "" }, label = { Text(t("회원번호")) }, placeholder = { Text(t("상대가 복사해 준 번호")) },
+                            singleLine = true, isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, shape = OldFieldShape, colors = oldFieldColors())
+                        OutlinedTextField(nm, { nm = it }, label = { Text(t("이름")) }, placeholder = { Text(t("다른 사람이 알아볼 수 있는 이름")) }, singleLine = true, shape = OldFieldShape, colors = oldFieldColors())
+                }
+            }
         }
     }
 }
@@ -540,25 +536,21 @@ private fun PersonBody(uid: String, u: JsonObject?, a: JsonObject?, ban: JsonObj
     }
     if (banAsk) {
         var why by remember { mutableStateOf("") }
-        AlertDialog({ banAsk = false },
-            title = { Text(t("글쓰기 차단")) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(I18n.tsub("{name} 님은 글과 댓글을 쓸 수 없게 됩니다. 읽기는 가능합니다.", mapOf("name" to name.ifEmpty { uid })), fontSize = 13.sp)
-                    OutlinedTextField(why, { why = it }, label = { Text(t("사유")) }, placeholder = { Text(t("나중에 차단 이유를 확인할 수 있도록")) }, shape = OldFieldShape, colors = oldFieldColors())
-                }
-            },
-            confirmButton = {
-                TextButton({
+        // 옛 personBan openForm — 화면 전체, 맨 아래 [취소] [차단]
+        val okGo: () -> Unit = okGo@{
                     banAsk = false
                     adminScope.launch {
                         runCatching {
                             Adm.banSet(uid, mapOf("uid" to uid, "why" to why.trim(), "by" to myUid(), "byName" to MyName.get(), "ts" to News.isoNow()))
                         }.onSuccess { again() }.onFailure { fail("차단하지 못했습니다.\n\n", it) }
                     }
-                }) { Text(t("차단"), color = LocalSem.current.red) }
-            },
-            dismissButton = { TextButton({ banAsk = false }) { Text(t("취소")) } })
+        }
+        FullPane(t("글쓰기 차단"), { banAsk = false }, foot = { FormFoot("차단", okGo, { banAsk = false }) }) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(I18n.tsub("{name} 님은 글과 댓글을 쓸 수 없게 됩니다. 읽기는 가능합니다.", mapOf("name" to name.ifEmpty { uid })), fontSize = 13.sp)
+                    OutlinedTextField(why, { why = it }, label = { Text(t("사유")) }, placeholder = { Text(t("나중에 차단 이유를 확인할 수 있도록")) }, shape = OldFieldShape, colors = oldFieldColors())
+            }
+        }
     }
 }
 // 권한 칩 하나를 켜고 끈다. 아직 운영자가 아니면 이때 세운다 (옛 앱 personPerm · personAppoint)

@@ -137,7 +137,8 @@ fun GearPickRow(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
         val list = rows.filter { Gear.sysOf(it) in pri }.sortedWith(cmp) + rows.filter { Gear.sysOf(it) !in pri }.sortedWith(cmp)
         val opts = listOf(Opt("", "선택 안 함")) + list.map { Opt(it.s("id") ?: "", Gear.label(it), Gear.sysOf(it), tr = false) } +
             listOf(Opt("__type", "직접 입력"), Opt("__add", "장비 추가"))
-        PickList(o.s("name")?.ifEmpty { null } ?: o.s("title")?.ifEmpty { null } ?: t("장비"), opts,
+        // 옛 gearPick openForm — 칸 하나(「장비」 .fopt), 맨 아래 [취소] [선택]
+        PickPane(o.s("name")?.ifEmpty { null } ?: o.s("title")?.ifEmpty { null } ?: t("장비"), "장비", opts,
             if (typed.isNotEmpty()) "__type" else (o.s("gearId") ?: "")) { x ->
             pick = false
             when (x) {
