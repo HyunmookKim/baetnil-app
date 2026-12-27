@@ -121,16 +121,17 @@ struct SpotPick: View {
         GeometryReader { geo in
             VStack(spacing: 0) {
                 HStack {
-                    Button(I18n.t("취소"), action: onCancel)
+                    // 옛 wxSpot .nvbar — [취소](.tab.nvL) · 제목 · [저장](.tab.on.nvsave 800)
+                    Button(I18n.t("취소"), action: onCancel).buttonStyle(OldTab(on: false, look: Store.shared.theme))
                     Text(I18n.t(cur != nil ? "지점 수정" : "날씨 지점 추가")).fontWeight(.bold).frame(maxWidth: .infinity)
-                    Button(I18n.t("저장")) {
+                    Button {
                         // 옛 앱 wxSpotSave — 이름이 먼저, 그다음 자리
                         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
                         if n.isEmpty { nameErr = I18n.t("지점 이름을 입력해 주세요"); return }
                         guard let p = picked ?? st.pick else { Say.tell(I18n.t("지도를 눌러 위치를 지정해 주세요")); return }
                         Spots.shared.save(cur?.id, n, p.lat, p.lon)
                         onSaved()
-                    }
+                    } label: { Text(I18n.t("저장")).fontWeight(.heavy) }.buttonStyle(OldTab(on: true, look: Store.shared.theme))
                 }.padding(12)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
