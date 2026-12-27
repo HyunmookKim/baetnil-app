@@ -104,8 +104,22 @@ fun Check() {
         val isNew = all.none { it.s("id") == c.s("id") }
         val canWho = !isNew && Perm.can(boat, "task", "write") && Crew.rows(boat).isNotEmpty()
         val canList = !isNew && lists.size > 1
-        AlertDialog({ editItem = null }, title = { Text(t(if (isNew) "점검 항목 추가" else "점검 항목 수정")) },
-            text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // 옛 addCheckItem · editCheckItem openForm — 화면 전체 쓰기 창, 맨 아래 [항목 삭제](고칠 때) [취소] [추가/저장]
+        val okGo: () -> Unit = okGo@{
+                val l = label.trim()
+                if (l.isEmpty()) { err = "점검 항목을 입력해 주세요"; return@okGo }
+                var o = JsonObject(c + mapOf("label" to JsonPrimitive(l), "url" to JsonPrimitive(url.trim())))
+                // 옛 assignTask — 이 배의 구성원에게만 맡길 수 있다
+                if (canWho && who != (c.s("who") ?: "")) o = Tasks.assign(boat, o, who) ?: return@okGo
+                if (canList && lists.any { it.s("id") == lid }) o = JsonObject(o + ("list" to JsonPrimitive(lid)))
+                Store.put("checkt", o); editItem = null
+            }
+        val delGo: () -> Unit = { scope.launch {
+                        if (Say.ask(I18n.tsub("\"{name}\" 항목을 휴지통으로 옮길까요?", mapOf("name" to (c.s("label") ?: ""))), ok = t("휴지통으로"))) { Store.deleteRec("checkt", "check", c); editItem = null }
+                    } }
+        FullPane(t(if (isNew) "점검 항목 추가" else "점검 항목 수정"), { editItem = null },
+            foot = { FormFoot(if (isNew) "추가" else "저장", okGo, { editItem = null }, delText = if (!isNew) "항목 삭제" else null, onDel = if (!isNew) delGo else null) }) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (isNew) Text(t("링크를 넣어 두면 항목에서 바로 열 수 있습니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(label, { label = it; err = null }, label = { Text(t("점검 항목")) }, placeholder = { Text(t("예: 연료 잔량 확인")) },
                     singleLine = true, isError = err != null, supportingText = err?.let { e -> @Composable { Text(t(e)) } }, shape = OldFieldShape, colors = oldFieldColors())
@@ -118,23 +132,8 @@ fun Check() {
                     Text(t("목록"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                     Text(lists.firstOrNull { it.s("id") == lid }?.s("name") ?: "")
                 }
-                if (!isNew) TextButton({
-                    // 옛 delCheckItem — 휴지통으로 옮길지 묻는다
-                    scope.launch {
-                        if (Say.ask(I18n.tsub("\"{name}\" 항목을 휴지통으로 옮길까요?", mapOf("name" to (c.s("label") ?: ""))), ok = t("휴지통으로"))) { Store.deleteRec("checkt", "check", c); editItem = null }
-                    }
-                }) { Text(t("항목 삭제"), color = MaterialTheme.colorScheme.error) }
-            } },
-            confirmButton = { TextButton({
-                val l = label.trim()
-                if (l.isEmpty()) { err = "점검 항목을 입력해 주세요"; return@TextButton }
-                var o = JsonObject(c + mapOf("label" to JsonPrimitive(l), "url" to JsonPrimitive(url.trim())))
-                // 옛 assignTask — 이 배의 구성원에게만 맡길 수 있다
-                if (canWho && who != (c.s("who") ?: "")) o = Tasks.assign(boat, o, who) ?: return@TextButton
-                if (canList && lists.any { it.s("id") == lid }) o = JsonObject(o + ("list" to JsonPrimitive(lid)))
-                Store.put("checkt", o); editItem = null
-            }) { Text(t(if (isNew) "추가" else "저장")) } },
-            dismissButton = { TextButton({ editItem = null }) { Text(t("취소")) } })
+            }
+        }
         if (pickWho) PickList(t("담당자"), whoOpts(boat), who) { v -> pickWho = false; if (v != null) who = v }
         if (pickList) PickList(t("목록"), lists.map { l ->
             Opt(l.s("id") ?: "", l.s("name") ?: "", t(when (l.s("cycle")) { "w" -> "매주 초기화"; "n" -> "반복 안 함"; else -> "매일 초기화" }), tr = false) }, lid) { v ->

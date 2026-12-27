@@ -216,13 +216,13 @@ private struct ItemEdit: View {
                         ForEach(lists) { l in Text((l.s("name") ?? "") + " · " + cycName(l)).tag(l.id) }
                     }
                 }
-                if !isNew { Button(I18n.t("항목 삭제"), role: .destructive) { del() } }
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t(isNew ? "점검 항목 추가" : "점검 항목 수정"))
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t(isNew ? "추가" : "저장")) { save() } }
+            // 옛 addCheckItem · editCheckItem openForm — 맨 아래 [항목 삭제](고칠 때) [취소] [추가/저장]
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: isNew ? "추가" : "저장", onOk: { save() }, onCancel: onClose,
+                         delText: isNew ? nil : "항목 삭제", onDel: isNew ? nil : { del() })
             }
             .onAppear { label = c.s("label") ?? ""; url = c.s("url") ?? ""; who = c.s("who") ?? ""; lid = c.s("list") ?? "" }
         }
