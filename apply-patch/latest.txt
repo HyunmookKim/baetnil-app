@@ -1,8 +1,8 @@
-워크플로: 패치 붙이기 (apply-patch) #24
+워크플로: 패치 붙이기 (apply-patch) #25
 결과: success
-커밋: 743e1c7 자동검사 — 느린 서버 다시 묻기 · 로그인 화면이 다시 그려질 때 기다리기 · 내보낸 뒤 읽기가 거절인지 확인 (패치)
-시작: 2026-12-27T01:52:52Z · 끝: 2026-12-27T01:53:07Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52040688176
+커밋: 7e5841a 5.74 — 느린 인터넷에서 먼저 출발한 저장이 내보낸 회원을 되살리지 못하게 (읽고 쓰기를 한 묶음으로) (패치)
+시작: 2026-12-27T02:15:07Z · 끝: 2026-12-27T02:15:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52043044372
 
 ── 작업: apply → success
   1. Set up job → success
