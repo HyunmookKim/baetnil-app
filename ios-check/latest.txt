@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #725
+워크플로: iOS build check (ios-check) #726
 결과: success
-커밋: 83104a7 5.74 아이폰 만들어 올리기 (검사 #72 세 기기 실패 0)
-시작: 2026-12-27T06:47:17Z · 끝: 2026-12-27T06:51:38Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52070905231
+커밋: 6c0749e 새 앱: 연락처 수정 · 날씨 지점 머리줄 [취소][저장] 옛 .tab.nvL · .tab.on.nvsave (두 앱)
+시작: 2026-12-27T06:56:26Z · 끝: 2026-12-27T07:00:45Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52071813965
 
 ── 작업: build → success
   1. Set up job → success
