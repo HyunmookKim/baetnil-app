@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #713
+결과: failure
+커밋: 328e0aa 5.74 스토어용 검사 다시 (고친 뒤 · 안드로이드 15·14·13 · 아이폰 세 기기)
+시작: 2026-12-27T01:07:05Z · 끝: 2026-12-27T01:22:07Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52035817733
+
+── 작업: build → cancelled
+
