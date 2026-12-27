@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #709
+워크플로: iOS build check (ios-check) #710
 결과: success
-커밋: c1385b5 5.74 스토어용 검사 시작 (안드로이드 15·14·13 · 아이폰 세 기기)
-시작: 2026-12-27T00:48:08Z · 끝: 2026-12-27T00:53:00Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52033738423
+커밋: b5864de 스토어 심사 보내기 스크립트 · 5.74 출시 노트
+시작: 2026-12-27T00:49:33Z · 끝: 2026-12-27T00:54:17Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52033892595
 
 ── 작업: build → success
   1. Set up job → success
