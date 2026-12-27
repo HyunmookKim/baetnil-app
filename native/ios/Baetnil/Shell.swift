@@ -685,3 +685,33 @@ struct FormFoot: View {
         }.buttonStyle(.plain).disabled(!on).opacity(on ? 1 : 0.45)
     }
 }
+
+// 옛 openForm 의 pick 칸 (.fpick · .fopt) — 고를 것이 6개 미만이거나 칸이 하나뿐인 창은 단추를 다 보여 준다.
+//   .fpick{column;gap:7px}  .fopt{bg #0c1e30;border #24486c;radius 9;padding 11×13;min-height 40}
+//   .fopt b{#dfe8f2 14.5px 700}  .fopt span{#8a97a8 12px}  .fopt.on{border #4ad9ff;bg #12314a} .fopt.on b{#cfefff}
+//   opts 는 (값, 이름, 설명) — 이름 · 설명은 이미 옮긴 글로 넘긴다.
+struct FoptPick: View {
+    var label: String = ""
+    let opts: [(String, String, String)]
+    let cur: String
+    let pick: (String) -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            if !label.isEmpty { Text(I18n.t(label)).font(.bt(size: 13)).foregroundStyle(Color(hex: 0x93AABD)) }
+            ForEach(opts, id: \.0) { o in
+                let on = o.0 == cur
+                Button { pick(o.0) } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(o.1).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(Color(hex: on ? 0xCFEFFF : 0xDFE8F2))
+                        if !o.2.isEmpty { Text(o.2).font(.bt(size: 12)).foregroundStyle(Color(hex: 0x8A97A8)) }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
+                    .padding(.horizontal, 13).padding(.vertical, 11)
+                    .background(RoundedRectangle(cornerRadius: 9).fill(Color(hex: on ? 0x12314A : 0x0C1E30)))
+                    .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color(hex: on ? 0x4AD9FF : 0x24486C), lineWidth: 1))
+                    .contentShape(Rectangle())
+                }.buttonStyle(.plain)
+            }
+        }
+    }
+}

@@ -444,26 +444,18 @@ struct MvAskBox: View {
             ask.boxes.map { ("B:" + $0.id, "📦 " + ($0.s("name") ?? ""), I18n.t("이 상자 안에 넣습니다")) }
         let cur = v ?? "L:" + ask.lid
         NavigationStack {
-            List {
-                Text(I18n.tsub("{locker} 안에 상자가 있습니다.", ["locker": lname])).foregroundStyle(Sem.cur.muted)
-                ForEach(opts, id: \.0) { k, name, sub in
-                    Button { v = k } label: {
-                        HStack {
-                            Image(systemName: cur == k ? "largecircle.fill.circle" : "circle")
-                            VStack(alignment: .leading) { Text(name).fontWeight(.semibold); Text(sub).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted) }
-                        }
-                    }.buttonStyle(.plain)
-                }
+            // 옛 mvAskBox openForm — 고르기는 .fopt, 맨 아래 [취소] [추가]
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(I18n.tsub("{locker} 안에 상자가 있습니다.", ["locker": lname])).foregroundStyle(Sem.cur.muted)
+                    FoptPick(opts: opts, cur: cur) { v = $0 }
+                }.padding(16)
             }
             .navigationTitle(I18n.t("어디에 넣을까요")).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(I18n.t("추가")) { onClose(); StowMv.shared.mvDo(cur, ask.lid, items, lockers) }
-                }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: "추가", onOk: { onClose(); StowMv.shared.mvDo(cur, ask.lid, items, lockers) }, onCancel: onClose)
             }
         }
-        .presentationDetents([.medium])
     }
 }
 

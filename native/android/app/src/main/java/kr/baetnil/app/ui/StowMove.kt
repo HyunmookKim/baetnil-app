@@ -443,21 +443,13 @@ fun MvAskBox(lid: String, boxes: List<JsonObject>, items: List<JsonObject>, lock
     var v by remember { mutableStateOf("L:$lid") }
     val opts = listOf(Triple("L:$lid", t(l?.s("label") ?: ""), t("칸에 그대로 둡니다"))) +
         boxes.map { b -> Triple("B:" + b.s("id"), "📦 " + (b.s("name") ?: ""), t("이 상자 안에 넣습니다")) }
-    AlertDialog(onClose,
-        title = { Text(t("어디에 넣을까요")) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(I18n.tsub("{locker} 안에 상자가 있습니다.", mapOf("locker" to t(l?.s("label") ?: ""))), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                opts.forEach { (k, name, sub) ->
-                    Row(Modifier.fillMaxWidth().clickable { v = k }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(v == k, { v = k })
-                        Column { Text(name, fontWeight = FontWeight.SemiBold); Text(sub, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton({ onClose(); StowMv.mvDo(v, lid, items, lockers) }) { Text(t("추가")) } },
-        dismissButton = { TextButton(onClose) { Text(t("취소")) } })
+    // 옛 mvAskBox openForm — 화면 전체, 고르기는 .fopt, 맨 아래 [취소] [추가]
+    FullPane(t("어디에 넣을까요"), onClose, foot = { FormFoot("추가", { onClose(); StowMv.mvDo(v, lid, items, lockers) }, onClose) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(I18n.tsub("{locker} 안에 상자가 있습니다.", mapOf("locker" to t(l?.s("label") ?: ""))), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FoptPick("", opts.map { (k, name, sub) -> Opt(k, name, sub, tr = false) }, v) { v = it }
+        }
+    }
 }
 
 // 옛 #searchResults — 검색창 밑에 뜨는 결과 (최대 40개): 사진 · 이름 · 위치 · ×수량. 누르면 goToItem

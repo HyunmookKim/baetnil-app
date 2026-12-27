@@ -139,7 +139,8 @@ private struct ListEdit: View {
                     TextField(I18n.t("예: 출항 전 점검"), text: $name).font(.bt(size: 16))
                     if let err { Text(I18n.t(err)).font(.footnote).foregroundStyle(Sem.cur.red) }
                 }
-                Section(I18n.t("반복")) { ForEach(CK_OPTS, id: \.0) { o in opt(o) } }
+                // 옛 .fpick · .fopt — 셋을 다 보여 준다
+                Section(I18n.t("반복")) { FoptPick(opts: CK_OPTS.map { ($0.0, I18n.t($0.1), I18n.t($0.2)) }, cur: cyc) { cyc = $0 } }
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(I18n.t(isNew ? "새 체크리스트" : "체크리스트 수정"))

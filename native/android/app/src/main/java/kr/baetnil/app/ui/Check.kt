@@ -173,7 +173,7 @@ private fun ListForm(l: JsonObject, all: List<JsonObject>, lists: List<JsonObjec
             OutlinedTextField(name, { name = it; err = null }, label = { Text(t("목록 이름")) }, placeholder = { Text(t("예: 출항 전 점검")) }, singleLine = true,
                 isError = err != null, supportingText = err?.let { e -> @Composable { Text(t(e)) } }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors(),
                 modifier = Modifier.fillMaxWidth())
-            PickField("반복", CK_OPTS.map { (k, n, sub) -> Opt(k, n, sub) }, cyc) { cyc = it }
+            FoptPick("반복", CK_OPTS.map { (k, n, sub) -> Opt(k, n, sub) }, cyc) { cyc = it }
         }
     }
 }

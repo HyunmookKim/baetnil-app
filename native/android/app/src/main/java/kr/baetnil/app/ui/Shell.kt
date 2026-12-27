@@ -629,3 +629,24 @@ fun ActBox(acts: List<HeadAct>, onClose: () -> Unit) {
         }
     }
 }
+
+// 옛 openForm 의 pick 칸 (.fpick · .fopt) — 고를 것이 6개 미만이거나 칸이 하나뿐인 창은 단추를 다 보여 준다.
+//   .fpick{column;gap:7px}  .fopt{bg #0c1e30;border #24486c;radius 9;padding 11×13;min-height 40}
+//   .fopt b{#dfe8f2 14.5px 700}  .fopt span{#8a97a8 12px}  .fopt.on{border #4ad9ff;bg #12314a} .fopt.on b{#cfefff}
+@Composable
+fun FoptPick(label: String, opts: List<Opt>, cur: String, onPick: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        if (label.isNotEmpty()) Text(t(label), fontSize = 13.sp, color = androidx.compose.ui.graphics.Color(0xFF93AABD))
+        opts.forEach { o ->
+            val on = o.v == cur
+            Column(Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(9.dp))
+                .background(androidx.compose.ui.graphics.Color(if (on) 0xFF12314A else 0xFF0C1E30))
+                .border(1.dp, androidx.compose.ui.graphics.Color(if (on) 0xFF4AD9FF else 0xFF24486C), androidx.compose.foundation.shape.RoundedCornerShape(9.dp))
+                .clickable { onPick(o.v) }.padding(horizontal = 13.dp, vertical = 11.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(if (o.tr) t(o.name) else o.name, color = androidx.compose.ui.graphics.Color(if (on) 0xFFCFEFFF else 0xFFDFE8F2), fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+                if (o.sub.isNotEmpty()) Text(if (o.tr) t(o.sub) else o.sub, color = androidx.compose.ui.graphics.Color(0xFF8A97A8), fontSize = 12.sp)
+            }
+        }
+    }
+}
