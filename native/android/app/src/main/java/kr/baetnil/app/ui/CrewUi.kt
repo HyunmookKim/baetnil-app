@@ -135,6 +135,9 @@ fun RosterScreen(boatId: String, onClose: () -> Unit) {
                     if (canMem && Crew.canTouchMember(b, m.uid) && !locked) {
                         MiniBtn(t("등급")) {
                             scope.launch {
+                                // 옛 pickRank — 구성원 권한 → 이 사람을 건드릴 수 있나 → 보기 전용 → 줄 등급 (누른 사이에 바뀌었을 수 있다)
+                                if (!Perm.can(b, "members", "write")) { Say.tell(t("구성원을 관리할 권한이 없습니다")); return@launch }
+                                if (!Crew.canTouchMember(b, m.uid)) { Say.tell(t("이 사람의 등급은 바꿀 수 없습니다")); return@launch }
                                 if (!needEdit("이 사람의 등급을 변경합니다.")) return@launch
                                 if (Crew.lower(b).isEmpty()) Say.tell(t("부여할 수 있는 등급이 없습니다")) else rank = m
                             }
@@ -148,7 +151,9 @@ fun RosterScreen(boatId: String, onClose: () -> Unit) {
     }
     prof?.let { m -> ProfileView(m.uid, m.name) { prof = null } }
     if (b != null) rank?.let { m ->
-        PickList(I18n.tsub("{name}의 등급", mapOf("name" to m.name)), rankOpts(b), m.rankId) { v ->
+        // 옛 pickRank openForm — sub 「내 등급보다 낮은 등급만 지정할 수 있습니다」 · 「등급」(.fopt) · 맨 아래 [취소] [바꾸기]
+        PickPane(I18n.tsub("{name}의 등급", mapOf("name" to m.name)), "등급", rankOpts(b), m.rankId.ifEmpty { rankOpts(b).firstOrNull()?.v ?: "" },
+            okText = "바꾸기", sub = "내 등급보다 낮은 등급만 지정할 수 있습니다") { v ->
             rank = null
             if (v != null) Crew.assignRank(b, m.uid, v)?.let { Store.saveBoat(it) }
         }
@@ -477,6 +482,8 @@ fun CrewInfoRows(b: JsonObject) {
             Spacer(Modifier.weight(1f))
             if (Crew.canTouchMember(b, m.uid) && !locked) PlainButton({
                 scope.launch {
+                    // 옛 editMember — 이 사람을 건드릴 수 있나 → 보기 전용 → 줄 등급
+                    if (!Crew.canTouchMember(b, m.uid)) { Say.tell(t("이 사람의 등급은 바꿀 수 없습니다")); return@launch }
                     if (!needEdit("이 사람의 등급을 변경합니다.")) return@launch
                     if (Crew.lower(b).isEmpty()) Say.tell(t("부여할 수 있는 등급이 없습니다")) else who = m
                 }
@@ -490,23 +497,20 @@ fun CrewInfoRows(b: JsonObject) {
 @Composable
 private fun MemberEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
     var role by remember { mutableStateOf(m.rankId) }
-    FullPane(m.name, onClose, right = {
-        TextButton({
-            Crew.assignRank(b, m.uid, role)?.let { Store.saveBoat(it) }
+    val delGo: () -> Unit = {
+        crewScope.launch {
+            if (!Say.ask(I18n.tsub("'{name}' 을(를) 이 배에서 내보낼까요?", mapOf("name" to m.name)) + "\n\n" +
+                    t("상대방은 더 이상 이 배의 기록을 볼 수 없습니다."), t("내보내기"), warn = true)) return@launch
+            Crew.removeMember(b, m.uid)?.let { Store.saveBoat(it) }
             onClose()
-        }) { Text(t("저장")) }
-    }) {
-        Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        }
+    }
+    // 옛 editMember openForm — sub 「이 사람의 등급」 · 「등급」(.fopt, 칸 하나라 펼친다) · 맨 아래 [내보내기] [취소] [저장]
+    FullPane(m.name, onClose, foot = { FormFoot("저장", { Crew.assignRank(b, m.uid, role)?.let { Store.saveBoat(it) }; onClose() }, onClose,
+        delText = "내보내기", onDel = delGo) }) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(t("이 사람의 등급"), fontSize = 13.sp, color = LocalSem.current.muted)
-            PickField("등급", rankOpts(b), role) { role = it }
-            PlainButton({
-                crewScope.launch {
-                    if (!Say.ask(I18n.tsub("'{name}' 을(를) 이 배에서 내보낼까요?", mapOf("name" to m.name)) + "\n\n" +
-                            t("상대방은 더 이상 이 배의 기록을 볼 수 없습니다."), t("내보내기"), warn = true)) return@launch
-                    Crew.removeMember(b, m.uid)?.let { Store.saveBoat(it) }
-                    onClose()
-                }
-            }, Modifier.fillMaxWidth()) { Text(t("내보내기"), color = LocalSem.current.red) }
+            FoptPick("등급", rankOpts(b), role) { role = it }
         }
     }
 }

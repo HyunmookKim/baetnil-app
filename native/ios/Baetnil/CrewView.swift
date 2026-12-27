@@ -109,7 +109,9 @@ struct RosterScreen: View {
         }
         .sheet(item: $rank) { m in
             if let b = st.boats.first(where: { $0.id == boatId }) {
-                PickSheet(title: I18n.tsub("{name}의 등급", ["name": m.name]), opts: rankOpts(b), cur: m.rankId) { v in
+                // 옛 pickRank openForm — sub 「내 등급보다 낮은 등급만 지정할 수 있습니다」 · 「등급」(.fopt) · 맨 아래 [취소] [바꾸기]
+                PickPane(title: I18n.tsub("{name}의 등급", ["name": m.name]), label: "등급", opts: rankOpts(b),
+                         cur: m.rankId.isEmpty ? (rankOpts(b).first?.v ?? "") : m.rankId, okText: "바꾸기", sub: "내 등급보다 낮은 등급만 지정할 수 있습니다") { v in
                     rank = nil
                     if let v, let nb = Crew.assignRank(b, m.uid, v) { st.saveBoat(nb) }
                 }.modifier(LookRoot(theme: st.theme, size: st.size))
@@ -148,7 +150,10 @@ struct RosterScreen: View {
                     }
                     if canMem && Crew.canTouchMember(b, m.uid) && !locked {
                         Button(I18n.t("등급")) {
-                            Task {
+                            Task { @MainActor in
+                                // 옛 pickRank — 구성원 권한 → 이 사람을 건드릴 수 있나 → 보기 전용 → 줄 등급 (누른 사이에 바뀌었을 수 있다)
+                                if !Perm.can(b, "members", "write") { Say.tell(I18n.t("구성원을 관리할 권한이 없습니다")); return }
+                                if !Crew.canTouchMember(b, m.uid) { Say.tell(I18n.t("이 사람의 등급은 바꿀 수 없습니다")); return }
                                 if !(await needEdit("이 사람의 등급을 변경합니다.")) { return }
                                 if Crew.lower(b).isEmpty { Say.tell(I18n.t("부여할 수 있는 등급이 없습니다")) } else { rank = m }
                             }
@@ -575,7 +580,9 @@ struct CrewInfoRows: View {
                         Spacer()
                         if Crew.canTouchMember(b, m.uid) && !locked {
                             Button(I18n.t("등급")) {
-                                Task {
+                                Task { @MainActor in
+                                    // 옛 editMember — 이 사람을 건드릴 수 있나 → 보기 전용 → 줄 등급
+                                    if !Crew.canTouchMember(b, m.uid) { Say.tell(I18n.t("이 사람의 등급은 바꿀 수 없습니다")); return }
                                     if !(await needEdit("이 사람의 등급을 변경합니다.")) { return }
                                     if Crew.lower(b).isEmpty { Say.tell(I18n.t("부여할 수 있는 등급이 없습니다")) } else { who = m }
                                 }
@@ -599,10 +606,20 @@ private struct MemberEdit: View {
     @State private var role = ""
     var body: some View {
         NavigationStack {
+            // 옛 editMember openForm — sub 「이 사람의 등급」 · 「등급」(.fopt, 칸 하나라 펼친다) · 맨 아래 [내보내기] [취소] [저장]
             Form {
                 Text(I18n.t("이 사람의 등급")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                PickField(label: "등급", opts: rankOpts(b), cur: role) { role = $0 }
-                Button {
+                FoptPick(label: "등급", opts: rankOpts(b).map { ($0.v, $0.name, $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, cur: role) { role = $0 }
+                    .listRowBackground(Color.clear)
+            }
+            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            .navigationTitle(m.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FormFoot(okText: "저장", onOk: {
+                    if let nb = Crew.assignRank(b, m.uid, role) { Store.shared.saveBoat(nb) }
+                    onClose()
+                }, onCancel: { onClose() }, delText: "내보내기", onDel: {
                     let uid = m.uid
                     let name = m.name
                     Task { @MainActor in
@@ -611,19 +628,7 @@ private struct MemberEdit: View {
                         if let nb = Crew.removeMember(b, uid) { Store.shared.saveBoat(nb) }
                         onClose()
                     }
-                } label: { Text(I18n.t("내보내기")).foregroundStyle(Sem.cur.red).frame(maxWidth: .infinity) }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
-            .navigationTitle(m.name)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onClose() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(I18n.t("저장")) {
-                        if let nb = Crew.assignRank(b, m.uid, role) { Store.shared.saveBoat(nb) }
-                        onClose()
-                    }
-                }
+                })
             }
         }
         .onAppear { if role.isEmpty { role = m.rankId } }
