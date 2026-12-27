@@ -676,26 +676,9 @@ private fun SpotComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
             }, Modifier.fillMaxWidth(), minLines = 4,
                 label = { Text(t("내용")) }, placeholder = { Text(t("언제 다녀오셨는지도 함께 입력해 주시면 좋습니다")) }, isError = err.isNotEmpty(),
                 supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+            // 옛 openForm 의 photos 칸 (label 「사진」 · 64 썸네일 · 번호 · ✕ · 「아직 사진이 없습니다」 · [+ 사진 추가])
             Text(t("사진"), color = sem.muted, fontSize = 13.sp)
-            shots.forEachIndexed { i, u ->
-                Box {
-                    PhotoImg(u, Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)), want = 800, crop = false)
-                    TextButton({ shots = shots.filterIndexed { j, _ -> j != i } }, Modifier.align(Alignment.TopEnd)) { Text("✕") }
-                }
-            }
-            if (shots.size < Berth.CMT_PH_MAX) Box {
-                PlainButton({ photoMenu = true }) { Text(I18n.tsub("+ 사진 추가 ({n}장)", mapOf("n" to shots.size))) }
-                DropdownMenu(photoMenu, { photoMenu = false }) {
-                    DropdownMenuItem({ Text(t("촬영")) }, {
-                        photoMenu = false
-                        pk.cam()
-                    })
-                    DropdownMenuItem({ Text(t("앨범")) }, {
-                        photoMenu = false
-                        pk.album()
-                    })
-                }
-            }
+            FormPhotos(shots, pk, canAdd = shots.size < Berth.CMT_PH_MAX) { i -> shots = shots.filterIndexed { j, _ -> j != i } }
             if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
         }
     }

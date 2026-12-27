@@ -647,16 +647,9 @@ private struct BerthCmtForm: View {
                     TextField(I18n.t("언제 다녀오셨는지도 함께 입력해 주시면 좋습니다"), text: $text, axis: .vertical).lineLimit(4...12)
                         .font(.bt(size: 16)).textFieldStyle(.oldBox)
                     if !err.isEmpty { Text(err).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
+                    // 옛 openForm 의 photos 칸 (label 「사진」 · 64 썸네일 · 번호 · ✕ · 「아직 사진이 없습니다」 · [+ 사진 추가])
                     Text(I18n.t("사진")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    ForEach(Array(shots.enumerated()), id: \.offset) { it in
-                        ZStack(alignment: .topTrailing) {
-                            PhotoImg(src: it.element, want: 800, crop: false).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 8))
-                            Button("✕") { shots.remove(at: it.offset) }.buttonStyle(.mr).padding(6)
-                        }
-                    }
-                    if shots.count < Berth.CMT_PH_MAX {
-                        Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": shots.count])) { photoMenu = true }.buttonStyle(.mr)
-                    }
+                    FormPhotos(list: shots, canAdd: shots.count < Berth.CMT_PH_MAX, onFiles: { take($0) }, onDel: { i in if shots.indices.contains(i) { shots.remove(at: i) } })
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                 }.padding(16)
             }

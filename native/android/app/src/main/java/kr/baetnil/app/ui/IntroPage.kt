@@ -124,17 +124,9 @@ private fun IntroText(onClose: () -> Unit, onOk: (List<JsonObject>) -> Unit) {
                 textStyle = LocalTextStyle.current.copy(fontSize = 16.sp),
                 placeholder = { Text(t("배 소개, 연혁, 자랑거리 (사진과 함께 복사해 붙여넣어도 됩니다)")) },
                 isError = err.isNotEmpty(), supportingText = if (err.isNotEmpty()) ({ Text(err) }) else null, shape = OldFieldShape, colors = oldFieldColors())
+            // 옛 openForm 의 photos 칸 (label 「사진」 · 64 썸네일 · 번호 · ✕ · 「아직 사진이 없습니다」 · [+ 사진 추가])
             Text(t("사진"), fontSize = 13.sp, color = sem.muted)
-            photos.forEachIndexed { i, u ->
-                Column {
-                    Blocks(listOf(buildJsonObject { put("t", "photo"); put("v", u) }))
-                    TextButton({ photos.removeAt(i) }) { Text(t("삭제"), color = sem.red) }
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlainButton({ picker.cam() }) { Text(t("촬영")) }
-                PlainButton({ picker.album() }) { Text(t("앨범")) }
-            }
+            FormPhotos(photos, picker) { i -> photos.removeAt(i) }
             if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
             Spacer(Modifier.height(40.dp))
         }

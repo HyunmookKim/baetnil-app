@@ -229,3 +229,44 @@ private fun VBtn(txt: String, m: Modifier, on: () -> Unit) {
     Box(m.size(48.dp).clip(CircleShape).background(Color(0x14FFFFFF)).border(1.dp, Color(0x30FFFFFF), CircleShape).clickable { on() },
         contentAlignment = Alignment.Center) { Text(txt, color = Color.White, fontSize = 26.sp) }
 }
+
+/** 옛 openForm 의 photos 칸 (renderFormPhotos · formPhotoPick) — 64×64 썸네일(모서리 8 · 테두리 #2a5a8a),
+ *  왼쪽 아래 번호(.fphotn #1e4060 · #c8dff0 11px), 오른쪽 위 ✕(.fphotox 20 · #a33), 없으면 「아직 사진이 없습니다」(.fhint),
+ *  그 밑 칩 [+ 사진 추가](.fchip #12283e · 테두리 #24486c · #9ed0f5 12px · 모서리 14). 칩을 누르면 촬영 · 앨범. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun FormPhotos(list: List<String>, pk: Picker, canAdd: Boolean = true, onDel: (Int) -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    var view by remember { mutableStateOf<Int?>(null) }
+    var menu by remember { mutableStateOf(false) }
+    view?.let { PhotoViewer(list, it) { view = null } }
+    Column {
+        if (list.isEmpty()) Text(t("아직 사진이 없습니다"), fontSize = 12.sp, color = OldColor.of(0x8AA0B4, look), modifier = Modifier.padding(top = 7.dp))
+        else FlowRow {
+            list.forEachIndexed { i, p ->
+                Box(Modifier.padding(top = 4.dp, end = 6.dp, start = 4.dp, bottom = 4.dp)) {
+                    PhotoImg(p, Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)).border(1.dp, OldColor.of(0x2A5A8A, look), RoundedCornerShape(8.dp))
+                        .clickable { view = i }, want = 128)
+                    Box(Modifier.align(Alignment.BottomStart).offset((-4).dp, 4.dp).heightIn(min = 18.dp).widthIn(min = 18.dp)
+                        .clip(RoundedCornerShape(9.dp)).background(OldColor.of(0x1E4060, look)).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                        Text((i + 1).toString(), fontSize = 11.sp, color = OldColor.of(0xC8DFF0, look))
+                    }
+                    Box(Modifier.align(Alignment.TopEnd).offset(6.dp, (-6).dp).size(20.dp).clip(CircleShape).background(Color(0xFFAA3333))
+                        .clickable { onDel(i) }, contentAlignment = Alignment.Center) {
+                        Text("✕", fontSize = 12.sp, color = Color.White)
+                    }
+                }
+            }
+        }
+        if (canAdd) Box(Modifier.padding(top = 7.dp)) {
+            Box(Modifier.clip(RoundedCornerShape(14.dp)).background(OldColor.of(0x12283E, look)).border(1.dp, OldColor.of(0x24486C, look), RoundedCornerShape(14.dp))
+                .clickable { menu = true }.padding(horizontal = 11.dp, vertical = 5.dp)) {
+                Text(t("+ 사진 추가"), fontSize = 12.sp, color = OldColor.of(0x9ED0F5, look))
+            }
+            DropdownMenu(menu, { menu = false }) {
+                DropdownMenuItem({ Text(t("촬영")) }, { menu = false; pk.cam() })
+                DropdownMenuItem({ Text(t("앨범")) }, { menu = false; pk.album() })
+            }
+        }
+    }
+}

@@ -234,3 +234,75 @@ struct PhotoViewer: View {
 
 /// 기록 창의 사진 — 창이 열려 있나 · 저장하고 닫았나 (옛 앱 창은 고치는 그대로 저장됐다)
 @MainActor final class PhotoLive { var open = true; var saved = false }
+
+/// 옛 openForm 의 photos 칸 (renderFormPhotos · formPhotoPick) — 64×64 썸네일(모서리 8 · 테두리 #2a5a8a),
+/// 왼쪽 아래 번호(.fphotn #1e4060 · #c8dff0 11px), 오른쪽 위 ✕(.fphotox 20 · #a33), 없으면 「아직 사진이 없습니다」(.fhint),
+/// 그 밑 칩 [+ 사진 추가](.fchip #12283e · 테두리 #24486c · #9ed0f5 12px · 모서리 14). 칩을 누르면 촬영 · 앨범. 안드로이드 FormPhotos 와 같다.
+struct FormPhotos: View {
+    let list: [String]
+    var canAdd = true
+    let onFiles: ([Data]) -> Void
+    let onDel: (Int) -> Void
+    @State private var menu = false
+    @State private var cam = false
+    @State private var album = false
+    @State private var items: [PhotosPickerItem] = []
+    @State private var view: ViewAt?
+    var body: some View {
+        let look = Store.shared.theme
+        VStack(alignment: .leading, spacing: 0) {
+            if list.isEmpty {
+                Text(I18n.t("아직 사진이 없습니다")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.top, 7)
+            } else {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 74), alignment: .leading)], alignment: .leading, spacing: 8) {
+                    ForEach(Array(list.enumerated()), id: \.offset) { i, p in
+                        ZStack {
+                            PhotoImg(src: p, want: 128).frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 8))
+                                .overlay(RoundedRectangle(cornerRadius: 8).stroke(OldColor.of(0x2A5A8A, look), lineWidth: 1))
+                                .onTapGesture { view = ViewAt(id: i) }
+                            Text(String(i + 1)).font(.bt(size: 11)).foregroundStyle(OldColor.of(0xC8DFF0, look))
+                                .padding(.horizontal, 4).frame(minWidth: 18, minHeight: 18)
+                                .background(OldColor.of(0x1E4060, look), in: Capsule())
+                                .frame(width: 64, height: 64, alignment: .bottomLeading).offset(x: -4, y: 4)
+                            Button { onDel(i) } label: {
+                                Text("✕").font(.bt(size: 12)).foregroundStyle(.white).frame(width: 20, height: 20)
+                                    .background(Color(hex: 0xAA3333), in: Circle())
+                            }.buttonStyle(.plain)
+                                .frame(width: 64, height: 64, alignment: .topTrailing).offset(x: 6, y: -6)
+                        }.padding(.top, 4).padding(.trailing, 6)
+                    }
+                }
+            }
+            if canAdd {
+                Button { menu = true } label: {
+                    Text(I18n.t("+ 사진 추가")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x9ED0F5, look))
+                        .padding(.horizontal, 11).padding(.vertical, 5)
+                        .background(OldColor.of(0x12283E, look), in: RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(OldColor.of(0x24486C, look), lineWidth: 1))
+                }.buttonStyle(.plain).padding(.top, 7)
+            }
+        }
+        .confirmationDialog(I18n.t("+ 사진 추가"), isPresented: $menu) {
+            Button(I18n.t("촬영")) { cam = true }
+            Button(I18n.t("앨범")) { album = true }
+        }
+        .fullScreenCover(isPresented: $cam) {
+            CameraPick { d in
+                cam = false
+                if let d { onFiles([d]) }
+            }.ignoresSafeArea()
+        }
+        .photosPicker(isPresented: $album, selection: $items, matching: .images)
+        .onChange(of: items) { l in
+            guard !l.isEmpty else { return }
+            items = []
+            Task {
+                var out: [Data] = []; var bad = false
+                for it in l { if let d = try? await it.loadTransferable(type: Data.self) { out.append(d) } else { bad = true } }
+                if bad { Say.tell(I18n.t("사진을 불러오지 못했습니다"), kind: "bad") }
+                if !out.isEmpty { onFiles(out) }
+            }
+        }
+        .fullScreenCover(item: $view) { v in PhotoViewer(list: list, start: v.id) { view = nil } }
+    }
+}
