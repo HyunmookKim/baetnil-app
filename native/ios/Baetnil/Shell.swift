@@ -708,6 +708,7 @@ struct FField: View {
     let label: String
     @Binding var v: String
     var ph = ""; var multi = false; var rows = 3; var err = ""; var num = false; var max = 0
+    var url = false          // 링크 칸 — 주소 자판 · 첫 글자 대문자 안 함
     @FocusState private var on: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -719,7 +720,8 @@ struct FField: View {
                     TextField("", text: $v, axis: .vertical).lineLimit(rows...Swift.max(rows, 12))
                         .font(.bt(size: 16)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme)).tint(OldColor.of(0xDFE8F2, Store.shared.theme)).focused($on)
                 } else {
-                    TextField("", text: $v).keyboardType(num ? .decimalPad : .default)
+                    TextField("", text: $v).keyboardType(num ? .decimalPad : (url ? .URL : .default))
+                        .textInputAutocapitalization(url ? .never : .sentences).autocorrectionDisabled(url)
                         .font(.bt(size: 16)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme)).tint(OldColor.of(0xDFE8F2, Store.shared.theme)).focused($on)
                 }
             }

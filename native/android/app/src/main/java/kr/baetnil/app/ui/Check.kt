@@ -119,13 +119,13 @@ fun Check() {
                     } }
         FullPane(t(if (isNew) "점검 항목 추가" else "점검 항목 수정"), { editItem = null },
             foot = { FormFoot(if (isNew) "추가" else "저장", okGo, { editItem = null }, delText = if (!isNew) "항목 삭제" else null, onDel = if (!isNew) delGo else null) }) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (isNew) Text(t("링크를 넣어 두면 항목에서 바로 열 수 있습니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedTextField(label, { label = it; err = null }, label = { Text(t("점검 항목")) }, placeholder = { Text(t("예: 연료 잔량 확인")) },
-                    singleLine = true, isError = err != null, supportingText = err?.let { e -> @Composable { Text(t(e)) } }, shape = OldFieldShape, colors = oldFieldColors())
-                OutlinedTextField(url, { url = it }, label = { Text(t("링크 (없으면 비워 두세요)")) }, placeholder = { Text("https://") }, singleLine = true, shape = OldFieldShape, colors = oldFieldColors())
+            // 옛 #formBody — #formSub · .frow
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                if (isNew) FormSub("링크를 넣어 두면 항목에서 바로 열 수 있습니다")
+                FField("점검 항목", label, { label = it; err = null }, ph = "예: 연료 잔량 확인", err = err?.let { t(it) } ?: "")
+                FField("링크 (없으면 비워 두세요)", url, { url = it }, ph = "https://", phRaw = true)
                 // 옛 editCheckItem 의 「담당자」 · 「목록」 pick 칸 — 6개 밑이면 .fopt 를 펼치고, 그 이상이면 접어 둔다
-                if (canWho) FormPick("담당자", whoOpts(boat), who) { who = it }
+                if (canWho) { FormPick("담당자", whoOpts(boat), who) { who = it }; Spacer(Modifier.height(13.dp)) }
                 if (canList) FormPick("목록", lists.map { l ->
                     Opt(l.s("id") ?: "", l.s("name") ?: "", when (l.s("cycle")) { "w" -> "매주 초기화"; "n" -> "반복 안 함"; else -> "매일 초기화" }, tr = false) }, lid) { lid = it }
             }
@@ -164,11 +164,10 @@ private fun ListForm(l: JsonObject, all: List<JsonObject>, lists: List<JsonObjec
     }
     FullPane(t(if (isNew) "새 체크리스트" else "체크리스트 수정"), { onDone(null) },
         foot = { FormFoot(if (isNew) "만들기" else "저장", okGo, { onDone(null) }, delText = if (!isNew) "목록 삭제" else null, onDel = if (!isNew) ({ del(); Unit }) else null) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (isNew) Text(t("출항 전, 입항 후처럼 상황별로 나눠 두면 찾기 쉽습니다"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(name, { name = it; err = null }, label = { Text(t("목록 이름")) }, placeholder = { Text(t("예: 출항 전 점검")) }, singleLine = true,
-                isError = err != null, supportingText = err?.let { e -> @Composable { Text(t(e)) } }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors(),
-                modifier = Modifier.fillMaxWidth())
+        // 옛 #formBody — #formSub · .frow
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            if (isNew) FormSub("출항 전, 입항 후처럼 상황별로 나눠 두면 찾기 쉽습니다")
+            FField("목록 이름", name, { name = it; err = null }, ph = "예: 출항 전 점검", err = err?.let { t(it) } ?: "")
             FoptPick("반복", CK_OPTS.map { (k, n, sub) -> Opt(k, n, sub) }, cyc) { cyc = it }
         }
     }

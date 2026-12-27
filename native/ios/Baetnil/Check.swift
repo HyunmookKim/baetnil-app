@@ -133,16 +133,13 @@ private struct ListEdit: View {
     }
     var body: some View {
         NavigationStack {
-            Form {
-                if isNew { Text(I18n.t("출항 전, 입항 후처럼 상황별로 나눠 두면 찾기 쉽습니다")).font(.footnote).foregroundStyle(Sem.cur.muted) }
-                Section(I18n.t("목록 이름")) {
-                    TextField(I18n.t("예: 출항 전 점검"), text: $name).font(.bt(size: 16))
-                    if let err { Text(I18n.t(err)).font(.footnote).foregroundStyle(Sem.cur.red) }
-                }
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                if isNew { FormSub(text: "출항 전, 입항 후처럼 상황별로 나눠 두면 찾기 쉽습니다") }
+                FField(label: "목록 이름", v: $name, ph: "예: 출항 전 점검", err: err.map { I18n.t($0) } ?? "")
                 // 옛 .fpick · .fopt — 셋을 다 보여 준다
-                Section(I18n.t("반복")) { FoptPick(opts: CK_OPTS.map { ($0.0, I18n.t($0.1), I18n.t($0.2)) }, cur: cyc) { cyc = $0 } }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+                FoptPick(label: "반복", opts: CK_OPTS.map { ($0.0, I18n.t($0.1), I18n.t($0.2)) }, cur: cyc) { cyc = $0 }
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t(isNew ? "새 체크리스트" : "체크리스트 수정"))
             // 옛 addCheckList · editCheckList openForm — 맨 아래 [목록 삭제](고칠 때) [취소] [만들기/저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -197,26 +194,20 @@ private struct ItemEdit: View {
     }
     var body: some View {
         NavigationStack {
-            Form {
-                if isNew { Text(I18n.t("링크를 넣어 두면 항목에서 바로 열 수 있습니다")).font(.footnote).foregroundStyle(Sem.cur.muted) }
-                Section(I18n.t("점검 항목")) {
-                    TextField(I18n.t("예: 연료 잔량 확인"), text: $label).font(.bt(size: 16))
-                    if let err { Text(I18n.t(err)).font(.footnote).foregroundStyle(Sem.cur.red) }
-                }
-                Section(I18n.t("링크 (없으면 비워 두세요)")) {
-                    TextField("https://", text: $url).font(.bt(size: 16)).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
-                }
+            // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
+            ScrollView { VStack(alignment: .leading, spacing: 0) {
+                if isNew { FormSub(text: "링크를 넣어 두면 항목에서 바로 열 수 있습니다") }
+                FField(label: "점검 항목", v: $label, ph: "예: 연료 잔량 확인", err: err.map { I18n.t($0) } ?? "")
+                FField(label: "링크 (없으면 비워 두세요)", v: $url, ph: "https://", url: true)
                 // 옛 editCheckItem 의 「담당자」 · 「목록」 pick 칸 — 6개 밑이면 .fopt 를 펼치고, 그 이상이면 접어 둔다
                 if canWho {
                     FormPick(label: "담당자", opts: [GOpt(v: "", name: "없음", sub: "담당자 없음")] + Crew.rows(st.boat).map { GOpt(v: $0.uid, name: $0.name, sub: $0.rankName, tr: false) },
-                             cur: who) { who = $0 }.listRowBackground(Color.clear)
+                             cur: who) { who = $0 }.padding(.bottom, 13)
                 }
                 if canList {
                     FormPick(label: "목록", opts: lists.map { GOpt(v: $0.id, name: $0.s("name") ?? "", sub: cycName($0), tr: false) }, cur: lid) { lid = $0 }
-                        .listRowBackground(Color.clear)
                 }
-            }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
+            }.padding(.horizontal, 16).padding(.vertical, 12) }
             .navigationTitle(I18n.t(isNew ? "점검 항목 추가" : "점검 항목 수정"))
             // 옛 addCheckItem · editCheckItem openForm — 맨 아래 [항목 삭제](고칠 때) [취소] [추가/저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {
