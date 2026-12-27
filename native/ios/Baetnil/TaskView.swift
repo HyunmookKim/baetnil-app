@@ -29,11 +29,13 @@ struct TaskRow: View {
             Text(I18n.t("담당")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
             Text(who.isEmpty ? I18n.t("없음") : Tasks.ownerName(st.boat, who)).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
             if Perm.can(st.boat, "task", "write") {
-                Button(I18n.t("담당자 지정")) { pick = true }.buttonStyle(.mr)
+                // 옛 pickAssignee — 누를 때 권한을 다시 본다
+                Button(I18n.t("담당자 지정")) { if Perm.can(st.boat, "task", "write") { pick = true } else { Say.tell(I18n.t("할 일을 배정할 권한이 없습니다")) } }.buttonStyle(.mr)
             }
         }
         .sheet(isPresented: $pick) {
-            PickSheet(title: (o.s("name") ?? "").isEmpty ? I18n.t("정기점검") : o.s("name")!, opts: whoOpts(st.boat), cur: who) { v in
+            // 옛 pickAssignee openForm — sub 「담당자」 · 칸 하나(「담당」 .fopt) · 맨 아래 [취소] [담당자 지정]
+            PickPane(title: (o.s("name") ?? "").isEmpty ? I18n.t("정기점검") : o.s("name")!, label: "담당", opts: whoOpts(st.boat), cur: who, okText: "담당자 지정", sub: "담당자") { v in
                 pick = false
                 // 옛 앱 assignTask — 고르면 바로 저장한다 (saveMR)
                 if let v, let nb = Tasks.assign(st.boat, o, v) {

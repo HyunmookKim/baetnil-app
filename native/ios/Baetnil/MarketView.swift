@@ -91,8 +91,7 @@ struct MarketView: View {
         .task(id: q) { await findNow() }
         .fullScreenCover(item: $open) { o in
             MarketOpenView(m0: o.m, onClose: { open = nil }, onEdit: { m in
-                open = nil
-                write = MEdit(m: m)
+                Task { @MainActor in await newItem(m) }
             })
         }
         .fullScreenCover(item: $write) { w in
@@ -177,7 +176,7 @@ struct MarketView: View {
         if got { ListFootV(k: "market") { Task { await Market.more() } } }
         MarketNotice()
     }
-    private func newItem() async {
+    private func newItem(_ m: J? = nil) async {
         if !(await needEdit("장터에 물건을 올리거나 수정합니다.")) { return }
         if Me.uid().isEmpty {
             Say.tell(I18n.t("로그인해야 올릴 수 있습니다"))
@@ -187,7 +186,12 @@ struct MarketView: View {
             Say.tell(Bans.notice())
             return
         }
-        write = MEdit(m: nil)
+        // 옛 writeItem(id) — 고치는 것이면 작성자 · 운영자만 (같은 문을 쓴다: 보기 전용 → 로그인 → 차단 → 권한)
+        if let m {
+            if !Market.canEdit(m) { Say.tell(I18n.t("작성자와 운영자만 수정할 수 있습니다")); return }
+            open = nil
+        }
+        write = MEdit(m: m)
     }
 }
 

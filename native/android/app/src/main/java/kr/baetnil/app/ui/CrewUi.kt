@@ -126,7 +126,11 @@ fun RosterScreen(boatId: String, onClose: () -> Unit) {
                     // ★ 4.137 — 명부에서 그 사람 소개를 연다. 여기가 사람을 만나는 자리다.
                     MiniBtn(t("소개@@남")) { prof = m }
                     if (editD && !locked) MiniBtn(t("기록@@회비"), blu = true) {
-                        scope.launch { if (needEdit("회비 설정을 바꿉니다.")) edit = m }
+                        scope.launch {
+                            // 옛 editRoster — 권한부터 본다 (누른 사이에 바뀌었을 수 있다)
+                            if (!Perm.can(boats.firstOrNull { it.s("id") == boatId }, "dues", "write")) { Say.tell(t("기록할 권한이 없습니다")); return@launch }
+                            if (needEdit("회비 설정을 바꿉니다.")) edit = m
+                        }
                     }
                     if (canMem && Crew.canTouchMember(b, m.uid) && !locked) {
                         MiniBtn(t("등급")) {

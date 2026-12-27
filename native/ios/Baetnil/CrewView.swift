@@ -139,7 +139,11 @@ struct RosterScreen: View {
                     Button(I18n.t("소개@@남")) { prof = m }.buttonStyle(MiniStyle())
                     if editD && !locked {
                         Button(I18n.t("기록@@회비")) {
-                            Task { if await needEdit("회비 설정을 바꿉니다.") { edit = m } }
+                            Task { @MainActor in
+                                // 옛 editRoster — 권한부터 본다 (누른 사이에 바뀌었을 수 있다)
+                                if !Perm.can(st.boats.first(where: { $0.id == boatId }), "dues", "write") { Say.tell(I18n.t("기록할 권한이 없습니다")); return }
+                                if await needEdit("회비 설정을 바꿉니다.") { edit = m }
+                            }
                         }.buttonStyle(MiniStyle(blu: true))
                     }
                     if canMem && Crew.canTouchMember(b, m.uid) && !locked {

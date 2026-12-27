@@ -653,10 +653,11 @@ fun FoptPick(label: String, opts: List<Opt>, cur: String, onPick: (String) -> Un
 
 // 옛 openForm({ fields: [하나뿐인 pick] }) — 장비 · 계통 고르기처럼 칸이 하나뿐인 창. 접지 않고 .fopt 를 다 보이고, 맨 아래 [취소] [okText]
 @Composable
-fun PickPane(title: String, label: String, opts: List<Opt>, cur: String, okText: String = "선택", onDone: (String?) -> Unit) {
+fun PickPane(title: String, label: String, opts: List<Opt>, cur: String, okText: String = "선택", sub: String = "", onDone: (String?) -> Unit) {
     var v by remember { mutableStateOf(cur) }
     FullPane(title, { onDone(null) }, foot = { FormFoot(okText, { onDone(v) }, { onDone(null) }) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (sub.isNotEmpty()) Text(t(sub), fontSize = 13.sp, color = androidx.compose.ui.graphics.Color(0xFF93AABD))   // 옛 #formSub
             FoptPick(label, opts, v) { v = it }
         }
     }

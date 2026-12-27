@@ -168,7 +168,7 @@ struct NewsView: View {
         .task(id: sub) { if sub == "sr" { await nw.loadAdmin(); await nw.loadSeries() } }
         .fullScreenCover(item: Binding(get: { open.map { OpenJ(j: $0) } }, set: { open = $0?.j })) { o in
             SeriesView(x: o.j, rows: nw.series ?? [], onOpen: { open = $0 },
-                       onEdit: nw.canEditSeries(o.j) && !st.locked ? { Task { @MainActor in if await needEdit("연재 글을 올리거나 수정합니다.") {
+                       onEdit: nw.canEditSeries(o.j) && !st.locked ? { Task { @MainActor in if await seriesGate(o.j) {
                            // 보던 글 창이 다 닫힌 뒤에 쓰는 창을 연다 (두 창을 한꺼번에 바꾸면 아이폰이 둘째 창을 안 연다)
                            open = nil; try? await Task.sleep(nanoseconds: 450_000_000); write = SWOpen(x: o.j) } } } : nil,
                        onDel: nw.canDelSeries(o.j) && !st.locked ? { Task { @MainActor in if await seriesDelUI(o.j) { open = nil } } } : nil,
@@ -183,7 +183,7 @@ struct NewsView: View {
         }
         // 연재자면 떠 있는 「+ 연재 글 올리기」 — 옛 앱 fabActs: newsSub === 'sr' && canSeries() (보기 전용이면 없다)
         .fabActs(!st.locked && sub == "sr" && nw.admin != nil && nw.canSeries() ? [FabAct(label: "+ 연재 글 올리기") {
-            Task { @MainActor in if await needEdit("연재 글을 올리거나 수정합니다.") { write = SWOpen(x: nil) } }
+            Task { @MainActor in if await seriesGate(nil) { write = SWOpen(x: nil) } }
         }] : [])
         .fullScreenCover(isPresented: $cats) {
             NavigationStack { NotiCatsScreen { cats = false } }
@@ -645,4 +645,12 @@ struct WxAlertBox: View {
             }
         }
     }
+}
+
+// 옛 writeSeries 의 문 — 보기 전용(guardEdit) → 연재 권한 → 남이 올린 연재는 못 고친다
+@MainActor private func seriesGate(_ x: J?) async -> Bool {
+    if !(await needEdit("연재 글을 올리거나 수정합니다.")) { return false }
+    if !News.shared.canSeries() { Say.tell(I18n.t("연재 글을 올릴 권한이 없습니다")); return false }
+    if let x, !News.shared.canEditSeries(x) { Say.tell(I18n.t("다른 사람이 올린 연재는 수정할 수 없습니다.\n\n작성자만 수정할 수 있습니다.")); return false }
+    return true
 }

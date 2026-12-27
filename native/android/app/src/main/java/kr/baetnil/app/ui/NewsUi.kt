@@ -107,7 +107,7 @@ fun NewsScreen() {
 
     // 연재자면 떠 있는 「+ 연재 글 올리기」 — 옛 앱 fabActs: newsSub === 'sr' && canSeries() (보기 전용이면 없다)
     val lockedNow by Store.locked.collectAsState()
-    FabActs(if (!lockedNow && sub == "sr" && adm != null && News.canSeries()) listOf("+ 연재 글 올리기" to { write = SW(null) }) else emptyList())
+    FabActs(if (!lockedNow && sub == "sr" && adm != null && News.canSeries()) listOf("+ 연재 글 올리기" to { scope.launch { if (seriesGate(null)) write = SW(null) } }) else emptyList())
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
@@ -177,7 +177,7 @@ fun NewsScreen() {
     }
     open?.let { x ->
         SeriesView(x, series ?: emptyList(), look, onOpen = { open = it },
-            onEdit = if (News.canEditSeries(x) && !lockedNow) ({ scope.launch { if (needEdit("연재 글을 올리거나 수정합니다.")) write = SW(x) } }) else null,
+            onEdit = if (News.canEditSeries(x) && !lockedNow) ({ scope.launch { if (seriesGate(x)) write = SW(x) } }) else null,
             onDel = if (News.canDelSeries(x) && !lockedNow) ({ scope.launch { if (seriesDelUI(x)) open = null } }) else null) { open = null }
     }
     write?.let { w ->
@@ -510,4 +510,12 @@ fun WxAlertBox(la: Double?, lo: Double?, boat: JsonObject?) {
             }
         }
     }
+}
+
+// 옛 writeSeries 의 문 — 보기 전용(guardEdit) → 연재 권한 → 남이 올린 연재는 못 고친다
+private suspend fun seriesGate(x: JsonObject?): Boolean {
+    if (!needEdit("연재 글을 올리거나 수정합니다.")) return false
+    if (!News.canSeries()) { Say.tell(t("연재 글을 올릴 권한이 없습니다")); return false }
+    if (x != null && !News.canEditSeries(x)) { Say.tell(t("다른 사람이 올린 연재는 수정할 수 없습니다.\n\n작성자만 수정할 수 있습니다.")); return false }
+    return true
 }

@@ -41,10 +41,12 @@ fun TaskRow(o: JsonObject, set: (JsonObject) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(t("담당"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(if (who.isNotEmpty()) Tasks.ownerName(boat, who) else t("없음"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-        if (Perm.can(boat, "task", "write")) PlainButton({ pick = true }) { Text(t("담당자 지정")) }
+        // 옛 pickAssignee — 누를 때 권한을 다시 본다
+        if (Perm.can(boat, "task", "write")) PlainButton({ if (Perm.can(boat, "task", "write")) pick = true else Say.tell(t("할 일을 배정할 권한이 없습니다")) }) { Text(t("담당자 지정")) }
     }
     if (pick) {
-        PickList(o.s("name")?.ifEmpty { null } ?: t("정기점검"), whoOpts(boat), who) { v ->
+        // 옛 pickAssignee openForm — sub 「담당자」 · 칸 하나(「담당」 .fopt) · 맨 아래 [취소] [담당자 지정]
+        PickPane(o.s("name")?.ifEmpty { null } ?: t("정기점검"), "담당", whoOpts(boat), who, okText = "담당자 지정", sub = "담당자") { v ->
             pick = false
             if (v != null) {
                 // 옛 앱 assignTask — 고르면 바로 저장한다 (saveMR)

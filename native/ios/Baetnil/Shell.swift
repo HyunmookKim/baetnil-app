@@ -745,11 +745,13 @@ struct PickPane: View {
     let opts: [GOpt]
     let cur: String
     var okText: String = "선택"
+    var sub: String = ""
     let done: (String?) -> Void
     @State private var v: String? = nil
     var body: some View {
         NavigationStack {
             ScrollView {
+                if !sub.isEmpty { Text(I18n.t(sub)).font(.bt(size: 13)).foregroundStyle(Color(hex: 0x93AABD)).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 8) }   // 옛 #formSub
                 FoptPick(label: label, opts: opts.map { ($0.v, $0.tr ? I18n.t($0.name) : $0.name, $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, cur: v ?? cur) { v = $0 }
                     .padding(16)
             }

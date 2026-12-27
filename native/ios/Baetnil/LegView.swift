@@ -576,8 +576,12 @@ struct LogsBox: View {
                     } else if !(g.s("text") ?? "").isEmpty { Text(g.s("text") ?? "").fontWeight(.bold) }
                     // 날씨 · 좌표 줄 (옛 wxLine · posLine 의 log: 갈래)
                     LegBox(o: o, slot: slot, edit: edit, set: set)
-                    if let p = Leg.pos(o, slot) {
-                        HStack { Spacer(); Button(I18n.t("지도에서 보기")) { VoyMapGo.shared.want = .init(key: slot, lat: p.0, lon: p.1) }.buttonStyle(.mr) }
+                    if Leg.pos(o, slot) != nil {
+                        // 옛 logShowOnMap — 누를 때 위치를 다시 본다. 없으면 「이 기록에는 위치가 없습니다.」
+                        HStack { Spacer(); Button(I18n.t("지도에서 보기")) {
+                            if let p = Leg.pos(o, slot) { VoyMapGo.shared.want = .init(key: slot, lat: p.0, lon: p.1) }
+                            else { Say.tell(I18n.t("이 기록에는 위치가 없습니다.")) }
+                        }.buttonStyle(.mr) }
                     }
                     // 낚시배의 포인트에는 수심 · 수온 · 미끼 · 채비 · 잡은 것이 따라붙는다 (옛 fishRows)
                     if Fish.isFishing(store.boat) && g.s("kind") == "포인트" { FishRows(o: o, lid: id, edit: edit, set: set) }

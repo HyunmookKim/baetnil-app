@@ -129,7 +129,7 @@ fun MarketScreen() {
     }
 
     // 옛 앱 writeItem — 장터에는 머리줄 단추가 없고 떠 있는 「+ 내 물건 팔기」 하나다
-    fun startWrite() {
+    fun startWrite(m: JsonObject? = null) {
         scope.launch {
             if (!needEdit("장터에 물건을 올리거나 수정합니다.")) return@launch
             if (Auth.user() == null) {
@@ -139,6 +139,11 @@ fun MarketScreen() {
             if (Bans.me != null) {
                 Say.tell(Bans.notice())
                 return@launch
+            }
+            // 옛 writeItem(id) — 고치는 것이면 작성자 · 운영자만 (같은 문을 쓴다: 보기 전용 → 로그인 → 차단 → 권한)
+            if (m != null) {
+                if (!Market.canEdit(m)) { Say.tell(t("작성자와 운영자만 수정할 수 있습니다")); return@launch }
+                write = m; return@launch
             }
             writeNew = true
         }
@@ -212,7 +217,7 @@ fun MarketScreen() {
         }
     }
     open?.let { m ->
-        MarketOpen(m, onClose = { open = null }, onEdit = { write = it })
+        MarketOpen(m, onClose = { open = null }, onEdit = { startWrite(it) })
     }
     if (writeNew) MarketWrite(null, onClose = { writeNew = false }) { saved ->
         writeNew = false
