@@ -1,7 +1,7 @@
 워크플로: 새 앱 빌드 (native-build) #335
-결과: failure
+결과: cancelled
 커밋: 04b48ac 새 앱: 옛 openForm 고르기 칸(.fpick · .fopt) FoptPick — 체크리스트 반복 · 어디에 넣을까요 …
-시작: 2026-12-27T17:05:36Z · 끝: 2026-12-27T17:20:38Z
+시작: 2026-12-27T17:32:34Z · 끝: 2026-12-27T17:34:24Z
 주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52142285937
 
 ── 작업: ios → cancelled
