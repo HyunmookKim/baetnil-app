@@ -125,5 +125,16 @@ else
   echo "(kotlinc 없음 — 이 검사는 건너뜀)"
 fi
 
+# ★ 2026-12-28 — main 으로 가는 푸시는 그 sha 의 두 검사(안드로이드 컴파일 · 아이폰 검사) 성공이 깃허브에 있어야 한다 (main-guard.sh).
+#   git 이 훅으로 부를 때만 표준 입력으로 「로컬ref 로컬sha 원격ref 원격sha」 가 온다. 손으로 부를 때는 건너뛴다.
+if [ ! -t 0 ]; then
+  while read -r lref lsha rref rsha; do
+    [ "${rref:-}" = "refs/heads/main" ] || continue
+    case "${lsha:-}" in 0000000000000000000000000000000000000000|"") continue;; esac
+    step "main 으로 가는 커밋의 두 검사 기록 (main-guard.sh)"
+    bash scripts/main-guard.sh "$lsha" || bad "main 에는 두 검사를 통과한 같은 커밋만"
+  done
+fi
+
 if [ $fail -ne 0 ]; then echo "푸시 막음: 위 검사가 실패했습니다."; exit 1; fi
 echo "검사 모두 통과"
