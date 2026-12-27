@@ -64,11 +64,12 @@ fun SpecScreen(boatId: String, onClose: () -> Unit) {
     val errs = remember(boatId) { mutableStateMapOf<String, String>() }
     val bt = typeBase(b.s("type")).ifEmpty { "other" }
     val edit = !locked
-    // 옛 setBoatSpec — 비우면 지우고, 글 칸은 그대로, 숫자는 검사해서 맞을 때만. 저장했으면 true
+    // 옛 setBoatSpec — 비우면 빈 값으로 덮고, 글 칸은 그대로, 숫자는 검사해서 맞을 때만. 저장했으면 true
     fun put(cur: JsonObject, k: String, v: String): JsonObject? {
         val m = ((cur["spec"] as? JsonObject) ?: JsonObject(emptyMap())).toMutableMap()
         val raw = v.trim()
-        if (raw.isEmpty()) m.remove(k)
+        // ★ 웹 5.74 — 칸을 없애면 클라우드(합쳐서 저장)에는 옛 값이 남아 되살아난다. 빈 값으로 덮어쓴다
+        if (raw.isEmpty()) m[k] = JsonPrimitive("")
         else if (k in SpecDef.TEXT) m[k] = JsonPrimitive(raw)
         else {
             val n = raw.replace(',', '.').toDoubleOrNull()

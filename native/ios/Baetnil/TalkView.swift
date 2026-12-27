@@ -143,12 +143,7 @@ struct TalkView: View {
             Text(I18n.t("「도움됐어요」를 많이 받은 순서입니다. 아주 오래된 글은 여기에 표시되지 않을 수 있습니다."))
                 .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 14).padding(.vertical, 6)
         }
-        if !st.locked {
-            HStack {
-                Spacer()
-                Button(I18n.t("글쓰기")) { Task { await newPost() } }.buttonStyle(.ok)
-            }.padding(.horizontal, 12).padding(.vertical, 8)
-        }
+        // 웹 5.74 — 「글쓰기」 버튼은 오른쪽 아래 「+ 글쓰기」 하나만 (둘이 같이 떠 있었다). 머리줄 [글쓰기] 는 없앴다
         // ★ 4.79 — 목록도 옮긴다. 제목만 보고 뭘 열지 고르는 것이라 여기가 먼저다
         Color.clear.frame(height: 0).task(id: rows.prefix(15).map { $0.id }.joined(separator: ",")) {
             Tr.shared.listAuto("community", rows) { po in (po.s("title") ?? "") + " " + (po.s("text") ?? "") }

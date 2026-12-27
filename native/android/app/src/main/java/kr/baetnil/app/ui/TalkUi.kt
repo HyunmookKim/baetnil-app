@@ -199,9 +199,7 @@ fun TalkScreen() {
                     }
                     if (sort == "likeN") Text(t("「도움됐어요」를 많이 받은 순서입니다. 아주 오래된 글은 여기에 표시되지 않을 수 있습니다."),
                         fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
-                    if (!locked) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-                        OkButton({ startWrite() }) { Text(t("글쓰기")) }
-                    }
+                    // 웹 5.74 — 「글쓰기」 버튼은 오른쪽 아래 「+ 글쓰기」 하나만 (둘이 같이 떠 있었다). 머리줄 [글쓰기] 는 없앴다
                 }
             }
             when {
