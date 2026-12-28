@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -245,24 +246,28 @@ fun RanksScreen(boatId: String, onClose: () -> Unit) {
     FullPane(t("등급 설정"), onClose) {
         if (b == null) return@FullPane
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            Text(t("위에 있을수록 높은 등급입니다. 자신보다 낮은 등급만 수정할 수 있습니다."), fontSize = 13.sp, color = LocalSem.current.muted,
+            // 옛 openRanks — .mrnone 왼쪽 글 · 등급마다 .fleet(.fname 이름 · 칩 · .fsub 요약 · .fbtns [수정](.minib.blu))
+            val lk = lookOf(Store.theme.collectAsState().value)
+            Text(t("위에 있을수록 높은 등급입니다. 자신보다 낮은 등급만 수정할 수 있습니다."), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lk),
                 modifier = Modifier.padding(vertical = 8.dp))
             Crew.rankList(b).forEach { r ->
                 val id = r.s("id") ?: ""
                 val n = Crew.memberCount(b, id)
                 val own = r.b("owner")
-                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(r.s("name") ?: "", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
-                        if (own) OChip(t("고정"))
-                        OChip(I18n.tsub("{n}명", mapOf("n" to n)))
-                        Spacer(Modifier.weight(1f))
-                        if (((own && Crew.myPos(b) == 0) || (!own && Crew.canTouchRank(b, id))) && !locked)
-                            PlainButton({ open = id }) { Text(t("수정")) }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(r.s("name") ?: "", fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xDFE8F2, lk), modifier = Modifier.weight(1f, fill = false))
+                            if (own) OChip(t("고정"))
+                            OChip(I18n.tsub("{n}명", mapOf("n" to n)))
+                        }
+                        Text(Crew.summary(r), Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8A97A8, lk))
                     }
-                    Text(Crew.summary(r), fontSize = 13.sp, color = LocalSem.current.muted)
+                    if (((own && Crew.myPos(b) == 0) || (!own && Crew.canTouchRank(b, id))) && !locked)
+                        MiniBtn(t("수정"), blu = true) { open = id }
                 }
-                HorizontalDivider()
+                Box(Modifier.fillMaxWidth().height(1.dp).background(OldColor.of(0x12283E, lk)))
             }
             // 옛 .mrrow.edt{가운데; padding 14px 12px} · .mrbtn.big
             if (!locked) Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center) {

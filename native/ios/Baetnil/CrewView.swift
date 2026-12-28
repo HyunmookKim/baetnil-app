@@ -314,23 +314,28 @@ struct RanksScreen: View {
     private func inner(_ b: J) -> some View {
         let locked = st.locked
         return VStack(alignment: .leading, spacing: 0) {
+            // 옛 openRanks — .mrnone 왼쪽 글 · 등급마다 .fleet(.fname 이름 · 칩 · .fsub 요약 · .fbtns [수정](.minib.blu))
             Text(I18n.t("위에 있을수록 높은 등급입니다. 자신보다 낮은 등급만 수정할 수 있습니다."))
-                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.vertical, 8)
+                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).padding(.vertical, 8)
             ForEach(Crew.rankList(b)) { r in
                 let own = r.b("owner")
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(r.s("name") ?? "").fontWeight(.semibold)
-                        if own { OChip(s: I18n.t("고정")) }
-                        OChip(s: I18n.tsub("{n}명", ["n": Crew.memberCount(b, r.id)]))
-                        Spacer()
+                let lk = st.theme
+                VStack(spacing: 0) {
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 6) {
+                                Text(r.s("name") ?? "").font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, lk))
+                                if own { OChip(s: I18n.t("고정")) }
+                                OChip(s: I18n.tsub("{n}명", ["n": Crew.memberCount(b, r.id)]))
+                            }
+                            Text(Crew.summary(r)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, lk))
+                        }.frame(maxWidth: .infinity, alignment: .leading)
                         if ((own && Crew.myPos(b) == 0) || (!own && Crew.canTouchRank(b, r.id))) && !locked {
-                            Button(I18n.t("수정")) { open = r.id }.buttonStyle(.mr)
+                            Button(I18n.t("수정")) { open = r.id }.buttonStyle(MiniStyle(blu: true))
                         }
-                    }
-                    Text(Crew.summary(r)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                }.padding(.vertical, 8)
-                Divider()
+                    }.padding(.horizontal, 12).padding(.vertical, 11)
+                    Rectangle().fill(OldColor.of(0x12283E, lk)).frame(height: 1)
+                }
             }
             if !locked {
                 // 옛 .mrrow.edt{가운데; padding 14px 12px} · .mrbtn.big
