@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #756
+결과: failure
+커밋: a504285 스토어 상태 확인 5.74 (읽기만)
+시작: 2026-12-28T16:27:57Z · 끝: 2026-12-28T16:48:16Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52336889011
+
+── 작업: build → cancelled
+
