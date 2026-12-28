@@ -170,19 +170,19 @@ fun BoatPubRows(b: JsonObject, onPublish: () -> Unit) {
     val biz = Pub.pubOn(b, "biz")
     val locked by Store.locked.collectAsState()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(t("배 둘러보기"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t("배 둘러보기"), Modifier.width(80.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp, color = OldColor.of(0x8398AC, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrlbl
         Text(t(if (Pub.isPublic(b)) "켜짐" else "꺼짐"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm
         if (canPub) MiniBtn(t("배 공개 설정"), blu = true, onClick = onPublish)   // 옛 .minib.blu
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(t("영업용"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t("영업용"), Modifier.width(80.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp, color = OldColor.of(0x8398AC, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrlbl
         Text(t(if (biz) "영업용 배입니다" else "개인 배입니다"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm
         // 옛 .edt — 보기 전용이면 감춘다
         if (canPub && !locked) MiniBtn(t(if (biz) "개인용으로 전환" else "영업용으로 전환"), blu = !biz, grn = biz) { setBiz(b, !biz) }   // 옛 .minib.edt grn/blu
     }
     Text(Rich.safe(t(if (biz) "커뮤니티 <b>배 둘러보기 › 영업</b> 에 게시되어 있습니다. 손님이 검색해 볼 수 있습니다."
         else "낚싯배·유어선·체험처럼 손님을 받는 배라면 켜 주세요. <b>배 둘러보기 › 영업</b> 에 게시됩니다.") + "\n" +
-        t("나중에 사정이 바뀌면 여기서 언제든 되돌릴 수 있습니다.")), fontSize = 13.sp, lineHeight = 20.sp, color = greyColor())
+        t("나중에 사정이 바뀌면 여기서 언제든 되돌릴 수 있습니다.")), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
 }
 
 // 옛 앱 setBizUI — 켤 때는 한 번 묻고, 배 둘러보기를 꺼 두었으면 같이 켠다
