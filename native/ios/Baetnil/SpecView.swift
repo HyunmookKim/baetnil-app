@@ -158,30 +158,30 @@ struct SpecScreen: View {
     @ViewBuilder private func specRow(_ b: J, _ d: (String, String, String), _ edit: Bool) -> some View {
         let k = d.0
         let u = d.2.isEmpty ? "" : Oth.uSym(I18n.t(d.2))
-        VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                // 옛 .wxauto — 다시 계산하면 덮어써지는 칸은 이름 앞에 점
-                HStack(spacing: 2) {
-                    if SpecDef.WX_AUTO.contains(k) { Text("●").font(.bt(size: 9)).foregroundStyle(OldColor.of(0xE8A33A, st.theme)) }
-                    Text(I18n.t(d.1)).foregroundStyle(Sem.cur.muted)
-                    HelpBtn(key: "spec_" + k)
-                }.frame(width: 150, alignment: .leading)
-                if !edit {
-                    let v = SpecDef.raw(b, k)
-                    Text(v.isEmpty ? "—" : Oth.decL(v) + (u.isEmpty ? "" : " " + u)).fontWeight(.bold)
+        // 옛 BOAT_SPEC 줄 — .mrrow(.mrlbl + 도움말 · 칸) · 다시 계산하면 덮어써지는 칸은 .mrrow.wxauto
+        //   (.mrlbl #d8b878 · 칸 바탕 #2a1f0a · 테두리 #b8862f · 글 #f0d79a) · 보기 전용은 b.mrv
+        let auto = SpecDef.WX_AUTO.contains(k)
+        let lk = st.theme
+        MrRowV(label: I18n.t(d.1), help: "spec_" + k, look: lk, lc: auto ? 0xD8B878 : 0x8398AC) {
+            if !edit {
+                let v = SpecDef.raw(b, k)
+                Text(v.isEmpty ? "—" : Oth.decL(v) + (u.isEmpty ? "" : " " + u)).font(.bt(size: 15)).foregroundStyle(Sem.cur.text).frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                let bind = Binding<String>(get: { vals[k] ?? "" }, set: { vals[k] = $0; errs[k] = nil })
+                if SpecDef.TEXT.contains(k) {
+                    MrText(ph: "예: Yanmar 4JH4E", text: bind).onSubmit { one(b, k) }
                 } else {
-                    let bind = Binding<String>(get: { vals[k] ?? "" }, set: { vals[k] = $0; errs[k] = nil })
-                    if SpecDef.TEXT.contains(k) {
-                        TextField(I18n.t("예: Yanmar 4JH4E"), text: bind).font(.bt(size: 16)).textFieldStyle(.oldBox)
-                            .onSubmit { one(b, k) }
-                    } else {
-                        TextField(SpecDef.DEF[k] ?? "", text: bind).font(.bt(size: 16)).textFieldStyle(.oldBox)
-                            .keyboardType(.decimalPad).frame(width: 110)
-                        if !u.isEmpty { Text(u) }
-                    }
+                    TextField("", text: bind, prompt: Text(SpecDef.DEF[k] ?? "").foregroundColor(OldColor.of(0x7C93A8, lk)))
+                        .font(.bt(size: 16)).foregroundStyle(OldColor.of(auto ? 0xF0D79A : 0xF1F7FC, lk)).keyboardType(.decimalPad)
+                        .padding(.horizontal, auto ? 8 : 0).frame(width: 110, height: 44)
+                        .background(RoundedRectangle(cornerRadius: 6).fill(auto ? OldColor.of(0x2A1F0A, lk) : Color.clear))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(auto ? OldColor.of(0xB8862F, lk) : Color.clear, lineWidth: 1))
+                    if !u.isEmpty { Text(u).foregroundStyle(OldColor.of(0xF1F7FC, lk)) }
+                    Spacer(minLength: 0)
                 }
             }
-            if let e = errs[k] { Text(e).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
+        } under: {
+            if let e = errs[k] { Text(e).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, lk)) }
         }
         // 옛 onchange — 치다가 멈추면 그 칸만 저장
         .task(id: vals[k] ?? "") {

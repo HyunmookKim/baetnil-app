@@ -735,10 +735,11 @@ final class RecFocus: ObservableObject {
 //   .mrlbl{58px(영 76 · 러 100); 10.5px; 600; .12em; #8398AC} · 입력 칸은 바탕 없이 var(--th) (글자 크기는 16 — 사장님 규칙) · 자리글 #7C93A8
 struct MrRowV<B: View, U: View>: View {
     let label: String; var help = ""; let look: String
+    var lc = 0x8398AC      // 칸 이름 색 — 옛 .mrrow.wxauto .mrlbl 은 #d8b878
     @ViewBuilder let body0: () -> B
     @ViewBuilder let under: () -> U
-    init(label: String, help: String = "", look: String, @ViewBuilder _ body0: @escaping () -> B, @ViewBuilder under: @escaping () -> U) {
-        self.label = label; self.help = help; self.look = look; self.body0 = body0; self.under = under
+    init(label: String, help: String = "", look: String, lc: Int = 0x8398AC, @ViewBuilder _ body0: @escaping () -> B, @ViewBuilder under: @escaping () -> U) {
+        self.label = label; self.help = help; self.look = look; self.lc = lc; self.body0 = body0; self.under = under
     }
     var body: some View {
         // 옛 btLook — 글자를 키우면 칸 이름 자리를 넓힌다 (wide = 아주 크게 96 · 크게 84, 러 +30 · 영 +12), 보통은 58 · 영 76 · 러 100
@@ -749,7 +750,7 @@ struct MrRowV<B: View, U: View>: View {
             HStack(spacing: 12) {
                 if !label.isEmpty {
                     HStack(spacing: 0) {
-                        Text(label).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, look))
+                        Text(label).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(lc, look))
                             .fixedSize(horizontal: false, vertical: true)
                         if !help.isEmpty { HelpBtn(key: help) }
                     }.frame(width: lw, alignment: .leading)
