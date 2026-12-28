@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #773
+결과: failure
+커밋: 7f3e47b 애플 5.74 심사 보내기 전 확인 (읽기만)
+시작: 2026-12-28T17:35:11Z · 끝: 2026-12-28T17:50:13Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52348902381
+
+── 작업: build → cancelled
+
