@@ -142,7 +142,13 @@ struct StowView: View {
         .padding(.horizontal, 12)
         .onAppear { watch() }
         .onChange(of: st.cur) { _ in watch() }
-        .sheet(item: $edit) { e in ItemEditView(e: e, all: its, isNew: isNew) { edit = nil } }
+        // ★ 칸을 못 찾은 물품 고치기 — 옛 startEdit 은 그 물품 카드 안에 .pform(옛 #panel 칸)을 연다. 같은 칸(PForm incard)을 띄운다
+        .sheet(item: $edit) { e in
+            NavigationStack {
+                ScrollView { PForm(e: e, all: its, isNew: isNew, incard: true) { edit = nil }.padding(16) }
+                    .navigationTitle(I18n.t("물품 수정 (아래에서 사진 추가 가능)")).navigationBarTitleDisplayMode(.inline)
+            }.modifier(LookRoot(theme: st.theme, size: st.size))
+        }
         // 옛 #panel 은 도면 · 목록 어디서나 뜬다 — 목록 화면에서 연 칸 창 (도면 화면은 StowPlan 이 띄운다)
         .sheet(isPresented: Binding(get: { mv.view != "map" && mv.open != nil && lks.contains { $0.id == mv.open } },
                                     set: { if !$0 { mv.open = nil; mv.inBox = nil } })) {

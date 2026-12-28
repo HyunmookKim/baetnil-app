@@ -34,11 +34,11 @@ fun SetupScreen(onDone: () -> Unit) {
         Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(t("뱃일"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(t("환영합니다. 두 가지만 선택해 주세요."), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(t("언어 · Language"), Modifier.padding(top = 14.dp), fontWeight = FontWeight.Bold)
+            Secl(t("언어 · Language"))   // 옛 .secl
             I18n.LANGS.forEach { l ->
                 PickRow(SETUP_LANG_NAMES[l] ?: l, l == lang) { I18n.setLang(l); lang = l; cc = CC_BY_LANG[l] ?: "" }
             }
-            Text(t("어느 나라 바다에서 배를 타시나요?"), Modifier.padding(top = 14.dp), fontWeight = FontWeight.Bold)
+            Secl(t("어느 나라 바다에서 배를 타시나요?"))   // 옛 .secl
             top.forEach { k -> PickRow(Cc.name(k), k == cc) { cc = k } }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(t("다른 국가 또는 지역"), Modifier.weight(1f))
@@ -62,6 +62,6 @@ fun SetupScreen(onDone: () -> Unit) {
 private fun PickRow(name: String, on: Boolean, pick: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(name, Modifier.weight(1f), fontSize = 16.sp)
-        if (on) OkButton(pick) { Text(t("선택됨")) } else PlainButton(pick) { Text(t("선택")) }
+        MiniBtn(t(if (on) "선택됨" else "선택"), blu = !on, grn = on, onClick = pick)   // 옛 openSetup .minib.grn / .minib.blu
     }
 }

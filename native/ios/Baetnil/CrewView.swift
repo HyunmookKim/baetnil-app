@@ -598,12 +598,12 @@ private struct MemberEdit: View {
     var body: some View {
         NavigationStack {
             // 옛 editMember openForm — sub 「이 사람의 등급」 · 「등급」(.fopt, 칸 하나라 펼친다) · 맨 아래 [내보내기] [취소] [저장]
-            Form {
-                FormSub(text: "이 사람의 등급")
-                FoptPick(label: "등급", opts: rankOpts(b).map { ($0.v, $0.name, $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, cur: role) { role = $0 }
-                    .listRowBackground(Color.clear)
+            ScrollView {      // 옛 #formBody — #formSub · .frow
+                VStack(alignment: .leading, spacing: 0) {
+                    FormSub(text: "이 사람의 등급")
+                    FoptPick(label: "등급", opts: rankOpts(b).map { ($0.v, $0.name, $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, cur: role) { role = $0 }
+                }.padding(.horizontal, 16).padding(.vertical, 12)
             }
-            .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
             .navigationTitle(m.name)
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom, spacing: 0) {

@@ -130,7 +130,11 @@ enum Say {
 struct TellBoxView: View {
     let title: String; let msg: String; let ph: String?; let btns: [Say.Btn]?; let ok: String; let no: String?; let warn: Bool
     let done: (String?, String) -> Void
+    // 옛 askText(글 칸 하나 작은 창) — 처음 글 · 확인 전 검사(틀리면 칸 밑 빨간 글, 창은 그대로)
+    var initial: String = ""
+    var check: ((String) -> String?)? = nil
     @State private var txt = ""
+    @State private var err = ""
     @FocusState private var focus: Bool
     private struct Pal { let sf, sf2, bd, th, tx, ac, acd: Color }
     private var pal: Pal {
@@ -169,6 +173,8 @@ struct TellBoxView: View {
                         .background(RoundedRectangle(cornerRadius: 10).fill(p.sf2))
                         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(p.bd, lineWidth: 1))
                         .padding(.top, 12)
+                        .onChange(of: txt) { _ in err = "" }
+                    if !err.isEmpty { Text(err).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset")).padding(.top, 5) }
                 }
                 if let bs = btns {
                     VStack(spacing: 8) {
@@ -180,7 +186,10 @@ struct TellBoxView: View {
                     HStack(spacing: 8) {
                         Spacer(minLength: 0)
                         if let no { btn(no, "", col: false) { done(nil, txt) } }
-                        btn(ok, warn ? "warn" : "ok", col: false) { done("1", txt) }
+                        btn(ok, warn ? "warn" : "ok", col: false) {
+                            if let check, let e = check(txt) { err = e; return }
+                            done("1", txt)
+                        }
                     }.padding(.top, 16)
                 }
             }
@@ -190,6 +199,24 @@ struct TellBoxView: View {
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(p.bd, lineWidth: 1))
             .padding(22)
         }
-        .onAppear { if ph != nil { focus = true } }
+        .onAppear { if ph != nil { txt = initial; focus = true } }
     }
+}
+
+// ★ 옛 #tellOv 를 시트로 띄울 때 — 시트 바탕을 비워 옛 어두운 덮개(rgba(3,10,17,.72))와 상자만 보이게. 바깥을 끌어 닫지 않는다 (옛 상자도 바깥 눌러 안 닫힘)
+struct ClearSheet: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 16.4, *) { content.presentationBackground(.clear).interactiveDismissDisabled() }
+        else { content.background(ClearHost()).interactiveDismissDisabled() }
+    }
+}
+private struct ClearHost: UIViewRepresentable {
+    final class V: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            DispatchQueue.main.async { [weak self] in self?.superview?.superview?.backgroundColor = .clear }
+        }
+    }
+    func makeUIView(context: Context) -> UIView { V() }
+    func updateUIView(_ v: UIView, context: Context) {}
 }

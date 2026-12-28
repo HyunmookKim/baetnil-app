@@ -72,7 +72,7 @@ struct SettingsView: View {
             List {
                 // 계정 (옛 openAccount — 서랍 「로그인」)
                 if start == "acct" {
-                Section(I18n.t("계정")) {
+                Section {
                     if let u = Login.user {
                         Text(u.email ?? u.displayName ?? "")
                         ProfCard()
@@ -98,7 +98,7 @@ struct SettingsView: View {
                                 .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
                         }.frame(maxWidth: .infinity)
                     }
-                }
+                } header: { Notilbl(text: I18n.t("계정")) }
                 }
                 if start == "berth" {
                 Section {
@@ -165,10 +165,10 @@ struct SettingsView: View {
                     }
                 }
                 // ★ 5.40 — 항적 기록 간격 (옛 앱 「설정 › 항적 › 기록 간격」 — OsmAnd 「여행 레코딩 › 기록 간격」)
-                Section(I18n.t("항적")) {
+                Section {
                     NavigationLink { TrkIntView() } label: { SetLabel(title: I18n.t("기록 간격"), sub: Trk.intLabel(Trk.intSec())) }
-                }
-                Section(I18n.t("클라우드")) {
+                } header: { Notilbl(text: I18n.t("항적")) }
+                Section {
                     // 옛 act(…, 'syncUp()') · act(…, 'syncDown()') — 로그인 안 했으면 누를 때 까닭을 말한다
                     Button { st.syncUp() } label: {
                         SetLabel(title: I18n.t("클라우드에 올리기"), sub: I18n.t("이 기기의 기록을 클라우드로 보냅니다"))
@@ -176,34 +176,34 @@ struct SettingsView: View {
                     Button { Task { await st.syncDown() } } label: {
                         SetLabel(title: I18n.t("클라우드에서 가져오기"), sub: I18n.t("클라우드 기록을 이 기기로 가져옵니다"))
                     }
-                }
+                } header: { Notilbl(text: I18n.t("클라우드")) }
                 // ★ 옛 앱 — 클라우드와 파일은 하는 일이 다르다. 묶음을 갈라 놓는다 (「동기화」와 「백업」을 같은 층에 안 둔다)
-                Section(I18n.t("파일")) {
+                Section {
                     Button { backupData() } label: {
                         SetLabel(title: I18n.t("파일로 저장"), sub: I18n.t("휴대폰의 Baetnil 폴더에 기록을 파일 하나로 저장합니다"))
                     }
                     Button { pickFile = true } label: {
                         SetLabel(title: I18n.t("파일에서 불러오기"), sub: I18n.t("저장해 둔 파일로 이 기기의 기록을 대체합니다"))
                     }
-                }
+                } header: { Notilbl(text: I18n.t("파일")) }
                 // ★ 옛 앱 4.132 — 「삭제한 기록」 › 휴지통 (곁말 trashSay — 몇 개인지, 없으면 비어 있다고)
-                Section(I18n.t("삭제한 기록")) {
+                Section {
                     NavigationLink { TrashView() } label: { TrashRowLabel() }
-                }
+                } header: { Notilbl(text: I18n.t("삭제한 기록")) }
                 // ★ 이 기기 — 옛 앱 「이 기기에 저장한 사진」 (장수 · 쓰는 자리). 누르면 내 배 사진을 지금 챙긴다 (keepBoatPhotos)
-                Section(I18n.t("이 기기")) { KeptPhotoRow() }
+                Section { KeptPhotoRow() } header: { Notilbl(text: I18n.t("이 기기")) }
                 // 옛 앱 「커뮤니티 › 차단한 사람」 (openMuted) — 되돌릴 길이 없으면 막는 기능을 아무도 안 쓴다
-                Section(I18n.t("커뮤니티")) {
+                Section {
                     NavigationLink { MutedView() } label: {
                         SetLabel(title: I18n.t("차단한 사람"), sub: I18n.t("차단을 해제하면 그 사람의 글이 다시 보입니다"))
                     }
-                }
+                } header: { Notilbl(text: I18n.t("커뮤니티")) }
                 // ★ 앱 — 옛 앱 「약관 · 개인정보」 (openLegal). 법이 「언제든 볼 수 있게」 하라는 것이라 감추지 않는다
-                Section(I18n.t("앱")) {
+                Section {
                     NavigationLink { LegalView("terms") } label: {
                         SetLabel(title: I18n.t("약관 · 개인정보"), sub: I18n.t("이용약관 · 개인정보 처리방침"))
                     }
-                }
+                } header: { Notilbl(text: I18n.t("앱")) }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -246,8 +246,8 @@ private struct CcView: View {
                         Text(I18n.t(n)).foregroundStyle(Sem.cur.text)
                         Spacer()
                         Button { st.setCc(k) } label: {
-                            Text(I18n.t(on ? "사용 중" : "바꾸기")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
-                        }.buttonStyle(.mr)
+                            Text(I18n.t(on ? "사용 중" : "바꾸기"))
+                        }.buttonStyle(MiniStyle(blu: !on, grn: on))   // 옛 .minib.grn / .minib.blu
                     }
                 }
                 // 옛 openCc — 「다른 국가 또는 지역」 (옛 ccOtherOpts — 한국 · 일본 · 러시아 말고 나머지 나라)
@@ -295,8 +295,8 @@ private struct TrkIntView: View {
                     Text(Trk.intLabel(sec)).fontWeight(.bold).foregroundStyle(Sem.cur.text)
                     Spacer()
                     Button { Trk.intPick(sec); cur = sec } label: {
-                        Text(I18n.t(on ? "선택됨" : "선택")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
-                    }.buttonStyle(.mr)
+                        Text(I18n.t(on ? "선택됨" : "선택"))
+                    }.buttonStyle(MiniStyle(blu: !on, grn: on))   // 옛 .minib.grn / .minib.blu
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { Trk.intPick(sec); cur = sec }
@@ -417,7 +417,7 @@ struct TrashView: View {
                 }
                 if cur == "all" {
                     ForEach(has, id: \.0) { g, label in
-                        Section(I18n.t(label)) { ForEach(shown.filter { $0.g == g }) { r in line(r, anyThumb) } }
+                        Section { ForEach(shown.filter { $0.g == g }) { r in line(r, anyThumb) } } header: { Secl(text: I18n.t(label)) }
                     }
                 } else {
                     // 갈래를 골라 놓은 때는 머리줄을 또 적지 않는다 — 칩이 이미 그 이름이다
@@ -489,7 +489,7 @@ private struct LookView: View {
     @ObservedObject private var st = Store.shared
     var body: some View {
         Form {
-            Section(I18n.t("테마")) {
+            Section {
                 ForEach(THEMES, id: \.0) { k, n, sub in
                     let on = st.theme == k
                     HStack {
@@ -499,13 +499,13 @@ private struct LookView: View {
                         }
                         Spacer()
                         Button { st.setLook("theme", k) } label: {
-                            Text(I18n.t(on ? "선택됨" : "선택")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
-                        }.buttonStyle(.mr)
+                            Text(I18n.t(on ? "선택됨" : "선택"))
+                        }.buttonStyle(MiniStyle(blu: !on, grn: on))   // 옛 .minib.grn / .minib.blu
                     }
                     .contentShape(Rectangle())
                     .onTapGesture { st.setLook("theme", k) }
                 }
-            }
+            } header: { Secl(text: I18n.t("테마")) }
             Section {
                 HStack(spacing: 8) {
                     ForEach(SIZES, id: \.0) { k, px in
@@ -543,8 +543,8 @@ private struct LangView: View {
                         Text(LANG_NAMES[l]!).foregroundStyle(Sem.cur.text)
                         Spacer()
                         Button { I18n.setLang(l); lang = l; picked(l); st.objectWillChange.send() } label: {
-                            Text(I18n.t(on ? "사용 중" : "바꾸기")).foregroundStyle(OldColor.of(on ? 0x5FB894 : 0x8AB4D8, st.theme))
-                        }.buttonStyle(.mr)
+                            Text(I18n.t(on ? "사용 중" : "바꾸기"))
+                        }.buttonStyle(MiniStyle(blu: !on, grn: on))   // 옛 .minib.grn / .minib.blu
                     }
                 }
             } footer: {

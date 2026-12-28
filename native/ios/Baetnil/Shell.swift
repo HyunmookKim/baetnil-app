@@ -824,6 +824,24 @@ struct FHint: View {
     }
 }
 
+// 옛 .secl — 설정 · 처음 고르기 묶음 이름 (11.5px 800 · 자간 .1em · 마지막 규칙 #A8BCCC). 대문자로 바꾸지 않는다
+struct Secl: View {
+    let text: String
+    var body: some View {
+        Text(verbatim: text).font(.bt(size: 11.5, weight: .heavy)).tracking(1.15)
+            .foregroundStyle(OldColor.of(0xA8BCCC, Store.shared.theme)).textCase(nil)
+    }
+}
+
+// 옛 .notilbl — 설정 첫 화면(openSettings)의 묶음 이름 (12px · #7b8794 · 600). 대문자로 바꾸지 않는다
+struct Notilbl: View {
+    let text: String
+    var body: some View {
+        Text(verbatim: text).font(.bt(size: 12, weight: .semibold))
+            .foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).textCase(nil)
+    }
+}
+
 // 옛 openForm 의 날짜 칸 (.frow input[type=date]) — 글 칸과 같은 상자 안에 날짜 고르기
 struct FDate: View {
     let label: String

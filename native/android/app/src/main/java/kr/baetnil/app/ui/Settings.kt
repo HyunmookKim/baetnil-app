@@ -196,9 +196,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     val on = theme == k
                     Row(Modifier.fillMaxWidth().clickable { Store.setLook("theme", k) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) { Text(t(n), fontWeight = FontWeight.SemiBold); Text(t(THEME_SUB[k]!!), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        PlainButton({ Store.setLook("theme", k) }) {
-                            Text(t(if (on) "선택됨" else "선택"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, lookOf(theme)))
-                        }
+                        MiniBtn(t(if (on) "선택됨" else "선택"), blu = !on, grn = on, onClick = { Store.setLook("theme", k) })   // 옛 .minib.grn / .minib.blu
                     }
                 }
             }
@@ -224,9 +222,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     val on = lang == l
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(LANG_NAMES[l]!!, Modifier.weight(1f))
-                        PlainButton({ I18n.setLang(l); lang = l }) {
-                            Text(t(if (on) "사용 중" else "바꾸기"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, lookOf(theme)))
-                        }
+                        MiniBtn(t(if (on) "사용 중" else "바꾸기"), blu = !on, grn = on, onClick = { I18n.setLang(l); lang = l })   // 옛 .minib.grn / .minib.blu
                     }
                 }
                 Text(t("앱 화면에 표시되는 언어가 바뀝니다.") + " " + t("다른 사람이 올린 글은 작성한 언어 그대로 표시됩니다. 글을 열면 번역 버튼이 나옵니다."),
@@ -320,9 +316,7 @@ private fun CcScreen(onClose: () -> Unit) {
                 val on = k == cur
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(t(n), Modifier.weight(1f))
-                    PlainButton({ pick(k) }) {
-                        Text(t(if (on) "사용 중" else "바꾸기"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, look))
-                    }
+                    MiniBtn(t(if (on) "사용 중" else "바꾸기"), blu = !on, grn = on, onClick = { pick(k) })   // 옛 .minib.grn / .minib.blu
                 }
                 HorizontalDivider()
             }
@@ -365,9 +359,7 @@ private fun TrkInt(onClose: () -> Unit) {
                 val on = sec == cur
                 Row(Modifier.fillMaxWidth().clickable { kr.baetnil.app.Trk.intPick(sec); cur = sec }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(kr.baetnil.app.Trk.intLabel(sec), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                    PlainButton({ kr.baetnil.app.Trk.intPick(sec); cur = sec }) {
-                        Text(t(if (on) "선택됨" else "선택"), color = OldColor.of(if (on) 0x5FB894 else 0x8AB4D8, look))
-                    }
+                    MiniBtn(t(if (on) "선택됨" else "선택"), blu = !on, grn = on, onClick = { kr.baetnil.app.Trk.intPick(sec); cur = sec })   // 옛 .minib.grn / .minib.blu
                 }
                 HorizontalDivider()
             }

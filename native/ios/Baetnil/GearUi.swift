@@ -120,20 +120,6 @@ struct AskSheet: View {
     @State private var v = ""
     @State private var err = ""
     @FocusState private var focus: Bool
-    private var fields: some View {
-        Form {
-            if !sub.isEmpty { Text(sub).foregroundStyle(Sem.cur.muted) }
-            VStack(alignment: .leading, spacing: 4) {
-                if !label.isEmpty { Text(I18n.t(label)).font(.footnote).foregroundStyle(Sem.cur.muted) }
-                TextField(I18n.t(ph), text: $v).font(.bt(size: 17)).focused($focus)
-                if !err.isEmpty { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
-            }
-        }
-        .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
-        .onChange(of: v) { _ in err = "" }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-    }
     private func okNow() { if let e = check(v) { err = e } else { onDone(v) } }
     var body: some View {
         if form {
@@ -152,14 +138,10 @@ struct AskSheet: View {
             }
             .onAppear { v = initial; focus = true }
         } else {
-            NavigationStack {
-                fields.toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onDone(nil) } }
-                    ToolbarItem(placement: .confirmationAction) { Button(I18n.t(ok)) { okNow() } }
-                }
-            }
-            .onAppear { v = initial; focus = true }
-            .presentationDetents([.medium])
+            // 옛 askText — tellShow 상자(.tellbox) 안 입력칸 .tellinp · [취소] [확인(.ok)] (안드로이드 AskText TellBox 와 같다)
+            TellBoxView(title: title, msg: sub, ph: I18n.t(ph), btns: nil, ok: I18n.t(ok), no: I18n.t("취소"), warn: false,
+                        done: { v, txt in onDone(v == nil ? nil : txt) }, initial: initial, check: check)
+                .modifier(ClearSheet())
         }
     }
 }

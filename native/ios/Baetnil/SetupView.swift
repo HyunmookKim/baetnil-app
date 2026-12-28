@@ -19,19 +19,19 @@ struct SetupView: View {
         NavigationStack {
             Form {
                 Text(I18n.t("환영합니다. 두 가지만 선택해 주세요.")).foregroundStyle(Sem.cur.muted)
-                Section(I18n.t("언어 · Language")) {
+                Section {
                     ForEach(["ko", "en", "ru", "ja"], id: \.self) { l in
                         row(SETUP_LANG_NAMES[l] ?? l, l == lang) { I18n.setLang(l); lang = l; cc = CC_BY_LANG[l] ?? "" }
                     }
-                }
-                Section(I18n.t("어느 나라 바다에서 배를 타시나요?")) {
+                } header: { Secl(text: I18n.t("언어 · Language")) }
+                Section {
                     ForEach(top, id: \.self) { k in row(Cc.name(k), k == cc) { cc = k } }
                     Picker(I18n.t("다른 국가 또는 지역"), selection: $cc) {
                         Text(I18n.t("선택")).tag(top.contains(cc) || cc.isEmpty ? cc : "")
                         ForEach(others, id: \.0) { k, n in Text(n).tag(k) }
                     }.pickerStyle(.navigationLink)
                     row(I18n.t("선택 안 함"), cc.isEmpty) { cc = "" }
-                }
+                } header: { Secl(text: I18n.t("어느 나라 바다에서 배를 타시나요?")) }
                 Section {
                     Text(I18n.t("선택하신 국가에 맞는 긴급 연락처와 출항 전 점검표가 기본으로 입력됩니다. 나중에 자유롭게 수정할 수 있습니다.") + "\n"
                          + I18n.t("나중에 언어를 바꾸셔도 이 기록들은 그대로 유지됩니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
@@ -54,8 +54,8 @@ struct SetupView: View {
         HStack {
             Text(name).font(.bt(size: 16))
             Spacer()
-            // 옛 setup — 고른 것은 .mrbtn.ok 「선택됨」, 나머지는 .mrbtn 「선택」 (안드로이드와 같게)
-            if on { Button(I18n.t("선택됨"), action: pick).buttonStyle(.ok) } else { Button(I18n.t("선택"), action: pick).buttonStyle(.mr) }
+            // 옛 openSetup — 고른 것은 .minib.grn 「선택됨」, 나머지는 .minib.blu 「선택」
+            Button(I18n.t(on ? "선택됨" : "선택"), action: pick).buttonStyle(MiniStyle(blu: !on, grn: on))
         }
     }
 }
