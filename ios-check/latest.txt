@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #752
-결과: cancelled
-커밋: f254fe3 새 앱(아이폰): 알림 · 묻기 · 고르기 · askText 창을 옛 #tellOv .tellbox 모양으로 (TellBox…
-시작: 2026-12-27T22:54:27Z · 끝: 2026-12-27T22:54:53Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52184251403
+워크플로: iOS build check (ios-check) #753
+결과: failure
+커밋: 3860234 iOS build check
+시작: 2026-12-28T13:26:58Z · 끝: 2026-12-28T13:42:01Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52304696034
 
 ── 작업: build → cancelled
 
