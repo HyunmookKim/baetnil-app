@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #765
+결과: cancelled
+커밋: d24800b iOS build check
+시작: 2026-12-28T16:47:02Z · 끝: 2026-12-28T16:50:47Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52340301084
+
+── 작업: build → cancelled
+
