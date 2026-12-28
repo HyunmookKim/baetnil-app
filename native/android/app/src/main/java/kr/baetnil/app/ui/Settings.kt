@@ -191,21 +191,27 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))
             }
             // 옛 openLook — 테마(이름 · 설명 · 「선택됨」/「선택」) · 글자 크기 · 보기 줄 · 아래 글
-            if (page == "look") Sec(t("테마")) {
+            //   옛 판은 상자 없이 .secl 묶음 이름 · .mrrow.setrow 줄 (b.mrv 15px · .mrm 12px #8098AD)
+            if (page == "look") Column {
+                Secl(t("테마"))
                 THEMES.forEach { (k, n) ->
                     val on = theme == k
-                    Row(Modifier.fillMaxWidth().clickable { Store.setLook("theme", k) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) { Text(t(n), fontWeight = FontWeight.SemiBold); Text(t(THEME_SUB[k]!!), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    Row(Modifier.fillMaxWidth().clickable { Store.setLook("theme", k) }.padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) { Text(t(n), fontSize = 15.sp, fontWeight = FontWeight.Bold); Text(t(THEME_SUB[k]!!), Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value))) }
                         MiniBtn(t(if (on) "선택됨" else "선택"), blu = !on, grn = on, onClick = { Store.setLook("theme", k) })   // 옛 .minib.grn / .minib.blu
                     }
                 }
             }
-            if (page == "look") Sec(t("글자 크기")) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (page == "look") Column {
+                Secl(t("글자 크기"))
+                // 옛 .mrrow.lookfs{gap 10} · .tab / .tab.on(min-height 56) — 「가」 는 글자 크기 단계와 상관없이 제 크기
+                val lk = lookOf(Store.theme.collectAsState().value)
+                Row(Modifier.padding(vertical = 9.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SIZES.forEach { (k, px) ->
                         val on = size == k
-                        if (on) OkButton({ Store.setLook("size", k) }, Modifier.weight(1f).height(56.dp)) { Text(t("가"), fontSize = (px * 1.0).sp) }
-                        else PlainButton({ Store.setLook("size", k) }, Modifier.weight(1f).height(56.dp)) { Text(t("가"), fontSize = (px * 1.0).sp) }
+                        Box(Modifier.weight(1f).heightIn(min = 56.dp).oldTab(on, lk) { Store.setLook("size", k) }, contentAlignment = Alignment.Center) {
+                            Text(t("가"), fontSize = (px * 1.0).sp, lineHeight = (px * 1.0).sp, color = if (on) OldColor.of(0xCFE6F7, lk) else OldColor.of(0xD6E2EC, lk))
+                        }
                     }
                 }
                 // 옛 openLook — 고른 크기를 바로 보는 줄 (바람 12kt · 파고 0.8m · 간조 16:21)
@@ -214,10 +220,10 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     append(" · " + t("파고") + " "); pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(Oth.nU("0.8", "m")); pop()
                     append(" · " + t("간조") + " "); pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append("16:21"); pop()
                 })
-                Text(t("앱 전체에 바로 적용됩니다."), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)     // 옛 openLook 아래 글
+                Text(t("앱 전체에 바로 적용됩니다."), Modifier.padding(top = 8.dp), fontSize = 12.5.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))     // 옛 openLook 아래 글 .mrnone 왼쪽
             }
             // 옛 openLang — 말 이름 · 「사용 중」(초록) / 「바꾸기」(파랑) 단추 · 아래 글
-            if (page == "lang") Sec(t("언어")) {
+            if (page == "lang") Column {      // 옛 openLang — 상자 없이 .mrrow 줄 · .mrnone 글
                 I18n.LANGS.forEach { l ->
                     val on = lang == l
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -226,7 +232,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     }
                 }
                 Text(t("앱 화면에 표시되는 언어가 바뀝니다.") + " " + t("다른 사람이 올린 글은 작성한 언어 그대로 표시됩니다. 글을 열면 번역 버튼이 나옵니다."),
-                    fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Modifier.padding(top = 8.dp), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
             }
             // 운영자는 옛 앱처럼 서랍에만 있다 (dAdmin)
             if (page == "") {
