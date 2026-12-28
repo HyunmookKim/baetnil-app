@@ -549,7 +549,7 @@ struct CrewInfoRows: View {
         let open = (b.o["openJoin"] as? Bool) != false
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(I18n.t("참여 코드")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+                Text(I18n.t("참여 코드")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, st.theme)).frame(width: 80, alignment: .leading)
                 Text(b.id).fontWeight(.bold).tracking(1).frame(maxWidth: .infinity, alignment: .leading)
                 Button(I18n.t("복사")) {
                     UIPasteboard.general.string = b.id
@@ -557,7 +557,7 @@ struct CrewInfoRows: View {
                 }.buttonStyle(MiniStyle(blu: true))   // 옛 .minib.blu
             }
             HStack {
-                Text(I18n.t("신청 받기")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+                Text(I18n.t("신청 받기")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, st.theme)).frame(width: 80, alignment: .leading)
                 Text(I18n.t(open ? "받는 중" : "받지 않음")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, st.theme)).frame(maxWidth: .infinity, alignment: .leading)   // 옛 .mrm
                 if Perm.can(b, "members", "write") && !locked {
                     Button(I18n.t(open ? "닫기" : "열기")) {
@@ -571,19 +571,18 @@ struct CrewInfoRows: View {
             Text(Rich.safe(I18n.t("함께 관리할 사람에게 참여 코드를 알려 주세요.") + "<br>"
                            + I18n.t("그 사람이 <b>메뉴 › 계류장 › 참여 코드로 신청</b>에서 코드를 입력하면 신청이 들어옵니다.") + "<br>"
                            + I18n.t("신청을 받지 않으려면 위에서 닫아 두세요.")))
-                .font(.bt(size: 13)).lineSpacing(4).foregroundStyle(Sem.cur.muted).fixedSize(horizontal: false, vertical: true)
-            // 함께 관리 (옛 앱 memberBlock)
+                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).fixedSize(horizontal: false, vertical: true)   // 옛 .mrnone 왼쪽
+            // 함께 관리 (옛 앱 memberBlock) — .mrrow 「함께 관리」 n명 · 사람마다 .fleet(.fname 이름 · 칩) · [등급](.minib.blu)
             if Me.uid().isEmpty {
-                Text(I18n.t("로그인하면 다른 사람과 함께 관리할 수 있습니다.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                Text(I18n.t("로그인하면 다른 사람과 함께 관리할 수 있습니다.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme))
             } else {
                 let rows = Crew.rows(b)
-                HStack {
-                    Text(I18n.t("함께 관리")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                    Text(I18n.tsub("{n}명", ["n": rows.count]))
-                }
+                MrRowV(label: I18n.t("함께 관리"), look: st.theme) {
+                    Text(I18n.tsub("{n}명", ["n": rows.count])).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, st.theme)).frame(maxWidth: .infinity, alignment: .leading)
+                } under: { EmptyView() }
                 ForEach(rows) { m in
                     HStack(spacing: 6) {
-                        Text(m.name).fontWeight(.semibold)
+                        Text(m.name).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, st.theme))
                         if m.me { OChip(s: I18n.t("나")) }
                         OChip(s: m.rankName)
                         Spacer()
@@ -595,7 +594,7 @@ struct CrewInfoRows: View {
                                     if !(await needEdit("이 사람의 등급을 변경합니다.")) { return }
                                     if Crew.lower(b).isEmpty { Say.tell(I18n.t("부여할 수 있는 등급이 없습니다")) } else { who = m }
                                 }
-                            }.buttonStyle(.mr)
+                            }.buttonStyle(MiniStyle(blu: true))   // 옛 .fbtns .minib.blu
                         }
                     }
                 }
