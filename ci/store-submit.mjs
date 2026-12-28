@@ -72,7 +72,11 @@ async function apple(){
   if(!bd || bd.attributes.processingState !== 'VALID') throw new Error('쓸 수 있는 빌드가 없습니다: ' + (bd ? bd.attributes.processingState : '없음'));
   console.log(`빌드 | ${VERSION}(${bd.attributes.version}) VALID`);
 
-  // 1) 앱스토어 심사
+  // 1) 앱스토어 심사 — ★ ci/store/<버전>.testflight-only 파일이 있으면 건너뛰고 테스트플라이트만 보낸다
+  //    (2026-12-28 사장님 「그래」: 서명 방식이 바뀐 5.74 는 실제 아이폰에서 먼저 써 본 뒤 앱스토어로)
+  if(fs.existsSync(`ci/store/${VERSION}.testflight-only`)) console.log('앱스토어: 이번에는 보내지 않습니다 (테스트플라이트만)');
+  else await appStore();
+  async function appStore(){
   let v = vs.find(x => x.attributes.versionString === VERSION);
   const st = x => x.attributes.appVersionState || x.attributes.appStoreState;
   if(v && !['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY'].includes(st(v))) console.log(`앱스토어: ${VERSION} 은 이미 보냈습니다 (${st(v)})`);
@@ -97,6 +101,7 @@ async function apple(){
     await a('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
     const s2 = (await a('GET', `/v1/reviewSubmissions/${sub.id}`)).data.attributes.state;
     console.log(`★ 앱스토어: ${VERSION}(${bd.attributes.version}) 심사에 보냈습니다 — ${s2}`);
+  }
   }
 
   // 2) 테스트플라이트 외부 테스트
