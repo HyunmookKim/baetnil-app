@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #783
+워크플로: iOS build check (ios-check) #784
 결과: failure
-커밋: 6c6df80 iOS build check
-시작: 2026-12-28T19:20:28Z · 끝: 2026-12-28T19:35:31Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52367394506
+커밋: f629a13 iOS build check
+시작: 2026-12-28T19:36:08Z · 끝: 2026-12-28T19:51:11Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52370117679
 
 ── 작업: build → cancelled
 
