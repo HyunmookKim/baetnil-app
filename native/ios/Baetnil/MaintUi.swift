@@ -26,15 +26,18 @@ struct MaintLast: View {
         }
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
-                if let u = used { Text(I18n.t("가동시간") + " " + numU(u, I18n.t("시간"))).foregroundStyle(.secondary) }
+                // 옛 mLastRow — .mrv2(12px var(--tm)) 「가동시간 n시간」 · .st(12.5 · 500, 지남 600) ok/none var(--td) · soon var(--yel) · late var(--red)
+                let look = Store.shared.theme
+                if let u = used { Text(I18n.t("가동시간") + " " + numU(u, I18n.t("시간"))).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, look)) }
                 Spacer()
-                Text(s.text).fontWeight(.bold)
-                    .foregroundStyle(s.k == "late" ? sem.red : s.k == "soon" ? sem.amber : s.k == "ok" ? sem.green : sem.muted)
+                Text(s.text).font(.bt(size: 12.5, weight: s.k == "late" ? .semibold : .medium)).kerning(0.01 * 12.5).lineLimit(1)
+                    .foregroundStyle(s.k == "late" ? sem.red : s.k == "soon" ? sem.amber : OldColor.of(0x6B8298, look))
             }
             if !next.isEmpty {
                 HStack {
-                    Text(I18n.t("다음")).foregroundStyle(.secondary).frame(width: 80, alignment: .leading)
-                    Text(next.joined(separator: " · ")).frame(maxWidth: .infinity, alignment: .leading)
+                    // 옛 .mrlbl 「다음」 · b.mrv(450)
+                    Text(I18n.t("다음")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, Store.shared.theme)).frame(width: 80, alignment: .leading)
+                    Text(next.joined(separator: " · ")).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
@@ -47,7 +50,7 @@ struct MaintFoot: View {
     let o: J
     var body: some View {
         let h = o.arr("history").compactMap { ($0 as? [String: Any]).map { J(o: $0) }?.s("date") }
-        if !h.isEmpty { Text(I18n.t("이력") + ": " + h.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary) }
+        if !h.isEmpty { Text(I18n.t("이력") + ": " + h.joined(separator: " · ")).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme)).padding(.vertical, 4) }   // 옛 .mhist{11px · var(--tm) · 위아래 4}
     }
 }
 

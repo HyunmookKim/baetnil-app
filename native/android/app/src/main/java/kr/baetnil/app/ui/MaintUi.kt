@@ -33,9 +33,12 @@ fun MaintLast(o: JsonObject) {
     val used = remember(o, vr) { if (hrsOn) Logic.mHoursUsed(o, vr) else null }
     val left = remember(o, vr) { Logic.mHourLeft(o, vr) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (used != null) Text(t("가동시간") + " " + numU(used, t("시간")), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // 옛 mLastRow — .mrv2(12px var(--tm)) 「가동시간 n시간」 · .st(12.5 · 500, 지남 600) ok/none var(--td) · soon var(--yel) · late var(--red)
+        val lk = lookOf(Store.theme.collectAsState().value)
+        if (used != null) Text(t("가동시간") + " " + numU(used, t("시간")), fontSize = 12.sp, color = OldColor.of(0x8AA0B4, lk))
         Spacer(Modifier.weight(1f))
-        Text(s.text, fontWeight = FontWeight.Bold, color = when (s.k) { "late" -> sem.red; "soon" -> sem.amber; "ok" -> sem.green; else -> sem.muted })
+        Text(s.text, fontSize = 12.5.sp, fontWeight = if (s.k == "late") FontWeight.SemiBold else FontWeight.Medium, letterSpacing = (0.01 * 12.5).sp, maxLines = 1,
+            color = when (s.k) { "late" -> sem.red; "soon" -> sem.amber; else -> OldColor.of(0x6B8298, lk) })
     }
     val next = buildList {
         s.next?.let { add(it.toString()) }
@@ -43,8 +46,10 @@ fun MaintLast(o: JsonObject) {
             else I18n.tsub("{n}시간 남음", mapOf("n" to Logic.n1(left))))
     }
     if (next.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(t("다음"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(next.joinToString(" · "))
+        // 옛 .mrlbl 「다음」 · b.mrv(450)
+        val lk = lookOf(Store.theme.collectAsState().value)
+        Text(t("다음"), Modifier.width(80.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.12 * 10.5).sp, color = OldColor.of(0x8398AC, lk))
+        Text(next.joinToString(" · "), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lk))
     }
 }
 
@@ -52,7 +57,8 @@ fun MaintLast(o: JsonObject) {
 @Composable
 fun MaintFoot(o: JsonObject) {
     val h = o.arr("history").mapNotNull { (it as? JsonObject)?.s("date") }
-    if (h.isNotEmpty()) Text(t("이력") + ": " + h.joinToString(" · "), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (h.isNotEmpty()) Text(t("이력") + ": " + h.joinToString(" · "), Modifier.padding(vertical = 4.dp), fontSize = 11.sp,
+        color = OldColor.of(0x8AA0B4, lookOf(Store.theme.collectAsState().value)))   // 옛 .mhist{11px · var(--tm) · 위아래 4}
 }
 
 // ★ 옛 앱 runOnBox — 엔진이 돌고 있을 때 창 맨 위. 「지금 껐습니다」 는 class edt 라 보기 전용이면 감춰진다 (옛 body.locked .edt)
