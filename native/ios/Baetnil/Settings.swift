@@ -243,7 +243,7 @@ private struct CcView: View {
                 ForEach(COUNTRIES + [("", "선택 안 함")], id: \.0) { k, n in
                     let on = k == cur
                     HStack {
-                        Text(I18n.t(n)).foregroundStyle(Sem.cur.text)
+                        Text(I18n.t(n)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, st.theme))   // 옛 .mrm
                         Spacer()
                         Button { st.setCc(k) } label: {
                             Text(I18n.t(on ? "사용 중" : "바꾸기"))
@@ -257,15 +257,19 @@ private struct CcView: View {
                 }.pickerStyle(.navigationLink)
             } footer: {
                 Text(I18n.t("이 국가의 긴급 연락처와 출항 전 점검표가 기본으로 입력됩니다.") + "\n" + I18n.t("국가를 바꿔도 이미 입력하신 내용은 그대로 유지됩니다."))
-                    .font(.bt(size: 14))
+                    .font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, st.theme))   // 옛 .mrnone 왼쪽
             }
+            // 옛 openCc — .secl 「기본값으로 되돌리기」 · .mrnone 글 · [연락처를 …][점검표를 …](.mrbtn.warn, 사이 6)
             Section {
-                Button { Task { await reseed("contacts") } } label: { Text(I18n.t("연락처를 기본값으로 되돌리기")).foregroundStyle(Sem.cur.red) }
-                Button { Task { await reseed("check") } } label: { Text(I18n.t("점검표를 기본값으로 되돌리기")).foregroundStyle(Sem.cur.red) }
+                Text(I18n.t("현재 내용을 이 국가의 기본값으로 되돌립니다. 수정하신 내용은 사라집니다.")).font(.bt(size: 12.5))
+                    .foregroundStyle(OldColor.of(0x7C93A8, st.theme))
+                    .listRowBackground(Color.clear)
+                HStack(spacing: 6) {
+                    Button(I18n.t("연락처를 기본값으로 되돌리기")) { Task { await reseed("contacts") } }.buttonStyle(.warn)
+                    Button(I18n.t("점검표를 기본값으로 되돌리기")) { Task { await reseed("check") } }.buttonStyle(.warn)
+                }.listRowBackground(Color.clear)
             } header: {
-                Text(I18n.t("기본값으로 되돌리기"))
-            } footer: {
-                Text(I18n.t("현재 내용을 이 국가의 기본값으로 되돌립니다. 수정하신 내용은 사라집니다.")).font(.bt(size: 14))
+                Secl(text: I18n.t("기본값으로 되돌리기"))
             }
         }
         .scrollContentBackground(.hidden)
@@ -540,7 +544,7 @@ private struct LangView: View {
                 ForEach(I18n.langs, id: \.self) { l in
                     let on = lang == l
                     HStack {
-                        Text(LANG_NAMES[l]!).foregroundStyle(Sem.cur.text)
+                        Text(LANG_NAMES[l]!).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, st.theme))   // 옛 .mrm
                         Spacer()
                         Button { I18n.setLang(l); lang = l; picked(l); st.objectWillChange.send() } label: {
                             Text(I18n.t(on ? "사용 중" : "바꾸기"))
@@ -549,6 +553,7 @@ private struct LangView: View {
                 }
             } footer: {
                 Text(I18n.t("앱 화면에 표시되는 언어가 바뀝니다.") + " " + I18n.t("다른 사람이 올린 글은 작성한 언어 그대로 표시됩니다. 글을 열면 번역 버튼이 나옵니다."))
+                    .font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, st.theme))   // 옛 .mrnone 왼쪽
             }
         }
         .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게

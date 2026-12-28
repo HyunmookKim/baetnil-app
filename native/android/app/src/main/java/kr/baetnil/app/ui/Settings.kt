@@ -221,7 +221,7 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                 I18n.LANGS.forEach { l ->
                     val on = lang == l
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(LANG_NAMES[l]!!, Modifier.weight(1f))
+                        Text(LANG_NAMES[l]!!, Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm
                         MiniBtn(t(if (on) "사용 중" else "바꾸기"), blu = !on, grn = on, onClick = { I18n.setLang(l); lang = l })   // 옛 .minib.grn / .minib.blu
                     }
                 }
@@ -315,7 +315,7 @@ private fun CcScreen(onClose: () -> Unit) {
             (COUNTRIES + ("" to "선택 안 함")).forEach { (k, n) ->
                 val on = k == cur
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(t(n), Modifier.weight(1f))
+                    Text(t(n), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm
                     MiniBtn(t(if (on) "사용 중" else "바꾸기"), blu = !on, grn = on, onClick = { pick(k) })   // 옛 .minib.grn / .minib.blu
                 }
                 HorizontalDivider()
@@ -323,7 +323,7 @@ private fun CcScreen(onClose: () -> Unit) {
             // 옛 openCc — 「다른 국가 또는 지역」 (옛 ccOtherOpts — 한국 · 일본 · 러시아 말고 나머지 나라)
             var other by remember { mutableStateOf(false) }
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(t("다른 국가 또는 지역"), Modifier.weight(1f))
+                Text(t("다른 국가 또는 지역"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))
                 PlainButton({ other = true }) { Text(if (cur.isNotEmpty() && COUNTRIES.none { it.first == cur }) Cc.name(cur) else t("선택")) }
             }
             HorizontalDivider()
@@ -331,12 +331,12 @@ private fun CcScreen(onClose: () -> Unit) {
                 other = false; if (v != null) pick(v)
             }
             Text(t("이 국가의 긴급 연락처와 출항 전 점검표가 기본으로 입력됩니다.") + "\n" + t("국가를 바꿔도 이미 입력하신 내용은 그대로 유지됩니다."),
-                Modifier.padding(vertical = 12.dp), fontSize = 14.sp, color = muted)
-            Text(t("기본값으로 되돌리기"), Modifier.padding(top = 10.dp, bottom = 4.dp), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = muted)
-            Text(t("현재 내용을 이 국가의 기본값으로 되돌립니다. 수정하신 내용은 사라집니다."), fontSize = 14.sp, color = muted)
+                Modifier.padding(vertical = 12.dp), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
+            Secl(t("기본값으로 되돌리기"))   // 옛 .secl
+            Text(t("현재 내용을 이 국가의 기본값으로 되돌립니다. 수정하신 내용은 사라집니다."), Modifier.padding(top = 8.dp), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))
             Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                PlainButton({ reseed("contacts") }, Modifier.weight(1f)) { Text(t("연락처를 기본값으로 되돌리기"), color = LocalSem.current.red, textAlign = TextAlign.Center) }
-                PlainButton({ reseed("check") }, Modifier.weight(1f)) { Text(t("점검표를 기본값으로 되돌리기"), color = LocalSem.current.red, textAlign = TextAlign.Center) }
+                WarnButton({ reseed("contacts") }, Modifier.weight(1f)) { Text(t("연락처를 기본값으로 되돌리기"), textAlign = TextAlign.Center) }   // 옛 .mrbtn.warn
+                WarnButton({ reseed("check") }, Modifier.weight(1f)) { Text(t("점검표를 기본값으로 되돌리기"), textAlign = TextAlign.Center) }
             }
             Spacer(Modifier.height(40.dp))
         }
