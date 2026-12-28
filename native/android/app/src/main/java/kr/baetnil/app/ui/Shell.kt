@@ -20,6 +20,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.content.contentReceiver
+import androidx.compose.foundation.content.consume
+import androidx.compose.foundation.content.hasMediaType
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
@@ -676,14 +679,16 @@ fun FLabel(text: String, mod: Modifier = Modifier.padding(bottom = 5.dp)) {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun FField(label: String, v: String, onV: (String) -> Unit, ph: String = "", multi: Boolean = false, rows: Int = 3, err: String = "",
-           num: Boolean = false, max: Int = 0, mod: Modifier = Modifier, phRaw: Boolean = false, chips: List<String> = emptyList()) {
+           num: Boolean = false, max: Int = 0, mod: Modifier = Modifier, phRaw: Boolean = false, chips: List<String> = emptyList(),
+           onImages: ((List<android.net.Uri>) -> Unit)? = null) {
     var focus by remember { mutableStateOf(false) }
     val look = lookOf(Store.theme.collectAsState().value)
     fun C(x: Long) = OldColor.of((x and 0xFFFFFF).toInt(), look)
     val shp = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
     Column(mod.fillMaxWidth().padding(bottom = 13.dp)) {
         if (label.isNotEmpty()) FLabel(label)
-        androidx.compose.foundation.text.BasicTextField(v, { onV(if (max > 0) it.take(max) else it) },
+                if (onImages != null && multi) PasteField(v, onV, ph, rows, err, focus, { focus = it }, phRaw, onImages)
+        else androidx.compose.foundation.text.BasicTextField(v, { onV(if (max > 0) it.take(max) else it) },
             Modifier.fillMaxWidth().onFocusChanged { focus = it.isFocused }.background(C(0xFF0C1E30), shp)
                 .border(1.dp, C(when { err.isNotEmpty() -> 0xFFE4756A; focus -> 0xFF4AD9FF; else -> 0xFF24486C }), shp)
                 .padding(horizontal = 12.dp, vertical = 11.dp),
@@ -705,6 +710,55 @@ fun FField(label: String, v: String, onV: (String) -> Unit, ph: String = "", mul
                 .padding(horizontal = 11.dp, vertical = 5.dp)) { Text(t(c), fontSize = 12.sp, color = C(0xFF9ED0F5)) } }
         }
         if (err.isNotEmpty()) Text(err, Modifier.padding(top = 5.dp), fontSize = 12.5.sp, color = C(0xFFE4756A), lineHeight = 18.sp)
+    }
+}
+
+// ★ 옛 onFormPaste — 여러 줄 칸에 글과 사진을 같이 붙여넣으면 글은 칸에, 사진은 아래 사진 줄로 (사진만 골라 onImages).
+//   붙여넣기를 받으려면 상태 칸(TextFieldState)이어야 해서 이 칸만 따로 둔다. 생김새는 FField 와 같다.
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun PasteField(v: String, onV: (String) -> Unit, ph: String, rows: Int, err: String, focus: Boolean, onFocus: (Boolean) -> Unit,
+                       phRaw: Boolean, onImages: (List<android.net.Uri>) -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    fun C(x: Long) = OldColor.of((x and 0xFFFFFF).toInt(), look)
+    val shp = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+    val st = androidx.compose.foundation.text.input.rememberTextFieldState(v)
+    // 밖에서 값이 바뀌면 칸도 · 칸에서 바뀌면 밖으로
+    LaunchedEffect(v) { if (st.text.toString() != v) st.setTextAndPlaceCursorAtEnd(v) }
+    LaunchedEffect(st) { androidx.compose.runtime.snapshotFlow { st.text.toString() }.collect { if (it != v) onV(it) } }
+    androidx.compose.foundation.text.BasicTextField(st,
+        Modifier.fillMaxWidth().onFocusChanged { onFocus(it.isFocused) }
+            .contentReceiver { tc ->
+                if (!tc.hasMediaType(androidx.compose.foundation.content.MediaType.Image)) return@contentReceiver tc
+                val got = ArrayList<android.net.Uri>()
+                val rest = tc.consume { item -> val u = item.uri; if (u != null) { got.add(u); true } else false }
+                if (got.isNotEmpty()) onImages(got)
+                rest        // 남은 글은 칸에 그대로 들어간다
+            }
+            .background(C(0xFF0C1E30), shp)
+            .border(1.dp, C(when { err.isNotEmpty() -> 0xFFE4756A; focus -> 0xFF4AD9FF; else -> 0xFF24486C }), shp)
+            .padding(horizontal = 12.dp, vertical = 11.dp),
+        lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.MultiLine(minHeightInLines = rows),
+        textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, color = C(0xFFDFE8F2), lineHeight = 24.sp),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(C(0xFFDFE8F2)),
+        decorator = { inner -> Box {
+            if (st.text.isEmpty() && ph.isNotEmpty()) Text(if (phRaw) ph else t(ph), fontSize = 16.sp, color = C(0xFFA9A9A9), lineHeight = 24.sp)
+            inner()
+        } })
+}
+
+// 옛 photos 칸 밑 .fhint (12px · --tm · 위 7) — 「[사진1]」 은 굵게
+@Composable
+fun FHint() {
+    val look = lookOf(Store.theme.collectAsState().value)
+    Column(Modifier.padding(top = 7.dp)) {
+        Text(t("글과 사진을 함께 복사해 본문 칸에 붙여넣으면 사진도 함께 들어갑니다."), fontSize = 12.sp, color = OldColor.of(0x8AA0B4, look))
+        val raw = kr.baetnil.app.I18n.tsub("본문의 {mark} 표시 위치에 해당 번호의 사진이 들어갑니다. 표시는 옮기거나 삭제해도 됩니다.", mapOf("mark" to "\u0000"))
+        val parts = raw.split("\u0000")
+        Text(androidx.compose.ui.text.buildAnnotatedString {
+            append(parts.getOrElse(0) { "" })
+            if (parts.size > 1) { pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append("[사진1]"); pop(); append(parts[1]) }
+        }, fontSize = 12.sp, color = OldColor.of(0x8AA0B4, look))
     }
 }
 

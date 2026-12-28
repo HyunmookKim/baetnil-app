@@ -671,10 +671,12 @@ private fun SpotComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
         // 옛 #formBody — #formSub · .frow
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
             FormSub("수심 · 바닥 · 접안 상태처럼 다음 사람에게 도움이 될 내용을 남겨 주세요")
-            FField("내용", text, { text = it; err = "" }, ph = "언제 다녀오셨는지도 함께 입력해 주시면 좋습니다", multi = true, rows = 4, err = err)
+            FField("내용", text, { text = it; err = "" }, ph = "언제 다녀오셨는지도 함께 입력해 주시면 좋습니다", multi = true, rows = 4, err = err,
+                onImages = { pk.paste(it) })   // 옛 onFormPaste
             // 옛 openForm 의 photos 칸 (label 「사진」 · 64 썸네일 · 번호 · ✕ · 「아직 사진이 없습니다」 · [+ 사진 추가])
             FLabel("사진")
             FormPhotos(shots, pk, canAdd = shots.size < Berth.CMT_PH_MAX) { i -> shots = shots.filterIndexed { j, _ -> j != i } }
+            FHint()   // 옛 photos 칸 밑 .fhint
             if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
         }
     }

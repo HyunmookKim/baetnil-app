@@ -64,7 +64,7 @@ fun PhotoImg(src: String, modifier: Modifier, want: Int, crop: Boolean = true) {
 }
 
 /** 「촬영」 · 「앨범」 — 고른 사진을 바이트로 넘긴다(여러 장). 사진기는 옛 앱처럼 앱 안 파일 자리(fileprovider)로 받는다 */
-class Picker(val cam: () -> Unit, val album: () -> Unit)
+class Picker(val cam: () -> Unit, val album: () -> Unit, val paste: (List<Uri>) -> Unit = {})   // paste — 옛 onFormPaste 로 붙여넣은 사진
 
 @Composable
 fun rememberPicker(multiple: Boolean = true, onFiles: (List<ByteArray>) -> Unit): Picker {
@@ -93,7 +93,7 @@ fun rememberPicker(multiple: Boolean = true, onFiles: (List<ByteArray>) -> Unit)
                 camFile = f
                 cam.launch(u)
             }.onFailure { Say.tell(t("사진을 불러오지 못했습니다"), kind = "bad") }
-        }, album = { if (multiple) many.launch("image/*") else one.launch("image/*") })
+        }, album = { if (multiple) many.launch("image/*") else one.launch("image/*") }, paste = { read(it) })
     }
 }
 
