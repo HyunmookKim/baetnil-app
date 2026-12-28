@@ -183,15 +183,16 @@ struct PosRow: View {
     let onPick: () -> Void
     @ObservedObject private var store = Store.shared
     var body: some View {
+        // 옛 .posrow{padding 2 0 8 74; 12px; #B9C6D2; 줄 1.6; 사이 6}
         HStack(spacing: 6) {
             if let la = b.n("lat"), let lo = b.n("lon") {
-                Text("📍 " + fmtDeg(la, ("N", "S")) + " " + fmtDeg(lo, ("E", "W"))).frame(maxWidth: .infinity, alignment: .leading)
+                Text("📍 " + fmtDeg(la, ("N", "S")) + " " + fmtDeg(lo, ("E", "W"))).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xB9C6D2, store.theme)).frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                Text(I18n.t("위치 미지정 — 날씨·물때가 이 위치를 기준으로 표시됩니다")).foregroundStyle(OldColor.of(0x7B8794, store.theme))
+                Text(I18n.t("위치 미지정 — 날씨·물때가 이 위치를 기준으로 표시됩니다")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, store.theme))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if !locked { Button(I18n.t(b.n("lat") != nil ? "지도에서 변경" : "지도에서 지정"), action: onPick).buttonStyle(MiniStyle(blu: true)) }   // 옛 .posrow .minib.blu.edt
-        }
+        }.padding(.leading, 74).padding(.top, 2).padding(.bottom, 8)
     }
 }
 

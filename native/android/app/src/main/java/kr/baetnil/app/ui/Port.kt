@@ -180,9 +180,10 @@ fun TypePick(type: String, enabled: Boolean, onPick: (String) -> Unit) {
 fun PosRow(b: JsonObject, locked: Boolean, onPick: () -> Unit) {
     val look = lookOf(Store.theme.collectAsState().value)
     val la = b.n("lat"); val lo = b.n("lon")
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (la != null && lo != null) Text("📍 " + fmtDeg(la, "N" to "S") + " " + fmtDeg(lo, "E" to "W"), Modifier.weight(1f))
-        else Text(t("위치 미지정 — 날씨·물때가 이 위치를 기준으로 표시됩니다"), Modifier.weight(1f), color = OldColor.of(0x7B8794, look))
+    // 옛 .posrow{padding 2 0 8 74; 12px; #B9C6D2; 줄 1.6; 사이 6}
+    Row(Modifier.fillMaxWidth().padding(start = 74.dp, top = 2.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (la != null && lo != null) Text("📍 " + fmtDeg(la, "N" to "S") + " " + fmtDeg(lo, "E" to "W"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0xB9C6D2, look))
+        else Text(t("위치 미지정 — 날씨·물때가 이 위치를 기준으로 표시됩니다"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x7B8794, look))
         if (!locked) MiniBtn(t(if (la != null) "지도에서 변경" else "지도에서 지정"), blu = true, onClick = onPick)   // 옛 .posrow .minib.blu.edt
     }
 }
