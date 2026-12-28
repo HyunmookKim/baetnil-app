@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #778
-결과: cancelled
-커밋: dba56df iOS build check
-시작: 2026-12-28T18:28:42Z · 끝: 2026-12-28T18:38:03Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52358287394
+워크플로: iOS build check (ios-check) #779
+결과: failure
+커밋: 91c1139 iOS build check
+시작: 2026-12-28T18:38:09Z · 끝: 2026-12-28T18:53:12Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52359956330
 
 ── 작업: build → cancelled
 
