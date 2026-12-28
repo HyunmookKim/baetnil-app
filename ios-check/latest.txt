@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #760
+워크플로: iOS build check (ios-check) #759
 결과: success
-커밋: 7a9f253 5.74 아이폰 만들어 올리기 다시 (클라우드 서명)
-시작: 2026-12-28T16:32:42Z · 끝: 2026-12-28T16:39:09Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52337745858
+커밋: 3f6c868 Update ios-release.yml
+시작: 2026-12-28T16:32:34Z · 끝: 2026-12-28T16:43:15Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52337722182
 
 ── 작업: build → success
   1. Set up job → success
