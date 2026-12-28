@@ -129,10 +129,12 @@ private struct IntroPageText: View {
             ScrollView {
                 // 옛 #formBody — .frow
                 VStack(alignment: .leading, spacing: 0) {
-                    FField(label: "내용", v: $v, ph: "배 소개, 연혁, 자랑거리 (사진과 함께 복사해 붙여넣어도 됩니다)", multi: true, rows: 5, err: err)
+                    FField(label: "내용", v: $v, ph: "배 소개, 연혁, 자랑거리 (사진과 함께 복사해 붙여넣어도 됩니다)", multi: true, rows: 5, err: err,
+                           onImages: { files in resizeEach(files) { photos.append($0) } })   // 옛 onFormPaste
                     // 옛 openForm 의 photos 칸 (label 「사진」 · 64 썸네일 · 번호 · ✕ · 「아직 사진이 없습니다」 · [+ 사진 추가])
                     FLabel(text: "사진").padding(.bottom, 5)
                     FormPhotos(list: photos, onFiles: { files in resizeEach(files) { photos.append($0) } }, onDel: { i in if photos.indices.contains(i) { photos.remove(at: i) } })
+                    FHint()   // 옛 photos 칸 밑 .fhint
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                 }.padding(.horizontal, 16).padding(.vertical, 12)
             }

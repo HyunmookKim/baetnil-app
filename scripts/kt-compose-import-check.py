@@ -16,6 +16,9 @@ EXT = {  # 확장 함수 .이름( — import 가 있어야 한다
  'background':'androidx.compose.foundation', 'border':'androidx.compose.foundation', 'clickable':'androidx.compose.foundation',
  'horizontalScroll':'androidx.compose.foundation', 'verticalScroll':'androidx.compose.foundation',
 }
+# ★ 2026-12-28 (브랜치 컴파일이 잡음, 90279f2 Shell.kt) — Modifier 사슬이 아닌 확장 함수 (TextFieldState 등). 어디서 부르든 import 가 있어야 한다
+EXT_ANY = {'setTextAndPlaceCursorAtEnd':'androidx.compose.foundation.text.input', 'clearText':'androidx.compose.foundation.text.input',
+           'contentReceiver':'androidx.compose.foundation.content', 'hasMediaType':'androidx.compose.foundation.content'}
 UNIT = {'sp':'androidx.compose.ui.unit', 'dp':'androidx.compose.ui.unit', 'em':'androidx.compose.ui.unit'}
 bad = []
 for f in sorted(glob.glob('native/android/app/src/main/java/**/*.kt', recursive=True)):
@@ -47,6 +50,9 @@ for f in sorted(glob.glob('native/android/app/src/main/java/**/*.kt', recursive=
             # 같은 이름의 다른 함수(예: 스크롤 아닌 것)일 수 있어 Modifier 사슬일 때만 본다
             if re.search(r'(Modifier|\))\s*\.' + n + r'\s*[({]', body):
                 bad.append(f'{f} — .{n}( 를 쓰는데 import {p}.{n} 이 없습니다')
+    for n, p in EXT_ANY.items():
+        if re.search(r'\.' + n + r'\s*[({]', body) and not has(n, p):
+            bad.append(f'{f} — .{n}( 를 쓰는데 import {p}.{n} 이 없습니다')
     for n, p in UNIT.items():
         if re.search(r'\d\.' + n + r'\b', body) and not has(n, p):
             bad.append(f'{f} — .{n} 를 쓰는데 import {p}.{n} 이 없습니다')

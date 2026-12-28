@@ -710,14 +710,18 @@ struct FField: View {
     var ph = ""; var multi = false; var rows = 3; var err = ""; var num = false; var max = 0
     var url = false          // 링크 칸 — 주소 자판 · 첫 글자 대문자 안 함
     var chips: [String] = [] // 옛 .fchips — 칸 밑 고를 거리(구역 등). 누르면 그 말이 칸에 들어간다 (formChip)
+    var onImages: (([Data]) -> Void)? = nil   // 옛 onFormPaste — 붙여넣은 사진은 사진 줄로 (여러 줄 칸만)
     @FocusState private var on: Bool
+    @State private var on2 = false      // 붙여넣기 칸(UITextView)은 FocusState 를 못 써서 따로
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             if !label.isEmpty { FLabel(text: label) }
             ZStack(alignment: .topLeading) {
                 // 자리 글은 브라우저 기본(darkGray)
                 if v.isEmpty && !ph.isEmpty { Text(I18n.t(ph)).font(.bt(size: 16)).foregroundStyle(OldColor.of(0xA9A9A9, Store.shared.theme)).allowsHitTesting(false) }
-                if multi {
+                if multi, let onImages {
+                    PasteTextArea(text: $v, rows: rows, onImages: onImages, on: { on2 = $0 })
+                } else if multi {
                     TextField("", text: $v, axis: .vertical).lineLimit(rows...Swift.max(rows, 12))
                         .font(.bt(size: 16)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme)).tint(OldColor.of(0xDFE8F2, Store.shared.theme)).focused($on)
                 } else {
@@ -728,7 +732,7 @@ struct FField: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 11)
             .background(RoundedRectangle(cornerRadius: 8).fill(OldColor.of(0x0C1E30, Store.shared.theme)))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OldColor.of(!err.isEmpty ? 0xE4756A : (on ? 0x4AD9FF : 0x24486C), Store.shared.theme), lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OldColor.of(!err.isEmpty ? 0xE4756A : ((on || on2) ? 0x4AD9FF : 0x24486C), Store.shared.theme), lineWidth: 1))
             .onChange(of: v) { x in if max > 0 && x.count > max { v = String(x.prefix(max)) } }
             if !chips.isEmpty {
                 FlowWrap(sp: 6) {
@@ -745,6 +749,78 @@ struct FField: View {
             if !err.isEmpty { Text(err).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, Store.shared.theme)) }
         }
         .padding(.bottom, 13)
+    }
+}
+
+// ★ 옛 onFormPaste — 여러 줄 칸에 글과 사진을 같이 붙여넣으면 글은 칸에, 사진은 아래 사진 줄로.
+//   SwiftUI TextField 는 붙여넣기를 못 가로채서 UITextView 로 둔다. 생김새는 FField 와 같다 (16 · #dfe8f2 · 바탕 없음).
+final class PasteTV: UITextView {
+    var onImages: (([Data]) -> Void)?
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == #selector(paste(_:)) && UIPasteboard.general.hasImages { return true }
+        return super.canPerformAction(action, withSender: sender)
+    }
+    override func paste(_ sender: Any?) {
+        let pb = UIPasteboard.general
+        if pb.hasImages, let imgs = pb.images, !imgs.isEmpty {
+            if pb.hasStrings, let s = pb.string, !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { insertText(s) }
+            let d = imgs.compactMap { $0.jpegData(compressionQuality: 0.92) }
+            if !d.isEmpty { onImages?(d) }
+            return
+        }
+        super.paste(sender)
+    }
+}
+struct PasteTextArea: UIViewRepresentable {
+    @Binding var text: String
+    let rows: Int
+    let onImages: ([Data]) -> Void
+    let on: (Bool) -> Void
+    @MainActor final class Co: NSObject, UITextViewDelegate {
+        var p: PasteTextArea
+        init(_ p: PasteTextArea) { self.p = p }
+        func textViewDidChange(_ tv: UITextView) { p.text = tv.text }
+        func textViewDidBeginEditing(_ tv: UITextView) { p.on(true) }
+        func textViewDidEndEditing(_ tv: UITextView) { p.on(false) }
+    }
+    func makeCoordinator() -> Co { Co(self) }
+    func makeUIView(context: Context) -> PasteTV {
+        let tv = PasteTV()
+        tv.delegate = context.coordinator
+        tv.backgroundColor = .clear
+        tv.font = UIFont.systemFont(ofSize: 16)
+        tv.textColor = UIColor(OldColor.of(0xDFE8F2, Store.shared.theme))
+        tv.tintColor = tv.textColor
+        tv.textContainerInset = .zero
+        tv.textContainer.lineFragmentPadding = 0
+        tv.isScrollEnabled = false
+        tv.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        tv.text = text
+        tv.onImages = onImages
+        return tv
+    }
+    func updateUIView(_ tv: PasteTV, context: Context) {
+        context.coordinator.p = self
+        tv.onImages = onImages
+        if tv.text != text { tv.text = text }
+    }
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView tv: PasteTV, context: Context) -> CGSize? {
+        let w = proposal.width ?? 300
+        let h = tv.sizeThatFits(CGSize(width: w, height: .greatestFiniteMagnitude)).height
+        return CGSize(width: w, height: max(h, CGFloat(rows) * 24))
+    }
+}
+
+// 옛 photos 칸 밑 .fhint (12px · --tm · 위 7) — 「[사진1]」 은 굵게
+struct FHint: View {
+    var body: some View {
+        let c = OldColor.of(0x8AA0B4, Store.shared.theme)
+        let parts = I18n.tsub("본문의 {mark} 표시 위치에 해당 번호의 사진이 들어갑니다. 표시는 옮기거나 삭제해도 됩니다.", ["mark": "\u{0}"]).components(separatedBy: "\u{0}")
+        VStack(alignment: .leading, spacing: 0) {
+            Text(I18n.t("글과 사진을 함께 복사해 본문 칸에 붙여넣으면 사진도 함께 들어갑니다.")).font(.bt(size: 12)).foregroundStyle(c)
+            (Text(parts.first ?? "") + (parts.count > 1 ? Text(verbatim: "[사진1]").bold() + Text(parts[1]) : Text(verbatim: "")))
+                .font(.bt(size: 12)).foregroundStyle(c)
+        }.padding(.top, 7)
     }
 }
 
