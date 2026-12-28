@@ -27,7 +27,7 @@ enum LegalDocs {
                 out += AttributedString(String(rest[..<a.upperBound])); rest = after; continue
             }
             out += AttributedString(String(rest[..<a.lowerBound]))
-            var bd = AttributedString(String(inner)); bd.font = .bt(size: 15, weight: .bold)
+            var bd = AttributedString(String(inner)); bd.font = .bt(size: 14.5, weight: .bold)
             out += bd
             rest = after[b.upperBound...]
         }
@@ -53,8 +53,9 @@ struct LegalView: View {
                         }
                     }.padding(.horizontal, 16).padding(.top, 10)
                 }
+                // 옛 .postbody{#dfe8f2 · 14.5px} + 줄 1.65 · padding 12
                 Text(LegalDocs.bold(LegalDocs.doc(key, lang).body))
-                    .font(.bt(size: 15)).lineSpacing(6)
+                    .font(.bt(size: 14.5)).lineSpacing(14.5 * 0.65 - 3).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
                     .frame(maxWidth: .infinity, alignment: .leading).padding(12)
                     .textSelection(.enabled)
                 if key == "location" {
@@ -69,7 +70,12 @@ struct LegalView: View {
                             Button { Task { await toggle() } } label: { Text(I18n.t("위치정보 수집에 동의하기")).frame(maxWidth: .infinity) }.buttonStyle(.ok)
                         }
                     }
-                    .padding(12).background(RoundedRectangle(cornerRadius: 10).fill(Sem.cur.card)).padding(.horizontal, 12)
+                    // 옛 .lgnote{margin 10 12; padding 11 12; 테두리 var(--bd); 모서리 10; 바탕 var(--sf); 14px; 줄 1.65}
+                    .font(.bt(size: 14)).foregroundStyle(Sem.cur.text)
+                    .padding(.horizontal, 12).padding(.vertical, 11)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Sem.cur.card))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Sem.cur.line, lineWidth: 1))
+                    .padding(.horizontal, 12).padding(.vertical, 10)
                 }
                 Spacer().frame(height: 24)
             }
