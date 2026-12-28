@@ -831,3 +831,4 @@
 2026-12-28T17:49:23Z	success	ios-check #774	2f3055b
 2026-12-28T17:50:13Z	failure	ios-check #773	7f3e47b
 2026-12-28T17:51:27Z	cancelled	ios-check #775	f1bb489
+2026-12-28T18:05:14Z	failure	native-build #342	f1bb489
