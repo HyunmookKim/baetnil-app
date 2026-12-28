@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #341
+결과: success
+커밋: 1c249b0 main-guard: 합친 커밋(merge)에서는 main 쪽 조상을 건너뛰고 같은 파일의 조상 기록을 찾는다
+시작: 2026-12-28T17:24:38Z · 끝: 2026-12-28T17:46:49Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52347031328
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
