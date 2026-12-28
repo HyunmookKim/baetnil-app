@@ -719,11 +719,11 @@ private struct BerthRevsView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if let l = list {
                         Text(I18n.t("수정할 때마다 버전이 하나씩 저장됩니다. 어느 버전으로든 되돌릴 수 있습니다.") + "\n" + I18n.t("글만 되돌립니다. 사진과 위치는 그대로 유지됩니다."))
-                            .font(.bt(size: 14)).foregroundStyle(Sem.cur.muted).padding(.vertical, 8)
+                            .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).padding(.vertical, 8)   // 옛 .mrnone 왼쪽
                         if l.isEmpty { ONone(s: I18n.t("아직 수정된 적이 없습니다.")) }
                         ForEach(Array(l.enumerated()), id: \.offset) { it in
                             revRow(l, it.offset, it.element, now)
-                            Divider()
+                            Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1)     // 옛 .cmt 아래 선
                         }
                     } else {
                         ONone(s: I18n.t("불러오는 중…"))
@@ -742,29 +742,33 @@ private struct BerthRevsView: View {
         let changed = i > 0 ? Berth.revDiff(l[i - 1], r) : []
         let open = peek == r.id
         let same = Berth.revDiff(r, J(o: now)).isEmpty
-        VStack(alignment: .leading, spacing: 4) {
+        let lk = st.theme
+        // 옛 openSpotRevs — 버전마다 .cmt{padding 10 14} · .cmthead{#8ab4d8 12.5px 600 · 사이 8; span #93AABD 400} · .cmtbody{#dfe8f2 14px 1.6 · 위 4}
+        //   · .mrrow{사이 8; padding 6 12 10} [자세히/접기](.minib.blu) · [이 버전 복원하기](.minib.edt) · 펼치면 .postbody
+        VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Text(I18n.tsub("{n}번째 버전", ["n": i + 1])).fontWeight(.bold)
-                Text(r.s("byName") ?? "").font(.bt(size: 13))
-                Text(String((r.s("ts") ?? "").prefix(10))).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
+                Text(I18n.tsub("{n}번째 버전", ["n": i + 1])).font(.bt(size: 12.5, weight: .bold)).foregroundStyle(OldColor.of(0x8AB4D8, lk))
+                Text(r.s("byName") ?? "").font(.bt(size: 12.5, weight: .semibold)).foregroundStyle(OldColor.of(0x8AB4D8, lk))
+                Text(String((r.s("ts") ?? "").prefix(10))).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x93AABD, lk))
                 if same { OChip(s: I18n.t("최신 버전")) }
             }
-            Text(i == 0 ? I18n.t("처음 올린 버전입니다.") : !changed.isEmpty ? I18n.tsub("변경된 부분: {what}", ["what": changed.joined(separator: " · ")])
-                 : I18n.t("글은 변경되지 않았습니다.")).font(.bt(size: 14))
-            if let m = r.s("memo"), !m.isEmpty { Text(I18n.t(m)).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted) }
+            let body0 = i == 0 ? I18n.t("처음 올린 버전입니다.") : !changed.isEmpty ? I18n.tsub("변경된 부분: {what}", ["what": changed.joined(separator: " · ")])
+                 : I18n.t("글은 변경되지 않았습니다.")
+            let memo = (r.s("memo") ?? "").isEmpty ? "" : "\n" + I18n.t(r.s("memo") ?? "")
+            Text(body0 + memo).font(.bt(size: 14)).lineSpacing(14 * 0.6 - 4).foregroundStyle(OldColor.of(0xDFE8F2, lk)).padding(.top, 4)
             HStack(spacing: 8) {
-                Button(open ? I18n.t("접기") : I18n.t("자세히")) { peek = open ? "" : r.id }.buttonStyle(.mr)
-                if !same && !st.locked { Button(I18n.t("이 버전 복원하기")) { Task { await back(r, i + 1) } }.buttonStyle(.mr) }
-            }.padding(.top, 6)
+                Button(open ? I18n.t("접기") : I18n.t("자세히")) { peek = open ? "" : r.id }.buttonStyle(MiniStyle(blu: true))
+                if !same && !st.locked { Button(I18n.t("이 버전 복원하기")) { Task { await back(r, i + 1) } }.buttonStyle(MiniStyle()) }
+            }.padding(.top, 6).padding(.bottom, 10)
             if open {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(Berth.REV_FIELDS.filter { $0 != "lowTide" && $0 != "depthFrom" }, id: \.self) { k in
                         let txt = fieldText(r.o[k])
-                        if !txt.isEmpty { Text(I18n.t(Berth.REV_LABEL[k] ?? k) + " — " + txt).font(.bt(size: 14)) }
+                        if !txt.isEmpty { (Text(I18n.t(Berth.REV_LABEL[k] ?? k)).bold() + Text(" — " + txt)).font(.bt(size: 14)).foregroundStyle(OldColor.of(0xDFE8F2, lk)) }
                     }
-                }.padding(.top, 6)
+                }.padding(.bottom, 10)
             }
-        }.padding(.vertical, 8)
+        }.padding(.top, 10)
     }
     private func fieldText(_ v: Any?) -> String {
         guard let v, !(v is NSNull) else { return "" }
