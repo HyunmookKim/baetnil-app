@@ -21,9 +21,9 @@ struct CheckView: View {
         return all.rows.filter { $0.s("typ") != "list" && !ids.contains($0.s("list") ?? "") }
     }
     private func chips(_ lists: [J], _ orph: [J]) -> [(String, String)] {
-        var out: [(String, String)] = lists.map { ($0.id, ($0.s("name") ?? "") + "  " + String(Logic.ckItems(all.rows, $0.id).count)) }
-        if !orph.isEmpty { out.append(("__orphan", I18n.t("미분류") + "  " + String(orph.count))) }
-        if !st.locked { out.append(("__add", "+ 목록")) }
+        var out: [(String, String)] = lists.map { ($0.id, ($0.s("name") ?? "") + "\u{1F}" + String(Logic.ckItems(all.rows, $0.id).count)) }
+        if !orph.isEmpty { out.append(("__orphan", I18n.t("미분류") + "\u{1F}" + String(orph.count))) }
+        if !st.locked { out.append(("__add", I18n.t("+ 목록"))) }
         return out
     }
 
@@ -33,14 +33,20 @@ struct CheckView: View {
         let isOrph = sel == "__orphan" && !orph.isEmpty
         let cur: J? = isOrph ? J(o: ["id": "__orphan", "name": I18n.t("미분류"), "cycle": "n"]) : (lists.first { $0.id == sel } ?? lists.first)
         VStack(spacing: 0) {
-            Chips(list: chips(lists, orph), sel: cur?.id ?? "") { k in
-                if k == "__add" { editList = J(o: ["id": Store.newId(), "typ": "list", "name": "", "cycle": "d"]) } else { pick(k) }
+            // 옛 .ckchips — 목록마다 .ckchip(이름 + 개수 i) · 미분류 · [+ 목록](.ckchip.add, 점선)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(chips(lists, orph), id: \.0) { k, l in
+                        Button { if k == "__add" { editList = J(o: ["id": Store.newId(), "typ": "list", "name": "", "cycle": "d"]) } else { pick(k) } } label: { ckChipLabel(l) }
+                            .buttonStyle(CkChipStyle(on: k == (cur?.id ?? ""), add: k == "__add", look: st.theme))
+                    }
+                }.padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 2)
             }
             if let cur {
                 let its = (isOrph ? orph : Logic.ckItems(all.rows, cur.id)).sorted { $0.id < $1.id }
                 listBody(cur, its, isOrph)
             } else {
-                Text(I18n.t("목록이 없습니다.")).foregroundStyle(Sem.cur.muted).padding(24)
+                Text(I18n.t("목록이 없습니다.")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).padding(.top, 26)   // 옛 .mrnone
                 Spacer()
             }
         }
@@ -53,37 +59,77 @@ struct CheckView: View {
         }
         .sheet(item: $editItem) { c in ItemEdit(c: c, isNew: !all.rows.contains { $0.id == c.id }, lists: Logic.ckLists(all.rows)) { editItem = nil } }
     }
+    // 옛 .ckchip 글 — 이름 뒤 개수는 <i>(11.5px · 흐리게 .55, 고른 칩은 .8 · 왼쪽 6)
+    private func ckChipLabel(_ l: String) -> some View {
+        let p = l.components(separatedBy: "\u{1F}")
+        return HStack(spacing: 6) {
+            Text(p[0])
+            if p.count > 1 { Text(p[1]).font(.bt(size: 11.5, weight: .bold)).opacity(0.7) }
+        }
+    }
     @ViewBuilder private func listBody(_ cur: J, _ its: [J], _ isOrph: Bool) -> some View {
         let done = ck.done(cur.id, cur.s("cycle"))
-        HStack {
-            VStack {
-                Text("\(its.filter { done.contains($0.id) }.count) / \(its.count)").font(.bt(size: 36, weight: .light))
-                Text(I18n.t(CYCLES.first { $0.0 == cur.s("cycle") }?.1 ?? "매일 초기화")).font(.caption)
-            }.frame(maxWidth: .infinity)
-            if !st.locked && !isOrph { Button(I18n.t("목록 수정")) { editList = cur }.buttonStyle(.mr) }
+        let look = st.theme
+        let bd = OldColor.of(0xFFFFFF, 0.055, look)
+        // 옛 .statrow — .stat(b 「n / 전체」 31px 250 · span 반복 9.5px .16em) + .ckman([목록 수정](.minib) [초기화](.mrbtn))
+        HStack(spacing: 2) {
+            VStack(spacing: 0) {
+                Text("\(its.filter { done.contains($0.id) }.count) / \(its.count)").font(.bt(size: 31, weight: .light)).kerning(-0.03 * 31)
+                    .foregroundStyle(OldColor.of(0xF1F7FC, look)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(I18n.t(CYCLES.first { $0.0 == cur.s("cycle") }?.1 ?? "매일 초기화")).font(.bt(size: 9.5, weight: .semibold)).kerning(0.16 * 9.5)
+                    .foregroundStyle(OldColor.of(0x6B8298, look)).padding(.top, 7)
+            }.frame(maxWidth: .infinity).padding(.horizontal, 4).padding(.top, 16).padding(.bottom, 15)
+            if !st.locked && !isOrph { Button(I18n.t("목록 수정")) { editList = cur }.buttonStyle(MiniStyle()) }
             Button(I18n.t("초기화")) { ck.set(cur.id, cur.s("cycle"), []) }.buttonStyle(.mr)
-        }.padding(16)
-        List {
-            if its.isEmpty {
-                Text(I18n.t(isOrph ? "미분류 항목이 없습니다." : "항목이 없습니다. 아래에서 추가해 주세요.")).foregroundStyle(Sem.cur.muted)
-                    .frame(maxWidth: .infinity).padding(.vertical, 12)
+        }
+        .overlay(alignment: .top) { Rectangle().fill(bd).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(bd).frame(height: 1) }
+        .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 6)
+        ScrollView {
+            VStack(spacing: 0) {
+                if its.isEmpty {
+                    Text(I18n.t(isOrph ? "미분류 항목이 없습니다." : "항목이 없습니다. 아래에서 추가해 주세요.")).font(.bt(size: 12.5)).lineSpacing(8)
+                        .multilineTextAlignment(.center).foregroundStyle(OldColor.of(0x7C93A8, look))   // 옛 .mrnone
+                        .frame(maxWidth: .infinity).padding(.top, 26).padding(.horizontal, 20)
+                }
+                ForEach(its) { c in row(cur, c, done) }
+                // 옛 padding 12px 18px · [+ 항목 추가](.tab)
+                if !st.locked && !isOrph {
+                    HStack {
+                        Button(I18n.t("+ 항목 추가")) { editItem = J(o: ["id": Store.newId(), "label": "", "url": "", "list": cur.id]) }
+                            .buttonStyle(OldTab(on: false, look: look))
+                        Spacer()
+                    }.padding(.horizontal, 18).padding(.vertical, 12)
+                }
             }
-            ForEach(its) { c in row(cur, c, done) }
-            if !st.locked && !isOrph { Button(I18n.t("+ 항목 추가")) { editItem = J(o: ["id": Store.newId(), "label": "", "url": "", "list": cur.id]) } }
-        }.listStyle(.plain)
+        }
     }
+    // 옛 .ckrow — 바탕 rgba(9,24,39,.55) · 모서리 14 · margin 8 20 0 · padding 14 15 · 사이 12 · 고른 줄 흐리게 .5
+    //   .ckbox 22 · 모서리 7 · 선 2px rgba(255,255,255,.22) — 고르면 var(--grn) 바탕에 var(--acd) ✓
+    //   .cklbl 14px 450 var(--tx) — 고르면 가운데 줄 · var(--tm)
     private func row(_ cur: J, _ c: J, _ done: [String]) -> some View {
         let on = done.contains(c.id)
-        return HStack {
-            Image(systemName: on ? "checkmark.square.fill" : "square")
-            Text(c.s("label") ?? "")
+        let look = st.theme
+        let grn = OldColor.of(0x5FB894, look)
+        return HStack(spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 7).fill(on ? grn : Color.clear)
+                RoundedRectangle(cornerRadius: 7).strokeBorder(on ? grn : OldColor.of(0xFFFFFF, 0.22, look), lineWidth: 2)
+                if on { Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)).foregroundStyle(OldColor.of(0x08131F, look)) }
+            }.frame(width: 22, height: 22)
+            Text(c.s("label") ?? "").font(.bt(size: 14)).strikethrough(on)
+                .foregroundStyle(on ? OldColor.of(0x8AA0B4, look) : OldColor.of(0xD6E2EC, look))
+                .frame(maxWidth: .infinity, alignment: .leading)
             // 옛 앱 renderCheck — 담당자가 있으면 이름 칩 (whochip)
             if let w = c.s("who"), !w.isEmpty { OChip(s: Tasks.ownerName(st.boat, w)) }
-            Spacer()
-            // 옛 .cklink — 링크를 넣어 둔 항목은 「바로가기」 (밖의 브라우저로 연다)
+            // 옛 .ckacts — 링크를 넣어 둔 항목은 [바로가기](.mrbtn.cklink, 밖의 브라우저로 연다) · [수정](.minib)
             if let u = linkOf(c) { Button(I18n.t("바로가기")) { openURL(u) }.buttonStyle(.mr) }
-            if !st.locked { Button(I18n.t("수정")) { editItem = c }.buttonStyle(.mr) }
+            if !st.locked { Button(I18n.t("수정")) { editItem = c }.buttonStyle(MiniStyle()) }
         }
+        .padding(.horizontal, 15).padding(.vertical, 14)
+        .background(RoundedRectangle(cornerRadius: 14).fill(OldColor.of(0x091827, 0.55, look)))
+        .opacity(on ? 0.5 : 1)
+        .padding(.horizontal, 20).padding(.top, 8)
         .contentShape(Rectangle())
         .onTapGesture { ck.set(cur.id, cur.s("cycle"), on ? done.filter { $0 != c.id } : done + [c.id]) }
     }
@@ -216,5 +262,22 @@ private struct ItemEdit: View {
             }
             .onAppear { label = c.s("label") ?? ""; url = c.s("url") ?? ""; who = c.s("who") ?? ""; lid = c.s("list") ?? "" }
         }
+    }
+}
+
+// 옛 .ckchip — 바탕 var(--sf2) · 선 var(--bd) · 알약 · #C4C8CD 12.5px 700 · 안쪽 8×13 · 높이 40↑
+//   .on — 바탕 · 선 var(--acd), 흰 글 · .add — 글 var(--tm), 점선
+struct CkChipStyle: ButtonStyle {
+    let on: Bool; let add: Bool; let look: String
+    func makeBody(configuration c: Configuration) -> some View {
+        let fill = on ? OldColor.of(0x08131F, look) : OldColor.of(0x132633, look)
+        let line = on ? OldColor.of(0x08131F, look) : OldColor.of(0x1B2E3E, look)
+        return c.label
+            .font(.bt(size: 12.5, weight: .bold)).lineLimit(1)
+            .foregroundStyle(on ? Color.white : add ? OldColor.of(0x8AA0B4, look) : OldColor.of(0xC4C8CD, look))
+            .padding(.horizontal, 13).padding(.vertical, 8).frame(minHeight: 40)
+            .background(Capsule().fill(fill))
+            .overlay(Capsule().strokeBorder(line, style: StrokeStyle(lineWidth: 1, dash: add ? [4, 3] : [])))
+            .opacity(c.isPressed ? 0.7 : 1)
     }
 }
