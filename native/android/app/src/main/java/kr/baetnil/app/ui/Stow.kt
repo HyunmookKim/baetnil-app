@@ -171,7 +171,12 @@ fun Stow() {
         }
     }
 
-    edit?.let { e -> ItemEdit(e, items, onClose = { edit = null }) }
+    // ★ 칸을 못 찾은 물품 고치기 — 옛 startEdit 은 그 물품 카드 안에 .pform(옛 #panel 칸)을 연다. 같은 칸(PForm incard)을 띄운다 (아이폰과 같다)
+    edit?.let { e ->
+        FullPane(t("물품 수정 (아래에서 사진 추가 가능)"), { edit = null }) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) { PForm(e, items, isNew = false, incard = true) { edit = null } }
+        }
+    }
     // 옛 #panel 은 도면 · 목록 어디서나 뜬다 — 목록 화면에서 연 칸 창 (도면 화면은 StowPlan 이 띄운다)
     val listOpen by StowMv.open.collectAsState()
     if (view != "map") listOpen?.let { id -> lockers.firstOrNull { it.s("id") == id }?.let { l ->
