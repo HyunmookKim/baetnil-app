@@ -107,46 +107,67 @@ struct SpecScreen: View {
     @ViewBuilder private func page(_ b: J) -> some View {
         let edit = !st.locked
         let may = Perm.can(b, "publish", "write")
-        let grey = OldColor.of(0x7B8794, st.theme)
         let t0 = typeBase(b.s("type"))
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 // 옛 specPubRow — 공개 줄은 맨 위 (4.73 사장님: 「공개하고 안하고 버튼 없네」)
-                HStack {
-                    Text(I18n.t("공개")).foregroundStyle(Sem.cur.muted).frame(width: 110, alignment: .leading)
-                    if !(may && edit) { Text(I18n.t(Pub.specLvOne(b).name)).fontWeight(.bold) }
-                }
-                if may && edit {
-                    HStack(spacing: 6) {
-                        ForEach(Pub.SPEC_LEVELS, id: \.k) { x in
-                            let on = Pub.specLv(b) == x.k
-                            Button {
-                                let v: Any = x.k == "none" ? false : x.k == "full" ? "full" : true
-                                if let nb = Pub.setPub(b, "spec", v) { st.saveBoat(nb) }
-                            } label: { Text(I18n.t(x.name)).font(.bt(size: 13)) }
-                            .buttonStyle(OldTab(on: on, look: Store.shared.theme))
+                // 옛 specPubRow — .mrrow 「공개」 select · 고칠 수 있으면 lvGuide(단계마다 <b>이름</b> 설명, 지금 것 말고는 흐리게), 아니면 b.mrv + .mrm 설명
+                let lk = st.theme
+                let cur = Pub.specLv(b)
+                MrRowV(label: I18n.t("공개"), look: lk) {
+                    if may && edit {
+                        Menu {
+                            ForEach(Pub.SPEC_LEVELS, id: \.k) { x in
+                                Button(I18n.t(x.name)) {
+                                    let v: Any = x.k == "none" ? false : x.k == "full" ? "full" : true
+                                    if let nb = Pub.setPub(b, "spec", v) { st.saveBoat(nb) }
+                                }
+                            }
+                        } label: {
+                            HStack {
+                                Text(I18n.t(Pub.specLvOne(b).name)).font(.bt(size: 16)).foregroundStyle(OldColor.of(0xF1F7FC, lk))
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.down").font(.bt(size: 11, weight: .semibold)).foregroundStyle(OldColor.of(0x6E8497, lk))
+                            }.frame(minHeight: 44).contentShape(Rectangle())
                         }
+                    } else {
+                        Text(I18n.t(Pub.specLvOne(b).name)).font(.bt(size: 15)).foregroundStyle(Sem.cur.text).frame(maxWidth: .infinity, alignment: .leading)
                     }
+                } under: { EmptyView() }
+                if may && edit {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Pub.SPEC_LEVELS, id: \.k) { x in
+                            (Text(I18n.t(x.name)).bold() + Text(" " + I18n.t(x.sub))).font(.bt(size: 12)).lineSpacing(2)
+                                .foregroundStyle(OldColor.of(0x8098AD, lk)).opacity(x.k == cur ? 1 : 0.6)
+                        }
+                    }.padding(.horizontal, 14).padding(.bottom, 8)
+                } else {
+                    Text(I18n.t(Pub.specLvOne(b).sub)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, lk)).padding(.horizontal, 14).padding(.bottom, 8)
                 }
-                Text(I18n.t(Pub.specLvOne(b).sub)).font(.bt(size: 13)).foregroundStyle(grey)
                 Divider()
                 ForEach(SpecDef.rows(b), id: \.0) { d in specRow(b, d, edit) }
                 if edit {
                     HStack(spacing: 8) {
                         Spacer()
                         // 옛 saveSpecNow — 칸을 모두 한 번에 저장
-                        Button(I18n.t("저장")) { saveAll(b) }.buttonStyle(MiniStyle(blu: true, big: true))   // 옛 .mrbtn.big.ok
+                        Button { saveAll(b) } label: { Text(I18n.t("저장")).font(.bt(size: 14, weight: .semibold)).frame(minHeight: 46).padding(.horizontal, 8) }.buttonStyle(.ok)   // 옛 .mrbtn.big.ok
                         // 옛 refillWxLimits — 배 길이 · 선종으로 다시 계산 (직접 고친 값도 덮어쓴다)
                         Button(I18n.t("날씨 한계값 다시 계산")) { refill(b) }.buttonStyle(MiniStyle(big: true))   // 옛 .mrbtn.big
                         Spacer()
                     }.padding(.vertical, 8)
-                    let note = "● " + I18n.t("표시된 칸은 <b>[날씨 한계값 다시 계산]</b> 을 누르면 배 길이·선종으로 <b>덮어써지는</b> 값입니다. 직접 입력하신 값도 바뀝니다.")
-                    Text(Rich.safe(note)).font(.bt(size: 13)).foregroundStyle(grey)
+                    let note = I18n.t("표시된 칸은 <b>[날씨 한계값 다시 계산]</b> 을 누르면 배 길이·선종으로 <b>덮어써지는</b> 값입니다. 직접 입력하신 값도 바뀝니다.")
+                    // 옛 .wxdot — 10px 네모(모서리 3 · 테두리 #b8862f · 바탕 #2a1f0a) 뒤에 글 · .mrnone 왼쪽
+                    HStack(alignment: .top, spacing: 4) {
+                        RoundedRectangle(cornerRadius: 3).fill(OldColor.of(0x2A1F0A, st.theme))
+                            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(OldColor.of(0xB8862F, st.theme), lineWidth: 1))
+                            .frame(width: 10, height: 10).padding(.top, 4)
+                        Text(Rich.safe(note)).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, st.theme))
+                    }
                 }
                 let a = I18n.t(t0 == "sail" ? "풍속·파고 한계와 리프 풍속은 배 길이와 선종으로 <b>자동 입력된 값</b>입니다." : "풍속·파고 한계는 배 길이와 선종으로 <b>자동 입력된 값</b>입니다.")
                 let bb = I18n.t("실제 배와 다를 수 있으니 직접 타 보시고 수정해 주세요.")
                 let c = I18n.t("앱이 계산에 사용하는 것은 <b>연료 탱크</b>(잔량 추정) · <b>공기흘수</b>와 <b>교량 안전여유</b>(교량 통과) · <b>날씨 한계값</b>(출항 경고)입니다. 비워 두면 그 계산만 하지 않습니다. 나머지 제원은 <b>배 이력서</b>와 배 소개에 그대로 표시됩니다.")
-                Text(Rich.safe(a + " " + bb + "<br>" + c)).font(.bt(size: 13)).foregroundStyle(grey)
+                Text(Rich.safe(a + " " + bb + "<br>" + c)).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme))   // 옛 .mrnone 왼쪽
                 Spacer(minLength: 40)
             }.padding(16)
         }
