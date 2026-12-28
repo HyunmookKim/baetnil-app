@@ -884,63 +884,63 @@ private struct BerthWriteView: View {
     private var form: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
+                // 옛 spotForm — .fhint · .mrrow(MrRowV · 바탕 없는 칸) · .ghead 묶음 이름 · .fchips 의 .tchip(줄바꿈) · .frow 한마디 · .fchip
+                VStack(alignment: .leading, spacing: 0) {
                     if move { Button(I18n.t("← 위치")) { step = "pick" } }
                     Text(I18n.t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."))
-                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    if !move { Text(I18n.t("위치(핀)는 운영자만 옮길 수 있습니다. 위치가 틀렸다면 다녀온 이야기로 알려 주세요.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted) }
-                    field("이름", "예: 안도항 물양장", $name, err: errName)
-                    Text(I18n.t("종류")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    Chips(list: Berth.KINDS.map { ($0.v, $0.name) }, sel: kind.isEmpty ? "port" : kind) { v in kind = kind == v ? "" : v }
-                    Text(I18n.t("바람막이")).fontWeight(.bold).padding(.top, 8)
-                    Text(Rich.safe(I18n.t("여기서 <b>트여 있는</b> 방향을 눌러 주세요. 그 방향에서 바람이 불면 배가 흔들리거나 위험합니다."))).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(Berth.DIRS, id: \.self) { d in
-                                Button(I18n.t(Berth.DIR_KO[d] ?? d)) { open = open.contains(d) ? open.filter { $0 != d } : open + [d] }
-                                    .buttonStyle(OldTab(on: open.contains(d), look: Store.shared.theme))
-                            }
+                        .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme))   // 옛 .fhint
+                    if !move { Text(I18n.t("위치(핀)는 운영자만 옮길 수 있습니다. 위치가 틀렸다면 다녀온 이야기로 알려 주세요.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)) }   // 옛 .mrnone 왼쪽
+                    mrField("이름", "예: 안도항 물양장", $name, err: errName)
+                    MrRowV(label: I18n.t("종류"), look: Store.shared.theme) { EmptyView() } under: { EmptyView() }
+                    FlowWrap(sp: 6) {
+                        ForEach(Berth.KINDS, id: \.v) { k in
+                            Button(I18n.t(k.name)) { kind = kind == k.v ? "" : k.v }.buttonStyle(OldTab(on: (kind.isEmpty ? "port" : kind) == k.v, look: Store.shared.theme))   // 옛 .tchip
                         }
-                    }
-                    Text(I18n.t("수심과 바닥")).fontWeight(.bold).padding(.top, 8)
-                    HStack(spacing: 8) {
-                        TextField(I18n.t("수심"), text: $depth).font(.bt(size: 16)).textFieldStyle(.oldBox).keyboardType(.decimalPad).frame(width: 110)
-                        Text("m")
-                        Button(I18n.t("저조위 기준")) { lowTide.toggle() }.buttonStyle(OldTab(on: lowTide, look: Store.shared.theme))
-                    }
+                    }.padding(.bottom, 8)
+                    Text(I18n.t("바람막이")).font(.bt(size: 13, weight: .heavy)).kerning(0.04 * 13).foregroundStyle(OldColor.of(0xC4C8CD, Store.shared.theme)).padding(.top, 16).padding(.bottom, 4)   // 옛 .ghead b
+                    Text(Rich.safe(I18n.t("여기서 <b>트여 있는</b> 방향을 눌러 주세요. 그 방향에서 바람이 불면 배가 흔들리거나 위험합니다."))).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
+                    FlowWrap(sp: 6) {
+                        ForEach(Berth.DIRS, id: \.self) { d in
+                            Button(I18n.t(Berth.DIR_KO[d] ?? d)) { open = open.contains(d) ? open.filter { $0 != d } : open + [d] }
+                                .buttonStyle(OldTab(on: open.contains(d), look: Store.shared.theme))
+                        }
+                    }.padding(.top, 8).padding(.bottom, 10)
+                    Text(I18n.t("수심과 바닥")).font(.bt(size: 13, weight: .heavy)).kerning(0.04 * 13).foregroundStyle(OldColor.of(0xC4C8CD, Store.shared.theme)).padding(.top, 16).padding(.bottom, 4)   // 옛 .ghead b
+                    // 옛 .mrrow — 수심 [90] m · .tchip 저조위 기준
+                    MrRowV(label: I18n.t("수심"), look: Store.shared.theme) {
+                        MrText(ph: "", text: $depth, kb: .decimalPad).frame(width: 90)
+                        Text(verbatim: "m").foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme))
+                        Button(I18n.t("저조위 기준")) { lowTide.toggle() }.buttonStyle(OldTab(on: lowTide, look: Store.shared.theme)).padding(.leading, 8)
+                        Spacer(minLength: 0)
+                    } under: { EmptyView() }
                     Button { step = "depth" } label: { Text(I18n.t("수심계로 측정한 값을 입력하면 저조위 기준으로 환산합니다")).multilineTextAlignment(.center).frame(maxWidth: .infinity) }
                         .buttonStyle(.mr)
                     if let f = depthFrom {
                         Text(I18n.tsub("측정값 {raw}m에서 당시 조위 {tide}m를 뺐습니다 · {spot} 조위 기준",
                                        ["raw": Berth.numStr(f["raw"]) ?? "", "tide": Berth.numStr(f["tide"]) ?? "", "spot": Val.str(f["spot"])]))
-                            .font(.bt(size: 14)).foregroundStyle(Sem.cur.green)
+                            .font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x46B87C, Store.shared.theme))   // 옛 .mrnone #46B87C
                     } else {
                         (Text(Rich.safe(I18n.t("우리나라 바다는 조차가 큽니다. 수심계 값은 <b>측정한 시점</b> 기준이라 그대로 입력하면 저조 때 좌초할 수 있습니다.")))
                          + Text("\n" + I18n.t("해도에서 저조위 기준 수심을 이미 알고 계시면 그 값을 입력하고 칩을 켜 주세요.")))
-                            .font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
+                            .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
                     }
-                    Text(I18n.t("바닥")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    Chips(list: Berth.BOTTOM.map { ($0, $0) }, sel: bottom) { v in bottom = bottom == v ? "" : v }
-                    field("물때", "예: 중조 이상에만 접안", $tideNote)
-                    Text(I18n.t("시설")).fontWeight(.bold).padding(.top, 8)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(Berth.FAC, id: \.k) { f in
-                                Button(I18n.t(f.name)) { if fac.contains(f.k) { fac.remove(f.k) } else { fac.insert(f.k) } }
-                                    .buttonStyle(OldTab(on: fac.contains(f.k), look: Store.shared.theme))
-                            }
+                    MrRowV(label: I18n.t("바닥"), look: Store.shared.theme) { EmptyView() } under: { EmptyView() }
+                    FlowWrap(sp: 6) {
+                        ForEach(Berth.BOTTOM, id: \.self) { v in
+                            Button(I18n.t(v)) { bottom = bottom == v ? "" : v }.buttonStyle(OldTab(on: bottom == v, look: Store.shared.theme))
                         }
-                    }
-                    field("요금", "예: 하루 3만원 / 무료", $fee)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(I18n.t("연락처")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                        TextField(I18n.t("예: 061-000-0000"), text: $tel).font(.bt(size: 16)).textFieldStyle(.oldBox).keyboardType(.phonePad)
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(I18n.t("한마디")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                        TextField(I18n.t("다녀와서 알게 된 것을 입력해 주세요"), text: $note, axis: .vertical).lineLimit(4...12)
-                            .font(.bt(size: 16)).textFieldStyle(.oldBox)
-                    }
+                    }.padding(.bottom, 8)
+                    mrField("물때", "예: 중조 이상에만 접안", $tideNote)
+                    Text(I18n.t("시설")).font(.bt(size: 13, weight: .heavy)).kerning(0.04 * 13).foregroundStyle(OldColor.of(0xC4C8CD, Store.shared.theme)).padding(.top, 16).padding(.bottom, 4)   // 옛 .ghead b
+                    FlowWrap(sp: 6) {
+                        ForEach(Berth.FAC, id: \.k) { f in
+                            Button(I18n.t(f.name)) { if fac.contains(f.k) { fac.remove(f.k) } else { fac.insert(f.k) } }
+                                .buttonStyle(OldTab(on: fac.contains(f.k), look: Store.shared.theme))
+                        }
+                    }.padding(.bottom, 8)
+                    mrField("요금", "예: 하루 3만원 / 무료", $fee)
+                    MrRowV(label: I18n.t("연락처"), look: Store.shared.theme) { MrText(ph: "예: 061-000-0000", text: $tel, kb: .phonePad) } under: { EmptyView() }
+                    FField(label: "한마디", v: $note, ph: "다녀와서 알게 된 것을 입력해 주세요", multi: true, rows: 4).padding(.top, 9)   // 옛 .frow
                     if Berth.canPhoto(s) {
                         ForEach(Array(photos.enumerated()), id: \.offset) { it in
                             ZStack(alignment: .topTrailing) {
@@ -948,9 +948,9 @@ private struct BerthWriteView: View {
                                 Button("✕") { photos.remove(at: it.offset) }.buttonStyle(.mr).padding(6)
                             }
                         }
-                        Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(.mr)
+                        Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(FChipStyle(look: Store.shared.theme)).padding(.top, 8)   // 옛 .fchip
                     } else {
-                        Text(I18n.t("사진은 올린 분과 운영자만 변경할 수 있습니다.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                        Text(I18n.t("사진은 올린 분과 운영자만 변경할 수 있습니다.")).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).padding(.top, 8)   // 옛 .mrm #7b8794
                     }
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                     Spacer().frame(height: 30)
@@ -1000,6 +1000,14 @@ private struct BerthWriteView: View {
             Text(I18n.t(label)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
             TextField(I18n.t(ph), text: v).font(.bt(size: 16)).textFieldStyle(.oldBox)
             if !err.isEmpty { Text(err).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
+        }
+    }
+    // 옛 .mrrow — 왼쪽 .mrlbl · 오른쪽 칸 (#mrPanel.full input)
+    private func mrField(_ label: String, _ ph: String, _ v: Binding<String>, err: String = "") -> some View {
+        MrRowV(label: I18n.t(label), look: Store.shared.theme) {
+            MrText(ph: ph, text: v)
+        } under: {
+            if !err.isEmpty { Text(err).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, Store.shared.theme)) }
         }
     }
     // 용량 때문에 넉 장까지 (옛 앱 spotPhoto)
