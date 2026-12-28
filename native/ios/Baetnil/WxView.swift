@@ -248,8 +248,8 @@ struct WxView: View {
                     //   한국 자료는 「국립해양조사원」 한 줄 그대로, 나라 물때(일본 気象庁)는 「지점 · 출처」 (政府標準利用規約)
                     let from = w.tideSpotFrom(spot.0)
                     if from.isEmpty || from.contains("국립해양조사원") {
-                        if let s = w.tide?["source"] as? String { Text(s).font(.caption2).foregroundStyle(.secondary) }
-                    } else { Text(Names.nameFor(spot.0["name"] as? String) + " · " + from).font(.caption2).foregroundStyle(.secondary) }
+                        if let s = w.tide?["source"] as? String { Text(s).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme))   /* 옛 .wxfoot 11px var(--tm) */ }
+                    } else { Text(Names.nameFor(spot.0["name"] as? String) + " · " + from).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme))   /* 옛 .wxfoot 11px var(--tm) */ }
                 }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
             }
             // 옛 bridgeCard — 표 밑 「다리 통과높이」 (기본 시각은 고른 시각)
@@ -263,9 +263,9 @@ struct WxView: View {
                 }
             HcNote(src: src)
             // 옛 wxfoot — 조류 출처 (공공누리 제1유형)
-            if curOn, let cn { Text(curFoot(cn)).font(.caption2).foregroundStyle(.secondary) }
+            if curOn, let cn { Text(curFoot(cn)).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme))   /* 옛 .wxfoot 11px var(--tm) */ }
             // ★★★ 4.139 — Open-Meteo 출처. 지우지 마십시오 — 면허(CC BY 4.0) 조건입니다
-            Text(I18n.t("날씨·해상 예보 자료") + " — Open-Meteo.com (CC BY 4.0)").font(.caption2).foregroundStyle(.secondary)
+            Text(I18n.t("날씨·해상 예보 자료") + " — Open-Meteo.com (CC BY 4.0)").font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme))   /* 옛 .wxfoot 11px var(--tm) */
         }
     }
 

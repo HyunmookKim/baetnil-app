@@ -485,7 +485,7 @@ struct HcNote: View {
                 : "이 물때는 <b>{spot}</b> 조위관측소({km}km)의 <b>조화상수</b>로 계산한 것입니다. 각국 수로 기관이 조석표를 만들 때와 같은 방식입니다. 높이는 그 관측소의 <b>기본수준면</b> 위 높이입니다. 다리 밑을 지나기 전에는 <b>해도와 VTS로 확인해 주세요.</b>",
                 ["spot": Names.nameFor(src.name), "km": km]), nil)).font(.caption).foregroundStyle(.secondary)
             Text(src.model ? I18n.t("조석 모형") + " — EOT20 (Hart-Davis et al. 2021 · DGFI-TUM · SEANOE, CC BY 4.0)"
-                 : I18n.t("조위 조화상수") + " — Neaps tide database (NOAA · TICON-4, CC BY 4.0)").font(.caption2).foregroundStyle(.secondary)
+                 : I18n.t("조위 조화상수") + " — Neaps tide database (NOAA · TICON-4, CC BY 4.0)").font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme))   /* 옛 .wxfoot 11px var(--tm) */
         }
     }
 }

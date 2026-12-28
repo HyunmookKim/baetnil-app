@@ -291,8 +291,8 @@ fun WxScreen(onLogin: () -> Unit) {
             // ★ 옛 tideFromLine — 지금 보고 있는 자리의 물때가 어느 자료에서 왔는지 밝힌다. 라이선스 의무다. 지우지 마십시오.
             //   한국 자료는 「국립해양조사원」 한 줄 그대로, 나라 물때(일본 気象庁)는 「지점 · 출처」 (政府標準利用規約)
             val from = Wx.tideSpotFrom(spot.first)
-            if (from.isEmpty() || from.contains("국립해양조사원")) (tide?.s("source"))?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            else Text(Names.nameFor(spot.first.s("name")) + " · " + from, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (from.isEmpty() || from.contains("국립해양조사원")) (tide?.s("source"))?.let { Text(it, fontSize = 11.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.value))   /* 옛 .wxfoot 11px var(--tm) */) }
+            else Text(Names.nameFor(spot.first.s("name")) + " · " + from, fontSize = 11.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.value))   /* 옛 .wxfoot 11px var(--tm) */)
         } }
         // 옛 bridgeCard — 표 밑 「다리 통과높이」 (기본 시각은 고른 시각)
         BridgeCard(place, src, hours[sel].first, boat, locked) { specOpen = true }
@@ -300,9 +300,9 @@ fun WxScreen(onLogin: () -> Unit) {
         // 옛 wxfoot — 조류 출처 (공공누리 제1유형)
         if (curOn && cn != null) Text(I18n.tsub("조류 — {spot} 조류예보 지점({km}km) · 해양수산부 국립해양조사원 조류예보",
             mapOf("spot" to Names.nameFor(cn.s.s("n")), "km" to "%.1f".format(java.util.Locale.US, Math.round(cn.dist * 10) / 10.0))),
-            fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            fontSize = 11.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.value))   /* 옛 .wxfoot 11px var(--tm) */)
         // ★★★ 4.139 — Open-Meteo 출처. 지우지 마십시오 — 면허(CC BY 4.0) 조건입니다
-        Text(t("날씨·해상 예보 자료") + " — Open-Meteo.com (CC BY 4.0)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t("날씨·해상 예보 자료") + " — Open-Meteo.com (CC BY 4.0)", fontSize = 11.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.value))   /* 옛 .wxfoot 11px var(--tm) */)
     }
 }
 
