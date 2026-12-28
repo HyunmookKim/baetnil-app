@@ -327,20 +327,24 @@ struct BoatSetupView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(I18n.t("이 앱은 배 한 척을 기준으로 기록을 관리합니다.") + "\n" + I18n.t("먼저 배를 등록해 주세요. 입력한 내용은 언제든 수정할 수 있습니다."))
+                            .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
                         SetupField(label: "이름", ph: "예: 여수 Sunshine", text: $name)
-                        if err { Text(I18n.t("배 이름을 입력해 주세요.")).foregroundStyle(Sem.cur.red) }
+                        if err { Text(I18n.t("배 이름을 입력해 주세요.")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, Store.shared.theme)) }
                         TypePick(type: type, enabled: true) { type = $0 }
                         SetupField(label: "홈포트", ph: "예: 여수 원형마리나", text: $port)
                         SeaMap(st: map, pickMode: true).frame(height: geo.size.height * 0.40)
-                        Text(I18n.t(hint)).foregroundStyle(Sem.cur.muted)
+                        Text(I18n.t(hint)).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
                         SetupField(label: "제조사", ph: "예: Beneteau", text: $maker)
-                        HStack(alignment: .bottom, spacing: 8) {
-                            SetupField(label: "모델", ph: "예: First 45f5", text: $model)
-                            YearPick(year: year, enabled: true) { year = $0 }.frame(width: 110)
-                        }
+                        // 옛 .mrrow — [모델 칸][연식 칸 86px] 이 한 줄
+                        MrRowV(label: I18n.t("모델"), look: Store.shared.theme) {
+                            HStack(spacing: 8) {
+                                TextField(I18n.t("예: First 45f5"), text: $model).font(.bt(size: 16)).textFieldStyle(.oldBox)
+                                YearPick(year: year, enabled: true) { year = $0 }.frame(width: 110)
+                            }
+                        } under: { EmptyView() }
                         Text(I18n.t("제조사·모델·연식은 나중에 도움을 요청할 때 상대방이 배를 파악하는 데 쓰입니다. 지금 모르시면 나중에 입력하셔도 됩니다."))
-                            .foregroundStyle(Sem.cur.muted)
-                        Text(I18n.t("배를 둘러보기에 공개합니다 · 공개 설정에서 언제든 끌 수 있습니다")).foregroundStyle(Sem.cur.muted)
+                            .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
+                        Text(I18n.t("배를 둘러보기에 공개합니다 · 공개 설정에서 언제든 끌 수 있습니다")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
                         HStack {
                             Spacer()
                             Button {
@@ -350,7 +354,7 @@ struct BoatSetupView: View {
                                 Store.shared.createBoat(name: n, type: type, port: port.trimmingCharacters(in: .whitespaces), lat: p?.lat, lon: p?.lon,
                                                         maker: maker.trimmingCharacters(in: .whitespaces), model: model.trimmingCharacters(in: .whitespaces), year: year)
                                 onDone()
-                            } label: { Text(I18n.t("저장")).font(.bt(size: 16)).frame(minHeight: 52).padding(.horizontal, 12) }
+                            } label: { Text(I18n.t("저장")) }      // 옛 .mrbtn.ok
                             .buttonStyle(.ok)
                         }
                         Spacer(minLength: 40)
@@ -377,10 +381,10 @@ private struct SetupField: View {
     let label: String, ph: String
     @Binding var text: String
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(I18n.t(label)).font(.caption).foregroundStyle(Sem.cur.muted)
+        // 옛 openBoatSetup .mrrow — 왼쪽 .mrlbl · 오른쪽 칸 (#mrPanel.full 줄 모양 = MrRowV)
+        MrRowV(label: I18n.t(label), look: Store.shared.theme) {
             TextField(I18n.t(ph), text: $text).font(.bt(size: 16)).textFieldStyle(.oldBox)
-        }
+        } under: { EmptyView() }
     }
 }
 

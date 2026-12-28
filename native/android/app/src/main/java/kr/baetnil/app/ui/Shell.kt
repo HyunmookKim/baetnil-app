@@ -362,32 +362,32 @@ fun BoatSetup(onDone: () -> Unit) {
             Text(t("배 등록"), style = MaterialTheme.typography.titleLarge)
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(t("이 앱은 배 한 척을 기준으로 기록을 관리합니다.") + "\n" + t("먼저 배를 등록해 주세요. 입력한 내용은 언제든 수정할 수 있습니다."))
-            OutlinedTextField(name, { name = it; err = false }, label = { Text(t("이름")) }, placeholder = { Text(t("예: 여수 Sunshine")) },
-                isError = err, supportingText = if (err) ({ Text(t("배 이름을 입력해 주세요.")) }) else null, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+            // 옛 openBoatSetup — .mrnone 왼쪽 글 · .mrrow(왼쪽 .mrlbl · 오른쪽 칸, #mrPanel.full 줄 = MrRow) · .mrbtn.ok
+            Text(t("이 앱은 배 한 척을 기준으로 기록을 관리합니다.") + "\n" + t("먼저 배를 등록해 주세요. 입력한 내용은 언제든 수정할 수 있습니다."), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))
+            MrRow(t("이름"), under = if (err) ({ Text(t("배 이름을 입력해 주세요."), fontSize = 12.5.sp, color = OldColor.of(0xE4756A, lookOf(Store.theme.collectAsState().value))) }) else null) {
+                MrInput(name, { name = it; err = false }, Modifier.weight(1f), true, ph = t("예: 여수 Sunshine"))
+            }
             TypePick(type, true) { type = it }
-            OutlinedTextField(port, { port = it }, label = { Text(t("홈포트")) }, placeholder = { Text(t("예: 여수 원형마리나")) }, singleLine = true,
-                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+            MrRow(t("홈포트")) { MrInput(port, { port = it }, Modifier.weight(1f), true, ph = t("예: 여수 원형마리나")) }
             SeaMap(st, Modifier.fillMaxWidth().height((h * 0.40f).dp), pickMode = true)
-            Text(t(hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(maker, { maker = it }, label = { Text(t("제조사")) }, placeholder = { Text(t("예: Beneteau")) }, singleLine = true,
-                modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(model, { model = it }, label = { Text(t("모델")) }, placeholder = { Text(t("예: First 45f5")) }, singleLine = true,
-                    modifier = Modifier.weight(1f), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+            Text(t(hint), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))
+            MrRow(t("제조사")) { MrInput(maker, { maker = it }, Modifier.weight(1f), true, ph = t("예: Beneteau")) }
+            // 옛 .mrrow — [모델 칸][연식 칸] 이 한 줄
+            MrRow(t("모델")) {
+                MrInput(model, { model = it }, Modifier.weight(1f), true, ph = t("예: First 45f5"))
+                Spacer(Modifier.width(8.dp))
                 YearPick(year, true, Modifier.width(110.dp)) { year = it }
             }
             Text(t("제조사·모델·연식은 나중에 도움을 요청할 때 상대방이 배를 파악하는 데 쓰입니다. 지금 모르시면 나중에 입력하셔도 됩니다."),
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(t("배를 둘러보기에 공개합니다 · 공개 설정에서 언제든 끌 수 있습니다"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))
+            Text(t("배를 둘러보기에 공개합니다 · 공개 설정에서 언제든 끌 수 있습니다"), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                 OkButton({
                     if (name.isBlank()) { err = true; return@OkButton }
                     val p = st.pick
                     Store.createBoat(name.trim(), type, port.trim(), p?.lat, p?.lon, maker.trim(), model.trim(), year)
                     onDone()
-                }, Modifier.heightIn(min = 52.dp)) { Text(t("저장"), fontSize = 16.sp) }
+                }) { Text(t("저장")) }      // 옛 .mrbtn.ok
             }
             Spacer(Modifier.height(40.dp))
         }
