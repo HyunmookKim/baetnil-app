@@ -1,0 +1,76 @@
+# ★ 2026-12-27 — 옛 앱(5.x)을 스토어 심사에 보낸다. 크롬 없이.
+#   사장님: 「심사올리는거 크롬없이 니가 되게한다 하지 않았나」
+#   하는 일은 ci/store-submit.mjs 에 있다(이 파일은 비밀을 넘기고 부르기만). 새 앱(6.x)은 여기서 못 보낸다.
+#   ★ ci/submit/*.json 을 커넥터로 올리면 돈다. 꼴: {"platform":"both","version":"5.74","mode":"check"}
+#     mode 가 submit 이 아니면 읽기만 한다. 손으로 누를 수도 있다.
+name: 스토어 심사 보내기
+
+on:
+  push:
+    branches: [main]
+    paths: ['ci/submit/*.json']
+  workflow_dispatch:
+    inputs:
+      platform:
+        type: choice
+        options: [both, android, ios]
+        default: both
+      version:
+        description: '버전 (5.NN)'
+        required: true
+      mode:
+        type: choice
+        options: [check, submit]
+        default: check
+
+permissions:
+  contents: write
+
+concurrency:
+  group: store-submit
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 무엇을 보낼지 읽기
+        env:
+          I_P: ${{ inputs.platform }}
+          I_V: ${{ inputs.version }}
+          I_M: ${{ inputs.mode }}
+        run: |
+          set -e
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            f=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'ci/submit/*.json')
+            [ "$(printf '%s\n' "$f" | grep -c .)" = 1 ] || { echo "::error::요청 파일은 한 번에 하나만"; exit 1; }
+            I_P=$(jq -r '.platform // "both"' "$f"); I_V=$(jq -r .version "$f"); I_M=$(jq -r '.mode // "check"' "$f")
+          fi
+          case "$I_P" in both|android|ios) ;; *) echo "::error::platform"; exit 1;; esac
+          case "$I_M" in check|submit) ;; *) echo "::error::mode"; exit 1;; esac
+          printf '%s' "$I_V" | grep -Eq '^5\.[0-9]{2,3}$' || { echo "::error::version"; exit 1; }
+          { echo "PLATFORM=$I_P"; echo "VERSION=$I_V"; echo "MODE=$I_M"; } >> "$GITHUB_ENV"
+      - name: 스토어에 묻고, submit 이면 보내기
+        env:
+          PLAY_SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_ID_PLAIN: ${{ vars.ASC_KEY_ID_PLAIN }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          node ci/store-submit.mjs 2>&1 | tee "$RUNNER_TEMP/out.txt"
+      - name: 결과 남기기 (store-results 가지)
+        if: always()
+        run: |
+          D="$RUNNER_TEMP/r"; mkdir -p "$D"; cp "$RUNNER_TEMP/out.txt" "$D/RESULT.txt" 2>/dev/null || echo "실행 전에 멈춤" > "$D/RESULT.txt"
+          printf '\n%s %s %s · 실행 %s · %s\n' "$PLATFORM" "$VERSION" "$MODE" "$GITHUB_RUN_ID" "$(date -u +%FT%TZ)" >> "$D/RESULT.txt"
+          cd "$D"; git init -q -b store-results; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "스토어 심사 보내기 결과"; git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" store-results
