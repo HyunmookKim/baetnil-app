@@ -1,7 +1,7 @@
 워크플로: 새 앱 빌드 (native-build) #343
 결과: failure
 커밋: 139e89e 새 앱: 옛 화면 대조 — 오늘 화면(renderHome) 출항 판단 .hbig · .hrow2 · .hmute · .hwa…
-시작: 2026-12-28T19:20:27Z · 끝: 2026-12-28T19:35:30Z
+시작: 2026-12-28T19:36:07Z · 끝: 2026-12-28T19:51:10Z
 주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52364281678
 
 ── 작업: ios → cancelled
