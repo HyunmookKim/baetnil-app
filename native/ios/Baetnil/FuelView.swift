@@ -67,41 +67,46 @@ struct FuelView: View {
                     OldStatRow(cells: [
                         OldStatCell(big: run.map { Logic.durText($0.h) } ?? "—", label: Fuel.ehFromName(ehf), dur: true, caret: true, onTap: { form = FForm(id: "from") }),
                         OldStatCell(big: totText(tot.h), label: tot.name, dur: true, caret: true, sub: tot.sub, onTap: { form = FForm(id: "tot") })])
+                    let mrnone = OldColor.of(0x7C93A8, look)
                     if !locked {
-                        Text(I18n.t("L/시간과 잔량은 눌러서 수정할 수 있습니다.")).foregroundStyle(.secondary)
+                        // 옛 .mrnone.edt(왼쪽 · 위 여백 0)
+                        Text(I18n.t("L/시간과 잔량은 눌러서 수정할 수 있습니다.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(mrnone)
+                        // 옛 .mrrow.edt — .mrlbl(11.5 · 450 · #8398AC · 폭 52) + .seg [앱 추정 | 연료 게이지]
                         HStack(spacing: 8) {
-                            Text(I18n.t("잔량 확인 방법")).foregroundStyle(.secondary)
-                            ForEach([(false, "앱 추정"), (true, "연료 게이지")], id: \.1) { g, l in
-                                let pick: @MainActor () -> Void = { if let b = boat { Fuel.setPut(b, ["how": g ? "gauge" as Any : NSNull()]) } }
-                                if g == gauge { Button(I18n.t(l), action: pick).buttonStyle(.ok).frame(maxWidth: .infinity) }
-                                else { Button(I18n.t(l), action: pick).buttonStyle(.mr).frame(maxWidth: .infinity) }
+                            Text(I18n.t("잔량 확인 방법")).font(.bt(size: 11.5)).foregroundStyle(OldColor.of(0x8398AC, look)).frame(width: 52, alignment: .leading)
+                            OldSeg(opts: [("est", "앱 추정"), ("gauge", "연료 게이지")], sel: gauge ? "gauge" : "est") { k in
+                                if let b = boat { Fuel.setPut(b, ["how": k == "gauge" ? "gauge" as Any : NSNull()]) }
                             }
-                        }
+                        }.padding(.vertical, 7)
                     }
-                    VStack(alignment: .leading, spacing: 4) {
+                    // 옛 sub — 한 덩어리 .mrnone(왼쪽, 줄마다 <br>) · 다름 알림은 굵은 #E8B33C · [계산값으로 되돌리기](.minib.blu.edt) · [연료 탱크 입력](.minib.blu)
+                    VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(notes.enumerated()), id: \.offset) { _, n in
-                            if n.1 == 1 { Text(n.0).fontWeight(.bold).foregroundStyle(OldColor.of(0xE8B33C, look)) }
-                            else { Text(n.0).foregroundStyle(.secondary) }
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                if n.1 == 1 { Text(n.0).font(.bt(size: 12.5, weight: .bold)).foregroundStyle(OldColor.of(0xE8B33C, look)) }
+                                else { Text(n.0).font(.bt(size: 12.5)).foregroundStyle(mrnone) }
+                            }.lineSpacing(12.5 * 0.7 - 4).padding(.vertical, 2)
                             // 옛 앱 「계산값으로 되돌리기」 (보기 전용이면 감춘다 — 5.42)
                             if n.1 == 2 && !locked {
-                                Button(I18n.t("계산값으로 되돌리기")) { if let b = boat { Fuel.setPut(b, ["lph": NSNull()]) } }.buttonStyle(.mr)
+                                Button(I18n.t("계산값으로 되돌리기")) { if let b = boat { Fuel.setPut(b, ["lph": NSNull()]) } }.buttonStyle(MiniStyle(blu: true))
                             }
                             // 옛 앱 — 탱크 용량이 없으면 [연료 탱크 입력] → 배 제원 (openBoat('spec'))
-                            if n.1 == 4 { Button(I18n.t("연료 탱크 입력")) { spec = true }.buttonStyle(.mr) }
+                            if n.1 == 4 { Button(I18n.t("연료 탱크 입력")) { spec = true }.buttonStyle(MiniStyle(blu: true)) }
                             if n.1 == 3 && !locked {
                                 Button(I18n.t("계산값으로 되돌리기")) {
                                     guard let mk = Fuel.mark(m) else { return }
                                     if mk.legacy { if let b = boat { Fuel.setPut(b, ["mark": NSNull()]) } }
                                     else if let r = mk.rec { st.deleteRec("fuel", "fuel", r) }
-                                }.buttonStyle(.mr)
+                                }.buttonStyle(MiniStyle(blu: true))
                             }
                         }
-                    }.padding(.vertical, 6)
+                    }.padding(.top, 26 - 8)
                 }
                 .listRowSeparator(.visible, edges: .bottom)
                 if rows.isEmpty {
-                    Text(I18n.t("기록이 없습니다. 주유와 엔진 가동을 기록하면 소비량과 잔량이 계산됩니다."))
-                        .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(18)
+                    Text(I18n.t("기록이 없습니다. 주유와 엔진 가동을 기록하면 소비량과 잔량이 계산됩니다."))   // 옛 .mrnone
+                        .font(.bt(size: 12.5)).lineSpacing(8).foregroundStyle(OldColor.of(0x7C93A8, look))
+                        .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 26).padding(.horizontal, 20)
                 }
                 ForEach(rows.map { ($0.0 + "/" + $0.1.id, $0.0, $0.1) }, id: \.0) { _, k, o in
                     FuelRow(k: k, o: o, look: look)
@@ -210,14 +215,15 @@ struct FuelView: View {
 private struct FuelRow: View {
     let k: String; let o: J; let look: String
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        // 옛 .mr — .cn{16.5 · 450 · #F1F7FC} · .chip · .nchip · .mrm{12 · #8098AD · 위 7}
+        VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 if k == "fuel" && o.s("kind") == "level" {
-                    Text("⛽ " + I18n.tsub("잔량 {L} L", ["L": fmtNum(Logic.pf(o, "level") ?? 0)])).fontWeight(.semibold)
+                    Text("⛽ " + I18n.tsub("잔량 {L} L", ["L": fmtNum(Logic.pf(o, "level") ?? 0)])).modifier(FCn(look: look))
                     if let g = o.s("gauge"), !g.isEmpty { Tag(s: Fuel.gaugeShow(g)) }
                     Spacer(); Tag(s: I18n.t("잔량 확인"))
                 } else if k == "fuel" {
-                    Text("⛽ " + (Logic.pf(o, "liters").map { fmtNum($0) + " L" } ?? "—")).fontWeight(.semibold)
+                    Text("⛽ " + (Logic.pf(o, "liters").map { fmtNum($0) + " L" } ?? "—")).modifier(FCn(look: look))
                     if o.b("full") { Tag(s: I18n.t("만탱크")) }
                     Spacer()
                     if let c = Logic.pf(o, "cost"), c > 0 {
@@ -226,14 +232,14 @@ private struct FuelRow: View {
                     }
                 } else {
                     let on = Logic.runOn(o)
-                    Text("⚙ " + runText(on)).fontWeight(.semibold)
+                    Text("⚙ " + runText(on)).modifier(FCn(look: look))
                     Spacer()
                     if on { Tag(s: I18n.t("가동 중"), c: OldColor.of(0xD9AE63, look)) }
                     Tag(s: { let p = (o.s("purpose") ?? "").trimmingCharacters(in: .whitespaces); return p.isEmpty ? I18n.t("기타") : I18n.t(p) }())
                 }
             }
-            Text(sub).font(.footnote).foregroundStyle(.secondary)
-        }
+            Text(sub).font(.bt(size: 12)).lineSpacing(3).foregroundStyle(OldColor.of(0x8098AD, look)).padding(.top, 7)
+        }.padding(.vertical, 8)
     }
     private func runText(_ on: Bool) -> String {
         if on { let s = Logic.durText((Logic.runMins(o) ?? 0) / 60); return s.isEmpty ? I18n.t("0분") : s }
@@ -378,5 +384,13 @@ private struct PickForm: View {
             }
         }
         .onAppear { d = day0; if let x = VoyPer.day(day0) { day = x } }
+    }
+}
+
+// 옛 .mr .cn — 16.5px · 450 · #F1F7FC · 자간 -.02em
+private struct FCn: ViewModifier {
+    let look: String
+    func body(content: Content) -> some View {
+        content.font(.bt(size: 16.5)).kerning(-0.02 * 16.5).foregroundStyle(OldColor.of(0xF1F7FC, look))
     }
 }

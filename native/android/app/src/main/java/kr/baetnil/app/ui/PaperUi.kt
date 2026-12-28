@@ -67,7 +67,7 @@ fun PapersScreen() {
 
 @Composable
 private fun PaperRow(title: String, sub: String, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 2.dp, vertical = 16.dp)) {   // 옛 .mr{padding 16px 2px}
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 2.dp, vertical = 17.dp)) {   // 옛 마지막 .mr{padding 17px 2px}
         Row(verticalAlignment = Alignment.CenterVertically) {
             // 옛 .mr 한 줄 — .cn{16.5 · 450 · #F1F7FC} + .chip 「한 장」 · .mrm{12 · #8098AD · 위 7}
             Text(t(title), fontSize = 16.5.sp, letterSpacing = (-0.02 * 16.5).sp, color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))

@@ -147,51 +147,55 @@ fun FuelScreen() {
                 OldStatRow(listOf(
                     OldStatCell(run?.let { Logic.durText(it.h) } ?: "—", Fuel.ehFromName(ehf), dur = true, caret = true, onTap = { form = FForm("from") }),
                     OldStatCell(Logic.durText(tot.h).ifEmpty { t("0분") }, tot.name, dur = true, caret = true, sub = tot.sub, onTap = { form = FForm("tot") })))
+                val mrnone = OldColor.of(0x7C93A8, look)
                 if (!locked) {
-                    Text(t("L/시간과 잔량은 눌러서 수정할 수 있습니다."), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(t("잔량 확인 방법"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf(false to "앱 추정", true to "연료 게이지").forEach { (g, l) ->
-                                val pick = { boat?.let { Fuel.setPut(it, mapOf("how" to if (g) JsonPrimitive("gauge") else JsonNull)) }; Unit }
-                                if (g == gauge) OkButton(pick, Modifier.weight(1f)) { Text(t(l)) } else PlainButton(pick, Modifier.weight(1f)) { Text(t(l)) }
-                            }
+                    // 옛 .mrnone.edt(왼쪽 · 위 여백 0)
+                    Text(t("L/시간과 잔량은 눌러서 수정할 수 있습니다."), fontSize = 12.5.sp, lineHeight = 21.sp, color = mrnone)
+                    // 옛 .mrrow.edt — .mrlbl(11.5 · 450 · #8398AC · 폭 52) + .seg [앱 추정 | 연료 게이지]
+                    Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(t("잔량 확인 방법"), Modifier.width(52.dp), fontSize = 11.5.sp, color = OldColor.of(0x8398AC, look))
+                        OldSeg(listOf("est" to "앱 추정", "gauge" to "연료 게이지"), if (gauge) "gauge" else "est", Modifier.weight(1f)) { k ->
+                            boat?.let { Fuel.setPut(it, mapOf("how" to if (k == "gauge") JsonPrimitive("gauge") else JsonNull)) }
                         }
                     }
                 }
-                Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // 옛 sub — 한 덩어리 .mrnone(왼쪽, 줄마다 <br>) · 다름 알림은 굵은 #E8B33C · [계산값으로 되돌리기](.minib.blu.edt) · [연료 탱크 입력](.minib.blu)
+                Column(Modifier.padding(top = 18.dp, bottom = 10.dp)) {
                     notes.forEach { (txt, kind) ->
                         when (kind) {
-                            1 -> Text(txt, fontWeight = FontWeight.Bold, color = OldColor.of(0xE8B33C, look))
-                            else -> Text(txt, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            1 -> Text(txt, Modifier.padding(vertical = 2.dp), fontSize = 12.5.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xE8B33C, look))
+                            else -> Text(txt, Modifier.padding(vertical = 2.dp), fontSize = 12.5.sp, lineHeight = 21.sp, color = mrnone)
                         }
                         // 옛 앱 「계산값으로 되돌리기」 (보기 전용이면 감춘다 — 5.42)
-                        if (kind == 2 && !locked) PlainButton({ boat?.let { Fuel.setPut(it, mapOf("lph" to JsonNull)) } }) { Text(t("계산값으로 되돌리기")) }
+                        if (kind == 2 && !locked) MiniBtn(t("계산값으로 되돌리기"), blu = true) { boat?.let { Fuel.setPut(it, mapOf("lph" to JsonNull)) } }
                         // 옛 앱 — 탱크 용량이 없으면 [연료 탱크 입력] → 배 제원 (openBoat('spec'))
-                        if (kind == 4) PlainButton({ spec = true }) { Text(t("연료 탱크 입력")) }
-                        if (kind == 3 && !locked) PlainButton({
-                            val mk = Fuel.mark(m) ?: return@PlainButton
-                            if (mk.legacy) boat?.let { Fuel.setPut(it, mapOf("mark" to JsonNull)) }
-                            else mk.rec?.let { Store.deleteRec("fuel", "fuel", it) }
-                        }) { Text(t("계산값으로 되돌리기")) }
+                        if (kind == 4) MiniBtn(t("연료 탱크 입력"), blu = true) { spec = true }
+                        if (kind == 3 && !locked) MiniBtn(t("계산값으로 되돌리기"), blu = true) {
+                            Fuel.mark(m)?.let { mk ->
+                                if (mk.legacy) boat?.let { Fuel.setPut(it, mapOf("mark" to JsonNull)) }
+                                else mk.rec?.let { Store.deleteRec("fuel", "fuel", it) }
+                            }
+                        }
                     }
                 }
                 HorizontalDivider()
             }
             if (rows.isEmpty()) item {
-                Text(t("기록이 없습니다. 주유와 엔진 가동을 기록하면 소비량과 잔량이 계산됩니다."), Modifier.fillMaxWidth().padding(18.dp), textAlign = TextAlign.Center)
+                Text(t("기록이 없습니다. 주유와 엔진 가동을 기록하면 소비량과 잔량이 계산됩니다."), Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 26.dp),
+                    fontSize = 12.5.sp, lineHeight = 21.sp, textAlign = TextAlign.Center, color = OldColor.of(0x7C93A8, look))   // 옛 .mrnone
             }
             items(rows, key = { it.first + (it.second.s("id") ?: "") }) { (k, o) ->
-                Column(Modifier.fillMaxWidth().clickable { isNew = false; open = (if (k == "fuel") Kinds.fuel else Kinds.run) to o }.padding(vertical = 10.dp)) {
+                // 옛 .mr — .cn{16.5 · 450 · #F1F7FC} · .chip · .nchip · .mrm{12 · #8098AD · 위 7} · padding 17 2
+                Column(Modifier.fillMaxWidth().clickable { isNew = false; open = (if (k == "fuel") Kinds.fuel else Kinds.run) to o }.padding(horizontal = 2.dp, vertical = 17.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         when {
                             k == "fuel" && o.s("kind") == "level" -> {
-                                Text("⛽ " + I18n.tsub("잔량 {L} L", mapOf("L" to fmtNum(Logic.pf(o, "level") ?: 0.0))), Modifier.weight(1f, false), fontWeight = FontWeight.SemiBold)
+                                Text("⛽ " + I18n.tsub("잔량 {L} L", mapOf("L" to fmtNum(Logic.pf(o, "level") ?: 0.0))), Modifier.weight(1f, false), fontSize = 16.5.sp, fontWeight = FontWeight(450), letterSpacing = (-0.02 * 16.5).sp, color = OldColor.of(0xF1F7FC, look))
                                 o.s("gauge")?.ifEmpty { null }?.let { Tag(Fuel.gaugeShow(it)) }
                                 Spacer(Modifier.weight(1f)); Tag(t("잔량 확인"))
                             }
                             k == "fuel" -> {
-                                Text("⛽ " + (Logic.pf(o, "liters")?.let { fmtNum(it) + " L" } ?: "—"), fontWeight = FontWeight.SemiBold)
+                                Text("⛽ " + (Logic.pf(o, "liters")?.let { fmtNum(it) + " L" } ?: "—"), fontSize = 16.5.sp, fontWeight = FontWeight(450), letterSpacing = (-0.02 * 16.5).sp, color = OldColor.of(0xF1F7FC, look))
                                 if (o.b("full")) Tag(t("만탱크"))
                                 Spacer(Modifier.weight(1f))
                                 (Logic.pf(o, "cost") ?: 0.0).takeIf { it > 0 }?.let { c ->
@@ -202,7 +206,7 @@ fun FuelScreen() {
                             else -> {
                                 val on = Logic.runOn(o)
                                 Text("⚙ " + (if (on) Logic.durText((Logic.runMins(o) ?: 0L) / 60.0).ifEmpty { t("0분") }
-                                    else Logic.pf(o, "hours")?.let { Logic.durText(it).ifEmpty { "$it " + t("시간") } } ?: "—"), fontWeight = FontWeight.SemiBold)
+                                    else Logic.pf(o, "hours")?.let { Logic.durText(it).ifEmpty { "$it " + t("시간") } } ?: "—"), fontSize = 16.5.sp, fontWeight = FontWeight(450), letterSpacing = (-0.02 * 16.5).sp, color = OldColor.of(0xF1F7FC, look))
                                 Spacer(Modifier.weight(1f))
                                 if (on) Tag(t("가동 중"), OldColor.of(0xD9AE63, look))
                                 Tag(o.s("purpose")?.trim()?.ifEmpty { null }?.let { t(it) } ?: t("기타"))
@@ -212,7 +216,7 @@ fun FuelScreen() {
                     val sub = (o.s("date")?.ifEmpty { null } ?: "—") + (o.s("time")?.ifEmpty { null }?.let { " " + Logic.hm(it) } ?: "") +
                         (if (k == "run") o.s("endTime")?.ifEmpty { null }?.let { " → " + Logic.hm(it) } ?: "" else "") +
                         (o.s("note")?.ifEmpty { null }?.let { " · " + it.take(40) } ?: "")
-                    Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(sub, Modifier.padding(top = 7.dp), fontSize = 12.sp, lineHeight = 18.6.sp, color = OldColor.of(0x8098AD, look))
                 }
                 HorizontalDivider()
             }
