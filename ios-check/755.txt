@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #755
+결과: failure
+커밋: a51573b Rename ci/store-submit.yml to .github/workflows/store-submit.yml
+시작: 2026-12-28T16:27:41Z · 끝: 2026-12-28T16:47:53Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52336840872
+
+── 작업: build → cancelled
+
