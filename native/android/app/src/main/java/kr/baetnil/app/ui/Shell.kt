@@ -763,6 +763,13 @@ fun FHint() {
     }
 }
 
+// 옛 .notilbl — 묶음 이름 (12px · #7b8794 · 600 · padding 14 12 2)
+@Composable
+fun Notilbl(text: String) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    Text(text, Modifier.padding(start = 12.dp, top = 14.dp, end = 12.dp, bottom = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x7B8794, look))
+}
+
 // 옛 .secl — 묶음 이름 (11.5px 800 · 자간 .1em · 마지막 규칙 #A8BCCC · 위 16)
 @Composable
 fun Secl(text: String) {

@@ -166,7 +166,7 @@ private fun WhoPicker(o: JsonObject, start: Pick, onClose: () -> Unit, onDone: (
                     Text(I18n.tsub("{n}명 선택됨", mapOf("n" to who.size.toString())) + if (crew) "\n" + t("선택한 분들의 앱 「내 승선 이력」에 이 항해가 기록됩니다.") else "",
                         color = grey, fontSize = 14.sp, lineHeight = 20.sp)
                     if (!o.s("ridePost").isNullOrEmpty()) {
-                        Text(t("같이 타기 신청한 분"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                        Notilbl(t("같이 타기 신청한 분"))   // 옛 .notilbl
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(t("모집 글에 댓글을 남긴 분들입니다"), Modifier.weight(1f), color = grey)
                             // 옛 planWhoRide
@@ -179,7 +179,7 @@ private fun WhoPicker(o: JsonObject, start: Pick, onClose: () -> Unit, onDone: (
                         }
                     }
                     if (sets.isNotEmpty()) {
-                        Text(t("저장해 둔 그룹"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                        Notilbl(t("저장해 둔 그룹"))   // 옛 .notilbl
                         sets.forEach { x ->
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(x.name + "  · " + I18n.tsub("{n}명", mapOf("n" to x.who.size.toString())), Modifier.weight(1f))
@@ -193,7 +193,7 @@ private fun WhoPicker(o: JsonObject, start: Pick, onClose: () -> Unit, onDone: (
                             }
                         }
                     }
-                    Text(t("배 명부"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                    Notilbl(t("배 명부"))   // 옛 .notilbl
                     if (uids.isEmpty()) Text(t("이 배에 다른 구성원이 없습니다."), color = grey)
                     uids.forEach { u ->
                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {

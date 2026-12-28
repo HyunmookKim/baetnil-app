@@ -168,7 +168,7 @@ private struct WhoPicker: View {
                 Text(I18n.tsub("{n}명 선택됨", ["n": String(who.count)]) + (crew ? "\n" + I18n.t("선택한 분들의 앱 「내 승선 이력」에 이 항해가 기록됩니다.") : ""))
                     .font(.bt(size: 14)).foregroundStyle(grey)
                 if !(o.s("ridePost") ?? "").isEmpty {
-                    Section(I18n.t("같이 타기 신청한 분")) {
+                    Section {
                         HStack(spacing: 8) {
                             Text(I18n.t("모집 글에 댓글을 남긴 분들입니다")).foregroundStyle(grey).frame(maxWidth: .infinity, alignment: .leading)
                             // 옛 planWhoRide
@@ -181,10 +181,10 @@ private struct WhoPicker: View {
                                 }
                             }.buttonStyle(.mr)
                         }
-                    }
+                    } header: { Notilbl(text: I18n.t("같이 타기 신청한 분")) }   // 옛 .notilbl
                 }
                 if !sets.isEmpty {
-                    Section(I18n.t("저장해 둔 그룹")) {
+                    Section {
                         ForEach(sets) { x in
                             HStack(spacing: 8) {
                                 Text(x.name + "  · " + I18n.tsub("{n}명", ["n": String(x.who.count)])).frame(maxWidth: .infinity, alignment: .leading)
@@ -201,16 +201,16 @@ private struct WhoPicker: View {
                                 }
                             }
                         }
-                    }
+                    } header: { Notilbl(text: I18n.t("저장해 둔 그룹")) }   // 옛 .notilbl
                 }
-                Section(I18n.t("배 명부")) {
+                Section {
                     if uids.isEmpty { Text(I18n.t("이 배에 다른 구성원이 없습니다.")).foregroundStyle(grey) }
                     ForEach(uids, id: \.self) { u in
                         Toggle(PlanNoti.whoName(boat, u), isOn: Binding(get: { who.contains(u) },
                             set: { on in if on { if !who.contains(u) { who.append(u) } } else { who.removeAll { $0 == u } } }))
                             .frame(minHeight: 44)
                     }
-                }
+                } header: { Notilbl(text: I18n.t("배 명부")) }   // 옛 .notilbl
                 HStack(spacing: 8) {
                     Spacer()
                     Button(I18n.t("선택 해제")) { who = [] }.buttonStyle(.mr)
