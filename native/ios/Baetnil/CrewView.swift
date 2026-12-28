@@ -370,25 +370,24 @@ private struct RankEdit: View {
         let locked = st.locked
         let changed = name.trimmingCharacters(in: .whitespaces) != (r.s("name") ?? "") && !name.trimmingCharacters(in: .whitespaces).isEmpty
         return VStack(alignment: .leading, spacing: 8) {
-            if locked {
-                HStack {
-                    Text(I18n.t("등급 이름")).foregroundStyle(Sem.cur.muted).frame(width: 96, alignment: .leading)
-                    Text(r.s("name") ?? "").fontWeight(.bold)
-                }
-            } else {
-                Text(I18n.t("등급 이름")).font(.footnote).foregroundStyle(Sem.cur.muted)
-                HStack {
-                    TextField("", text: $name).font(.bt(size: 17)).textFieldStyle(.oldBox)
-                    if changed {
-                        Button(I18n.t("저장")) {
-                            Task {
-                                if !(await needEdit("등급 이름을 바꿉니다.")) { return }
-                                if let nb = Crew.renameRank(b, id, name) { st.saveBoat(nb) }
-                            }
-                        }.buttonStyle(.mr)
+            // 옛 .mrrow — .mrlbl 「등급 이름」 · 편집 중이면 칸, 보기 전용이면 b.mrv (#mrPanel.full 카드 줄)
+            MrRowV(label: I18n.t("등급 이름"), look: st.theme) {
+                if locked {
+                    Text(r.s("name") ?? "").font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, st.theme))
+                } else {
+                    HStack {
+                        MrText(ph: "", text: $name)
+                        if changed {
+                            Button(I18n.t("저장")) {
+                                Task {
+                                    if !(await needEdit("등급 이름을 바꿉니다.")) { return }
+                                    if let nb = Crew.renameRank(b, id, name) { st.saveBoat(nb) }
+                                }
+                            }.buttonStyle(.mr)
+                        }
                     }
                 }
-            }
+            } under: { EmptyView() }
             if own {
                 Text(I18n.t("선주 등급입니다. 이름만 바꿀 수 있고 권한은 낮출 수 없습니다.")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, st.theme))   // 옛 .mrnone 왼쪽
             } else {

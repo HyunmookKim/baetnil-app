@@ -296,22 +296,15 @@ private fun RankEdit(boatId: String, id: String, onClose: () -> Unit) {
         if (b == null || r == null) return@FullPane
         val own = r.b("owner")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (locked) {
-                Row {
-                    Text(t("등급 이름"), color = sem.muted, modifier = Modifier.width(96.dp))
-                    Text(r.s("name") ?: "", fontWeight = FontWeight.Bold)
-                }
-            } else {
-                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(t("등급 이름")) },
-                    textStyle = LocalTextStyle.current.copy(fontSize = 16.sp),
-                    trailingIcon = {
-                        if (name.trim() != (r.s("name") ?: "") && name.isNotBlank()) TextButton({
-                            scope.launch {
-                                if (!needEdit("등급 이름을 바꿉니다.")) return@launch
-                                Crew.renameRank(b, id, name)?.let { Store.saveBoat(it) }
-                            }
-                        }) { Text(t("저장")) }
-                    }, shape = OldFieldShape, colors = oldFieldColors())
+            // 옛 .mrrow — .mrlbl 「등급 이름」 · 편집 중이면 칸, 보기 전용이면 b.mrv (#mrPanel.full 카드 줄)
+            MrRow(t("등급 이름")) {
+                MrInput(name, { name = it }, Modifier.weight(1f), edit = !locked)
+                if (!locked && name.trim() != (r.s("name") ?: "") && name.isNotBlank()) PlainButton({
+                    scope.launch {
+                        if (!needEdit("등급 이름을 바꿉니다.")) return@launch
+                        Crew.renameRank(b, id, name)?.let { Store.saveBoat(it) }
+                    }
+                }) { Text(t("저장")) }
             }
             // 옛 .mrnone 왼쪽(12.5 · #7C93A8 · 줄 1.7) — 단계 이름은 <b>
             val nc = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value))
