@@ -313,10 +313,17 @@ private fun RankEdit(boatId: String, id: String, onClose: () -> Unit) {
                         }) { Text(t("저장")) }
                     }, shape = OldFieldShape, colors = oldFieldColors())
             }
-            if (own) Text(t("선주 등급입니다. 이름만 바꿀 수 있고 권한은 낮출 수 없습니다."), fontSize = 13.sp, color = sem.muted)
-            else Text(t("이 등급의 구성원이 각 화면에서 할 수 있는 일입니다.") + "\n" +
-                Crew.LEVELS.joinToString(" · ") { t(it.name) + " " + t(it.sub) } + "\n" +
-                t("오른쪽 권한은 왼쪽 권한을 모두 포함합니다. 「쓰기」 권한이 있으면 보기도 가능합니다."), fontSize = 13.sp, color = sem.muted)
+            // 옛 .mrnone 왼쪽(12.5 · #7C93A8 · 줄 1.7) — 단계 이름은 <b>
+            val nc = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value))
+            if (own) Text(t("선주 등급입니다. 이름만 바꿀 수 있고 권한은 낮출 수 없습니다."), fontSize = 12.5.sp, lineHeight = 21.sp, color = nc)
+            else Text(androidx.compose.ui.text.buildAnnotatedString {
+                append(t("이 등급의 구성원이 각 화면에서 할 수 있는 일입니다.") + "\n")
+                Crew.LEVELS.forEachIndexed { i, l ->
+                    if (i > 0) append(" · ")
+                    pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(t(l.name)); pop(); append(" " + t(l.sub))
+                }
+                append("\n" + t("오른쪽 권한은 왼쪽 권한을 모두 포함합니다. 「쓰기」 권한이 있으면 보기도 가능합니다."))
+            }, fontSize = 12.5.sp, lineHeight = 21.sp, color = nc)
             Crew.PERMS.forEach { (k, n) ->
                 val cur = Perm.permOf(r, k)
                 // 옛 editRankUI — .permrow · .permname · 오른쪽 .permbtns.lkro 에 단계 .permb (선주 등급이면 disabled)
@@ -343,7 +350,7 @@ private fun RankEdit(boatId: String, id: String, onClose: () -> Unit) {
                     Store.saveBoat(nb)
                     onClose()
                 }
-            }, Modifier.fillMaxWidth().padding(vertical = 14.dp)) { Text(t("이 등급 삭제")) }
+            }, Modifier.padding(vertical = 14.dp).align(Alignment.CenterHorizontally)) { Text(t("이 등급 삭제")) }   // 옛 .mrrow.edt{가운데} · .mrbtn
         }
     }
 }

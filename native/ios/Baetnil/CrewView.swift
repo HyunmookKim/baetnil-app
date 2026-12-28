@@ -390,12 +390,14 @@ private struct RankEdit: View {
                 }
             }
             if own {
-                Text(I18n.t("선주 등급입니다. 이름만 바꿀 수 있고 권한은 낮출 수 없습니다.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                Text(I18n.t("선주 등급입니다. 이름만 바꿀 수 있고 권한은 낮출 수 없습니다.")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, st.theme))   // 옛 .mrnone 왼쪽
             } else {
-                Text(I18n.t("이 등급의 구성원이 각 화면에서 할 수 있는 일입니다.") + "\n"
-                     + Crew.LEVELS.map { I18n.t($0.name) + " " + I18n.t($0.sub) }.joined(separator: " · ") + "\n"
-                     + I18n.t("오른쪽 권한은 왼쪽 권한을 모두 포함합니다. 「쓰기」 권한이 있으면 보기도 가능합니다."))
-                    .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).fixedSize(horizontal: false, vertical: true)
+                // 옛 .mrnone 왼쪽 — 단계 이름은 <b>
+                (Text(I18n.t("이 등급의 구성원이 각 화면에서 할 수 있는 일입니다.") + "\n")
+                 + Crew.LEVELS.enumerated().reduce(Text(verbatim: "")) { acc, x in
+                     acc + (x.offset > 0 ? Text(verbatim: " · ") : Text(verbatim: "")) + Text(I18n.t(x.element.name)).bold() + Text(" " + I18n.t(x.element.sub)) }
+                 + Text("\n" + I18n.t("오른쪽 권한은 왼쪽 권한을 모두 포함합니다. 「쓰기」 권한이 있으면 보기도 가능합니다.")))
+                    .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).fixedSize(horizontal: false, vertical: true)
             }
             ForEach(Crew.PERMS, id: \.0) { k, n in
                 let cur = Perm.permOf(r, k)
@@ -428,8 +430,8 @@ private struct RankEdit: View {
                         onClose()
                     }
                 } label: {
-                    Text(I18n.t("이 등급 삭제")).frame(maxWidth: .infinity)
-                }.buttonStyle(.mr).padding(.vertical, 14)
+                    Text(I18n.t("이 등급 삭제"))
+                }.buttonStyle(.mr).frame(maxWidth: .infinity).padding(.vertical, 14)   // 옛 .mrrow.edt{가운데; padding 14px 12px} · .mrbtn
             }
         }.padding(.horizontal, 16)
     }
