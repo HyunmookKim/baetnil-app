@@ -1,8 +1,21 @@
-워크플로: iOS build check (ios-check) #768
-결과: failure
-커밋: e91c277 애플 5.74 상태 확인 (읽기만)
-시작: 2026-12-28T17:06:47Z · 끝: 2026-12-28T17:21:50Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52343816567
+워크플로: iOS build check (ios-check) #770
+결과: success
+커밋: f83ebd7 iOS build check
+시작: 2026-12-28T17:17:40Z · 끝: 2026-12-28T17:22:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52345794157
 
-── 작업: build → cancelled
-
+── 작업: build → success
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → success
+  9. pod install → success
+  10. build (no signing) → success
+  11. done → success
+  21. Post setup node → success
+  22. Post checkout → success
+  23. Complete job → success
