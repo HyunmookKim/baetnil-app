@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #771
+결과: cancelled
+커밋: 1c249b0 main-guard: 합친 커밋(merge)에서는 main 쪽 조상을 건너뛰고 같은 파일의 조상 기록을 찾는다
+시작: 2026-12-28T17:24:38Z · 끝: 2026-12-28T17:25:17Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52347031315
+
+── 작업: build → cancelled
+
