@@ -2,6 +2,8 @@ package kr.baetnil.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
@@ -111,19 +113,30 @@ fun SpecScreen(boatId: String, onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             // 옛 specPubRow — 공개 줄은 맨 위 (4.73 사장님: 「공개하고 안하고 버튼 없네」)
             val may = Perm.can(b, "publish", "write")
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(t("공개"), Modifier.width(110.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (!(may && edit)) Text(t(Pub.specLvOne(b).name), fontWeight = FontWeight.Bold)
+            // 옛 specPubRow — .mrrow 「공개」 select · 고칠 수 있으면 lvGuide(단계마다 <b>이름</b> 설명, 지금 것 말고는 흐리게), 아니면 b.mrv + .mrm 설명
+            val curLv = Pub.specLv(b)
+            var lvOpen by remember { mutableStateOf(false) }
+            MrRow(t("공개")) {
+                if (may && edit) Box(Modifier.weight(1f)) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { lvOpen = true }, verticalAlignment = Alignment.CenterVertically) {
+                        Text(t(Pub.specLvOne(b).name), Modifier.weight(1f), fontSize = 16.sp, color = OldColor.of(0xF1F7FC, look))
+                        Text("▾", fontSize = 11.sp, color = OldColor.of(0x6E8497, look))
+                    }
+                    DropdownMenu(lvOpen, { lvOpen = false }) {
+                        Pub.SPEC_LEVELS.forEach { x -> DropdownMenuItem({ Text(t(x.name), fontSize = 16.sp) }, {
+                            lvOpen = false
+                            Store.saveBoat(Pub.setPub(b, "spec", when (x.k) { "none" -> JsonPrimitive(false); "full" -> JsonPrimitive("full"); else -> JsonPrimitive(true) })!!)
+                        }) }
+                    }
+                } else Text(t(Pub.specLvOne(b).name), Modifier.weight(1f), fontSize = 15.sp)
             }
-            if (may && edit) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (may && edit) Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp)) {
                 Pub.SPEC_LEVELS.forEach { x ->
-                    val on = Pub.specLv(b) == x.k
-                    val go = { Store.saveBoat(Pub.setPub(b, "spec", when (x.k) { "none" -> JsonPrimitive(false); "full" -> JsonPrimitive("full"); else -> JsonPrimitive(true) })!!); Unit }
-                    if (on) OkButton(go) { Text(t(x.name), fontSize = 13.sp) } else PlainButton(go) { Text(t(x.name), fontSize = 13.sp) }
+                    Text(androidx.compose.ui.text.buildAnnotatedString {
+                        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(t(x.name)); pop(); append(" " + t(x.sub))
+                    }, Modifier.alpha(if (x.k == curLv) 1f else 0.6f), fontSize = 12.sp, lineHeight = 18.sp, color = OldColor.of(0x8098AD, look))
                 }
-            }
-            Text(t(Pub.specLvOne(b).sub), fontSize = 13.sp, color = grey)
-            HorizontalDivider()
+            } else Text(t(Pub.specLvOne(b).sub), Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, look))
             SpecDef.rows(b).forEach { d ->
                 val auto = d.k in SpecDef.WX_AUTO
                 // 옛 BOAT_SPEC 줄 — .mrrow(.mrlbl + 도움말 · 칸) · 다시 계산하면 덮어써지는 칸은 .mrrow.wxauto
@@ -181,13 +194,18 @@ fun SpecScreen(boatId: String, onClose: () -> Unit) {
                         }
                     }
                 }
-                Text(Rich.safe("● " + t("표시된 칸은 <b>[날씨 한계값 다시 계산]</b> 을 누르면 배 길이·선종으로 <b>덮어써지는</b> 값입니다. 직접 입력하신 값도 바뀝니다.")),
-                    fontSize = 13.sp, lineHeight = 20.sp, color = grey)
+                // 옛 .wxdot — 10px 네모(모서리 3 · 테두리 #b8862f · 바탕 #2a1f0a) 뒤에 글 · .mrnone 왼쪽
+                Row(verticalAlignment = Alignment.Top) {
+                    val sq = RoundedCornerShape(3.dp)
+                    Box(Modifier.padding(top = 5.dp, end = 4.dp).size(10.dp).background(OldColor.of(0x2A1F0A, look), sq).border(1.dp, OldColor.of(0xB8862F, look), sq))
+                    Text(Rich.safe(t("표시된 칸은 <b>[날씨 한계값 다시 계산]</b> 을 누르면 배 길이·선종으로 <b>덮어써지는</b> 값입니다. 직접 입력하신 값도 바뀝니다.")),
+                        fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, look))
+                }
             }
             Text(Rich.safe(t(if (bt == "sail") "풍속·파고 한계와 리프 풍속은 배 길이와 선종으로 <b>자동 입력된 값</b>입니다." else "풍속·파고 한계는 배 길이와 선종으로 <b>자동 입력된 값</b>입니다.")
                 + " " + t("실제 배와 다를 수 있으니 직접 타 보시고 수정해 주세요.") + "<br>"
                 + t("앱이 계산에 사용하는 것은 <b>연료 탱크</b>(잔량 추정) · <b>공기흘수</b>와 <b>교량 안전여유</b>(교량 통과) · <b>날씨 한계값</b>(출항 경고)입니다. 비워 두면 그 계산만 하지 않습니다. 나머지 제원은 <b>배 이력서</b>와 배 소개에 그대로 표시됩니다.")),
-                fontSize = 13.sp, lineHeight = 20.sp, color = grey)
+                fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, look))   // 옛 .mrnone 왼쪽
             Spacer(Modifier.height(40.dp))
         }
     }
