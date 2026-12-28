@@ -444,7 +444,7 @@ fun CrewInfoRows(b: JsonObject) {
     var who by remember { mutableStateOf<Crew.Mem?>(null) }
     val id = b.s("id") ?: ""
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(t("참여 코드"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t("참여 코드"), Modifier.width(80.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp, color = OldColor.of(0x8398AC, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrlbl
         Text(id, Modifier.weight(1f), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         MiniBtn(t("복사"), blu = true) {
             val ok = runCatching {
@@ -455,7 +455,7 @@ fun CrewInfoRows(b: JsonObject) {
     }
     val open = b["openJoin"]?.let { (it as? JsonPrimitive)?.booleanOrNull } != false
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(t("신청 받기"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t("신청 받기"), Modifier.width(80.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp, color = OldColor.of(0x8398AC, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrlbl
         Text(t(if (open) "받는 중" else "받지 않음"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm
         if (Perm.can(b, "members", "write") && !locked) MiniBtn(t(if (open) "닫기" else "열기"), blu = !open, grn = open, onClick = {
             scope.launch {
@@ -465,31 +465,30 @@ fun CrewInfoRows(b: JsonObject) {
         })   // 옛 .minib.edt grn(받는 중) / blu
     }
     Text(Rich.safe(t("함께 관리할 사람에게 참여 코드를 알려 주세요.") + "\n" + t("그 사람이 <b>메뉴 › 계류장 › 참여 코드로 신청</b>에서 코드를 입력하면 신청이 들어옵니다.") +
-        "\n" + t("신청을 받지 않으려면 위에서 닫아 두세요.")), fontSize = 13.sp, lineHeight = 20.sp, color = sem.muted)
-    // 함께 관리 (옛 앱 memberBlock)
+        "\n" + t("신청을 받지 않으려면 위에서 닫아 두세요.")), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
+    // 함께 관리 (옛 앱 memberBlock) — .mrrow 「함께 관리」 n명 · 사람마다 .fleet(.fname 이름 · 칩) · [등급](.minib.blu)
     if (Me.uid().isEmpty()) {
-        Text(t("로그인하면 다른 사람과 함께 관리할 수 있습니다."), fontSize = 13.sp, color = sem.muted)
+        Text(t("로그인하면 다른 사람과 함께 관리할 수 있습니다."), fontSize = 12.5.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))
         return
     }
     val rows = Crew.rows(b)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(t("함께 관리"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(I18n.tsub("{n}명", mapOf("n" to rows.size)), Modifier.weight(1f))
+    MrRow(t("함께 관리")) {
+        Text(I18n.tsub("{n}명", mapOf("n" to rows.size)), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm
     }
     rows.forEach { m ->
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(m.name, fontWeight = FontWeight.SemiBold)
+            Text(m.name, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xDFE8F2, lookOf(Store.theme.collectAsState().value)))
             if (m.me) OChip(t("나"))
             OChip(m.rankName)
             Spacer(Modifier.weight(1f))
-            if (Crew.canTouchMember(b, m.uid) && !locked) PlainButton({
+            if (Crew.canTouchMember(b, m.uid) && !locked) MiniBtn(t("등급"), blu = true, onClick = {   // 옛 .fbtns .minib.blu
                 scope.launch {
                     // 옛 editMember — 이 사람을 건드릴 수 있나 → 보기 전용 → 줄 등급
                     if (!Crew.canTouchMember(b, m.uid)) { Say.tell(t("이 사람의 등급은 바꿀 수 없습니다")); return@launch }
                     if (!needEdit("이 사람의 등급을 변경합니다.")) return@launch
                     if (Crew.lower(b).isEmpty()) Say.tell(t("부여할 수 있는 등급이 없습니다")) else who = m
                 }
-            }) { Text(t("등급")) }
+            })
         }
     }
     who?.let { m -> MemberEdit(b, m) { who = null } }
