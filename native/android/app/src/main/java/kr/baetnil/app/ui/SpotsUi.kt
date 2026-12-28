@@ -781,6 +781,12 @@ private fun SpotRevs(s: JsonObject, onClose: () -> Unit, onBack: (JsonObject) ->
 }
 
 // ── 올리기 · 고치기 (옛 앱 writeSpot · spotPickPlace · spotUseGPS · spotPlaceNext · spotForm · spotSet · spotDir · spotFac · spotKeep · spotPhoto · spotSave)
+// 옛 .ghead b — 13px 800 · 자간 .04em · #C4C8CD · 위 16
+@Composable
+private fun GHead(x: String) = Text(x, Modifier.padding(top = 16.dp, bottom = 4.dp), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+    letterSpacing = 0.52.sp, color = OldColor.of(0xC4C8CD, lookOf(Store.theme.collectAsState().value)))
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject) -> Unit) {
     val scope = rememberCoroutineScope()
@@ -908,62 +914,62 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
         else -> FullPane(t(if (s != null) "정박지 수정" else "정박지 올리기"), onBack = { if (move) step = "pick" else onClose() }, right = {
             OldFilter(true, { save() }, { Text(t("올리기"), fontWeight = FontWeight.ExtraBold) }, enabled = !busy)     // 옛 .tab.on.nvsave
         }) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // 옛 spotForm — .fhint · .mrrow(MrRow · MrInput) · .ghead 묶음 이름 · .fchips 의 .tchip(줄바꿈) · .mrnone · 한마디 .frow · .fchip
+            val lk = lookOf(Store.theme.collectAsState().value)
+            val nc = OldColor.of(0x7C93A8, lk)
+            val th = OldColor.of(0xF1F7FC, lk)
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 if (move) TextButton({ step = "pick" }) { Text(t("← 위치")) }
                 Text(t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."),
-                    fontSize = 13.sp, color = sem.muted)
-                if (!move) Text(t("위치(핀)는 운영자만 옮길 수 있습니다. 위치가 틀렸다면 다녀온 이야기로 알려 주세요."), fontSize = 14.sp, color = sem.muted)
-                OutlinedTextField(name, {
-                    name = it
-                    errName = ""
-                }, Modifier.fillMaxWidth(), label = { Text(t("이름")) }, placeholder = { Text(t("예: 안도항 물양장")) }, singleLine = true,
-                    isError = errName.isNotEmpty(), supportingText = if (errName.isNotEmpty()) ({ Text(errName) }) else null, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
-                Text(t("종류"), color = sem.muted, fontSize = 13.sp)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Berth.KINDS.forEach { k -> OldFilter(kind.ifEmpty { "port" } == k.v, { kind = if (kind == k.v) "" else k.v }, { Text(t(k.name)) }) }
+                    Modifier.padding(top = 8.dp), fontSize = 12.sp, color = OldColor.of(0x8AA0B4, lk))   // 옛 .fhint
+                if (!move) Text(t("위치(핀)는 운영자만 옮길 수 있습니다. 위치가 틀렸다면 다녀온 이야기로 알려 주세요."), fontSize = 12.5.sp, lineHeight = 21.sp, color = nc)
+                MrRow(t("이름"), under = if (errName.isNotEmpty()) ({ Text(errName, fontSize = 12.5.sp, color = OldColor.of(0xE4756A, lk)) }) else null) {
+                    MrInput(name, { name = it; errName = "" }, Modifier.weight(1f), true, ph = t("예: 안도항 물양장"))
                 }
-                Text(t("바람막이"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
-                Text(Rich.safe(t("여기서 <b>트여 있는</b> 방향을 눌러 주세요. 그 방향에서 바람이 불면 배가 흔들리거나 위험합니다.")), fontSize = 14.sp, color = sem.muted)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MrRow(t("종류")) { }
+                FlowRow(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Berth.KINDS.forEach { k -> OldFilter(kind.ifEmpty { "port" } == k.v, { kind = if (kind == k.v) "" else k.v }, { Text(t(k.name)) }) }   // 옛 .tchip
+                }
+                GHead(t("바람막이"))
+                Text(Rich.safe(t("여기서 <b>트여 있는</b> 방향을 눌러 주세요. 그 방향에서 바람이 불면 배가 흔들리거나 위험합니다.")), fontSize = 12.5.sp, lineHeight = 21.sp, color = nc)
+                FlowRow(Modifier.padding(top = 8.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Berth.DIRS.forEach { x -> OldFilter(x in open, { open = if (x in open) open.filter { it != x } else open + x }, { Text(t(Berth.DIR_KO[x] ?: x)) }) }
                 }
-                Text(t("수심과 바닥"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(depth, { v ->
+                GHead(t("수심과 바닥"))
+                // 옛 .mrrow — 수심 [90] m · .tchip 저조위 기준
+                MrRow(t("수심")) {
+                    MrInput(depth, { v ->
                         depth = v.filter { ch -> ch.isDigit() || ch == '.' }
                         // ★ 손으로 고치면 환산한 근거는 버린다 (옛 앱 spotKeep)
                         val f = depthFrom
                         if (f != null && depth.trim() != numText(f["out"])) depthFrom = null
-                    }, Modifier.width(130.dp), label = { Text(t("수심")) }, singleLine = true, suffix = { Text("m") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
+                    }, Modifier.width(90.dp), true, num = true)
+                    Text("m", color = th)
+                    Spacer(Modifier.width(8.dp))
                     OldFilter(lowTide, { lowTide = !lowTide }, { Text(t("저조위 기준")) })
                 }
                 PlainButton({ step = "depth" }, Modifier.fillMaxWidth()) { Text(t("수심계로 측정한 값을 입력하면 저조위 기준으로 환산합니다"), textAlign = TextAlign.Center) }
                 val f = depthFrom
                 if (f != null) Text(I18n.tsub("측정값 {raw}m에서 당시 조위 {tide}m를 뺐습니다 · {spot} 조위 기준",
-                    mapOf("raw" to numText(f["raw"]), "tide" to numText(f["tide"]), "spot" to (f.s("spot") ?: ""))), color = sem.green, fontSize = 14.sp)
+                    mapOf("raw" to numText(f["raw"]), "tide" to numText(f["tide"]), "spot" to (f.s("spot") ?: ""))), color = OldColor.of(0x46B87C, lk), fontSize = 12.5.sp)
                 else Text(Rich.safe(t("우리나라 바다는 조차가 큽니다. 수심계 값은 <b>측정한 시점</b> 기준이라 그대로 입력하면 저조 때 좌초할 수 있습니다.")).let { a ->
                     androidx.compose.ui.text.buildAnnotatedString {
                         append(a)
                         append("\n" + t("해도에서 저조위 기준 수심을 이미 알고 계시면 그 값을 입력하고 칩을 켜 주세요."))
                     }
-                }, color = sem.muted, fontSize = 14.sp)
-                Text(t("바닥"), color = sem.muted, fontSize = 13.sp)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                }, color = nc, fontSize = 12.5.sp, lineHeight = 21.sp)
+                MrRow(t("바닥")) { }
+                FlowRow(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Berth.BOTTOM.forEach { x -> OldFilter(bottom == x, { bottom = if (bottom == x) "" else x }, { Text(t(x)) }) }
                 }
-                OutlinedTextField(tideNote, { tideNote = it }, Modifier.fillMaxWidth(), label = { Text(t("물때")) },
-                    placeholder = { Text(t("예: 중조 이상에만 접안")) }, singleLine = true, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
-                Text(t("시설"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MrRow(t("물때")) { MrInput(tideNote, { tideNote = it }, Modifier.weight(1f), true, ph = t("예: 중조 이상에만 접안")) }
+                GHead(t("시설"))
+                FlowRow(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Berth.FAC.forEach { x -> OldFilter(x.k in fac, { fac = if (x.k in fac) fac - x.k else fac + x.k }, { Text(t(x.name)) }) }
                 }
-                OutlinedTextField(fee, { fee = it }, Modifier.fillMaxWidth(), label = { Text(t("요금")) },
-                    placeholder = { Text(t("예: 하루 3만원 / 무료")) }, singleLine = true, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
-                OutlinedTextField(tel, { tel = it }, Modifier.fillMaxWidth(), label = { Text(t("연락처")) },
-                    placeholder = { Text(t("예: 061-000-0000")) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
-                OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(t("한마디")) }, minLines = 4,
-                    placeholder = { Text(t("다녀와서 알게 된 것을 입력해 주세요")) }, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
+                MrRow(t("요금")) { MrInput(fee, { fee = it }, Modifier.weight(1f), true, ph = t("예: 하루 3만원 / 무료")) }
+                MrRow(t("연락처")) { MrInput(tel, { tel = it }, Modifier.weight(1f), true, ph = t("예: 061-000-0000")) }
+                FField("한마디", note, { note = it }, ph = "다녀와서 알게 된 것을 입력해 주세요", multi = true, rows = 4, mod = Modifier.padding(top = 9.dp))   // 옛 .frow
                 if (Berth.canPhoto(s)) {
                     photos.forEachIndexed { i, u ->
                         Box {
@@ -972,7 +978,7 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
                         }
                     }
                     Box {
-                        PlainButton({ photoMenu = true }) { Text(I18n.tsub("+ 사진 추가 ({n}장)", mapOf("n" to photos.size))) }
+                        Box(Modifier.padding(top = 8.dp)) { FChip(I18n.tsub("+ 사진 추가 ({n}장)", mapOf("n" to photos.size))) { photoMenu = true } }   // 옛 .fchip
                         DropdownMenu(photoMenu, { photoMenu = false }) {
                             DropdownMenuItem({ Text(t("촬영")) }, {
                                 photoMenu = false
@@ -984,7 +990,7 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
                             })
                         }
                     }
-                } else Text(t("사진은 올린 분과 운영자만 변경할 수 있습니다."), fontSize = 13.sp, color = sem.muted)
+                } else Text(t("사진은 올린 분과 운영자만 변경할 수 있습니다."), Modifier.padding(top = 8.dp), fontSize = 11.sp, color = OldColor.of(0x7B8794, lk))   // 옛 .mrm #7b8794
                 if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
                 Spacer(Modifier.height(30.dp))
             }
