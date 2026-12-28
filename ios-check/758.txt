@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #758
+결과: failure
+커밋: ef199f6 옛 앱 아이폰 올리기 — 애플 클라우드 서명 스크립트 (인증서를 깃허브 캐시에 두지 않는다 · #56 인증서 한도)
+시작: 2026-12-28T16:32:00Z · 끝: 2026-12-28T16:52:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52337614405
+
+── 작업: build → cancelled
+
