@@ -558,14 +558,14 @@ struct CrewInfoRows: View {
             }
             HStack {
                 Text(I18n.t("신청 받기")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                Text(I18n.t(open ? "받는 중" : "받지 않음")).frame(maxWidth: .infinity, alignment: .leading)
+                Text(I18n.t(open ? "받는 중" : "받지 않음")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, st.theme)).frame(maxWidth: .infinity, alignment: .leading)   // 옛 .mrm
                 if Perm.can(b, "members", "write") && !locked {
                     Button(I18n.t(open ? "닫기" : "열기")) {
                         Task {
                             if !(await needEdit("참여 신청 받기를 켜거나 끕니다.")) { return }
                             st.saveBoat(b.with(["openJoin": !open]))
                         }
-                    }.buttonStyle(.mr)
+                    }.buttonStyle(MiniStyle(blu: !open, grn: open))   // 옛 .minib.edt grn(받는 중) / blu
                 }
             }
             Text(Rich.safe(I18n.t("함께 관리할 사람에게 참여 코드를 알려 주세요.") + "<br>"

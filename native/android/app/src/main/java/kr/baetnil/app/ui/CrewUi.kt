@@ -456,13 +456,13 @@ fun CrewInfoRows(b: JsonObject) {
     val open = b["openJoin"]?.let { (it as? JsonPrimitive)?.booleanOrNull } != false
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(t("신청 받기"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(t(if (open) "받는 중" else "받지 않음"), Modifier.weight(1f))
-        if (Perm.can(b, "members", "write") && !locked) PlainButton({
+        Text(t(if (open) "받는 중" else "받지 않음"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm
+        if (Perm.can(b, "members", "write") && !locked) MiniBtn(t(if (open) "닫기" else "열기"), blu = !open, grn = open, onClick = {
             scope.launch {
                 if (!needEdit("참여 신청 받기를 켜거나 끕니다.")) return@launch
                 Store.saveBoat(JsonObject(b + ("openJoin" to JsonPrimitive(!open))))
             }
-        }) { Text(t(if (open) "닫기" else "열기")) }
+        })   // 옛 .minib.edt grn(받는 중) / blu
     }
     Text(Rich.safe(t("함께 관리할 사람에게 참여 코드를 알려 주세요.") + "\n" + t("그 사람이 <b>메뉴 › 계류장 › 참여 코드로 신청</b>에서 코드를 입력하면 신청이 들어옵니다.") +
         "\n" + t("신청을 받지 않으려면 위에서 닫아 두세요.")), fontSize = 13.sp, lineHeight = 20.sp, color = sem.muted)
