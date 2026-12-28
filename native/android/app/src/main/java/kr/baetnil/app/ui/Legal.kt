@@ -3,6 +3,7 @@ package kr.baetnil.app.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -27,6 +28,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kr.baetnil.app.data.Store
 import kr.baetnil.app.Auth
 import kr.baetnil.app.I18n
 import kr.baetnil.app.data.Json
@@ -86,11 +88,15 @@ fun LegalScreen(start: String = "terms", onClose: () -> Unit) {
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             SelectionContainer {
-                Text(LegalDocs.bold(LegalDocs.doc(key).second), Modifier.padding(12.dp).fillMaxWidth(), fontSize = 15.sp, lineHeight = (15 * 1.65).sp)
+                // 옛 .postbody{#dfe8f2 · 14.5px} + 줄 1.65 · padding 12
+                Text(LegalDocs.bold(LegalDocs.doc(key).second), Modifier.padding(12.dp).fillMaxWidth(), fontSize = 14.5.sp, lineHeight = (14.5 * 1.65).sp,
+                    color = OldColor.of(0xDFE8F2, lookOf(Store.theme.collectAsState().value)))
             }
             if (key == "location") {
                 // 옛 앱 .lgnote — 지금 동의 상태와 동의 · 철회 단추 (법 제24조 제1항 제1호)
-                Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().background(LocalSem.current.card, RoundedCornerShape(10.dp)).padding(12.dp)) {
+                // 옛 .lgnote{margin 10 12; padding 11 12; 테두리 var(--bd); 모서리 10; 바탕 var(--sf); 14px; 줄 1.65}
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().background(LocalSem.current.card, RoundedCornerShape(10.dp))
+                    .border(1.dp, LocalSem.current.line, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 11.dp)) {
                     Text(when {
                         Auth.user() == null -> t("현재 위치는 로그인하신 분만 사용할 수 있습니다.")
                         on -> t("지금은 위치정보 수집에 동의하신 상태입니다.")
@@ -110,8 +116,7 @@ fun LegalScreen(start: String = "terms", onClose: () -> Unit) {
                             on = Loc.ok()
                         }
                     }
-                    if (on) OutlinedButton(act, Modifier.fillMaxWidth(), border = BorderStroke(1.dp, Color(0xFF4A2A28)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalSem.current.red)) { Text(t("위치정보 수집 동의 철회")) }
+                    if (on) WarnButton(act, Modifier.fillMaxWidth()) { Text(t("위치정보 수집 동의 철회")) }   // 옛 .mrbtn.warn
                     else OkButton(act, Modifier.fillMaxWidth()) { Text(t("위치정보 수집에 동의하기")) }
                 }
             }
