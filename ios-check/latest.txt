@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #772
+워크플로: iOS build check (ios-check) #774
 결과: success
-커밋: 219d210 iOS build check
-시작: 2026-12-28T17:30:32Z · 끝: 2026-12-28T17:40:16Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52348073396
+커밋: 2f3055b 앱스토어 · 테스트플라이트 5.74 심사 보내기 (사장님: 에플도 바로 스토어에 등록해)
+시작: 2026-12-28T17:35:39Z · 끝: 2026-12-28T17:49:23Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52348988464
 
 ── 작업: build → success
   1. Set up job → success
