@@ -162,13 +162,15 @@ private fun WhoPicker(o: JsonObject, start: Pick, onClose: () -> Unit, onDone: (
                     Text(t(if (crew) "동승자 선택" else "알릴 사람 선택"), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     OkButton({ done() }) { Text(t("완료")) }
                 }
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // 옛 openPlanWho — #panel .whobox(padding 14 20): .mrnone(왼쪽) · .notilbl · .mrrow(gap 8 · 위아래 7) · .mrrow.notirow(.mrv + .notisw)
+                val th = OldColor.of(0xF1F7FC, look)
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                     Text(I18n.tsub("{n}명 선택됨", mapOf("n" to who.size.toString())) + if (crew) "\n" + t("선택한 분들의 앱 「내 승선 이력」에 이 항해가 기록됩니다.") else "",
-                        color = grey, fontSize = 14.sp, lineHeight = 20.sp)
+                        Modifier.padding(top = 26.dp), color = OldColor.of(0x7C93A8, look), fontSize = 12.5.sp, lineHeight = 21.sp)   // 옛 .mrnone 왼쪽
                     if (!o.s("ridePost").isNullOrEmpty()) {
                         Notilbl(t("같이 타기 신청한 분"))   // 옛 .notilbl
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(t("모집 글에 댓글을 남긴 분들입니다"), Modifier.weight(1f), color = grey)
+                        Row(Modifier.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(t("모집 글에 댓글을 남긴 분들입니다"), Modifier.weight(1f), fontSize = 12.sp, color = grey)   // 옛 .mrm #7b8794
                             // 옛 planWhoRide
                             PlainButton({ scope.launch {
                                 val arr = PlanNoti.ride(o)
@@ -181,27 +183,33 @@ private fun WhoPicker(o: JsonObject, start: Pick, onClose: () -> Unit, onDone: (
                     if (sets.isNotEmpty()) {
                         Notilbl(t("저장해 둔 그룹"))   // 옛 .notilbl
                         sets.forEach { x ->
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(x.name + "  · " + I18n.tsub("{n}명", mapOf("n" to x.who.size.toString())), Modifier.weight(1f))
+                            Row(Modifier.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                // 옛 .mrv 이름 + .mrm(#7b8794) 「 · n명」
+                                Text(androidx.compose.ui.text.buildAnnotatedString {
+                                    pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = 15.sp, color = th)); append(x.name); pop()
+                                    pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = 12.sp, color = grey)); append(" · " + I18n.tsub("{n}명", mapOf("n" to x.who.size.toString()))); pop()
+                                }, Modifier.weight(1f))
                                 PlainButton({ add(x.who) }) { Text(t("추가")) }
                                 // 옛 planWhoDelSet
-                                if (!locked) PlainButton({ scope.launch {
+                                if (!locked) WarnButton({ scope.launch {
                                     if (!Say.ask(I18n.tsub("묶음 '{name}' 을 지울까요?", mapOf("name" to x.name)), ok = t("삭제"), warn = true)) return@launch
                                     val b = boat ?: return@launch
                                     PlanNoti.setDel(b, x.id)?.let { Store.saveBoat(it) }
-                                } }) { Text(t("삭제"), color = OldColor.of(0xE4756A, look)) }
+                                } }) { Text(t("삭제")) }   // 옛 .mrbtn.warn
                             }
                         }
                     }
                     Notilbl(t("배 명부"))   // 옛 .notilbl
-                    if (uids.isEmpty()) Text(t("이 배에 다른 구성원이 없습니다."), color = grey)
+                    if (uids.isEmpty()) Text(t("이 배에 다른 구성원이 없습니다."), Modifier.padding(top = 26.dp), fontSize = 12.5.sp, color = OldColor.of(0x7C93A8, look))   // 옛 .mrnone 왼쪽
                     uids.forEach { u ->
-                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(PlanNoti.whoName(boat, u), Modifier.weight(1f))
+                        // 옛 .mrrow.notirow{min-height 56} — .mrv 이름 · .notisw
+                        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(PlanNoti.whoName(boat, u), Modifier.weight(1f), fontSize = 15.sp, color = th)
                             Switch(u in who, { on -> who = if (on) who + u else who - u })
                         }
                     }
-                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                    // 옛 .mrrow(gap 8 · 오른쪽 끝 · 위 10) [선택 해제] [이대로 그룹으로 저장]
+                    Row(Modifier.fillMaxWidth().padding(top = 17.dp, bottom = 7.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                         PlainButton({ who = emptyList() }) { Text(t("선택 해제")) }
                         // 옛 planWhoSaveSet
                         PlainButton({ if (who.isEmpty()) Say.tell(t("먼저 사람을 선택해 주세요.")) else saveAsk = true }) { Text(t("이대로 그룹으로 저장")) }

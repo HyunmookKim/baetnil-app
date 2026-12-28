@@ -164,53 +164,62 @@ private struct WhoPicker: View {
         let uids = ((boat?.o["members"] as? [String: Any])?.keys.map { $0 } ?? []).filter { crew || $0 != me }.sorted()
         let sets = PlanNoti.sets(boat)
         NavigationStack {
-            List {
+            // 옛 openPlanWho — #panel .whobox: .mrnone(왼쪽) · .notilbl · .mrrow · .mrrow.notirow(.mrv + .notisw)
+            ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                let th = OldColor.of(0xF1F7FC, st.theme)
                 Text(I18n.tsub("{n}명 선택됨", ["n": String(who.count)]) + (crew ? "\n" + I18n.t("선택한 분들의 앱 「내 승선 이력」에 이 항해가 기록됩니다.") : ""))
-                    .font(.bt(size: 14)).foregroundStyle(grey)
+                    .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).padding(.top, 26)   // 옛 .mrnone 왼쪽
                 if !(o.s("ridePost") ?? "").isEmpty {
-                    Section {
-                        HStack(spacing: 8) {
-                            Text(I18n.t("모집 글에 댓글을 남긴 분들입니다")).foregroundStyle(grey).frame(maxWidth: .infinity, alignment: .leading)
-                            // 옛 planWhoRide
-                            Button(I18n.t("한 번에 추가")) {
-                                Task { @MainActor in
-                                    let arr = await PlanNoti.ride(o)
-                                    if arr.isEmpty { Say.tell(I18n.t("같이 타기에 신청한 분이 없습니다.")); return }
-                                    let n = add(arr)
-                                    Say.tell(n > 0 ? I18n.tsub("{n}명을 추가했습니다.", ["n": String(n)]) : I18n.t("이미 모두 선택하셨습니다."), kind: "good")
-                                }
-                            }.buttonStyle(.mr)
-                        }
-                    } header: { Notilbl(text: I18n.t("같이 타기 신청한 분")) }   // 옛 .notilbl
+                    Notilbl(text: I18n.t("같이 타기 신청한 분"))   // 옛 .notilbl
+                    HStack(spacing: 8) {
+                        Text(I18n.t("모집 글에 댓글을 남긴 분들입니다")).font(.bt(size: 12)).foregroundStyle(grey).frame(maxWidth: .infinity, alignment: .leading)
+                        // 옛 planWhoRide
+                        Button(I18n.t("한 번에 추가")) {
+                            Task { @MainActor in
+                                let arr = await PlanNoti.ride(o)
+                                if arr.isEmpty { Say.tell(I18n.t("같이 타기에 신청한 분이 없습니다.")); return }
+                                let n = add(arr)
+                                Say.tell(n > 0 ? I18n.tsub("{n}명을 추가했습니다.", ["n": String(n)]) : I18n.t("이미 모두 선택하셨습니다."), kind: "good")
+                            }
+                        }.buttonStyle(.mr)
+                    }.padding(.vertical, 7)
                 }
                 if !sets.isEmpty {
-                    Section {
-                        ForEach(sets) { x in
-                            HStack(spacing: 8) {
-                                Text(x.name + "  · " + I18n.tsub("{n}명", ["n": String(x.who.count)])).frame(maxWidth: .infinity, alignment: .leading)
-                                Button(I18n.t("추가")) { _ = add(x.who) }.buttonStyle(.mr)
-                                // 옛 planWhoDelSet
-                                if !st.locked {
-                                    Button(I18n.t("삭제")) {
-                                        Task { @MainActor in
-                                            if !(await Say.ask(I18n.tsub("묶음 '{name}' 을 지울까요?", ["name": x.name]), ok: I18n.t("삭제"), warn: true)) { return }
-                                            guard let b = Store.shared.boat, let nb = PlanNoti.setDel(b, x.id) else { return }
-                                            Store.shared.saveBoat(nb)
-                                        }
-                                    }.buttonStyle(.warn)
-                                }
+                    Notilbl(text: I18n.t("저장해 둔 그룹"))   // 옛 .notilbl
+                    ForEach(sets) { x in
+                        HStack(spacing: 8) {
+                            // 옛 .mrv 이름 + .mrm(#7b8794) 「 · n명」
+                            (Text(x.name).font(.bt(size: 15)).foregroundColor(th)
+                             + Text(" · " + I18n.tsub("{n}명", ["n": String(x.who.count)])).font(.bt(size: 12)).foregroundColor(grey))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Button(I18n.t("추가")) { _ = add(x.who) }.buttonStyle(.mr)
+                            // 옛 planWhoDelSet
+                            if !st.locked {
+                                Button(I18n.t("삭제")) {
+                                    Task { @MainActor in
+                                        if !(await Say.ask(I18n.tsub("묶음 '{name}' 을 지울까요?", ["name": x.name]), ok: I18n.t("삭제"), warn: true)) { return }
+                                        guard let b = Store.shared.boat, let nb = PlanNoti.setDel(b, x.id) else { return }
+                                        Store.shared.saveBoat(nb)
+                                    }
+                                }.buttonStyle(.warn)
                             }
-                        }
-                    } header: { Notilbl(text: I18n.t("저장해 둔 그룹")) }   // 옛 .notilbl
-                }
-                Section {
-                    if uids.isEmpty { Text(I18n.t("이 배에 다른 구성원이 없습니다.")).foregroundStyle(grey) }
-                    ForEach(uids, id: \.self) { u in
-                        Toggle(PlanNoti.whoName(boat, u), isOn: Binding(get: { who.contains(u) },
-                            set: { on in if on { if !who.contains(u) { who.append(u) } } else { who.removeAll { $0 == u } } }))
-                            .frame(minHeight: 44)
+                        }.padding(.vertical, 7)
                     }
-                } header: { Notilbl(text: I18n.t("배 명부")) }   // 옛 .notilbl
+                }
+                Notilbl(text: I18n.t("배 명부"))   // 옛 .notilbl
+                if uids.isEmpty {
+                    Text(I18n.t("이 배에 다른 구성원이 없습니다.")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).padding(.top, 26)   // 옛 .mrnone 왼쪽
+                }
+                ForEach(uids, id: \.self) { u in
+                    // 옛 .mrrow.notirow{min-height 56} — .mrv 이름 · .notisw
+                    HStack(spacing: 8) {
+                        Text(PlanNoti.whoName(boat, u)).font(.bt(size: 15)).foregroundStyle(th).frame(maxWidth: .infinity, alignment: .leading)
+                        Toggle("", isOn: Binding(get: { who.contains(u) },
+                            set: { on in if on { if !who.contains(u) { who.append(u) } } else { who.removeAll { $0 == u } } })).labelsHidden()
+                    }.frame(minHeight: 56)
+                }
+                // 옛 .mrrow(gap 8 · 오른쪽 끝 · 위 10) [선택 해제] [이대로 그룹으로 저장]
                 HStack(spacing: 8) {
                     Spacer()
                     Button(I18n.t("선택 해제")) { who = [] }.buttonStyle(.mr)
@@ -228,7 +237,8 @@ private struct WhoPicker: View {
                             Say.tell(I18n.t("그룹으로 저장했습니다."), kind: "good")
                         }
                     }.buttonStyle(.mr)
-                }
+                }.padding(.top, 10 + 7).padding(.bottom, 7)
+            }.padding(.horizontal, 20).padding(.bottom, 24)
             }
             .navigationTitle(I18n.t(crew ? "동승자 선택" : "알릴 사람 선택"))
             .formAsk($ask)
@@ -236,7 +246,7 @@ private struct WhoPicker: View {
             .toolbar {
                 // 옛 앱 — 뒤로 가기는 고른 것을 넣지 않고 닫는다 ([완료] 만 넣는다)
                 ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소")) { onClose() } }
-                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("완료")) { onDone(who) } }
+                ToolbarItem(placement: .confirmationAction) { Button(I18n.t("완료")) { onDone(who) }.buttonStyle(.ok) }   // 옛 .mrhead [완료](.mrbtn.ok)
             }
         }
     }
