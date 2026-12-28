@@ -459,19 +459,20 @@ private struct TideInputSheet: View {
 struct HcNote: View {
     let src: Bridge.Src?
     var body: some View {
-        if let src, src.est, let cal = src.cal { Text(Rich.safe(calText(cal), nil)).font(.caption).foregroundStyle(.secondary) }
+        if let src, src.est, let cal = src.cal { Text(Rich.safe(calText(cal), amb)).modifier(WxWarn()) }
         else if let src, src.est {
             // 옛 wxwarn 둘째 갈래 — 보정하지 못한 참고용 물때
-            Text(Rich.safe(I18n.t("이 위치는 가까이에 조위관측소가 없어, 세계 조석 모형으로 계산한 <b>참고용</b> 물때입니다. 만조·간조 시각과 높이는 <b>해도나 해당 국가의 조석표에서 확인해 주세요.</b> 높이는 <b>최근 며칠 중 가장 낮은 수위를 0</b>으로 잡은 값이라 기본수준면이 아닙니다. <b>다리 통과와 수심 판단에는 사용하지 마세요.</b>"), nil))
-                .font(.caption).foregroundStyle(.secondary)
+            Text(Rich.safe(I18n.t("이 위치는 가까이에 조위관측소가 없어, 세계 조석 모형으로 계산한 <b>참고용</b> 물때입니다. 만조·간조 시각과 높이는 <b>해도나 해당 국가의 조석표에서 확인해 주세요.</b> 높이는 <b>최근 며칠 중 가장 낮은 수위를 0</b>으로 잡은 값이라 기본수준면이 아닙니다. <b>다리 통과와 수심 판단에는 사용하지 마세요.</b>"), amb))
+                .modifier(WxWarn())
         }
         else if let src, src.hc { hc(src) }
         else {
             // 옛 wxwarn 마지막 갈래 — 조화상수 물때가 아닐 때 (나라 만조 · 간조 자료를 보간한 값)
-            Text(Rich.safe(I18n.t("조위는 국립해양조사원 만조·간조 자료를 보간한 <b>근사값</b>입니다 (오차 ±10~20cm). 실제 교량 통과 전에는 반드시 VTS에 확인하고, 안테나를 포함한 실측 높이로 판단해 주세요."), nil))
-                .font(.caption).foregroundStyle(.secondary)
+            Text(Rich.safe(I18n.t("조위는 국립해양조사원 만조·간조 자료를 보간한 <b>근사값</b>입니다 (오차 ±10~20cm). 실제 교량 통과 전에는 반드시 VTS에 확인하고, 안테나를 포함한 실측 높이로 판단해 주세요."), amb))
+                .modifier(WxWarn())
         }
     }
+    private var amb: Color { OldColor.of(0xD9AE63, Store.shared.theme) }      // 옛 .wxwarn b
     // 옛 wxwarn 첫 갈래 — 가까운 조화상수 점에 맞춰 보정한 참고용 물때
     private func calText(_ cal: HcJs.Cal) -> String {
         let lag = (cal.lagMin > 0 ? "+" : "") + String(cal.lagMin)
@@ -483,9 +484,35 @@ struct HcNote: View {
         return VStack(alignment: .leading, spacing: 4) {
             Text(Rich.safe(I18n.tsub(src.model ? "이 물때는 위성 조석 모형 <b>EOT20</b>에서 추출한 <b>{spot}</b> 부근({km}km)의 <b>조화상수</b>로 계산한 것입니다. 높이는 <b>최저천문조위(LAT)</b> 위 높이입니다. 다리 밑을 지나기 전에는 <b>해도와 VTS로 확인해 주세요.</b>"
                 : "이 물때는 <b>{spot}</b> 조위관측소({km}km)의 <b>조화상수</b>로 계산한 것입니다. 각국 수로 기관이 조석표를 만들 때와 같은 방식입니다. 높이는 그 관측소의 <b>기본수준면</b> 위 높이입니다. 다리 밑을 지나기 전에는 <b>해도와 VTS로 확인해 주세요.</b>",
-                ["spot": Names.nameFor(src.name), "km": km]), nil)).font(.caption).foregroundStyle(.secondary)
+                ["spot": Names.nameFor(src.name), "km": km]), amb)).modifier(WxWarn())
             Text(src.model ? I18n.t("조석 모형") + " — EOT20 (Hart-Davis et al. 2021 · DGFI-TUM · SEANOE, CC BY 4.0)"
                  : I18n.t("조위 조화상수") + " — Neaps tide database (NOAA · TICON-4, CC BY 4.0)").font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme))   /* 옛 .wxfoot 11px var(--tm) */
         }
+    }
+}
+
+// 옛 .wxwarn — 노란 옅은 바탕 rgba(217,174,99,.10) · 왼쪽 선 2px rgba(217,174,99,.5) · 오른쪽 모서리 8 · 안쪽 9×12 · 11px var(--tm) · 줄 1.65
+private struct WxWarn: ViewModifier {
+    func body(content: Content) -> some View {
+        let lk = Store.shared.theme
+        return content.font(.bt(size: 11)).lineSpacing(11 * 0.65 - 3).foregroundStyle(OldColor.of(0x8AA0B4, lk))
+            .padding(.horizontal, 12).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading)
+            .background(RightRound8().fill(OldColor.of(0xD9AE63, 0.10, lk)))
+            .overlay(alignment: .leading) { Rectangle().fill(OldColor.of(0xD9AE63, 0.5, lk)).frame(width: 2) }
+            .padding(.top, 12)
+    }
+}
+// 옛 border-radius:0 8px 8px 0 (iOS 16 에는 UnevenRoundedRectangle 이 없다)
+private struct RightRound8: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path(); let c: CGFloat = min(8, r.height / 2)
+        p.move(to: CGPoint(x: r.minX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX - c, y: r.minY))
+        p.addArc(center: CGPoint(x: r.maxX - c, y: r.minY + c), radius: c, startAngle: .degrees(-90), endAngle: .degrees(0), clockwise: false)
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - c))
+        p.addArc(center: CGPoint(x: r.maxX - c, y: r.maxY - c), radius: c, startAngle: .degrees(0), endAngle: .degrees(90), clockwise: false)
+        p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
+        p.closeSubpath()
+        return p
     }
 }

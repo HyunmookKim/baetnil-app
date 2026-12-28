@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.TextStyle
@@ -405,29 +406,30 @@ private fun TideInput(onClose: () -> Unit) {
 // 옛 wxwarn · wxfoot 의 조화상수 갈래 — 안내와 출처. ★ 출처는 지우지 마십시오 — 면허(CC BY 4.0) 조건입니다.
 @Composable
 fun HcNote(src: Bridge.Src?) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val amb = OldColor.of(0xD9AE63, lk)      // 옛 .wxwarn b
     // 옛 wxwarn 첫 두 갈래 — 참고용 물때 (보정했으면 어디에 맞췄는지)
     src?.cal?.takeIf { src.est }?.let { cal ->
         Text(Rich.safe(I18n.tsub("이 위치는 가까이에 조위관측소가 없어, 세계 조석 모형 값을 <b>{ref}</b>({km}km)의 조화상수에 맞춰 <b>보정한 참고용</b> 물때입니다 (시각 {lag}분 · 조차 {k}배 보정). 높이는 그 지점의 기본수준면으로 환산한 값이라 이 위치의 기준면과 다를 수 있습니다. <b>다리 통과와 수심 판단에는 사용하지 않습니다.</b>",
             mapOf("ref" to Names.nameFor(cal.ref), "km" to Math.round(cal.refKm).toString(), "lag" to (if (cal.lagMin > 0) "+" else "") + cal.lagMin,
-                "k" to "%.2f".format(java.util.Locale.ROOT, cal.k)))), fontSize = 12.sp, color = muted)
+                "k" to "%.2f".format(java.util.Locale.ROOT, cal.k)), amb)), Modifier.wxWarn(lk), fontSize = 11.sp, lineHeight = (11 * 1.65).sp, color = OldColor.of(0x8AA0B4, lk))
         return
     }
     if (src != null && src.est) {
-        Text(Rich.safe(t("이 위치는 가까이에 조위관측소가 없어, 세계 조석 모형으로 계산한 <b>참고용</b> 물때입니다. 만조·간조 시각과 높이는 <b>해도나 해당 국가의 조석표에서 확인해 주세요.</b> 높이는 <b>최근 며칠 중 가장 낮은 수위를 0</b>으로 잡은 값이라 기본수준면이 아닙니다. <b>다리 통과와 수심 판단에는 사용하지 마세요.</b>")),
-            fontSize = 12.sp, color = muted)
+        Text(Rich.safe(t("이 위치는 가까이에 조위관측소가 없어, 세계 조석 모형으로 계산한 <b>참고용</b> 물때입니다. 만조·간조 시각과 높이는 <b>해도나 해당 국가의 조석표에서 확인해 주세요.</b> 높이는 <b>최근 며칠 중 가장 낮은 수위를 0</b>으로 잡은 값이라 기본수준면이 아닙니다. <b>다리 통과와 수심 판단에는 사용하지 마세요.</b>"), amb),
+            Modifier.wxWarn(lk), fontSize = 11.sp, lineHeight = (11 * 1.65).sp, color = OldColor.of(0x8AA0B4, lk))
         return
     }
     // 옛 wxwarn 마지막 갈래 — 조화상수 물때가 아닐 때 (나라 만조 · 간조 자료를 보간한 값)
     if (src == null || !src.hc) {
-        Text(Rich.safe(t("조위는 국립해양조사원 만조·간조 자료를 보간한 <b>근사값</b>입니다 (오차 ±10~20cm). 실제 교량 통과 전에는 반드시 VTS에 확인하고, 안테나를 포함한 실측 높이로 판단해 주세요.")),
-            fontSize = 12.sp, color = muted)
+        Text(Rich.safe(t("조위는 국립해양조사원 만조·간조 자료를 보간한 <b>근사값</b>입니다 (오차 ±10~20cm). 실제 교량 통과 전에는 반드시 VTS에 확인하고, 안테나를 포함한 실측 높이로 판단해 주세요."), amb),
+            Modifier.wxWarn(lk), fontSize = 11.sp, lineHeight = (11 * 1.65).sp, color = OldColor.of(0x8AA0B4, lk))
         return
     }
     val km = Math.round(src.dist ?: 0.0).toString()
     Text(Rich.safe(I18n.tsub(if (src.model) "이 물때는 위성 조석 모형 <b>EOT20</b>에서 추출한 <b>{spot}</b> 부근({km}km)의 <b>조화상수</b>로 계산한 것입니다. 높이는 <b>최저천문조위(LAT)</b> 위 높이입니다. 다리 밑을 지나기 전에는 <b>해도와 VTS로 확인해 주세요.</b>"
         else "이 물때는 <b>{spot}</b> 조위관측소({km}km)의 <b>조화상수</b>로 계산한 것입니다. 각국 수로 기관이 조석표를 만들 때와 같은 방식입니다. 높이는 그 관측소의 <b>기본수준면</b> 위 높이입니다. 다리 밑을 지나기 전에는 <b>해도와 VTS로 확인해 주세요.</b>",
-        mapOf("spot" to Names.nameFor(src.name), "km" to km))), fontSize = 12.sp, color = muted)
+        mapOf("spot" to Names.nameFor(src.name), "km" to km)), amb), Modifier.wxWarn(lk), fontSize = 11.sp, lineHeight = (11 * 1.65).sp, color = OldColor.of(0x8AA0B4, lk))
     Text(if (src.model) t("조석 모형") + " — EOT20 (Hart-Davis et al. 2021 · DGFI-TUM · SEANOE, CC BY 4.0)"
         else t("조위 조화상수") + " — Neaps tide database (NOAA · TICON-4, CC BY 4.0)", fontSize = 11.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.value)))   // 옛 .wxfoot
 }
@@ -438,3 +440,9 @@ private fun QRes(look: Look, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.padding(top = 10.dp, bottom = 12.dp).fillMaxWidth().background(OldColor.of(0x091827, 0.55, look), RoundedCornerShape(14.dp))
         .padding(horizontal = 14.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
 }
+
+// 옛 .wxwarn — 노란 옅은 바탕 rgba(217,174,99,.10) · 왼쪽 선 2px rgba(217,174,99,.5) · 오른쪽 모서리 8 · 안쪽 9×12 · 위 12
+private fun Modifier.wxWarn(lk: Look): Modifier = this.padding(top = 12.dp).fillMaxWidth()
+    .background(OldColor.of(0xD9AE63, 0.10, lk), RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp))
+    .drawBehind { drawRect(OldColor.of(0xD9AE63, 0.5, lk), size = androidx.compose.ui.geometry.Size(2.dp.toPx(), size.height)) }
+    .padding(horizontal = 12.dp, vertical = 9.dp)
