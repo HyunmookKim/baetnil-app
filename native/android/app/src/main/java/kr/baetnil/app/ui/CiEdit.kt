@@ -85,14 +85,15 @@ fun CiRows(list: List<JsonObject>) {
 fun BoatCiRow(b: JsonObject, locked: Boolean, onEdit: () -> Unit) {
     val list = Ci.list(b)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(t("연락처"), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (!locked) MiniBtn(t(if (list.isNotEmpty()) "연락처 수정" else "+ 연락처 추가"), blu = true, onClick = onEdit)   // 옛 .minib.edt.blu
+        // 옛 .mrrow — .mrlbl 「연락처」 · 빈 칸 · [연락처 수정](.minib.edt.blu)
+        MrRow(t("연락처")) {
+            Spacer(Modifier.weight(1f))
+            if (!locked) MiniBtn(t(if (list.isNotEmpty()) "연락처 수정" else "+ 연락처 추가"), blu = true, onClick = onEdit)
         }
         if (list.isNotEmpty()) CiRows(list)
         Text(t(if (Pub.pubOn(b, "phone")) "배 공개 설정에서 연락처가 켜져 있습니다. 「남의 배」에서 이 번호가 표시됩니다."
-               else "배 공개 설정에서 연락처를 켜야 다른 사람에게 표시됩니다. 켜지 않으면 공개되지 않습니다."), fontSize = 13.sp, lineHeight = 19.sp,
-            color = LocalSem.current.muted)
+               else "배 공개 설정에서 연락처를 켜야 다른 사람에게 표시됩니다. 켜지 않으면 공개되지 않습니다."), fontSize = 12.5.sp, lineHeight = 21.sp,
+            color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
     }
 }
 

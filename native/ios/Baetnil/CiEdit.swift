@@ -75,15 +75,15 @@ struct BoatCiRow: View {
     var body: some View {
         let list = Ci.list(b)
         VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(I18n.t("연락처")).foregroundStyle(Sem.cur.muted)
-                Spacer()
-                if !locked { Button(I18n.t(list.isEmpty ? "+ 연락처 추가" : "연락처 수정"), action: onEdit).buttonStyle(MiniStyle(blu: true)) }   // 옛 .minib.edt.blu
-            }
+            // 옛 .mrrow — .mrlbl 「연락처」 · 빈 칸 · [연락처 수정](.minib.edt.blu)
+            MrRowV(label: I18n.t("연락처"), look: Store.shared.theme) {
+                Spacer(minLength: 0)
+                if !locked { Button(I18n.t(list.isEmpty ? "+ 연락처 추가" : "연락처 수정"), action: onEdit).buttonStyle(MiniStyle(blu: true)) }
+            } under: { EmptyView() }
             if !list.isEmpty { CiRows(list: list) }
             Text(I18n.t(Pub.pubOn(b, "phone") ? "배 공개 설정에서 연락처가 켜져 있습니다. 「남의 배」에서 이 번호가 표시됩니다."
                         : "배 공개 설정에서 연락처를 켜야 다른 사람에게 표시됩니다. 켜지 않으면 공개되지 않습니다."))
-                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
         }
     }
 }
