@@ -132,7 +132,8 @@ struct CiEditScreen: View {
                 let id = d.id
                 Section { CiLine(d: $d, first: draft.first?.id == id, err: errs[id], up: { up(id) }, del: { draft.removeAll { $0.id == id } }) }
             }
-            if draft.count < Ci.MAX { Button(I18n.t("+ 연락처 추가")) { draft.append(Ci.D()) } }
+            // 옛 .mrrow(padding 10 0) [+ 연락처 추가](.tab)
+            if draft.count < Ci.MAX { Button(I18n.t("+ 연락처 추가")) { draft.append(Ci.D()) }.buttonStyle(OldTab(on: false, look: Store.shared.theme)).padding(.vertical, 10) }
         }
         .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
         .navigationTitle(I18n.t("연락처 수정")).navigationBarTitleDisplayMode(.inline)
@@ -165,7 +166,7 @@ private struct CiLine: View {
             }
             TextField(I18n.t(Ci.ph(d.t)), text: $d.v).font(.bt(size: 16)).keyboardType(Ci.kb(d.t))
                 .textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.oldBox)
-            if let err { Text(err).font(.footnote).foregroundStyle(Sem.cur.red) }
+            if let err { Text(err).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, Store.shared.theme)).padding(.top, 5 - 8) }   // 옛 .ferr
             HStack(spacing: 8) {
                 Spacer()
                 // 옛 .ciline — [위로 이동](.minib) 또는 「대표」 · [삭제](.minib.red)

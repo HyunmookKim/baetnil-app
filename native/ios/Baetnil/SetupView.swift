@@ -18,7 +18,7 @@ struct SetupView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Text(I18n.t("환영합니다. 두 가지만 선택해 주세요.")).foregroundStyle(Sem.cur.muted)
+                Text(I18n.t("환영합니다. 두 가지만 선택해 주세요.")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
                 Section {
                     ForEach(["ko", "en", "ru", "ja"], id: \.self) { l in
                         row(SETUP_LANG_NAMES[l] ?? l, l == lang) { I18n.setLang(l); lang = l; cc = CC_BY_LANG[l] ?? "" }
@@ -34,8 +34,9 @@ struct SetupView: View {
                 } header: { Secl(text: I18n.t("어느 나라 바다에서 배를 타시나요?")) }
                 Section {
                     Text(I18n.t("선택하신 국가에 맞는 긴급 연락처와 출항 전 점검표가 기본으로 입력됩니다. 나중에 자유롭게 수정할 수 있습니다.") + "\n"
-                         + I18n.t("나중에 언어를 바꾸셔도 이 기록들은 그대로 유지됩니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
-                    Button { save() } label: { Text(I18n.t("시작하기")).font(.bt(size: 17, weight: .bold)).frame(maxWidth: .infinity, minHeight: 44) }
+                         + I18n.t("나중에 언어를 바꾸셔도 이 기록들은 그대로 유지됩니다.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4)
+                        .foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
+                    Button { save() } label: { Text(I18n.t("시작하기")).font(.bt(size: 14, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 46) }
                         .buttonStyle(.ok)      // 옛 .mrbtn.ok
                 }
             }
@@ -52,7 +53,7 @@ struct SetupView: View {
     }
     private func row(_ name: String, _ on: Bool, _ pick: @escaping () -> Void) -> some View {
         HStack {
-            Text(name).font(.bt(size: 16))
+            Text(name).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, Store.shared.theme))   // 옛 .mrm (마지막 규칙 #8098AD)
             Spacer()
             // 옛 openSetup — 고른 것은 .minib.grn 「선택됨」, 나머지는 .minib.blu 「선택」
             Button(I18n.t(on ? "선택됨" : "선택"), action: pick).buttonStyle(MiniStyle(blu: !on, grn: on))

@@ -494,8 +494,8 @@ private struct LookView: View {
                     let on = st.theme == k
                     HStack {
                         VStack(alignment: .leading) {
-                            Text(I18n.t(n)).fontWeight(.semibold).foregroundStyle(Sem.cur.text)
-                            Text(I18n.t(sub)).font(.caption).foregroundStyle(Sem.cur.muted)
+                            Text(I18n.t(n)).font(.bt(size: 15, weight: .bold)).foregroundStyle(Sem.cur.text)      // 옛 b.mrv
+                            Text(I18n.t(sub)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, st.theme)).padding(.top, 7 - 8)   // 옛 .mrm
                         }
                         Spacer()
                         Button { st.setLook("theme", k) } label: {
@@ -507,10 +507,10 @@ private struct LookView: View {
                 }
             } header: { Secl(text: I18n.t("테마")) }
             Section {
-                HStack(spacing: 8) {
+                HStack(spacing: 10) {      // 옛 .mrrow.lookfs gap 10 · 단추 min-height 56
                     ForEach(SIZES, id: \.0) { k, px in
                         Button { st.setLook("size", k) } label: {
-                            Text(I18n.t("가")).font(.bt(size: px)).frame(maxWidth: .infinity, minHeight: 44)
+                            Text(I18n.t("가")).font(.bt(size: px)).frame(maxWidth: .infinity, minHeight: 56)
                         }
                         .buttonStyle(OldTab(on: st.size == k, look: Store.shared.theme))
                     }
@@ -519,9 +519,9 @@ private struct LookView: View {
                 Text(I18n.t("바람") + " ") + Text(Oth.nU("12", "kt")).bold() + Text(" · " + I18n.t("파고") + " ") + Text(Oth.nU("0.8", "m")).bold()
                     + Text(" · " + I18n.t("간조") + " ") + Text("16:21").bold()
             } header: {
-                Text(I18n.t("글자 크기"))
+                Secl(text: I18n.t("글자 크기"))      // 옛 .secl
             } footer: {
-                Text(I18n.t("앱 전체에 바로 적용됩니다."))     // 옛 openLook 아래 글
+                Text(I18n.t("앱 전체에 바로 적용됩니다.")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, st.theme))     // 옛 .mrnone 왼쪽
             }
         }
         .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
