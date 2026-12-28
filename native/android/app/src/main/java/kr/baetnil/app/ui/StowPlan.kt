@@ -936,7 +936,7 @@ internal fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<J
                     (if (stray > 0) " · " + kr.baetnil.app.I18n.tsub("미배치 {n}개", mapOf("n" to stray)) else "") +
                     // 옛 #pf — 「저장: 대용량 / 기본(5MB 제한)」. 앱은 늘 기기 데이터베이스에 담으니 대용량이다
                     " · " + kr.baetnil.app.I18n.tsub("저장: {how}", mapOf("how" to t("대용량"))),
-                    Modifier.padding(top = 6.dp), fontSize = px(11f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Modifier.padding(top = 6.dp), fontSize = px(11f), color = OldColor.of(0x93AABD, lookOf(Store.theme.value)))   // 옛 .pf 11px #93AABD
             }
         }
     }

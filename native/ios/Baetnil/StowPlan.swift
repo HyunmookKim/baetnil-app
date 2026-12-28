@@ -1021,7 +1021,7 @@ struct LockerPanel: View {
                  + (stray > 0 ? " · " + I18n.tsub("미배치 {n}개", ["n": stray]) : "")
                  // 옛 #pf — 「저장: 대용량 / 기본(5MB 제한)」. 앱은 늘 기기 데이터베이스에 담으니 대용량이다
                  + " · " + I18n.tsub("저장: {how}", ["how": I18n.t("대용량")]))
-                .font(.bt(size: 11)).foregroundStyle(Sem.cur.muted).padding(.top, 6)
+                .font(.bt(size: 11)).foregroundStyle(OldColor.of(0x93AABD, look)).padding(.top, 6)   // 옛 .pf 11px #93AABD
         }
         .padding(16)
         .presentationDetents([.fraction(0.86)])

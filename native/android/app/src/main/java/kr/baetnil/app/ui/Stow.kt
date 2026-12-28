@@ -162,7 +162,7 @@ fun Stow() {
                     }
                 }
             }
-            item { Spacer(Modifier.height(24.dp)); Text(t("전체 {a}개 물품 · {b}개 수납칸").replace("{a}", items.size.toString()).replace("{b}", lockers.size.toString()), fontSize = 12.sp) }
+            item { Spacer(Modifier.height(24.dp)); Text(t("전체 {a}개 물품 · {b}개 수납칸").replace("{a}", items.size.toString()).replace("{b}", lockers.size.toString()), fontSize = 11.sp, color = OldColor.of(0x93AABD, lookOf(Store.theme.value))) }   // 옛 .pf 11px #93AABD
         }
     }
         if (srShow && q.isNotBlank()) {

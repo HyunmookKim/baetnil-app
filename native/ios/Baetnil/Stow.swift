@@ -135,7 +135,7 @@ struct StowView: View {
                         }
                     } header: { ZoneHead(name: I18n.t("미배치"), fl: I18n.tsub("{n}개", ["n": strayTop.count]), look: st.theme) }
                 }
-                Text(I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", ["a": its.count, "b": lks.count])).font(.caption)
+                Text(I18n.tsub("전체 {a}개 물품 · {b}개 수납칸", ["a": its.count, "b": lks.count])).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x93AABD, st.theme))   // 옛 .pf 11px #93AABD
             }.listStyle(.plain)
             }
         }
