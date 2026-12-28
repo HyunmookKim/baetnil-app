@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,6 +40,7 @@ fun Today(onNewBoat: () -> Unit = {}, onLogin: () -> Unit = {}, go: (main: Main,
     val wxNow by Wx.wx.collectAsState()
     val wxErr by Wx.err.collectAsState()
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    val hscope = rememberCoroutineScope()
     val spotVer by kr.baetnil.app.data.Spots.ver.collectAsState()
     val place = remember(boat, spotVer) { wxPlace(ctx, boat) }
     LaunchedEffect(place) { place?.let { Wx.load(it.lat, it.lon); Cur.load(it.lat, it.lon); Wx.tidePackSync(it.lat, it.lon) } }   // 옛 tidePackSync — 나라별 물때도 같이 챙긴다
@@ -84,11 +86,16 @@ fun Today(onNewBoat: () -> Unit = {}, onLogin: () -> Unit = {}, go: (main: Main,
                 val n = if (place != null) Wx.now() else null
                 when {
                     place == null -> {
-                        Text(t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        HMute(t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다."))
                         // ★ 옛 앱 homeUseGPS — 켜자마자 위치를 묻지 않는다. 무엇에 쓰는지 적어 두고 누른 사람에게만 묻는다 (날씨 화면이 묻는다)
-                        MiniBtn(t("현재 위치 날씨 보기"), Modifier.fillMaxWidth().padding(top = 6.dp), big = true) { wxGeoTried = false; go(Main.Home, "wx", null) }
+                        // 옛 .mrrow(padding 10 0 2) [현재 위치 날씨 보기](.mrbtn 폭 100%)
+                        PlainButton({ wxGeoTried = false; go(Main.Home, "wx", null) }, Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp)) { Text(t("현재 위치 날씨 보기")) }
                     }
-                    n == null -> Text(t(if (wxErr) "날씨 정보를 불러오지 못했습니다" else "날씨 정보를 불러오는 중입니다…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    n == null -> {
+                        HMute(t(if (wxErr) "날씨 정보를 불러오지 못했습니다" else "날씨 정보를 불러오는 중입니다…"))
+                        // ★ 옛 5.20 wxRetryHome — 못 받았으면 [다시 시도] (.mrbtn 폭 100%)
+                        if (wxErr && place != null) PlainButton({ val p = place; hscope.launch { Wx.load(p.lat, p.lon, force = true) } }, Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp)) { Text(t("다시 시도")) }
+                    }
                     else -> {
                         // 옛 앱 — 한계를 넘은 것이 있으면 「출항하지 마세요」, 주의만 있으면 「조심하세요」, 없으면 「출항해도 좋습니다」
                         // ★ 옛 wxAt — 조류(10km 안 조류예보)도 함께 본다
@@ -97,20 +104,28 @@ fun Today(onNewBoat: () -> Unit = {}, onLogin: () -> Unit = {}, go: (main: Main,
                         val spec = boat?.get("spec") as? JsonObject
                         val warns = Wx.warnings(spec, n, hr?.let { Cur.kt(it.first, cn, place?.lat, place?.lon) })
                         val bad = warns.any { it.high }
-                        Text(t(if (bad) "출항하지 마세요" else if (warns.isNotEmpty()) "조심하세요" else "출항해도 좋습니다"), fontWeight = FontWeight.Bold,
-                            color = if (bad) RED else if (warns.isNotEmpty()) AMBER else sem.green)
-                        Text(t("바람") + " " + (n.wind?.let { Math.round(it).toString() + "kt" } ?: "—") + " · " + t("돌풍") + " " + (n.gust?.let { Math.round(it).toString() + "kt" } ?: "—") +
-                            " · " + t("파고") + " " + (n.wave?.let { "%.1f".format(it) + "m" } ?: "—"))
+                        // 옛 .hbig(38 · 250 · -.035em) — 「출항하지 마세요」 #F05B52 · 「조심하세요」 #E8B33C · 「출항해도 좋습니다」 #46B87C
+                        Text(t(if (bad) "출항하지 마세요" else if (warns.isNotEmpty()) "조심하세요" else "출항해도 좋습니다"), Modifier.padding(bottom = 4.dp), fontSize = 38.sp, fontWeight = FontWeight.Light,
+                            letterSpacing = (-0.035 * 38).sp, lineHeight = (38 * 1.05).sp, maxLines = 1,
+                            color = OldColor.of(if (bad) 0xF05B52 else if (warns.isNotEmpty()) 0xE8B33C else 0x46B87C, lookOf(Store.theme.value)))
+                        // 옛 .hrow2 — 「바람 <b>12kt</b> · 돌풍 <b>18kt</b> · 파고 <b>0.8m</b>」 13.5px var(--tx) · 줄 1.9
+                        Text(androidx.compose.ui.text.buildAnnotatedString {
+                            val b = androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)
+                            append(t("바람") + " "); pushStyle(b); append(n.wind?.let { Oth.nU(Math.round(it).toString(), "kt") } ?: "—"); pop()
+                            append(" · " + t("돌풍") + " "); pushStyle(b); append(n.gust?.let { Oth.nU(Math.round(it).toString(), "kt") } ?: "—"); pop()
+                            append(" · " + t("파고") + " "); pushStyle(b); append(n.wave?.let { Oth.nU("%.1f".format(java.util.Locale.ROOT, it), "m") } ?: "—"); pop()
+                        }, fontSize = 13.5.sp, lineHeight = (13.5 * 1.9).sp, color = OldColor.of(0xD6E2EC, lookOf(Store.theme.value)))
                         // 옛 wxWhenText · wxAgeText — 어느 시각 자료인지 (이것이 없어서 아침 값이 '지금' 인 줄 알았다)
-                        val mute = MaterialTheme.colorScheme.onSurfaceVariant
-                        homeWhen(hr?.first)?.let { Text(it, fontSize = 13.sp, color = mute) }
+                        homeWhen(hr?.first)?.let { HMute(it) }
                         // 옛 reefText — 리프 단수
                         val bt = (boat?.s("type") ?: "").let { if (it == "fishery") "fishing" else it }
                         Wx.reef(bt, spec, n.wind)?.let { rf ->
-                            Text(if (rf == 0) t("리프 없이 갈 수 있는 바람입니다") else kr.baetnil.app.I18n.tsub("메인세일 {n}단 리프", mapOf("n" to rf)), fontSize = 13.sp, color = mute)
+                            HMute(if (rf == 0) t("리프 없이 갈 수 있는 바람입니다") else kr.baetnil.app.I18n.tsub("메인세일 {n}단 리프", mapOf("n" to rf)))
                         }
                         // 옛 .hwarn — 넘은 것을 한 줄씩
-                        if (warns.isNotEmpty()) Text(warns.joinToString("\n") { t(it.text) }, fontSize = 13.sp, color = if (bad) RED else AMBER)
+                        // 옛 .hwarn{12.5px · #E9A79E · 줄 1.65 · 위 7}
+                        if (warns.isNotEmpty()) Text(warns.joinToString("\n") { t(it.text) }, Modifier.padding(top = 7.dp), fontSize = 12.5.sp, lineHeight = (12.5 * 1.65).sp,
+                            color = OldColor.of(0xE9A79E, lookOf(Store.theme.value)))
                     }
                 }
             }
@@ -121,7 +136,12 @@ fun Today(onNewBoat: () -> Unit = {}, onLogin: () -> Unit = {}, go: (main: Main,
             HomeCard(t("물때"), t("자세히"), { go(Main.Home, "wx", null) }) {
                 nx.forEach { x ->
                     val d = java.time.Instant.ofEpochMilli(x.t).atZone(java.time.ZoneId.systemDefault())
-                    Text(t(if (x.hi) "만조" else "간조") + " " + "%02d:%02d".format(d.hour, d.minute) + " · " + Oth.nU(Math.round(x.v * 100).toString(), "cm"))
+                    // 옛 .hrow2 — 「만조 <b>16:21</b> · 320cm」 13.5px var(--tx) · 줄 1.9
+                    Text(androidx.compose.ui.text.buildAnnotatedString {
+                        append(t(if (x.hi) "만조" else "간조") + " ")
+                        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append("%02d:%02d".format(d.hour, d.minute)); pop()
+                        append(" · " + Oth.nU(Math.round(x.v * 100).toString(), "cm"))
+                    }, fontSize = 13.5.sp, lineHeight = (13.5 * 1.9).sp, color = OldColor.of(0xD6E2EC, lookOf(Store.theme.value)))
                 }
             }
         }
@@ -132,8 +152,10 @@ fun Today(onNewBoat: () -> Unit = {}, onLogin: () -> Unit = {}, go: (main: Main,
                 val its = Logic.ckItems(checkt, cur.s("id")!!)
                 val done = Store.ckDone(cur.s("id")!!, cur.s("cycle")).let { d -> its.count { it.s("id") in d } }
                 HomeCard(cur.s("name") ?: t("체크리스트"), t("점검하기"), { go(Main.Home, "check", null) }) {
-                    Text("$done / ${its.size}", fontSize = 40.sp, fontWeight = FontWeight.Light)
-                    Text(t("{n}개 목록 중").replace("{n}", lists.size.toString()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // 옛 .hbig · .hmute
+                    Text("$done / ${its.size}", Modifier.padding(top = 6.dp, bottom = 4.dp), fontSize = 38.sp, fontWeight = FontWeight.Light, letterSpacing = (-0.035 * 38).sp,
+                        lineHeight = (38 * 1.05).sp, color = OldColor.of(0xF1F7FC, lookOf(Store.theme.value)))
+                    HMute(t("{n}개 목록 중").replace("{n}", lists.size.toString()))
                 }
             }
         }
@@ -153,8 +175,8 @@ fun Today(onNewBoat: () -> Unit = {}, onLogin: () -> Unit = {}, go: (main: Main,
             HomeCard(t("연료"), t("연료 기록"), { go(Main.Boat, "maint", "fuel") }) {
                 val eye = if (mk.kind == "full") "F" else if (mk.gauge.isNotEmpty()) Fuel.gaugeShow(mk.gauge) else Oth.nU(Math.round(mk.level ?: 0.0).toString(), "L")
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(eye, fontWeight = FontWeight.Bold, color = Color(0xFF7FD1AC))
-                    Text(" " + t("연료 게이지") + " · " + mk.date + (if (mk.time.isNotEmpty()) " " + mk.time else ""), fontSize = 13.sp, color = sem.muted)
+                    Text(eye, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7FD1AC))   // 옛 .hrow2 b
+                    Text(" " + t("연료 게이지") + " · " + mk.date + (if (mk.time.isNotEmpty()) " " + mk.time else ""), fontSize = 12.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.value)))   // 옛 span.hmute
                 }
             }
         }
@@ -164,13 +186,13 @@ fun Today(onNewBoat: () -> Unit = {}, onLogin: () -> Unit = {}, go: (main: Main,
             val col = if (pct == null) Color(0xFF7FD1AC) else if (pct <= 20) Color(0xFFF05B52) else if (pct <= 40) Color(0xFFE8B33C) else Color(0xFF7FD1AC)
             HomeCard(t("연료"), t("연료 기록"), { go(Main.Boat, "maint", "fuel") }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(Oth.nU(Math.round(fl.left).toString(), "L"), fontWeight = FontWeight.Bold, color = col)
-                    if (pct != null) Text(" " + I18n.tsub("탱크의 {n}%", mapOf("n" to pct)), fontSize = 13.sp, color = sem.muted)
+                    Text(Oth.nU(Math.round(fl.left).toString(), "L"), fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = col)   // 옛 .hrow2 b
+                    if (pct != null) Text(" " + I18n.tsub("탱크의 {n}%", mapOf("n" to pct)), fontSize = 12.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.value)))   // 옛 span.hmute
                 }
                 // ★ 5.24 — 셈이 만탱크가 아니라 잔량 확인에서 시작하면 그렇게 말한다
                 Text(I18n.tsub(if (fl.fromKind == "level") "{d} 잔량 확인 후 {h} 가동" else "{d} 만탱크 후 {h} 가동",
-                    mapOf("d" to fl.from, "h" to Logic.durText(fl.since).ifEmpty { t("0분") })), fontSize = 13.sp, color = sem.muted)
-                if (pct != null && pct <= 20) Text(t("출항 전에 입력해 두는 것이 좋습니다."), fontSize = 13.sp, color = Color(0xFFF05B52))
+                    mapOf("d" to fl.from, "h" to Logic.durText(fl.since).ifEmpty { t("0분") })), Modifier.padding(top = 5.dp), fontSize = 12.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.value)))   // 옛 .hrow2.hmute
+                if (pct != null && pct <= 20) Text(t("출항 전에 입력해 두는 것이 좋습니다."), fontSize = 13.5.sp, lineHeight = (13.5 * 1.9).sp, color = Color(0xFFF05B52))   // 옛 .hrow2
             }
         }
         val low = Logic.stockLow(items)
@@ -327,4 +349,10 @@ private fun homeWhen(ts: Long?): String? {
         if (h >= 1) s += " · " + kr.baetnil.app.I18n.tsub("{n}시간 전 예보", mapOf("n" to h))
     }
     return s
+}
+
+// 옛 .hmute{12px · 400 · var(--tm) · 위 5}
+@Composable
+private fun HMute(s: String) {
+    Text(s, Modifier.padding(top = 5.dp), fontSize = 12.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.collectAsState().value)))
 }

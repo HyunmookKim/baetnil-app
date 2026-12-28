@@ -55,10 +55,11 @@ struct TodayView: View {
                 card(I18n.t("출항 가능 여부"), I18n.t("날씨 · 물때"), { go(.home, "wx", nil) }) {
                     let place = wxPlace(st.boat)
                     if place == nil {
-                        Text(I18n.t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + I18n.t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다.")).foregroundStyle(.secondary)
+                        hmute(I18n.t("날씨를 볼 위치를 아직 선택하지 않았습니다.") + "\n" + I18n.t("배를 등록하지 않아도 날씨와 물때는 볼 수 있습니다."))
                         // ★ 옛 앱 homeUseGPS — 켜자마자 위치를 묻지 않는다. 무엇에 쓰는지 적어 두고 누른 사람에게만 묻는다 (날씨 화면이 묻는다)
+                        // 옛 .mrrow(padding 10 0 2) [현재 위치 날씨 보기](.mrbtn 폭 100%)
                         Button { wxGeoTried = false; go(.home, "wx", nil) } label: { Text(I18n.t("현재 위치 날씨 보기")).frame(maxWidth: .infinity) }
-                            .buttonStyle(MiniStyle(big: true)).padding(.top, 6)
+                            .buttonStyle(.mr).padding(.top, 10).padding(.bottom, 2)
                     } else if let n = wx.now() {
                         // 옛 앱 — 한계를 넘으면 「출항하지 마세요」, 주의만 있으면 「조심하세요」, 없으면 「출항해도 좋습니다」
                         // ★ 옛 wxAt — 조류(10km 안 조류예보)도 함께 본다
@@ -66,17 +67,27 @@ struct TodayView: View {
                         let hts: Double? = homeTs()
                         let warns = Wx.warnings(spec, n, homeCur(place, hts))
                         let bad = warns.contains { $0.high }
-                        Text(I18n.t(bad ? "출항하지 마세요" : warns.isEmpty ? "출항해도 좋습니다" : "조심하세요")).bold()
-                            .foregroundStyle(bad ? RED : warns.isEmpty ? Sem.cur.green : AMBER)
-                        Text(wxLine(n))
+                        // 옛 .hbig(38 · 250 · -.035em) — 「출항하지 마세요」 #F05B52 · 「조심하세요」 #E8B33C · 「출항해도 좋습니다」 #46B87C
+                        Text(I18n.t(bad ? "출항하지 마세요" : warns.isEmpty ? "출항해도 좋습니다" : "조심하세요"))
+                            .font(.bt(size: 38, weight: .light)).kerning(-0.035 * 38).lineLimit(1).minimumScaleFactor(0.6)
+                            .foregroundStyle(OldColor.of(bad ? 0xF05B52 : warns.isEmpty ? 0x46B87C : 0xE8B33C, st.theme)).padding(.top, 6 - 6).padding(.bottom, 4)
+                        wxRow2(n)
                         // 옛 wxWhenText · wxAgeText — 어느 시각 자료인지 (이것이 없어서 아침 값이 '지금' 인 줄 알았다)
-                        if let wl = homeWhen(hts) { Text(wl).font(.footnote).foregroundStyle(.secondary) }
+                        if let wl = homeWhen(hts) { hmute(wl) }
                         // 옛 reefText — 리프 단수
-                        if let rl = homeReef(spec, n.wind) { Text(rl).font(.footnote).foregroundStyle(.secondary) }
+                        if let rl = homeReef(spec, n.wind) { hmute(rl) }
                         // 옛 .hwarn — 넘은 것을 한 줄씩
-                        if !warns.isEmpty { Text(warns.map { I18n.t($0.text) }.joined(separator: "\n")).font(.footnote).foregroundStyle(bad ? RED : AMBER) }
+                        if !warns.isEmpty {      // 옛 .hwarn{12.5px · #E9A79E · 줄 1.65 · 위 7}
+                            Text(warns.map { I18n.t($0.text) }.joined(separator: "\n")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.65 - 3)
+                                .foregroundStyle(OldColor.of(0xE9A79E, st.theme)).padding(.top, 7 - 6)
+                        }
                     } else {
-                        Text(I18n.t(wx.err ? "날씨 정보를 불러오지 못했습니다" : "날씨 정보를 불러오는 중입니다…")).foregroundStyle(.secondary)
+                        hmute(I18n.t(wx.err ? "날씨 정보를 불러오지 못했습니다" : "날씨 정보를 불러오는 중입니다…"))
+                        // ★ 옛 5.20 wxRetryHome — 못 받았으면 [다시 시도] (.mrbtn 폭 100%)
+                        if wx.err, let p = place {
+                            Button { Task { await wx.load(p.lat, p.lon, force: true) } } label: { Text(I18n.t("다시 시도")).frame(maxWidth: .infinity) }
+                                .buttonStyle(.mr).padding(.top, 10).padding(.bottom, 2)
+                        }
                     }
                 }
                 .task(id: wxPlace(st.boat)) {
@@ -92,8 +103,10 @@ struct TodayView: View {
                         let its = Logic.ckItems(checkt.rows, cur.id)
                         let d = ck.done(cur.id, cur.s("cycle"))
                         card(cur.s("name") ?? I18n.t("체크리스트"), I18n.t("점검하기"), { go(.home, "check", nil) }) {
-                            Text("\(its.filter { d.contains($0.id) }.count) / \(its.count)").font(.bt(size: 40, weight: .light))
-                            Text(I18n.tsub("{n}개 목록 중", ["n": lists.count])).foregroundStyle(.secondary)
+                            // 옛 .hbig · .hmute
+                            Text("\(its.filter { d.contains($0.id) }.count) / \(its.count)").font(.bt(size: 38, weight: .light)).kerning(-0.035 * 38).monospacedDigit()
+                                .foregroundStyle(OldColor.of(0xF1F7FC, st.theme)).padding(.bottom, 4)
+                            hmute(I18n.tsub("{n}개 목록 중", ["n": lists.count]))
                         }
                     }
                     let dsoon = vdocs.rows.compactMap { d -> (J, (k: String, days: Int))? in guard let x = Logic.vdocDue(d), x.k != "ok" else { return nil }; return (d, x) }.sorted { $0.1.days < $1.1.days }
@@ -198,14 +211,20 @@ struct TodayView: View {
         }
         return s
     }
-    private func wxLine(_ n: Wx.Now) -> String {
-        let wind: String = n.wind.map { "\(Int($0.rounded()))kt" } ?? "—"
-        let gust: String = n.gust.map { "\(Int($0.rounded()))kt" } ?? "—"
-        let wave: String = n.wave.map { String(format: "%.1fm", $0) } ?? "—"
-        let a: String = I18n.t("바람") + " " + wind
-        let b: String = I18n.t("돌풍") + " " + gust
-        let c: String = I18n.t("파고") + " " + wave
-        return [a, b, c].joined(separator: " · ")
+    // 옛 .hmute{12px · 400 · var(--tm) · 위 5}
+    private func hmute(_ s: String) -> some View {
+        Text(s).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, st.theme)).padding(.top, 5 - 6)
+    }
+    // 옛 .hrow2 — 「바람 <b>12kt</b> · 돌풍 <b>18kt</b> · 파고 <b>0.8m</b>」 13.5px var(--tx) · 줄 1.9 (글자 잇기는 줄마다 나눈다)
+    private func wxRow2(_ n: Wx.Now) -> some View {
+        let kt: (Double?) -> String = { v in v.map { Oth.nU(String(Int($0.rounded())), "kt") } ?? "—" }
+        var out: Text = Text(I18n.t("바람") + " ")
+        out = out + Text(kt(n.wind)).bold()
+        out = out + Text(" · " + I18n.t("돌풍") + " ")
+        out = out + Text(kt(n.gust)).bold()
+        out = out + Text(" · " + I18n.t("파고") + " ")
+        out = out + Text(n.wave.map { Oth.nU(String(format: "%.1f", $0), "m") } ?? "—").bold()
+        return out.font(.bt(size: 13.5)).foregroundStyle(OldColor.of(0xD6E2EC, st.theme)).lineSpacing(13.5 * 0.9 - 4)
     }
     private func needEdit() { Say.tell(I18n.t("먼저 오른쪽 위 [보기 전용]을 [편집 중]으로 바꿔 주세요.")) }
     private func num(_ d: Double) -> String { d == d.rounded() ? String(Int64(d)) : String(d) }
@@ -221,20 +240,20 @@ struct TodayView: View {
         if gaugeOn, let mk = fm.last {
             card(I18n.t("연료"), I18n.t("연료 기록"), { go(.boat, "maint", "fuel") }) {
                 HStack(spacing: 4) {
-                    Text(fuelEye(mk)).fontWeight(.bold).foregroundStyle(Color(hex: 0x7FD1AC))
-                    Text(gaugeWhen(mk)).font(.footnote).foregroundStyle(.secondary)
+                    Text(fuelEye(mk)).font(.bt(size: 13.5, weight: .bold)).foregroundStyle(OldColor.of(0x7FD1AC, st.theme))   // 옛 .hrow2 b
+                    Text(gaugeWhen(mk)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, st.theme))   // 옛 span.hmute
                 }
             }
         } else if !gaugeOn, let fl = fm.left {
             let pct = fuelPct(fl)
             card(I18n.t("연료"), I18n.t("연료 기록"), { go(.boat, "maint", "fuel") }) {
                 HStack(spacing: 4) {
-                    Text(Oth.nU(String(Int(fl.left.rounded())), "L")).fontWeight(.bold).foregroundStyle(fuelCol(pct))
-                    if let pct { Text(I18n.tsub("탱크의 {n}%", ["n": pct])).font(.footnote).foregroundStyle(.secondary) }
+                    Text(Oth.nU(String(Int(fl.left.rounded())), "L")).font(.bt(size: 13.5, weight: .bold)).foregroundStyle(fuelCol(pct))   // 옛 .hrow2 b
+                    if let pct { Text(I18n.tsub("탱크의 {n}%", ["n": pct])).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, st.theme)) }   // 옛 span.hmute
                 }
                 // ★ 5.24 — 셈이 만탱크가 아니라 잔량 확인에서 시작하면 그렇게 말한다
-                Text(fuelSince(fl)).font(.footnote).foregroundStyle(.secondary)
-                if let pct, pct <= 20 { Text(I18n.t("출항 전에 입력해 두는 것이 좋습니다.")).font(.footnote).foregroundStyle(Color(hex: 0xF05B52)) }
+                hmute(fuelSince(fl))      // 옛 .hrow2.hmute
+                if let pct, pct <= 20 { Text(I18n.t("출항 전에 입력해 두는 것이 좋습니다.")).font(.bt(size: 13.5)).foregroundStyle(OldColor.of(0xF05B52, st.theme)) }   // 옛 .hrow2
             }
         }
     }
@@ -270,7 +289,10 @@ struct TodayView: View {
         let nx = tideNext()
         if !nx.isEmpty {
             card(I18n.t("물때"), I18n.t("자세히"), { go(.home, "wx", nil) }) {
-                ForEach(Array(nx.enumerated()), id: \.offset) { _, x in Text(tideLine(x)) }
+                // 옛 .hrow2 — 「만조 <b>16:21</b> · 320cm」
+                ForEach(Array(nx.enumerated()), id: \.offset) { _, x in
+                    tideLine(x).font(.bt(size: 13.5)).foregroundStyle(OldColor.of(0xD6E2EC, st.theme)).lineSpacing(13.5 * 0.9 - 4)
+                }
             }
         }
     }
@@ -280,14 +302,15 @@ struct TodayView: View {
         let now = Date().timeIntervalSince1970 * 1000
         return Array((br.source(p.lat, p.lon)?.pts ?? []).filter { $0.t > now }.prefix(2))
     }
-    private func tideLine(_ x: Wx.TP) -> String {
+    private func tideLine(_ x: Wx.TP) -> Text {
         let d = Date(timeIntervalSince1970: x.t / 1000)
         let c = Calendar.current.dateComponents([.hour, .minute], from: d)
         let hm = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
         let cm = Oth.nU(String(Int((x.v * 100).rounded())), "cm")
         let name: String = I18n.t(x.hi ? "만조" : "간조")
-        var out = name + " " + hm
-        out += " · " + cm
+        var out: Text = Text(name + " ")
+        out = out + Text(hm).bold()
+        out = out + Text(" · " + cm)
         return out
     }
     private func card<C: View>(_ title: String, _ btn: String, _ action: @escaping () -> Void, @ViewBuilder _ body: () -> C) -> some View {
