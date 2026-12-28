@@ -87,7 +87,7 @@ fun BoatCiRow(b: JsonObject, locked: Boolean, onEdit: () -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t("연락처"), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (!locked) PlainButton(onEdit) { Text(t(if (list.isNotEmpty()) "연락처 수정" else "+ 연락처 추가")) }
+            if (!locked) MiniBtn(t(if (list.isNotEmpty()) "연락처 수정" else "+ 연락처 추가"), blu = true, onClick = onEdit)   // 옛 .minib.edt.blu
         }
         if (list.isNotEmpty()) CiRows(list)
         Text(t(if (Pub.pubOn(b, "phone")) "배 공개 설정에서 연락처가 켜져 있습니다. 「남의 배」에서 이 번호가 표시됩니다."
@@ -136,7 +136,11 @@ fun CiEditScreen(b: JsonObject, onClose: () -> Unit) {
             Text(t("맨 위 연락처가 대표 연락처입니다.") + " " + t("공개 설정에서 연락처를 켜야 다른 사람에게 표시됩니다."),
                 fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))   /* 옛 .mrnone 왼쪽 */
             draft.forEachIndexed { i, c -> CiLine(draft, i, c, errs[i]) }
-            if (draft.size < Ci.MAX) PlainButton({ draft.add(Ci.D()) }) { Text(t("+ 연락처 추가")) }
+            // 옛 .mrrow(padding 10 0) [+ 연락처 추가](.tab)
+            if (draft.size < Ci.MAX) Box(Modifier.padding(vertical = 10.dp)) {
+                val lk = lookOf(Store.theme.collectAsState().value)
+                Text(t("+ 연락처 추가"), Modifier.oldTab(false, lk) { draft.add(Ci.D()) }, fontSize = 13.sp, color = OldColor.of(0xD6E2EC, lk))
+            }
             Spacer(Modifier.height(40.dp))
         }
     }
