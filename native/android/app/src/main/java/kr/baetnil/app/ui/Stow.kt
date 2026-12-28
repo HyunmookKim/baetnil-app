@@ -250,7 +250,7 @@ internal fun ItemEdit(e: JsonObject, all: List<JsonObject>, isNew: Boolean = fal
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PickBtns(pk)
                 }
-                if (photos.isEmpty()) Text(t("사진 없음"), fontSize = 12.sp, color = OldColor.of(0x2A4A6A, lookOf(Store.theme.collectAsState().value)))
+                if (photos.isEmpty()) Text(t("사진 없음"), fontSize = 11.sp, color = OldColor.of(0x2A4A6A, lookOf(Store.theme.collectAsState().value)))
                 else FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     photos.forEachIndexed { i, p -> Thumb(p, 42, { view = i }, { photos = photos.filterIndexed { j, _ -> j != i } }) }
                 }

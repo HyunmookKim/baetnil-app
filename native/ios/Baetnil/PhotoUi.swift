@@ -127,9 +127,10 @@ struct MrPhotoRow: View {
     var body: some View {
         let look = Store.shared.theme
         HStack(alignment: .top) {
-            Text(I18n.t("사진")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading).padding(.top, 6)
+            Text(I18n.t("사진")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, look))   // 옛 .mrlbl
+                .frame(width: 80, alignment: .leading).padding(.top, 6)
             VStack(alignment: .leading, spacing: 8) {
-                if list.isEmpty { Text(I18n.t("사진 없음")).font(.caption).foregroundStyle(OldColor.of(0x7C93A8, look)).padding(.top, 8) }
+                if list.isEmpty { Text(I18n.t("사진 없음")).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x7C93A8, look)).padding(.top, 8) }   // 옛 .mrnone2
                 else {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 62), alignment: .leading)], alignment: .leading, spacing: 10) {
                         ForEach(Array(list.enumerated()), id: \.offset) { i, p in Thumb(src: p, size: 52, onOpen: { view = ViewAt(id: i) }, onDel: edit ? { onDel(i) } : nil) }

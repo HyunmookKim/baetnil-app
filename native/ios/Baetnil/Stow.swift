@@ -225,7 +225,7 @@ struct ItemEditView: View {
                 TextField(I18n.t("비고"), text: $note)
                 VStack(alignment: .leading, spacing: 8) {
                     PickBtns { files in resizeEach(files) { u in photos.append(u) } }
-                    if photos.isEmpty { Text(I18n.t("사진 없음")).font(.caption).foregroundStyle(OldColor.of(0x2A4A6A, Store.shared.theme)) }
+                    if photos.isEmpty { Text(I18n.t("사진 없음")).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x2A4A6A, Store.shared.theme)) }   // 옛 span 11px #2a4a6a
                     else {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), alignment: .leading)], alignment: .leading, spacing: 10) {
                             ForEach(Array(photos.enumerated()), id: \.offset) { i, p in

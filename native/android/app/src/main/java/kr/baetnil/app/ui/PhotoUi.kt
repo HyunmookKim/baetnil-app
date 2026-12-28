@@ -137,9 +137,10 @@ fun MrPhotoRow(list: List<String>, edit: Boolean, onFiles: (List<ByteArray>) -> 
     var view by remember { mutableStateOf<Int?>(null) }
     val pk = rememberPicker(true, onFiles)
     Row(verticalAlignment = Alignment.Top) {
-        Text(t("사진"), Modifier.width(80.dp).padding(top = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t("사진"), Modifier.width(80.dp).padding(top = 6.dp), fontSize = 10.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            letterSpacing = (0.12 * 10.5).sp, color = OldColor.of(0x8398AC, look))   // 옛 .mrlbl
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (list.isEmpty()) Text(t("사진 없음"), fontSize = 12.sp, color = OldColor.of(0x7C93A8, look), modifier = Modifier.padding(top = 8.dp))
+            if (list.isEmpty()) Text(t("사진 없음"), fontSize = 11.sp, color = OldColor.of(0x7C93A8, look), modifier = Modifier.padding(top = 8.dp))   // 옛 .mrnone2
             else FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 list.forEachIndexed { i, p -> Thumb(p, 52, { view = i }, if (edit) ({ onDel(i) }) else null) }
             }
