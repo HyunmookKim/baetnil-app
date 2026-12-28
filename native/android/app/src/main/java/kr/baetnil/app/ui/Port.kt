@@ -160,12 +160,17 @@ fun YearPick(year: Int?, enabled: Boolean, modifier: Modifier = Modifier, onPick
 @Composable
 fun TypePick(type: String, enabled: Boolean, onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    Box {
-        PlainButton({ if (enabled) open = true }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-            Text(t("종류") + " · " + t(Store.BOAT_TYPES[type] ?: ""), fontSize = 16.sp)
-        }
-        DropdownMenu(open, { open = false }) {
-            Store.BOAT_TYPES.forEach { (k, v) -> DropdownMenuItem({ Text(t(v), fontSize = 16.sp) }, { onPick(k); open = false }) }
+    // 옛 .mrrow — .mrlbl 「종류」 · select(바탕 없음 · 오른쪽 꺾쇠) (#mrPanel.full)
+    val lk = lookOf(Store.theme.collectAsState().value)
+    MrRow(t("종류")) {
+        Box(Modifier.weight(1f)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(enabled = enabled) { open = true }, verticalAlignment = Alignment.CenterVertically) {
+                Text(t(Store.BOAT_TYPES[type] ?: ""), Modifier.weight(1f), fontSize = 16.sp, color = OldColor.of(0xF1F7FC, lk), maxLines = 1)
+                Text("▾", fontSize = 11.sp, color = OldColor.of(0x6E8497, lk))
+            }
+            DropdownMenu(open, { open = false }) {
+                Store.BOAT_TYPES.forEach { (k, v) -> DropdownMenuItem({ Text(t(v), fontSize = 16.sp) }, { onPick(k); open = false }) }
+            }
         }
     }
 }

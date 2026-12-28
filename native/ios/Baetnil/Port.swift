@@ -159,14 +159,20 @@ struct TypePick: View {
     let enabled: Bool
     let onPick: (String) -> Void
     var body: some View {
-        Menu {
-            ForEach(Store.BOAT_TYPES, id: \.0) { k, v in Button(I18n.t(v)) { onPick(k) } }
-        } label: {
-            Text(I18n.t("종류") + " · " + I18n.t(Store.BOAT_TYPES.first { $0.0 == type }?.1 ?? ""))
-                .font(.bt(size: 16)).foregroundStyle(Sem.cur.text).frame(maxWidth: .infinity, minHeight: 56)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Sem.cur.muted.opacity(0.6), lineWidth: 1))
-        }
-        .disabled(!enabled)
+        // 옛 .mrrow — .mrlbl 「종류」 · select(바탕 없음 · 오른쪽 꺾쇠) (#mrPanel.full)
+        let lk = Store.shared.theme
+        MrRowV(label: I18n.t("종류"), look: lk) {
+            Menu {
+                ForEach(Store.BOAT_TYPES, id: \.0) { k, v in Button(I18n.t(v)) { onPick(k) } }
+            } label: {
+                HStack {
+                    Text(I18n.t(Store.BOAT_TYPES.first { $0.0 == type }?.1 ?? "")).font(.bt(size: 16)).foregroundStyle(OldColor.of(0xF1F7FC, lk)).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down").font(.bt(size: 11, weight: .semibold)).foregroundStyle(OldColor.of(0x6E8497, lk))
+                }.frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .disabled(!enabled)
+        } under: { EmptyView() }
     }
 }
 
