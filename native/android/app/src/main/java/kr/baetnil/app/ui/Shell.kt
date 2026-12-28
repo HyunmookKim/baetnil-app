@@ -763,6 +763,15 @@ fun FHint() {
     }
 }
 
+// 옛 .fchip — 바탕 #12283e · 테두리 #24486c · 글 #9ed0f5 12px · 안쪽 5×11 · 모서리 14
+@Composable
+fun FChip(label: String, onClick: () -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    Text(label, Modifier.clip(sh).background(OldColor.of(0x12283E, look)).border(1.dp, OldColor.of(0x24486C, look), sh).clickable(onClick = onClick)
+        .padding(horizontal = 11.dp, vertical = 5.dp), fontSize = 12.sp, color = OldColor.of(0x9ED0F5, look))
+}
+
 // 옛 .notilbl — 묶음 이름 (12px · #7b8794 · 600 · padding 14 12 2)
 @Composable
 fun Notilbl(text: String) {

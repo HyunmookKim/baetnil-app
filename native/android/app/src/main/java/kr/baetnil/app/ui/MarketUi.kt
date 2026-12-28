@@ -441,6 +441,7 @@ private fun MarketReport(onClose: () -> Unit, onOk: (String) -> Unit) {
 }
 
 // ── 올리기 · 고치기 (옛 앱 writeItem · itemForm · itemSet · itemPhoto · itemSave)
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject) -> Unit) {
     val scope = rememberCoroutineScope()
@@ -534,31 +535,31 @@ private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObjec
     FullPane(t(if (m != null) "물건 수정" else "판매 글 올리기"), onClose, right = {
         OldFilter(true, { save() }, { Text(t("올리기"), fontWeight = FontWeight.ExtraBold) }, enabled = !busy)     // 옛 .tab.on.nvsave
     }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // 옛 itemForm — .fhint · .mrrow(왼쪽 .mrlbl · 오른쪽 칸, #mrPanel.full 줄 = MrRow · MrInput) · .fchips 의 .tchip · .frow 설명 · .fchip [+ 사진 추가]
+        val lk = lookOf(Store.theme.collectAsState().value)
+        val errC = OldColor.of(0xE4756A, lk)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Text(t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."),
-                fontSize = 13.sp, color = sem.muted, modifier = Modifier.padding(top = 8.dp))
-            OutlinedTextField(title, {
-                title = it
-                errTitle = ""
-            }, Modifier.fillMaxWidth(), label = { Text(t("제목")) }, placeholder = { Text(t("예: 야마하 9.9마력 선외기")) }, singleLine = true,
-                isError = errTitle.isNotEmpty(), supportingText = if (errTitle.isNotEmpty()) ({ Text(errTitle) }) else null, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
-            Text(t("품목"), color = sem.muted, fontSize = 13.sp)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Market.CATS.forEach { c -> OldFilter(cat == c.v, { cat = c.v }, { Text(t(c.name)) }) }
+                fontSize = 12.sp, color = OldColor.of(0x8AA0B4, lk), modifier = Modifier.padding(top = 8.dp))
+            MrRow(t("제목"), under = if (errTitle.isNotEmpty()) ({ Text(errTitle, fontSize = 12.5.sp, color = errC) }) else null) {
+                MrInput(title, { title = it; errTitle = "" }, Modifier.weight(1f), true, ph = t("예: 야마하 9.9마력 선외기"))
+            }
+            MrRow(t("품목")) { }
+            FlowRow(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Market.CATS.forEach { c -> OldFilter(cat == c.v, { cat = c.v }, { Text(t(c.name)) }) }   // 옛 .tchip
             }
             // 옛 itemSetCc — 나라를 바꾸면 지역은 그 나라 것으로 새로 고른다. 돈 단위도 그 나라 것으로
             PickField("국가", Cc.options(Store.cc()).map { Opt(it.first, it.second, tr = false) }, mcc) { v ->
                 mcc = v; mrg = Place.defaultRegion(v, Store.boatNowOrNull()); cur = if (v.isNotEmpty()) Gear.curForCc(v) else Gear.curNow() }
             if (Place.regions(mcc).isNotEmpty())
                 PickField("지역", Place.regions(mcc).map { Opt(it.first, it.second, tr = false) }, mrg) { mrg = it }
-            OutlinedTextField(if (free || offer) "" else price, {
-                price = it.filter { ch -> ch.isDigit() || ch == '.' }
-                errPrice = ""
-            }, Modifier.fillMaxWidth(), label = { Text(t("가격")) }, placeholder = { Text(t("숫자만")) }, singleLine = true, enabled = !(free || offer),
-                suffix = { Text(if (mcc.isNotEmpty()) Gear.curForCc(mcc) else Gear.curNow()) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                isError = errPrice.isNotEmpty(), supportingText = if (errPrice.isNotEmpty()) ({ Text(errPrice) }) else null, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                // 무료 나눔과 가격 제안은 같이 켤 수 없다
+            MrRow(t("가격"), under = if (errPrice.isNotEmpty()) ({ Text(errPrice, fontSize = 12.5.sp, color = errC) }) else null) {
+                MrInput(if (free || offer) "" else price, { price = it.filter { ch -> ch.isDigit() || ch == '.' }; errPrice = "" }, Modifier.weight(1f), !(free || offer),
+                    ph = t("숫자만"), num = true)
+                Text(if (mcc.isNotEmpty()) Gear.curForCc(mcc) else Gear.curNow(), color = OldColor.of(0xF1F7FC, lk))
+            }
+            // 무료 나눔과 가격 제안은 같이 켤 수 없다 — 옛 .fchips .tchip
+            Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OldFilter(free, {
                     free = !free
                     if (free) offer = false
@@ -570,23 +571,20 @@ private fun MarketWrite(m: JsonObject?, onClose: () -> Unit, onSaved: (JsonObjec
                     errPrice = ""
                 }, { Text(t("가격 제안 받기")) })
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(year, { year = it.filter { ch -> ch.isDigit() } }, Modifier.weight(1f), label = { Text(t("연식")) },
-                    placeholder = { Text(t("예: 2015")) }, singleLine = true, suffix = { Text(t("년")) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
-                OutlinedTextField(hours, { hours = it.filter { ch -> ch.isDigit() || ch == '.' } }, Modifier.weight(1f), label = { Text(t("사용 시간")) },
-                    placeholder = { Text(t("예: 450")) }, singleLine = true, suffix = { Text("h") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
+            // 옛 .mrrow — 연식 [110] 년 · 사용 시간 [100] h 가 한 줄
+            MrRow(t("연식")) {
+                MrInput(year, { year = it.filter { ch -> ch.isDigit() } }, Modifier.width(110.dp), true, ph = t("예: 2015"), num = true)
+                Text(t("년"), color = OldColor.of(0xF1F7FC, lk))
+                Text(t("사용 시간"), Modifier.padding(start = 10.dp, end = 8.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp, color = OldColor.of(0x8398AC, lk))
+                MrInput(hours, { hours = it.filter { ch -> ch.isDigit() || ch == '.' } }, Modifier.width(100.dp), true, ph = t("예: 450"), num = true)
+                Text("h", color = OldColor.of(0xF1F7FC, lk))
             }
-            Text(t("배와 엔진은 연식과 사용 시간이 가격을 좌우합니다. 아는 만큼 입력해 주세요."), fontSize = 13.sp, color = sem.muted)
-            OutlinedTextField(place, { place = it }, Modifier.fillMaxWidth(), label = { Text(t("위치")) }, placeholder = { Text(t("예: 여수 원형마리나")) },
-                singleLine = true, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
-            OutlinedTextField(contact, { contact = it }, Modifier.fillMaxWidth(), label = { Text(t("연락")) },
-                placeholder = { Text(t("예: 010-0000-0000 / 게시판 쪽지")) }, singleLine = true, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
-            OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(t("설명")) }, minLines = 5,
-                placeholder = { Text(t("상태·수리 이력·구성품 등을 입력해 주세요")) }, textStyle = big, shape = OldFieldShape, colors = oldFieldColors())
+            Text(t("배와 엔진은 연식과 사용 시간이 가격을 좌우합니다. 아는 만큼 입력해 주세요."), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lk))   // 옛 .mrnone 왼쪽
+            MrRow(t("위치")) { MrInput(place, { place = it }, Modifier.weight(1f), true, ph = t("예: 여수 원형마리나")) }
+            MrRow(t("연락")) { MrInput(contact, { contact = it }, Modifier.weight(1f), true, ph = t("예: 010-0000-0000 / 게시판 쪽지")) }
+            FField("설명", note, { note = it }, ph = "상태·수리 이력·구성품 등을 입력해 주세요", multi = true, rows = 5, mod = Modifier.padding(top = 9.dp))   // 옛 .frow
             Box {
-                PlainButton({ photoMenu = true }) { Text(I18n.tsub("+ 사진 추가 ({n}장)", mapOf("n" to photos.size))) }
+                FChip(I18n.tsub("+ 사진 추가 ({n}장)", mapOf("n" to photos.size))) { photoMenu = true }   // 옛 .fchip
                 DropdownMenu(photoMenu, { photoMenu = false }) {
                     DropdownMenuItem({ Text(t("촬영")) }, {
                         photoMenu = false
