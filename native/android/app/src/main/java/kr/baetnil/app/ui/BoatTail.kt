@@ -21,17 +21,18 @@ fun BoatTail(onNew: () -> Unit, onJoin: () -> Unit) {
     val fuel by Store.recs("fuel").collectAsState(initial = emptyList())
     // 옛 maintRows — 장비 · 정비 기록(mlog)은 빼고 센다
     val mN = maint.count(Kinds.maint.match)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(t("기록"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // 옛 openBoat('info') 끝 — .mrrow 「기록」 .mrm · 가운데 [+ 배 등록하기][참여 코드로 신청](.mrbtn.big) · .mrnone
+    val lk = lookOf(Store.theme.collectAsState().value)
+    MrRow(t("기록")) {
         Text(t("물품") + " " + items.size + " · " + t("정기점검") + " " + mN + " · " + t("수리") + " " + repair.size +
-            " · " + t("항해") + " " + voyage.size + " · " + t("주유") + " " + fuel.size, Modifier.weight(1f))
+            " · " + t("항해") + " " + voyage.size + " · " + t("주유") + " " + fuel.size, Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lk))
     }
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-        PlainButton(onNew) { Text("+ " + t("배 등록하기")) }
-        PlainButton(onJoin) { Text(t("참여 코드로 신청")) }
+    Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+        MiniBtn("+ " + t("배 등록하기"), big = true, onClick = onNew)
+        MiniBtn(t("참여 코드로 신청"), big = true, onClick = onJoin)
     }
     Text(Rich.safe(t("배는 여러 척 등록할 수 있습니다. 등록한 배를 전환하려면 위의 <b>배 목록 ▾</b> 을 누르세요.")),
-        fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lk))   // 옛 .mrnone 왼쪽
 }
 
 // 옛 boatField('type') — 선종이 바뀌면 그 선종에 없는 계통의 정기점검이 남을 수 있다. 지우지는 않고 알리기만 한다

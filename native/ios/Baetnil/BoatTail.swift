@@ -25,19 +25,20 @@ struct BoatTail: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(I18n.t("기록")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                Text(line)
-            }
+        // 옛 openBoat('info') 끝 — .mrrow 「기록」 .mrm · 가운데 [+ 배 등록하기][참여 코드로 신청](.mrbtn.big, 사이 8 · padding 14 12) · .mrnone
+        let lk = Store.shared.theme
+        VStack(alignment: .leading, spacing: 0) {
+            MrRowV(label: I18n.t("기록"), look: lk) {
+                Text(line).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, lk)).frame(maxWidth: .infinity, alignment: .leading)
+            } under: { EmptyView() }
             HStack(spacing: 8) {
-                Spacer()
-                Button("+ " + I18n.t("배 등록하기"), action: onNew).buttonStyle(.mr)
-                Button(I18n.t("참여 코드로 신청"), action: onJoin).buttonStyle(.mr)
-                Spacer()
-            }
+                Spacer(minLength: 0)
+                Button("+ " + I18n.t("배 등록하기"), action: onNew).buttonStyle(MiniStyle(big: true))
+                Button(I18n.t("참여 코드로 신청"), action: onJoin).buttonStyle(MiniStyle(big: true))
+                Spacer(minLength: 0)
+            }.padding(.vertical, 14)
             Text(Rich.safe(I18n.t("배는 여러 척 등록할 수 있습니다. 등록한 배를 전환하려면 위의 <b>배 목록 ▾</b> 을 누르세요.")))
-                .font(.footnote).foregroundStyle(Sem.cur.muted)
+                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, lk))   // 옛 .mrnone 왼쪽
         }
         .onAppear { watch() }
     }
