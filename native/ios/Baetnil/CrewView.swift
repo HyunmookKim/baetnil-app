@@ -393,10 +393,7 @@ private struct RankEdit: View {
                 Text(I18n.t("선주 등급입니다. 이름만 바꿀 수 있고 권한은 낮출 수 없습니다.")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, st.theme))   // 옛 .mrnone 왼쪽
             } else {
                 // 옛 .mrnone 왼쪽 — 단계 이름은 <b>
-                (Text(I18n.t("이 등급의 구성원이 각 화면에서 할 수 있는 일입니다.") + "\n")
-                 + Crew.LEVELS.enumerated().reduce(Text(verbatim: "")) { acc, x in
-                     acc + (x.offset > 0 ? Text(verbatim: " · ") : Text(verbatim: "")) + Text(I18n.t(x.element.name)).bold() + Text(" " + I18n.t(x.element.sub)) }
-                 + Text("\n" + I18n.t("오른쪽 권한은 왼쪽 권한을 모두 포함합니다. 「쓰기」 권한이 있으면 보기도 가능합니다.")))
+                permNote()
                     .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).fixedSize(horizontal: false, vertical: true)
             }
             ForEach(Crew.PERMS, id: \.0) { k, n in
@@ -435,6 +432,20 @@ private struct RankEdit: View {
             }
         }.padding(.horizontal, 16)
     }
+}
+
+// 옛 editRankUI 안내 — 단계 이름은 <b>. 긴 Text 잇기는 type-check 가 느려 한 조각씩 let 으로
+@MainActor private func permNote() -> Text {
+    var out = Text(I18n.t("이 등급의 구성원이 각 화면에서 할 수 있는 일입니다.") + "\n")
+    for (i, l) in Crew.LEVELS.enumerated() {
+        if i > 0 { out = out + Text(verbatim: " · ") }
+        let nm = Text(I18n.t(l.name)).bold()
+        let sb = Text(" " + I18n.t(l.sub))
+        out = out + nm
+        out = out + sb
+    }
+    let tail = Text("\n" + I18n.t("오른쪽 권한은 왼쪽 권한을 모두 포함합니다. 「쓰기」 권한이 있으면 보기도 가능합니다."))
+    return out + tail
 }
 
 // ── 참여 신청 (옛 앱 openJoinReqs · approveJoin · rejectJoin)
