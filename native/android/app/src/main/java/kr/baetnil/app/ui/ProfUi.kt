@@ -128,7 +128,7 @@ fun ProfCard() {
     LaunchedEffect(Unit) { if (Prof.mine.value == null) Prof.load() }
     val p = p0 ?: Prof.blank()
     Column(Modifier.fillMaxWidth()) {
-        Text(t("이 계정으로 로그인한 다른 기기에서도 같은 기록을 볼 수 있습니다."), fontSize = 13.sp, color = LocalSem.current.muted)
+        Text(t("이 계정으로 로그인한 다른 기기에서도 같은 기록을 볼 수 있습니다."), fontSize = 12.5.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(t("내 프로필"), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -156,7 +156,7 @@ fun ProfCard() {
                 }
             }   /* 옛 .minib.blu */
         }
-        Text(t("운영자 지정을 요청할 때 이 번호를 알려 주세요."), fontSize = 13.sp, color = LocalSem.current.muted)
+        Text(t("운영자 지정을 요청할 때 이 번호를 알려 주세요."), fontSize = 12.5.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
     }
     if (edit) ProfEdit { edit = false }
 }

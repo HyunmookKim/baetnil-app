@@ -150,7 +150,7 @@ struct ProfCard: View {
     var body: some View {
         let p = prof.mine ?? Prof.blank()
         VStack(alignment: .leading, spacing: 0) {
-            Text(I18n.t("이 계정으로 로그인한 다른 기기에서도 같은 기록을 볼 수 있습니다.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(I18n.t("이 계정으로 로그인한 다른 기기에서도 같은 기록을 볼 수 있습니다.")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
             Divider().padding(.vertical, 8)
             HStack {
                 Text(I18n.t("내 프로필")).fontWeight(.bold)
@@ -169,7 +169,7 @@ struct ProfCard: View {
                 Text(Me.uid().isEmpty ? "—" : Me.uid()).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
                 Button(I18n.t("복사")) { copyUid() }.buttonStyle(MiniStyle(blu: true))   // 옛 .minib.blu
             }
-            Text(I18n.t("운영자 지정을 요청할 때 이 번호를 알려 주세요.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(I18n.t("운영자 지정을 요청할 때 이 번호를 알려 주세요.")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
         }
         .buttonStyle(.borderless)
         .task { if Prof.shared.mine == nil { await Prof.load() } }

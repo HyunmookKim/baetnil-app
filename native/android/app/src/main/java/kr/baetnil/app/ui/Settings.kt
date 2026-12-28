@@ -132,7 +132,12 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
             // 계정 (옛 openAccount — 서랍 「로그인」)
             if (page == "acct") Sec(t("계정")) {
                 if (user != null) {
-                    Text(user.email ?: user.displayName ?: "")
+                    // 옛 openAccount .mrrow — .mrlbl 「로그인」 · b.mrv 이메일
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(t("로그인"), Modifier.width(58.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp,
+                            color = OldColor.of(0x8398AC, lookOf(Store.theme.collectAsState().value)))
+                        Text(user.email ?: user.displayName ?: "—", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
                     // ★ 8d — 내 프로필 · 회원번호 (옛 앱 openAccount · profCard · copyMyUid)
                     ProfCard()
                     // 옛 openAccount — 오른쪽 [로그아웃] .mrbtn.warn

@@ -74,7 +74,11 @@ struct SettingsView: View {
                 if start == "acct" {
                 Section {
                     if let u = Login.user {
-                        Text(u.email ?? u.displayName ?? "")
+                        // 옛 openAccount .mrrow — .mrlbl 「로그인」 · b.mrv 이메일
+                        HStack(spacing: 12) {
+                            Text(I18n.t("로그인")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, st.theme)).frame(width: 58, alignment: .leading)
+                            Text(u.email ?? u.displayName ?? "—").font(.bt(size: 15, weight: .bold)).foregroundStyle(Sem.cur.text)
+                        }
                         ProfCard()
                         // 옛 openAccount — 오른쪽 [로그아웃] .mrbtn.warn
                         HStack {
