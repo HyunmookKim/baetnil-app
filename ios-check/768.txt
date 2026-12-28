@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #768
+결과: failure
+커밋: e91c277 애플 5.74 상태 확인 (읽기만)
+시작: 2026-12-28T17:06:47Z · 끝: 2026-12-28T17:21:50Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52343816567
+
+── 작업: build → cancelled
+
