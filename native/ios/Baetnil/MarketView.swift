@@ -483,23 +483,25 @@ private struct MarketWriteView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
+                // 옛 itemForm — .fhint · .mrrow(왼쪽 .mrlbl · 오른쪽 칸, #mrPanel.full 줄 = MrRowV) · .fchips 의 .tchip · .frow 설명 · .fchip [+ 사진 추가]
+                VStack(alignment: .leading, spacing: 0) {
                     Text(I18n.t("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다."))
-                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.top, 8)
+                        .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme)).padding(.top, 8)
                     field("제목", "예: 야마하 9.9마력 선외기", $title, err: errTitle)
-                    Text(I18n.t("품목")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    Chips(list: Market.CATS.map { ($0.v, $0.name) }, sel: cat) { cat = $0 }
-                    placePicks
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(I18n.t("가격")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                        HStack {
-                            TextField(I18n.t("숫자만"), text: (free || offer) ? .constant("") : $price).font(.bt(size: 16)).textFieldStyle(.oldBox)
-                                .keyboardType(.decimalPad).disabled(free || offer)
-                            Text(pcc.isEmpty ? Gear.curNow() : Gear.curForCc(pcc))
+                    MrRowV(label: I18n.t("품목"), look: Store.shared.theme) { EmptyView() } under: { EmptyView() }
+                    FlowWrap(sp: 6) {
+                        ForEach(Market.CATS, id: \.v) { c in
+                            Button(I18n.t(c.name)) { cat = c.v }.buttonStyle(OldTab(on: cat == c.v, look: Store.shared.theme))   // 옛 .tchip
                         }
-                        if !errPrice.isEmpty { Text(errPrice).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
+                    }.padding(.bottom, 8)
+                    placePicks
+                    MrRowV(label: I18n.t("가격"), look: Store.shared.theme) {
+                        MrText(ph: "숫자만", text: (free || offer) ? .constant("") : $price, kb: .decimalPad, disabled: free || offer)
+                        Text(pcc.isEmpty ? Gear.curNow() : Gear.curForCc(pcc)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme))
+                    } under: {
+                        if !errPrice.isEmpty { Text(errPrice).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, Store.shared.theme)) }
                     }
-                    // 무료 나눔과 가격 제안은 같이 켤 수 없다
+                    // 무료 나눔과 가격 제안은 같이 켤 수 없다 — 옛 .fchips .tchip
                     HStack(spacing: 6) {
                         Button(I18n.t("무료 나눔")) {
                             free.toggle()
@@ -511,32 +513,21 @@ private struct MarketWriteView: View {
                             if offer { free = false }
                             errPrice = ""
                         }.buttonStyle(OldTab(on: offer, look: Store.shared.theme))
-                    }
-                    HStack(spacing: 10) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(I18n.t("연식")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                            HStack {
-                                TextField(I18n.t("예: 2015"), text: $year).font(.bt(size: 16)).textFieldStyle(.oldBox).keyboardType(.numberPad)
-                                Text(I18n.t("년"))
-                            }
-                        }
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(I18n.t("사용 시간")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                            HStack {
-                                TextField(I18n.t("예: 450"), text: $hours).font(.bt(size: 16)).textFieldStyle(.oldBox).keyboardType(.decimalPad)
-                                Text("h")
-                            }
-                        }
-                    }
-                    Text(I18n.t("배와 엔진은 연식과 사용 시간이 가격을 좌우합니다. 아는 만큼 입력해 주세요.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    }.padding(.bottom, 8)
+                    // 옛 .mrrow — 연식 [110] 년 · 사용 시간 [100] h 가 한 줄
+                    MrRowV(label: I18n.t("연식"), look: Store.shared.theme) {
+                        MrText(ph: "예: 2015", text: $year, kb: .numberPad).frame(width: 110)
+                        Text(I18n.t("년")).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme))
+                        Text(I18n.t("사용 시간")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, Store.shared.theme)).padding(.leading, 10)
+                        MrText(ph: "예: 450", text: $hours, kb: .decimalPad).frame(width: 100)
+                        Text(verbatim: "h").foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme))
+                    } under: { EmptyView() }
+                    Text(I18n.t("배와 엔진은 연식과 사용 시간이 가격을 좌우합니다. 아는 만큼 입력해 주세요.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4)
+                        .foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
                     field("위치", "예: 여수 원형마리나", $place)
                     field("연락", "예: 010-0000-0000 / 게시판 쪽지", $contact)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(I18n.t("설명")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                        TextField(I18n.t("상태·수리 이력·구성품 등을 입력해 주세요"), text: $note, axis: .vertical).lineLimit(5...12)
-                            .font(.bt(size: 16)).textFieldStyle(.oldBox)
-                    }
-                    Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(.mr)
+                    FField(label: "설명", v: $note, ph: "상태·수리 이력·구성품 등을 입력해 주세요", multi: true, rows: 5).padding(.top, 9)   // 옛 .frow
+                    Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(FChipStyle(look: Store.shared.theme)).padding(.bottom, 8)   // 옛 .fchip
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
                     MarketSafety()
                     Spacer().frame(height: 30)
@@ -577,11 +568,12 @@ private struct MarketWriteView: View {
             }
         }
     }
+    // 옛 .mrrow — 왼쪽 .mrlbl · 오른쪽 칸 (#mrPanel.full input)
     private func field(_ label: String, _ ph: String, _ v: Binding<String>, err: String = "") -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(I18n.t(label)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-            TextField(I18n.t(ph), text: v).font(.bt(size: 16)).textFieldStyle(.oldBox)
-            if !err.isEmpty { Text(err).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
+        MrRowV(label: I18n.t(label), look: Store.shared.theme) {
+            MrText(ph: ph, text: v)
+        } under: {
+            if !err.isEmpty { Text(err).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, Store.shared.theme)) }
         }
     }
     // 사진은 다섯 장까지 (옛 앱 itemPhoto)

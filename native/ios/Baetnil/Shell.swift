@@ -338,7 +338,7 @@ struct BoatSetupView: View {
                         // 옛 .mrrow — [모델 칸][연식 칸 86px] 이 한 줄
                         MrRowV(label: I18n.t("모델"), look: Store.shared.theme) {
                             HStack(spacing: 8) {
-                                TextField(I18n.t("예: First 45f5"), text: $model).font(.bt(size: 16)).textFieldStyle(.oldBox)
+                                MrText(ph: "예: First 45f5", text: $model)
                                 YearPick(year: year, enabled: true) { year = $0 }.frame(width: 110)
                             }
                         } under: { EmptyView() }
@@ -383,7 +383,7 @@ private struct SetupField: View {
     var body: some View {
         // 옛 openBoatSetup .mrrow — 왼쪽 .mrlbl · 오른쪽 칸 (#mrPanel.full 줄 모양 = MrRowV)
         MrRowV(label: I18n.t(label), look: Store.shared.theme) {
-            TextField(I18n.t(ph), text: $text).font(.bt(size: 16)).textFieldStyle(.oldBox)
+            MrText(ph: ph, text: $text)
         } under: { EmptyView() }
     }
 }
@@ -825,6 +825,19 @@ struct FHint: View {
             (Text(parts.first ?? "") + (parts.count > 1 ? Text(verbatim: "[사진1]").bold() + Text(parts[1]) : Text(verbatim: "")))
                 .font(.bt(size: 12)).foregroundStyle(c)
         }.padding(.top, 7)
+    }
+}
+
+// 옛 #mrPanel.full input — 바탕·테두리 없음 · var(--th) · 자리글 #7C93A8 (글자는 16 — 사장님 규칙). MrRowV 줄 안에 둔다
+struct MrText: View {
+    let ph: String
+    @Binding var text: String
+    var kb: UIKeyboardType = .default
+    var disabled = false
+    var body: some View {
+        let lk = Store.shared.theme
+        TextField("", text: $text, prompt: Text(I18n.t(ph)).foregroundColor(OldColor.of(0x7C93A8, lk)))
+            .font(.bt(size: 16)).foregroundStyle(OldColor.of(0xF1F7FC, lk)).keyboardType(kb).disabled(disabled).frame(minHeight: 44)
     }
 }
 

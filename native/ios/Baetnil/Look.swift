@@ -287,3 +287,15 @@ struct FlowWrap: Layout {
         }
     }
 }
+
+// 옛 .fchip — 바탕 #12283e · 테두리 #24486c · 글 #9ed0f5 12px · 안쪽 5×11 · 모서리 14 (테마는 부르는 쪽에서 넘긴다)
+struct FChipStyle: ButtonStyle {
+    let look: String
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label.font(.bt(size: 12)).foregroundStyle(OldColor.of(0x9ED0F5, look))
+            .padding(.horizontal, 11).padding(.vertical, 5)
+            .background(RoundedRectangle(cornerRadius: 14).fill(OldColor.of(0x12283E, look)))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(OldColor.of(0x24486C, look), lineWidth: 1))
+            .opacity(c.isPressed ? 0.7 : 1)
+    }
+}
