@@ -1,5 +1,8 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -63,19 +66,24 @@ fun RunOnBox(o: JsonObject, set: (JsonObject) -> Unit) {
     LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() } }
     val min = Logic.runMins(o, now)
     val long = min != null && min > Kinds.RUN_MAXH * 60
-    Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(t("엔진 가동 중"), color = OldColor.of(0xD9AE63, look), fontWeight = FontWeight.Bold)
-            Text(if (min != null) Logic.durText(min / 60.0).ifEmpty { t("0분") } else "—", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            Text(I18n.tsub("{d} {t}부터", mapOf("d" to (o.s("date") ?: ""), "t" to Logic.hm(o.s("time") ?: ""))), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (long) Text(I18n.tsub("{h}시간이 넘었습니다. 엔진 끄는 것을 잊으셨다면 시각을 수정해 주세요.", mapOf("h" to Kinds.RUN_MAXH)), color = OldColor.of(0xE4756A, look))
+    // 옛 .runon — 바탕 var(--sf) · 선 #2F6B4E · 모서리 15 · 안쪽 16 14 · 가운데
+    //   .runlab(12 · 700 · .06em · #5FB894) · .runbig(34 · 800 · var(--th) · 위 6 아래 2) · .runsub(12 · var(--tm)) · .runwarn(12 · var(--yel) · 위 8 · 줄 1.5)
+    Column(Modifier.padding(vertical = 4.dp).fillMaxWidth().background(OldColor.of(0x0E1D2B, look), RoundedCornerShape(15.dp))
+        .border(1.dp, OldColor.of(0x2F6B4E, look), RoundedCornerShape(15.dp)).padding(horizontal = 14.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        run {
+            Text(t("엔진 가동 중"), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = (0.06 * 12).sp, color = OldColor.of(0x5FB894, look))
+            Text(if (min != null) Logic.durText(min / 60.0).ifEmpty { t("0분") } else "—", Modifier.padding(top = 6.dp, bottom = 2.dp), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold,
+                color = OldColor.of(0xF1F7FC, look))
+            Text(I18n.tsub("{d} {t}부터", mapOf("d" to (o.s("date") ?: ""), "t" to Logic.hm(o.s("time") ?: ""))), fontSize = 12.sp, color = OldColor.of(0x8AA0B4, look))
+            if (long) Text(I18n.tsub("{h}시간이 넘었습니다. 엔진 끄는 것을 잊으셨다면 시각을 수정해 주세요.", mapOf("h" to Kinds.RUN_MAXH)), Modifier.padding(top = 8.dp),
+                fontSize = 12.sp, lineHeight = 18.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = OldColor.of(0xD9AE63, look))
             if (!locked) OkButton({ scope.launch {
                 if (!needEdit("엔진 가동을 마칩니다.")) return@launch
                 // 옛 앱 runStop — 끈 시각을 찍고 가동시간을 셈해 넣고 바로 저장한다
                 val x = Kinds.runSync(JsonObject(o + mapOf("endDate" to JsonPrimitive(today()), "endTime" to JsonPrimitive(nowHM()), "on" to JsonPrimitive(false))))
                 Store.put("runs", x); set(x)
                 Logic.runMins(x)?.let { Say.tell(I18n.tsub("엔진을 껐습니다. 가동 시간 {v}", mapOf("v" to Logic.durText(it / 60.0))), kind = "good") }
-            } }, Modifier.fillMaxWidth()) { Text(t("지금 껐습니다")) }
+            } }, Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 56.dp)) { Text(t("지금 껐습니다"), fontSize = 17.sp, fontWeight = FontWeight.Bold) }   // 옛 .runstop 17 · 700 · 높이 56
         }
     }
 }

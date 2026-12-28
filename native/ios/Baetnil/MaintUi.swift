@@ -64,13 +64,14 @@ struct RunOnBox: View {
             let min = Logic.runMins(o, now)
             let long = min != nil && min! > Double(Kinds.RUN_MAXH * 60)
             VStack(spacing: 6) {
-                Text(I18n.t("엔진 가동 중")).fontWeight(.bold).foregroundStyle(OldColor.of(0xD9AE63, look))
+                // 옛 .runon — .runlab(12 · 700 · .06em · #5FB894) · .runbig(34 · 800 · var(--th)) · .runsub(12 · var(--tm)) · .runwarn(12 · var(--yel) · 위 8)
+                Text(I18n.t("엔진 가동 중")).font(.bt(size: 12, weight: .bold)).kerning(0.06 * 12).foregroundStyle(OldColor.of(0x5FB894, look))
                 Text(min.map { m in let s = Logic.durText(m / 60); return s.isEmpty ? I18n.t("0분") : s } ?? "—")
-                    .font(.bt(size: 30, weight: .bold))
-                Text(I18n.tsub("{d} {t}부터", ["d": o.s("date") ?? "", "t": Logic.hm(o.s("time") ?? "")])).foregroundStyle(.secondary)
+                    .font(.bt(size: 34, weight: .heavy)).monospacedDigit().foregroundStyle(OldColor.of(0xF1F7FC, look)).padding(.top, 0).padding(.bottom, 2 - 6)
+                Text(I18n.tsub("{d} {t}부터", ["d": o.s("date") ?? "", "t": Logic.hm(o.s("time") ?? "")])).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, look))
                 if long {
                     Text(I18n.tsub("{h}시간이 넘었습니다. 엔진 끄는 것을 잊으셨다면 시각을 수정해 주세요.", ["h": Kinds.RUN_MAXH]))
-                        .foregroundStyle(OldColor.of(0xE4756A, look)).multilineTextAlignment(.center)
+                        .font(.bt(size: 12)).lineSpacing(2).foregroundStyle(OldColor.of(0xD9AE63, look)).multilineTextAlignment(.center).padding(.top, 8 - 6)
                 }
                 if !store.locked { Button {
                     let start = o, done = set
@@ -81,10 +82,13 @@ struct RunOnBox: View {
                         Store.shared.put("runs", x); done(x)
                         if let m = Logic.runMins(x) { Say.tell(I18n.tsub("엔진을 껐습니다. 가동 시간 {v}", ["v": Logic.durText(m / 60)]), kind: "good") }
                     }
-                } label: { Text(I18n.t("지금 껐습니다")).frame(maxWidth: .infinity) }.buttonStyle(.ok) }
+                } label: { Text(I18n.t("지금 껐습니다")).font(.bt(size: 17, weight: .bold)).frame(maxWidth: .infinity, minHeight: 56 - 18) }.buttonStyle(.ok).padding(.top, 12 - 6) }   // 옛 .runstop 17 · 700 · 높이 56 (단추 위아래 9씩)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 14).padding(.vertical, 16)
+            .background(RoundedRectangle(cornerRadius: 15).fill(OldColor.of(0x0E1D2B, look)))
+            .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(OldColor.of(0x2F6B4E, look), lineWidth: 1))
+            .padding(.vertical, 12 - 8)
             .onReceive(timer) { _ in now = Logic.nowMs() }
         }
     }
