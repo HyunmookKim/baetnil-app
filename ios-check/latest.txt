@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #754
+워크플로: iOS build check (ios-check) #760
 결과: success
-커밋: f0d19b5 스토어 심사 보내기 작업 파일 (크롬에서 .github/workflows 로 옮길 것)
-시작: 2026-12-28T16:27:04Z · 끝: 2026-12-28T16:35:13Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52336727198
+커밋: 7a9f253 5.74 아이폰 만들어 올리기 다시 (클라우드 서명)
+시작: 2026-12-28T16:32:42Z · 끝: 2026-12-28T16:39:09Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52337745858
 
 ── 작업: build → success
   1. Set up job → success
