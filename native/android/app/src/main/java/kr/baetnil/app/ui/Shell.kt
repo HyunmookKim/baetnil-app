@@ -772,9 +772,9 @@ fun Notilbl(text: String) {
 
 // 옛 .secl — 묶음 이름 (11.5px 800 · 자간 .1em · 마지막 규칙 #A8BCCC · 위 16)
 @Composable
-fun Secl(text: String) {
+fun Secl(text: String, top: androidx.compose.ui.unit.Dp = 16.dp, bottom: androidx.compose.ui.unit.Dp = 0.dp) {
     val look = lookOf(Store.theme.collectAsState().value)
-    Text(text, Modifier.padding(top = 16.dp), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.15.sp, color = OldColor.of(0xA8BCCC, look))
+    Text(text, Modifier.padding(top = top, bottom = bottom), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.15.sp, color = OldColor.of(0xA8BCCC, look))
 }
 
 // 옛 openForm 의 날짜 칸 (.frow input[type=date]) — 글 칸과 같은 상자, 누르면 날짜 고르기

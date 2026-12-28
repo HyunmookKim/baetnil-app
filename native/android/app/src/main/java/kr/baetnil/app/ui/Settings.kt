@@ -463,7 +463,7 @@ fun Trash(onClose: () -> Unit) {
             var last = ""
             shown.forEach { r ->
                 // 갈래를 골라 놓은 때는 머리줄을 또 적지 않는다 — 칩이 이미 그 이름이다
-                if (sub == "all" && r.g != last) { last = r.g; item { Text(t(TRASH_GRPS.first { it.first == r.g }.second), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)) } }
+                if (sub == "all" && r.g != last) { last = r.g; item { Secl(t(TRASH_GRPS.first { it.first == r.g }.second), top = 10.dp, bottom = 4.dp) } }   // 옛 .secl(margin 10 0 4)
                 item {
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (r.thumb.isNotEmpty()) PhotoImg(r.thumb, Modifier.padding(end = 8.dp).size(34.dp).clip(RoundedCornerShape(4.dp))
