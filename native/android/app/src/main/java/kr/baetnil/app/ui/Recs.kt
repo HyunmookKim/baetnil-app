@@ -555,7 +555,7 @@ object RecFocus { val want = kotlinx.coroutines.flow.MutableStateFlow<String?>(n
 //   .mrlbl{58px(영 76 · 러 100); 10.5px; 600; .12em; #8398AC} · 입력 칸은 바탕 없이 15px 450 var(--th) (글자 크기는 16 — 사장님 규칙)
 //   자리글 #7C93A8 · 안내 · 틀린 곳은 줄 밑에
 @Composable
-fun MrRow(label: String, help: String = "", under: (@Composable () -> Unit)? = null, body: @Composable RowScope.() -> Unit) {
+fun MrRow(label: String, help: String = "", under: (@Composable () -> Unit)? = null, lc: Int = 0x8398AC, body: @Composable RowScope.() -> Unit) {   // lc — 칸 이름 색 (옛 .mrrow.wxauto .mrlbl #d8b878)
     val look = lookOf(Store.theme.collectAsState().value)
     // 옛 btLook — 글자를 키우면 칸 이름 자리를 넓힌다 (wide = 아주 크게 96 · 크게 84, 러 +30 · 영 +12), 보통은 58 · 영 76 · 러 100
     val fsz by Store.size.collectAsState()
@@ -567,7 +567,7 @@ fun MrRow(label: String, help: String = "", under: (@Composable () -> Unit)? = n
             .padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (label.isNotEmpty()) Row(Modifier.width(lw), verticalAlignment = Alignment.CenterVertically) {
                 Text(label, Modifier.weight(1f, fill = false), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.12.em,
-                    color = OldColor.of(0x8398AC, look), lineHeight = 14.sp)
+                    color = OldColor.of(lc, look), lineHeight = 14.sp)
                 if (help.isNotEmpty()) HelpBtn(help)
             }
             body()

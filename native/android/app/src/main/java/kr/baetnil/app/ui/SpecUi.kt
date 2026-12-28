@@ -1,6 +1,9 @@
 package kr.baetnil.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -123,30 +126,35 @@ fun SpecScreen(boatId: String, onClose: () -> Unit) {
             HorizontalDivider()
             SpecDef.rows(b).forEach { d ->
                 val auto = d.k in SpecDef.WX_AUTO
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // 옛 .wxauto — 다시 계산하면 덮어써지는 칸은 이름 앞에 점
-                    Row(Modifier.width(150.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (auto) Text("● ", fontSize = 9.sp, color = OldColor.of(0xE8A33A, look))
-                        Text(t(d.label), Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        HelpBtn("spec_" + d.k)
-                    }
-                    val unit = if (d.unit.isEmpty()) "" else Oth.uSym(t(d.unit))
+                // 옛 BOAT_SPEC 줄 — .mrrow(.mrlbl + 도움말 · 칸) · 다시 계산하면 덮어써지는 칸은 .mrrow.wxauto
+                //   (.mrlbl #d8b878 · 칸 바탕 #2a1f0a · 테두리 #b8862f · 글 #f0d79a) · 보기 전용은 b.mrv
+                val unit = if (d.unit.isEmpty()) "" else Oth.uSym(t(d.unit))
+                val th = OldColor.of(0xF1F7FC, look)
+                MrRow(t(d.label), "spec_" + d.k, under = if (errs[d.k] != null) ({ Text(errs[d.k] ?: "", fontSize = 12.5.sp, color = OldColor.of(0xE4756A, look)) }) else null,
+                    lc = if (auto) 0xD8B878 else 0x8398AC) {
                     if (!edit) {
                         val v = SpecDef.raw(sp, d.k)
-                        Text(if (v.isNotEmpty()) Oth.decL(v) + (if (unit.isEmpty()) "" else " $unit") else "—", fontWeight = FontWeight.Bold)
+                        Text(if (v.isNotEmpty()) Oth.decL(v) + (if (unit.isEmpty()) "" else " $unit") else "—", Modifier.weight(1f), fontSize = 15.sp, color = th)
                     } else if (d.k in SpecDef.TEXT) {
-                        OutlinedTextField(vals[d.k] ?: "", { vals[d.k] = it }, Modifier.weight(1f), singleLine = true,
-                            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), placeholder = { Text(t("예: Yanmar 4JH4E"), fontSize = 16.sp) }, shape = OldFieldShape, colors = oldFieldColors())
+                        MrInput(vals[d.k] ?: "", { vals[d.k] = it }, Modifier.weight(1f), true, ph = t("예: Yanmar 4JH4E"))
                         LaunchedEffect(vals[d.k]) { if ((vals[d.k] ?: "") != SpecDef.raw(sp, d.k)) { kotlinx.coroutines.delay(700); one(d.k) } }
                     } else {
-                        OutlinedTextField(vals[d.k] ?: "", { vals[d.k] = it; errs.remove(d.k) }, Modifier.width(110.dp), singleLine = true,
-                            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            placeholder = { Text(SpecDef.DEF[d.k] ?: "", fontSize = 16.sp) }, shape = OldFieldShape, colors = oldFieldColors())
-                        if (unit.isNotEmpty()) Text(" $unit")
+                        val shp = RoundedCornerShape(6.dp)
+                        Box(Modifier.width(110.dp).then(if (auto) Modifier.background(OldColor.of(0x2A1F0A, look), shp).border(1.dp, OldColor.of(0xB8862F, look), shp).padding(horizontal = 8.dp) else Modifier)) {
+                            androidx.compose.foundation.text.BasicTextField(vals[d.k] ?: "", { vals[d.k] = it; errs.remove(d.k) }, Modifier.fillMaxWidth(), singleLine = true,
+                                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, color = if (auto) OldColor.of(0xF0D79A, look) else th),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                cursorBrush = androidx.compose.ui.graphics.SolidColor(th),
+                                decorationBox = { inner -> Box(Modifier.heightIn(min = 44.dp), contentAlignment = Alignment.CenterStart) {
+                                    if ((vals[d.k] ?: "").isEmpty()) Text(SpecDef.DEF[d.k] ?: "", fontSize = 16.sp, color = OldColor.of(0x7C93A8, look))
+                                    inner()
+                                } })
+                        }
+                        if (unit.isNotEmpty()) Text(unit, color = th)
+                        Spacer(Modifier.weight(1f))
                         LaunchedEffect(vals[d.k]) { if ((vals[d.k] ?: "") != SpecDef.raw(sp, d.k)) { kotlinx.coroutines.delay(900); one(d.k) } }
                     }
                 }
-                errs[d.k]?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
             }
             if (edit) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
