@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #763
-결과: failure
-커밋: 10f1a27 5.74 는 앱스토어까지 바로 보낸다 (사장님 지시)
-시작: 2026-12-28T16:40:28Z · 끝: 2026-12-28T17:00:15Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52339131666
+워크플로: iOS build check (ios-check) #767
+결과: cancelled
+커밋: 8325af9 iOS build check
+시작: 2026-12-28T16:58:02Z · 끝: 2026-12-28T17:10:19Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52342236195
 
 ── 작업: build → cancelled
 
