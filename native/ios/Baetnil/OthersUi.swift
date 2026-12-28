@@ -249,15 +249,16 @@ struct HiddenBoatsView: View {
     var body: some View {
         let ids = Hide.hiddenBoats()
         List {
-            if ids.isEmpty { Text(I18n.t("숨긴 배가 없습니다")).foregroundStyle(Sem.cur.muted) }
+            // 옛 openHidden — 배마다 .fleet(.fname · .fsub) · [다시 보기](.minib.blu) · 없으면 .mrnone
+            if ids.isEmpty { ONone(s: I18n.t("숨긴 배가 없습니다")).listRowBackground(Color.clear) }
             ForEach(ids, id: \.self) { id in
-                HStack {
-                    VStack(alignment: .leading) {
-                        Text(names[id]?.s("name") ?? I18n.t(names[id] == nil ? "불러오는 중…" : "(삭제된 배)")).fontWeight(.bold)
-                        Text(I18n.t(names[id]?.s("typeName") ?? "")).font(.caption).foregroundStyle(Sem.cur.muted)
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(names[id]?.s("name") ?? I18n.t(names[id] == nil ? "불러오는 중…" : "(삭제된 배)")).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
+                        Text(I18n.t(names[id]?.s("typeName") ?? "")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
                     }
                     Spacer()
-                    Button(I18n.t("다시 보기")) { Hide.unhideBoat(id) }.buttonStyle(.mr)
+                    Button(I18n.t("다시 보기")) { Hide.unhideBoat(id) }.buttonStyle(MiniStyle(blu: true))
                 }
             }
         }
@@ -278,15 +279,16 @@ struct MutedView: View {
     var body: some View {
         let ids = Hide.hiddenPeople()
         List {
-            if ids.isEmpty { Text(I18n.t("차단한 사람이 없습니다")).foregroundStyle(Sem.cur.muted) }
+            // 옛 openMuted — 사람마다 .fleet(.fname · .fsub 끝 6자리) · [다시 보기](.minib.blu) · 없으면 .mrnone
+            if ids.isEmpty { ONone(s: I18n.t("차단한 사람이 없습니다")).listRowBackground(Color.clear) }
             ForEach(ids, id: \.self) { id in
-                HStack {
-                    VStack(alignment: .leading) {
-                        Text(Hide.mutedName(id).isEmpty ? I18n.t("(이름 없음)") : Hide.mutedName(id)).fontWeight(.bold)
-                        Text(String(id.suffix(6))).font(.caption).foregroundStyle(Sem.cur.muted)
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(Hide.mutedName(id).isEmpty ? I18n.t("(이름 없음)") : Hide.mutedName(id)).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
+                        Text(String(id.suffix(6))).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
                     }
                     Spacer()
-                    Button(I18n.t("다시 보기")) { Hide.unmutePerson(id) }.buttonStyle(.mr)
+                    Button(I18n.t("다시 보기")) { Hide.unmutePerson(id) }.buttonStyle(MiniStyle(blu: true))
                 }
             }
         }

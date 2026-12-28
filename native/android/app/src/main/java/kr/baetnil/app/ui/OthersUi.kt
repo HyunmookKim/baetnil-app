@@ -316,14 +316,16 @@ fun HiddenBoats(onClose: () -> Unit) {
             if (ids.isEmpty()) NoneText(t("숨긴 배가 없습니다"))
             ids.forEach { id ->
                 val x = names[id]
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                // 옛 openHidden — .fleet(.fname · .fsub) · [다시 보기](.minib.blu)
+                val lk = lookOf(Store.theme.collectAsState().value)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text(x?.s("name") ?: t("불러오는 중…"), fontWeight = FontWeight.Bold)
-                        Text(t(x?.s("typeName") ?: ""), fontSize = 12.sp, color = LocalSem.current.muted)
+                        Text(x?.s("name") ?: t("불러오는 중…"), fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xDFE8F2, lk))
+                        Text(t(x?.s("typeName") ?: ""), Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8A97A8, lk))
                     }
-                    PlainButton({ Hide.unhideBoat(id) }) { Text(t("다시 보기")) }
+                    MiniBtn(t("다시 보기"), blu = true) { Hide.unhideBoat(id) }
                 }
-                HorizontalDivider()
+                Box(Modifier.fillMaxWidth().height(1.dp).background(OldColor.of(0x12283E, lk)))
             }
         }
     }
@@ -338,14 +340,16 @@ fun MutedPeople(onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             if (ids.isEmpty()) NoneText(t("차단한 사람이 없습니다"))
             ids.forEach { id ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                // 옛 openMuted — .fleet(.fname · .fsub 끝 6자리) · [다시 보기](.minib.blu)
+                val lk = lookOf(Store.theme.collectAsState().value)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text(Hide.mutedName(id).ifEmpty { t("(이름 없음)") }, fontWeight = FontWeight.Bold)
-                        Text(id.takeLast(6), fontSize = 12.sp, color = LocalSem.current.muted)
+                        Text(Hide.mutedName(id).ifEmpty { t("(이름 없음)") }, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xDFE8F2, lk))
+                        Text(id.takeLast(6), Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8A97A8, lk))
                     }
-                    PlainButton({ Hide.unmutePerson(id) }) { Text(t("다시 보기")) }
+                    MiniBtn(t("다시 보기"), blu = true) { Hide.unmutePerson(id) }
                 }
-                HorizontalDivider()
+                Box(Modifier.fillMaxWidth().height(1.dp).background(OldColor.of(0x12283E, lk)))
             }
         }
     }
