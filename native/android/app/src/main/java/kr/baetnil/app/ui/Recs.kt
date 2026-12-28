@@ -202,7 +202,8 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
                 item { VoySec("지난 항해") }
             }
             if (rows.isEmpty() && noHit.isNotEmpty()) item {
-                Text(t(noHit), Modifier.fillMaxWidth().padding(vertical = 18.dp), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(t(noHit), Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 26.dp, bottom = 12.dp), fontSize = 12.5.sp, lineHeight = 21.sp,
+                    textAlign = TextAlign.Center, color = OldColor.of(0x7C93A8, look))   // 옛 .mrnone
             }
             // 옛 .mrnone — 머리글이 없는 빈 화면(항해일지 · 연락처 · 문서)은 가운데 안내 한 줄뿐, 단추는 오른쪽 아래 + 하나
             else if (rows.isEmpty() && k.emptyTitle.isEmpty()) item {
@@ -479,8 +480,9 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                             })
                             // ★ 옛 앱 4.99 — 자리와 상관없는 사진은 지도 밑 「이 항해 사진」
                             val look = lookOf(Store.theme.collectAsState().value)
-                            Text(t("이 항해 사진"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(t("출발·도착·중간 기록에 넣지 않은 사진입니다"), fontSize = 14.sp, color = OldColor.of(0x7B8794, look))
+                            Secl(t("이 항해 사진"))      // 옛 .secl
+                            Text(t("출발·도착·중간 기록에 넣지 않은 사진입니다"), Modifier.padding(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 6.dp),
+                                fontSize = 12.sp, color = OldColor.of(0x7B8794, look))   // 옛 .mrm(padding 2 14 6)
                             VoyPhotoBox(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
                         }
                         // 옛 앱 기록 창 — 메모 밑 「사진」 줄 (정기점검 · 장비 · 정비수첩 · 리뷰 · 수리 · 문서)

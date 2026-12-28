@@ -215,17 +215,22 @@ private fun ByDay(rows: List<JsonObject>, seenAt: String, look: Look, draw: @Com
 @Composable
 private fun NewsTrBar(rows: List<JsonObject>) {
     Tr.ver.collectAsState().value
-    val sem = LocalSem.current
-    when (Tr.newsBar(rows)) {
-        "on" -> Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(t("자동 번역된 글입니다"), fontSize = 13.sp, color = sem.muted, modifier = Modifier.weight(1f))
-            PlainButton({ Tr.newsOff() }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("원문 보기"), fontSize = 13.sp) }
+    // 옛 .trbar{padding 8 14 · #8a97a8 · 12.5px · 아래 선 #12283e} · [원문 보기](.minib) · [번역 보기](.minib.blu)
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val kind = Tr.newsBar(rows)
+    if (kind !in setOf("on", "busy", "back")) return
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            when (kind) {
+                "on" -> {
+                    Text(t("자동 번역된 글입니다"), Modifier.weight(1f), fontSize = 12.5.sp, color = OldColor.of(0x8A97A8, lk))
+                    MiniBtn(t("원문 보기")) { Tr.newsOff() }
+                }
+                "busy" -> Text(t("번역하는 중…"), Modifier.weight(1f), fontSize = 12.5.sp, color = OldColor.of(0x8A97A8, lk))
+                else -> { Spacer(Modifier.weight(1f)); MiniBtn(t("번역 보기"), blu = true) { Tr.newsBack(rows) } }
+            }
         }
-        "busy" -> Text(t("번역하는 중…"), fontSize = 13.sp, color = sem.muted, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
-        "back" -> Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
-            PlainButton({ Tr.newsBack(rows) }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("번역 보기"), fontSize = 13.sp, color = MaterialTheme.colorScheme.primary) }
-        }
-        else -> {}
+        Box(Modifier.fillMaxWidth().height(1.dp).background(OldColor.of(0x12283E, lk)))
     }
 }
 // 관 자료 한 줄 (옛 앱 krRow)

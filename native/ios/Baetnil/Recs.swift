@@ -211,7 +211,8 @@ struct RecScreen: View {
                     VoySec(s: "지난 항해")
                 }
                 if rows.isEmpty && !noHit.isEmpty {
-                    Text(I18n.t(noHit)).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 12)
+                    Text(I18n.t(noHit)).font(.bt(size: 12.5)).lineSpacing(8).multilineTextAlignment(.center).foregroundStyle(OldColor.of(0x7C93A8, st.theme))   // 옛 .mrnone
+                        .frame(maxWidth: .infinity).padding(.top, 26).padding(.bottom, 12)
                 } else if rows.isEmpty && k.emptyTitle.isEmpty {
                     // 옛 .mrnone — 머리글이 없는 빈 화면(항해일지 · 연락처 · 문서)은 가운데 안내 한 줄뿐, 단추는 오른쪽 아래 + 하나
                     // 옛 마지막 .mrnone{#7C93A8; 12.5px; 가운데; margin-top 26; line-height 1.7}
@@ -224,7 +225,8 @@ struct RecScreen: View {
                 if let sf = sections {
                     ForEach(sf(rows)) { sec in
                         if !sec.name.isEmpty { RecSecHead(sec: sec) }
-                        if !sec.note.isEmpty { Text(I18n.t(sec.note)).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 12) }
+                        if !sec.note.isEmpty { Text(I18n.t(sec.note)).font(.bt(size: 12.5)).lineSpacing(8).multilineTextAlignment(.center)   // 옛 .mrnone
+                            .foregroundStyle(OldColor.of(0x7C93A8, st.theme)).frame(maxWidth: .infinity).padding(.top, 26).padding(.bottom, 12) }
                         ForEach(sec.rows) { o in row(o) }
                     }
                 } else {
@@ -511,8 +513,9 @@ struct RecEditView: View {
                         VoyageMap(o: Trk.withLive(o), onLine: locked ? nil : { la, lo, tm in voyLogAt(la, lo, tm) }).id("trkMap")
                         // ★ 옛 앱 4.99 — 자리와 상관없는 사진은 지도 밑 「이 항해 사진」
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(I18n.t("이 항해 사진")).fontWeight(.bold).foregroundStyle(Sem.cur.muted)
-                            Text(I18n.t("출발·도착·중간 기록에 넣지 않은 사진입니다")).font(.subheadline).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme))
+                            Secl(text: I18n.t("이 항해 사진"))      // 옛 .secl
+                            Text(I18n.t("출발·도착·중간 기록에 넣지 않은 사진입니다")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme))   // 옛 .mrm(padding 2 14 6)
+                                .padding(.horizontal, 14).padding(.top, 2 - 6).padding(.bottom, 6 - 6)
                             VoyPhotoBox(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
                         }
                     }
