@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #757
+결과: failure
+커밋: fcefa78 구글 플레이 5.74 심사 보내기 (안드로이드 15·14·13 검사 실패 0)
+시작: 2026-12-28T16:29:09Z · 끝: 2026-12-28T16:50:14Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52337095762
+
+── 작업: build → cancelled
+
