@@ -1,5 +1,16 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -154,6 +165,7 @@ object Bridge {
 private fun f2(v: Double): String = "%.2f".format(java.util.Locale.ROOT, v).let { if (I18n.lang() == "ru") it.replace('.', ',') else it }
 
 // 옛 bridgeCard — 해도 높이 + 통과 시각 → 통과 높이 숫자
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?, locked: Boolean, onSpec: () -> Unit) {
     val c = LocalContext.current
@@ -174,20 +186,35 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
     val quickClr = quick.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
     val good = OldColor.of(0x5FB894, look); val warn = OldColor.of(0xD9AE63, look); val bad = OldColor.of(0xE4756A, look)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(t("다리 통과높이"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-            if (cur != null) Text(t("기준") + " " + cur.first.name + " " + f2(cur.first.hat) + (if (cur.second) t("(자동)") else ""), fontSize = 13.sp, color = muted)
-            PlainButton({ hatOpen = true }) { Text(t("지역")) }
+    val th = OldColor.of(0xF1F7FC, look); val tm = OldColor.of(0x8AA0B4, look)
+    val qb = OldColor.of(0xC4C8CD, look); val qc = OldColor.of(0x84898F, look); val qs = OldColor.of(0x9BA1A9, look); val mrm = OldColor.of(0x8098AD, look)
+    // 옛 .wxtide — 유리 칸 rgba(9,24,39,.55) · 모서리 16 · 안쪽 13 14 8
+    Column(Modifier.fillMaxWidth().background(OldColor.of(0x091827, 0.55, look), RoundedCornerShape(16.dp)).padding(start = 14.dp, end = 14.dp, top = 13.dp, bottom = 8.dp)) {
+        // 옛 .wxtidetop — b 「다리 통과높이」(14 · 500 · var(--th)) · span(11px var(--tm)) 「기준 <b>이름 값</b>(자동)」 [지역](.mrbtn)
+        FlowRow(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.Start), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(t("다리 통과높이"), Modifier.weight(1f).align(Alignment.CenterVertically), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = th)
+            Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (cur != null) Text(buildAnnotatedString {
+                    withStyle(SpanStyle(fontSize = 11.sp, color = tm)) { append(t("기준") + " ") }
+                    withStyle(SpanStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = th)) { append(cur.first.name + " " + f2(cur.first.hat)) }
+                    if (cur.second) withStyle(SpanStyle(fontSize = 11.sp, color = tm)) { append(t("(자동)")) }
+                })
+                PlainButton({ hatOpen = true }) { Text(t("지역")) }
+            }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("해도 높이"), Modifier.width(80.dp))
-            OutlinedTextField(quick, { quick = it }, Modifier.width(120.dp), singleLine = true, placeholder = { Text("20.0") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            Text("m")
+        // 옛 .qrow — 13px #C4C8CD · 칸(폭 80 · #181B1F · 선 #2B2F35 · 모서리 10 · 750 가운데) · 위 4 아래 8
+        Row(Modifier.padding(top = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(t("해도 높이"), fontSize = 13.sp, color = qb)
+            androidx.compose.foundation.text.BasicTextField(quick, { quick = it }, Modifier.width(80.dp).background(OldColor.of(0x181B1F, look), RoundedCornerShape(10.dp))
+                .border(1.dp, OldColor.of(0x2B2F35, look), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 8.dp), singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                textStyle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, color = OldColor.of(0xF2F3F5, look)),   // 칸 글은 16 이상
+                cursorBrush = SolidColor(th),
+                decorationBox = { inner -> Box(contentAlignment = Alignment.Center) { if (quick.isEmpty()) Text("20.0", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(0x7C93A8, look)); inner() } })
+            Text("m", fontSize = 13.sp, color = qb)
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(t("통과 시각"), Modifier.width(80.dp))
+        Row(Modifier.padding(top = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(t("통과 시각"), fontSize = 13.sp, color = qb)
             val dt = Instant.ofEpochMilli(bt).atZone(ZoneId.systemDefault())
             PlainButton({
                 android.app.DatePickerDialog(c, { _, y, m, d ->
@@ -198,18 +225,26 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
                 val p = v.split(":"); val h = p.getOrNull(0)?.toIntOrNull(); val mi = p.getOrNull(1)?.toIntOrNull()
                 if (h != null && mi != null) bridgeT = dt.withHour(h.coerceIn(0, 23)).withMinute(mi.coerceIn(0, 59)).toInstant().toEpochMilli()
             }
+            // 옛 .mrbtn.edt2
             if (!locked) PlainButton({ bridgeT = System.currentTimeMillis() }) { Text(t("지금")) }
         }
-        // 결과 (옛 bridgeResult)
+        // 옛 bridgeResult — .qres(유리 칸 · 모서리 14 · 안쪽 12 14 · 가운데 · 위 10 아래 12)
+        //   .qbig 34 · 850 · -.02em (i 17 · 700) · .qsub 12 #9BA1A9 위 6 (b 800) · .qsub2 10.5 #8AA0B4 위 4
         if (quickClr != null && !(ad > 0)) {
-            Text(Rich.safe(t("배 높이(공기흘수)를 먼저 입력해 주세요. 아래 <b>변경</b>에서 안테나 끝까지의 실측값을 입력합니다.")) ,color = warn, fontSize = 13.sp)
-            Text(t("입력하지 않으면 통과 여부를 계산할 수 없습니다."), color = warn, fontSize = 13.sp)
+            QRes(look) {
+                Text(Rich.safe(t("배 높이(공기흘수)를 먼저 입력해 주세요. 아래 <b>변경</b>에서 안테나 끝까지의 실측값을 입력합니다.")), color = warn, fontSize = 12.sp, textAlign = TextAlign.Center)
+                Text(t("입력하지 않으면 통과 여부를 계산할 수 없습니다."), color = warn, fontSize = 12.sp, textAlign = TextAlign.Center)
+            }
         } else if (quickClr != null && src != null && (src.est || (src.hc && !src.safe))) {
             // ★ 5.0 — 참고용 물때에는 기본수준면이 없다. 여기서 숫자를 내면 그것을 믿고 배가 들어간다
             // ★ 5.2 — 조화상수 물때에는 기준면이 있지만, 관측소가 멀면 그 기준면도 이 자리 것이 아니다
-            Text(if (src.est) t("이 위치는 참고용 물때라 다리 통과를 계산하지 않습니다.") else if (src.model) t("조석 모형으로 계산한 물때라 다리 통과를 계산하지 않습니다.")
-                else I18n.tsub("가장 가까운 조위관측소가 {km}km 떨어져 있어 다리 통과를 계산하지 않습니다.", mapOf("km" to Math.round(src.dist ?: 0.0).toString())), color = warn, fontSize = 13.sp)
-            Text(t(if (src.model) "만조·간조를 직접 입력하시면 계산해 드립니다." else "참고용 물때에는 기본수준면이 없습니다. 만조·간조를 직접 입력하시면 계산해 드립니다."), color = warn, fontSize = 13.sp)
+            QRes(look) {
+                Text(if (src.est) t("이 위치는 참고용 물때라 다리 통과를 계산하지 않습니다.") else if (src.model) t("조석 모형으로 계산한 물때라 다리 통과를 계산하지 않습니다.")
+                    else I18n.tsub("가장 가까운 조위관측소가 {km}km 떨어져 있어 다리 통과를 계산하지 않습니다.", mapOf("km" to Math.round(src.dist ?: 0.0).toString())),
+                    color = warn, fontSize = 12.sp, textAlign = TextAlign.Center)
+                Text(t(if (src.model) "만조·간조를 직접 입력하시면 계산해 드립니다." else "참고용 물때에는 기본수준면이 없습니다. 만조·간조를 직접 입력하시면 계산해 드립니다."),
+                    color = warn, fontSize = 12.sp, textAlign = TextAlign.Center)
+            }
         } else if (quickClr != null && src != null && cur != null) {
             val tv = tideAt(bt, src.pts)
             if (tv != null) {
@@ -219,40 +254,48 @@ fun BridgeCard(place: WxPlace, src: Bridge.Src?, defTs: Long, boat: JsonObject?,
                 val m = clr - ad
                 val col = if (m >= mg) good else if (m >= 0) warn else bad
                 val verdict = t(if (m >= mg) "통과 가능" else if (m >= 0) "여유 부족 · 위험" else "통과 불가")
-                Row(verticalAlignment = Alignment.Bottom) { Text(f2(clr), color = col, fontSize = 30.sp, fontWeight = FontWeight.Bold); Text("m", color = col) }
-                Text(I18n.tsub("해당 시각 조위 {t}cm · 배 높이 {h}m", mapOf("t" to Math.round(tv * 100).toString(), "h" to f2(ad))) +
-                    " · " + t("여유") + " " + f2(m) + "m — " + verdict, fontSize = 13.sp, color = col)
-                Text("%.1f + (%s − %s)".format(java.util.Locale.ROOT, quickClr, f2(cur.first.hat), f2(tv)) + (if (pad > 0) " − " + "%.1f".format(java.util.Locale.ROOT, pad) else "") + " = " + f2(clr), fontSize = 12.sp, color = muted)
-                if (pad > 0) Text(I18n.tsub("조석 모형 값이라 {m}m 더 낮게 잡았습니다", mapOf("m" to "%.1f".format(java.util.Locale.ROOT, pad))), fontSize = 12.sp, color = muted)
-            } else Text(t("해당 시각의 조위 자료가 없습니다 (물때 제공 범위를 벗어남)"), fontSize = 13.sp)
+                QRes(look) {
+                    Text(buildAnnotatedString {
+                        withStyle(SpanStyle(fontSize = 34.sp, fontWeight = FontWeight.Black, letterSpacing = (-0.02 * 34).sp)) { append(if (I18n.lang() == "ru") f2(clr).replace('.', ',') else f2(clr)) }
+                        withStyle(SpanStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold)) { append(Oth.uSym("m")) }
+                    }, color = col, lineHeight = (34 * 1.1).sp)
+                    Text(buildAnnotatedString {
+                        withStyle(SpanStyle(color = qs)) { append(I18n.tsub("해당 시각 조위 {t}cm · 배 높이 {h}m", mapOf("t" to Math.round(tv * 100).toString(), "h" to f2(ad))) + " · " + t("여유") + " ") }
+                        withStyle(SpanStyle(color = col, fontWeight = FontWeight.ExtraBold)) { append(Oth.nU(f2(m), "m")) }
+                        withStyle(SpanStyle(color = qs)) { append(" — ") }
+                        withStyle(SpanStyle(color = col, fontWeight = FontWeight.ExtraBold)) { append(verdict) }
+                    }, fontSize = 12.sp, textAlign = TextAlign.Center)
+                    Text("%.1f + (%s − %s)".format(java.util.Locale.ROOT, quickClr, f2(cur.first.hat), f2(tv)) + (if (pad > 0) " − " + "%.1f".format(java.util.Locale.ROOT, pad) else "") + " = " + f2(clr),
+                        fontSize = 10.5.sp, color = tm, textAlign = TextAlign.Center)
+                    if (pad > 0) Text(I18n.tsub("조석 모형 값이라 {m}m 더 낮게 잡았습니다", mapOf("m" to "%.1f".format(java.util.Locale.ROOT, pad))), fontSize = 10.5.sp, color = tm, textAlign = TextAlign.Center)
+                }
+            } else QRes(look) { Text(t("해당 시각의 조위 자료가 없습니다 (물때 제공 범위를 벗어남)"), fontSize = 12.sp, color = qs, textAlign = TextAlign.Center) }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(t("배 높이") + " " + (if (ad > 0) f2(ad) + "m" else t("미입력")), fontSize = 13.sp)
+        // 옛 .qcfg — 11.5px #84898F · b #C4C8CD · 사이 6
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(buildAnnotatedString { withStyle(SpanStyle(color = qc)) { append(t("배 높이") + " ") }
+                withStyle(SpanStyle(color = qb, fontWeight = FontWeight.Bold)) { append(if (ad > 0) Oth.nU(f2(ad), "m") else t("미입력")) } }, Modifier.align(Alignment.CenterVertically), fontSize = 11.5.sp)
             if (!locked && boat != null) PlainButton(onSpec) { Text(t("변경")) }
-            Text(t("· 여유") + " " + "%.1f".format(java.util.Locale.ROOT, mg) + "m", fontSize = 13.sp)
+            Text(buildAnnotatedString { withStyle(SpanStyle(color = qc)) { append(t("· 여유")) }
+                withStyle(SpanStyle(color = qb, fontWeight = FontWeight.Bold)) { append("%.1f".format(java.util.Locale.ROOT, mg) + "m") } }, Modifier.align(Alignment.CenterVertically), fontSize = 11.5.sp)
             if (!locked && boat != null) PlainButton(onSpec) { Text(t("변경")) }
         }
-        when {
-            src == null -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(t("물때 자료가 아직 없습니다. 만조·간조를 직접 입력할 수도 있습니다."), Modifier.weight(1f), fontSize = 12.sp, color = muted)
-                if (!locked) PlainButton({ tideOpen = true }) { Text(t("직접 입력")) }
-            }
-            src.manual -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(t("직접 입력한 만조·간조 사용 중"), Modifier.weight(1f), fontSize = 12.sp, color = muted)
-                if (!locked) PlainButton({ tideOpen = true }) { Text(t("수정")) }
-            }
-            src.est -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(t("참고용 물때를 사용하고 있습니다. 정확한 값을 아시면 직접 입력해 주세요. 입력한 값을 사용합니다."), Modifier.weight(1f), fontSize = 12.sp, color = muted)
-                if (!locked) PlainButton({ tideOpen = true }) { Text(t("직접 입력")) }
-            }
-            src.hc -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(I18n.tsub(if (src.model) "위성 조석 모형(EOT20)의 {spot} 부근({km}km) 조화상수로 계산한 물때입니다." else "{spot} 조위관측소({km}km)의 조화상수로 계산한 물때입니다.",
-                    mapOf("spot" to Names.nameFor(src.name), "km" to Math.round(src.dist ?: 0.0).toString())), Modifier.weight(1f), fontSize = 12.sp, color = muted)
-                if (!locked) PlainButton({ tideOpen = true }) { Text(t("직접 입력")) }
-            }
-            else -> {}
+        // 옛 .mrm(12px #8098AD · 위 7) 물때 출처 + [직접 입력] · [수정](.mrbtn.edt)
+        val srcTxt: Pair<String, String>? = when {
+            src == null -> t("물때 자료가 아직 없습니다. 만조·간조를 직접 입력할 수도 있습니다.") to "직접 입력"
+            src.manual -> t("직접 입력한 만조·간조 사용 중") to "수정"
+            src.est -> t("참고용 물때를 사용하고 있습니다. 정확한 값을 아시면 직접 입력해 주세요. 입력한 값을 사용합니다.") to "직접 입력"
+            src.hc -> I18n.tsub(if (src.model) "위성 조석 모형(EOT20)의 {spot} 부근({km}km) 조화상수로 계산한 물때입니다." else "{spot} 조위관측소({km}km)의 조화상수로 계산한 물때입니다.",
+                    mapOf("spot" to Names.nameFor(src.name), "km" to Math.round(src.dist ?: 0.0).toString())) to "직접 입력"
+            else -> null
         }
-    } }
+        srcTxt?.let { (txt, btn) ->
+            FlowRow(Modifier.padding(top = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(txt, Modifier.align(Alignment.CenterVertically), fontSize = 12.sp, color = mrm)
+                if (!locked) PlainButton({ tideOpen = true }) { Text(t(btn)) }
+            }
+        }
+    }
     if (hatOpen) HatPanel(place, locked) { hatOpen = false }
     if (tideOpen) TideInput { tideOpen = false }
 }
@@ -387,4 +430,11 @@ fun HcNote(src: Bridge.Src?) {
         mapOf("spot" to Names.nameFor(src.name), "km" to km))), fontSize = 12.sp, color = muted)
     Text(if (src.model) t("조석 모형") + " — EOT20 (Hart-Davis et al. 2021 · DGFI-TUM · SEANOE, CC BY 4.0)"
         else t("조위 조화상수") + " — Neaps tide database (NOAA · TICON-4, CC BY 4.0)", fontSize = 11.sp, color = muted)
+}
+
+// 옛 .qres 상자
+@Composable
+private fun QRes(look: Look, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.padding(top = 10.dp, bottom = 12.dp).fillMaxWidth().background(OldColor.of(0x091827, 0.55, look), RoundedCornerShape(14.dp))
+        .padding(horizontal = 14.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
 }

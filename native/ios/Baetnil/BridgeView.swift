@@ -169,54 +169,61 @@ struct BridgeCard: View {
         let bt = bridgeT ?? Date(timeIntervalSince1970: defTs / 1000)
         let quickClr = Double(quick.replacingOccurrences(of: ",", with: ".")).flatMap { $0 > 0 ? $0 : nil }
         let good = OldColor.of(0x5FB894, look), warn = OldColor.of(0xD9AE63, look), bad = OldColor.of(0xE4756A, look)
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(I18n.t("다리 통과높이")).bold().frame(maxWidth: .infinity, alignment: .leading)
-                if let cur { Text(curLine(cur)).font(.footnote).foregroundStyle(.secondary) }
-                Button(I18n.t("지역")) { hatOpen = true }.buttonStyle(.mr)
-            }
+        let mrm = OldColor.of(0x8098AD, look), qc = OldColor.of(0x84898F, look), qb = OldColor.of(0xC4C8CD, look)
+        // 옛 .wxtide — 유리 칸 rgba(9,24,39,.55) · 모서리 16 · 안쪽 13 14 8
+        return VStack(alignment: .leading, spacing: 0) {
+            // 옛 .wxtidetop — b 「다리 통과높이」(14 · 500 · var(--th)) · span(11px var(--tm)) 「기준 <b>이름 값</b>(자동)」 [지역](.mrbtn)
+            FlowWrap(spacing: 6) {
+                Text(I18n.t("다리 통과높이")).font(.bt(size: 14, weight: .medium)).foregroundStyle(OldColor.of(0xF1F7FC, look))
+                HStack(spacing: 6) {
+                    if let cur {
+                        (Text(I18n.t("기준") + " ").font(.bt(size: 11)).foregroundColor(OldColor.of(0x8AA0B4, look))
+                         + Text(cur.0.name + " " + f2(cur.0.hat)).font(.bt(size: 14, weight: .medium)).foregroundColor(OldColor.of(0xF1F7FC, look))
+                         + Text(cur.1 ? I18n.t("(자동)") : "").font(.bt(size: 11)).foregroundColor(OldColor.of(0x8AA0B4, look)))
+                    }
+                    Button(I18n.t("지역")) { hatOpen = true }.buttonStyle(.mr)
+                }
+            }.padding(.bottom, 6)
+            // 옛 .qrow — 13px #C4C8CD · 칸(폭 80 · #181B1F · 선 #2B2F35 · 모서리 10 · 750 가운데) · 위 4 아래 8
             HStack(spacing: 8) {
-                Text(I18n.t("해도 높이")).frame(width: 80, alignment: .leading)
-                TextField("20.0", text: $quick).keyboardType(.decimalPad).font(.bt(size: 16)).textFieldStyle(.oldBox).frame(width: 120)
-                Text("m")
-            }
-            HStack(spacing: 6) {
-                Text(I18n.t("통과 시각")).frame(width: 80, alignment: .leading)
+                Text(I18n.t("해도 높이")).font(.bt(size: 13)).foregroundStyle(qb)
+                TextField("20.0", text: $quick).keyboardType(.decimalPad)
+                    .font(.bt(size: 16, weight: .heavy)).multilineTextAlignment(.center).foregroundStyle(OldColor.of(0xF2F3F5, look))   // 칸 글은 16 이상
+                    .padding(.horizontal, 10).padding(.vertical, 8).frame(width: 80)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(OldColor.of(0x181B1F, look)))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(OldColor.of(0x2B2F35, look), lineWidth: 1))
+                Text("m").font(.bt(size: 13)).foregroundStyle(qb)
+            }.padding(.top, 4).padding(.bottom, 8)
+            HStack(spacing: 8) {
+                Text(I18n.t("통과 시각")).font(.bt(size: 13)).foregroundStyle(qb)
                 DatePicker("", selection: Binding(get: { bt }, set: { bridgeT = $0 }), displayedComponents: [.date, .hourAndMinute]).labelsHidden()
+                // 옛 .mrbtn.edt2
                 if !locked { Button(I18n.t("지금")) { bridgeT = Date() }.buttonStyle(.mr) }
-            }
+            }.padding(.top, 4).padding(.bottom, 8)
             result(quickClr, cur, ad, mg, bt, good, warn, bad)
-            HStack(spacing: 4) {
-                Text(I18n.t("배 높이") + " " + (ad > 0 ? f2(ad) + "m" : I18n.t("미입력"))).font(.footnote)
+            // 옛 .qcfg — 11.5px #84898F · b #C4C8CD · 사이 6
+            FlowWrap(spacing: 6) {
+                (Text(I18n.t("배 높이") + " ").foregroundColor(qc) + Text(ad > 0 ? Oth.nU(f2(ad), "m") : I18n.t("미입력")).bold().foregroundColor(qb)).font(.bt(size: 11.5))
                 if !locked && boat != nil { Button(I18n.t("변경"), action: onSpec).buttonStyle(.mr) }
-                Text(I18n.t("· 여유") + " " + String(format: "%.1f", mg) + "m").font(.footnote)
+                (Text(I18n.t("· 여유")).foregroundColor(qc) + Text(String(format: "%.1f", mg) + "m").bold().foregroundColor(qb)).font(.bt(size: 11.5))
                 if !locked && boat != nil { Button(I18n.t("변경"), action: onSpec).buttonStyle(.mr) }
             }
-            if src == nil {
-                HStack {
-                    Text(I18n.t("물때 자료가 아직 없습니다. 만조·간조를 직접 입력할 수도 있습니다.")).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                    if !locked { Button(I18n.t("직접 입력")) { tideOpen = true }.buttonStyle(.mr) }
+            // 옛 .mrm(12px #8098AD · 위 7) 물때 출처 + [직접 입력] · [수정](.mrbtn.edt)
+            Group {
+                if src == nil {
+                    srcRow(I18n.t("물때 자료가 아직 없습니다. 만조·간조를 직접 입력할 수도 있습니다."), "직접 입력", mrm)
+                } else if src?.manual == true {
+                    srcRow(I18n.t("직접 입력한 만조·간조 사용 중"), "수정", mrm)
+                } else if src?.est == true {
+                    srcRow(I18n.t("참고용 물때를 사용하고 있습니다. 정확한 값을 아시면 직접 입력해 주세요. 입력한 값을 사용합니다."), "직접 입력", mrm)
+                } else if let s = src, s.hc {
+                    srcRow(I18n.tsub(s.model ? "위성 조석 모형(EOT20)의 {spot} 부근({km}km) 조화상수로 계산한 물때입니다." : "{spot} 조위관측소({km}km)의 조화상수로 계산한 물때입니다.",
+                                     ["spot": Names.nameFor(s.name), "km": String(Int((s.dist ?? 0).rounded()))]), "직접 입력", mrm)
                 }
-            } else if src?.manual == true {
-                HStack {
-                    Text(I18n.t("직접 입력한 만조·간조 사용 중")).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                    if !locked { Button(I18n.t("수정")) { tideOpen = true }.buttonStyle(.mr) }
-                }
-            } else if src?.est == true {
-                HStack {
-                    Text(I18n.t("참고용 물때를 사용하고 있습니다. 정확한 값을 아시면 직접 입력해 주세요. 입력한 값을 사용합니다.")).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                    if !locked { Button(I18n.t("직접 입력")) { tideOpen = true }.buttonStyle(.mr) }
-                }
-            } else if let s = src, s.hc {
-                HStack {
-                    Text(I18n.tsub(s.model ? "위성 조석 모형(EOT20)의 {spot} 부근({km}km) 조화상수로 계산한 물때입니다." : "{spot} 조위관측소({km}km)의 조화상수로 계산한 물때입니다.",
-                                   ["spot": Names.nameFor(s.name), "km": String(Int((s.dist ?? 0).rounded()))]))
-                        .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                    if !locked { Button(I18n.t("직접 입력")) { tideOpen = true }.buttonStyle(.mr) }
-                }
-            }
+            }.padding(.top, 7)
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
+        .padding(.horizontal, 14).padding(.top, 13).padding(.bottom, 8).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16).fill(OldColor.of(0x091827, 0.55, look)))
         .sheet(isPresented: $hatOpen) { HatPanel(place: place, locked: locked) }
         .sheet(isPresented: $tideOpen) { TideInputSheet() }
     }
@@ -229,13 +236,6 @@ struct BridgeCard: View {
         if cur.1 { s += I18n.t("(자동)") }
         return s
     }
-    private func resLine(_ tv: Double, _ ad: Double, _ m: Double, _ verdict: String) -> String {
-        var s: String = I18n.tsub("해당 시각 조위 {t}cm · 배 높이 {h}m", ["t": String(Int((tv * 100).rounded())), "h": f2(ad)])
-        s += " · " + I18n.t("여유")
-        s += " " + f2(m) + "m"
-        s += " — " + verdict
-        return s
-    }
     private func sumLine(_ q: Double, _ hat: Double, _ tv: Double, _ pad: Double, _ clr: Double) -> String {
         var s: String = String(format: "%.1f", q)
         s += " + (" + f2(hat)
@@ -245,18 +245,44 @@ struct BridgeCard: View {
         return s
     }
     // 옛 bridgeResult
+    // 옛 .qsub — 「해당 시각 조위 … · 여유 <b>m</b> — <b>판정</b>」 (글자 잇기는 줄마다 나눈다 — 맥 셈틀 시간)
+    private func qsubLine(_ tv: Double, _ ad: Double, _ m: Double, _ verdict: String, _ qs: Color, _ col: Color) -> Text {
+        var head: String = I18n.tsub("해당 시각 조위 {t}cm · 배 높이 {h}m", ["t": String(Int((tv * 100).rounded())), "h": f2(ad)])
+        head += " · " + I18n.t("여유") + " "
+        var out: Text = Text(head).foregroundColor(qs)
+        out = out + Text(Oth.nU(f2(m), "m")).fontWeight(.heavy).foregroundColor(col)
+        out = out + Text(" — ").foregroundColor(qs)
+        out = out + Text(verdict).fontWeight(.heavy).foregroundColor(col)
+        return out
+    }
+    // 옛 .mrm 한 줄 + [직접 입력/수정](.mrbtn.edt)
+    private func srcRow(_ txt: String, _ btn: String, _ c: Color) -> some View {
+        FlowWrap(spacing: 6) {
+            Text(txt).font(.bt(size: 12)).foregroundStyle(c)
+            if !locked { Button(I18n.t(btn)) { tideOpen = true }.buttonStyle(.mr) }
+        }
+    }
+    // 옛 bridgeResult — .qres(유리 칸 · 모서리 14 · 안쪽 12 14 · 가운데 · 위 10 아래 12)
+    //   .qbig 34 · 850 · -.02em (i 17 · 700) · .qsub 12 #9BA1A9 위 6 (b 800) · .qsub2 10.5 #8AA0B4 위 4
     @ViewBuilder private func result(_ quickClr: Double?, _ cur: (Bridge.Hat, Bool)?, _ ad: Double, _ mg: Double, _ bt: Date, _ good: Color, _ warn: Color, _ bad: Color) -> some View {
+        let look = Store.shared.theme
+        let qs = OldColor.of(0x9BA1A9, look), q2 = OldColor.of(0x8AA0B4, look)
         if quickClr != nil && !(ad > 0) {
-            Text(Rich.safe(I18n.t("배 높이(공기흘수)를 먼저 입력해 주세요. 아래 <b>변경</b>에서 안테나 끝까지의 실측값을 입력합니다."), nil)).font(.footnote).foregroundStyle(warn)
-            Text(I18n.t("입력하지 않으면 통과 여부를 계산할 수 없습니다.")).font(.footnote).foregroundStyle(warn)
+            QRes {
+                Text(Rich.safe(I18n.t("배 높이(공기흘수)를 먼저 입력해 주세요. 아래 <b>변경</b>에서 안테나 끝까지의 실측값을 입력합니다."), nil)).font(.bt(size: 12)).foregroundStyle(warn)
+                Text(I18n.t("입력하지 않으면 통과 여부를 계산할 수 없습니다.")).font(.bt(size: 12)).foregroundStyle(warn)
+            }
         } else if quickClr != nil, let src, src.est || (src.hc && !src.safe) {
             // ★ 5.0 — 참고용 물때에는 기본수준면이 없다. 여기서 숫자를 내면 그것을 믿고 배가 들어간다
             // ★ 5.2 — 조화상수 물때에는 기준면이 있지만, 관측소가 멀면 그 기준면도 이 자리 것이 아니다
-            Text(src.est ? I18n.t("이 위치는 참고용 물때라 다리 통과를 계산하지 않습니다.")
-                 : src.model ? I18n.t("조석 모형으로 계산한 물때라 다리 통과를 계산하지 않습니다.")
-                 : I18n.tsub("가장 가까운 조위관측소가 {km}km 떨어져 있어 다리 통과를 계산하지 않습니다.", ["km": String(Int((src.dist ?? 0).rounded()))]))
-                .font(.footnote).foregroundStyle(warn)
-            Text(I18n.t(src.model ? "만조·간조를 직접 입력하시면 계산해 드립니다." : "참고용 물때에는 기본수준면이 없습니다. 만조·간조를 직접 입력하시면 계산해 드립니다.")).font(.footnote).foregroundStyle(warn)
+            QRes {
+                Text(src.est ? I18n.t("이 위치는 참고용 물때라 다리 통과를 계산하지 않습니다.")
+                     : src.model ? I18n.t("조석 모형으로 계산한 물때라 다리 통과를 계산하지 않습니다.")
+                     : I18n.tsub("가장 가까운 조위관측소가 {km}km 떨어져 있어 다리 통과를 계산하지 않습니다.", ["km": String(Int((src.dist ?? 0).rounded()))]))
+                    .font(.bt(size: 12)).foregroundStyle(warn)
+                Text(I18n.t(src.model ? "만조·간조를 직접 입력하시면 계산해 드립니다." : "참고용 물때에는 기본수준면이 없습니다. 만조·간조를 직접 입력하시면 계산해 드립니다."))
+                    .font(.bt(size: 12)).foregroundStyle(warn)
+            }
         } else if let q = quickClr, let src, let cur {
             if let tv = Wx.tideAt(bt.timeIntervalSince1970 * 1000, src.pts) {
                 // ★ 5.10 — 조석 모형 값이면 통과 높이를 여유(pad)만큼 낮게 잡는다 (안전한 쪽)
@@ -265,15 +291,28 @@ struct BridgeCard: View {
                 let m = clr - ad
                 let col = m >= mg ? good : m >= 0 ? warn : bad
                 let verdict = I18n.t(m >= mg ? "통과 가능" : m >= 0 ? "여유 부족 · 위험" : "통과 불가")
-                HStack(alignment: .lastTextBaseline, spacing: 2) { Text(f2(clr)).font(.bt(size: 30, weight: .bold)).foregroundStyle(col); Text("m").foregroundStyle(col) }
-                Text(resLine(tv, ad, m, verdict))
-                    .font(.footnote).foregroundStyle(col)
-                Text(sumLine(q, cur.0.hat, tv, pad, clr)).font(.caption).foregroundStyle(.secondary)
-                if pad > 0 { Text(I18n.tsub("조석 모형 값이라 {m}m 더 낮게 잡았습니다", ["m": String(format: "%.1f", pad)])).font(.caption).foregroundStyle(.secondary) }
+                QRes {
+                    (Text(I18n.lang() == "ru" ? f2(clr).replacingOccurrences(of: ".", with: ",") : f2(clr)).font(.bt(size: 34, weight: .black)).kerning(-0.02 * 34)
+                     + Text(Oth.uSym("m")).font(.bt(size: 17, weight: .bold))).foregroundStyle(col)
+                    qsubLine(tv, ad, m, verdict, qs, col).font(.bt(size: 12))
+                    Text(sumLine(q, cur.0.hat, tv, pad, clr)).font(.bt(size: 10.5)).monospacedDigit().foregroundStyle(q2).padding(.top, 4 - 6)
+                    if pad > 0 { Text(I18n.tsub("조석 모형 값이라 {m}m 더 낮게 잡았습니다", ["m": String(format: "%.1f", pad)])).font(.bt(size: 10.5)).foregroundStyle(q2).padding(.top, 4 - 6) }
+                }
             } else {
-                Text(I18n.t("해당 시각의 조위 자료가 없습니다 (물때 제공 범위를 벗어남)")).font(.footnote)
+                QRes { Text(I18n.t("해당 시각의 조위 자료가 없습니다 (물때 제공 범위를 벗어남)")).font(.bt(size: 12)).foregroundStyle(qs) }
             }
         }
+    }
+}
+
+// 옛 .qres 상자
+private struct QRes<C: View>: View {
+    @ViewBuilder let c: () -> C
+    var body: some View {
+        VStack(spacing: 6) { c() }.multilineTextAlignment(.center)
+            .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 14).fill(OldColor.of(0x091827, 0.55, Store.shared.theme)))
+            .padding(.top, 10).padding(.bottom, 12)
     }
 }
 
