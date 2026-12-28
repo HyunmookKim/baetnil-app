@@ -158,12 +158,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-      - name: 인증서 보관함 (한 번 만든 배포 인증서를 다시 쓴다)
-        uses: actions/cache@v4
-        with:
-          path: certs
-          key: ios-dist-cert-v1
-
       - name: 애플 열쇠 놓기
         env:
           S_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -204,146 +198,16 @@ jobs:
           echo "ASC_KEY_ID_OK=${KEY_ID}" >> "$GITHUB_ENV"
           echo "ASC_KEY_PATH=${DEST}"    >> "$GITHUB_ENV"
 
-      - name: 배포용 인증서·프로파일 받아 오기
+      # ★ 2026-12-28 — 보관본 · 서명 · 확인 · 올리기는 ci/ios-release-sign.sh 가 한다(애플 클라우드 서명).
+      #   인증서를 깃허브 캐시에 두던 방식은 캐시가 지워질 때마다 인증서 한도에 걸려 멈췄다(#49 · #52 · #56).
+      - name: 보관본 만들기 · 애플 클라우드 서명 · 애플로 올리기
         env:
+          VERSION: ${{ inputs.marketing_version }}
+          BUILD_NO: ${{ github.run_number }}
+          UPLOAD: ${{ inputs.upload }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          FASTLANE_SKIP_UPDATE_CHECK: '1'
-          FASTLANE_HIDE_CHANGELOG: '1'
-          FASTLANE_DISABLE_COLORS: '1'
-        run: |
-          set -e
-          ruby -rjson -e 'puts JSON.pretty_generate({"key_id"=>ENV["ASC_KEY_ID_OK"],"issuer_id"=>ENV["ISSUER"],"key"=>File.read(ENV["ASC_KEY_PATH"]),"in_house"=>false})' > /tmp/asc_key.json
-
-          KC="$RUNNER_TEMP/build.keychain-db"
-          security create-keychain -p ci "$KC"
-          security set-keychain-settings -lut 21600 "$KC"
-          security unlock-keychain -p ci "$KC"
-          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
-          security default-keychain -s "$KC"
-          echo "KEYCHAIN=$KC" >> "$GITHUB_ENV"
-
-          mkdir -p certs "$RUNNER_TEMP/profiles"
-          fastlane run cert \
-            development:false \
-            api_key_path:/tmp/asc_key.json \
-            team_id:"$TEAM" \
-            keychain_path:"$KC" \
-            keychain_password:ci \
-            output_path:certs
-
-          fastlane run sigh \
-            development:false \
-            app_identifier:"$BUNDLE_ID" \
-            api_key_path:/tmp/asc_key.json \
-            team_id:"$TEAM" \
-            output_path:"$RUNNER_TEMP/profiles" \
-            filename:baetnil.mobileprovision
-
-          PP="$RUNNER_TEMP/profiles/baetnil.mobileprovision"
-          NAME=$(security cms -D -i "$PP" | plutil -extract Name raw -)
-          UUID=$(security cms -D -i "$PP" | plutil -extract UUID raw -)
-          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-          cp "$PP" ~/Library/MobileDevice/Provisioning\ Profiles/"$UUID".mobileprovision
-          echo "PROFILE_NAME=$NAME" >> "$GITHUB_ENV"
-          echo "프로파일 준비 완료 · $NAME"
-
-      - name: App 타겟 서명 설정 (팟에는 손대지 않는다)
-        working-directory: ios/App
-        env:
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          set -e
-          ruby - <<'RUBY'
-          require 'xcodeproj'
-          proj = Xcodeproj::Project.open('App.xcodeproj')
-          app  = proj.targets.find { |t| t.name == 'App' }
-          raise 'App 타겟을 못 찾음' unless app
-          app.build_configurations.each do |c|
-            c.build_settings['CODE_SIGN_ENTITLEMENTS']    = 'App/App.entitlements'
-            c.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = ENV['BUNDLE_ID']
-            c.build_settings['DEVELOPMENT_TEAM']          = ENV['TEAM']
-            c.build_settings['CODE_SIGN_STYLE']           = 'Manual'
-            c.build_settings['CODE_SIGN_IDENTITY']        = 'Apple Distribution'
-            c.build_settings['PROVISIONING_PROFILE_SPECIFIER'] = ENV['PROFILE_NAME']
-          end
-          proj.save
-          puts "App 타겟 서명 설정 완료 · #{ENV['PROFILE_NAME']}"
-          RUBY
-
-      - name: 보관본 만들기 (archive)
-        working-directory: ios/App
-        run: |
-          security unlock-keychain -p ci "$KEYCHAIN"
-          xcodebuild archive \
-            -workspace App.xcworkspace \
-            -scheme App \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            MARKETING_VERSION='${{ inputs.marketing_version }}' \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }}
-
-      - name: ★ 앱 알맹이에 GoogleService-Info.plist 가 들어갔는지 확인
-        run: |
-          set -e
-          # ★ 2026-09-20 — 이 확인이 없어서 아이폰에서 켜자마자 죽었다(빌드 18).
-          #   파일을 ios/App/App/ 에 써 두기만 하고 Xcode 프로젝트에 넣지 않으면
-          #   앱 알맹이에는 안 들어간다. 그러면 파이어베이스가 시작하다 앱을 죽인다.
-          #   ★ 반드시 「올리기」 앞에서 본다. 애플로 바로 올리는 방식일 때는
-          #     ipa 파일이 남지 않으므로, 보관본(.xcarchive) 안의 앱을 본다.
-          APP=$(ls -d "$RUNNER_TEMP/App.xcarchive/Products/Applications"/*.app | head -1)
-          echo "앱 알맹이: $APP"
-          if [ ! -f "$APP/GoogleService-Info.plist" ]; then
-            echo "::error::앱 알맹이에 GoogleService-Info.plist 가 없습니다. 이대로 내면 아이폰에서 켜자마자 죽습니다."
-            ls -la "$APP" | head -40
-            exit 1
-          fi
-          plutil -lint "$APP/GoogleService-Info.plist"
-          echo "GoogleService-Info.plist 들어 있습니다."
-          # ★ 6.0 — 애플 로그인·알림 권한이 서명에 실제로 들어갔는지 본다 (없으면 애플 로그인이 error 1000 으로 끝난다)
-          codesign -d --entitlements - "$APP" > /tmp/ent.txt 2>&1 || true
-          cat /tmp/ent.txt | head -40
-          grep -q "com.apple.developer.applesignin" /tmp/ent.txt || { echo "::error::서명에 애플 로그인 권한(applesignin)이 없습니다."; exit 1; }
-          grep -q "aps-environment" /tmp/ent.txt || { echo "::error::서명에 알림 권한(aps-environment)이 없습니다."; exit 1; }
-          echo "애플 로그인·알림 권한이 서명에 들어 있습니다."
-
-      - name: 내보내기 설정 만들기
-        env:
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          DEST=$( [ "${{ inputs.upload }}" = "true" ] && echo upload || echo export )
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>teamID</key><string>${TEAM}</string>
-            <key>destination</key><string>${DEST}</string>
-            <key>uploadSymbols</key><true/>
-            <key>signingStyle</key><string>manual</string>
-            <key>signingCertificate</key><string>Apple Distribution</string>
-            <key>provisioningProfiles</key>
-            <dict><key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string></dict>
-            <key>generateAppStoreInformation</key><true/>
-          </dict>
-          </plist>
-          PLIST
-          plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
-
-      - name: 내보내기 · 애플로 올리기
-        env:
-          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
-        run: |
-          security unlock-keychain -p ci "$KEYCHAIN"
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/out" \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID_OK" \
-            -authenticationKeyIssuerID "$ISSUER"
+        run: bash ci/ios-release-sign.sh
 
       - name: 해독표(dSYM) 남겨 두기 — 충돌보고서를 사람 말로 읽기 위한 것
         if: always()
