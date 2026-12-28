@@ -16,7 +16,8 @@ s=${sha:0:7}
 anc_ok() {   # $1 = 워크플로 경로, 나머지 = 그 검사가 보는 파일
   local wf=$1; shift
   for anc in $(git rev-list --max-count=40 "$sha" | tail -n +2); do
-    git diff --quiet "$anc" "$sha" -- "$@" || return 1
+    # ★ 2026-12-28 — main 과 합친 커밋(merge)은 rev-list 에 main 쪽 조상이 먼저 나온다. 다른 조상은 건너뛰고, 그 쪽 파일이 똑같은 조상만 본다
+    git diff --quiet "$anc" "$sha" -- "$@" || continue
     JA=$(gh api "repos/$R/actions/runs?head_sha=$anc&per_page=100" 2>/dev/null) || return 1
     n=$(echo "$JA" | python3 -c "import json,sys; d=json.load(sys.stdin); print(sum(1 for r in d.get('workflow_runs',[]) if r.get('path')=='$wf' and r.get('conclusion')=='success'))")
     if [ "${n:-0}" -ge 1 ]; then echo "main-guard: $* 는 ${anc:0:7} 과 똑같음 — 그 통과 기록으로 봄"; return 0; fi
