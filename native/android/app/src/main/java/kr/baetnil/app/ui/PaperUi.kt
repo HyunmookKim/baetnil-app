@@ -60,20 +60,21 @@ fun PapersScreen() {
         HorizontalDivider()
         Text(t("여기 있는 문서는 보관용 서류가 아니라 앱이 만들어 주는 문서입니다. 기록이 쌓일수록 내용이 채워집니다."),
             Modifier.fillMaxWidth().padding(top = 26.dp, bottom = 96.dp), fontSize = 12.5.sp, lineHeight = 21.sp,
-            textAlign = TextAlign.Center, color = OldColor.of(0x7C93A8, look))
+            textAlign = TextAlign.Start, color = OldColor.of(0x7C93A8, look))   // 옛 .mrnone style="text-align:left"
     }
     paper?.let { (name, html) -> PaperView(name, html) { paper = null } }
 }
 
 @Composable
 private fun PaperRow(title: String, sub: String, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 2.dp, vertical = 16.dp)) {   // 옛 .mr{padding 16px 2px}
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(t(title), fontWeight = FontWeight.SemiBold)
+            // 옛 .mr 한 줄 — .cn{16.5 · 450 · #F1F7FC} + .chip 「한 장」 · .mrm{12 · #8098AD · 위 7}
+            Text(t(title), fontSize = 16.5.sp, letterSpacing = (-0.02 * 16.5).sp, color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
             Spacer(Modifier.width(6.dp))
             OChip(t("한 장"))
         }
-        Text(t(sub), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t(sub), Modifier.padding(top = 7.dp), fontSize = 12.sp, lineHeight = 18.6.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))
     }
 }
 

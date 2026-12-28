@@ -14,17 +14,21 @@ struct PapersView: View {
             // ★ 배 이력서는 **배**의 종이고, 승선 이력은 **사람**의 종이다. 짝이라 나란히 둔다.
             row("내 승선 이력 출력", "언제, 어느 배로, 몇 해리를 항해했는지 한 장으로 출력합니다. 직접 입력하는 것이 아니라 배의 항해일지에서 그대로 가져옵니다.") { crew() }
             Text(I18n.t("여기 있는 문서는 보관용 서류가 아니라 앱이 만들어 주는 문서입니다. 기록이 쌓일수록 내용이 채워집니다."))
-                .font(.bt(size: 12.5)).lineSpacing(8).multilineTextAlignment(.center)
+                .font(.bt(size: 12.5)).lineSpacing(8).multilineTextAlignment(.leading)      // 옛 .mrnone style="text-align:left"
                 .foregroundStyle(OldColor.of(0x7C93A8, st.theme))
-                .frame(maxWidth: .infinity).padding(.top, 26).listRowSeparator(.hidden)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 26).listRowSeparator(.hidden)
         }.listStyle(.plain)
         .fullScreenCover(item: $paper) { p in PaperView(name: p.name, html: p.html) { paper = nil } }
     }
     private func row(_ title: String, _ sub: String, _ go: @escaping () -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack { Text(I18n.t(title)).fontWeight(.semibold); OChip(s: I18n.t("한 장")); Spacer(minLength: 0) }
-            Text(I18n.t(sub)).font(.footnote).foregroundStyle(.secondary)
-        }.contentShape(Rectangle()).onTapGesture(perform: go)
+        // 옛 .mr 한 줄 — .cn{16.5 · 450 · #F1F7FC} + .chip 「한 장」 · .mrm{12 · #8098AD · 위 7} (기록 목록 줄과 같다)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(I18n.t(title)).font(.bt(size: 16.5)).kerning(-0.02 * 16.5).foregroundStyle(OldColor.of(0xF1F7FC, st.theme))
+                OChip(s: I18n.t("한 장")); Spacer(minLength: 0)
+            }
+            Text(I18n.t(sub)).font(.bt(size: 12)).lineSpacing(3).foregroundStyle(OldColor.of(0x8098AD, st.theme)).padding(.top, 7)
+        }.padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle()).onTapGesture(perform: go)
     }
     // 옛 cvExport
     private func cv() {
