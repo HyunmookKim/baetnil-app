@@ -178,7 +178,7 @@ fun PosRow(b: JsonObject, locked: Boolean, onPick: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (la != null && lo != null) Text("📍 " + fmtDeg(la, "N" to "S") + " " + fmtDeg(lo, "E" to "W"), Modifier.weight(1f))
         else Text(t("위치 미지정 — 날씨·물때가 이 위치를 기준으로 표시됩니다"), Modifier.weight(1f), color = OldColor.of(0x7B8794, look))
-        if (!locked) PlainButton(onPick) { Text(t(if (la != null) "지도에서 변경" else "지도에서 지정")) }
+        if (!locked) MiniBtn(t(if (la != null) "지도에서 변경" else "지도에서 지정"), blu = true, onClick = onPick)   // 옛 .posrow .minib.blu.edt
     }
 }
 
@@ -234,10 +234,11 @@ fun BoatInfo(boatId: String, onNew: () -> Unit = {}, onJoin: () -> Unit = {}, on
             BoatText(b, "maker", "제조사", "예: Beneteau", locked) { field("maker", JsonPrimitive(it)) }
             val year = b.n("year")?.toInt()
             if (locked) RoRow(t("모델"), (b.s("model")?.ifBlank { null } ?: "—") + (year?.let { " · " + t("{y}년").replace("{y}", it.toString()) } ?: ""), help = "model")
-            else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                BoatText(b, "model", "모델", "예: First 45f5", false, Modifier.weight(1f)) { field("model", JsonPrimitive(it)) }
+            // 옛 .mrrow — 모델(+도움말) [모델 칸][연식 칸] 이 한 줄
+            else MrRow(t("모델"), "model") {
+                BoatInput(b, "model", "예: First 45f5", Modifier.weight(1f)) { field("model", JsonPrimitive(it)) }
+                Spacer(Modifier.width(8.dp))
                 YearPick(year, true, Modifier.width(110.dp)) { y -> field("year", y?.let { JsonPrimitive(it) } ?: JsonNull) }
-                HelpBtn("model")  // 옛 helpBtn('model')
             }
             // 옛 앱 openBoat('info') — 연락처 줄 (전화 · 이메일 · 인스타그램 · 카카오톡 … 맨 위가 대표)
             BoatCiRow(b, locked) { crew = "ci" }
@@ -252,22 +253,26 @@ fun BoatInfo(boatId: String, onNew: () -> Unit = {}, onJoin: () -> Unit = {}, on
     }
 }
 
+// 옛 openBoat('info') .mrrow — .mrlbl · ro(b.mrv) (#mrPanel.full 줄 = MrRow)
 @Composable
-private fun RoRow(label: String, v: String, help: String = "") = Row(verticalAlignment = Alignment.CenterVertically) {
-    Row(Modifier.width(80.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant); if (help.isNotEmpty()) HelpBtn(help)
-    }
-    Text(v.ifBlank { "—" }, fontWeight = FontWeight.Bold)
+private fun RoRow(label: String, v: String, help: String = "") = MrRow(label, help) {
+    Text(v.ifBlank { "—" }, Modifier.weight(1f), fontSize = 15.sp)
 }
 
 // 글 칸 — 옛 앱 onchange 처럼 치는 동안이 아니라 멈추면 저장한다
 @Composable
 private fun BoatText(b: JsonObject, key: String, label: String, ph: String, locked: Boolean, modifier: Modifier = Modifier.fillMaxWidth(), save: (String) -> Unit) {
     if (locked) { RoRow(t(label), b.s(key) ?: ""); return }
+    // 옛 .mrrow — .mrlbl · 바탕 없는 칸 (#mrPanel.full input)
+    MrRow(t(label)) { BoatInput(b, key, ph, Modifier.weight(1f), save) }
+}
+
+// 줄 안 칸만 — 멈추면 저장 (옛 .mrrow 안 input)
+@Composable
+private fun BoatInput(b: JsonObject, key: String, ph: String, mod: Modifier, save: (String) -> Unit) {
     var v by remember(b.s("id")) { mutableStateOf(b.s(key) ?: "") }
     LaunchedEffect(v) { if (v != (b.s(key) ?: "")) { delay(700); save(v) } }
-    OutlinedTextField(v, { v = it }, modifier, label = { Text(t(label)) }, placeholder = { Text(t(ph)) }, singleLine = true,
-        textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
+    MrInput(v, { v = it }, mod, true, ph = t(ph))
 }
 
 // ── 홈포트 위치 고르기 — 옛 앱 openPortPick (취소 · 홈포트 위치 · 저장 / 지도 52vh / 현재 위치로)
