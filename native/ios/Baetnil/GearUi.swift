@@ -226,9 +226,10 @@ struct MlogLinks: View {
             if let m { LinkRow(label: "정기점검", value: m.s("name") ?? "", btn: "항목 보기") { pop = GPop(k: Kinds.maint, o: m) } }
             if let rp { LinkRow(label: "수리", value: rp.s("title") ?? "", btn: "수리 보기") { pop = GPop(k: Kinds.repair, o: rp) } }
             if !gears.isEmpty { gearRow(gears, g) }
-            Text(I18n.t("정비 절차")).fontWeight(.bold).padding(.top, 16)
+            // 옛 .secl(위 16) 「정비 절차」 · .mrm(padding 0 14 8 · #7b8794)
+            Secl(text: I18n.t("정비 절차")).padding(.top, 16 - 8)
             Text(I18n.t("한 단계 = 사진 한 장 + 설명 한 줄. 다음에 같은 작업을 할 때나 같은 배를 타는 다른 사람이 참고할 수 있습니다."))
-                .font(.subheadline).foregroundStyle(Sem.cur.muted)
+                .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).padding(.horizontal, 14).padding(.bottom, 8)
         }
         .sheet(item: $pop) { p in GRec(p: p) { pop = nil } }
     }
@@ -520,7 +521,7 @@ struct GearLinks: View {
             GearHist(g: o) { k, x in pop = GPop(k: k, o: x) }
             if !pts.isEmpty { partList(d, pts) }
             if mts.isEmpty && rps.isEmpty && pts.isEmpty && rvs.isEmpty && logs.isEmpty {
-                Text(I18n.t("아직 연결된 기록이 없습니다. 아래에서 찾아 연결하실 수 있습니다.")).font(.subheadline).foregroundStyle(Sem.cur.muted)
+                Text(I18n.t("아직 연결된 기록이 없습니다. 아래에서 찾아 연결하실 수 있습니다.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
             }
         }
         .sheet(item: $pop) { p in GRec(p: p) { pop = nil } }
@@ -619,7 +620,7 @@ private struct GearTie: View {
     private func guessBlock(_ cs: [Gear.Tie]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             GHead(title: "이 장비와 관련된 기록", n: cs.count)
-            Text(I18n.t("선택한 것만 연결합니다. 연결한 뒤에도 되돌릴 수 있습니다.")).font(.subheadline).foregroundStyle(Sem.cur.muted)
+            Text(I18n.t("선택한 것만 연결합니다. 연결한 뒤에도 되돌릴 수 있습니다.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
             // ★ 「모두 선택」 은 후보 칸만 건드린다 (찾기 칸은 하나씩 고르는 자리)
             HStack(spacing: 6) {
                 Button(I18n.t("모두 선택")) { for c in cs { picked[c.key] = true } }.buttonStyle(.mr)
@@ -680,7 +681,7 @@ private struct GearHist: View {
             if Gear.isRetired(g) {
                 Text(I18n.tsub("{a} ~ {b}에 설치돼 있던 장비입니다.", ["a": sp.0.isEmpty ? "?" : sp.0, "b": sp.1.isEmpty ? "?" : sp.1]) + "\n" +
                      I18n.t("현재 설치된 장비는 「교체 이력」 위쪽에 있습니다."))
-                    .font(.subheadline).foregroundStyle(Sem.cur.muted)
+                    .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
             }
             if !past.isEmpty {
                 GHead(title: "교체 이력", n: past.count)

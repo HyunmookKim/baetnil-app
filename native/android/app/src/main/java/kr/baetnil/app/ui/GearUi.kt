@@ -196,9 +196,10 @@ fun MlogLinks(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
             if (g != null) MiniBtn(t("장비 보기"), blu = true) { op.open(Kinds.gear, g) }      // 옛 .minib.blu
         }
     }
-    Text(t("정비 절차"), Modifier.padding(top = 16.dp), fontWeight = FontWeight.Bold)
+    // 옛 .secl(위 16) 「정비 절차」 · .mrm(padding 0 14 8 · #7b8794)
+    Secl(t("정비 절차"))
     Text(t("한 단계 = 사진 한 장 + 설명 한 줄. 다음에 같은 작업을 할 때나 같은 배를 타는 다른 사람이 참고할 수 있습니다."),
-        fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value)))
     OpenerHost(op)
 }
 
@@ -399,7 +400,7 @@ fun GearLinks(o: JsonObject, edit: Boolean) {
             }
         } }
     if (mts.isEmpty() && rps.isEmpty() && pts.isEmpty() && rvs.isEmpty() && logs.isEmpty())
-        Text(t("아직 연결된 기록이 없습니다. 아래에서 찾아 연결하실 수 있습니다."), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t("아직 연결된 기록이 없습니다. 아래에서 찾아 연결하실 수 있습니다."), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
     OpenerHost(op)
 }
 
@@ -433,7 +434,7 @@ private fun GearTie(g: JsonObject) {
     }
     if (cs.isNotEmpty()) {
         Head("이 장비와 관련된 기록", cs.size)
-        Text(t("선택한 것만 연결합니다. 연결한 뒤에도 되돌릴 수 있습니다."), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(t("선택한 것만 연결합니다. 연결한 뒤에도 되돌릴 수 있습니다."), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
         // ★ 「모두 선택」 은 후보 칸만 건드린다 (찾기 칸은 하나씩 고르는 자리)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             PlainButton({ cs.forEach { picked[it.key] = true } }) { Text(t("모두 선택")) }
@@ -477,7 +478,7 @@ private fun GearHist(g: JsonObject, op: Opener) {
     val past = Gear.past(d, g)
     val (a, b) = Gear.span(d, g)
     if (Gear.isRetired(g)) Text(I18n.tsub("{a} ~ {b}에 설치돼 있던 장비입니다.", mapOf("a" to a.ifEmpty { "?" }, "b" to b.ifEmpty { "?" })) + "\n" +
-        t("현재 설치된 장비는 「교체 이력」 위쪽에 있습니다."), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        t("현재 설치된 장비는 「교체 이력」 위쪽에 있습니다."), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
     if (past.isNotEmpty()) {
         Head("교체 이력", past.size)
         past.forEach { x -> val (a2, b2) = Gear.span(d, x); GBtn(Gear.label(x), a2.ifEmpty { "?" } + " ~ " + b2.ifEmpty { "?" }, "none") { op.open(Kinds.gear, x) } }
