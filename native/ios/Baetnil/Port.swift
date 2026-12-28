@@ -184,7 +184,7 @@ struct PosRow: View {
                 Text(I18n.t("위치 미지정 — 날씨·물때가 이 위치를 기준으로 표시됩니다")).foregroundStyle(OldColor.of(0x7B8794, store.theme))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if !locked { Button(I18n.t(b.n("lat") != nil ? "지도에서 변경" : "지도에서 지정"), action: onPick).buttonStyle(.mr) }
+            if !locked { Button(I18n.t(b.n("lat") != nil ? "지도에서 변경" : "지도에서 지정"), action: onPick).buttonStyle(MiniStyle(blu: true)) }   // 옛 .posrow .minib.blu.edt
         }
     }
 }
@@ -224,11 +224,11 @@ struct BoatInfo: View {
                             RoRow(label: I18n.t("모델"), v: ((b.s("model") ?? "").isEmpty ? "—" : b.s("model")!)
                                   + (year.map { " · " + I18n.t("{y}년").replacingOccurrences(of: "{y}", with: String($0)) } ?? ""), help: "model")
                         } else {
-                            HStack(spacing: 8) {
-                                BoatText(b: b, key: "model", label: "모델", ph: "예: First 45f5", locked: false) { field(b, "model", $0) }
+                            // 옛 .mrrow — 모델(+도움말) [모델 칸][연식 칸] 이 한 줄
+                            MrRowV(label: I18n.t("모델"), help: "model", look: Store.shared.theme) {
+                                BoatModelField(b: b) { field(b, "model", $0) }
                                 YearPick(year: year, enabled: true) { y in field(b, "year", y.map { $0 as Any } ?? NSNull()) }.frame(width: 110)
-                                HelpBtn(key: "model")  // 옛 helpBtn('model')
-                            }
+                            } under: { EmptyView() }
                         }
                         // 옛 앱 openBoat('info') — 연락처 줄 (전화 · 이메일 · 인스타그램 · 카카오톡 … 맨 위가 대표)
                         BoatCiRow(b: b, locked: locked) { crew = "ci" }
@@ -260,13 +260,25 @@ private struct RoRow: View {
     let label: String, v: String
     var help = ""
     var body: some View {
-        HStack {
-            HStack(spacing: 0) {
-                Text(label).foregroundStyle(Sem.cur.muted)
-                if !help.isEmpty { HelpBtn(key: help) }
-            }.frame(width: 80, alignment: .leading)
-            Text(v.isEmpty ? "—" : v).fontWeight(.bold)
-        }
+        // 옛 openBoat('info') .mrrow — .mrlbl · ro(b.mrv) (#mrPanel.full 줄 = MrRowV)
+        MrRowV(label: label, help: help, look: Store.shared.theme) {
+            Text(v.isEmpty ? "—" : v).font(.bt(size: 15)).foregroundStyle(Sem.cur.text).frame(maxWidth: .infinity, alignment: .leading)
+        } under: { EmptyView() }
+    }
+}
+
+// 모델 칸 — BoatText 와 같게 멈추면 저장, 줄 안 칸만 (옛 .mrrow 안 input)
+private struct BoatModelField: View {
+    let b: J
+    let save: (String) -> Void
+    @State private var v: String? = nil
+    var body: some View {
+        MrText(ph: "예: First 45f5", text: Binding(get: { v ?? (b.s("model") ?? "") }, set: { v = $0 }))
+            .task(id: v) {
+                guard let now = v, now != (b.s("model") ?? "") else { return }
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                if !Task.isCancelled { save(now) }
+            }
     }
 }
 
@@ -278,11 +290,10 @@ private struct BoatText: View {
     var body: some View {
         if locked { RoRow(label: I18n.t(label), v: b.s(key) ?? "") }
         else {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(I18n.t(label)).font(.caption).foregroundStyle(Sem.cur.muted)
-                TextField(I18n.t(ph), text: Binding(get: { v ?? (b.s(key) ?? "") }, set: { v = $0 }))
-                    .font(.bt(size: 16)).textFieldStyle(.oldBox)
-            }
+            // 옛 .mrrow — .mrlbl · 바탕 없는 칸 (#mrPanel.full input)
+            MrRowV(label: I18n.t(label), look: Store.shared.theme) {
+                MrText(ph: ph, text: Binding(get: { v ?? (b.s(key) ?? "") }, set: { v = $0 }))
+            } under: { EmptyView() }
             .task(id: v) {
                 guard let now = v, now != (b.s(key) ?? "") else { return }
                 try? await Task.sleep(nanoseconds: 700_000_000)
