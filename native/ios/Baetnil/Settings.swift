@@ -107,15 +107,16 @@ struct SettingsView: View {
                             Button { st.pick(b.id); onClose() } label: {
                                 HStack {
                                     // 옛 openFleet .fmain — 이름 · 종류 딱지, 밑줄에 홈포트(없으면 「홈포트 미입력」) · 모델 · 연식
-                                    VStack(alignment: .leading, spacing: 2) {
+                                    //   .fname{#dfe8f2 14.5px 700; 사이 6} · 지금 배는 .fdot{#2faa6a 11px} ● · .fsub{#8a97a8 12px; 위 3}
+                                    VStack(alignment: .leading, spacing: 3) {
                                         HStack(spacing: 6) {
-                                            Text((b.id == st.boat?.id ? "● " : "") + (b.s("name") ?? "")).fontWeight(b.id == st.boat?.id ? .bold : .regular).foregroundStyle(Sem.cur.text)
+                                            if b.id == st.boat?.id { Text(verbatim: "●").font(.bt(size: 11)).foregroundStyle(OldColor.of(0x2FAA6A, st.theme)) }
+                                            Text(b.s("name") ?? "").font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, st.theme))
                                             if let ty = Store.BOAT_TYPES.first(where: { $0.0 == b.s("type") }) { OChip(s: I18n.t(ty.1)) }
                                         }
-                                        Text(fleetSub(b)).font(.caption).foregroundStyle(Sem.cur.muted)
+                                        Text(fleetSub(b)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, st.theme))
                                     }
                                     Spacer()
-                                    if b.id == st.boat?.id { Text(I18n.t("보는 중")).font(.caption).foregroundStyle(Sem.cur.muted) }
                                 }.contentShape(Rectangle())
                             }.buttonStyle(.borderless)
                             // 배 정보 — 이름 · 종류 · 홈포트 · 지도 위치 · 제조사 · 모델 · 연식

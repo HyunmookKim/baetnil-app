@@ -160,15 +160,17 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     Row(Modifier.fillMaxWidth().clickable { Store.pick(b.s("id")!!); onClose() }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         // 옛 openFleet .fmain — 이름 · 종류 딱지, 밑줄에 홈포트(없으면 「홈포트 미입력」) · 모델 · 연식
                         Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text((if (b.s("id") == cur) "● " else "") + (b.s("name") ?: ""), fontWeight = if (b.s("id") == cur) FontWeight.Bold else FontWeight.Normal)
-                                Store.BOAT_TYPES[b.s("type")]?.let { Spacer(Modifier.width(6.dp)); OChip(t(it)) }
+                            //   .fname{#dfe8f2 14.5px 700; 사이 6} · 지금 배는 .fdot{#2faa6a 11px} ● · .fsub{#8a97a8 12px; 위 3}
+                            val lk = lookOf(Store.theme.collectAsState().value)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (b.s("id") == cur) Text("●", fontSize = 11.sp, color = OldColor.of(0x2FAA6A, lk))
+                                Text(b.s("name") ?: "", fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xDFE8F2, lk))
+                                Store.BOAT_TYPES[b.s("type")]?.let { OChip(t(it)) }
                             }
                             val yr = b.n("year")?.toInt()
                             Text((b.s("port")?.ifBlank { null } ?: t("홈포트 미입력")) + (b.s("model")?.ifBlank { null }?.let { " · $it" } ?: "") +
-                                (if (yr != null) " · " + yr + t("년") else ""), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                (if (yr != null) " · " + yr + t("년") else ""), Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8A97A8, lk))
                         }
-                        if (b.s("id") == cur) Text(t("보는 중"), fontSize = 12.sp)
                         // 옛 .fbtns — [정보](.minib.blu) · [삭제](.minib.red)
                         MiniBtn(t("정보"), blu = true) { Store.pick(b.s("id")!!); page = "info:" + b.s("id") }
                         // 옛 openFleet — 선주에게만 [삭제]. class edt 라 보기 전용이면 감춰진다 (옛 body.locked .edt)
