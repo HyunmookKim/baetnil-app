@@ -165,18 +165,23 @@ struct WxView: View {
             let cal = { () -> Calendar in var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(secondsFromGMT: w.offset)!; return c }()
             let d = Date(timeIntervalSince1970: ts / 1000)
             let comp = cal.dateComponents([.month, .day, .hour, .weekday], from: d)
-            HStack {
+            // 옛 .selbar — 유리 칸 · 모서리 14 · 안쪽 9×10 · 높이 52↑ · 사이 8 · [◀](.mrbtn.selmv) .selmid [▶]
+            //   .selmid{12.5px #C4C8CD 줄 1.55} · >b{13.5px #F2F3F5} · .selw{11.5px #9BA1A9}
+            let lk = Store.shared.theme
+            HStack(spacing: 8) {
                 Button("◀") { sel = max(0, i - 1) }.buttonStyle(.mr)
                 VStack(alignment: .leading, spacing: 2) {
                     let tv = Wx.tideAt(ts, tp)
-                    Text("\(comp.month!)/\(comp.day!)(\(I18n.t(WD[(comp.weekday! + 5) % 7]))) \(String(format: "%02d", comp.hour!))" + I18n.t("시")
-                         + (tv.map { " · " + I18n.t("조위") + " \(Int(($0 * 100).rounded()))cm" } ?? "")).bold()
+                    (Text("\(comp.month!)/\(comp.day!)(\(I18n.t(WD[(comp.weekday! + 5) % 7]))) \(String(format: "%02d", comp.hour!))" + I18n.t("시")).font(.bt(size: 13.5, weight: .bold)).foregroundColor(OldColor.of(0xF2F3F5, lk))
+                     + Text(tv.map { " · " + I18n.t("조위") + " " } ?? "").font(.bt(size: 12.5)).foregroundColor(OldColor.of(0xC4C8CD, lk))
+                     + Text(tv.map { Oth.nU(String(Int(($0 * 100).rounded())), "cm") } ?? "").font(.bt(size: 12.5, weight: .bold)).foregroundColor(OldColor.of(0xC4C8CD, lk)))
                     // 옛 renderWxSel wsunsel — 고른 시각이 든 날의 일출·일몰
-                    if let s = sun(dayKey(cal, ts)) { Text(I18n.t("일출") + " " + s.0 + " · " + I18n.t("일몰") + " " + s.1).font(.footnote) }
-                    Text(selLine(n)).font(.footnote)
+                    if let s = sun(dayKey(cal, ts)) { Text(I18n.t("일출") + " " + s.0 + " · " + I18n.t("일몰") + " " + s.1).font(.bt(size: 11.5)).foregroundStyle(OldColor.of(0x9BA1A9, lk)) }
+                    Text(selLine(n)).font(.bt(size: 11.5)).foregroundStyle(OldColor.of(0x9BA1A9, lk))
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Button("▶") { sel = min(hours.count - 1, i + 1) }.buttonStyle(.mr)
-            }.padding(12).background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
+            }.padding(.horizontal, 10).padding(.vertical, 9).frame(minHeight: 52)
+            .background(RoundedRectangle(cornerRadius: 14).fill(OldColor.of(0x091827, 0.55, lk)))
             // ★ 옛 boatWxCard — 배 기준 경고 카드 (고른 시각으로 판단한다). 기준을 하나도 안 넣었으면 넣으라고 한 번 알려 준다
             // 옛 krCurrentKt — 조류예보(시계열)가 10km 안에 있으면 그것을 쓴다
             let cn: Cur.Near? = curNear()

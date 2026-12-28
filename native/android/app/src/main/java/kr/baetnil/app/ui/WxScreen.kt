@@ -171,21 +171,31 @@ fun WxScreen(onLogin: () -> Unit) {
         val (ts, n) = hours[sel]
         val d = ldt(ts)
         // 고른 시각 머리 — 옛 앱 「12/12(토) 08시 · 조위 14cm」
-        Card { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        // 옛 .selbar — 유리 칸 · 모서리 14 · 안쪽 9×10 · 높이 52↑ · 사이 8 · [◀](.mrbtn.selmv) .selmid [▶]
+        //   .selmid{12.5px #C4C8CD 줄 1.55} · >b{13.5px #F2F3F5} · .selw{11.5px #9BA1A9}
+        val slk = lookOf(Store.theme.collectAsState().value)
+        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(OldColor.of(0x091827, 0.55, slk), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+            .padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PlainButton({ if (sel > 0) sel-- }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(44.dp)) { Text("◀") }
-            Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+            Column(Modifier.weight(1f)) {
                 val tv = tideAt(ts, tp)
-                Text("${d.monthValue}/${d.dayOfMonth}(${t(WD[d.dayOfWeek.value - 1])}) ${"%02d".format(d.hour)}" + t("시") +
-                    (tv?.let { " · " + t("조위") + " " + Math.round(it * 100) + "cm" } ?: ""), fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                sun(wx, d.toLocalDate())?.let { (a, b) -> Text(t("일출") + " " + a + " · " + t("일몰") + " " + b, fontSize = 13.sp) }
+                Text(androidx.compose.ui.text.buildAnnotatedString {
+                    pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xF2F3F5, slk)))
+                    append("${d.monthValue}/${d.dayOfMonth}(${t(WD[d.dayOfWeek.value - 1])}) ${"%02d".format(d.hour)}" + t("시")); pop()
+                    if (tv != null) {
+                        pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = 12.5.sp, color = OldColor.of(0xC4C8CD, slk))); append(" · " + t("조위") + " ")
+                        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(Oth.nU(Math.round(tv * 100).toString(), "cm")); pop(); pop()
+                    }
+                }, lineHeight = (12.5 * 1.55).sp)
+                sun(wx, d.toLocalDate())?.let { (a, b) -> Text(t("일출") + " " + a + " · " + t("일몰") + " " + b, fontSize = 11.5.sp, color = OldColor.of(0x9BA1A9, slk)) }
                 // 옛 renderWxSel — 예보를 못 받은 칸(null)은 「—」 로 둔다 (파고 칸과 같게)
                 val wl = t("바람") + " " + (n.wind?.let { Math.round(it).toString() + "kt" } ?: "—") + (n.dir?.let { x -> " " + dirName(x) } ?: "") +
                     " · " + I18n.tsub("돌풍 {g}", mapOf("g" to (n.gust?.let { Math.round(it).toString() } ?: "—"))) +
                     " · " + t("파고") + " " + (n.wave?.let { "%.1f".format(it) + "m" } ?: "—") + (n.temp?.let { " · " + Math.round(it) + "°" } ?: "")
-                Text(wl, fontSize = 13.sp)
+                Text(wl, fontSize = 11.5.sp, color = OldColor.of(0x9BA1A9, slk))
             }
             PlainButton({ if (sel < hours.size - 1) sel++ }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(44.dp)) { Text("▶") }
-        } }
+        }
         // ★ 옛 boatWxCard — 배 기준 경고 카드 (고른 시각으로 판단한다 — 지금이 아니라 내가 나갈 시각). 기준을 하나도 안 넣었으면 넣으라고 한 번 알려 준다
         // 옛 krCurrentKt — 조류예보(시계열)가 10km 안에 있으면 그것을 쓴다
         val curData by Cur.data.collectAsState()
