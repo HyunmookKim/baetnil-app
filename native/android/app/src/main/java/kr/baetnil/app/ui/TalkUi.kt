@@ -691,15 +691,19 @@ private fun RecPick(onClose: () -> Unit, onTake: (String, String) -> Unit) {
             onClose()
         }
     }
-    FullPane(t("+ 내 배 정비 기록 추가"), onClose) {
-        LazyColumn(Modifier.fillMaxSize()) {
+    // 옛 #recPick — 머리 「정비 기록 추가」 · #recPickSub(#8a97a8 12.5px, padding 8 16 0) · #recPickBody(padding 8 0 24) 에 .fleet 줄
+    val lk = lookOf(Store.theme.collectAsState().value)
+    FullPane(t("정비 기록 추가"), onClose) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            item { Text(t("글에 넣을 기록을 눌러 주세요 (내 배 기록만 표시됩니다)"), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                fontSize = 12.5.sp, color = OldColor.of(0x8A97A8, lk)) }
             items(rows, key = { it.k + ":" + it.id }) { x ->
                 // 하나를 눌러서 곧바로 넣는다. 고르고 또 「넣기」 를 누르게 할 이유가 없다
-                Column(Modifier.fillMaxWidth().clickable { onTake(x.k, x.id) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                    Text(x.name, fontWeight = FontWeight.Bold)
-                    Text(x.sub, fontSize = 13.sp, color = LocalSem.current.muted)
+                Column(Modifier.fillMaxWidth().clickable { onTake(x.k, x.id) }.padding(horizontal = 12.dp, vertical = 11.dp)) {
+                    Text(x.name, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xDFE8F2, lk))
+                    Text(x.sub, Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8A97A8, lk))
                 }
-                HorizontalDivider()
+                Box(Modifier.fillMaxWidth().height(1.dp).background(OldColor.of(0x12283E, lk)))
             }
         }
     }

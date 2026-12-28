@@ -708,16 +708,27 @@ private struct RecPickView: View {
     }
     var body: some View {
         NavigationStack {
-            List(rows) { x in
-                // 하나를 눌러서 곧바로 넣는다. 고르고 또 「넣기」 를 누르게 할 이유가 없다
-                Button { onTake(x.k, x.rid) } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(x.name).fontWeight(.bold)
-                        Text(x.sub).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                }.buttonStyle(.plain)
+            // 옛 #recPick — 머리 「정비 기록 추가」 · #recPickSub(#8a97a8 12.5px, padding 8 16 0) · #recPickBody(padding 8 0 24) 에 .fleet 줄
+            ScrollView {
+                let lk = Store.shared.theme
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(I18n.t("글에 넣을 기록을 눌러 주세요 (내 배 기록만 표시됩니다)")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8A97A8, lk))
+                        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8)
+                    ForEach(rows) { x in
+                        // 하나를 눌러서 곧바로 넣는다. 고르고 또 「넣기」 를 누르게 할 이유가 없다
+                        Button { onTake(x.k, x.rid) } label: {
+                            VStack(spacing: 0) {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(x.name).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, lk))
+                                    Text(x.sub).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, lk))
+                                }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 11)
+                                Rectangle().fill(OldColor.of(0x12283E, lk)).frame(height: 1)
+                            }.contentShape(Rectangle())
+                        }.buttonStyle(.plain)
+                    }
+                }.padding(.bottom, 24)
             }
-            .navigationTitle(I18n.t("+ 내 배 정비 기록 추가"))
+            .navigationTitle(I18n.t("정비 기록 추가"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(I18n.t("취소"), action: onClose) } }
         }
