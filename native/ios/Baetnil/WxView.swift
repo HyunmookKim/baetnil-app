@@ -87,7 +87,7 @@ struct WxView: View {
                         }
                     }
                     // 옛 wxUseGPS — 「현재 위치」 를 누르고 받는 동안
-                    if busy { Text(I18n.t("현재 위치 확인 중…")).foregroundStyle(Sem.cur.muted) }
+                    if busy { ONone(s: I18n.t("현재 위치 확인 중…")) }   // 옛 #wxStatus .mrnone
                     // ★ 옛 renderWeather — 받아 둔 날씨가 이 지점 것이 아니면(다른 지점 것이면) 그 날씨를 이 이름으로 붙이지 않는다
                     if !Wx.isFor(w.wx, p.lat, p.lon) || w.hours().isEmpty {
                         loadBox(p)
@@ -98,7 +98,7 @@ struct WxView: View {
                         content
                     }
                 } else if busy || !(tried || wxGeoTried) {
-                    Text(I18n.t("현재 위치를 확인하는 중입니다…")).foregroundStyle(Sem.cur.muted)
+                    ONone(s: I18n.t("현재 위치를 확인하는 중입니다…"))   // 옛 .mrnone
                 } else {
                     emptyBox
                 }
@@ -135,25 +135,27 @@ struct WxView: View {
     // 옛 renderWeather — 불러오는 중 · 못 불러옴(다시 시도)
     @ViewBuilder private func loadBox(_ p: WxPlace) -> some View {
         if !w.err || w.loading {
-            Text(I18n.t("날씨 불러오는 중…")).foregroundStyle(Sem.cur.muted)
+            ONone(s: I18n.t("날씨 불러오는 중…"))   // 옛 #wxStatus .mrnone
         } else {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(I18n.t("날씨를 불러오지 못했습니다.") + "\n" + I18n.t("인터넷 연결을 확인한 뒤 다시 시도해 주세요.")).foregroundStyle(Sem.cur.muted)
-                Button(I18n.t("다시 시도")) { Task { await Wx.shared.load(p.lat, p.lon, force: true) } }.buttonStyle(.mr)
-            }
+            // 옛 .mrnone — 두 줄 · 빈 줄 · [다시 시도](.tab)
+            VStack(spacing: 0) {
+                ONone(s: I18n.t("날씨를 불러오지 못했습니다.") + "\n" + I18n.t("인터넷 연결을 확인한 뒤 다시 시도해 주세요."))
+                Button(I18n.t("다시 시도")) { Task { await Wx.shared.load(p.lat, p.lon, force: true) } }.buttonStyle(OldTab(on: false, look: Store.shared.theme)).padding(.top, 21)
+            }.frame(maxWidth: .infinity)
         }
     }
     // 옛 W._noWx (해상만 받고 날씨는 못 받음) · wxAgeText (몇 시간 전 예보 · 뒤에서 새로 받는 중)
     @ViewBuilder private func wxNotes(_ p: WxPlace) -> some View {
         if !(w.wx?["w"] is [String: Any]) {
+            // 옛 .mrnone 왼쪽(margin 4 0 0 · padding 6 16) · [다시 시도](.minib.blu)
             HStack(spacing: 10) {
-                Text(I18n.t("날씨 데이터를 받지 못했습니다")).foregroundStyle(Sem.cur.muted)
-                Button(I18n.t("다시 시도")) { Task { await Wx.shared.load(p.lat, p.lon, force: true) } }.buttonStyle(.mr)
-            }
+                Text(I18n.t("날씨 데이터를 받지 못했습니다")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))
+                Button(I18n.t("다시 시도")) { Task { await Wx.shared.load(p.lat, p.lon, force: true) } }.buttonStyle(MiniStyle(blu: true))
+            }.padding(.horizontal, 16).padding(.vertical, 6).padding(.top, 4)
         }
         if let h = Wx.ageH(w.wx) {
             let more = w.loading ? " · " + I18n.t("최신 예보를 불러오는 중…") : ""
-            Text(I18n.tsub("{n}시간 전 예보", ["n": h]) + more).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+            Text(I18n.tsub("{n}시간 전 예보", ["n": h]) + more).font(.bt(size: 12.5)).lineSpacing(4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).padding(.top, 4)   // 옛 .mrnone 왼쪽(margin 4 0 0)
         }
     }
 

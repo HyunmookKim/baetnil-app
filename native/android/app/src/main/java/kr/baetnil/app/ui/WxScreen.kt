@@ -99,7 +99,7 @@ fun WxScreen(onLogin: () -> Unit) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (place == null) {
-            if (busy || !wxGeoTried) { Text(t("현재 위치를 확인하는 중입니다…"), color = MaterialTheme.colorScheme.onSurfaceVariant); return@Column }
+            if (busy || !wxGeoTried) { NoneText(t("현재 위치를 확인하는 중입니다…")); return@Column }
             // ★ 옛 앱 — 못 받은 까닭이 셋이다(로그인 · 앱 안 동의 · 기기 권한). 까닭이 다르면 하는 말도 단추도 달라야 한다.
             val noIn = Auth.user() == null
             val noYes = !noIn && !kr.baetnil.app.Loc.ok()
@@ -132,27 +132,29 @@ fun WxScreen(onLogin: () -> Unit) {
             if (!locked) OldFilter(false, { page = "list" }, { Text(t("지점 관리"), fontSize = 16.sp) })
         }
         // 옛 wxUseGPS — 「현재 위치」 를 누르고 받는 동안
-        if (busy) Text(t("현재 위치 확인 중…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (busy) NoneText(t("현재 위치 확인 중…"))   // 옛 #wxStatus .mrnone
         // ★ 옛 renderWeather — 받아 둔 날씨가 이 지점 것이 아니면(다른 지점 것이면) 그 날씨를 이 이름으로 붙이지 않는다
         val mine = Wx.isFor(wx, place.lat, place.lon)
         val hours = remember(wx) { Wx.hours() }
         if (!mine || hours.isEmpty()) {
-            if (!err || loadingWx) Text(t("날씨 불러오는 중…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(t("날씨를 불러오지 못했습니다.") + "\n" + t("인터넷 연결을 확인한 뒤 다시 시도해 주세요."), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                PlainButton({ scope.launch { Wx.load(place.lat, place.lon, force = true) } }) { Text(t("다시 시도")) }
+            if (!err || loadingWx) NoneText(t("날씨 불러오는 중…"))   // 옛 #wxStatus .mrnone
+            // 옛 .mrnone — 두 줄 · 빈 줄 · [다시 시도](.tab)
+            else Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                NoneText(t("날씨를 불러오지 못했습니다.") + "\n" + t("인터넷 연결을 확인한 뒤 다시 시도해 주세요."))
+                OldFilter(false, { scope.launch { Wx.load(place.lat, place.lon, force = true) } }, { Text(t("다시 시도")) }, modifier = Modifier.padding(top = 17.dp))
             }
             return@Column
         }
         // 옛 W._noWx — 해상만 받고 날씨는 못 받았다
-        if (wx?.get("w") !is JsonObject) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(t("날씨 데이터를 받지 못했습니다"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            PlainButton({ scope.launch { Wx.load(place.lat, place.lon, force = true) } }) { Text(t("다시 시도")) }
+        // 옛 .mrnone 왼쪽(margin 4 0 0 · padding 6 16) · [다시 시도](.minib.blu)
+        if (wx?.get("w") !is JsonObject) Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(t("날씨 데이터를 받지 못했습니다"), fontSize = 12.5.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))
+            MiniBtn(t("다시 시도"), blu = true) { scope.launch { Wx.load(place.lat, place.lon, force = true) } }
         }
         // 옛 wxAgeText — 한 시간 넘은 예보면 몇 시간 전 것인지, 뒤에서 새로 받는 중이면 그것도
         Wx.ageH(wx)?.let { h ->
             Text(I18n.tsub("{n}시간 전 예보", mapOf("n" to h)) + (if (loadingWx) " · " + t("최신 예보를 불러오는 중…") else ""),
-                fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Modifier.padding(top = 4.dp), fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽(margin 4 0 0)
         }
         // 해상 특보 — 옛 앱 wxAlertBox (머리 바로 밑)
         WxAlertBox(place.lat, place.lon, boat)
