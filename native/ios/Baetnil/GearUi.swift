@@ -605,13 +605,14 @@ private struct GearTie: View {
     }
     private func tieRow(_ c: Gear.Tie) -> some View {
         let on = picked[c.key] ?? false
-        return HStack(spacing: 6) {
-            Image(systemName: on ? "checkmark.square.fill" : "square")
-            Text(I18n.t(Gear.TIE_LBL[c.kind] ?? "")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-            Text(c.title.isEmpty ? I18n.t("(제목 없음)") : c.title).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
-            Text(c.side).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-        }
-        .padding(.vertical, 4)
+        // 옛 label.mrrow.gtierow — checkbox · .mrlbl 종류 · b.mrv 제목 · .st 곁말
+        let lk = Store.shared.theme
+        return MrRowV(label: "", look: lk) {
+            Image(systemName: on ? "checkmark.square.fill" : "square").font(.system(size: 18)).foregroundStyle(OldColor.of(0x5FB894, lk))
+            Text(I18n.t(Gear.TIE_LBL[c.kind] ?? "")).font(.bt(size: 10.5, weight: .semibold)).kerning(1.26).foregroundStyle(OldColor.of(0x8398AC, lk)).frame(width: 58, alignment: .leading)
+            Text(c.title.isEmpty ? I18n.t("(제목 없음)") : c.title).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, lk)).frame(maxWidth: .infinity, alignment: .leading)
+            Text(c.side).font(.bt(size: 12.5, weight: .semibold)).foregroundStyle(OldColor.of(0x8AA0B4, lk)).lineLimit(1)
+        } under: { EmptyView() }
         .contentShape(Rectangle())
         .onTapGesture { picked[c.key] = !on }
     }
@@ -642,10 +643,11 @@ private struct GearTie: View {
         return VStack(alignment: .leading, spacing: 6) {
             GHead(title: "다른 기록에서 찾아 연결", n: nil, arrow: findOpen ? "▾" : "▸") { findOpen.toggle() }
             if findOpen {
-                HStack(spacing: 8) {
-                    TextField(I18n.t("제목으로 검색 (부품은 검색어를 입력해야 표시됩니다)"), text: $q).font(.bt(size: 17)).textFieldStyle(.oldBox)
-                    Text(String(list.count)).foregroundStyle(Sem.cur.muted)
-                }
+                // 옛 .mrrow — 칸(테두리 없음) · .st 개수
+                MrRowV(label: "", look: Store.shared.theme) {
+                    MrText(ph: "제목으로 검색 (부품은 검색어를 입력해야 표시됩니다)", text: $q)
+                    Text(String(list.count)).font(.bt(size: 12.5, weight: .semibold)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme))
+                } under: { EmptyView() }
                 ForEach(list, id: \.key) { c in tieRow(c) }
             }
         }

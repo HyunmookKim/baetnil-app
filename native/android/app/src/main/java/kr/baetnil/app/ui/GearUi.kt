@@ -423,14 +423,15 @@ private fun GearTie(g: JsonObject) {
             last = emptyList()
         }
     }
+    // 옛 label.mrrow.gtierow — checkbox · .mrlbl 종류 · b.mrv 제목 · .st 곁말
+    val tlk = lookOf(Store.theme.collectAsState().value)
     @Composable fun TieRow(c: Gear.Tie) {
-        Row(Modifier.fillMaxWidth().clickable { picked[c.key] = !(picked[c.key] ?: false) }, verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Checkbox(picked[c.key] ?: false, { picked[c.key] = it })
-            Text(t(Gear.TIE_LBL[c.kind] ?: ""), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(c.title.ifEmpty { t("(제목 없음)") }, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-            Text(c.side, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        Box(Modifier.padding(vertical = 4.5.dp).clickable { picked[c.key] = !(picked[c.key] ?: false) }) { MrRow("") {
+            Checkbox(picked[c.key] ?: false, { picked[c.key] = it }, colors = CheckboxDefaults.colors(checkedColor = OldColor.of(0x5FB894, tlk)))
+            Text(t(Gear.TIE_LBL[c.kind] ?: ""), Modifier.width(58.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp, color = OldColor.of(0x8398AC, tlk))
+            Text(c.title.ifEmpty { t("(제목 없음)") }, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, tlk))
+            Text(c.side, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x8AA0B4, tlk), maxLines = 1)
+        } }
     }
     if (cs.isNotEmpty()) {
         Head("이 장비와 관련된 기록", cs.size)
@@ -450,10 +451,10 @@ private fun GearTie(g: JsonObject) {
             val shown = find.filter { if (qn.isEmpty()) it.kind != "part" else Gear.norm(it.title).contains(qn) }
             // ★ 안 보이게 된 줄은 고른 것도 푼다 — 보이는 것만 매달린다
             LaunchedEffect(qn) { val vis = shown.map { it.key }.toSet(); find.forEach { if (it.key !in vis) picked.remove(it.key) } }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(q, { q = it }, Modifier.weight(1f), singleLine = true,
-                    placeholder = { Text(t("제목으로 검색 (부품은 검색어를 입력해야 표시됩니다)")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-                Text(shown.size.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // 옛 .mrrow — 칸(테두리 없음) · .st 개수
+            MrRow("") {
+                MrInput(q, { q = it }, Modifier.weight(1f), edit = true, ph = t("제목으로 검색 (부품은 검색어를 입력해야 표시됩니다)"))
+                Text(shown.size.toString(), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x8AA0B4, tlk))
             }
             shown.forEach { TieRow(it) }
         }
