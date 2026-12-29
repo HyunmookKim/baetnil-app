@@ -38,8 +38,7 @@ private struct Para: View {
 private struct SecL: View {
     let s: String
     var body: some View {
-        Text(I18n.t(s)).font(.bt(size: 11.5, weight: .heavy)).tracking(1.1).foregroundStyle(Sem.cur.muted)
-            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 16)
+        Secl(text: I18n.t(s)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 16)   // 옛 .secl
     }
 }
 private struct PicRow: View {
@@ -298,16 +297,10 @@ struct BoatPageCover: View {
             let list = all.sorted { ($0.s("date") ?? "") > ($1.s("date") ?? "") }
             ForEach(list) { v in
                 let nm = Oth.pubVoyName(v)
-                Button { voyOpen(v.id) } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) {
-                            Text(trIn("voyage", v.id, "title", nm.isEmpty ? (v.s("date") ?? "") : nm)).font(.bt(size: 15.5, weight: .semibold))
-                            if !v.arr("photos").isEmpty { OChip(s: I18n.tsub("사진 {n}", ["n": v.arr("photos").count])) }
-                        }
-                        if !nm.isEmpty { Text(v.s("date") ?? "").font(.bt(size: 12)).foregroundStyle(Sem.cur.muted) }
-                    }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10).contentShape(Rectangle())
-                }.buttonStyle(.plain)
-                Divider()
+                // 옛 .mr — .cn 이름(없으면 날짜) · .chip 사진 · .mrm 날짜
+                MrLine(title: trIn("voyage", v.id, "title", nm.isEmpty ? (v.s("date") ?? "") : nm),
+                       chip: v.arr("photos").isEmpty ? "" : I18n.tsub("사진 {n}", ["n": v.arr("photos").count]),
+                       sub: nm.isEmpty ? "" : (v.s("date") ?? "")) { voyOpen(v.id) }
             }
         }
     }
@@ -390,7 +383,7 @@ struct BoatPageCover: View {
             Text(v.s("date") ?? "").font(.bt(size: 13)).foregroundStyle(OldColor.of(0x8A97A8, st.theme)).padding(.vertical, 6)
             if line.count >= 2 {
                 SeaMap(st: map, pts: pts, line: line, track: true).frame(height: 260).clipShape(RoundedRectangle(cornerRadius: 10))
-                Text(I18n.t("계류 위치 주변은 가려져 있습니다.")).font(.bt(size: 11.5)).foregroundStyle(Sem.cur.muted).padding(.top, 2).padding(.bottom, 10)
+                Text(I18n.t("계류 위치 주변은 가려져 있습니다.")).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, st.theme)).padding(.horizontal, 2).padding(.top, 2).padding(.bottom, 10)   // 옛 .wxfoot(padding 2 2 10)
             }
             endLeg(v, "out", "출발", v.s("from"), v.s("timeOut"), v.o["wxOut"], v.o["posOut"], "out")
             ForEach(logs) { g in

@@ -320,3 +320,27 @@ struct WxFoot: View {
     let text: String; let look: String
     var body: some View { Text(text).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.top, 7) }
 }
+
+// 옛 .mr 목록 한 줄 (마지막 규칙) — .ct(.cn{16.5 · 450 · #F1F7FC · 자간 -.02em} + .chip) · .mrm{12 · #8098AD · 위 7} · padding 17 2 · 밑줄 var(--bd2)
+struct MrLine: View {
+    let title: String
+    var chip = ""
+    var sub = ""
+    let tap: () -> Void
+    var body: some View {
+        let lk = Store.shared.theme
+        Button(action: tap) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 10) {
+                    Text(title).font(.bt(size: 16.5)).kerning(-0.02 * 16.5).foregroundStyle(OldColor.of(0xF1F7FC, lk)).frame(maxWidth: .infinity, alignment: .leading)
+                    if !chip.isEmpty { OChip(s: chip) }
+                }
+                if !sub.isEmpty { Text(sub).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, lk)).padding(.top, 7) }
+            }
+            .padding(.horizontal, 2).padding(.vertical, 17)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x132433, lk)).frame(height: 1) }
+            .contentShape(Rectangle())
+        }.buttonStyle(.plain)
+    }
+}

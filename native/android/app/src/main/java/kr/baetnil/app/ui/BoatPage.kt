@@ -66,10 +66,7 @@ private fun Para(s: String, color: Color? = null) {
     Text(s, fontSize = 14.5.sp, lineHeight = 22.sp, color = color ?: OldColor.of(0xDFE8F2, look), modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
 }
 @Composable
-private fun SecL(s: String) {
-    Text(t(s), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp, color = LocalSem.current.muted,
-        modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
-}
+private fun SecL(s: String) = Secl(t(s))   // 옛 .secl
 @Composable
 private fun PicRow(list: List<String>, big: Boolean = false, open: (Int) -> Unit) {
     if (list.isEmpty()) return
@@ -309,14 +306,8 @@ private fun VoyBody(x: JsonObject, voyId: String, map: SeaMapState, pv: (Pv) -> 
     all.sortedByDescending { it.s("date") ?: "" }.forEach { v ->
         val nm = Oth.pubVoyName(v)
         val nmT = trIn("voyage", v.id(), "title", nm.ifEmpty { v.s("date") ?: "" })
-        Column(Modifier.fillMaxWidth().clickable { voyOpen(v.id()) }.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(nmT, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
-                if (v.arr("photos").isNotEmpty()) OChip(I18n.tsub("사진 {n}", mapOf("n" to v.arr("photos").size)))
-            }
-            if (nm.isNotEmpty()) Text(v.s("date") ?: "", fontSize = 12.sp, color = LocalSem.current.muted)
-        }
-        HorizontalDivider()
+        // 옛 .mr — .cn 이름(없으면 날짜) · .chip 사진 · .mrm 날짜
+        MrLine(nmT, if (v.arr("photos").isEmpty()) "" else I18n.tsub("사진 {n}", mapOf("n" to v.arr("photos").size)), if (nm.isEmpty()) "" else (v.s("date") ?: "")) { voyOpen(v.id()) }
     }
 }
 private fun posLine(q: JsonElement?): String {
@@ -405,7 +396,7 @@ private fun VoyDetail(v: JsonObject, boatId: String, map: SeaMapState, pv: (Pv) 
         Text(v.s("date") ?: "", fontSize = 13.sp, color = OldColor.of(0x8A97A8, look), modifier = Modifier.padding(vertical = 6.dp))
         if (line.size >= 2) {
             SeaMap(map, Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(10.dp)), pts = pts, line = line, track = true)
-            Text(t("계류 위치 주변은 가려져 있습니다."), fontSize = 11.5.sp, color = LocalSem.current.muted, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))
+            Text(t("계류 위치 주변은 가려져 있습니다."), fontSize = 11.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 2.dp, bottom = 10.dp))   // 옛 .wxfoot(padding 2 2 10)
         }
         EndLeg(v, "out", "출발", v.s("from"), v.s("timeOut"), v["wxOut"], v["posOut"], "out", pv)
         logs.forEach { g ->
