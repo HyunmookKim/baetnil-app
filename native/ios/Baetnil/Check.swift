@@ -166,17 +166,6 @@ private struct ListEdit: View {
             onClose(nil)
         }
     }
-    private func opt(_ o: (String, String, String)) -> some View {
-        Button { cyc = o.0 } label: {
-            HStack {
-                Image(systemName: cyc == o.0 ? "largecircle.fill.circle" : "circle")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(I18n.t(o.1)).font(.bt(size: 16))
-                    Text(I18n.t(o.2)).font(.footnote).foregroundStyle(Sem.cur.muted)
-                }
-            }
-        }.buttonStyle(.plain)
-    }
     var body: some View {
         NavigationStack {
             // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)

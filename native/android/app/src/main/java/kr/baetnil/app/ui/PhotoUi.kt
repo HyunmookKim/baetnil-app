@@ -217,10 +217,10 @@ fun PhotoViewer(list: List<String>, start: Int, onClose: () -> Unit) {
                 .background(Color(0x14FFFFFF)).border(1.dp, Color(0x30FFFFFF), CircleShape).clickable { onClose() },
                 contentAlignment = Alignment.Center) { Text("×", color = Color.White, fontSize = 22.sp) }
             if (s > 1.02f) Text(I18n.tsub("{n}배", mapOf("n" to kr.baetnil.app.data.Logic.n1(s.toDouble()))), Modifier.align(Alignment.TopStart).statusBarsPadding()
-                .padding(14.dp), color = Color(0xFFDFE9F2), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                .padding(14.dp).background(Color(0x99000000), RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp), color = Color(0xFFDFE9F2), fontSize = 13.sp, fontWeight = FontWeight.Bold)   // 옛 #pvZoom{13px · 700 · #0009 · 모서리 12}
             Text("${idx + 1} / ${list.size}", Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 18.dp)
                 .background(Color(0x88000000), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 3.dp),
-                color = Color(0xFFCCCCCC), fontSize = 14.sp)
+                color = Color(0xFFCCCCCC), fontSize = 13.sp)   // 옛 #pvCnt{13px · #ccc · #0008 · 모서리 12}
         }
     }
 }

@@ -204,7 +204,10 @@ struct PhotoViewer: View {
                 }
                 VStack {
                     HStack {
-                        if s > 1.02 { Text(I18n.tsub("{n}배", ["n": Logic.n1(Double(s))])).font(.subheadline.bold()).foregroundStyle(Color(red: 0.87, green: 0.91, blue: 0.95)) }
+                        if s > 1.02 {     // 옛 #pvZoom{13px · 700 · #dfe9f2 · #0009 · 안쪽 4×10 · 모서리 12}
+                            Text(I18n.tsub("{n}배", ["n": Logic.n1(Double(s))])).font(.bt(size: 13, weight: .bold)).foregroundStyle(Color(red: 0xDF / 255, green: 0xE9 / 255, blue: 0xF2 / 255))
+                                .padding(.horizontal, 10).padding(.vertical, 4).background(RoundedRectangle(cornerRadius: 12).fill(Color.black.opacity(0.6)))
+                        }
                         Spacer()
                         Button(action: onClose) {
                             Text("×").font(.bt(size: 22)).foregroundStyle(.white).frame(width: 44, height: 44)
@@ -212,7 +215,7 @@ struct PhotoViewer: View {
                         }.buttonStyle(.plain)
                     }.padding(14)
                     Spacer()
-                    Text("\(idx + 1) / \(list.count)").font(.subheadline).foregroundStyle(Color(white: 0.8))
+                    Text("\(idx + 1) / \(list.count)").font(.bt(size: 13)).foregroundStyle(Color(white: 0.8))   // 옛 #pvCnt{13px · #ccc · #0008 · 모서리 12}
                         .padding(.horizontal, 12).padding(.vertical, 3).background(Capsule().fill(Color.black.opacity(0.53))).padding(.bottom, 18)
                 }
             }
