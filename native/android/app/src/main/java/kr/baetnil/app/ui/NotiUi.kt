@@ -113,7 +113,7 @@ fun SubBar(name: String) {
     val n = name.trim()
     if (n.isEmpty()) return
     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(n, Modifier.weight(1f), fontSize = 13.sp, color = LocalSem.current.muted)
+        Text(n, Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))   // 옛 .subbar .mrm
         SubBtn(n)
     }
 }
@@ -149,8 +149,9 @@ fun newsCats(kind: String): List<String> {
 }
 
 @Composable
-private fun SoonText() = Text(t("알림 발송 기능은 아직 준비 중입니다. 여기서 선택하신 설정은 저장해 두었다가 준비가 끝나면 적용합니다."),
-    Modifier.padding(horizontal = 20.dp, vertical = 14.dp), fontSize = 12.5.sp, color = LocalSem.current.muted)
+private fun SoonText() = Box(Modifier.padding(horizontal = 20.dp)) {   // 옛 notiSoonHtml — .mrnone 왼쪽
+    NoneText(t("알림 발송 기능은 아직 준비 중입니다. 여기서 선택하신 설정은 저장해 두었다가 준비가 끝나면 적용합니다."), left = true)
+}
 
 // 관심 분야 고르기 (옛 앱 openNotiCats)
 @Composable
@@ -168,7 +169,7 @@ fun NotiCatsScreen(onClose: () -> Unit) {
                 NoneText(t("불러오는 중…"))
                 return@Column
             }
-            Text(t("선택한 분야의 소식만 매일 아침 한 번에 알려 드립니다."), Modifier.padding(horizontal = 20.dp, vertical = 12.dp), fontSize = 13.sp, color = LocalSem.current.muted)
+            Box(Modifier.padding(horizontal = 20.dp)) { NoneText(t("선택한 분야의 소식만 매일 아침 한 번에 알려 드립니다."), left = true) }   // 옛 .mrnone 왼쪽
             var any = false
             listOf("kr" to News.homeName(), "ww" to t("세계 소식")).forEach { (kind, title) ->
                 val cats = newsCats(kind)

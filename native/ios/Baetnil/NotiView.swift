@@ -78,7 +78,7 @@ struct SubBar: View {
         let n = name.trimmingCharacters(in: .whitespaces)
         if !n.isEmpty {
             HStack {
-                Text(n).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                Text(n).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)   // 옛 .subbar .mrm
                 SubBtn(name: n)
             }.padding(.horizontal, 18).padding(.vertical, 4)
         }
@@ -123,8 +123,8 @@ struct CatBar: View {
 
 private struct NotiSoon: View {
     var body: some View {
-        Text(I18n.t("알림 발송 기능은 아직 준비 중입니다. 여기서 선택하신 설정은 저장해 두었다가 준비가 끝나면 적용합니다."))
-            .font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20).padding(.vertical, 14)
+        // 옛 notiSoonHtml — .mrnone 왼쪽
+        ONone(s: I18n.t("알림 발송 기능은 아직 준비 중입니다. 여기서 선택하신 설정은 저장해 두었다가 준비가 끝나면 적용합니다."), left: true).padding(.horizontal, 20)
     }
 }
 
@@ -164,8 +164,7 @@ struct NotiCatsScreen: View {
                 if !ready {
                     ONone(s: I18n.t("불러오는 중…"))
                 } else {
-                    Text(I18n.t("선택한 분야의 소식만 매일 아침 한 번에 알려 드립니다."))
-                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20).padding(.vertical, 12)
+                    ONone(s: I18n.t("선택한 분야의 소식만 매일 아침 한 번에 알려 드립니다."), left: true).padding(.horizontal, 20)   // 옛 .mrnone 왼쪽
                     let blocks = [("kr", News.homeName()), ("ww", I18n.t("세계 소식"))].map { ($0.0, $0.1, newsCats($0.0)) }.filter { !$0.2.isEmpty }
                     ForEach(blocks, id: \.0) { kind, title, cats in
                         NotiLbl(s: title)

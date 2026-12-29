@@ -70,8 +70,10 @@ fun OChip(s: String, kind: String = "") {
             .padding(horizontal = 9.dp, vertical = 3.dp))
 }
 @Composable
-fun NoneText(s: String) {
-    Text(s, color = LocalSem.current.muted, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp))
+fun NoneText(s: String, left: Boolean = false) {
+    // 옛 .mrnone (마지막 규칙) — 12.5px #7C93A8 · 가운데 · 위 26 · 줄 1.7. left 는 style="text-align:left"
+    Text(s, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, lineHeight = 21.25.sp,
+        textAlign = if (left) TextAlign.Start else TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 26.dp, bottom = 4.dp))
 }
 @Composable
 fun SearchBox(ph: String, q: String, onQ: (String) -> Unit) {

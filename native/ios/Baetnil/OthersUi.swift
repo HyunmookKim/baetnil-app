@@ -34,9 +34,15 @@ struct OChip: View {
             .fixedSize()
     }
 }
+// 옛 .mrnone (마지막 규칙) — 12.5px #7C93A8 · 가운데 · 위 26 · 줄 1.7. left 는 style="text-align:left"
 struct ONone: View {
     let s: String
-    var body: some View { Text(s).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity).padding(.vertical, 24) }
+    var left = false
+    var body: some View {
+        Text(s).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).lineSpacing(4)
+            .multilineTextAlignment(left ? .leading : .center)
+            .frame(maxWidth: .infinity, alignment: left ? .leading : .center).padding(.top, 26).padding(.bottom, 4)
+    }
 }
 struct SearchBox: View {
     let ph: String; @Binding var q: String
