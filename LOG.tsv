@@ -852,3 +852,4 @@
 2026-12-29T23:01:00Z	cancelled	ios-check #786	ab64b61
 2026-12-29T23:15:32Z	failure	native-build #346	ab64b61
 2026-12-29T23:48:32Z	success	native-build #346	ab64b61
+2026-12-29T23:48:59Z	failure	native-build #347	a8d5c07
