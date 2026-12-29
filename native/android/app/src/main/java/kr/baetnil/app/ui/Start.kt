@@ -49,8 +49,8 @@ private fun StepRow(done: Boolean, name: String, sub: String, first: Boolean, bt
             }
             Column(Modifier.weight(1f)) {
                 Text(t(name), fontSize = 14.sp, fontWeight = if (done) FontWeight.SemiBold else FontWeight.Bold,
-                    color = if (done) sem.muted else MaterialTheme.colorScheme.onSurface)
-                Text(sub, fontSize = 11.5.sp, color = sem.muted)
+                    color = if (done) OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)) else OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))   // 옛 .stpb b · .stprow.on .stpb b
+                Text(sub, fontSize = 11.5.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)))   // 옛 .stpb span
             }
             if (!done && btn != null) btn()
         }
@@ -75,9 +75,9 @@ private fun StartBox(title: String, count: String, body: @Composable ColumnScope
 @Composable
 private fun SkipLine(say: String, onSkip: () -> Unit) {
     Spacer(Modifier.height(10.dp))
-    Text(say, fontSize = 12.sp, color = LocalSem.current.muted)
+    Text(say, fontSize = 12.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)))
     TextButton(onSkip, Modifier.heightIn(min = 44.dp)) {
-        Text(t("다시 보지 않기"), fontSize = 11.5.sp, color = LocalSem.current.muted, textDecoration = TextDecoration.Underline)
+        Text(t("다시 보지 않기"), fontSize = 11.5.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)), textDecoration = TextDecoration.Underline)
     }
 }
 
@@ -108,7 +108,7 @@ fun StartCard(boat: JsonObject, maint: List<JsonObject>, checkt: List<JsonObject
         if (ended) return
         StartBox(t("첫 단계를 모두 마치셨습니다"), "4/4") {
             Text(t("이제 뱃일에 이 배가 등록되었습니다."), fontSize = 13.5.sp)
-            Text(t("다음은 출항입니다. 출항을 기록하면 항적이 지도에 남습니다."), fontSize = 12.sp, color = LocalSem.current.muted)
+            Text(t("다음은 출항입니다. 출항을 기록하면 항적이 지도에 남습니다."), fontSize = 12.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)))
             Spacer(Modifier.height(12.dp))
             OkButton({ PStore.set("bt_startend", "done"); ended = true }, Modifier.fillMaxWidth()) { Text(t("알겠습니다")) }
         }
@@ -160,7 +160,7 @@ fun CrewCard(hasWx: Boolean, onWx: () -> Unit, onRide: () -> Unit, onJoin: () ->
             if (next == "join") ({ MiniBtn(t("코드 입력"), blu = true, onClick = onJoin) }) else null)
         // ★ 4.126 — 크루에게 남는 것 (승선 이력)
         Spacer(Modifier.height(10.dp))
-        Text(t("배에 참여하시면 승선한 항해가 「내 승선 이력」에 기록됩니다."), fontSize = 13.5.sp)
+        Text(t("배에 참여하시면 승선한 항해가 「내 승선 이력」에 기록됩니다."), fontSize = 13.5.sp, lineHeight = 20.25.sp, color = OldColor.of(0xD6E2EC, lookOf(Store.theme.collectAsState().value)))   // 옛 .introsay
         Text(t("언제, 어느 배로, 몇 해리를 항해했는지 한 장으로 출력할 수 있습니다. 직접 입력하는 것이 아니라 배의 항해일지에서 그대로 가져옵니다."), fontSize = 12.sp, color = sem.muted)
         SkipLine(t("배가 생기면 그때 등록하시면 됩니다. 여기까지는 배가 없어도 모두 사용하실 수 있습니다.")) { PStore.set("bt_start", "hide"); hide = true }
     }
@@ -176,11 +176,11 @@ fun CvOfferCard(maint: List<JsonObject>, repairN: Int, voyages: List<JsonObject>
     if (n < 3) return
     StartBox(t("배 이력서"), "$n") {
         Text(I18n.tsub("기록이 {n}건이 되었습니다.", mapOf("n" to n)), fontSize = 13.5.sp)
-        Text(t("이제 장비·정비·수리·항해 기록을 한 장의 문서로 출력할 수 있습니다. 배를 넘길 때 그대로 전해 주시면 됩니다."), fontSize = 12.sp, color = LocalSem.current.muted)
+        Text(t("이제 장비·정비·수리·항해 기록을 한 장의 문서로 출력할 수 있습니다. 배를 넘길 때 그대로 전해 주시면 됩니다."), fontSize = 12.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)))
         Spacer(Modifier.height(12.dp))
         OkButton(onGo, Modifier.fillMaxWidth()) { Text(t("만들어 보기")) }
         TextButton({ PStore.set("bt_cvoff", "hide"); hide = true }, Modifier.heightIn(min = 44.dp)) {
-            Text(t("다시 보지 않기"), fontSize = 11.5.sp, color = LocalSem.current.muted, textDecoration = TextDecoration.Underline)
+            Text(t("다시 보지 않기"), fontSize = 11.5.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)), textDecoration = TextDecoration.Underline)
         }
     }
 }
