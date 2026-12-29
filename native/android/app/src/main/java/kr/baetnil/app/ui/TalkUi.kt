@@ -496,17 +496,17 @@ private fun RideHead(po: JsonObject) {
     val want = r.arr("want").map { Talk.rideName(Talk.RIDE_WANT, (it as? JsonPrimitive)?.contentOrNull) }.filter { it.isNotEmpty() }
         .joinToString(" · ").ifEmpty { t("누구나") }
     val n = (r["n"] as? JsonPrimitive)?.doubleOrNull?.toInt()?.takeIf { it > 0 } ?: 1
-    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).border(1.dp, sem.line, RoundedCornerShape(10.dp)).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(t(if (dim) "마감된 모집입니다" else "같이 탈 사람을 구합니다"), fontWeight = FontWeight.Bold)
+    // 옛 rideHead — .wxbox(b 머리 · 줄들 · .wxfoot 배 종류 · 항구 · 마감일)
+    WxBox(Modifier.padding(vertical = 8.dp)) {
+        WxBoxHead(t(if (dim) "마감된 모집입니다" else "같이 탈 사람을 구합니다"))
         Text(I18n.tsub("{d} 출항", mapOf("d" to (r.s("date") ?: ""))) + " · " + I18n.tsub("{n}자리", mapOf("n" to n)) + " · " +
             Talk.rideName(Talk.RIDE_TRIP, (r["trip"] as? JsonPrimitive)?.contentOrNull))
         if (!r.s("from").isNullOrEmpty() || !r.s("to").isNullOrEmpty())
             Text((r.s("from")?.ifEmpty { null } ?: "—") + " → " + (r.s("to")?.ifEmpty { null } ?: "—"))
         Text(t("모집 대상") + " — " + want)
         Text(t("비용") + " — " + Talk.rideName(Talk.RIDE_COST, (r["cost"] as? JsonPrimitive)?.contentOrNull))
-        Text((r.s("boatType") ?: "") + (r.s("port")?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: ""), fontSize = 13.sp, color = sem.muted)
-        if (!r.s("until").isNullOrEmpty() && !dim) Text(I18n.tsub("{d}까지 모집합니다", mapOf("d" to (r.s("until") ?: ""))), fontSize = 13.sp, color = sem.muted)
+        WxFoot((r.s("boatType") ?: "") + (r.s("port")?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: ""))
+        if (!r.s("until").isNullOrEmpty() && !dim) WxFoot(I18n.tsub("{d}까지 모집합니다", mapOf("d" to (r.s("until") ?: ""))))
     }
 }
 

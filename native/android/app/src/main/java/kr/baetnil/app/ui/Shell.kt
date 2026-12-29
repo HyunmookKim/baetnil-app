@@ -819,3 +819,22 @@ fun PickPane(title: String, label: String, opts: List<Opt>, cur: String, okText:
 fun FormPick(label: String, opts: List<Opt>, cur: String, onPick: (String) -> Unit) {
     if (opts.size >= 6) PickField(label, opts, cur, onPick) else FoptPick(label, opts, cur, onPick)
 }
+
+// 옛 마지막 .wxbox — 유리 칸 rgba(9,24,39,.55) · 테두리 없음 · 모서리 16 · 안쪽 13×15 · 13px var(--tx) · 줄 1.6
+//   b{13px · 500 · var(--th) · 아래 4} · .wxfoot{11px · var(--tm) · 위 7} (아이폰 Look.swift WxBox 와 같다)
+@Composable
+fun WxBox(mod: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val lk = lookOf(Store.theme.collectAsState().value)
+    androidx.compose.material3.ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontSize = 13.sp, lineHeight = (13 * 1.6).sp, color = OldColor.of(0xD6E2EC, lk))) {
+        Column(mod.fillMaxWidth().background(OldColor.of(0x091827, 0.55, lk), androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+            .padding(horizontal = 15.dp, vertical = 13.dp), content = content)
+    }
+}
+@Composable
+fun WxBoxHead(text: String) {
+    Text(text, Modifier.padding(bottom = 4.dp), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
+}
+@Composable
+fun WxFoot(text: String) {
+    Text(text, Modifier.padding(top = 7.dp), fontSize = 11.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.collectAsState().value)))
+}

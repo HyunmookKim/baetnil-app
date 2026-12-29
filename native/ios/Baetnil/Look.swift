@@ -299,3 +299,24 @@ struct FChipStyle: ButtonStyle {
             .opacity(c.isPressed ? 0.7 : 1)
     }
 }
+
+// 옛 마지막 .wxbox — 유리 칸 rgba(9,24,39,.55) · 테두리 없음 · 모서리 16 · 안쪽 13×15 · 13px var(--tx) · 줄 1.6
+//   b{13px · 500 · var(--th) · 아래 4} · .wxfoot{11px · var(--tm) · 위 7} — 머리 · 줄 · 아래 글은 WxBoxHead / WxFoot 으로
+struct WxBox<C: View>: View {
+    let look: String
+    @ViewBuilder let c: () -> C
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) { c() }
+            .font(.bt(size: 13)).lineSpacing(13 * 0.6 - 3).foregroundStyle(OldColor.of(0xD6E2EC, look))
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 15).padding(.vertical, 13)
+            .background(RoundedRectangle(cornerRadius: 16).fill(OldColor.of(0x091827, 0.55, look)))
+    }
+}
+struct WxBoxHead: View {
+    let text: String; let look: String
+    var body: some View { Text(text).font(.bt(size: 13, weight: .medium)).foregroundStyle(OldColor.of(0xF1F7FC, look)).padding(.bottom, 4) }
+}
+struct WxFoot: View {
+    let text: String; let look: String
+    var body: some View { Text(text).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.top, 7) }
+}

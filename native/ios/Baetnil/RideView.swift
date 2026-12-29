@@ -141,15 +141,15 @@ private struct RideSummary: View {
         let cost: String = Talk.rideName(Talk.RIDE_COST, o.s("rideCost"))
         let line1: String = seats + " · " + trip + " · " + cost
         let note: String = o.s("rideNote") ?? ""
-        VStack(alignment: .leading, spacing: 4) {
-            Text(head).fontWeight(.bold)
+        // 옛 rideBox .wxbox — b 「같이 타기」 · 줄 · .wxfoot 메모 · 마감일
+        let lk = Store.shared.theme
+        WxBox(look: lk) {
+            WxBoxHead(text: head, look: lk)
             Text(line1)
             Text(I18n.t("모집 대상") + " — " + want)
-            if !note.isEmpty { Text(note).font(.bt(size: 14)).foregroundStyle(grey) }
-            if !until.isEmpty { Text(I18n.t("{d}까지 모집합니다").replacingOccurrences(of: "{d}", with: until)).font(.bt(size: 14)).foregroundStyle(grey) }
+            if !note.isEmpty { WxFoot(text: note, look: lk) }
+            if !until.isEmpty { WxFoot(text: I18n.t("{d}까지 모집합니다").replacingOccurrences(of: "{d}", with: until), look: lk) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading).padding(12)
-        .background(RoundedRectangle(cornerRadius: 12).fill(MiniStyle.sf2(Sem.cur)))
     }
 }
 

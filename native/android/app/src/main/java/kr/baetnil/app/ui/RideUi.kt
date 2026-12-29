@@ -67,14 +67,13 @@ fun RideBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
             val until = o.s("rideUntil") ?: ""
             val over = until.isNotEmpty() && until < Talk.today()
             // 옛 .wxbox
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(t("같이 타기") + if (over) " — " + t("마감됐습니다") else "", fontWeight = FontWeight.Bold)
+            WxBox {
+                WxBoxHead(t("같이 타기") + if (over) " — " + t("마감됐습니다") else "")
                 Text(I18n.tsub("{n}자리", mapOf("n" to ((o.n("rideN") ?: 1.0).toInt().coerceAtLeast(1)))) + " · " +
                     Talk.rideName(Talk.RIDE_TRIP, o.s("rideTrip")) + " · " + Talk.rideName(Talk.RIDE_COST, o.s("rideCost")))
                 Text(t("모집 대상") + " — " + want)
-                o.s("rideNote")?.ifEmpty { null }?.let { Text(it, color = grey, fontSize = 14.sp) }
-                if (until.isNotEmpty()) Text(t("{d}까지 모집합니다").split("{d}").joinToString(until), color = grey, fontSize = 14.sp)
+                o.s("rideNote")?.ifEmpty { null }?.let { WxFoot(it) }
+                if (until.isNotEmpty()) WxFoot(t("{d}까지 모집합니다").split("{d}").joinToString(until))
             }
             if (edit) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                 PlainButton({

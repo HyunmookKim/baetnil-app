@@ -485,21 +485,21 @@ private struct RideHeadV: View {
             let dim = Talk.rideDim(r)
             let want = r.arr("want").map { Talk.rideName(Talk.RIDE_WANT, $0) }.filter { !$0.isEmpty }.joined(separator: " · ")
             let n = max(1, Int(Pub.num(r.o["n"]) ?? 1))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(I18n.t(dim ? "마감된 모집입니다" : "같이 탈 사람을 구합니다")).fontWeight(.bold)
+            // 옛 rideHead — .wxbox(b 머리 · 줄들 · .wxfoot 배 종류 · 항구 · 마감일)
+            let lk = Store.shared.theme
+            WxBox(look: lk) {
+                WxBoxHead(text: I18n.t(dim ? "마감된 모집입니다" : "같이 탈 사람을 구합니다"), look: lk)
                 Text(I18n.tsub("{d} 출항", ["d": r.s("date") ?? ""]) + " · " + I18n.tsub("{n}자리", ["n": n]) + " · " + Talk.rideName(Talk.RIDE_TRIP, r.o["trip"]))
                 if !(r.s("from") ?? "").isEmpty || !(r.s("to") ?? "").isEmpty {
                     Text(((r.s("from") ?? "").isEmpty ? "—" : r.s("from")!) + " → " + ((r.s("to") ?? "").isEmpty ? "—" : r.s("to")!))
                 }
                 Text(I18n.t("모집 대상") + " — " + (want.isEmpty ? I18n.t("누구나") : want))
                 Text(I18n.t("비용") + " — " + Talk.rideName(Talk.RIDE_COST, r.o["cost"]))
-                Text((r.s("boatType") ?? "") + ((r.s("port") ?? "").isEmpty ? "" : " · " + r.s("port")!)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                WxFoot(text: (r.s("boatType") ?? "") + ((r.s("port") ?? "").isEmpty ? "" : " · " + r.s("port")!), look: lk)
                 if !(r.s("until") ?? "").isEmpty && !dim {
-                    Text(I18n.tsub("{d}까지 모집합니다", ["d": r.s("until") ?? ""])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    WxFoot(text: I18n.tsub("{d}까지 모집합니다", ["d": r.s("until") ?? ""]), look: lk)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading).padding(12)
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Sem.cur.line, lineWidth: 1))
             .padding(.vertical, 8)
         }
     }
