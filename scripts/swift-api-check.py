@@ -9,6 +9,8 @@ pats = [
     (re.compile(r'Text\([^()]*(\([^()]*\))?[^()]*\)\s*\+\s*Text\([^()]*(\([^()]*\))?[^()]*\)\s*\.foregroundStyle'), 'Text + Text(...).foregroundStyle — iOS 17 부터. foregroundColor 를 쓰세요'),
     # ★ 2026-12-30 — main 139e89e 아이폰 빌드 실패: 우리 FlowWrap 은 sp: 만 받는다 (spacing: 은 없음)
     (re.compile(r'FlowWrap\(\s*spacing:'), 'FlowWrap(spacing:) — 우리 FlowWrap 은 sp: 를 받습니다 (Look.swift)'),
+    # ★ 2026-12-30 — b74dc3e 아이폰 빌드 실패: .map { " · " + … } 처럼 $0 을 안 쓰는 닫힘은 「_ in」 이 있어야 한다
+    (re.compile(r'\.map\s*\{\s*"[^{}$]*\}'), '.map { … } 안에서 $0 을 안 씁니다 — Swift 는 「_ in」 없이 받지 않습니다. if let 으로 쓰세요'),
     (re.compile(r'\bUnevenRoundedRectangle\('), 'UnevenRoundedRectangle — iOS 17 부터. 직접 Shape 를 만드세요 (BridgeView RightRound8 처럼)'),
 ]
 bad = 0

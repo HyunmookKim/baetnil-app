@@ -28,6 +28,15 @@ struct WxView: View {
 
     // 옛 앱 wxUseGPS — 받으면 「현재 위치」 를 보는 곳으로 둔다(목록에는 넣지 않는다). 못 받으면 화면이 까닭을 말한다.
     // 옛 renderWxSel — 예보를 못 받은 칸(null)은 「—」 로 둔다 (파고 칸과 같게)
+    // 옛 .selmid >b(13.5 · #F2F3F5) 「날짜 시각」 + 「 · 조위 <b>14cm</b>」(12.5 · #C4C8CD) — 글자 잇기는 줄마다 나눈다 (맥 셈틀 시간)
+    private func selHead(_ head: String, _ tv: Double?, _ lk: String) -> Text {
+        var out: Text = Text(head).font(.bt(size: 13.5, weight: .bold)).foregroundColor(OldColor.of(0xF2F3F5, lk))
+        if let tv {
+            out = out + Text(" · " + I18n.t("조위") + " ").font(.bt(size: 12.5)).foregroundColor(OldColor.of(0xC4C8CD, lk))
+            out = out + Text(Oth.nU(String(Int((tv * 100).rounded())), "cm")).font(.bt(size: 12.5, weight: .bold)).foregroundColor(OldColor.of(0xC4C8CD, lk))
+        }
+        return out
+    }
     private func selLine(_ n: Wx.Now) -> String {
         let wind = n.wind.map { "\(Int($0.rounded()))kt" } ?? "—"
         let dir = n.dir.map { " " + dirName($0) } ?? ""
@@ -172,9 +181,7 @@ struct WxView: View {
                 Button("◀") { sel = max(0, i - 1) }.buttonStyle(.mr)
                 VStack(alignment: .leading, spacing: 2) {
                     let tv = Wx.tideAt(ts, tp)
-                    (Text("\(comp.month!)/\(comp.day!)(\(I18n.t(WD[(comp.weekday! + 5) % 7]))) \(String(format: "%02d", comp.hour!))" + I18n.t("시")).font(.bt(size: 13.5, weight: .bold)).foregroundColor(OldColor.of(0xF2F3F5, lk))
-                     + Text(tv.map { " · " + I18n.t("조위") + " " } ?? "").font(.bt(size: 12.5)).foregroundColor(OldColor.of(0xC4C8CD, lk))
-                     + Text(tv.map { Oth.nU(String(Int(($0 * 100).rounded())), "cm") } ?? "").font(.bt(size: 12.5, weight: .bold)).foregroundColor(OldColor.of(0xC4C8CD, lk)))
+                    selHead("\(comp.month!)/\(comp.day!)(\(I18n.t(WD[(comp.weekday! + 5) % 7]))) \(String(format: "%02d", comp.hour!))" + I18n.t("시"), tv, lk)
                     // 옛 renderWxSel wsunsel — 고른 시각이 든 날의 일출·일몰
                     if let s = sun(dayKey(cal, ts)) { Text(I18n.t("일출") + " " + s.0 + " · " + I18n.t("일몰") + " " + s.1).font(.bt(size: 11.5)).foregroundStyle(OldColor.of(0x9BA1A9, lk)) }
                     Text(selLine(n)).font(.bt(size: 11.5)).foregroundStyle(OldColor.of(0x9BA1A9, lk))
