@@ -141,11 +141,7 @@ fun SpotScreen() {
     }
 
     if (!Feat.on("spots")) {
-        Column(Modifier.padding(16.dp)) {
-            Text(Feat.closedTitle("spots"), fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(12.dp))
-            Text(Feat.closedBody(), color = sem.muted)
-        }
+        FeatClosed("spots")   // 옛 featClosedHtml
         return
     }
     val canMod = adm != null && News.isAdmin("postDel")

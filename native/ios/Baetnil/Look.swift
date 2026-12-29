@@ -355,3 +355,14 @@ extension MrLine {
         self.title = title; self.chip = chip; self.sub = sub; self.tap = tap; self.tail = tail()
     }
 }
+
+// 옛 featClosedHtml — .mrnone 왼쪽: 굵은 「{이름} 지금 닫혀 있습니다.」 · 빈 줄 · 안내 두 줄 (12.5 · #7C93A8 · 줄 1.7 · 위 26)
+struct FeatClosed: View {
+    let k: String
+    var body: some View {
+        let c = OldColor.of(0x7C93A8, Store.shared.theme)
+        (Text(Feat.closedTitle(k)).font(.bt(size: 12.5, weight: .bold)) + Text("\n\n" + Feat.closedBody()).font(.bt(size: 12.5)))
+            .foregroundStyle(c).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16).padding(.top, 26)
+    }
+}

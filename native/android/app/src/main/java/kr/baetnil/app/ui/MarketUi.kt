@@ -155,11 +155,7 @@ fun MarketScreen() {
 
     Column(Modifier.fillMaxSize()) {
         if (!Feat.on("market")) {
-            Column(Modifier.padding(16.dp)) {
-                Text(Feat.closedTitle("market"), fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(12.dp))
-                Text(Feat.closedBody(), color = LocalSem.current.muted)
-            }
+            FeatClosed("market")   // 옛 featClosedHtml
             return@Column
         }
         val got = Lists.fresh("market") || Lists.rows("market").isNotEmpty()

@@ -33,6 +33,7 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.unit.em
 import kr.baetnil.app.Auth
 import kr.baetnil.app.I18n
+import kr.baetnil.app.data.Feat
 import kr.baetnil.app.data.Store
 import kr.baetnil.app.data.s
 import kr.baetnil.app.t
@@ -854,4 +855,14 @@ fun MrLine(title: String, chip: String = "", sub: String = "", tail: @Composable
         }
         if (sub.isNotEmpty()) Text(sub, Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x8098AD, lk))
     }
+}
+
+// 옛 featClosedHtml — .mrnone 왼쪽: 굵은 「{이름} 지금 닫혀 있습니다.」 · 빈 줄 · 안내 두 줄 (12.5 · #7C93A8 · 줄 1.7 · 위 26)
+@Composable
+fun FeatClosed(k: String) {
+    val c = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value))
+    Text(androidx.compose.ui.text.buildAnnotatedString {
+        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(Feat.closedTitle(k)); pop()
+        append("\n\n" + Feat.closedBody())
+    }, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 26.dp), fontSize = 12.5.sp, lineHeight = 21.25.sp, color = c)
 }

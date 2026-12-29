@@ -132,11 +132,7 @@ fun TalkScreen() {
 
     Column(Modifier.fillMaxSize()) {
         if (!Feat.on("talk")) {
-            Column(Modifier.padding(16.dp)) {
-                Text(Feat.closedTitle("talk"), fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(12.dp))
-                Text(Feat.closedBody(), color = LocalSem.current.muted)
-            }
+            FeatClosed("talk")   // 옛 featClosedHtml
             return@Column
         }
         val got = Lists.fresh("talk") || Lists.rows("talk").isNotEmpty()

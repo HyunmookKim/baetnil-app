@@ -65,10 +65,7 @@ struct SpotsView: View {
     var body: some View {
         Group {
             if !Feat.on("spots") {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(Feat.closedTitle("spots")).fontWeight(.bold)
-                    Text(Feat.closedBody()).foregroundStyle(Sem.cur.muted)
-                }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                FeatClosed(k: "spots")   // 옛 featClosedHtml
             } else {
                 GeometryReader { geo in
                     ScrollView { LazyVStack(alignment: .leading, spacing: 0) { listRows(geo.size.height) } }

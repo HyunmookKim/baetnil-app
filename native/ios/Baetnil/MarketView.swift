@@ -71,10 +71,7 @@ struct MarketView: View {
     var body: some View {
         Group {
             if !Feat.on("market") {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(Feat.closedTitle("market")).fontWeight(.bold)
-                    Text(Feat.closedBody()).foregroundStyle(Sem.cur.muted)
-                }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                FeatClosed(k: "market")   // 옛 featClosedHtml
             } else {
                 ScrollView { LazyVStack(alignment: .leading, spacing: 0) { listRows } }
                     // 옛 body.hasfab — 「+」 가 맨 아래 줄을 가리지 않게

@@ -42,10 +42,7 @@ struct TalkView: View {
     var body: some View {
         Group {
             if !Feat.on("talk") {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(Feat.closedTitle("talk")).fontWeight(.bold)
-                    Text(Feat.closedBody()).foregroundStyle(Sem.cur.muted)
-                }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                FeatClosed(k: "talk")   // 옛 featClosedHtml
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
