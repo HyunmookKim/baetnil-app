@@ -300,7 +300,7 @@ struct BoatPageCover: View {
                 // 옛 .mr — .cn 이름(없으면 날짜) · .chip 사진 · .mrm 날짜
                 MrLine(title: trIn("voyage", v.id, "title", nm.isEmpty ? (v.s("date") ?? "") : nm),
                        chip: v.arr("photos").isEmpty ? "" : I18n.tsub("사진 {n}", ["n": v.arr("photos").count]),
-                       sub: nm.isEmpty ? "" : (v.s("date") ?? "")) { voyOpen(v.id) }
+                       sub: nm.isEmpty ? "" : (v.s("date") ?? ""), tap: { voyOpen(v.id) })
             }
         }
     }
@@ -468,17 +468,10 @@ struct BoatPageCover: View {
                 let n = m.arr("how").count
                 let sub = joinDot([nz(m.s("gear")) ?? joinDot([m.s("maker"), m.s("model")]).replacingOccurrences(of: " · ", with: " "), m.s("date"),
                                    Pub.truthy(m.o["work"]) ? I18n.tsub("소요 시간 {v}", ["v": Oth.durOf(m.o["work"])]) : nil])
-                Button { howOpen(m.id) } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) {
-                            Text(trIn("mlog", m.id, "title", m.s("title") ?? "")).font(.bt(size: 15.5, weight: .semibold))
-                            if n > 0 { OChip(s: I18n.tsub("{n}단계", ["n": n])) }
-                            if Pub.truthy(m.o["hard"]) { Text(Gear.hardText(Int(Pub.num(m.o["hard"]) ?? 0))).font(.bt(size: 12.5)).kerning(1).foregroundStyle(OldColor.of(0xE8B33C, Store.shared.theme))   /* 옛 .rvst */ }
-                        }
-                        Text(sub).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
-                    }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10).contentShape(Rectangle())
-                }.buttonStyle(.plain)
-                Divider()
+                // 옛 .mr — .cn 제목 · .chip 단계 · .rvst 어려움 · .mrm 장비 · 날짜 · 소요 시간
+                MrLine(title: trIn("mlog", m.id, "title", m.s("title") ?? ""), chip: n > 0 ? I18n.tsub("{n}단계", ["n": n]) : "", sub: sub, tap: { howOpen(m.id) }) {
+                    if Pub.truthy(m.o["hard"]) { Text(Gear.hardText(Int(Pub.num(m.o["hard"]) ?? 0))).font(.bt(size: 12.5)).kerning(1).foregroundStyle(OldColor.of(0xE8B33C, Store.shared.theme))   /* 옛 .rvst */ }
+                }
             }
         }
     }
@@ -495,18 +488,12 @@ struct BoatPageCover: View {
             }
             ForEach(rows) { m in
                 let n = m.arr("how").count
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(m.s("name") ?? "").font(.bt(size: 15.5, weight: .semibold))
-                        if n > 0 { OChip(s: I18n.tsub("{n}단계", ["n": n])) }
-                        Spacer()
-                        Text(m.s("lastDate") ?? "").font(.bt(size: 12)).foregroundStyle(Sem.cur.green)
-                    }
-                    Text((nz(m.s("grp")).map { I18n.t($0) } ?? "") + (n > 0 ? " · " + I18n.t("눌러서 절차 보기") : ""))
-                        .font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
-                }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10).contentShape(Rectangle())
-                .onTapGesture { if n > 0 { howOpen(m.id) } }
-                Divider()
+                // 옛 .mr — .cn 이름 · .chip 단계 · .st.ok 날짜(12.5 · 500 · var(--td)) · .mrm 계통 · 눌러서 절차 보기
+                MrLine(title: m.s("name") ?? "", chip: n > 0 ? I18n.tsub("{n}단계", ["n": n]) : "",
+                       sub: (nz(m.s("grp")).map { I18n.t($0) } ?? "") + (n > 0 ? " · " + I18n.t("눌러서 절차 보기") : ""),
+                       tap: { if n > 0 { howOpen(m.id) } }) {
+                    Text(m.s("lastDate") ?? "").font(.bt(size: 12.5, weight: .medium)).tracking(0.125).foregroundStyle(OldColor.of(0x4A5F72, Store.shared.theme)).lineLimit(1).fixedSize()
+                }
             }
         }
     }

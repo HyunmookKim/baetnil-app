@@ -841,7 +841,7 @@ fun WxFoot(text: String) {
 
 // 옛 .mr 목록 한 줄 (마지막 규칙) — .ct(.cn{16.5 · 450 · #F1F7FC · 자간 -.02em} + .chip) · .mrm{12 · #8098AD · 위 7} · padding 17 2 · 밑줄 var(--bd2)
 @Composable
-fun MrLine(title: String, chip: String = "", sub: String = "", tap: () -> Unit) {
+fun MrLine(title: String, chip: String = "", sub: String = "", tail: @Composable RowScope.() -> Unit = {}, tap: () -> Unit) {   // tail — .ct 안 .chip 뒤 (.rvst · .st)
     val lk = lookOf(Store.theme.collectAsState().value)
     val line = OldColor.of(0x132433, lk)
     Column(Modifier.fillMaxWidth().clickable { tap() }
@@ -850,6 +850,7 @@ fun MrLine(title: String, chip: String = "", sub: String = "", tap: () -> Unit) 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, Modifier.weight(1f), fontSize = 16.5.sp, fontWeight = FontWeight(450), letterSpacing = (-0.33).sp, color = OldColor.of(0xF1F7FC, lk))
             if (chip.isNotEmpty()) OChip(chip)
+            tail()
         }
         if (sub.isNotEmpty()) Text(sub, Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x8098AD, lk))
     }

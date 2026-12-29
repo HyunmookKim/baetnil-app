@@ -483,15 +483,10 @@ private fun MlogBody(x: JsonObject, howId: String, pv: (Pv) -> Unit, howOpen: (S
         val n = m.arr("how").size
         val sub = joinDot(listOf(nz(m.s("gear")) ?: joinDot(listOf(m.s("maker"), m.s("model"))).replace(" · ", " "), m.s("date"),
             if (Pub.truthy(m["work"])) I18n.tsub("소요 시간 {v}", mapOf("v" to Oth.durOf(m["work"]))) else null))
-        Column(Modifier.fillMaxWidth().clickable { howOpen(m.id()) }.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(trIn("mlog", m.id(), "title", m.s("title") ?: ""), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
-                if (n > 0) OChip(I18n.tsub("{n}단계", mapOf("n" to n)))
-                if (Pub.truthy(m["hard"])) Text(Gear.hardText((numOf(m["hard"]) ?: 0.0).toInt()), fontSize = 12.5.sp, letterSpacing = 1.sp, color = OldColor.of(0xE8B33C, lookOf(Store.theme.value)))   /* 옛 .rvst */
-            }
-            Text(sub, fontSize = 12.sp, color = LocalSem.current.muted)
-        }
-        HorizontalDivider()
+        // 옛 .mr — .cn 제목 · .chip 단계 · .rvst 어려움 · .mrm 장비 · 날짜 · 소요 시간
+        MrLine(trIn("mlog", m.id(), "title", m.s("title") ?: ""), if (n > 0) I18n.tsub("{n}단계", mapOf("n" to n)) else "", sub, tail = {
+            if (Pub.truthy(m["hard"])) Text(Gear.hardText((numOf(m["hard"]) ?: 0.0).toInt()), fontSize = 12.5.sp, letterSpacing = 1.sp, color = OldColor.of(0xE8B33C, lookOf(Store.theme.value)))   /* 옛 .rvst */
+        }) { howOpen(m.id()) }
     }
 }
 @Composable
@@ -509,16 +504,11 @@ private fun MaintBody(x: JsonObject, howId: String, pv: (Pv) -> Unit, howOpen: (
     val rows = all.sortedWith(compareByDescending<JsonObject> { it.arr("how").size }.thenByDescending { it.s("lastDate") ?: "" })
     rows.forEach { m ->
         val n = m.arr("how").size
-        Column(Modifier.fillMaxWidth().clickable { if (n > 0) howOpen(m.id()) }.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(m.s("name") ?: "", fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
-                if (n > 0) OChip(I18n.tsub("{n}단계", mapOf("n" to n)))
-                Spacer(Modifier.weight(1f))
-                Text(m.s("lastDate") ?: "", fontSize = 12.sp, color = LocalSem.current.green)
-            }
-            Text((nz(m.s("grp"))?.let { t(it) } ?: "") + (if (n > 0) " · " + t("눌러서 절차 보기") else ""), fontSize = 12.sp, color = LocalSem.current.muted)
-        }
-        HorizontalDivider()
+        // 옛 .mr — .cn 이름 · .chip 단계 · .st.ok 날짜(12.5 · 500 · var(--td)) · .mrm 계통 · 눌러서 절차 보기
+        MrLine(m.s("name") ?: "", if (n > 0) I18n.tsub("{n}단계", mapOf("n" to n)) else "",
+            (nz(m.s("grp"))?.let { t(it) } ?: "") + (if (n > 0) " · " + t("눌러서 절차 보기") else ""), tail = {
+            Text(m.s("lastDate") ?: "", fontSize = 12.5.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.125.sp, color = OldColor.of(0x4A5F72, lookOf(Store.theme.collectAsState().value)), maxLines = 1)
+        }) { if (n > 0) howOpen(m.id()) }
     }
 }
 

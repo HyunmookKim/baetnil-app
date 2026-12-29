@@ -322,25 +322,36 @@ struct WxFoot: View {
 }
 
 // 옛 .mr 목록 한 줄 (마지막 규칙) — .ct(.cn{16.5 · 450 · #F1F7FC · 자간 -.02em} + .chip) · .mrm{12 · #8098AD · 위 7} · padding 17 2 · 밑줄 var(--bd2)
-struct MrLine: View {
+struct MrLine<T: View>: View {
     let title: String
     var chip = ""
     var sub = ""
-    let tap: () -> Void
+    let tap: (() -> Void)?
+    let tail: T      // .ct 안 .chip 뒤 — .rvst · .st 같은 것
     var body: some View {
         let lk = Store.shared.theme
-        Button(action: tap) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 10) {
-                    Text(title).font(.bt(size: 16.5)).kerning(-0.02 * 16.5).foregroundStyle(OldColor.of(0xF1F7FC, lk)).frame(maxWidth: .infinity, alignment: .leading)
-                    if !chip.isEmpty { OChip(s: chip) }
-                }
-                if !sub.isEmpty { Text(sub).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, lk)).padding(.top, 7) }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10) {
+                Text(title).font(.bt(size: 16.5)).kerning(-0.02 * 16.5).foregroundStyle(OldColor.of(0xF1F7FC, lk)).frame(maxWidth: .infinity, alignment: .leading)
+                if !chip.isEmpty { OChip(s: chip) }
+                tail
             }
-            .padding(.horizontal, 2).padding(.vertical, 17)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x132433, lk)).frame(height: 1) }
-            .contentShape(Rectangle())
-        }.buttonStyle(.plain)
+            if !sub.isEmpty { Text(sub).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, lk)).padding(.top, 7) }
+        }
+        .padding(.horizontal, 2).padding(.vertical, 17)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x132433, lk)).frame(height: 1) }
+        .contentShape(Rectangle())
+        .onTapGesture { tap?() }
+    }
+}
+extension MrLine where T == EmptyView {
+    init(title: String, chip: String = "", sub: String = "", tap: (() -> Void)?) {
+        self.title = title; self.chip = chip; self.sub = sub; self.tap = tap; self.tail = EmptyView()
+    }
+}
+extension MrLine {
+    init(title: String, chip: String = "", sub: String = "", tap: (() -> Void)?, @ViewBuilder tail: () -> T) {
+        self.title = title; self.chip = chip; self.sub = sub; self.tap = tap; self.tail = tail()
     }
 }
