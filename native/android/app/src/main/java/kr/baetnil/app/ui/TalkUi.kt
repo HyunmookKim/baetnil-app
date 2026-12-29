@@ -198,8 +198,7 @@ fun TalkScreen() {
                             Lists.drop("talk")
                         }, { Text(t("도움이 된 순")) })
                     }
-                    if (sort == "likeN") Text(t("「도움됐어요」를 많이 받은 순서입니다. 아주 오래된 글은 여기에 표시되지 않을 수 있습니다."),
-                        fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
+                    if (sort == "likeN") Box(Modifier.padding(horizontal = 14.dp)) { NoneText(t("「도움됐어요」를 많이 받은 순서입니다. 아주 오래된 글은 여기에 표시되지 않을 수 있습니다."), left = true) }   // 옛 .mrnone 왼쪽
                     // 웹 5.74 — 「글쓰기」 버튼은 오른쪽 아래 「+ 글쓰기」 하나만 (둘이 같이 떠 있었다). 머리줄 [글쓰기] 는 없앴다
                 }
             }
@@ -238,8 +237,9 @@ fun TalkScreen() {
 fun ListFoot(k: String, more: () -> Unit) {
     if (Lists.done(k)) {
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text(t("여기까지입니다 ·"), color = LocalSem.current.muted)
-            TextButton({ Lists.drop(k) }) { Text(t("새로고침")) }
+            // 옛 listFoot — .mrnone 「여기까지입니다 ·」 + [새로고침](.minib.blu)
+            Text(t("여기까지입니다 ·"), Modifier.padding(end = 6.dp), fontSize = 12.5.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))
+            MiniBtn(t("새로고침"), blu = true) { Lists.drop(k) }
         }
     } else {
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.Center) {
@@ -431,7 +431,7 @@ fun TalkOpen(po0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject) -> Unit)
             if (po.s("kind") == "ride") Text(buildAnnotatedString {
                 append(Rich.safe(t("승선을 원하시면 아래 <b>댓글</b>로 알려 주세요. 모집자가 보고 결정합니다.")))
                 append("\n" + Talk.rideLaw())
-            }, fontSize = 13.sp, color = sem.muted, modifier = Modifier.padding(vertical = 8.dp))
+            }, fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.padding(top = 26.dp))   // 옛 .mrnone 왼쪽
             Row(Modifier.padding(vertical = 12.dp)) {
                 val on = Like.on("talk", id)
                 PlainButton({ likeUI() }) {

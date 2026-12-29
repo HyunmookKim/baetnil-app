@@ -140,8 +140,7 @@ struct TalkView: View {
             Lists.drop("talk")
         }
         if talk.sort == "likeN" {
-            Text(I18n.t("「도움됐어요」를 많이 받은 순서입니다. 아주 오래된 글은 여기에 표시되지 않을 수 있습니다."))
-                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 14).padding(.vertical, 6)
+            ONone(s: I18n.t("「도움됐어요」를 많이 받은 순서입니다. 아주 오래된 글은 여기에 표시되지 않을 수 있습니다."), left: true).padding(.horizontal, 14)   // 옛 .mrnone 왼쪽
         }
         // 웹 5.74 — 「글쓰기」 버튼은 오른쪽 아래 「+ 글쓰기」 하나만 (둘이 같이 떠 있었다). 머리줄 [글쓰기] 는 없앴다
         // ★ 4.79 — 목록도 옮긴다. 제목만 보고 뭘 열지 고르는 것이라 여기가 먼저다
@@ -179,8 +178,9 @@ struct ListFootV: View {
         HStack(spacing: 8) {
             Spacer()
             if Lists.done(k) {
-                Text(I18n.t("여기까지입니다 ·")).foregroundStyle(Sem.cur.muted)
-                Button(I18n.t("새로고침")) { Lists.drop(k) }
+                // 옛 listFoot — .mrnone 「여기까지입니다 ·」 + [새로고침](.minib.blu)
+                Text(I18n.t("여기까지입니다 ·")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))
+                Button(I18n.t("새로고침")) { Lists.drop(k) }.buttonStyle(MiniStyle(blu: true))
             } else {
                 Button(I18n.t("더 불러오기"), action: more).buttonStyle(.mr)
                 Button(I18n.t("새로고침")) { Lists.drop(k) }.buttonStyle(.mr)
@@ -292,7 +292,7 @@ struct TalkOpenView: View {
                     Blocks(blocks: tv != nil ? tr.blocks(blocks, tv?.s("body")) : blocks)
                     if p.s("kind") == "ride" {
                         (Text(Rich.safe(I18n.t("승선을 원하시면 아래 <b>댓글</b>로 알려 주세요. 모집자가 보고 결정합니다."))) + Text("\n" + Talk.rideLaw()))
-                            .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.vertical, 8)
+                            .font(.bt(size: 12.5)).lineSpacing(4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).padding(.top, 26)   // 옛 .mrnone 왼쪽
                     }
                     Button { Task { await likeUI() } } label: {
                         Text(Like.text("talk", p.id, Double(likeN(p)))).foregroundStyle(Like.on("talk", p.id) ? Sem.cur.green : Sem.cur.text)
