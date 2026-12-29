@@ -42,13 +42,11 @@ struct SpotList: View {
             }.padding(.horizontal, 4)
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(I18n.t("자주 보는 위치를 지도에서 지정해 두면 눌러서 바로 볼 수 있습니다.")).foregroundStyle(Sem.cur.muted)
-                    if spots.isEmpty {
-                        Text(I18n.t("아직 지점이 없습니다")).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity).padding(.vertical, 16)
-                    }
+                    ONone(s: I18n.t("자주 보는 위치를 지도에서 지정해 두면 눌러서 바로 볼 수 있습니다."), left: true)   // 옛 .mrnone 왼쪽
+                    if spots.isEmpty { ONone(s: I18n.t("아직 지점이 없습니다")) }
                     ForEach(spots) { s2 in row(s2) }
-                    Button(action: onAdd) { Text(I18n.t("+ 지도에서 선택해 추가")).font(.bt(size: 16)).frame(minHeight: 44) }
-                        .buttonStyle(.ok).frame(maxWidth: .infinity).padding(14)
+                    Button(action: onAdd) { Text(I18n.t("+ 지도에서 선택해 추가")) }
+                        .buttonStyle(.ok).frame(maxWidth: .infinity).padding(14)   // 옛 .mrrow(가운데 · padding 14) · .mrbtn.ok
                     Spacer(minLength: 40)
                 }.padding(.horizontal, 12)
             }
@@ -57,18 +55,17 @@ struct SpotList: View {
 
     private func row(_ s2: J) -> some View {
         let auto = s2.id.hasPrefix("port@")
-        return HStack {
+        return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
+                // 옛 .fleet .fname{14.5 · 700 · #dfe8f2 · 칩 사이 6} · .chip.whochip 「보는 중」 · .chip 「홈포트」 · .fsub{12 · #8a97a8 · 위 3}
                 HStack(spacing: 6) {
-                    Text(s2.s("name") ?? "").font(.bt(size: 17, weight: .semibold))
-                    if curId == s2.id { SmallChip(s: I18n.t("보는 중")) }
-                    if auto { SmallChip(s: I18n.t("홈포트")) }
+                    Text(s2.s("name") ?? "").font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
+                    if curId == s2.id { OChip(s: I18n.t("보는 중"), kind: "who") }
+                    if auto { OChip(s: I18n.t("홈포트")) }
                 }
-                if let la = s2.n("lat"), let lo = s2.n("lon") {
-                    Text(String(format: "%.4f, %.4f", la, lo)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                } else {
-                    Text("—").font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                }
+                Group {
+                    if let la = s2.n("lat"), let lo = s2.n("lon") { Text(String(format: "%.4f, %.4f", la, lo)) } else { Text("—") }
+                }.font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme)).padding(.top, 1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -93,7 +90,9 @@ struct SpotList: View {
                 } label: { Text(I18n.t("삭제")) }.buttonStyle(MiniStyle(red: true))      // 옛 .minib.red
             }
         }
-        .padding(12).background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
+        // 옛 .fleet{padding 11 12 · 사이 8 · 밑줄 #12283e}
+        .padding(.horizontal, 12).padding(.vertical, 11)
+        .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x12283E, Store.shared.theme)).frame(height: 1) }
     }
 }
 

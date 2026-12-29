@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,22 +57,25 @@ fun SpotList(locked: Boolean, curId: String?, spots: List<JsonObject>, onBack: (
             Text(t("날씨 지점"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("자주 보는 위치를 지도에서 지정해 두면 눌러서 바로 볼 수 있습니다."), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (spots.isEmpty()) Text(t("아직 지점이 없습니다"), Modifier.fillMaxWidth().padding(vertical = 16.dp), textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            NoneText(t("자주 보는 위치를 지도에서 지정해 두면 눌러서 바로 볼 수 있습니다."), left = true)   // 옛 .mrnone 왼쪽
+            if (spots.isEmpty()) NoneText(t("아직 지점이 없습니다"))
+            val flk = lookOf(Store.theme.collectAsState().value)
             spots.forEach { s2 ->
                 val id = s2.s("id") ?: ""
                 val auto = id.startsWith("port@")
-                Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                // 옛 .fleet{padding 11 12 · 사이 8 · 밑줄 #12283e}
+                Row(Modifier.fillMaxWidth().drawBehind { drawLine(OldColor.of(0x12283E, flk), androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f), androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+                    .padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f).clickable { Spots.pick(id) }) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(s2.s("name") ?: "", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-                            if (curId == id) SmallChip(t("보는 중"))
-                            if (auto) SmallChip(t("홈포트"))
+                            // 옛 .fname{14.5 · 700 · #dfe8f2} · .chip.whochip 「보는 중」 · .chip 「홈포트」
+                            Text(s2.s("name") ?: "", fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = OldColor.of(0xDFE8F2, flk))
+                            if (curId == id) OChip(t("보는 중"), "who")
+                            if (auto) OChip(t("홈포트"))
                         }
                         val la = s2.n("lat"); val lo = s2.n("lon")
                         Text(if (la != null && lo != null) String.format(Locale.US, "%.4f, %.4f", la, lo) else "—",
-                            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8A97A8, flk))   // 옛 .fsub
                     }
                     if (!locked) {
                         // 옛 .fbtns — [수정](.minib.blu) · [삭제](.minib.red)
@@ -90,10 +94,10 @@ fun SpotList(locked: Boolean, curId: String?, spots: List<JsonObject>, onBack: (
                             }
                         }
                     }
-                } }
+                }
             }
-            Box(Modifier.fillMaxWidth().padding(14.dp), contentAlignment = Alignment.Center) {
-                OkButton(onAdd, Modifier.heightIn(min = 52.dp)) { Text(t("+ 지도에서 선택해 추가"), fontSize = 16.sp) }
+            Box(Modifier.fillMaxWidth().padding(14.dp), contentAlignment = Alignment.Center) {   // 옛 .mrrow(가운데 · padding 14) · .mrbtn.ok
+                OkButton(onAdd) { Text(t("+ 지도에서 선택해 추가")) }
             }
             Spacer(Modifier.height(40.dp))
         }
