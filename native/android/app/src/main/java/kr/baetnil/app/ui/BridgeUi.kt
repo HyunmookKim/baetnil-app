@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.style.TextAlign
@@ -313,35 +314,55 @@ private fun HatPanel(place: WxPlace, locked: Boolean, onClose: () -> Unit) {
     var form by remember { mutableStateOf<Bridge.Hat?>(null) }      // 고치는 것
     var adding by remember { mutableStateOf(false) }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) { Surface(Modifier.fillMaxSize(), color = panelBg()) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(t("기준값 (약최고고조위 HAT)"), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        // 옛 #hatPanelBody — .mrtop(b · [닫기]) · .hexp · .hrowi(라디오 · <b>이름</b> 값 · [수정][삭제](.edt)) · .vsec 나라 묶음 · [+ 지역 추가](.tab.edt)
+        val lk = lookOf(Store.theme.collectAsState().value)
+        Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 26.dp)) {
+            Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(t("기준값 (약최고고조위 HAT)"), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = OldColor.of(0xF1F7FC, lk))
                 PlainButton(onClose) { Text(t("닫기")) }
             }
+            // 옛 .hexp{11.5px · #84898F · 줄 1.6 · 위 4 아래 12}
             Text(t("해도의 교량 높이는 이 기준면을 기준으로 표기됩니다. 통과 높이 = 해도 높이 + (기준값 − 조위). 기준값은 지역마다 다르므로 항해하는 지역에 맞게 선택해 주세요."),
-                fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(sel.s("mode") != "manual", { Bridge.pick(c, null) })
-                Text(t("자동") + " " + (cur?.let { I18n.tsub("— 현재 위치에서 가장 가까운 지역 (지금: {n} {v})", mapOf("n" to it.first.name, "v" to f2(it.first.hat))) } ?: ""))
+                Modifier.padding(top = 4.dp, bottom = 12.dp), fontSize = 11.5.sp, lineHeight = (11.5 * 1.6).sp, color = OldColor.of(0x84898F, lk))
+            // 옛 .hrowi{위아래 9 · 아래 선 rgba(255,255,255,.06)} · label{14px · 450 · var(--tx) · 사이 9} · 라디오 #9CC6E8
+            @Composable fun hrowi(on: Boolean, pick: () -> Unit, label: androidx.compose.ui.text.AnnotatedString, tail: @Composable RowScope.() -> Unit = {}) {
+                Row(Modifier.fillMaxWidth().drawBehind { drawRect(OldColor.of(0xFFFFFF, 0.06, lk), topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()),
+                        size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) }.padding(vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.weight(1f).clickable(onClick = pick), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        RadioButton(on, pick, Modifier.size(20.dp), colors = RadioButtonDefaults.colors(selectedColor = OldColor.of(0x9CC6E8, lk), unselectedColor = OldColor.of(0x9CC6E8, lk)))
+                        Text(label, fontSize = 14.sp, fontWeight = FontWeight(450), color = OldColor.of(0xD6E2EC, lk))
+                    }
+                    tail()
+                }
             }
-            @Composable fun one(x: Bridge.Hat) = Row(verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(sel.s("mode") == "manual" && sel.s("name") == x.name, { Bridge.pick(c, x.name) })
-                Text(t(x.name), fontWeight = FontWeight.Bold); Text(" " + f2(x.hat), Modifier.weight(1f))
-                PlainButton({ if (locked) Say.tell(t("편집 모드에서 수정할 수 있습니다.")) else form = x }) { Text(t("수정")) }
-                if (!x.builtin) WarnButton({      // 옛 .mrbtn.warn
-                    if (locked) return@WarnButton
-                    scope.launch { if (Say.ask(I18n.tsub("\"{name}\" 기준값을 삭제할까요?", mapOf("name" to x.name)), ok = t("삭제"), warn = true)) Bridge.delHat(c, x.name) }
-                }) { Text(t("삭제")) }
+            fun lab(b: String, rest: String) = buildAnnotatedString { withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(b) }; append(rest) }
+            hrowi(sel.s("mode") != "manual", { Bridge.pick(c, null) },
+                lab(t("자동"), " " + (cur?.let { I18n.tsub("— 현재 위치에서 가장 가까운 지역 (지금: {n} {v})", mapOf("n" to it.first.name, "v" to f2(it.first.hat))) } ?: "")))
+            @Composable fun one(x: Bridge.Hat) = hrowi(sel.s("mode") == "manual" && sel.s("name") == x.name, { Bridge.pick(c, x.name) }, lab(t(x.name), " " + f2(x.hat))) {
+                // 옛 [수정](.mrbtn.edt) · [삭제](.mrbtn.warn.edt) — 보기 전용이면 감춘다
+                if (!locked) {
+                    PlainButton({ form = x }) { Text(t("수정")) }
+                    if (!x.builtin) WarnButton({
+                        scope.launch { if (Say.ask(I18n.tsub("\"{name}\" 기준값을 삭제할까요?", mapOf("name" to x.name)), ok = t("삭제"), warn = true)) Bridge.delHat(c, x.name) }
+                    }) { Text(t("삭제")) }
+                }
             }
+            // 옛 .vsec{padding 14 20 4 · var(--tm) · 12.5px · .02em}
+            @Composable fun vsec(n: String) = Text(n, Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 4.dp), fontSize = 12.5.sp,
+                letterSpacing = (0.02 * 12.5).sp, color = OldColor.of(0x8AA0B4, lk))
             val ofX = { x: Bridge.Hat -> Berth.countryOf(buildJsonObject { put("cc", x.cc); put("lat", x.lat); put("lon", x.lon) }) }
             val cs = Berth.COUNTRIES.filter { cn -> all.any { ofX(it) == cn.k } }
             if (cs.size < 2) all.forEach { one(it) }
             else {
-                cs.forEach { cn -> Text(t(cn.name), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp)); all.filter { ofX(it) == cn.k }.forEach { one(it) } }
+                cs.forEach { cn -> vsec(t(cn.name)); all.filter { ofX(it) == cn.k }.forEach { one(it) } }
                 val rest = all.filter { ofX(it).isEmpty() }
-                if (rest.isNotEmpty()) { Text(t("그 밖"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp)); rest.forEach { one(it) } }
+                if (rest.isNotEmpty()) { vsec(t("그 밖")); rest.forEach { one(it) } }
             }
-            PlainButton({ if (locked) Say.tell(t("편집 모드에서 추가할 수 있습니다.")) else adding = true }, Modifier.padding(vertical = 10.dp)) { Text(t("+ 지역 추가")) }
+            // 옛 .tab.edt — 보기 전용이면 감춘다
+            if (!locked) Box(Modifier.padding(vertical = 10.dp)) {
+                Text(t("+ 지역 추가"), Modifier.oldTab(false, lk) { adding = true }, fontSize = 13.sp, color = OldColor.of(0xD6E2EC, lk))
+            }
         }
     } }
     form?.let { x -> HatForm(x.name, t("약최고고조위 (m)"), x, all) { v -> form = null; if (v != null) Bridge.editHat(c, x, v.second) } }

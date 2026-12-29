@@ -331,29 +331,33 @@ private struct HatPanel: View {
         let all = br.hatList(), sel = br.sel(), cur = br.current(place.lat, place.lon)
         let cs = Berth.COUNTRIES.filter { cn in all.contains { ofX($0) == cn.k } }
         return ScrollView {
-            VStack(alignment: .leading, spacing: 6) {
+            // 옛 #hatPanelBody — .mrtop(b · [닫기]) · .hexp · .hrowi(라디오 · <b>이름</b> 값 · [수정][삭제](.edt)) · .vsec 나라 묶음 · [+ 지역 추가](.tab.edt)
+            VStack(alignment: .leading, spacing: 0) {
+                let lk = Store.shared.theme
                 HStack {
-                    Text(I18n.t("기준값 (약최고고조위 HAT)")).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(I18n.t("기준값 (약최고고조위 HAT)")).font(.bt(size: 16, weight: .bold)).foregroundStyle(OldColor.of(0xF1F7FC, lk)).frame(maxWidth: .infinity, alignment: .leading)
                     Button(I18n.t("닫기")) { dismiss() }.buttonStyle(.mr)      // 옛 .mrtop .mrbtn
-                }
+                }.padding(.bottom, 8)
+                // 옛 .hexp{11.5px · #84898F · 줄 1.6 · 위 4 아래 12}
                 Text(I18n.t("해도의 교량 높이는 이 기준면을 기준으로 표기됩니다. 통과 높이 = 해도 높이 + (기준값 − 조위). 기준값은 지역마다 다르므로 항해하는 지역에 맞게 선택해 주세요."))
-                    .font(.footnote).foregroundStyle(.secondary)
-                Button { br.pick(nil) } label: {
-                    HStack { Image(systemName: Val.str(sel["mode"]) != "manual" ? "largecircle.fill.circle" : "circle")
-                        Text(I18n.t("자동") + " " + (cur.map { I18n.tsub("— 현재 위치에서 가장 가까운 지역 (지금: {n} {v})", ["n": $0.0.name, "v": f2($0.0.hat)]) } ?? "")) }
-                }.buttonStyle(.plain)
+                    .font(.bt(size: 11.5)).lineSpacing(11.5 * 0.6 - 3).foregroundStyle(OldColor.of(0x84898F, lk)).padding(.top, 4).padding(.bottom, 12)
+                hrowi {
+                    radio(Val.str(sel["mode"]) != "manual") { br.pick(nil) } label: {
+                        Text(I18n.t("자동")).bold() + Text(" " + (cur.map { I18n.tsub("— 현재 위치에서 가장 가까운 지역 (지금: {n} {v})", ["n": $0.0.name, "v": f2($0.0.hat)]) } ?? ""))
+                    }
+                }
                 if cs.count < 2 { ForEach(all, id: \.name) { one($0, sel) } }
                 else {
                     ForEach(cs, id: \.k) { cn in
-                        Text(I18n.t(cn.name)).bold().padding(.top, 8)
+                        vsec(I18n.t(cn.name))
                         ForEach(all.filter { ofX($0) == cn.k }, id: \.name) { one($0, sel) }
                     }
                     let rest = all.filter { ofX($0).isEmpty }
-                    if !rest.isEmpty { Text(I18n.t("그 밖")).bold().padding(.top, 8); ForEach(rest, id: \.name) { one($0, sel) } }
+                    if !rest.isEmpty { vsec(I18n.t("그 밖")); ForEach(rest, id: \.name) { one($0, sel) } }
                 }
-                Button(I18n.t("+ 지역 추가")) { if locked { Say.tell(I18n.t("편집 모드에서 추가할 수 있습니다.")) } else { adding = true } }
-                    .buttonStyle(.mr).padding(.vertical, 10)
-            }.padding(16)
+                // 옛 .tab.edt — 보기 전용이면 감춘다 (body.locked .edt)
+                if !locked { Button(I18n.t("+ 지역 추가")) { adding = true }.buttonStyle(OldTab(on: false, look: lk)).padding(.vertical, 10) }
+            }.padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 26)
         }
         .sheet(item: Binding(get: { form.map { HatBox(h: $0) } }, set: { form = $0?.h })) { b in
             HatFormSheet(title: b.h.name, sub: I18n.t("약최고고조위 (m)"), edit: b.h, all: all) { v in if let v { br.editHat(b.h, v.1) } }
@@ -365,19 +369,39 @@ private struct HatPanel: View {
         }
     }
     private func one(_ x: Bridge.Hat, _ sel: [String: Any]) -> some View {
-        HStack {
-            Button { br.pick(x.name) } label: {
-                HStack { Image(systemName: Val.str(sel["mode"]) == "manual" && Val.str(sel["name"]) == x.name ? "largecircle.fill.circle" : "circle")
-                    Text(I18n.t(x.name)).bold(); Text(f2(x.hat)) }
-            }.buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading)
-            Button(I18n.t("수정")) { if locked { Say.tell(I18n.t("편집 모드에서 수정할 수 있습니다.")) } else { form = x } }.buttonStyle(.mr)
-            if !x.builtin {
-                Button(I18n.t("삭제")) {
-                    if locked { return }
-                    Task { if await Say.ask(I18n.tsub("\"{name}\" 기준값을 삭제할까요?", ["name": x.name]), ok: I18n.t("삭제"), warn: true) { br.delHat(x.name) } }
-                }.buttonStyle(.warn)      // 옛 .mrbtn.warn
+        hrowi {
+            radio(Val.str(sel["mode"]) == "manual" && Val.str(sel["name"]) == x.name) { br.pick(x.name) } label: {
+                Text(I18n.t(x.name)).bold() + Text(" " + f2(x.hat))
+            }
+            // 옛 [수정](.mrbtn.edt) · [삭제](.mrbtn.warn.edt) — 보기 전용이면 감춘다
+            if !locked {
+                Button(I18n.t("수정")) { form = x }.buttonStyle(.mr)
+                if !x.builtin {
+                    Button(I18n.t("삭제")) {
+                        Task { if await Say.ask(I18n.tsub("\"{name}\" 기준값을 삭제할까요?", ["name": x.name]), ok: I18n.t("삭제"), warn: true) { br.delHat(x.name) } }
+                    }.buttonStyle(.warn)
+                }
             }
         }
+    }
+    // 옛 .hrowi{위아래 9 · 아래 선 rgba(255,255,255,.06)} · label{14px · 450 · var(--tx) · 사이 9} · 라디오 17px #9CC6E8
+    private func hrowi<C: View>(@ViewBuilder _ c: () -> C) -> some View {
+        HStack(spacing: 8) { c() }.padding(.vertical, 9)
+            .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0xFFFFFF, 0.06, Store.shared.theme)).frame(height: 1) }
+    }
+    private func radio(_ on: Bool, _ act: @escaping () -> Void, label: () -> Text) -> some View {
+        let lk = Store.shared.theme
+        return Button(action: act) {
+            HStack(spacing: 9) {
+                Image(systemName: on ? "largecircle.fill.circle" : "circle").font(.system(size: 17)).foregroundStyle(OldColor.of(0x9CC6E8, lk))
+                label().font(.bt(size: 14)).foregroundStyle(OldColor.of(0xD6E2EC, lk)).multilineTextAlignment(.leading)
+            }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+        }.buttonStyle(.plain)
+    }
+    // 옛 .vsec{padding 14 20 4 · var(--tm) · 12.5px · .02em}
+    private func vsec(_ t: String) -> some View {
+        Text(t).font(.bt(size: 12.5)).kerning(0.02 * 12.5).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme))
+            .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 4)
     }
 }
 private struct HatBox: Identifiable { let h: Bridge.Hat; var id: String { h.name } }
