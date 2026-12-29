@@ -592,8 +592,9 @@ private struct GearTie: View {
         .onChange(of: q) { _ in unpickHidden(find) }
     }
     private func undoRow(_ d: Gear.Db) -> some View {
-        HStack {
-            Text(I18n.tsub("방금 {n}건을 연결했습니다.", ["n": last.count])).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+        // 옛 .mrrow — b.mrv · .minib
+        MrRowV(label: "", look: Store.shared.theme) {
+            Text(I18n.tsub("방금 {n}건을 연결했습니다.", ["n": last.count])).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
             Button(I18n.t("되돌리기")) {
                 let gid = g.s("id") ?? ""
                 for c in last {
@@ -601,7 +602,7 @@ private struct GearTie: View {
                 }
                 last = []
             }.buttonStyle(MiniStyle())   // 옛 gearTieUndo .minib
-        }
+        } under: { EmptyView() }
     }
     private func tieRow(_ c: Gear.Tie) -> some View {
         let on = picked[c.key] ?? false
@@ -622,8 +623,8 @@ private struct GearTie: View {
             Text(I18n.t("선택한 것만 연결합니다. 연결한 뒤에도 되돌릴 수 있습니다.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
             // ★ 「모두 선택」 은 후보 칸만 건드린다 (찾기 칸은 하나씩 고르는 자리)
             HStack(spacing: 6) {
-                Button(I18n.t("모두 선택")) { for c in cs { picked[c.key] = true } }.buttonStyle(.mr)
-                Button(I18n.t("선택 해제")) { for c in cs { picked[c.key] = false } }.buttonStyle(.mr)
+                Button(I18n.t("모두 선택")) { for c in cs { picked[c.key] = true } }.buttonStyle(MiniStyle())   // 옛 .minib
+                Button(I18n.t("선택 해제")) { for c in cs { picked[c.key] = false } }.buttonStyle(MiniStyle())
             }
             ForEach(cs, id: \.key) { c in tieRow(c) }
         }

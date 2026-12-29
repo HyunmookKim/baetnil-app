@@ -415,8 +415,9 @@ private fun GearTie(g: JsonObject) {
     var q by remember { mutableStateOf("") }
     val cs = remember(d, g) { Gear.guess(d, g) }
     val find = remember(d, g, cs) { Gear.findRows(d, cs.map { it.key }.toSet()) }
-    if (last.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(I18n.tsub("방금 {n}건을 연결했습니다.", mapOf("n" to last.size)), Modifier.weight(1f), fontWeight = FontWeight.Bold)
+    // 옛 .mrrow — b.mrv · .minib
+    if (last.isNotEmpty()) MrRow("") {
+        Text(I18n.tsub("방금 {n}건을 연결했습니다.", mapOf("n" to last.size)), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
         // 옛 gearTieUndo — .minib
         MiniBtn(t("되돌리기")) {
             last.forEach { c -> Gear.recOf(d, c.kind, c.id)?.takeIf { Gear.gid(it) == gid }?.let { r -> Store.put(Gear.collOf(c.kind), JsonObject(r + ("gearId" to JsonPrimitive("")))) } }
@@ -438,8 +439,8 @@ private fun GearTie(g: JsonObject) {
         Text(t("선택한 것만 연결합니다. 연결한 뒤에도 되돌릴 수 있습니다."), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
         // ★ 「모두 선택」 은 후보 칸만 건드린다 (찾기 칸은 하나씩 고르는 자리)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            PlainButton({ cs.forEach { picked[it.key] = true } }) { Text(t("모두 선택")) }
-            PlainButton({ cs.forEach { picked[it.key] = false } }) { Text(t("선택 해제")) }
+            MiniBtn(t("모두 선택")) { cs.forEach { picked[it.key] = true } }   // 옛 .minib
+            MiniBtn(t("선택 해제")) { cs.forEach { picked[it.key] = false } }
         }
         cs.forEach { TieRow(it) }
     }
