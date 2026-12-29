@@ -48,10 +48,9 @@ private val KO = java.text.Collator.getInstance(java.util.Locale.KOREAN)
 // 옛 앱 .mrrow — 라벨 80 · 값 · 작은 단추
 @Composable
 private fun LinkRow(label: String, value: String, btn: String?, onBtn: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(t(label), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, Modifier.weight(1f), fontWeight = FontWeight.Bold)
-        if (btn != null) TextButton(onBtn) { Text(t(btn)) }
+    MrRow(t(label)) {   // 옛 .mrrow .mrlbl
+        Text(value, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))   // 옛 b.mrv
+        if (btn != null) MiniBtn(t(btn), blu = true) { onBtn() }      // 옛 .minib.blu
     }
 }
 
@@ -136,10 +135,9 @@ fun GearPickRow(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
     val now = Gear.gearOf(d, o.s("gearId"))
     val typed = if (now == null) (o.s("gearName") ?: "").trim() else ""
     val v = when { now != null -> t(Gear.sysOf(now)) + " · " + Gear.label(now); typed.isNotEmpty() -> typed; else -> t("선택 안 함") }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(t("장비"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    MrRow(t("장비")) {   // 옛 .mrrow .mrlbl
         if (edit) PlainButton({ pick = true }, Modifier.weight(1f)) { Text(v) }
-        else Text(now?.let { Gear.label(it) } ?: typed.ifEmpty { "—" }, Modifier.weight(1f), fontWeight = FontWeight.Bold)
+        else Text(now?.let { Gear.label(it) } ?: typed.ifEmpty { "—" }, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
         if (now != null) MiniBtn(t("장비 보기"), blu = true) { op.open(Kinds.gear, now) }      // 옛 .minib.blu
     }
     if (pick) {
@@ -182,8 +180,7 @@ fun MlogLinks(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
     if (rp != null) LinkRow("수리", rp.s("title") ?: "", "수리 보기") { op.open(Kinds.repair, rp) }
     if (gears.isNotEmpty()) {
         var menu by remember { mutableStateOf(false) }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(t("장비"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        MrRow(t("장비")) {   // 옛 .mrrow .mrlbl
             if (edit) Box(Modifier.weight(1f)) {
                 PlainButton({ menu = true }, Modifier.fillMaxWidth()) { Text(g?.let { t(Gear.sysOf(it)) + " · " + Gear.label(it) } ?: t("선택 안 함")) }
                 DropdownMenu(menu, { menu = false }) {
@@ -192,7 +189,7 @@ fun MlogLinks(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                         DropdownMenuItem({ Text(t(Gear.sysOf(x)) + " · " + Gear.label(x)) }, { menu = false; set(JsonObject(o + ("gearId" to JsonPrimitive(x.s("id") ?: "")))) })
                     }
                 }
-            } else Text(g?.let { Gear.label(it) } ?: "—", Modifier.weight(1f), fontWeight = FontWeight.Bold)
+            } else Text(g?.let { Gear.label(it) } ?: "—", Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
             if (g != null) MiniBtn(t("장비 보기"), blu = true) { op.open(Kinds.gear, g) }      // 옛 .minib.blu
         }
     }
@@ -313,8 +310,7 @@ fun GearStateRow(o: JsonObject, edit: Boolean) {
     val open = Gear.gearRepair(d, id).filter { it.s("status") != "done" }
     val txt = if (open.isNotEmpty()) I18n.tsub("고장 {n}", mapOf("n" to open.size)) else t("이상 없음")
     val col = if (open.isNotEmpty()) sem.red else sem.green
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(t("상태"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    MrRow(t("상태")) {   // 옛 .mrrow .mrlbl
         if (edit) PlainButton({ pick = true }, Modifier.weight(1f)) { Text(txt, color = col, fontWeight = FontWeight.Bold) }
         else Text(txt, Modifier.weight(1f), color = col, fontWeight = FontWeight.Bold)
     }
@@ -496,8 +492,8 @@ private fun GearHist(g: JsonObject, op: Opener) {
     lines.sortByDescending { it.first }
     if (lines.isNotEmpty()) {
         Head("정기점검 이력", lines.size, if (open) "▾" else "▸") { open = !open }
-        if (open) lines.forEach { (dt, nm) -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(dt, Modifier.width(100.dp), color = MaterialTheme.colorScheme.onSurfaceVariant); Text(nm, Modifier.weight(1f), fontWeight = FontWeight.SemiBold) } }
+        // 옛 .mrrow — .mrlbl 날짜 · b.mrv 항목 이름
+        if (open) lines.forEach { (dt, nm) -> MrRow(dt) { Text(nm, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value))) } }
     }
 }
 

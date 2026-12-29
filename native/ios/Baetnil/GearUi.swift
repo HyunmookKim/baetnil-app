@@ -38,11 +38,10 @@ extension EnvironmentValues {
 private struct LinkRow: View {
     let label: String; let value: String; let btn: String; let onBtn: () -> Void
     var body: some View {
-        HStack(spacing: 6) {
-            Text(I18n.t(label)).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-            Text(value).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
-            Button(I18n.t(btn)) { onBtn() }.buttonStyle(.borderless)
-        }
+        MrRowV(label: I18n.t(label), look: Store.shared.theme) {   // 옛 .mrrow .mrlbl
+            Text(value).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
+            Button(I18n.t(btn)) { onBtn() }.buttonStyle(MiniStyle(blu: true))   // 옛 .minib.blu
+        } under: { EmptyView() }
     }
 }
 
@@ -156,15 +155,14 @@ struct GearPickRow: View {
         let typed = now == nil ? (o.s("gearName") ?? "").trimmingCharacters(in: .whitespacesAndNewlines) : ""
         let v = now != nil ? I18n.t(Gear.sysOf(now)) + " · " + Gear.label(now) : (typed.isEmpty ? I18n.t("선택 안 함") : typed)
         let shown = now != nil ? Gear.label(now) : (typed.isEmpty ? "—" : typed)
-        HStack(spacing: 6) {
-            Text(I18n.t("장비")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+        MrRowV(label: I18n.t("장비"), look: Store.shared.theme) {   // 옛 .mrrow .mrlbl
             if edit {
                 Button { pop = GPop(kind: "pick") } label: { Text(v).frame(maxWidth: .infinity, alignment: .leading) }.buttonStyle(.mr)
             } else {
-                Text(shown).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+                Text(shown).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
             }
             if let g = now { Button(I18n.t("장비 보기")) { pop = GPop(k: Kinds.gear, o: g) }.buttonStyle(MiniStyle(blu: true)) }   // 옛 .minib.blu
-        }
+        } under: { EmptyView() }
         .sheet(item: $pop) { p in pane(p, d, typed) }
     }
     @ViewBuilder private func pane(_ p: GPop, _ d: Gear.Db, _ typed: String) -> some View {
@@ -232,8 +230,7 @@ struct MlogLinks: View {
         .sheet(item: $pop) { p in GRec(p: p) { pop = nil } }
     }
     private func gearRow(_ gears: [J], _ g: J?) -> some View {
-        HStack(spacing: 6) {
-            Text(I18n.t("장비")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+        MrRowV(label: I18n.t("장비"), look: Store.shared.theme) {   // 옛 .mrrow .mrlbl
             if edit {
                 Menu {
                     Button(I18n.t("선택 안 함")) { set(o.with(["gearId": ""])) }
@@ -244,10 +241,10 @@ struct MlogLinks: View {
                     Text(g.map { I18n.t(Gear.sysOf($0)) + " · " + Gear.label($0) } ?? I18n.t("선택 안 함")).frame(maxWidth: .infinity, alignment: .leading)
                 }.buttonStyle(.mr)
             } else {
-                Text(g.map { Gear.label($0) } ?? "—").fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+                Text(g.map { Gear.label($0) } ?? "—").font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
             }
             if let g { Button(I18n.t("장비 보기")) { pop = GPop(k: Kinds.gear, o: g) }.buttonStyle(MiniStyle(blu: true)) }   // 옛 .minib.blu
-        }
+        } under: { EmptyView() }
     }
 }
 
@@ -416,8 +413,7 @@ struct GearStateRow: View {
         let open = Gear.gearRepair(d, o.s("id") ?? "").filter { $0.s("status") != "done" }
         let txt = open.isEmpty ? I18n.t("이상 없음") : I18n.tsub("고장 {n}", ["n": open.count])
         let col = open.isEmpty ? sem.green : sem.red
-        HStack(spacing: 6) {
-            Text(I18n.t("상태")).foregroundStyle(sem.muted).frame(width: 80, alignment: .leading)
+        MrRowV(label: I18n.t("상태"), look: Store.shared.theme) {   // 옛 .mrrow .mrlbl
             if edit {
                 Button { pop = GPop(kind: "pick") } label: {
                     Text(txt).fontWeight(.bold).foregroundStyle(col).frame(maxWidth: .infinity, alignment: .leading)
@@ -425,7 +421,7 @@ struct GearStateRow: View {
             } else {
                 Text(txt).fontWeight(.bold).foregroundStyle(col).frame(maxWidth: .infinity, alignment: .leading)
             }
-        }
+        } under: { EmptyView() }
         .sheet(item: $pop) { p in pane(p, open) }
     }
     @ViewBuilder private func pane(_ p: GPop, _ open: [J]) -> some View {
@@ -692,10 +688,10 @@ private struct GearHist: View {
                 GHead(title: "정기점검 이력", n: lines.count, arrow: unfold ? "▾" : "▸") { unfold.toggle() }
                 if unfold {
                     ForEach(Array(lines.enumerated()), id: \.offset) { _, ln in
-                        HStack(spacing: 8) {
-                            Text(ln.0).foregroundStyle(Sem.cur.muted).frame(width: 100, alignment: .leading)
-                            Text(ln.1).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
-                        }
+                        // 옛 .mrrow — .mrlbl 날짜 · b.mrv 항목 이름
+                        MrRowV(label: ln.0, look: Store.shared.theme) {
+                            Text(ln.1).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
+                        } under: { EmptyView() }
                     }
                 }
             }
