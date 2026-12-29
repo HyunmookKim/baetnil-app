@@ -1,5 +1,8 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -222,36 +225,49 @@ fun ProfEdit(onClose: () -> Unit) {
     FullPane(t("프로필 수정"), { back() }, right = {
         OldFilter(true, { save() }, { Text(t("저장"), fontWeight = FontWeight.ExtraBold) }, enabled = !busy)     // 옛 .tab.on.nvsave
     }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(name, { name = it.take(20) }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(t("이름@@사람")) }, placeholder = { Text(MyName.get()) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            Text(t("배 명부와 게시판에 이 이름으로 표시됩니다. 비워 두면 계정 이름을 사용합니다."), fontSize = 13.sp, color = LocalSem.current.muted)
-            OutlinedTextField(intro, { intro = it.take(200) }, Modifier.fillMaxWidth(), minLines = 3,
-                label = { Text(t("소개")) }, placeholder = { Text(t("어떤 배를 얼마나 탔는지, 무엇을 잘하는지")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            OutlinedTextField(seas, { seas = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(t("자주 타는 바다")) }, placeholder = { Text(t("여수 · 남해")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            OutlinedTextField(want, { want = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(t("가고 싶은 곳")) }, placeholder = { Text(t("제주 · 대마도")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            // 공개 범위 — 눌러서 고른다
-            PickField("공개 범위", Prof.LEVELS.map { Opt(it.k, it.name, it.sub) }, lv) { lv = it }
-            Text(Prof.lvWho(buildJsonObject { put("lv", lv) }), fontSize = 13.sp, color = LocalSem.current.muted)
-            if (lv == "boat") {
-                Text(t("어느 배의 구성원에게 보일지 선택하세요."), fontSize = 13.sp, color = LocalSem.current.muted)
-                if (boats.isEmpty()) Text(t("아직 배가 없습니다."), fontSize = 13.sp, color = LocalSem.current.muted)
-                boats.forEach { b ->
-                    val id = b.s("id") ?: ""
-                    val on = id in picked
-                    Row(Modifier.fillMaxWidth().clickable {
-                        if (on) picked = picked - id
-                        else if (picked.size >= Prof.BOAT_MAX) msg = I18n.tsub("배는 {n}척까지 선택할 수 있습니다.", mapOf("n" to Prof.BOAT_MAX))
-                        else picked = picked + id
-                    }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(on, null)
-                        Text(b.s("name")?.ifEmpty { null } ?: t("이름 없음"))
+        // 옛 openProfEdit — #mrPanel.full .mrrow 카드 줄(.mrlbl + 칸) · 줄 밑 .mrm(padding 0 0 8 12) · 공개 범위 select · 배 고르기 줄
+        val lk = lookOf(Store.theme.collectAsState().value)
+        val mrm = OldColor.of(0x8098AD, lk)
+        @Composable fun pmrm(x: String, bottom: Int = 8) = Text(x, Modifier.padding(start = 12.dp, bottom = bottom.dp), fontSize = 12.sp, color = mrm)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
+            MrRow(t("이름@@사람")) { MrInput(name, { name = it.take(20) }, Modifier.weight(1f), edit = true, ph = MyName.get()) }
+            pmrm(t("배 명부와 게시판에 이 이름으로 표시됩니다. 비워 두면 계정 이름을 사용합니다."))
+            MrRow(t("소개")) { MrInput(intro, { intro = it.take(200) }, Modifier.weight(1f), edit = true, ph = t("어떤 배를 얼마나 탔는지, 무엇을 잘하는지"), multi = true) }
+            MrRow(t("자주 타는 바다")) { MrInput(seas, { seas = it.take(60) }, Modifier.weight(1f), edit = true, ph = t("여수 · 남해")) }
+            MrRow(t("가고 싶은 곳")) { MrInput(want, { want = it.take(60) }, Modifier.weight(1f), edit = true, ph = t("제주 · 대마도")) }
+            // 옛 select#pfLv — 칸 안에서 고른다
+            var lvOpen by remember { mutableStateOf(false) }
+            MrRow(t("공개 범위")) {
+                Box(Modifier.weight(1f)) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { lvOpen = true }, verticalAlignment = Alignment.CenterVertically) {
+                        Text(t(Prof.LEVELS.firstOrNull { it.k == lv }?.name ?: ""), Modifier.weight(1f), fontSize = 16.sp, color = OldColor.of(0xF1F7FC, lk))
+                        Text("▾", color = OldColor.of(0x7C93A8, lk))
+                    }
+                    DropdownMenu(lvOpen, { lvOpen = false }) {
+                        Prof.LEVELS.forEach { x -> DropdownMenuItem({ Text(t(x.name)) }, { lv = x.k; lvOpen = false }) }
                     }
                 }
             }
-            if (msg.isNotEmpty()) Text(msg, color = LocalSem.current.muted)
+            pmrm(Prof.lvWho(buildJsonObject { put("lv", lv) }))
+            if (lv == "boat") {
+                pmrm(t("어느 배의 구성원에게 보일지 선택하세요."), 4)
+                if (boats.isEmpty()) pmrm(t("아직 배가 없습니다."))
+                boats.forEach { b ->
+                    val id = b.s("id") ?: ""
+                    val on = id in picked
+                    // 옛 .mrrow 안 label · checkbox · 배 이름
+                    Row(Modifier.padding(vertical = 4.5.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(OldColor.of(0x091827, 0.5, lk)).clickable {
+                        if (on) picked = picked - id
+                        else if (picked.size >= Prof.BOAT_MAX) msg = I18n.tsub("배는 {n}척까지 선택할 수 있습니다.", mapOf("n" to Prof.BOAT_MAX))
+                        else picked = picked + id
+                    }.padding(horizontal = 15.dp, vertical = 6.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Checkbox(on, null, colors = CheckboxDefaults.colors(checkedColor = OldColor.of(0x5FB894, lk)))
+                        Text(b.s("name")?.ifEmpty { null } ?: t("이름 없음"), fontSize = 15.sp, color = OldColor.of(0xF1F7FC, lk))
+                    }
+                }
+            }
+            // 옛 #pfMsg .mrnone 왼쪽
+            if (msg.isNotEmpty()) Text(msg, Modifier.padding(top = 26.dp), fontSize = 12.5.sp, color = OldColor.of(0x7C93A8, lk))
         }
     }
 }

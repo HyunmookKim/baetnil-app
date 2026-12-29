@@ -223,52 +223,73 @@ struct ProfEdit: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(I18n.t("이름@@사람")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    TextField(MyName.get(), text: $name).font(.bt(size: 16)).textFieldStyle(.oldBox)
-                        .onChange(of: name) { v in if v.count > 20 { name = String(v.prefix(20)) } }
-                    Text(I18n.t("배 명부와 게시판에 이 이름으로 표시됩니다. 비워 두면 계정 이름을 사용합니다.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    Text(I18n.t("소개")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    TextField(I18n.t("어떤 배를 얼마나 탔는지, 무엇을 잘하는지"), text: $intro, axis: .vertical).lineLimit(3...10)
-                        .font(.bt(size: 16)).textFieldStyle(.oldBox)
-                        .onChange(of: intro) { v in if v.count > 200 { intro = String(v.prefix(200)) } }
-                    Text(I18n.t("자주 타는 바다")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    TextField(I18n.t("여수 · 남해"), text: $seas).font(.bt(size: 16)).textFieldStyle(.oldBox)
-                        .onChange(of: seas) { v in if v.count > 60 { seas = String(v.prefix(60)) } }
-                    Text(I18n.t("가고 싶은 곳")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    TextField(I18n.t("제주 · 대마도"), text: $want).font(.bt(size: 16)).textFieldStyle(.oldBox)
-                        .onChange(of: want) { v in if v.count > 60 { want = String(v.prefix(60)) } }
-                    // 공개 범위 — 눌러서 고른다
-                    PickField(label: "공개 범위", opts: Prof.LEVELS.map { GOpt(v: $0.k, name: $0.name, sub: $0.sub) }, cur: lv) { lv = $0 }
-                    Text(Prof.lvWho(J(o: ["lv": lv]))).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                // 옛 openProfEdit — #mrPanel.full .mrrow 카드 줄(.mrlbl + 칸) · 줄 밑 .mrm(padding 0 0 8 12) · 공개 범위 select · 배 고르기 줄
+                let lk = Store.shared.theme
+                VStack(alignment: .leading, spacing: 0) {
+                    MrRowV(label: I18n.t("이름@@사람"), look: lk) {
+                        MrText(ph: MyName.get(), text: $name).onChange(of: name) { v in if v.count > 20 { name = String(v.prefix(20)) } }
+                    } under: { EmptyView() }
+                    pmrm(I18n.t("배 명부와 게시판에 이 이름으로 표시됩니다. 비워 두면 계정 이름을 사용합니다."))
+                    MrRowV(label: I18n.t("소개"), look: lk) {
+                        TextField("", text: $intro, prompt: Text(I18n.t("어떤 배를 얼마나 탔는지, 무엇을 잘하는지")).foregroundColor(OldColor.of(0x7C93A8, lk)), axis: .vertical)
+                            .lineLimit(3...10).font(.bt(size: 16)).foregroundStyle(OldColor.of(0xF1F7FC, lk)).frame(minHeight: 44)
+                            .onChange(of: intro) { v in if v.count > 200 { intro = String(v.prefix(200)) } }
+                    } under: { EmptyView() }
+                    MrRowV(label: I18n.t("자주 타는 바다"), look: lk) {
+                        MrText(ph: "여수 · 남해", text: $seas).onChange(of: seas) { v in if v.count > 60 { seas = String(v.prefix(60)) } }
+                    } under: { EmptyView() }
+                    MrRowV(label: I18n.t("가고 싶은 곳"), look: lk) {
+                        MrText(ph: "제주 · 대마도", text: $want).onChange(of: want) { v in if v.count > 60 { want = String(v.prefix(60)) } }
+                    } under: { EmptyView() }
+                    // 옛 select#pfLv — 칸 안에서 고른다
+                    MrRowV(label: I18n.t("공개 범위"), look: lk) {
+                        Menu {
+                            ForEach(Prof.LEVELS, id: \.k) { x in Button(I18n.t(x.name)) { lv = x.k } }
+                        } label: {
+                            HStack {
+                                Text(I18n.t(Prof.LEVELS.first { $0.k == lv }?.name ?? "")).font(.bt(size: 16)).foregroundStyle(OldColor.of(0xF1F7FC, lk))
+                                Spacer()
+                                Text("▾").foregroundStyle(OldColor.of(0x7C93A8, lk))
+                            }.frame(minHeight: 44).contentShape(Rectangle())
+                        }
+                    } under: { EmptyView() }
+                    pmrm(Prof.lvWho(J(o: ["lv": lv])))
                     if lv == "boat" {
-                        Text(I18n.t("어느 배의 구성원에게 보일지 선택하세요.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                        if st.boats.isEmpty { Text(I18n.t("아직 배가 없습니다.")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+                        Text(I18n.t("어느 배의 구성원에게 보일지 선택하세요.")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, lk)).padding(.leading, 12).padding(.bottom, 4)
+                        if st.boats.isEmpty { pmrm(I18n.t("아직 배가 없습니다.")) }
                         ForEach(st.boats) { b in
                             let on = picked.contains(b.id)
+                            // 옛 .mrrow 안 label · checkbox · 배 이름
                             Button { toggle(b.id) } label: {
-                                HStack(spacing: 10) {
-                                    Image(systemName: on ? "checkmark.square.fill" : "square").font(.bt(size: 20))
-                                    Text((b.s("name") ?? "").isEmpty ? I18n.t("이름 없음") : (b.s("name") ?? "")).foregroundStyle(Sem.cur.text)
+                                HStack(spacing: 8) {
+                                    Image(systemName: on ? "checkmark.square.fill" : "square").font(.system(size: 18)).foregroundStyle(OldColor.of(0x5FB894, lk))
+                                    Text((b.s("name") ?? "").isEmpty ? I18n.t("이름 없음") : (b.s("name") ?? "")).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, lk))
                                     Spacer()
-                                }.padding(.vertical, 6).contentShape(Rectangle())
+                                }.frame(minHeight: 44).contentShape(Rectangle())
                             }.buttonStyle(.plain)
+                            .padding(.horizontal, 15).padding(.vertical, 6)
+                            .background(RoundedRectangle(cornerRadius: 14).fill(OldColor.of(0x091827, 0.5, lk))).padding(.vertical, 4.5)
                         }
                     }
-                    if !msg.isEmpty { Text(msg).foregroundStyle(Sem.cur.muted) }
+                    // 옛 #pfMsg .mrnone 왼쪽
+                    if !msg.isEmpty { Text(msg).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, lk)).padding(.top, 26) }
                 }.padding(.horizontal, 16).padding(.vertical, 8)
             }
             .navigationTitle(I18n.t("프로필 수정"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button { Task { await back() } } label: { Image(systemName: "chevron.left") }
+                    Button(I18n.t("취소")) { Task { await back() } }.buttonStyle(OldTab(on: false, look: Store.shared.theme))   // 옛 .nvbar [취소](.tab.nvL)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button { Task { await save() } } label: { Text(I18n.t("저장")).fontWeight(.heavy) }.buttonStyle(OldTab(on: true, look: Store.shared.theme)).disabled(busy)   // 옛 .tab.on.nvsave
                 }
             }
         }
+    }
+    // 옛 .mrm(12px #8098AD) — 칸 밑 설명 (padding 0 0 8 12)
+    private func pmrm(_ t: String) -> some View {
+        Text(t).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, Store.shared.theme)).padding(.leading, 12).padding(.bottom, 8)
     }
     private func toggle(_ id: String) {
         if picked.contains(id) {
