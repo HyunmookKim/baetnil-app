@@ -278,16 +278,18 @@ fun SpotScreen() {
         } else {
             if (q.trim().isNotEmpty() && finding) item("busy") { Box(Modifier.padding(horizontal = 14.dp)) { NoneText(t("서버에서도 검색하는 중…")) } }
             if (rows.isEmpty()) item("empty") {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+                // 옛 .mrnone 왼쪽(12.5 · #7C93A8 · 줄 1.7 · 위 26) — <b>제목</b><br><br>줄<br>줄<br><br>줄
+                val nc = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value))
+                Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 26.dp, bottom = 8.dp)) {
                     if (q.isNotEmpty()) {
-                        if (!finding) Text(t("검색된 정박지가 없습니다. 이름과 올린 사람으로 검색합니다."), color = sem.muted)
+                        if (!finding) Text(t("검색된 정박지가 없습니다. 이름과 올린 사람으로 검색합니다."), fontSize = 12.5.sp, lineHeight = 21.sp, color = nc)
                     } else {
-                        Text(t("아직 올라온 정박지가 없습니다."), fontWeight = FontWeight.Bold, color = sem.muted)
-                        Spacer(Modifier.height(10.dp))
+                        Text(t("아직 올라온 정박지가 없습니다."), fontSize = 12.5.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = nc)
+                        Spacer(Modifier.height(21.dp))
                         Text(t("다녀오신 마리나·항구·묘박지를 한 곳이라도 올려 주세요.") + "\n" +
-                            t("이름과 위치만 입력해도 됩니다. 수심·요금·연락처는 아는 만큼만 입력해 주세요."), color = sem.muted)
-                        Spacer(Modifier.height(10.dp))
-                        Text(t("나중에 오는 사람이 이 내용을 보고 배를 댑니다."), color = sem.muted)
+                            t("이름과 위치만 입력해도 됩니다. 수심·요금·연락처는 아는 만큼만 입력해 주세요."), fontSize = 12.5.sp, lineHeight = 21.sp, color = nc)
+                        Spacer(Modifier.height(21.dp))
+                        Text(t("나중에 오는 사람이 이 내용을 보고 배를 댑니다."), fontSize = 12.5.sp, lineHeight = 21.sp, color = nc)
                     }
                 }
             } else items(rows, key = { "s_" + (it.s("id") ?: "") }) { s ->
@@ -493,13 +495,17 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
                 Text(t("지도 데이터에 「마리나」로 표시되어 있어 추가한 곳입니다. 배를 댈 수 있는지, 위치가 맞는지 아직 아무도 확인하지 않았습니다."), color = sem.amber, fontSize = 14.sp)
                 Text(t("다녀오신 분이 내용을 입력해 주시면 이 표시가 사라집니다."), color = sem.amber, fontSize = 14.sp)
             }
-            if (seed) Column(Modifier.padding(vertical = 8.dp)) {
+            // 옛 .mrnone 왼쪽 — <b>{src}입니다.</b> 이름과 위치만 … <br> 계획 단계 <br> 다녀오셨다면 … · [상세 정보 입력](.mrbtn.ok.edt, 위 10)
+            if (seed) Column(Modifier.padding(top = 26.dp, bottom = 8.dp)) {
+                val nc = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value))
                 val byName = s.s("byName") ?: ""
                 val own = byName.isNotEmpty() && byName != Berth.SEED_FROM
-                Text(I18n.tsub("{src}입니다.", mapOf("src" to (if (own) byName else t(Berth.SEED_FROM)))) +
-                    (if (own) "" else " " + t("이름과 위치만 들어 있습니다.")), fontWeight = FontWeight.Bold, color = sem.muted)
-                if (Pub.truthy(s["plan"])) Text(Rich.safe(t("국가 마리나 <b>계획 단계</b>에 있는 곳입니다. 가시기 전에 확인해 주세요.")), color = sem.muted)
-                Text(t("다녀오셨다면 수심 · 바닥 · 트인 방향을 입력해 주세요."), color = sem.muted)
+                Text(androidx.compose.ui.text.buildAnnotatedString {
+                    pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(I18n.tsub("{src}입니다.", mapOf("src" to (if (own) byName else t(Berth.SEED_FROM))))); pop()
+                    if (!own) append(" " + t("이름과 위치만 들어 있습니다."))
+                }, fontSize = 12.5.sp, lineHeight = 21.sp, color = nc)
+                if (Pub.truthy(s["plan"])) Text(Rich.safe(t("국가 마리나 <b>계획 단계</b>에 있는 곳입니다. 가시기 전에 확인해 주세요.")), fontSize = 12.5.sp, lineHeight = 21.sp, color = nc)
+                Text(t("다녀오셨다면 수심 · 바닥 · 트인 방향을 입력해 주세요."), fontSize = 12.5.sp, lineHeight = 21.sp, color = nc)
                 if (Me.uid().isNotEmpty() && !locked) OkButton({ writeSpot() }, Modifier.padding(top = 10.dp)) { Text(t("상세 정보 입력")) }
             }
             val sh = Berth.shelterText(s)

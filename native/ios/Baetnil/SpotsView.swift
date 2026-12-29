@@ -218,16 +218,18 @@ struct SpotsView: View {
         } else {
             if !q.trimmingCharacters(in: .whitespaces).isEmpty && finding { ONone(s: I18n.t("서버에서도 검색하는 중…")) }
             if rows.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
+                // 옛 .mrnone 왼쪽(12.5 · #7C93A8 · 줄 1.7 · 위 26) — <b>제목</b><br><br>줄<br>줄<br><br>줄
+                VStack(alignment: .leading, spacing: 12.5 * 1.7 - 12.5) {
                     if !q.isEmpty {
-                        if !finding { Text(I18n.t("검색된 정박지가 없습니다. 이름과 올린 사람으로 검색합니다.")).foregroundStyle(Sem.cur.muted) }
+                        if !finding { Text(I18n.t("검색된 정박지가 없습니다. 이름과 올린 사람으로 검색합니다.")) }
                     } else {
-                        Text(I18n.t("아직 올라온 정박지가 없습니다.")).fontWeight(.bold).foregroundStyle(Sem.cur.muted)
+                        Text(I18n.t("아직 올라온 정박지가 없습니다.")).bold()
                         Text(I18n.t("다녀오신 마리나·항구·묘박지를 한 곳이라도 올려 주세요.") + "\n" +
-                             I18n.t("이름과 위치만 입력해도 됩니다. 수심·요금·연락처는 아는 만큼만 입력해 주세요.")).foregroundStyle(Sem.cur.muted)
-                        Text(I18n.t("나중에 오는 사람이 이 내용을 보고 배를 댑니다.")).foregroundStyle(Sem.cur.muted)
+                             I18n.t("이름과 위치만 입력해도 됩니다. 수심·요금·연락처는 아는 만큼만 입력해 주세요."))
+                        Text(I18n.t("나중에 오는 사람이 이 내용을 보고 배를 댑니다."))
                     }
-                }.padding(.horizontal, 14).padding(.vertical, 8)
+                }.font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.top, 26).padding(.bottom, 8)
             } else {
                 ForEach(rows) { s in
                     Button { open = BOpen(s: s) } label: { BerthRowV(s: s, here: here) }.buttonStyle(.plain)
@@ -475,15 +477,16 @@ private struct BerthOpenView: View {
     @ViewBuilder private func seedBox(_ x: J) -> some View {
         let byName = x.s("byName") ?? ""
         let own = !byName.isEmpty && byName != Berth.SEED_FROM
-        VStack(alignment: .leading, spacing: 4) {
-            Text(I18n.tsub("{src}입니다.", ["src": own ? byName : I18n.t(Berth.SEED_FROM)]) + (own ? "" : " " + I18n.t("이름과 위치만 들어 있습니다.")))
-                .fontWeight(.bold).foregroundStyle(Sem.cur.muted)
-            if Pub.truthy(x.o["plan"]) { Text(Rich.safe(I18n.t("국가 마리나 <b>계획 단계</b>에 있는 곳입니다. 가시기 전에 확인해 주세요."))).foregroundStyle(Sem.cur.muted) }
-            Text(I18n.t("다녀오셨다면 수심 · 바닥 · 트인 방향을 입력해 주세요.")).foregroundStyle(Sem.cur.muted)
+        // 옛 .mrnone 왼쪽 — <b>{src}입니다.</b> 이름과 위치만 … <br> 계획 단계 <br> 다녀오셨다면 … · [상세 정보 입력](.mrbtn.ok.edt, 위 10)
+        VStack(alignment: .leading, spacing: 0) {
+            (Text(I18n.tsub("{src}입니다.", ["src": own ? byName : I18n.t(Berth.SEED_FROM)])).bold() + Text(own ? "" : " " + I18n.t("이름과 위치만 들어 있습니다.")))
+            if Pub.truthy(x.o["plan"]) { Text(Rich.safe(I18n.t("국가 마리나 <b>계획 단계</b>에 있는 곳입니다. 가시기 전에 확인해 주세요."))) }
+            Text(I18n.t("다녀오셨다면 수심 · 바닥 · 트인 방향을 입력해 주세요."))
             if !Me.uid().isEmpty && !st.locked {
                 Button(I18n.t("상세 정보 입력")) { Task { await writeSpot() } }.buttonStyle(.ok).padding(.top, 10)
             }
-        }.padding(.vertical, 8)
+        }.font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))
+        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 26 - 8).padding(.vertical, 8)
     }
     private func delSpot() async {
         if !(await needEdit("정박지를 삭제합니다.")) { return }
