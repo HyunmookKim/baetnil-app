@@ -46,16 +46,21 @@ private struct LinkRow: View {
     }
 }
 
-// 옛 앱 .ghead — 머리 · 개수 (누르면 펼치는 것은 ▾ ▸)
+// 옛 앱 .ghead (마지막 규칙) — 위 30 · 밑 8 · 밑줄 var(--bd2) · b{11.5 700 #8FA6BA .04em} · .gcnt{10.5 #7C93A8 · 오른쪽}
+//   n 이 nil 이면 개수 자리에 화살표만 (옛 gearFind 머리) · 아니면 개수 뒤 화살표(#7b8794)
 private struct GHead: View {
-    let title: String; let n: Int; var arrow: String? = nil; var onTap: (() -> Void)? = nil
+    let title: String; let n: Int?; var arrow: String? = nil; var onTap: (() -> Void)? = nil
     var body: some View {
+        let lk = Store.shared.theme
         HStack(spacing: 8) {
-            Text(I18n.t(title)).fontWeight(.bold)
-            Text(String(n)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-            if let a = arrow { Spacer(); Text(a).foregroundStyle(Sem.cur.muted) }
+            Text(I18n.t(title)).font(.bt(size: 11.5, weight: .bold)).tracking(0.46).foregroundStyle(OldColor.of(0x8FA6BA, lk))
+            Spacer(minLength: 0)
+            if let n { Text(String(n)).font(.bt(size: 10.5)).foregroundStyle(OldColor.of(0x7C93A8, lk)) }
+            if let a = arrow { Text(a).font(.bt(size: n == nil ? 10.5 : 15)).foregroundStyle(OldColor.of(n == nil ? 0x7C93A8 : 0x7B8794, lk)) }
         }
-        .padding(.top, 10).padding(.bottom, 4)
+        .padding(.horizontal, 2).padding(.top, 30).padding(.bottom, 8)
+        .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x132433, lk)).frame(height: 1) }
+        .padding(.bottom, 2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture { onTap?() }
@@ -635,7 +640,7 @@ private struct GearTie: View {
     private func findBlock(_ find: [Gear.Tie]) -> some View {
         let list = shown(find)
         return VStack(alignment: .leading, spacing: 6) {
-            GHead(title: "다른 기록에서 찾아 연결", n: find.count, arrow: findOpen ? "▾" : "▸") { findOpen.toggle() }
+            GHead(title: "다른 기록에서 찾아 연결", n: nil, arrow: findOpen ? "▾" : "▸") { findOpen.toggle() }
             if findOpen {
                 HStack(spacing: 8) {
                     TextField(I18n.t("제목으로 검색 (부품은 검색어를 입력해야 표시됩니다)"), text: $q).font(.bt(size: 17)).textFieldStyle(.oldBox)

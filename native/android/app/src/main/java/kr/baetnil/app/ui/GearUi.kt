@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -56,12 +57,18 @@ private fun LinkRow(label: String, value: String, btn: String?, onBtn: () -> Uni
 
 // 옛 앱 .ghead — 머리 · 개수 (누르면 펼치는 것은 ▾ ▸)
 @Composable
-private fun Head(title: String, n: Int, arrow: String? = null, onClick: (() -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable { onClick() } else Modifier).padding(top = 10.dp, bottom = 4.dp),
+private fun Head(title: String, n: Int?, arrow: String? = null, onClick: (() -> Unit)? = null) {
+    // 옛 앱 .ghead (마지막 규칙) — 위 30 · 밑 8 · 밑줄 var(--bd2) · b{11.5 700 #8FA6BA .04em} · .gcnt{10.5 #7C93A8 · 오른쪽}
+    //   n 이 null 이면 개수 자리에 화살표만 (옛 gearFind 머리) · 아니면 개수 뒤 화살표(#7b8794)
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val line = OldColor.of(0x132433, lk)
+    Row(Modifier.fillMaxWidth().padding(bottom = 2.dp).then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+        .drawBehind { drawLine(line, androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f), androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+        .padding(start = 2.dp, end = 2.dp, top = 30.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(t(title), fontWeight = FontWeight.Bold)
-        Text(n.toString(), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (arrow != null) { Spacer(Modifier.weight(1f)); Text(arrow, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Text(t(title), Modifier.weight(1f), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.46.sp, color = OldColor.of(0x8FA6BA, lk))
+        if (n != null) Text(n.toString(), fontSize = 10.5.sp, color = OldColor.of(0x7C93A8, lk))
+        if (arrow != null) Text(arrow, fontSize = if (n == null) 10.5.sp else 15.sp, color = OldColor.of(if (n == null) 0x7C93A8 else 0x7B8794, lk))
     }
 }
 
@@ -436,7 +443,7 @@ private fun GearTie(g: JsonObject) {
         cs.forEach { TieRow(it) }
     }
     if (find.isNotEmpty()) {
-        Head("다른 기록에서 찾아 연결", find.size, if (findOpen) "▾" else "▸") { findOpen = !findOpen }
+        Head("다른 기록에서 찾아 연결", null, if (findOpen) "▾" else "▸") { findOpen = !findOpen }
         if (findOpen) {
             val qn = Gear.norm(q)
             // 부품은 삼백 개가 넘어 처음엔 접어 둔다 — 글자를 치면 나온다
