@@ -82,15 +82,8 @@ data class Opt(val v: String, val name: String, val sub: String = "", val tr: Bo
 @Composable
 fun PickList(title: String, opts: List<Opt>, cur: String, onPick: (String?) -> Unit) {
     AlertDialog({ onPick(null) }, title = { Text(title) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-            opts.forEach { op -> Row(Modifier.fillMaxWidth().clickable { onPick(op.v) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(op.v == cur, null); Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(if (op.tr) t(op.name) else op.name, fontSize = 17.sp)
-                    if (op.sub.isNotEmpty()) Text(t(op.sub), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            } }
-        } },
+        // 옛 openForm pick — .fopt 상자(b 14.5 · 700 · span 12 #8a97a8, 고른 것 #12314a · 선 #4ad9ff)
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) { FoptPick("", opts, cur) { onPick(it) } } },
         confirmButton = {}, dismissButton = { TextButton({ onPick(null) }) { Text(t("취소")) } })
 }
 
