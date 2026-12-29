@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #346
+결과: failure
+커밋: ab64b61 새 앱(아이폰): 날씨 고른 시각 머리 — $0 안 쓰는 .map 닫힘 빌드 오류 고침(selHead), 같은 실수 검사 추가
+시작: 2026-12-29T23:00:30Z · 끝: 2026-12-29T23:15:32Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52632583670
+
+── 작업: ios → cancelled
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
