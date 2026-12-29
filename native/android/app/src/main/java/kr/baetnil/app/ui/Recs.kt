@@ -656,10 +656,17 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
             }
             if (typing) AskText(t("계통"), "") { v -> typing = false; v?.trim()?.ifEmpty { null }?.let { setG(it) } }
         }
+        // 옛 리뷰 별점 — .rvstars 의 .rvsb(★ 23px · 꺼짐 #3a4653 · 켜짐 #E8B33C) · 별이 있으면 [초기화](.minib) · 보기 전용이면 b.mrv 별 글
         FT.Stars -> MrRow(label, f.help) {
-            Spacer(Modifier.weight(1f))
             val n = o.n(f.key)?.toInt() ?: 0
-            (1..5).forEach { i -> TextButton({ if (edit) set(JsonPrimitive(i)) }, contentPadding = PaddingValues(2.dp)) { Text(if (i <= n) "★" else "☆", fontSize = 22.sp) } }
+            if (edit) {
+                (1..5).forEach { i ->
+                    Text("★", Modifier.clickable { set(JsonPrimitive(i)) }.padding(horizontal = 2.dp), fontSize = 23.sp, lineHeight = 23.sp,
+                        color = OldColor.of(if (i <= n) 0xE8B33C else 0x3A4653, look))
+                }
+                if (n > 0) { Spacer(Modifier.width(8.dp)); MiniBtn(t("초기화")) { set(JsonPrimitive(0)) } }
+            } else Text(if (n > 0) Oth.rvStarText(JsonPrimitive(n)) else "—", fontSize = 15.sp, color = OldColor.of(0xF1F7FC, look))
+            Spacer(Modifier.weight(1f))
         }
         FT.YesNo -> MrRow(label, f.help, { note() }) {
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

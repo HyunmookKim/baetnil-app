@@ -865,10 +865,22 @@ private struct FieldView: View {
                 }
             }
         case .stars:
+            // 옛 리뷰 별점 — .rvstars 의 .rvsb(★ 23px · 꺼짐 #3a4653 · 켜짐 #E8B33C) · 별이 있으면 [초기화](.minib) · 보기 전용이면 b.mrv 별 글
             MrRowV(label: label, help: f.help, look: look) {
-                Spacer(minLength: 0)
                 let n = Int(o.n(f.key) ?? 0)
-                ForEach(1...5, id: \.self) { i in Button(i <= n ? "★" : "☆") { if edit { set(i) } }.buttonStyle(.borderless).font(.title3) }
+                if edit {
+                    HStack(spacing: 0) {
+                        ForEach(1...5, id: \.self) { i in
+                            Button { set(i) } label: {
+                                Text("★").font(.bt(size: 23)).foregroundStyle(OldColor.of(i <= n ? 0xE8B33C : 0x3A4653, look)).padding(.horizontal, 2)
+                            }.buttonStyle(.plain)
+                        }
+                    }
+                    if n > 0 { Button(I18n.t("초기화")) { set(0) }.buttonStyle(MiniStyle()) }
+                } else {
+                    Text(n > 0 ? Oth.rvStarText(n) : "—").font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, look))
+                }
+                Spacer(minLength: 0)
             } under: { EmptyView() }
         case .yesNo:
             MrRowV(label: label, help: f.help, look: look) {
