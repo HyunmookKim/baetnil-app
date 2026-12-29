@@ -202,12 +202,15 @@ struct WxView: View {
                         // 옛 rowDate — 날짜 머리 (0시마다 새 칸). 8칸 이상이면 그날 일출·일몰을 곁들인다
                         HStack(spacing: 0) {
                             ForEach(Array(daySpans(hours, cal).enumerated()), id: \.offset) { _, s in
+                                // 옛 마지막 .wdate{10px · 600 · #8FA6B8 · 왼쪽 선 rgba(255,255,255,.09) · 왼쪽 6} · .wsun{500 · #9AA7B4 · 왼쪽 8}
+                                let lk = Store.shared.theme
                                 HStack(spacing: 8) {
-                                    Text(s.label).font(.bt(size: 10, weight: .heavy))
+                                    Text(s.label).font(.bt(size: 10, weight: .semibold)).foregroundStyle(OldColor.of(0x8FA6B8, lk))
                                     if s.n >= 8, let su = sun(s.key) {
-                                        Text(I18n.t("일출") + " " + su.0 + " · " + I18n.t("일몰") + " " + su.1).font(.bt(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                                        Text(I18n.t("일출") + " " + su.0 + " · " + I18n.t("일몰") + " " + su.1).font(.bt(size: 10, weight: .medium)).foregroundStyle(OldColor.of(0x9AA7B4, lk)).lineLimit(1)
                                     }
                                 }.padding(.leading, 6).frame(width: CGFloat(s.n * 54), height: 22, alignment: .leading)
+                                .overlay(alignment: .leading) { Rectangle().fill(OldColor.of(0xFFFFFF, 0.09, lk)).frame(width: 1) }
                                 .overlay(Rectangle().frame(width: 1).foregroundStyle(Color.primary.opacity(0.15)), alignment: .leading)
                                 .clipped()
                             }

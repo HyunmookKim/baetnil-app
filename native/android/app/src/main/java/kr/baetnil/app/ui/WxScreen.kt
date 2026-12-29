@@ -224,11 +224,14 @@ fun WxScreen(onLogin: () -> Unit) {
             }
             Row {
                 spans.forEach { (x, _, cnt) ->
-                    Row(Modifier.width((cnt * 54).dp).height(22.dp).drawBehind { drawLine(Color.Gray.copy(alpha = .3f), Offset(0f, 0f), Offset(0f, size.height), 1f) }
+                    // 옛 마지막 .wdate{10px · 600 · #8FA6B8 · 왼쪽 선 rgba(255,255,255,.09) · 왼쪽 6} · .wsun{500 · #9AA7B4 · 왼쪽 8}
+                    val dlk = lookOf(Store.theme.collectAsState().value)
+                    Row(Modifier.width((cnt * 54).dp).height(22.dp).drawBehind { drawLine(OldColor.of(0xFFFFFF, 0.09, dlk), Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
                         .padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(mdW(x), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                        Text(mdW(x), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, color = OldColor.of(0x8FA6B8, dlk))
                         if (cnt >= 8) sun(wx, x.toLocalDate())?.let { (a, b) ->
-                            Text("  " + t("일출") + " " + a + " · " + t("일몰") + " " + b, fontSize = 10.sp, color = LocalSem.current.muted, maxLines = 1)
+                            Text(t("일출") + " " + a + " · " + t("일몰") + " " + b, Modifier.padding(start = 8.dp), fontSize = 10.sp, fontWeight = FontWeight.Medium,
+                                color = OldColor.of(0x9AA7B4, dlk), maxLines = 1)
                         }
                     }
                 }
