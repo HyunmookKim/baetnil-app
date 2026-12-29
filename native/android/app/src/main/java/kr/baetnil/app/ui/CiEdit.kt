@@ -1,5 +1,7 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -66,16 +68,22 @@ object Ci {
 @Composable
 fun CiRows(list: List<JsonObject>) {
     val uri = LocalUriHandler.current
-    list.forEachIndexed { i, c ->
-        val lab = Oth.ciLabName(c)
-        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(t(Oth.ciKindName(c.s("t") ?: "tel")) + (if (lab.isEmpty()) "" else " · $lab"), fontSize = 12.sp, color = LocalSem.current.muted)
-                if (i == 0 && list.size > 1) OChip(t("대표"), "good")
-            }
+    // 옛 .cilist{세로 · 사이 6 · 위아래 4 8} · .cirow{rgba(255,255,255,.045) · 모서리 12 · 10 13 · 사이 3}
+    //   .cikind{12px var(--tm)} · a.mrv.cival{15px · 450 · var(--th)}
+    val lk = lookOf(Store.theme.collectAsState().value)
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        list.forEachIndexed { i, c ->
+            val lab = Oth.ciLabName(c)
             val h = Oth.ciHref(c)
-            Text(Oth.ciShow(c), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable(enabled = h != null) { runCatching { uri.openUri(h!!) } })
+            Column(Modifier.fillMaxWidth().background(OldColor.of(0xFFFFFF, 0.045, lk), RoundedCornerShape(12.dp))
+                .clickable(enabled = h != null) { runCatching { uri.openUri(h!!) } }
+                .padding(horizontal = 13.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t(Oth.ciKindName(c.s("t") ?: "tel")) + (if (lab.isEmpty()) "" else " · $lab"), fontSize = 12.sp, color = OldColor.of(0x6E8497, lk))
+                    if (i == 0 && list.size > 1) OChip(t("대표"), "good")
+                }
+                Text(Oth.ciShow(c), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lk))
+            }
         }
     }
 }

@@ -52,15 +52,24 @@ struct CiRows: View {
     let list: [[String: Any]]
     @Environment(\.openURL) private var openURL
     var body: some View {
-        ForEach(Array(list.enumerated()), id: \.offset) { i, c in
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(head(c)).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
-                    if i == 0 && list.count > 1 { OChip(s: I18n.t("대표"), kind: "good") }
+        // 옛 .cilist{세로 · 사이 6 · 위아래 4 8} · .cirow{rgba(255,255,255,.045) · 모서리 12 · 10 13 · 사이 3}
+        //   .cikind{12px var(--tm)} · a.mrv.cival{15px · 450 · var(--th)}
+        let lk = Store.shared.theme
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(list.enumerated()), id: \.offset) { i, c in
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(head(c)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, lk))
+                        if i == 0 && list.count > 1 { OChip(s: I18n.t("대표"), kind: "good") }
+                    }
+                    Button { if let u = Oth.ciHref(c) { openURL(u) } } label: {
+                        Text(Oth.ciShow(c)).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, lk)).multilineTextAlignment(.leading)
+                    }.buttonStyle(.plain)
                 }
-                Button(Oth.ciShow(c)) { if let u = Oth.ciHref(c) { openURL(u) } }.fontWeight(.semibold)
+                .padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12).fill(OldColor.of(0xFFFFFF, 0.045, lk)))
             }
-        }
+        }.padding(.top, 4).padding(.bottom, 8)
     }
     private func head(_ c: [String: Any]) -> String {
         let lab = Oth.ciLabName(c)

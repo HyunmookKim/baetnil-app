@@ -589,17 +589,6 @@ struct BoatPageCover: View {
     @ViewBuilder private func phoneBody(_ x: J) -> some View {
         let ci = x.arr("cinfo").compactMap { $0 as? [String: Any] }
         let list: [[String: Any]] = ci.isEmpty ? [["t": "tel", "v": x.o["phone"] ?? ""]] : ci
-        ForEach(Array(list.enumerated()), id: \.offset) { i, c in
-            let lab = Oth.ciLabName(c)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Text(I18n.t(Oth.ciKindName(Val.str(c["t"]))) + (lab.isEmpty ? "" : " · " + lab)).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
-                    if i == 0 && list.count > 1 { OChip(s: I18n.t("대표"), kind: "good") }
-                }
-                if let u = Oth.ciHref(c) { Link(Oth.ciShow(c), destination: u).fontWeight(.semibold) }
-                else { Text(Oth.ciShow(c)).fontWeight(.semibold) }
-            }.padding(.vertical, 8)
-            Divider()
-        }
+        CiRows(list: list)   // 옛 .cilist · ciRowsHtml (내 배 화면과 같은 것)
     }
 }

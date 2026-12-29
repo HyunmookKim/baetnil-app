@@ -607,18 +607,5 @@ private fun PhoneBody(x: JsonObject) {
     val uri = LocalUriHandler.current
     val ci = objsOf(x["cinfo"])
     val list = ci.ifEmpty { listOf(buildJsonObject { put("t", "tel"); put("v", x["phone"] ?: JsonPrimitive("")) }) }
-    list.forEachIndexed { i, c ->
-        val lab = Oth.ciLabName(c)
-        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(t(Oth.ciKindName(strOf(c["t"]))) + (if (lab.isEmpty()) "" else " · $lab"), fontSize = 12.sp, color = LocalSem.current.muted)
-                if (i == 0 && list.size > 1) OChip(t("대표"), "good")
-            }
-            val h = Oth.ciHref(c)
-            if (h != null) Text(Oth.ciShow(c), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable { runCatching { uri.openUri(h) } })
-            else Text(Oth.ciShow(c), fontWeight = FontWeight.SemiBold)
-        }
-        HorizontalDivider()
-    }
+    CiRows(list)   // 옛 .cilist · ciRowsHtml (내 배 화면과 같은 것)
 }
