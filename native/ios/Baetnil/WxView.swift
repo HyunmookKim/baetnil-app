@@ -403,10 +403,11 @@ private struct BoatWxCard: View {
         let rf = Wx.reef(type, spec, n.wind)
         let anyLimit = Wx.LIMIT_KEYS.contains { Wx.lim(spec, $0) > 0 }
         if ws.isEmpty && rf == nil && !anyLimit {
+            // 옛 .mrnone 왼쪽 — 글 + [배 길이 입력](.minib.blu)
             VStack(alignment: .leading, spacing: 8) {
-                Text(lenAsk()).foregroundStyle(Sem.cur.muted).lineSpacing(4)
+                Text(lenAsk()).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).lineSpacing(4)
                 Button(I18n.t("배 길이 입력"), action: onSpec).buttonStyle(MiniStyle(blu: true))
-            }
+            }.padding(.top, 26)
         } else {
             card(ws, rf)
         }
@@ -422,23 +423,32 @@ private struct BoatWxCard: View {
                 Text(I18n.tsub("파도 값은 {km}km 떨어진 먼바다 지점의 값입니다", ["km": k])).font(.bt(size: 11.5))
                     .foregroundStyle(Color(hex: 0x93AABD)).padding(.horizontal, 13).padding(.top, 8)
             }
-            if okAll {
-                row(I18n.t("정해 둔 기준 안에 있습니다"), windLine(), Sem.cur.green)
-            } else {
-                if let rf { row(reefHead(rf), windLine(), rf >= 2 ? Sem.cur.amber : Sem.cur.green) }
-                ForEach(Array(ws.enumerated()), id: \.offset) { _, w in row(I18n.t(w.text), warnSub(w), w.high ? Sem.cur.red : Sem.cur.amber) }
-                // ★ 값이 안 들어온 칸은 「못 쟀다」고 그대로 적는다. 조용히 넘기지 않는다
-                ForEach(Array(ms.enumerated()), id: \.offset) { _, m in row(missHead(m), I18n.t(m.why), Sem.cur.muted) }
+            // 옛 .bwrow — 줄 사이 밑줄 #12283e(마지막 없음) · b 14px(.high #FF9A8A · .mid #f0c98a · .ok #7aefaa · .nodata #9fb6cc 바탕 #0e1f30) · span 12px #8a97a8
+            let rows = rowList(okAll, rf, ws, ms)
+            ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
+                row(r.0, r.1, r.2).overlay(alignment: .bottom) { if i < rows.count - 1 { Rectangle().fill(Color(hex: 0x12283E)).frame(height: 1) } }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(hex: 0x0A1828)).clipShape(RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(bd))
     }
-    private func row(_ head: String, _ sub: String, _ c: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(head).font(.bt(size: 14, weight: .bold)).foregroundStyle(c)
-            Text(sub).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
+    // ★ 값이 안 들어온 칸은 「못 쟀다」고 그대로 적는다. 조용히 넘기지 않는다
+    private func rowList(_ okAll: Bool, _ rf: Int?, _ ws: [Wx.Warn], _ ms: [Wx.Miss]) -> [(String, String, String)] {
+        if okAll { return [(I18n.t("정해 둔 기준 안에 있습니다"), windLine(), "ok")] }
+        var out: [(String, String, String)] = []
+        if let rf { out.append((reefHead(rf), windLine(), rf >= 2 ? "mid" : "ok")) }
+        for w in ws { out.append((I18n.t(w.text), warnSub(w), w.high ? "high" : "mid")) }
+        for m in ms { out.append((missHead(m), I18n.t(m.why), "nodata")) }
+        return out
+    }
+    private func row(_ head: String, _ sub: String, _ k: String) -> some View {
+        let c: Int = k == "high" ? 0xFF9A8A : k == "mid" ? 0xF0C98A : k == "ok" ? 0x7AEFAA : k == "nodata" ? 0x9FB6CC : 0xDFE8F2
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(head).font(.bt(size: 14, weight: .bold)).foregroundStyle(Color(hex: c))
+            Text(sub).font(.bt(size: 12)).foregroundStyle(Color(hex: 0x8A97A8))
         }.padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+        .background(k == "nodata" ? Color(hex: 0x0E1F30) : Color.clear)
     }
     // 옛 fmtMD + fmtHM — 「{when} 기준」
     private func whenLine() -> String {

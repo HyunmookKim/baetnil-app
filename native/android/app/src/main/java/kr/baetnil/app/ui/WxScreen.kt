@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.ui.draw.clip
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
@@ -344,8 +345,8 @@ private fun BoatWxCard(boat: JsonObject, n: Wx.Now, ts: Long, d: LocalDateTime, 
     if (ws.isEmpty() && rf == null && !anyLimit) {
         // 옛 mrnone — 「배 길이를 입력해 두시면 …」 + [배 길이 입력]
         val raw = t("배 길이를 입력해 두시면 그에 맞는 <b>출항 한계 풍속·파고</b>를 자동으로 설정하고, 기준을 넘으면 알려 드립니다.")
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(boldB(raw), color = sem.muted, lineHeight = 22.sp)
+        Column(Modifier.padding(top = 26.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(boldB(raw), color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, lineHeight = 21.25.sp)
             MiniBtn(t("배 길이 입력"), blu = true, onClick = onSpec)
         }
         return
@@ -359,29 +360,35 @@ private fun BoatWxCard(boat: JsonObject, n: Wx.Now, ts: Long, d: LocalDateTime, 
     val bad = ws.any { it.high }
     val okAll = ws.isEmpty() && rf == null && ms.isEmpty()
     val bd = if (bad) Color(0xFF7A3A30) else Color(0xFF24486C)
-    Column(Modifier.fillMaxWidth().border(1.dp, bd, RoundedCornerShape(10.dp))) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF0A1828)).border(1.dp, bd, RoundedCornerShape(10.dp))) {
         // 옛 .bwwhen — 「{when} 기준」 (고른 시각)
         Text(I18n.tsub("{when} 기준", mapOf("when" to mdW(d) + " " + I18n.tsub("{h}시", mapOf("h" to "%02d".format(d.hour))))),
             Modifier.padding(start = 13.dp, end = 13.dp, top = 8.dp), color = Color(0xFF93AABD), fontSize = 11.5.sp)
         if (near != null) Text(I18n.tsub("파도 값은 {km}km 떨어진 먼바다 지점의 값입니다", mapOf("km" to near)),
             Modifier.padding(start = 13.dp, end = 13.dp, top = 8.dp), color = Color(0xFF93AABD), fontSize = 11.5.sp)
-        if (okAll) {
-            BwRow(t("정해 둔 기준 안에 있습니다"), I18n.tsub("바람 {n}kt", mapOf("n" to Math.round(n.wind ?: 0.0))), sem.green)
-            return@Column
+        val wind = I18n.tsub("바람 {n}kt", mapOf("n" to Math.round(n.wind ?: 0.0)))
+        val rows = buildList {
+            if (okAll) add(Triple(t("정해 둔 기준 안에 있습니다"), wind, "ok"))
+            else {
+                if (rf != null) add(Triple(if (rf == 0) t("리프 없이 갈 수 있는 바람입니다") else I18n.tsub("메인세일 {n}단 리프", mapOf("n" to rf)), wind, if (rf >= 2) "mid" else "ok"))
+                ws.forEach { w -> add(Triple(t(w.text), nu(w.value, w.key) + " · " + I18n.tsub("기준 {v}", mapOf("v" to nu(w.limit, w.key))), if (w.high) "high" else "mid")) }
+                // ★ 값이 안 들어온 칸은 「못 쟀다」고 그대로 적는다. 조용히 넘기지 않는다
+                ms.forEach { m -> add(Triple(I18n.tsub("{what}: 자료가 없어 판단하지 못했습니다", mapOf("what" to t(m.label))), t(m.why), "nodata")) }
+            }
         }
-        if (rf != null) BwRow(if (rf == 0) t("리프 없이 갈 수 있는 바람입니다") else I18n.tsub("메인세일 {n}단 리프", mapOf("n" to rf)),
-            I18n.tsub("바람 {n}kt", mapOf("n" to Math.round(n.wind ?: 0.0))), if (rf >= 2) sem.amber else sem.green)
-        ws.forEach { w -> BwRow(t(w.text), nu(w.value, w.key) + " · " + I18n.tsub("기준 {v}", mapOf("v" to nu(w.limit, w.key))), if (w.high) sem.red else sem.amber) }
-        // ★ 값이 안 들어온 칸은 「못 쟀다」고 그대로 적는다. 조용히 넘기지 않는다
-        ms.forEach { m -> BwRow(I18n.tsub("{what}: 자료가 없어 판단하지 못했습니다", mapOf("what" to t(m.label))), t(m.why), sem.muted) }
+        rows.forEachIndexed { i, r -> BwRow(r.first, r.second, r.third, i == rows.size - 1) }
     }
 }
 
 @Composable
-private fun BwRow(head: String, sub: String, c: Color) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(head, color = c, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        Text(sub, color = LocalSem.current.muted, fontSize = 12.sp)
+private fun BwRow(head: String, sub: String, k: String, last: Boolean) {
+    // 옛 .bwrow — 줄 사이 밑줄 #12283e(마지막 없음) · b 14px(.high #FF9A8A · .mid #f0c98a · .ok #7aefaa · .nodata #9fb6cc 바탕 #0e1f30) · span 12px #8a97a8
+    val c = when (k) { "high" -> 0xFFFF9A8A; "mid" -> 0xFFF0C98A; "ok" -> 0xFF7AEFAA; "nodata" -> 0xFF9FB6CC; else -> 0xFFDFE8F2 }
+    Column(Modifier.fillMaxWidth().background(if (k == "nodata") Color(0xFF0E1F30) else Color.Transparent)
+        .drawBehind { if (!last) drawLine(Color(0xFF12283E), androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f), androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+        .padding(horizontal = 13.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(head, color = Color(c), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Text(sub, color = Color(0xFF8A97A8), fontSize = 12.sp)
     }
 }
 
