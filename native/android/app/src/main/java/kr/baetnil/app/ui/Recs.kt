@@ -512,38 +512,38 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
 // 옛 voyNm 설명 줄 · suggestRow(it, 'nm') — 거리를 어떻게 쟀는지, 비어 있으면 잰 값을 [적용]
 @Composable
 private fun VoyNmNote(o: JsonObject, edit: Boolean, fill: (String) -> Unit) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val muted = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value))   // 옛 .mrm(padding 0 0 8 74) · .posrow(12px · padding 2 0 8 74) 의 #7b8794
     val d = remember(o) { Oth.voyNm(o) } ?: return
     when (d.from) {
-        "track" -> Text(kr.baetnil.app.I18n.tsub("항적 {n}개로 측정한 거리입니다", mapOf("n" to d.pts)), fontSize = 13.sp, color = muted)
-        "marks" -> Text(kr.baetnil.app.I18n.tsub("기록한 위치 {n}곳을 직선으로 연결한 거리입니다. 실제 항로보다 짧습니다.", mapOf("n" to d.pts)), fontSize = 13.sp, color = muted)
+        "track" -> Text(kr.baetnil.app.I18n.tsub("항적 {n}개로 측정한 거리입니다", mapOf("n" to d.pts)), Modifier.padding(start = 74.dp, bottom = 8.dp), fontSize = 12.sp, color = muted)
+        "marks" -> Text(kr.baetnil.app.I18n.tsub("기록한 위치 {n}곳을 직선으로 연결한 거리입니다. 실제 항로보다 짧습니다.", mapOf("n" to d.pts)), Modifier.padding(start = 74.dp, bottom = 8.dp), fontSize = 12.sp, color = muted)
     }
     if (!edit || (o.s("nm") ?: "").isNotBlank() || d.from == "typed") return
     val v = "%.1f".format(java.util.Locale.US, d.nm)
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(start = 74.dp, top = 2.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(kr.baetnil.app.I18n.tsub(if (d.from == "track") "항적 {p}개로 측정한 {v} NM" else "위치 {p}개를 직선으로 이은 거리 {v} NM · 실제 항로보다 짧음",
-            mapOf("p" to d.pts, "v" to v)), Modifier.weight(1f), fontSize = 13.sp, color = muted)
-        PlainButton({ fill(v) }) { Text(t("적용")) }
+            mapOf("p" to d.pts, "v" to v)), Modifier.weight(1f), fontSize = 12.sp, lineHeight = 19.2.sp, color = muted)
+        MiniBtn(t("적용"), grn = true) { fill(v) }   // 옛 .minib.grn
     }
 }
 
 // 옛 앱 — 엔진 시간 밑 설명 (세일링 · 엔진을 끈 시간) · suggestRow(it, 'engineH') (navEngine 으로 잰 값을 [적용])
 @Composable
 private fun VoyEngNote(o: JsonObject, edit: Boolean, fill: (String) -> Unit) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val muted = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value))   // 옛 .mrm(padding 0 0 8 74) · .posrow 의 #7b8794
     val boat by Store.boat.collectAsState(initial = null)
     val a = o.s("hours")?.toDoubleOrNull() ?: 0.0; val b = o.s("engineH")?.toDoubleOrNull() ?: 0.0
     val h = if (a > 0 && b >= 0 && a >= b) Logic.durText(a - b).ifEmpty { t("0분") } else "—"
     Text(t("엔진 시간은 항해 시간 안에 들어 있습니다.") + " " +
-        kr.baetnil.app.I18n.tsub(if (Fish.isFishing(boat)) "엔진을 끈 시간은 {h}입니다." else "세일링 시간은 {h}입니다.", mapOf("h" to h)), fontSize = 13.sp, color = muted)
+        kr.baetnil.app.I18n.tsub(if (Fish.isFishing(boat)) "엔진을 끈 시간은 {h}입니다." else "세일링 시간은 {h}입니다.", mapOf("h" to h)), Modifier.padding(start = 74.dp, bottom = 8.dp), fontSize = 12.sp, color = muted)
     if (!edit || (o.s("engineH") ?: "").isNotBlank()) return
     val e = remember(o) { Leg.navEngine(o) } ?: return
     val v = "%.1f".format(java.util.Locale.US, e.h)
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(start = 74.dp, top = 2.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(kr.baetnil.app.I18n.tsub("출발~도착 기준 {v} 시간", mapOf("v" to v)) + " · " +
             (if (e.marks > 0) kr.baetnil.app.I18n.tsub("엔진 표시 {n}개 반영", mapOf("n" to e.marks)) else t("계속 켜 둔 것으로 처리")),
-            Modifier.weight(1f), fontSize = 13.sp, color = muted)
-        PlainButton({ fill(v) }) { Text(t("적용")) }
+            Modifier.weight(1f), fontSize = 12.sp, lineHeight = 19.2.sp, color = muted)
+        MiniBtn(t("적용"), grn = true) { fill(v) }   // 옛 .minib.grn
     }
 }
 
@@ -750,10 +750,8 @@ private fun VoyageMap(o: JsonObject, onLine: ((Double, Double, String) -> String
     val mapBiv = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
     LaunchedEffect(go) { go?.let { (key, ll) -> st.go(ll.lat, ll.lon); st.hot = key; VoyMapGo.want.value = null; runCatching { mapBiv.bringIntoView() } } }
     Column(Modifier.bringIntoViewRequester(mapBiv), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(t("항적"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(t(if (has) "끌어서 이동 · 두 손가락으로 확대" else "저장된 위치가 없습니다"), color = OldColor.of(0x7B8794, look))
-        }
+        // 옛 .mrrow — .mrlbl 항적 · .mrm(#7b8794)
+        MrRow(t("항적")) { Text(t(if (has) "끌어서 이동 · 두 손가락으로 확대" else "저장된 위치가 없습니다"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x7B8794, look)) }
         // ★ 항적 선 위를 누르면 그 자리에 중간 기록을 꽂는다 — 사람은 몇 시였는지 기억 못 한다. 어디쯤이었는지를 기억한다 (옛 mapS.mode==='view' → trkNearOnLine → logAddAt)
         // 옛 mapFlagTap — 깃발을 누르면 목록의 그 줄로 · 옛 logAddAt — 방금 꽂은 것도 그 줄로 (logFocus)
         SeaMap(st, Modifier.fillMaxWidth().height((h * 0.44f).dp), pts, line, track = true,
@@ -766,10 +764,10 @@ private fun VoyageMap(o: JsonObject, onLine: ((Double, Double, String) -> String
                 kr.baetnil.app.I18n.tsub("기록이 {n}곳에서 끊겼습니다. 끊긴 구간은 점선으로 표시됩니다.", mapOf("n" to gaps.size)) + "\n" +
                     gaps.joinToString("\n") { TrkView.gapText(it) { s -> t(s) } } + "\n" +
                     t("점선은 마지막으로 수신한 위치와 다시 수신한 위치를 연결한 선입니다."),
-                color = OldColor.of(0xD9AE63, look))
+                Modifier.padding(top = 26.dp), fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0xD9AE63, look))   // 옛 .mrnone 왼쪽 · var(--yel)
             TrkBgRow(o, look)
             Text(t("기록 확인용 지도입니다. 실제 항해에는 공식 해도를 사용해 주세요.") + "\n" +
-                t("지도 © OpenSeaMap (CC BY-SA) · © OpenStreetMap contributors (ODbL)"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                t("지도 © OpenSeaMap (CC BY-SA) · © OpenStreetMap contributors (ODbL)"), Modifier.padding(top = 26.dp), fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, look))   // 옛 .mrnone 왼쪽
         } else {
             // 옛 앱 .trkempty — 점선 틀 · 가운데 글
             val bd = OldColor.of(0x2A3B4C, look)
@@ -840,27 +838,24 @@ private fun TrkBox(o: JsonObject) {
         // ★ 4.117 — 점 개수 글과 색은 countText · quietFor 한 군데서만 정한다
         val quiet = remember(tick) { kr.baetnil.app.Trk.quietFor() >= kr.baetnil.app.Trk.QUIET_S }
         val txt = remember(tick) { kr.baetnil.app.Trk.countText() }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(t("항적"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(t("기록 중") + " · " + txt, Modifier.weight(1f), fontWeight = FontWeight.Bold,
+        // 옛 trkBox — .mrrow(.mrlbl 항적 · b.mrv 기록 중 · .minib 새로고침 · .minib 중지) + .mrnone 왼쪽
+        Column {
+            MrRow(t("항적")) {
+                Text(t("기록 중") + " · " + txt, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450),
                     color = OldColor.of(if (quiet) 0xD9AE63 else 0x5FB894, look))
+                MiniBtn(t("새로고침")) { scope.launch { kr.baetnil.app.Trk.drain(); kr.baetnil.app.Trk.bufStat(); kr.baetnil.app.Trk.tick.value = kr.baetnil.app.Trk.tick.value + 1 } }
+                MiniBtn(t("중지")) { kr.baetnil.app.Trk.stopSay() }   // 옛 .minib.warn (따로 꾸밈 없음)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlainButton({ scope.launch { kr.baetnil.app.Trk.drain(); kr.baetnil.app.Trk.bufStat(); kr.baetnil.app.Trk.tick.value = kr.baetnil.app.Trk.tick.value + 1 } }) { Text(t("새로고침")) }
-                PlainButton({ kr.baetnil.app.Trk.stopSay() }) { Text(t("중지"), color = OldColor.of(0xE4756A, look)) }
-            }
-            Text(t("알림이 떠 있는 동안 기록됩니다. 알림을 지우면 기록도 멈춥니다.") + "\n" + t("입항을 기록하면 자동으로 멈추고 저장됩니다."),
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            NoneText(t("알림이 떠 있는 동안 기록됩니다. 알림을 지우면 기록도 멈춥니다.") + "\n" + t("입항을 기록하면 자동으로 멈추고 저장됩니다."), left = true)
         }
         return
     }
     if ((o["plan"] as? JsonPrimitive)?.booleanOrNull == true) return   // 예정 항해 (옛 isPlan) — 켤 일이 없다
     if (o.s("timeIn")?.trim().orEmpty().isNotEmpty()) return
     if (kr.baetnil.app.Trk.on()) return                    // 다른 항해를 기록하는 중이다
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(t("항적"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(t("아직 기록하지 않고 있습니다"), Modifier.weight(1f))
+    // 옛 .mrrow — .mrlbl 항적 · .mrm · .mrbtn.ok
+    MrRow(t("항적")) {
+        Text(t("아직 기록하지 않고 있습니다"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, look))
         OkButton({ kr.baetnil.app.Trk.startSay(id) }) { Text(t("항적 기록 시작")) }
     }
 }

@@ -580,15 +580,16 @@ private struct VoyNmNote: View {
     var body: some View {
         if let d = Oth.voyNm(o) {
             VStack(alignment: .leading, spacing: 4) {
-                if d.from == "track" { Text(I18n.tsub("항적 {n}개로 측정한 거리입니다", ["n": d.pts])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
-                if d.from == "marks" { Text(I18n.tsub("기록한 위치 {n}곳을 직선으로 연결한 거리입니다. 실제 항로보다 짧습니다.", ["n": d.pts])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+                // 옛 .mrm(padding 0 0 8 74 · #7b8794)
+                if d.from == "track" { Text(I18n.tsub("항적 {n}개로 측정한 거리입니다", ["n": d.pts])).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).padding(.leading, 74).padding(.bottom, 8) }
+                if d.from == "marks" { Text(I18n.tsub("기록한 위치 {n}곳을 직선으로 연결한 거리입니다. 실제 항로보다 짧습니다.", ["n": d.pts])).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).padding(.leading, 74).padding(.bottom, 8) }
                 if edit && (o.s("nm") ?? "").trimmingCharacters(in: .whitespaces).isEmpty && d.from != "typed" {
                     let v = String(format: "%.1f", d.nm)
                     HStack {
                         Text(I18n.tsub(d.from == "track" ? "항적 {p}개로 측정한 {v} NM" : "위치 {p}개를 직선으로 이은 거리 {v} NM · 실제 항로보다 짧음", ["p": d.pts, "v": v]))
-                            .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
-                        Button(I18n.t("적용")) { fill(v) }.buttonStyle(.mr)
-                    }
+                            .font(.bt(size: 12)).lineSpacing(3).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
+                        Button(I18n.t("적용")) { fill(v) }.buttonStyle(MiniStyle(grn: true))   // 옛 .posrow · .minib.grn
+                    }.padding(.leading, 74).padding(.top, 2).padding(.bottom, 8)
                 }
             }
         }
@@ -604,14 +605,14 @@ private struct VoyEngNote: View {
         let h = (a > 0 && b >= 0 && a >= b) ? (Logic.durText(a - b).isEmpty ? I18n.t("0분") : Logic.durText(a - b)) : "—"
         VStack(alignment: .leading, spacing: 4) {
             Text(I18n.t("엔진 시간은 항해 시간 안에 들어 있습니다.") + " " + I18n.tsub(Fish.isFishing(st.boat) ? "엔진을 끈 시간은 {h}입니다." : "세일링 시간은 {h}입니다.", ["h": h]))
-                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).padding(.leading, 74).padding(.bottom, 8)   // 옛 .mrm(padding 0 0 8 74)
             if edit && (o.s("engineH") ?? "").trimmingCharacters(in: .whitespaces).isEmpty, let e = Leg.navEngine(o) {
                 let v = String(format: "%.1f", e.h)
                 HStack {
                     Text(I18n.tsub("출발~도착 기준 {v} 시간", ["v": v]) + " · " + (e.marks > 0 ? I18n.tsub("엔진 표시 {n}개 반영", ["n": e.marks]) : I18n.t("계속 켜 둔 것으로 처리")))
-                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
-                    Button(I18n.t("적용")) { fill(v) }.buttonStyle(.mr)
-                }
+                        .font(.bt(size: 12)).lineSpacing(3).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
+                    Button(I18n.t("적용")) { fill(v) }.buttonStyle(MiniStyle(grn: true))   // 옛 .posrow · .minib.grn
+                }.padding(.leading, 74).padding(.top, 2).padding(.bottom, 8)
             }
         }
     }
@@ -631,25 +632,22 @@ private struct TrkBox: View {
         if Trk.isOn(id) {
             // ★ 4.117 — 점 개수 글과 색은 countText · quietFor 한 군데서만 정한다
             let quiet = Trk.quietFor() >= Trk.QUIET_S
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text(I18n.t("항적")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                    Text(I18n.t("기록 중") + " · " + Trk.countText()).fontWeight(.bold)
+            // 옛 trkBox — .mrrow(.mrlbl 항적 · b.mrv 기록 중 · .minib 새로고침 · .minib 중지) + .mrnone 왼쪽
+            VStack(alignment: .leading, spacing: 0) {
+                MrRowV(label: I18n.t("항적"), look: look) {
+                    Text(I18n.t("기록 중") + " · " + Trk.countText()).font(.bt(size: 15))
                         .foregroundStyle(OldColor.of(quiet ? 0xD9AE63 : 0x5FB894, look)).frame(maxWidth: .infinity, alignment: .leading)
-                }
-                HStack(spacing: 8) {
-                    Button(I18n.t("새로고침")) { Trk.drain(); Trk.bufStat(); Trk.live() }.buttonStyle(.mr)
-                    Button { Trk.stopSay() } label: { Text(I18n.t("중지")).foregroundStyle(OldColor.of(0xE4756A, look)) }.buttonStyle(.mr)
-                }
-                Text(I18n.t("알림이 떠 있는 동안 기록됩니다. 알림을 지우면 기록도 멈춥니다.") + "\n" + I18n.t("입항을 기록하면 자동으로 멈추고 저장됩니다."))
-                    .foregroundStyle(Sem.cur.muted)
+                    Button(I18n.t("새로고침")) { Trk.drain(); Trk.bufStat(); Trk.live() }.buttonStyle(MiniStyle())
+                    Button(I18n.t("중지")) { Trk.stopSay() }.buttonStyle(MiniStyle())   // 옛 .minib.warn (따로 꾸밈 없음)
+                } under: { EmptyView() }
+                ONone(s: I18n.t("알림이 떠 있는 동안 기록됩니다. 알림을 지우면 기록도 멈춥니다.") + "\n" + I18n.t("입항을 기록하면 자동으로 멈추고 저장됩니다."), left: true)
             }
         } else if !o.b("plan") && (o.s("timeIn") ?? "").trimmingCharacters(in: .whitespaces).isEmpty && !Trk.on() {
-            HStack(spacing: 6) {
-                Text(I18n.t("항적")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                Text(I18n.t("아직 기록하지 않고 있습니다")).frame(maxWidth: .infinity, alignment: .leading)
+            // 옛 .mrrow — .mrlbl 항적 · .mrm · .mrbtn.ok
+            MrRowV(label: I18n.t("항적"), look: look) {
+                Text(I18n.t("아직 기록하지 않고 있습니다")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, look)).frame(maxWidth: .infinity, alignment: .leading)
                 Button(I18n.t("항적 기록 시작")) { Trk.startSay(id) }.buttonStyle(.ok)
-            }
+            } under: { EmptyView() }
         }
     }
 }
@@ -682,10 +680,10 @@ private struct VoyageMap: View {
         let look = store.theme
         let pts = TrkView.points(o), line = TrkView.line(o), has = TrkView.has(o)
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(I18n.t("항적")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                Text(I18n.t(has ? "끌어서 이동 · 두 손가락으로 확대" : "저장된 위치가 없습니다")).foregroundStyle(OldColor.of(0x7B8794, look))
-            }
+            // 옛 .mrrow — .mrlbl 항적 · .mrm(#7b8794)
+            MrRowV(label: I18n.t("항적"), look: look) {
+                Text(I18n.t(has ? "끌어서 이동 · 두 손가락으로 확대" : "저장된 위치가 없습니다")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, look)).frame(maxWidth: .infinity, alignment: .leading)
+            } under: { EmptyView() }
             // ★ 항적 선 위를 누르면 그 자리에 중간 기록을 꽂는다 — 사람은 몇 시였는지 기억 못 한다. 어디쯤이었는지를 기억한다 (옛 trkNearOnLine → logAddAt)
             // 옛 mapFlagTap — 깃발을 누르면 목록의 그 줄로 · 옛 logAddAt — 방금 꽂은 것도 그 줄로 (logFocus)
             SeaMap(st: st, pts: pts, line: line, track: true,
@@ -702,11 +700,11 @@ private struct VoyageMap: View {
                     Text(I18n.tsub("기록이 {n}곳에서 끊겼습니다. 끊긴 구간은 점선으로 표시됩니다.", ["n": gaps.count]) + "\n" +
                          gaps.map { TrkView.gapText($0) }.joined(separator: "\n") + "\n" +
                          I18n.t("점선은 마지막으로 수신한 위치와 다시 수신한 위치를 연결한 선입니다."))
-                        .foregroundStyle(OldColor.of(0xD9AE63, look))
+                        .font(.bt(size: 12.5)).lineSpacing(4).foregroundStyle(OldColor.of(0xD9AE63, look)).padding(.top, 26)   // 옛 .mrnone 왼쪽 · var(--yel)
                 }
                 TrkBgRow(o: o, look: look)
                 Text(I18n.t("기록 확인용 지도입니다. 실제 항해에는 공식 해도를 사용해 주세요.") + "\n" +
-                     I18n.t("지도 © OpenSeaMap (CC BY-SA) · © OpenStreetMap contributors (ODbL)")).foregroundStyle(Sem.cur.muted)
+                     I18n.t("지도 © OpenSeaMap (CC BY-SA) · © OpenStreetMap contributors (ODbL)")).font(.bt(size: 12.5)).lineSpacing(4).foregroundStyle(OldColor.of(0x7C93A8, look)).padding(.top, 26)   // 옛 .mrnone 왼쪽
             } else {
                 // 옛 앱 .trkempty — 점선 틀 · 가운데 글 · 어디를 누르면 되는지 · 「현재 위치를 출발 위치로 설정」
                 VStack(spacing: 6) {
