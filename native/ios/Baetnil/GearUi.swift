@@ -89,17 +89,10 @@ struct PickSheet: View {
     let title: String; let opts: [GOpt]; let cur: String; let onPick: (String?) -> Void
     var body: some View {
         NavigationStack {
-            List(opts) { op in
-                Button { onPick(op.v) } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: op.v == cur ? "largecircle.fill.circle" : "circle")
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(op.tr ? I18n.t(op.name) : op.name).font(.bt(size: 17))
-                            if !op.sub.isEmpty { Text(I18n.t(op.sub)).font(.subheadline).foregroundStyle(Sem.cur.muted) }
-                        }
-                        Spacer()
-                    }.contentShape(Rectangle())
-                }.buttonStyle(.plain)
+            // 옛 openForm pick — .fopt 상자(b 14.5 · 700 · span 12 #8a97a8, 고른 것 #12314a · 선 #4ad9ff)
+            ScrollView {
+                FoptPick(opts: opts.map { ($0.v, $0.tr ? I18n.t($0.name) : $0.name, $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, cur: cur) { onPick($0) }
+                    .padding(.horizontal, 16).padding(.vertical, 12)
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
