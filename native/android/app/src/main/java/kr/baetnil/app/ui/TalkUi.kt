@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.ui.draw.clip
 import androidx.activity.compose.BackHandler
 import android.content.Context
 import android.graphics.Bitmap
@@ -513,13 +514,14 @@ private fun RideHead(po: JsonObject) {
 @Composable
 fun PickField(label: String, opts: List<Opt>, cur: String, onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val sem = LocalSem.current
-    Column(Modifier.fillMaxWidth()) {
-        Text(t(label), fontSize = 13.sp, color = sem.muted)
-        Row(Modifier.fillMaxWidth().clickable { open = true }.border(1.dp, sem.line, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Text(opts.firstOrNull { it.v == cur }?.let { if (it.tr) t(it.name) else it.name } ?: cur, fontSize = 16.sp, modifier = Modifier.weight(1f))
-            Text("▾", color = sem.muted)
+    // 옛 openForm .frow — label(12.5 · #8ab4d8 · 아래 5) · select(바탕 #0c1e30 · 선 #24486c · 모서리 8 · 16px #dfe8f2 · 안쪽 11×12)
+    val lk = lookOf(Store.theme.collectAsState().value)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        if (label.isNotEmpty()) FLabel(label, Modifier)
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(OldColor.of(0x0C1E30, lk)).border(1.dp, OldColor.of(0x24486C, lk), RoundedCornerShape(8.dp))
+            .clickable { open = true }.padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(opts.firstOrNull { it.v == cur }?.let { if (it.tr) t(it.name) else it.name } ?: cur, Modifier.weight(1f), fontSize = 16.sp, color = OldColor.of(0xDFE8F2, lk))
+            Text("▾", color = OldColor.of(0x8AB4D8, lk))
         }
     }
     if (open) PickList(t(label), opts, cur) { v ->

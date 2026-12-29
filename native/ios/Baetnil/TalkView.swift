@@ -513,14 +513,18 @@ struct PickField: View {
     let onPick: (String) -> Void
     @State private var open = false
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(I18n.t(label)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+        // 옛 openForm .frow — label(12.5 · #8ab4d8 · 아래 5) · select(바탕 #0c1e30 · 선 #24486c · 모서리 8 · 16px #dfe8f2 · 안쪽 11×12)
+        let lk = Store.shared.theme
+        VStack(alignment: .leading, spacing: 5) {
+            if !label.isEmpty { FLabel(text: label) }
             Button { open = true } label: {
                 HStack {
-                    Text(opts.first { $0.v == cur }.map { $0.tr ? I18n.t($0.name) : $0.name } ?? cur).font(.bt(size: 16))
+                    Text(opts.first { $0.v == cur }.map { $0.tr ? I18n.t($0.name) : $0.name } ?? cur).font(.bt(size: 16)).foregroundStyle(OldColor.of(0xDFE8F2, lk))
                     Spacer()
-                    Text("▾").foregroundStyle(Sem.cur.muted)
-                }.padding(12).overlay(RoundedRectangle(cornerRadius: 8).stroke(Sem.cur.line, lineWidth: 1)).contentShape(Rectangle())
+                    Text("▾").foregroundStyle(OldColor.of(0x8AB4D8, lk))
+                }.padding(.horizontal, 12).padding(.vertical, 11)
+                .background(RoundedRectangle(cornerRadius: 8).fill(OldColor.of(0x0C1E30, lk)))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(OldColor.of(0x24486C, lk), lineWidth: 1)).contentShape(Rectangle())
             }.buttonStyle(.plain)
         }
         .sheet(isPresented: $open) {
