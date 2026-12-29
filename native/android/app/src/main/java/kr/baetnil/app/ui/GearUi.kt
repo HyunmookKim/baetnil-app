@@ -277,15 +277,17 @@ fun MlogList(o: JsonObject, edit: Boolean, repair: Boolean) {
     val rows = if (repair) Gear.mlogForRepair(d, id) else Gear.mlogForItem(d, id).sortedByDescending { it.s("date") ?: "" }
     if (rows.isNotEmpty()) {
         Head(if (repair) "이 수리의 정비수첩" else "이 항목의 정비수첩", rows.size)
+        // 옛 .mr.gitem — .ct(.cn{16.5 · 450 · #F1F7FC} · .chip 「n단계」) · .mrm{12 · #8098AD · 위 7} · padding 17 2 · 밑줄 var(--bd2)
+        val glk = lookOf(Store.theme.collectAsState().value)
         rows.forEach { x ->
-            Column(Modifier.fillMaxWidth().clickable { op.open(Kinds.mlog, x) }.padding(vertical = 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(Gear.mlogTitle(d, x), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                    Gear.howSteps(x).size.takeIf { it > 0 }?.let { Text(I18n.tsub("{n}단계", mapOf("n" to it)), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Column(Modifier.fillMaxWidth().clickable { op.open(Kinds.mlog, x) }.padding(horizontal = 2.dp, vertical = 17.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(Gear.mlogTitle(d, x), Modifier.weight(1f), fontSize = 16.5.sp, fontWeight = FontWeight(450), letterSpacing = (-0.33).sp, color = OldColor.of(0xF1F7FC, glk))
+                    Gear.howSteps(x).size.takeIf { it > 0 }?.let { OChip(I18n.tsub("{n}단계", mapOf("n" to it))) }
                 }
-                Text(x.s("date") ?: "", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(x.s("date") ?: "", Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x8098AD, glk))
             }
-            HorizontalDivider()
+            HorizontalDivider(color = OldColor.of(0x132433, glk))
         }
     }
     if (edit) PlainButton({
@@ -383,16 +385,18 @@ fun GearLinks(o: JsonObject, edit: Boolean) {
     if (pts.isNotEmpty()) { Head("이 장비의 부품", pts.size)
         val look = lookOf(Store.theme.collectAsState().value)
         pts.forEach { x ->
-            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(x.s("name") ?: "", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+            // 옛 .mr.gitem — .cn · .chip(#E8B33C) 「재고 부족」 · .mrm 수량 · 보관함 · 밑줄 var(--bd2)
+            Column(Modifier.fillMaxWidth().drawBehind { drawLine(OldColor.of(0x132433, look), androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f), androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+                .padding(horizontal = 2.dp, vertical = 17.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(x.s("name") ?: "", Modifier.weight(1f), fontSize = 16.5.sp, fontWeight = FontWeight(450), letterSpacing = (-0.33).sp, color = OldColor.of(0xF1F7FC, look))
                     // 옛 앱 stockLow — 최소 수량보다 적으면
                     val min = x.n("min") ?: 0.0
                     val q = (x.s("qty") ?: "").trim().takeIf { Regex("^\\d+(\\.\\d+)?$").matches(it) }?.toDouble()
-                    if (min > 0 && q != null && q < min) Text(t("재고 부족"), fontSize = 13.sp, color = OldColor.of(0xE8B33C, look))
+                    if (min > 0 && q != null && q < min) OChip(t("재고 부족"), "yel")
                 }
                 Text((x.s("qty") ?: "") + (x.s("unit") ?: "") + Gear.lockerName(d, x).let { if (it.isNotEmpty()) " · $it" else "" },
-                    fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x8098AD, look))
             }
         } }
     if (mts.isEmpty() && rps.isEmpty() && pts.isEmpty() && rvs.isEmpty() && logs.isEmpty())

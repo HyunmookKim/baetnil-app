@@ -381,15 +381,17 @@ struct MlogList: View {
     }
     private func row(_ d: Gear.Db, _ x: J) -> some View {
         let n = Gear.howSteps(x).count
-        return VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 8) {
-                Text(Gear.mlogTitle(d, x)).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
-                if n > 0 { Text(I18n.tsub("{n}단계", ["n": n])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+        // 옛 .mr.gitem — .ct(.cn{16.5 · 450 · #F1F7FC} · .chip 「n단계」) · .mrm{12 · #8098AD · 위 7} · padding 17 2 · 밑줄 var(--bd2)
+        let lk = Store.shared.theme
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10) {
+                Text(Gear.mlogTitle(d, x)).font(.bt(size: 16.5)).kerning(-0.02 * 16.5).foregroundStyle(OldColor.of(0xF1F7FC, lk)).frame(maxWidth: .infinity, alignment: .leading)
+                if n > 0 { OChip(s: I18n.tsub("{n}단계", ["n": n])) }
             }
-            Text(x.s("date") ?? "").font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-            Divider()
+            Text(x.s("date") ?? "").font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, lk)).padding(.top, 7)
         }
-        .padding(.vertical, 4)
+        .padding(.horizontal, 2).padding(.vertical, 17)
+        .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x132433, lk)).frame(height: 1) }
         .contentShape(Rectangle())
         .onTapGesture { pop = GPop(k: Kinds.mlog, o: x) }
     }
@@ -546,13 +548,15 @@ struct GearLinks: View {
             GHead(title: "이 장비의 부품", n: pts.count)
             ForEach(pts) { x in
                 let l = Gear.lockerName(d, x)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
-                        Text(x.s("name") ?? "").fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
-                        if Self.low(x) { Text(I18n.t("재고 부족")).font(.bt(size: 13)).foregroundStyle(OldColor.of(0xE8B33C, look)) }
+                // 옛 .mr.gitem — .cn · .chip(#E8B33C) 「재고 부족」 · .mrm 수량 · 보관함
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 10) {
+                        Text(x.s("name") ?? "").font(.bt(size: 16.5)).kerning(-0.02 * 16.5).foregroundStyle(OldColor.of(0xF1F7FC, look)).frame(maxWidth: .infinity, alignment: .leading)
+                        if Self.low(x) { OChip(s: I18n.t("재고 부족"), kind: "yel") }
                     }
-                    Text((x.s("qty") ?? "") + (x.s("unit") ?? "") + (l.isEmpty ? "" : " · " + l)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                }.padding(.vertical, 4)
+                    Text((x.s("qty") ?? "") + (x.s("unit") ?? "") + (l.isEmpty ? "" : " · " + l)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, look)).padding(.top, 7)
+                }.padding(.horizontal, 2).padding(.vertical, 17)
+                .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x132433, look)).frame(height: 1) }
             }
         }
     }
