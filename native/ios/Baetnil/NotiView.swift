@@ -353,13 +353,19 @@ struct NotiScreen: View {
                     if d.maint {
                         NotiPick(lbl: I18n.t("사전 알림"), opts: Noti.BEFORE_OPT, cur: d.maintBefore, name: Noti.beforeName) { v in flip { $0.maintBefore = v } }
                         NotiPick(lbl: I18n.t("기한 경과 후 다시 알림"), opts: Noti.AGAIN_OPT, cur: d.maintAgain, name: Noti.againName) { v in flip { $0.maintAgain = v } }
-                        HStack {
-                            Text(I18n.t("알림 시각")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+                        // 옛 .mrrow.optrow — .lbl(12px #7b8794 · 74px) + 시각 칸
+                        HStack(alignment: .top, spacing: 6) {
+                            Text(I18n.t("알림 시각")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).frame(width: 74, alignment: .leading).padding(.top, 10)
                             HmField(value: d.maintAt) { v in flip { $0.maintAt = v.isEmpty ? "09:00" : v } }
-                        }.padding(.horizontal, 20).padding(.vertical, 4)
+                            Spacer(minLength: 0)
+                        }.padding(.horizontal, 20).padding(.top, 2).padding(.bottom, 10)
                         if d.maintAgain > 0 {
-                            Text(I18n.tsub("기한이 지난 후 최대 {n}번 다시 알립니다", ["n": Noti.AGAIN_TIMES]))
-                                .font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20)
+                            // 옛 빈 .lbl 뒤 .mrm(12px #7b8794)
+                            HStack(spacing: 6) {
+                                Color.clear.frame(width: 74, height: 1)
+                                Text(I18n.tsub("기한이 지난 후 최대 {n}번 다시 알립니다", ["n": Noti.AGAIN_TIMES]))
+                                    .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
+                            }.padding(.horizontal, 20).padding(.top, 2).padding(.bottom, 10)
                         }
                         if d.on { AlarmLine() }
                     }
@@ -370,16 +376,15 @@ struct NotiScreen: View {
                     NotiLbl(s: I18n.t("야간"))
                     NotiRow(title: I18n.t("야간 알림 끄기"), sub: I18n.t("그 사이에 온 알림은 아침에 한 번에 보내 드립니다"), on: d.quiet) { flip { $0.quiet.toggle() } }
                     HStack(spacing: 8) {
-                        Text(I18n.t("시각")).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(I18n.t("시각")).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)   // 옛 .mrrow.notirow b.mrv
                         HmField(value: d.from) { v in if !v.isEmpty { flip { $0.from = v } } }
-                        Text("~").foregroundStyle(Sem.cur.muted)
+                        Text("~").foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme))
                         HmField(value: d.to) { v in if !v.isEmpty { flip { $0.to = v } } }
-                    }.padding(.horizontal, 20).padding(.vertical, 4)
+                    }.modifier(NotiCell())
                 }.opacity(d.on ? 1 : 0.45)
-                Text(I18n.t("정비 · 점검 기한 알림은 휴대폰에서 직접 울립니다. 댓글 · 구독한 연재 · 관심 분야 알림은 로그인 후 앱에서만 받을 수 있습니다."))
-                    .font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20).padding(.vertical, 10)
-                Text(I18n.t("휴대폰에서 알림이 차단되어 있으면 여기서 켜도 알림이 오지 않습니다. 휴대폰 설정에서도 허용해 주세요."))
-                    .font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 20)
+                // 옛 notiSoonHtml2 · 휴대폰 차단 안내 — .mrnone 왼쪽
+                ONone(s: I18n.t("정비 · 점검 기한 알림은 휴대폰에서 직접 울립니다. 댓글 · 구독한 연재 · 관심 분야 알림은 로그인 후 앱에서만 받을 수 있습니다."), left: true).padding(.horizontal, 20)
+                ONone(s: I18n.t("휴대폰에서 알림이 차단되어 있으면 여기서 켜도 알림이 오지 않습니다. 휴대폰 설정에서도 허용해 주세요."), left: true).padding(.horizontal, 20)
             }.padding(.bottom, 40)
         }
         .navigationTitle(I18n.t("알림"))

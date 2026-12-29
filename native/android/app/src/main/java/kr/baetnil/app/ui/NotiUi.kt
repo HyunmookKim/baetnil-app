@@ -378,12 +378,15 @@ fun NotiScreen(onClose: () -> Unit) {
                 if (d.maint) {
                     NotiPick(t("사전 알림"), Noti.BEFORE_OPT, d.maintBefore, { Noti.beforeName(it) }) { v -> flip { it.copy(maintBefore = v) } }
                     NotiPick(t("기한 경과 후 다시 알림"), Noti.AGAIN_OPT, d.maintAgain, { Noti.againName(it) }) { v -> flip { it.copy(maintAgain = v) } }
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(t("알림 시각"), Modifier.weight(1f), fontSize = 13.sp, color = LocalSem.current.muted)
+                    // 옛 .mrrow.optrow — .lbl(12px #7b8794 · 74px) + 시각 칸
+                    val nlk = lookOf(Store.theme.collectAsState().value)
+                    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(t("알림 시각"), Modifier.width(74.dp).padding(top = 10.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, nlk))
                         HmField(d.maintAt) { v -> flip { it.copy(maintAt = v.ifEmpty { "09:00" }) } }
                     }
+                    // 옛 빈 .lbl 뒤 .mrm(12px #7b8794)
                     if (d.maintAgain > 0) Text(I18n.tsub("기한이 지난 후 최대 {n}번 다시 알립니다", mapOf("n" to Noti.AGAIN_TIMES)),
-                        Modifier.padding(horizontal = 20.dp), fontSize = 12.5.sp, color = LocalSem.current.muted)
+                        Modifier.padding(start = 100.dp, end = 20.dp, top = 2.dp, bottom = 10.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, nlk))
                     if (d.on) AlarmLine()
                 }
                 NotiRow(t("우리 배 출항 예정"), t("일정을 등록한 분이 선택한 사람에게만 전송됩니다"), d.boatPlan) { flip { it.copy(boatPlan = !it.boatPlan) } }
@@ -392,17 +395,17 @@ fun NotiScreen(onClose: () -> Unit) {
                 NotiGo(t("관심 분야 소식"), t("뉴스에서 [관심 분야 선택]을 누르면 선택할 수 있습니다"), d.krCats.size + d.wwCats.size) { page = "cats" }
                 NotiLbl(t("야간"))
                 NotiRow(t("야간 알림 끄기"), t("그 사이에 온 알림은 아침에 한 번에 보내 드립니다"), d.quiet) { flip { it.copy(quiet = !it.quiet) } }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(t("시각"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                // 옛 .mrrow.notirow — b.mrv 시각 · 칸 ~ 칸
+                NotiCell({}) {
+                    Text(t("시각"), Modifier.weight(1f), fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
                     HmField(d.from) { v -> if (v.isNotEmpty()) flip { it.copy(from = v) } }
-                    Text("~", color = LocalSem.current.muted)
+                    Text("~", Modifier.padding(horizontal = 8.dp), color = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value)))
                     HmField(d.to) { v -> if (v.isNotEmpty()) flip { it.copy(to = v) } }
                 }
             }
-            Text(t("정비 · 점검 기한 알림은 휴대폰에서 직접 울립니다. 댓글 · 구독한 연재 · 관심 분야 알림은 로그인 후 앱에서만 받을 수 있습니다."),
-                Modifier.padding(horizontal = 20.dp, vertical = 10.dp), fontSize = 12.5.sp, color = LocalSem.current.muted)
-            Text(t("휴대폰에서 알림이 차단되어 있으면 여기서 켜도 알림이 오지 않습니다. 휴대폰 설정에서도 허용해 주세요."),
-                Modifier.padding(horizontal = 20.dp), fontSize = 12.5.sp, color = LocalSem.current.muted)
+            // 옛 notiSoonHtml2 · 휴대폰 차단 안내 — .mrnone 왼쪽
+            Box(Modifier.padding(horizontal = 20.dp)) { NoneText(t("정비 · 점검 기한 알림은 휴대폰에서 직접 울립니다. 댓글 · 구독한 연재 · 관심 분야 알림은 로그인 후 앱에서만 받을 수 있습니다."), left = true) }
+            Box(Modifier.padding(horizontal = 20.dp)) { NoneText(t("휴대폰에서 알림이 차단되어 있으면 여기서 켜도 알림이 오지 않습니다. 휴대폰 설정에서도 허용해 주세요."), left = true) }
         }
     }
 }
