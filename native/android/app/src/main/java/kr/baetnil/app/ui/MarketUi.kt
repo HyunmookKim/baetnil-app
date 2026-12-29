@@ -51,13 +51,15 @@ private fun thumbOf(o: JsonObject, i: Int = 0): String =
 // ★ 법으로 정해진 고지. 목록에도, 물건 하나하나에도 보인다 (옛 앱 marketNotice)
 @Composable
 private fun MarketNotice() {
-    val sem = LocalSem.current
-    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
-        HorizontalDivider(color = sem.line)
-        Spacer(Modifier.height(10.dp))
-        Text(t("뱃일은 거래의 당사자가 아닙니다."), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = sem.muted)
-        Text(t("뱃일은 장터 공간만 제공하는 중개자이며, 물건과 거래에 관한 책임은 판매자와 구매자에게 있습니다. 물건 정보와 거래 조건은 반드시 직접 확인해 주세요."),
-            fontSize = 13.sp, color = sem.muted)
+    // 옛 marketNotice — .mrnone 왼쪽(12.5 · #7C93A8 · 줄 1.7) · 위 선 #12283e · margin-top 10
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val c = OldColor.of(0x7C93A8, lk)
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 10.dp)) {
+        HorizontalDivider(color = OldColor.of(0x12283E, lk))
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp)) {
+            Text(t("뱃일은 거래의 당사자가 아닙니다."), fontWeight = FontWeight.Bold, fontSize = 12.5.sp, lineHeight = 21.25.sp, color = c)
+            Text(t("뱃일은 장터 공간만 제공하는 중개자이며, 물건과 거래에 관한 책임은 판매자와 구매자에게 있습니다. 물건 정보와 거래 조건은 반드시 직접 확인해 주세요."), fontSize = 12.5.sp, lineHeight = 21.25.sp, color = c)
+        }
     }
 }
 // ★ 선입금이 사기의 거의 전부다. 물건 화면에 늘 붙인다 (옛 앱 marketSafety)
@@ -363,24 +365,29 @@ private fun MarketOpen(m0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject)
             HorizontalDivider(color = OldColor.of(0x12283E, mlook))
             TrBar("market", id, (m.s("title") ?: "") + " " + (m.s("note") ?: ""))
             if (Market.isHidden(m)) Text(t("신고가 누적되어 목록에서 숨겨진 글입니다."), color = OldColor.of(0xE9A79E, lookOf(Store.theme.value)), fontSize = 12.5.sp, lineHeight = 1.65.em,   /* 옛 .hwarn */ modifier = Modifier.padding(vertical = 6.dp))
-            MRow(t("가격")) { Text(Market.priceText(m).ifEmpty { t("가격 미정") }, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
-            m.s("year")?.takeIf { it.isNotEmpty() }?.let { v -> MRow(t("연식")) { Text(v, fontWeight = FontWeight.Bold) } }
+            MRow(t("가격")) { Text(Market.priceText(m).ifEmpty { t("가격 미정") }, fontSize = 18.sp) }   // 옛 b.mrv font-size 18
+            m.s("year")?.takeIf { it.isNotEmpty() }?.let { v -> MRow(t("연식")) { Text(v) } }
             m.s("hours")?.takeIf { it.isNotEmpty() }?.let { v ->
-                MRow(t("사용 시간")) { Text(v + (if (I18n.lang() == "ru" || I18n.lang() == "en") " " else "") + t("시간"), fontWeight = FontWeight.Bold) }
+                MRow(t("사용 시간")) { Text(v + (if (I18n.lang() == "ru" || I18n.lang() == "en") " " else "") + t("시간")) }
             }
-            m.s("place")?.takeIf { it.isNotEmpty() }?.let { v -> MRow(t("위치")) { Text(v, fontWeight = FontWeight.Bold) } }
-            m.s("contact")?.takeIf { it.isNotEmpty() }?.let { v -> MRow(t("연락")) { Text(v, fontWeight = FontWeight.Bold) } }
+            m.s("place")?.takeIf { it.isNotEmpty() }?.let { v -> MRow(t("위치")) { Text(v) } }
+            m.s("contact")?.takeIf { it.isNotEmpty() }?.let { v -> MRow(t("연락")) { Text(v) } }
             photos.forEachIndexed { i, u ->
                 PhotoImg(u, Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(8.dp)).clickable { view = i }, want = 1600, crop = false)
             }
             m.s("note")?.takeIf { it.isNotEmpty() }?.let { note ->
-                Text(t("설명"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                // 옛 .ghead(마지막 규칙) — 위 30 · 밑 8 · 밑줄 var(--bd2) · b{11.5 700 #8FA6BA .04em}
+                val glk = lookOf(Store.theme.collectAsState().value)
+                Column(Modifier.fillMaxWidth().padding(top = 30.dp, bottom = 2.dp)) {
+                    Text(t("설명"), Modifier.padding(start = 2.dp, bottom = 8.dp), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.46.sp, color = OldColor.of(0x8FA6BA, glk))
+                    HorizontalDivider(color = OldColor.of(0x132433, glk))
+                }
                 Text(Tr.pick(tv, "note", note), fontSize = 15.sp)
             }
             if (mine && !locked) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(t("상태"), color = sem.muted, modifier = Modifier.width(72.dp))
+                    Text(t("상태"), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp, color = OldColor.of(0x8398AC, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.width(58.dp))   // 옛 .mrlbl
                     val cur = m.s("state")?.ifEmpty { null } ?: "sale"
                     Market.STATES.forEach { s2 -> OldFilter(cur == s2.v, { setState(s2.v) }, { Text(t(s2.name)) }) }
                 }
@@ -421,9 +428,14 @@ private fun MarketOpen(m0: JsonObject, onClose: () -> Unit, onEdit: (JsonObject)
 // 이름표 + 값 한 줄 (옛 앱 .mrrow · .mrlbl)
 @Composable
 private fun MRow(label: String, value: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = LocalSem.current.muted, modifier = Modifier.width(80.dp))
-        Box(Modifier.weight(1f)) { value() }
+    // 옛 #mrPanel .mrrow 카드 — .mrlbl · b.mrv(15 · 450 · var(--th))
+    val lk = lookOf(Store.theme.collectAsState().value)
+    MrRow(label) {
+        Box(Modifier.weight(1f)) {
+            CompositionLocalProvider(LocalContentColor provides OldColor.of(0xF1F7FC, lk)) {
+                ProvideTextStyle(LocalTextStyle.current.copy(fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lk))) { value() }
+            }
+        }
     }
 }
 

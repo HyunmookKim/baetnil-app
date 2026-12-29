@@ -24,12 +24,15 @@ private struct MPv: Identifiable { let id: Int }
 // ★ 법으로 정해진 고지. 목록에도, 물건 하나하나에도 보인다 (옛 앱 marketNotice)
 private struct MarketNotice: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Divider().padding(.bottom, 8)
-            Text(I18n.t("뱃일은 거래의 당사자가 아닙니다.")).font(.bt(size: 13, weight: .bold)).foregroundStyle(Sem.cur.muted)
+        // 옛 marketNotice — .mrnone 왼쪽(12.5 · #7C93A8 · 줄 1.7) · 위 선 #12283e · margin-top 10
+        let lk = Store.shared.theme
+        VStack(alignment: .leading, spacing: 0) {
+            Text(I18n.t("뱃일은 거래의 당사자가 아닙니다.")).font(.bt(size: 12.5, weight: .bold)).foregroundStyle(OldColor.of(0x7C93A8, lk))
             Text(I18n.t("뱃일은 장터 공간만 제공하는 중개자이며, 물건과 거래에 관한 책임은 판매자와 구매자에게 있습니다. 물건 정보와 거래 조건은 반드시 직접 확인해 주세요."))
-                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-        }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 10)
+                .font(.bt(size: 12.5)).lineSpacing(4).foregroundStyle(OldColor.of(0x7C93A8, lk))
+        }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.top, 8)
+        .overlay(alignment: .top) { Rectangle().fill(OldColor.of(0x12283E, lk)).frame(height: 1) }
+        .padding(.top, 10).padding(.bottom, 10)
     }
 }
 // ★ 선입금이 사기의 거의 전부다. 물건 화면에 늘 붙인다 (옛 앱 marketSafety)
@@ -232,11 +235,11 @@ private struct MRow<V: View>: View {
     let label: String
     @ViewBuilder let value: () -> V
     var body: some View {
-        HStack {
-            Text(label).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-            value()
+        // 옛 #mrPanel .mrrow 카드 — .mrlbl · b.mrv(15 · 450 · var(--th))
+        MrRowV(label: label, look: Store.shared.theme) {
+            value().foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme))
             Spacer(minLength: 0)
-        }.padding(.vertical, 8)
+        } under: { EmptyView() }
     }
 }
 
@@ -275,25 +278,29 @@ private struct MarketOpenView: View {
                     TrBar(coll: "market", id: x.id, src: (x.s("title") ?? "") + " " + (x.s("note") ?? ""))
                     if Market.isHidden(x) { Text(I18n.t("신고가 누적되어 목록에서 숨겨진 글입니다.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.65 - 4).foregroundStyle(OldColor.of(0xE9A79E, st.theme))   /* 옛 .hwarn */ }
                     MRow(label: I18n.t("가격")) {
-                        Text(Market.priceText(x).isEmpty ? I18n.t("가격 미정") : Market.priceText(x)).font(.bt(size: 18, weight: .bold))
+                        Text(Market.priceText(x).isEmpty ? I18n.t("가격 미정") : Market.priceText(x)).font(.bt(size: 18))   // 옛 b.mrv font-size 18
                     }
-                    if let v = x.s("year"), !v.isEmpty { MRow(label: I18n.t("연식")) { Text(v).fontWeight(.bold) } }
+                    if let v = x.s("year"), !v.isEmpty { MRow(label: I18n.t("연식")) { Text(v).font(.bt(size: 15)) } }
                     if let v = x.s("hours"), !v.isEmpty {
-                        MRow(label: I18n.t("사용 시간")) { Text(v + ((I18n.lang() == "ru" || I18n.lang() == "en") ? " " : "") + I18n.t("시간")).fontWeight(.bold) }
+                        MRow(label: I18n.t("사용 시간")) { Text(v + ((I18n.lang() == "ru" || I18n.lang() == "en") ? " " : "") + I18n.t("시간")).font(.bt(size: 15)) }
                     }
-                    if let v = x.s("place"), !v.isEmpty { MRow(label: I18n.t("위치")) { Text(v).fontWeight(.bold) } }
-                    if let v = x.s("contact"), !v.isEmpty { MRow(label: I18n.t("연락")) { Text(v).fontWeight(.bold) } }
+                    if let v = x.s("place"), !v.isEmpty { MRow(label: I18n.t("위치")) { Text(v).font(.bt(size: 15)) } }
+                    if let v = x.s("contact"), !v.isEmpty { MRow(label: I18n.t("연락")) { Text(v).font(.bt(size: 15)) } }
                     ForEach(Array(photos.enumerated()), id: \.offset) { it in
                         PhotoImg(src: it.element, want: 1600, crop: false).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 8))
                             .padding(.vertical, 6).onTapGesture { pv = MPv(id: it.offset) }
                     }
                     if let note = x.s("note"), !note.isEmpty {
-                        Text(I18n.t("설명")).fontWeight(.bold).padding(.top, 12).padding(.bottom, 4)
+                        // 옛 .ghead(마지막 규칙) — 위 30 · 밑 8 · 밑줄 var(--bd2) · b{11.5 700 #8FA6BA .04em}
+                        Text(I18n.t("설명")).font(.bt(size: 11.5, weight: .bold)).tracking(0.46).foregroundStyle(OldColor.of(0x8FA6BA, st.theme))
+                            .padding(.horizontal, 2).padding(.top, 30).padding(.bottom, 8).frame(maxWidth: .infinity, alignment: .leading)
+                            .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x132433, st.theme)).frame(height: 1) }.padding(.bottom, 2)
                         Text(tr.pick(tv, "note", note)).font(.bt(size: 15))
                     }
                     if mine && !st.locked {
+                        // 옛 .mrrow(사이 6 · padding 10 12) — .mrlbl 상태 · .tchip
                         HStack(spacing: 6) {
-                            Text(I18n.t("상태")).foregroundStyle(Sem.cur.muted).frame(width: 72, alignment: .leading)
+                            Text(I18n.t("상태")).font(.bt(size: 10.5, weight: .semibold)).kerning(1.26).foregroundStyle(OldColor.of(0x8398AC, st.theme)).frame(width: 58, alignment: .leading)
                             let cur = stt.isEmpty ? "sale" : stt
                             ForEach(Market.STATES, id: \.v) { s2 in
                                 Button(I18n.t(s2.name)) { Task { await setState(s2.v) } }
