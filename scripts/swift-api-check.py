@@ -7,6 +7,9 @@ pats = [
     (re.compile(r'prompt:\s*Text\([^()]*(\([^()]*\))?[^()]*\)\s*\.foregroundStyle'), 'prompt: Text(...).foregroundStyle — iOS 17 부터. foregroundColor 를 쓰세요'),
     (re.compile(r'\.foregroundStyle\([^()]*(\([^()]*\))?[^()]*\)\s*\+\s*Text\('), 'Text(...).foregroundStyle(...) + Text — iOS 17 부터. foregroundColor 를 쓰세요'),
     (re.compile(r'Text\([^()]*(\([^()]*\))?[^()]*\)\s*\+\s*Text\([^()]*(\([^()]*\))?[^()]*\)\s*\.foregroundStyle'), 'Text + Text(...).foregroundStyle — iOS 17 부터. foregroundColor 를 쓰세요'),
+    # ★ 2026-12-30 — main 139e89e 아이폰 빌드 실패: 우리 FlowWrap 은 sp: 만 받는다 (spacing: 은 없음)
+    (re.compile(r'FlowWrap\(\s*spacing:'), 'FlowWrap(spacing:) — 우리 FlowWrap 은 sp: 를 받습니다 (Look.swift)'),
+    (re.compile(r'\bUnevenRoundedRectangle\('), 'UnevenRoundedRectangle — iOS 17 부터. 직접 Shape 를 만드세요 (BridgeView RightRound8 처럼)'),
 ]
 bad = 0
 for f in sys.argv[1:]:

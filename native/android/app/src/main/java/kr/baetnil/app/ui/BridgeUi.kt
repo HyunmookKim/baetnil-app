@@ -412,7 +412,7 @@ fun HcNote(src: Bridge.Src?) {
     src?.cal?.takeIf { src.est }?.let { cal ->
         Text(Rich.safe(I18n.tsub("이 위치는 가까이에 조위관측소가 없어, 세계 조석 모형 값을 <b>{ref}</b>({km}km)의 조화상수에 맞춰 <b>보정한 참고용</b> 물때입니다 (시각 {lag}분 · 조차 {k}배 보정). 높이는 그 지점의 기본수준면으로 환산한 값이라 이 위치의 기준면과 다를 수 있습니다. <b>다리 통과와 수심 판단에는 사용하지 않습니다.</b>",
             mapOf("ref" to Names.nameFor(cal.ref), "km" to Math.round(cal.refKm).toString(), "lag" to (if (cal.lagMin > 0) "+" else "") + cal.lagMin,
-                "k" to "%.2f".format(java.util.Locale.ROOT, cal.k)), amb)), Modifier.wxWarn(lk), fontSize = 11.sp, lineHeight = (11 * 1.65).sp, color = OldColor.of(0x8AA0B4, lk))
+                "k" to "%.2f".format(java.util.Locale.ROOT, cal.k))), amb), Modifier.wxWarn(lk), fontSize = 11.sp, lineHeight = (11 * 1.65).sp, color = OldColor.of(0x8AA0B4, lk))
         return
     }
     if (src != null && src.est) {

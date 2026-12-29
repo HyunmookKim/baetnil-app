@@ -173,7 +173,7 @@ struct BridgeCard: View {
         // 옛 .wxtide — 유리 칸 rgba(9,24,39,.55) · 모서리 16 · 안쪽 13 14 8
         return VStack(alignment: .leading, spacing: 0) {
             // 옛 .wxtidetop — b 「다리 통과높이」(14 · 500 · var(--th)) · span(11px var(--tm)) 「기준 <b>이름 값</b>(자동)」 [지역](.mrbtn)
-            FlowWrap(spacing: 6) {
+            FlowWrap(sp: 6) {
                 Text(I18n.t("다리 통과높이")).font(.bt(size: 14, weight: .medium)).foregroundStyle(OldColor.of(0xF1F7FC, look))
                 HStack(spacing: 6) {
                     if let cur {
@@ -202,7 +202,7 @@ struct BridgeCard: View {
             }.padding(.top, 4).padding(.bottom, 8)
             result(quickClr, cur, ad, mg, bt, good, warn, bad)
             // 옛 .qcfg — 11.5px #84898F · b #C4C8CD · 사이 6
-            FlowWrap(spacing: 6) {
+            FlowWrap(sp: 6) {
                 (Text(I18n.t("배 높이") + " ").foregroundColor(qc) + Text(ad > 0 ? Oth.nU(f2(ad), "m") : I18n.t("미입력")).bold().foregroundColor(qb)).font(.bt(size: 11.5))
                 if !locked && boat != nil { Button(I18n.t("변경"), action: onSpec).buttonStyle(.mr) }
                 (Text(I18n.t("· 여유")).foregroundColor(qc) + Text(String(format: "%.1f", mg) + "m").bold().foregroundColor(qb)).font(.bt(size: 11.5))
@@ -257,7 +257,7 @@ struct BridgeCard: View {
     }
     // 옛 .mrm 한 줄 + [직접 입력/수정](.mrbtn.edt)
     private func srcRow(_ txt: String, _ btn: String, _ c: Color) -> some View {
-        FlowWrap(spacing: 6) {
+        FlowWrap(sp: 6) {
             Text(txt).font(.bt(size: 12)).foregroundStyle(c)
             if !locked { Button(I18n.t(btn)) { tideOpen = true }.buttonStyle(.mr) }
         }

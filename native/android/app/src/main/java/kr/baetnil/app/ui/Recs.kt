@@ -203,7 +203,7 @@ fun RecScreen(k: Kind, header: (@Composable () -> Unit)? = null,
             }
             if (rows.isEmpty() && noHit.isNotEmpty()) item {
                 Text(t(noHit), Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 26.dp, bottom = 12.dp), fontSize = 12.5.sp, lineHeight = 21.sp,
-                    textAlign = TextAlign.Center, color = OldColor.of(0x7C93A8, look))   // 옛 .mrnone
+                    textAlign = TextAlign.Center, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone
             }
             // 옛 .mrnone — 머리글이 없는 빈 화면(항해일지 · 연락처 · 문서)은 가운데 안내 한 줄뿐, 단추는 오른쪽 아래 + 하나
             else if (rows.isEmpty() && k.emptyTitle.isEmpty()) item {
