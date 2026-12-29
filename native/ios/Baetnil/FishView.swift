@@ -52,23 +52,27 @@ struct TideRow: View {
         if !date.isEmpty {
             let style = Moon.tideStyle(st.boat)
             let nm = Moon.tideName(date, style), mk = Moon.tideMark(date, style)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    Text(I18n.t("물때")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                    Text(nm.isEmpty ? "—" : nm).fontWeight(.bold)
+            // 옛 tideRow — .mrrow(.mrlbl 물때 · b.mrv · .chip.notice · .mrv2 음력) · 고칠 때 빈 .mrlbl + .tchip 넷 · .mrm(padding 0 0 8 74 · #7b8794)
+            let lk = st.theme
+            VStack(alignment: .leading, spacing: 0) {
+                MrRowV(label: I18n.t("물때"), look: lk) {
+                    Text(nm.isEmpty ? "—" : nm).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, lk))
                     if !mk.isEmpty { OChip(s: mk, kind: "notice") }
-                    Text(I18n.tsub("음력 {d}일", ["d": Moon.lunarDay(date)])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                }
+                    Text(I18n.tsub("음력 {d}일", ["d": Moon.lunarDay(date)])).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, lk))
+                    Spacer(minLength: 0)
+                } under: { EmptyView() }
                 if edit {
-                    HStack(spacing: 6) {
+                    MrRowV(label: " ", look: lk) {
+                    FlowWrap(sp: 6) {
                         ForEach([("west", "서해식"), ("south", "남해식"), ("jp", "일본식"), ("sn", "사리·조금")], id: \.0) { k, l in
                             Button(I18n.t(l)) { if let b = st.boat { st.saveBoat(b.with(["tideStyle": k])) } }
-                                .buttonStyle(OldTab(on: style == k, look: Store.shared.theme)).font(.bt(size: 13))
+                                .buttonStyle(OldTab(on: style == k, look: Store.shared.theme)).font(.bt(size: 12.5))   // 옛 .tchip
                         }
-                    }.padding(.leading, 80)
+                    }
+                    } under: { EmptyView() }
                     Text(I18n.t("지역마다 부르는 법이 다릅니다. 서해는 조금 다음이 무시, 남해는 바로 1물입니다.") + "\n"
                          + I18n.t("일본은 大潮·中潮·小潮·長潮·若潮 다섯 가지로 부릅니다. 공식 기준표가 없어 자료마다 하루쯤 다를 수 있습니다.") + "\n"
-                         + I18n.t("음력 날짜는 달의 삭(朔) 시각으로 계산합니다.")).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted).padding(.leading, 80).padding(.bottom, 8)
+                         + I18n.t("음력 날짜는 달의 삭(朔) 시각으로 계산합니다.")).font(.bt(size: 12)).lineSpacing(3).foregroundStyle(OldColor.of(0x7B8794, lk)).padding(.leading, 74).padding(.bottom, 8)
                 }
             }
         }
@@ -80,17 +84,20 @@ struct CatchBox: View {
     let o: J; let edit: Bool
     var body: some View {
         let tot = Fish.total(o)
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Text(I18n.t("조과")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                if tot.isEmpty { Text(I18n.t(edit ? "포인트에서 어종을 누르면 여기에 표시됩니다" : "기록 없음")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+        // 옛 catchBox — .mrrow(.mrlbl 조과 · .mrm #7b8794 또는 b.mrv 총 · .mrv2 종) · .fchips(padding 0 12 10)
+        let lk = Store.shared.theme
+        VStack(alignment: .leading, spacing: 0) {
+            MrRowV(label: I18n.t("조과"), look: lk) {
+                if tot.isEmpty { Text(I18n.t(edit ? "포인트에서 어종을 누르면 여기에 표시됩니다" : "기록 없음")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, lk)).frame(maxWidth: .infinity, alignment: .leading) }
                 else {
-                    Text(I18n.tsub("총 {n}마리", ["n": Fish.count(o)])).fontWeight(.bold)
-                    Text(I18n.tsub("{n}종", ["n": tot.count])).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                    Text(I18n.tsub("총 {n}마리", ["n": Fish.count(o)])).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, lk))
+                    Text(I18n.tsub("{n}종", ["n": tot.count])).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, lk))
+                    Spacer(minLength: 0)
                 }
-            }
+            } under: { EmptyView() }
             if !tot.isEmpty {
                 ChipGrid(items: tot.map { x in I18n.t(x.sp) + " " + I18n.tsub("{n}마리", ["n": x.n]) + (x.cm > 0 ? " · " + I18n.t("최대") + " " + Leg.numS(x.cm) + "cm" : "") }) { OChip(s: $0) }
+                    .padding(.horizontal, 12).padding(.top, 7).padding(.bottom, 10)
             }
         }
     }

@@ -55,6 +55,7 @@ object Fish {
 }
 
 // 옛 tideRow — 물때 + (고칠 때) 부르는 법 고르기와 설명
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TideRow(o: JsonObject, edit: Boolean) {
     val boat by Store.boat.collectAsState(initial = null)
@@ -63,22 +64,25 @@ fun TideRow(o: JsonObject, edit: Boolean) {
     if (date.isEmpty()) return
     val st = Moon.tideStyle(boat)
     val nm = Moon.tideName(date, st); val mk = Moon.tideMark(date, st)
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("물때"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(nm.ifEmpty { "—" }, fontWeight = FontWeight.Bold)
+    // 옛 tideRow — .mrrow(.mrlbl 물때 · b.mrv · .chip.notice · .mrv2 음력) · 고칠 때 빈 .mrlbl + .tchip 넷 · .mrm(padding 0 0 8 74 · #7b8794)
+    val lk = lookOf(Store.theme.collectAsState().value)
+    Column {
+        MrRow(t("물때")) {
+            Text(nm.ifEmpty { "—" }, fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lk))
             if (mk.isNotEmpty()) OChip(mk, "notice")
-            Text(I18n.tsub("음력 {d}일", mapOf("d" to Moon.lunarDay(date))), fontSize = 13.sp, color = sem.muted)
+            Text(I18n.tsub("음력 {d}일", mapOf("d" to Moon.lunarDay(date))), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x6E8497, lk))
         }
         if (edit) {
-            Row(Modifier.padding(start = 80.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("west" to "서해식", "south" to "남해식", "jp" to "일본식", "sn" to "사리·조금").forEach { (k, l) ->
-                    OldFilter(st == k, { boat?.let { Store.saveBoat(JsonObject(it + ("tideStyle" to JsonPrimitive(k)))) } }, { Text(t(l), fontSize = 13.sp) })
+            MrRow(" ") {
+                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("west" to "서해식", "south" to "남해식", "jp" to "일본식", "sn" to "사리·조금").forEach { (k, l) ->
+                        OldFilter(st == k, { boat?.let { Store.saveBoat(JsonObject(it + ("tideStyle" to JsonPrimitive(k)))) } }, { Text(t(l), fontSize = 12.5.sp) })   // 옛 .tchip
+                    }
                 }
             }
             Text(t("지역마다 부르는 법이 다릅니다. 서해는 조금 다음이 무시, 남해는 바로 1물입니다.") + "\n" +
                 t("일본은 大潮·中潮·小潮·長潮·若潮 다섯 가지로 부릅니다. 공식 기준표가 없어 자료마다 하루쯤 다를 수 있습니다.") + "\n" +
-                t("음력 날짜는 달의 삭(朔) 시각으로 계산합니다."), Modifier.padding(start = 80.dp, bottom = 8.dp), fontSize = 12.sp, color = sem.muted)
+                t("음력 날짜는 달의 삭(朔) 시각으로 계산합니다."), Modifier.padding(start = 74.dp, bottom = 8.dp), fontSize = 12.sp, lineHeight = 19.2.sp, color = OldColor.of(0x7B8794, lk))
         }
     }
 }
@@ -89,16 +93,17 @@ fun TideRow(o: JsonObject, edit: Boolean) {
 fun CatchBox(o: JsonObject, edit: Boolean) {
     val sem = LocalSem.current
     val tot = remember(o) { Fish.total(o) }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("조과"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (tot.isEmpty()) Text(t(if (edit) "포인트에서 어종을 누르면 여기에 표시됩니다" else "기록 없음"), fontSize = 13.sp, color = sem.muted)
+    // 옛 catchBox — .mrrow(.mrlbl 조과 · .mrm #7b8794 또는 b.mrv 총 · .mrv2 종) · .fchips(padding 0 12 10)
+    val lk = lookOf(Store.theme.collectAsState().value)
+    Column {
+        MrRow(t("조과")) {
+            if (tot.isEmpty()) Text(t(if (edit) "포인트에서 어종을 누르면 여기에 표시됩니다" else "기록 없음"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x7B8794, lk))
             else {
-                Text(I18n.tsub("총 {n}마리", mapOf("n" to Fish.count(o))), fontWeight = FontWeight.Bold)
-                Text(I18n.tsub("{n}종", mapOf("n" to tot.size)), fontSize = 13.sp, color = sem.muted)
+                Text(I18n.tsub("총 {n}마리", mapOf("n" to Fish.count(o))), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lk))
+                Text(I18n.tsub("{n}종", mapOf("n" to tot.size)), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x6E8497, lk))
             }
         }
-        if (tot.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (tot.isNotEmpty()) FlowRow(Modifier.padding(start = 12.dp, end = 12.dp, top = 7.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             tot.forEach { x -> OChip(t(x.sp) + " " + I18n.tsub("{n}마리", mapOf("n" to x.n)) + (if (x.cm > 0) " · " + t("최대") + " " + Fish.numS(x.cm) + "cm" else ""), "") }
         }
     }
