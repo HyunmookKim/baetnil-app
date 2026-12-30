@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.ui.draw.alpha
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -507,8 +508,12 @@ fun RichEdit(doc: RichDoc, placeholder: String, isError: Boolean = false, extra:
                 }
             }
         }
-        if (doc.status.isNotEmpty()) Text(doc.status, fontSize = 13.sp, color = sem.muted)
-        Text(t("사진은 글자처럼 백스페이스로 삭제할 수 있습니다."), fontSize = 12.sp, color = sem.muted)
+        // 옛 .rst{12px · .8 · 위 6 · #7ab5d8} — 사진 올리는 중 같은 알림
+        val rlk = lookOf(Store.theme.collectAsState().value)
+        if (doc.status.isNotEmpty()) Text(doc.status, Modifier.padding(top = 6.dp).alpha(0.8f), fontSize = 12.sp, color = OldColor.of(0x7AB5D8, rlk))
+        // 옛 .fhint(12px · var(--tm) · 위 7) — 두 줄
+        Text(t("자유롭게 작성하세요. 사진이 포함된 글을 복사해 붙여넣으면 사진도 그 위치에 들어갑니다.") + "\n" + t("사진은 글자처럼 백스페이스로 삭제할 수 있습니다."),
+            Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x6E8497, rlk))
     }
 }
 

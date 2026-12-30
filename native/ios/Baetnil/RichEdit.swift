@@ -633,8 +633,11 @@ struct RichEdit: View {
             }
             .padding(10)
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(isError ? Sem.cur.red : Sem.cur.line, lineWidth: 1))
-            if !doc.status.isEmpty { Text(doc.status).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
-            Text(I18n.t("사진은 글자처럼 백스페이스로 삭제할 수 있습니다.")).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
+            // 옛 .rst{12px · .8 · 위 6 · #7ab5d8} — 사진 올리는 중 같은 알림
+            if !doc.status.isEmpty { Text(doc.status).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7AB5D8, Store.shared.theme)).opacity(0.8).padding(.top, 6) }
+            // 옛 .fhint(12px · var(--tm) · 위 7) — 두 줄
+            Text(I18n.t("자유롭게 작성하세요. 사진이 포함된 글을 복사해 붙여넣으면 사진도 그 위치에 들어갑니다.") + "\n" + I18n.t("사진은 글자처럼 백스페이스로 삭제할 수 있습니다."))
+                .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 7)
         }
         .confirmationDialog(I18n.t("사진"), isPresented: $photoMenu) {
             Button(I18n.t("촬영")) { cam = true }
