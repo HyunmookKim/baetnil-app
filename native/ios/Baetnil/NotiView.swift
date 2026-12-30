@@ -408,12 +408,14 @@ struct MaintNotiRow: View {
     var body: some View {
         let on = Noti.itemOn(o)
         let sn = Noti.snoozed(o)
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
+        // 옛 maintNotiRow — .mrrow.notirow(b.mrv · .mrm #7b8794 · 스위치) · 켜져 있으면 .mrrow(.mrm 미루기 · .minib · .minib.grn)
+        let lk = Store.shared.theme
+        VStack(alignment: .leading, spacing: 0) {
+            MrRowV(label: "", look: lk) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(I18n.t("이 항목 알림")).fontWeight(.bold)
+                    Text(I18n.t("이 항목 알림")).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, lk))
                     Text(!on ? I18n.t("알림 받지 않음") : sn ? I18n.tsub("{d}까지 미뤄 둠", ["d": o.s("snooze") ?? ""]) : I18n.t("기한이 다가오면 알려 드립니다"))
-                        .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                        .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, lk))
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 // ★ 5.42 — 보기 전용이면 감춘다. 배 기록 it.noti 를 바꾼다
                 if !locked {
@@ -424,11 +426,11 @@ struct MaintNotiRow: View {
                         }
                     })).labelsHidden()
                 }
-            }
+            } under: { EmptyView() }
             if !locked && on {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        Text(I18n.t("미루기")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                MrRowV(label: "", look: lk) {
+                    FlowWrap(sp: 6) {
+                        Text(I18n.t("미루기")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, lk)).frame(minHeight: 32)
                         ForEach(Noti.SNOOZE, id: \.0) { days, name in
                             Button(I18n.t(name)) {
                                 let d = Calendar.current.date(byAdding: .day, value: days, to: Date()) ?? Date()
@@ -436,15 +438,15 @@ struct MaintNotiRow: View {
                                     m["snooze"] = MaintLast.ymd(d)
                                     m["noti"] = true
                                 }
-                            }.buttonStyle(.mr)
+                            }.buttonStyle(MiniStyle())   // 옛 .minib
                         }
                         if !(o.s("snooze") ?? "").isEmpty {
-                            Button(I18n.t("알림 다시 받기")) { put { m in m["snooze"] = "" } }.foregroundStyle(Sem.cur.green)
+                            Button(I18n.t("알림 다시 받기")) { put { m in m["snooze"] = "" } }.buttonStyle(MiniStyle(grn: true))   // 옛 .minib.grn
                         }
-                    }
-                }
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                } under: { EmptyView() }
             }
-        }.padding(.vertical, 6)
+        }
     }
     private func put(_ f: (inout [String: Any]) -> Void) {
         var m = o.o

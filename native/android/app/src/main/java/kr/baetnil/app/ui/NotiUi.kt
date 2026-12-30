@@ -411,6 +411,7 @@ fun NotiScreen(onClose: () -> Unit) {
 }
 
 // 정비 상세 — 이 항목 알림 · 미루기 (옛 앱 maintNotiRow · maintNotiToggle · maintSnooze)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MaintNotiRow(o: JsonObject, locked: Boolean, set: (JsonObject) -> Unit) {
     val on = Noti.itemOn(o)
@@ -421,11 +422,13 @@ fun MaintNotiRow(o: JsonObject, locked: Boolean, set: (JsonObject) -> Unit) {
         m["seed"] = JsonPrimitive(false)
         set(JsonObject(m))
     }
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    // 옛 maintNotiRow — .mrrow.notirow(b.mrv · .mrm #7b8794 · 스위치) · 켜져 있으면 .mrrow(.mrm 미루기 · .minib · .minib.grn)
+    val lk = lookOf(Store.theme.collectAsState().value)
+    MrRow("") {
         Column(Modifier.weight(1f)) {
-            Text(t("이 항목 알림"), fontWeight = FontWeight.Bold)
+            Text(t("이 항목 알림"), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lk))
             Text(if (!on) t("알림 받지 않음") else if (sn) I18n.tsub("{d}까지 미뤄 둠", mapOf("d" to (o.s("snooze") ?: ""))) else t("기한이 다가오면 알려 드립니다"),
-                fontSize = 13.sp, color = LocalSem.current.muted)
+                fontSize = 12.sp, color = OldColor.of(0x7B8794, lk))
         }
         // ★ 5.42 — 보기 전용이면 감춘다. 배 기록 it.noti 를 바꾼다
         if (!locked) Switch(on, { v ->
@@ -436,16 +439,18 @@ fun MaintNotiRow(o: JsonObject, locked: Boolean, set: (JsonObject) -> Unit) {
         })
     }
     if (locked || !on) return
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(t("미루기"), fontSize = 13.sp, color = LocalSem.current.muted)
-        Noti.SNOOZE.forEach { (days, name) ->
-            PlainButton({
-                put {
-                    this["snooze"] = JsonPrimitive(java.time.LocalDate.now().plusDays(days.toLong()).toString())
-                    this["noti"] = JsonPrimitive(true)
+    MrRow("") {
+        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(t("미루기"), Modifier.align(Alignment.CenterVertically), fontSize = 12.sp, color = OldColor.of(0x7B8794, lk))
+            Noti.SNOOZE.forEach { (days, name) ->
+                MiniBtn(t(name)) {   // 옛 .minib
+                    put {
+                        this["snooze"] = JsonPrimitive(java.time.LocalDate.now().plusDays(days.toLong()).toString())
+                        this["noti"] = JsonPrimitive(true)
+                    }
                 }
-            }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t(name)) }
+            }
+            if ((o.s("snooze") ?: "").isNotEmpty()) MiniBtn(t("알림 다시 받기"), grn = true) { put { this["snooze"] = JsonPrimitive("") } }   // 옛 .minib.grn
         }
-        if ((o.s("snooze") ?: "").isNotEmpty()) TextButton({ put { this["snooze"] = JsonPrimitive("") } }) { Text(t("알림 다시 받기"), color = LocalSem.current.green) }
     }
 }
