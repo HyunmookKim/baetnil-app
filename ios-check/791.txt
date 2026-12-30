@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #791
+결과: cancelled
+커밋: aa9a6e5 두 앱 정비 항목 「이 항목 알림」 · 미루기 줄을 옛 maintNotiRow 대로 (.mrrow · .mrm · .mini…
+시작: 2026-12-30T03:23:29Z · 끝: 2026-12-30T03:23:37Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52670533893
+
+── 작업: build → cancelled
+
