@@ -1,10 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #347
-결과: failure
-커밋: a8d5c07 새 앱 빌드
-시작: 2026-12-29T23:33:56Z · 끝: 2026-12-29T23:48:59Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52637798094
-
-── 작업: ios → cancelled
+워크플로: 새 앱 빌드 (native-build) #348
+결과: success
+커밋: 4727bb6 새 앱 빌드
+시작: 2026-12-29T23:53:05Z · 끝: 2026-12-30T00:10:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52640661352
 
 ── 작업: android → success
   1. Set up job → success
@@ -16,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
