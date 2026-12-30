@@ -1,11 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #353
-결과: failure
-커밋: 36119cb 새 앱 빌드
-시작: 2026-12-30T01:33:43Z · 끝: 2026-12-30T01:48:46Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52655527755
+워크플로: 새 앱 빌드 (native-build) #352
+결과: success
+커밋: 1da0469 두 앱 계정 삭제 화면 줄을 옛 .mrrow(.mrlbl · .mrm · b.mrv) · .mrnone 대로
+시작: 2026-12-30T01:29:09Z · 끝: 2026-12-30T01:49:53Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52654878532
 
-── 작업: ios → null
-
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
