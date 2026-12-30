@@ -283,11 +283,10 @@ private struct BRowL: View {
     let v: String
     var body: some View {
         if !v.isEmpty {
-            HStack {
-                Text(label).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                Text(v).fontWeight(.bold)
-                Spacer(minLength: 0)
-            }.padding(.vertical, 8)
+            // 옛 #mrPanel .mrrow 카드 — .mrlbl · b.mrv(15 · 450 · var(--th))
+            MrRowV(label: label, look: Store.shared.theme) {
+                Text(v).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
+            } under: { EmptyView() }
         }
     }
 }
@@ -354,22 +353,24 @@ private struct BerthOpenView: View {
                         BRowL(label: I18n.t("물때"), v: x.s("tideNote") ?? "")
                         let fac = Berth.FAC.filter { Pub.truthy(Berth.facs(x)[$0.k]) }
                         if !fac.isEmpty {
-                            HStack {
-                                Text(I18n.t("시설")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                                ScrollView(.horizontal, showsIndicators: false) {
-                                    HStack(spacing: 6) { ForEach(fac, id: \.k) { f in OChip(s: I18n.t(f.name)) } }
-                                }
-                            }.padding(.vertical, 8)
+                            // 옛 .mrrow — .mrlbl 시설 · .fchips
+                            MrRowV(label: I18n.t("시설"), look: Store.shared.theme) {
+                                FlowWrap(sp: 6) { ForEach(fac, id: \.k) { f in OChip(s: I18n.t(f.name)) } }.frame(maxWidth: .infinity, alignment: .leading)
+                            } under: { EmptyView() }
                         }
                         BRowL(label: I18n.t("요금"), v: x.s("fee") ?? "")
                         BRowL(label: I18n.t("연락처"), v: x.s("tel") ?? "")
                         if let note = x.s("note"), !note.isEmpty {
-                            Text(I18n.t("한마디")).fontWeight(.bold).padding(.top, 12).padding(.bottom, 4)
+                            // 옛 .ghead(마지막 규칙) — 위 30 · 밑 8 · 밑줄 var(--bd2) · b{11.5 700 #8FA6BA .04em}
+                            Text(I18n.t("한마디")).font(.bt(size: 11.5, weight: .bold)).tracking(0.46).foregroundStyle(OldColor.of(0x8FA6BA, Store.shared.theme))
+                                .padding(.horizontal, 2).padding(.top, 30).padding(.bottom, 8).frame(maxWidth: .infinity, alignment: .leading)
+                                .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x132433, Store.shared.theme)).frame(height: 1) }.padding(.bottom, 2)
                             Text(seed ? Berth.showNote(x) : tr.pick(tv, "note", note)).font(.bt(size: 15))
                         }
                         if !photos.isEmpty {
-                            Text(I18n.t("이곳 사진")).fontWeight(.bold).padding(.top, 12)
-                            Text(I18n.t("수심 · 바닥 · 접안 위치 등 이곳을 알 수 있는 사진")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                            Secl(text: I18n.t("이곳 사진")).padding(.top, 16)   // 옛 .secl
+                            Text(I18n.t("수심 · 바닥 · 접안 위치 등 이곳을 알 수 있는 사진")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme))
+                                .padding(.horizontal, 14).padding(.top, 2).padding(.bottom, 6)   // 옛 .mrm(padding 2 14 6 · #7b8794)
                         }
                         ForEach(Array(photos.enumerated()), id: \.offset) { it in
                             PhotoImg(src: it.element, want: 1600, crop: false).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 8))

@@ -332,15 +332,14 @@ private fun SpotRow(s: JsonObject, here: Pair<Double, Double>?, onOpen: () -> Un
 @Composable
 private fun SRow(label: String, v: String) {
     if (v.isEmpty()) return
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = LocalSem.current.muted, modifier = Modifier.width(80.dp))
-        Text(v, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-    }
+    // 옛 #mrPanel .mrrow 카드 — .mrlbl · b.mrv(15 · 450 · var(--th))
+    MrRow(label) { Text(v, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value))) }
 }
 
 private class SpotAct(val name: String, val warn: Boolean, val run: () -> Unit)
 
 // ── 정박지 하나 (옛 앱 openSpot · spotCmtHtml)
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -> Unit) {
     val scope = rememberCoroutineScope()
@@ -510,19 +509,23 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
             SRow(t("바닥"), s.s("bottom") ?: "")
             SRow(t("물때"), s.s("tideNote") ?: "")
             val fac = Berth.FAC.filter { Pub.truthy(Berth.facs(s)[it.k]) }
-            if (fac.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(t("시설"), color = sem.muted, modifier = Modifier.width(80.dp))
-                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { fac.forEach { OChip(t(it.name)) } }
+            // 옛 .mrrow — .mrlbl 시설 · .fchips
+            if (fac.isNotEmpty()) MrRow(t("시설")) {
+                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { fac.forEach { OChip(t(it.name)) } }
             }
             SRow(t("요금"), s.s("fee") ?: "")
             SRow(t("연락처"), s.s("tel") ?: "")
             s.s("note")?.takeIf { it.isNotEmpty() }?.let { note ->
-                Text(t("한마디"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                // 옛 .ghead(마지막 규칙) — 위 30 · 밑 8 · 밑줄 var(--bd2) · b{11.5 700 #8FA6BA .04em}
+                Column(Modifier.fillMaxWidth().padding(top = 30.dp, bottom = 2.dp)) {
+                    Text(t("한마디"), Modifier.padding(start = 2.dp, bottom = 8.dp), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.46.sp, color = OldColor.of(0x8FA6BA, lookOf(Store.theme.collectAsState().value)))
+                    HorizontalDivider(color = OldColor.of(0x132433, lookOf(Store.theme.collectAsState().value)))
+                }
                 Text(if (seed) Berth.showNote(s) else Tr.pick(tv, "note", note), fontSize = 15.sp)
             }
             if (photos.isNotEmpty()) {
-                Text(t("이곳 사진"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
-                Text(t("수심 · 바닥 · 접안 위치 등 이곳을 알 수 있는 사진"), color = sem.muted, fontSize = 13.sp)
+                Secl(t("이곳 사진"))   // 옛 .secl
+                Text(t("수심 · 바닥 · 접안 위치 등 이곳을 알 수 있는 사진"), Modifier.padding(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 6.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm(padding 2 14 6 · #7b8794)
             }
             photos.forEachIndexed { i, u ->
                 PhotoImg(u, Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(8.dp)).clickable { view = photos to i }, want = 1600, crop = false)
