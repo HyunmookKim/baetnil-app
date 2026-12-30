@@ -126,9 +126,10 @@ fun WipeScreen(onClose: () -> Unit, onSignOut: () -> Unit) {
                     Line(t("계정"), Auth.user()?.email ?: t("로그인 계정"))
                     Line(t("이 기기"), t("기기에 저장된 기록도 함께 삭제"))
                     if (guest.isNotEmpty()) {
+                        // 옛 .mrnone 왼쪽 — 두 줄
                         Text(Rich.safe(I18n.tsub("<b>남의 배 {n}척</b>에 참여 중입니다 —", mapOf("n" to guest.size)) + " " +
-                            wEsc(guest.joinToString(", ") { it.s("name") ?: "" })), color = muted)
-                        Text(t("그 배의 기록은 삭제되지 않습니다. 다만 명부에 이름이 남을 수 있으니, 먼저 그 배의 선주에게 내보내 달라고 요청하시는 것이 좋습니다."), color = muted)
+                            wEsc(guest.joinToString(", ") { it.s("name") ?: "" })), color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, lineHeight = 21.25.sp)
+                        Text(t("그 배의 기록은 삭제되지 않습니다. 다만 명부에 이름이 남을 수 있으니, 먼저 그 배의 선주에게 내보내 달라고 요청하시는 것이 좋습니다."), color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, lineHeight = 21.25.sp)
                     }
                     Text(t("남는 것"), Modifier.padding(top = 14.dp, bottom = 2.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.em,
                         color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))   /* 옛 #mrPanel.full .mrsecthead */
@@ -158,9 +159,10 @@ private fun wEsc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").repla
 
 @Composable
 private fun Line(lbl: String, mid: String, right: String? = null) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(lbl, Modifier.width(96.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(mid, Modifier.weight(1f))
-        if (right != null) Text(right, fontWeight = FontWeight.Bold)
+    // 옛 .mrrow — .mrlbl · .mrm(12 · #8098AD) · b.mrv(15 · 450 · var(--th))
+    val lk = lookOf(Store.theme.collectAsState().value)
+    MrRow(lbl) {
+        Text(mid, Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lk))
+        if (right != null) Text(right, fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lk))
     }
 }

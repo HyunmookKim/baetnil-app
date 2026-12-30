@@ -63,11 +63,12 @@ struct WipeView: View {
     }
 
     @ViewBuilder private func line(_ lbl: String, _ mid: String, _ right: String? = nil) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(lbl).foregroundStyle(Sem.cur.muted).frame(width: 96, alignment: .leading)
-            Text(mid).foregroundStyle(Sem.cur.text).frame(maxWidth: .infinity, alignment: .leading)
-            if let right { Text(right).fontWeight(.bold).foregroundStyle(Sem.cur.text) }
-        }
+        // 옛 .mrrow — .mrlbl · .mrm(12 · #8098AD) · b.mrv(15 · 450 · var(--th))
+        let lk = Store.shared.theme
+        MrRowV(label: lbl, look: lk) {
+            Text(mid).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, lk)).frame(maxWidth: .infinity, alignment: .leading)
+            if let right { Text(right).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, lk)) }
+        } under: { EmptyView() }
     }
 
     var body: some View { body0.formAsk($ask) }
@@ -109,10 +110,11 @@ struct WipeView: View {
                     line(I18n.t("계정"), Login.user?.email ?? I18n.t("로그인 계정"))
                     line(I18n.t("이 기기"), I18n.t("기기에 저장된 기록도 함께 삭제"))
                     if !guest.isEmpty {
+                        // 옛 .mrnone 왼쪽 — 두 줄
                         Text(Rich.safe(I18n.tsub("<b>남의 배 {n}척</b>에 참여 중입니다 —", ["n": guest.count]) + " " + esc(guest.map { $0.s("name") ?? "" }.joined(separator: ", "))))
-                            .foregroundStyle(Sem.cur.muted)
+                            .font(.bt(size: 12.5)).lineSpacing(4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))
                         Text(I18n.t("그 배의 기록은 삭제되지 않습니다. 다만 명부에 이름이 남을 수 있으니, 먼저 그 배의 선주에게 내보내 달라고 요청하시는 것이 좋습니다."))
-                            .foregroundStyle(Sem.cur.muted)
+                            .font(.bt(size: 12.5)).lineSpacing(4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))
                     }
                     Text(I18n.t("남는 것")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).padding(.top, 14)   // 옛 .mrsecthead
                     line(I18n.t("커뮤니티 글·댓글"), I18n.t("글쓴이는 「탈퇴한 회원」으로 보입니다"),
