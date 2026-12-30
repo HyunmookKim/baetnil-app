@@ -366,3 +366,18 @@ struct FeatClosed: View {
             .padding(.horizontal, 16).padding(.top, 26)
     }
 }
+
+// 옛 .fopt2 — var(--sf2) · 선 var(--bd) · 알약 · #C4C8CD · 8 12 · 12.5px 700 · 높이 38↑ / .on — var(--ac) 바탕 · var(--acd) 글
+struct Fopt2Style: ButtonStyle {
+    let on: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        let s = Sem.cur
+        let lk = !s.dark ? "light" : (s.bg == Sem.black.bg ? "black" : "sunset")   // MiniStyle 과 같다 (Store 는 메인 스레드 전용)
+        return configuration.label.font(.bt(size: 12.5, weight: .bold))
+            .foregroundStyle(OldColor.of(on ? 0x08131F : 0xC4C8CD, lk))
+            .padding(.horizontal, 12).padding(.vertical, 8).frame(minHeight: 38)
+            .background(Capsule().fill(OldColor.of(on ? 0x9CC6E8 : 0x132633, lk)))
+            .overlay(Capsule().strokeBorder(OldColor.of(on ? 0x9CC6E8 : 0x1B2E3E, lk), lineWidth: 1))
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}

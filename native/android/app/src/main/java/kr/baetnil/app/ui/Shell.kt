@@ -866,3 +866,15 @@ fun FeatClosed(k: String) {
         append("\n\n" + Feat.closedBody())
     }, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 26.dp), fontSize = 12.5.sp, lineHeight = 21.25.sp, color = c)
 }
+
+// 옛 .fopt2 — var(--sf2) · 선 var(--bd) · 알약 · #C4C8CD · 8 12 · 12.5px 700 · 높이 38↑ / .on — var(--ac) 바탕 · var(--acd) 글
+@Composable
+fun Fopt2(label: String, on: Boolean, onClick: () -> Unit) {
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(999.dp)
+    Box(Modifier.heightIn(min = 38.dp).clip(sh).background(OldColor.of(if (on) 0x9CC6E8 else 0x132633, lk), sh)
+        .border(1.dp, OldColor.of(if (on) 0x9CC6E8 else 0x1B2E3E, lk), sh).clickable { onClick() }.padding(horizontal = 12.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center) {
+        Text(label, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(if (on) 0x08131F else 0xC4C8CD, lk))
+    }
+}

@@ -28,26 +28,25 @@ struct PlanNotiBox: View {
             let grey = OldColor.of(0x7B8794, Store.shared.theme)
             let d = PlanNoti.get(o)
             let n = d.who.count
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 6) {
-                    Text(I18n.t("출항 예정 알림")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+            // 옛 planNotiBox — .mrrow(.mrlbl · .mrm #7b8794 · .mrbtn) · .mrrow(.mrlbl 출항 전에 · .fopt2) · .mrrow(오른쪽 .mrbtn.ok) · .mrnone 왼쪽
+            let lk = Store.shared.theme
+            VStack(alignment: .leading, spacing: 0) {
+                MrRowV(label: I18n.t("출항 예정 알림"), look: lk) {
                     Text(n > 0 ? I18n.tsub("{n}명에게 · {when}", ["n": String(n), "when": PlanNoti.beforeName(d.before)]) : I18n.t("선택한 사람이 없습니다"))
-                        .foregroundStyle(grey).frame(maxWidth: .infinity, alignment: .leading)
+                        .font(.bt(size: 12)).foregroundStyle(grey).frame(maxWidth: .infinity, alignment: .leading)
                     Button(I18n.t("알릴 사람 선택")) { pick = Pick(what: "noti", who: d.who) }.buttonStyle(.mr)
-                }
+                } under: { EmptyView() }
                 if n > 0 {
-                    HStack(alignment: .top, spacing: 6) {
-                        Text(I18n.t("출항 전에")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading).padding(.top, 8)
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: 6)], alignment: .leading, spacing: 6) {
+                    MrRowV(label: I18n.t("출항 전에"), look: lk) {
+                        FlowWrap(sp: 6) {
                             ForEach(PlanNoti.BEFORE, id: \.self) { h in
                                 // 옛 planSetBefore
                                 let go: () -> Void = { let no = PlanNoti.with(o, before: h); set(no); Task { @MainActor in _ = await planPersist(no) } }
-                                if h == d.before { Button(PlanNoti.beforeName(h), action: go).buttonStyle(.ok) }
-                                else { Button(PlanNoti.beforeName(h), action: go).buttonStyle(.mr) }
+                                Button(PlanNoti.beforeName(h), action: go).buttonStyle(Fopt2Style(on: h == d.before))   // 옛 .fopt2
                             }
-                        }
-                    }
-                    HStack {
+                        }.frame(maxWidth: .infinity, alignment: .leading)
+                    } under: { EmptyView() }
+                    MrRowV(label: "", look: lk) {
                         Spacer()
                         // 옛 planNotiNow — 누를 때마다 새 표시를 남긴다. 서버는 그 표시가 바뀌었을 때만 보낸다.
                         Button(I18n.t("지금 알리기")) {
@@ -62,10 +61,9 @@ struct PlanNotiBox: View {
                                 Say.tell(I18n.t("알림을 보냈습니다."), kind: "good")
                             }
                         }.buttonStyle(.ok)
-                    }
+                    } under: { EmptyView() }
                 }
-                Text(I18n.t("선택한 분의 휴대폰으로 전송됩니다. 받는 분이 설정에서 알림을 끄면 전송되지 않습니다."))
-                    .font(.bt(size: 13)).foregroundStyle(grey)
+                ONone(s: I18n.t("선택한 분의 휴대폰으로 전송됩니다. 받는 분이 설정에서 알림을 끄면 전송되지 않습니다."), left: true)
             }
             .sheet(item: $pick) { p in
                 WhoPicker(o: o, start: p, onClose: { pick = nil }) { who in
@@ -98,35 +96,37 @@ struct CrewPickRow: View {
             let nameOf = { (u: String) in list.first { $0.uid == u }?.name ?? "" }
             let rode = PlanNoti.crewIds(o).map(nameOf).filter { !$0.isEmpty }
             let sk = PlanNoti.skipper(o, b)
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 6) {
-                    Text(I18n.t("선장")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
+            // 옛 crewPickRow — .mrrow(.mrlbl 선장 · select / b.mrv) · .mrrow(.mrlbl 동승자 · .chip 들 · .minib.blu) · .mrm(padding 0 14 8 · #7b8794)
+            let lk = st.theme
+            VStack(alignment: .leading, spacing: 0) {
+                MrRowV(label: I18n.t("선장"), look: lk) {
                     if edit {
                         Menu {
                             ForEach(list) { m in Button(m.name) { set(o.with(["skipper": m.uid])) } }
-                        } label: { Text(nameOf(sk)).frame(maxWidth: .infinity, alignment: .leading) }
-                            .buttonStyle(.mr)
+                        } label: {
+                            HStack {
+                                Text(nameOf(sk)).font(.bt(size: 16)).foregroundStyle(OldColor.of(0xF1F7FC, lk)).lineLimit(1)
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.down").font(.bt(size: 11, weight: .semibold)).foregroundStyle(OldColor.of(0x6E8497, lk))   // 옛 select 오른쪽 꺾쇠
+                            }.frame(minHeight: 44).contentShape(Rectangle())
+                        }
                     } else {
-                        Text(nameOf(sk).isEmpty ? "—" : nameOf(sk)).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(nameOf(sk).isEmpty ? "—" : nameOf(sk)).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, lk)).frame(maxWidth: .infinity, alignment: .leading)
                     }
-                }
-                HStack(spacing: 6) {
-                    Text(I18n.t("동승자")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                    if rode.isEmpty { Text(I18n.t("아직 선택하지 않았습니다")).foregroundStyle(grey).frame(maxWidth: .infinity, alignment: .leading) }
+                } under: { EmptyView() }
+                MrRowV(label: I18n.t("동승자"), look: lk) {
+                    if rode.isEmpty { Text(I18n.t("아직 선택하지 않았습니다")).font(.bt(size: 12)).foregroundStyle(grey).frame(maxWidth: .infinity, alignment: .leading) }
                     else {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 70), spacing: 5)], alignment: .leading, spacing: 5) {
-                            ForEach(Array(rode.enumerated()), id: \.offset) { _, nm in
-                                Text(nm).font(.bt(size: 14)).padding(.horizontal, 10).padding(.vertical, 4)
-                                    .background(RoundedRectangle(cornerRadius: 12).fill(MiniStyle.sf2(Sem.cur)))
-                            }
+                        FlowWrap(sp: 5) {
+                            ForEach(Array(rode.enumerated()), id: \.offset) { _, nm in OChip(s: nm) }
                         }.frame(maxWidth: .infinity, alignment: .leading)
                     }
                     // ★ 보기 전용이면 고른 사람만 보인다. 단추도 안 낸다 (옛 .edt)
                     if edit { Button(I18n.t("선택")) { pick = Pick(what: "crew", who: PlanNoti.crewIds(o)) }.buttonStyle(MiniStyle(blu: true)) }
-                }
+                } under: { EmptyView() }
                 if edit {
                     Text(I18n.t("여기서 선택한 사람의 앱 「내 승선 이력」에 이 항해가 기록됩니다. 명부에 없는 손님은 아래 「동승」에 이름을 입력해 주세요."))
-                        .font(.bt(size: 13)).foregroundStyle(grey)
+                        .font(.bt(size: 12)).lineSpacing(3).foregroundStyle(grey).padding(.horizontal, 14).padding(.bottom, 8)
                 }
             }
             // 옛 planWhoDone (crew) — 「탄 사람」 은 기록에 바로 넣는다. 알림 예약과는 상관이 없다.

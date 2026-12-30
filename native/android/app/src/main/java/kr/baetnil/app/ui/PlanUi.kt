@@ -1,5 +1,6 @@
 package kr.baetnil.app.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -51,26 +52,26 @@ fun PlanNotiBox(o: JsonObject, set: (JsonObject) -> Unit) {
     val d = PlanNoti.get(o)
     val n = d.who.size
     var pick by remember { mutableStateOf<Pick?>(null) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(t("출항 예정 알림"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // 옛 planNotiBox — .mrrow(.mrlbl · .mrm #7b8794 · .mrbtn) · .mrrow(.mrlbl 출항 전에 · .fopt2) · .mrrow(오른쪽 .mrbtn.ok) · .mrnone 왼쪽
+    Column {
+        MrRow(t("출항 예정 알림")) {
             Text(if (n > 0) I18n.tsub("{n}명에게 · {when}", mapOf("n" to n.toString(), "when" to PlanNoti.beforeName(d.before))) else t("선택한 사람이 없습니다"),
-                Modifier.weight(1f), color = grey)
+                Modifier.weight(1f), fontSize = 12.sp, color = grey)
             PlainButton({ pick = Pick("noti", d.who) }) { Text(t("알릴 사람 선택")) }
         }
         if (n > 0) {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(t("출항 전에"), Modifier.width(80.dp).padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            MrRow(t("출항 전에")) {
                 FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     PlanNoti.BEFORE.forEach { h ->
                         val on = h == d.before
                         // 옛 planSetBefore
                         val go = { val no = PlanNoti.with(o, before = h); set(no); scope.launch { planPersist(no) }; Unit }
-                        if (on) OkButton(go) { Text(PlanNoti.beforeName(h)) } else PlainButton(go) { Text(PlanNoti.beforeName(h)) }
+                        Fopt2(PlanNoti.beforeName(h), on, go)   // 옛 .fopt2
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            MrRow("") {
+                Spacer(Modifier.weight(1f))
                 // 옛 planNotiNow — 누를 때마다 새 표시를 남긴다. 서버는 그 표시가 바뀌었을 때만 보낸다.
                 OkButton({ scope.launch {
                     val cur = PlanNoti.get(o)
@@ -83,7 +84,7 @@ fun PlanNotiBox(o: JsonObject, set: (JsonObject) -> Unit) {
                 } }) { Text(t("지금 알리기")) }
             }
         }
-        Text(t("선택한 분의 휴대폰으로 전송됩니다. 받는 분이 설정에서 알림을 끄면 전송되지 않습니다."), fontSize = 13.sp, lineHeight = 20.sp, color = grey)
+        NoneText(t("선택한 분의 휴대폰으로 전송됩니다. 받는 분이 설정에서 알림을 끄면 전송되지 않습니다."), left = true)
     }
     pick?.let { p -> WhoPicker(o, p, { pick = null }) { who ->
         pick = null
@@ -111,27 +112,29 @@ fun CrewPickRow(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
     val sk = PlanNoti.skipper(o, b)
     var pick by remember { mutableStateOf<Pick?>(null) }
     var open by remember { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(t("선장"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // 옛 crewPickRow — .mrrow(.mrlbl 선장 · select / b.mrv) · .mrrow(.mrlbl 동승자 · .chip 들 · .minib.blu) · .mrm(padding 0 14 8 · #7b8794)
+    Column {
+        MrRow(t("선장")) {
             if (edit) Box(Modifier.weight(1f)) {
-                PlainButton({ open = true }, Modifier.fillMaxWidth()) { Text(nameOf(sk)) }
+                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { open = true }, verticalAlignment = Alignment.CenterVertically) {
+                    Text(nameOf(sk), Modifier.weight(1f), fontSize = 16.sp, color = OldColor.of(0xF1F7FC, look), maxLines = 1)
+                    Text("▾", color = OldColor.of(0x6E8497, look))
+                }
                 DropdownMenu(open, { open = false }) {
                     list.forEach { m -> DropdownMenuItem({ Text(m.name) }, { open = false; set(JsonObject(o + ("skipper" to JsonPrimitive(m.uid)))) }) }
                 }
-            } else Text(nameOf(sk).ifEmpty { "—" }, Modifier.weight(1f), fontWeight = FontWeight.Bold)
+            } else Text(nameOf(sk).ifEmpty { "—" }, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(t("동승자"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        MrRow(t("동승자")) {
             FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                if (rode.isEmpty()) Text(t("아직 선택하지 않았습니다"), color = grey)
-                else rode.forEach { nm -> Text(nm, Modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 10.dp, vertical = 4.dp), fontSize = 14.sp) }
+                if (rode.isEmpty()) Text(t("아직 선택하지 않았습니다"), fontSize = 12.sp, color = grey)
+                else rode.forEach { nm -> OChip(nm) }
             }
             // ★ 보기 전용이면 고른 사람만 보인다. 단추도 안 낸다 (옛 .edt)
             if (edit) MiniBtn(t("선택"), blu = true) { pick = Pick("crew", PlanNoti.crewIds(o)) }
         }
         if (edit) Text(t("여기서 선택한 사람의 앱 「내 승선 이력」에 이 항해가 기록됩니다. 명부에 없는 손님은 아래 「동승」에 이름을 입력해 주세요."),
-            fontSize = 13.sp, lineHeight = 20.sp, color = grey)
+            Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp), fontSize = 12.sp, lineHeight = 19.sp, color = grey)
     }
     // 옛 planWhoDone (crew) — 「탄 사람」 은 기록에 바로 넣는다. 알림 예약과는 상관이 없다.
     pick?.let { p -> WhoPicker(o, p, { pick = null }) { who -> pick = null; set(JsonObject(o + ("crewIds" to JsonArray(who.map { JsonPrimitive(it) })))) } }
