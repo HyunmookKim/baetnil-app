@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #789
+결과: cancelled
+커밋: 36119cb 두 앱 글쓰기 화면들의 「사진 업로드 중…」 을 옛 .fhint 대로 (12px · var(--tm) · 위 7)
+시작: 2026-12-30T02:17:11Z · 끝: 2026-12-30T02:17:19Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52661524132
+
+── 작업: build → cancelled
+
