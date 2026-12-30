@@ -1,10 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #357
-결과: failure
-커밋: aa9a6e5 새 앱 빌드
-시작: 2026-12-30T02:44:39Z · 끝: 2026-12-30T02:59:41Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52665283513
-
-── 작업: ios → null
+워크플로: 새 앱 빌드 (native-build) #356
+결과: success
+커밋: e9e24dd 두 앱 계정 화면 「내 프로필」 · 회원번호 줄을 옛 profCard 의 .mrrow · .mrm 대로
+시작: 2026-12-30T02:41:22Z · 끝: 2026-12-30T03:04:07Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52664848387
 
 ── 작업: android → success
   1. Set up job → success
@@ -16,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
