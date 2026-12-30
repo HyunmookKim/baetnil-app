@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #349
+워크플로: 새 앱 빌드 (native-build) #350
 결과: success
-커밋: 2586dce 새 앱 빌드
-시작: 2026-12-30T00:25:20Z · 끝: 2026-12-30T00:44:54Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52643233834
+커밋: 2586dce 두 앱 첫 화면 소개 카드 글자를 옛 .introq · .introsay · .introl · .hmute 대로
+시작: 2026-12-30T00:46:04Z · 끝: 2026-12-30T01:01:25Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52648648070
 
 ── 작업: ios → success
   1. Set up job → success
