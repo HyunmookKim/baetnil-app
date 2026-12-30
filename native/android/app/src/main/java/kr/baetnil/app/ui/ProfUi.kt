@@ -62,10 +62,11 @@ fun WhoOf(x: JsonObject?, fontSize: TextUnit = 14.sp, weight: FontWeight = FontW
 @Composable
 private fun PRow(lbl: String, v: String, dash: Boolean = false) {
     if (v.isEmpty() && !dash) return
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(t(lbl), fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.width(96.dp))
-        Text(v.ifEmpty { "—" }, fontWeight = if (v.isEmpty()) FontWeight.Normal else FontWeight.SemiBold,
-            color = if (v.isEmpty()) LocalSem.current.muted else MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+    // 옛 profCard 줄 — .mrrow(.mrlbl · .mrv{15 · 450 · var(--th)} · 비면 .mrm 「—」)
+    val lk = lookOf(Store.theme.collectAsState().value)
+    MrRow(t(lbl)) {
+        Text(v.ifEmpty { "—" }, Modifier.weight(1f), fontSize = if (v.isEmpty()) 12.sp else 15.sp, fontWeight = FontWeight(450),
+            color = OldColor.of(if (v.isEmpty()) 0x8098AD else 0xF1F7FC, lk))
     }
 }
 
@@ -142,11 +143,11 @@ fun ProfCard() {
         PRow("자주 타는 바다", p.s("seas") ?: "", true)
         PRow("가고 싶은 곳", p.s("want") ?: "", true)
         PRow("공개 범위", t(Prof.lvOne(p.s("lv")).name))
-        Text(Prof.lvWho(p), fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
+        Text(Prof.lvWho(p), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))   // 옛 .mrm(padding 0 0 8 12)
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(t("회원번호"), fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.width(96.dp))
-            Text(Me.uid().ifEmpty { "—" }, fontSize = 13.sp, color = LocalSem.current.muted, modifier = Modifier.weight(1f))
+        // 옛 .mrrow — .mrlbl 회원번호 · .mrm · .minib.blu 복사
+        MrRow(t("회원번호")) {
+            Text(Me.uid().ifEmpty { "—" }, fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.weight(1f))
             MiniBtn(t("복사"), blu = true) {
                 val u = Me.uid()
                 if (u.isEmpty()) {

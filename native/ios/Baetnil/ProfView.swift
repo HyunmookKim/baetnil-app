@@ -53,11 +53,12 @@ private struct ProfRow: View {
     var dash = false
     var body: some View {
         if !v.isEmpty || dash {
-            HStack(alignment: .top, spacing: 10) {
-                Text(I18n.t(lbl)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(width: 96, alignment: .leading)
-                Text(v.isEmpty ? "—" : v).fontWeight(v.isEmpty ? .regular : .semibold)
-                    .foregroundStyle(v.isEmpty ? Sem.cur.muted : Sem.cur.text).frame(maxWidth: .infinity, alignment: .leading)
-            }.padding(.vertical, 6)
+            // 옛 profCard 줄 — .mrrow(.mrlbl · .mrv{15 · 450 · var(--th)} · 비면 .mrm 「—」)
+            let lk = Store.shared.theme
+            MrRowV(label: I18n.t(lbl), look: lk) {
+                Text(v.isEmpty ? "—" : v).font(.bt(size: v.isEmpty ? 12 : 15))
+                    .foregroundStyle(OldColor.of(v.isEmpty ? 0x8098AD : 0xF1F7FC, lk)).frame(maxWidth: .infinity, alignment: .leading)
+            } under: { EmptyView() }
         }
     }
 }
@@ -162,13 +163,13 @@ struct ProfCard: View {
             ProfRow(lbl: "자주 타는 바다", v: p.s("seas") ?? "", dash: true)
             ProfRow(lbl: "가고 싶은 곳", v: p.s("want") ?? "", dash: true)
             ProfRow(lbl: "공개 범위", v: I18n.t(Prof.lvOne(p.s("lv")).name))
-            Text(Prof.lvWho(p)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.leading, 4).padding(.bottom, 8)
+            Text(Prof.lvWho(p)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, Store.shared.theme)).padding(.leading, 12).padding(.bottom, 8)   // 옛 .mrm(padding 0 0 8 12)
             Divider().padding(.vertical, 8)
-            HStack(spacing: 10) {
-                Text(I18n.t("회원번호")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(width: 96, alignment: .leading)
-                Text(Me.uid().isEmpty ? "—" : Me.uid()).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+            // 옛 .mrrow — .mrlbl 회원번호 · .mrm · .minib.blu 복사
+            MrRowV(label: I18n.t("회원번호"), look: Store.shared.theme) {
+                Text(Me.uid().isEmpty ? "—" : Me.uid()).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
                 Button(I18n.t("복사")) { copyUid() }.buttonStyle(MiniStyle(blu: true))   // 옛 .minib.blu
-            }
+            } under: { EmptyView() }
             Text(I18n.t("운영자 지정을 요청할 때 이 번호를 알려 주세요.")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
         }
         .buttonStyle(.borderless)
