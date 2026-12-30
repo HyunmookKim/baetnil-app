@@ -41,16 +41,16 @@ fun Welcome(onDone: () -> Unit) = AuthFlow("welcome", onDone)
 @Composable
 internal fun WelcomeBody(err: String?, onGoogle: () -> Unit, onApple: () -> Unit, onLegal: (String) -> Unit,
                          onEmail: () -> Unit, onLater: () -> Unit) {
-    val sem = LocalSem.current
-    val tx = MaterialTheme.colorScheme.onSurface
+    // 옛 .mrnone — 12.5px #7C93A8 · 줄 1.7 · 굵은 글도 같은 색
+    val nc = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value))
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(t("뱃일"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         // 옛 앱 .mrnone — 흐린 글씨 · 줄 사이 넓게
         Text(buildAnnotatedString {
             append(t("배 한 척의 물품·정비·항해를 기록하고, 배 타는 사람들과 나누는 앱입니다.")); append("\n\n")
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = tx)) { append(t("먼저 로그인해 주세요.")) }
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(t("먼저 로그인해 주세요.")) }
             append(" " + t("로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다."))   // 옛 5.72 — 굵은 글 뒤 한 칸
-        }, color = sem.muted, lineHeight = 24.sp)
+        }, Modifier.padding(top = 14.dp), color = nc, fontSize = 12.5.sp, lineHeight = 21.25.sp)
         // ★ 옛 앱 loginBtns — 아이폰이 아니면 구글이 먼저 (구글도 애플도 「내 단추가 남의 것보다 덜 눈에 띄면 안 된다」. 크기와 모양은 똑같이)
         //   애플은 안드로이드에도 낸다 — 안드로이드 쓰는 사람도 애플 아이디를 쓴다 (사장님 지적)
         MrRow { LoginBtn(apple = false, onClick = onGoogle) }
@@ -58,18 +58,18 @@ internal fun WelcomeBody(err: String?, onGoogle: () -> Unit, onApple: () -> Unit
         // 이용약관 · 개인정보처리방침 — 누르면 옛 앱 openLegal 화면
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             MiniBtn(t("이용약관"), blu = true) { onLegal("terms") }
-            Text("·", color = sem.muted)
+            Text("·", color = nc, fontSize = 12.5.sp)
             MiniBtn(t("개인정보처리방침"), blu = true) { onLegal("privacy") }
         }
-        Text(t("· 만 14세 미만은 가입할 수 없습니다."), color = sem.muted)
-        Text(t("또는"), Modifier.fillMaxWidth(), color = sem.muted, textAlign = TextAlign.Center)
+        Text(t("· 만 14세 미만은 가입할 수 없습니다."), color = nc, fontSize = 12.5.sp)
+        Text(t("또는"), Modifier.fillMaxWidth().padding(vertical = 6.dp), color = nc, fontSize = 12.5.sp, textAlign = TextAlign.Center)   // 옛 .mrnone 가운데 (padding 6 0)
         // 옛 openAccount() — 이메일 로그인 화면으로 (로그인과 회원가입은 다른 화면 — 5.15)
         MrRow { MiniBtn(t("이메일로 시작하기"), Modifier.fillMaxWidth(), big = true, onClick = onEmail) }
         Text(buildAnnotatedString {
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = tx)) { append(t("구글(gmail) 계정이 없어도 됩니다.")) }
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(t("구글(gmail) 계정이 없어도 됩니다.")) }
             append(" " + t("사용 중인 어떤 이메일로도 가입할 수 있습니다.")); append("\n\n")
             append(t("바다에서는 인터넷이 안 될 때가 있습니다. 그럴 때는 로그인 없이 이 기기에서만 사용하다가 나중에 로그인하셔도 됩니다."))
-        }, color = sem.muted, lineHeight = 24.sp)
+        }, color = nc, fontSize = 12.5.sp, lineHeight = 21.25.sp)
         err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { MiniBtn(t("나중에 하기"), onClick = onLater) }
     }

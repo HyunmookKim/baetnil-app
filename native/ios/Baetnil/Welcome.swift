@@ -21,25 +21,25 @@ struct WelcomeBody: View {
                 Text(I18n.t("뱃일")).font(.largeTitle.bold())
                 // 옛 앱 .mrnone — 흐린 글씨 · 줄 사이 넓게
                 (Text(I18n.t("배 한 척의 물품·정비·항해를 기록하고, 배 타는 사람들과 나누는 앱입니다.")) + Text("\n\n")
-                 + Text(I18n.t("먼저 로그인해 주세요.")).bold().foregroundColor(Sem.cur.text)
+                 + Text(I18n.t("먼저 로그인해 주세요.")).bold()
                  + Text(" ") + Text(I18n.t("로그인하면 사용하던 배와 기록을 그대로 불러오고, 휴대폰과 컴퓨터에서 같은 내용을 볼 수 있습니다.")))   // 옛 5.72 — 굵은 글 뒤 한 칸
-                    .foregroundStyle(Sem.cur.muted).lineSpacing(5)
+                    .font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).lineSpacing(4).padding(.top, 14)   // 옛 .mrnone 왼쪽 (b 도 같은 색)
                 // ★ 옛 앱 loginBtns — 아이폰에서는 애플이 먼저 (구글도 애플도 「내 단추가 남의 것보다 덜 눈에 띄면 안 된다」. 크기와 모양은 똑같이)
                 LoginBtn(apple: true, act: onApple).modifier(MrRow())
                 LoginBtn(apple: false, act: onGoogle).modifier(MrRow())
                 // 이용약관 · 개인정보처리방침 — 누르면 옛 앱 openLegal 화면
                 HStack(spacing: 6) {
                     Button(I18n.t("이용약관")) { onLegal("terms") }.buttonStyle(MiniStyle(blu: true))
-                    Text("·").foregroundStyle(Sem.cur.muted)
+                    Text("·").font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))
                     Button(I18n.t("개인정보처리방침")) { onLegal("privacy") }.buttonStyle(MiniStyle(blu: true))
                 }
-                Text(I18n.t("· 만 14세 미만은 가입할 수 없습니다.")).foregroundStyle(Sem.cur.muted)
-                Text(I18n.t("또는")).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity)
+                Text(I18n.t("· 만 14세 미만은 가입할 수 없습니다.")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))
+                Text(I18n.t("또는")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).frame(maxWidth: .infinity).padding(.vertical, 6)   // 옛 .mrnone 가운데 (padding 6 0)
                 // 옛 openAccount() — 이메일 로그인 화면으로 (로그인과 회원가입은 다른 화면 — 5.15)
                 Button(action: onEmail) { Text(I18n.t("이메일로 시작하기")).frame(maxWidth: .infinity) }.buttonStyle(MiniStyle(big: true)).modifier(MrRow())
-                (Text(I18n.t("구글(gmail) 계정이 없어도 됩니다.")).bold().foregroundColor(Sem.cur.text) + Text(" " + I18n.t("사용 중인 어떤 이메일로도 가입할 수 있습니다.")) + Text("\n\n")
+                (Text(I18n.t("구글(gmail) 계정이 없어도 됩니다.")).bold() + Text(" " + I18n.t("사용 중인 어떤 이메일로도 가입할 수 있습니다.")) + Text("\n\n")
                  + Text(I18n.t("바다에서는 인터넷이 안 될 때가 있습니다. 그럴 때는 로그인 없이 이 기기에서만 사용하다가 나중에 로그인하셔도 됩니다.")))
-                    .foregroundStyle(Sem.cur.muted).lineSpacing(5)
+                    .font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).lineSpacing(4)   // 옛 .mrnone 왼쪽
                 if let e = err { Text(e).foregroundStyle(.red) }
                 Button(I18n.t("나중에 하기"), action: onLater).buttonStyle(MiniStyle()).frame(maxWidth: .infinity)
             }.padding(20)
