@@ -127,7 +127,7 @@ private fun IntroText(onClose: () -> Unit, onOk: (List<JsonObject>) -> Unit) {
             FLabel("사진")
             FormPhotos(photos, picker) { i -> photos.removeAt(i) }
             FHint()   // 옛 photos 칸 밑 .fhint
-            if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
+            if (busy) Text(t("사진 업로드 중…"), Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)))   /* 옛 .fhint */
             Spacer(Modifier.height(40.dp))
         }
     }

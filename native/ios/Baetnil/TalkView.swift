@@ -585,7 +585,7 @@ private struct TalkWriteView: View {
                     RichEdit(doc: doc, placeholder: I18n.t("내용을 입력해 주세요"), isError: !errDoc.isEmpty,
                              extra: st.boat != nil ? AnyView(Button(I18n.t("+ 내 배 정비 기록 추가")) { picking = true }.buttonStyle(.mr).font(.bt(size: 14))) : nil)
                     if !errDoc.isEmpty { Text(errDoc).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
-                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 7) /* 옛 .fhint */ }
                     Spacer().frame(height: 30)
                 }.padding(.horizontal, 16).padding(.vertical, 12)
             }

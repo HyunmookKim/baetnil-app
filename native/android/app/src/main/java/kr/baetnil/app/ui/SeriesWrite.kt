@@ -119,7 +119,7 @@ fun SeriesWrite(x: JsonObject?, rows: List<JsonObject>, onClose: () -> Unit, onS
             FLabel("본문")
             RichEdit(doc, t("본문"), isError = err.containsKey("doc"))
             err["doc"]?.let { Text(it, color = sem.red, fontSize = 13.sp) }
-            if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
+            if (busy) Text(t("사진 업로드 중…"), Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)))   /* 옛 .fhint */
             Spacer(Modifier.height(30.dp))
         }
     }

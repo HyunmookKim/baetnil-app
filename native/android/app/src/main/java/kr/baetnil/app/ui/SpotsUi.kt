@@ -683,7 +683,7 @@ private fun SpotComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
             FLabel("사진")
             FormPhotos(shots, pk, canAdd = shots.size < Berth.CMT_PH_MAX) { i -> shots = shots.filterIndexed { j, _ -> j != i } }
             FHint()   // 옛 photos 칸 밑 .fhint
-            if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
+            if (busy) Text(t("사진 업로드 중…"), Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)))   /* 옛 .fhint */
         }
     }
 }
@@ -996,7 +996,7 @@ private fun SpotWrite(s: JsonObject?, onClose: () -> Unit, onSaved: (JsonObject)
                         }
                     }
                 } else Text(t("사진은 올린 분과 운영자만 변경할 수 있습니다."), Modifier.padding(top = 8.dp), fontSize = 11.sp, color = OldColor.of(0x7B8794, lk))   // 옛 .mrm #7b8794
-                if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
+                if (busy) Text(t("사진 업로드 중…"), Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)))   /* 옛 .fhint */
                 Spacer(Modifier.height(30.dp))
             }
         }

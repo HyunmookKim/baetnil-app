@@ -638,7 +638,7 @@ private struct BerthCmtForm: View {
                     FLabel(text: "사진").padding(.bottom, 5)
                     FormPhotos(list: shots, canAdd: shots.count < Berth.CMT_PH_MAX, onFiles: { take($0) }, onDel: { i in if shots.indices.contains(i) { shots.remove(at: i) } })
                     FHint()   // 옛 photos 칸 밑 .fhint
-                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 7) /* 옛 .fhint */ }
                 }.padding(.horizontal, 16).padding(.vertical, 12)
             }
             .onChange(of: text) { _ in err = "" }
@@ -953,7 +953,7 @@ private struct BerthWriteView: View {
                     } else {
                         Text(I18n.t("사진은 올린 분과 운영자만 변경할 수 있습니다.")).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).padding(.top, 8)   // 옛 .mrm #7b8794
                     }
-                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 7) /* 옛 .fhint */ }
                     Spacer().frame(height: 30)
                 }.padding(.horizontal, 16).padding(.top, 8)
             }

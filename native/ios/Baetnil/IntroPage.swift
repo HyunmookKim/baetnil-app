@@ -135,7 +135,7 @@ private struct IntroPageText: View {
                     FLabel(text: "사진").padding(.bottom, 5)
                     FormPhotos(list: photos, onFiles: { files in resizeEach(files) { photos.append($0) } }, onDel: { i in if photos.indices.contains(i) { photos.remove(at: i) } })
                     FHint()   // 옛 photos 칸 밑 .fhint
-                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 7) /* 옛 .fhint */ }
                 }.padding(.horizontal, 16).padding(.vertical, 12)
             }
             .navigationTitle(I18n.t("글"))

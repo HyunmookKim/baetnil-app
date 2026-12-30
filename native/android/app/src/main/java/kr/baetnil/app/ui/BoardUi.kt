@@ -280,7 +280,7 @@ private fun PostWrite(b: JsonObject, id: String?, onClose: () -> Unit, onSaved: 
             Spacer(Modifier.height(13.dp))
             FormPick("외부 공개", listOf(Opt("0", "배 안에서만", "구성원만 볼 수 있습니다"),
                 Opt("1", "공개", "배 소개 페이지에 실립니다 (게시판 공개가 켜져 있을 때)")), pub) { pub = it }
-            if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
+            if (busy) Text(t("사진 업로드 중…"), Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)))   /* 옛 .fhint */
             Spacer(Modifier.height(40.dp))
         }
     }

@@ -47,7 +47,7 @@ struct PostWrite: View {
             FLabel(text: "내용").padding(.bottom, 5)
             RichEdit(doc: doc, placeholder: I18n.t("내용을 입력해 주세요")).padding(.bottom, 13)
             FormPick(label: "외부 공개", opts: Self.PUBS, cur: pub) { pub = $0 }
-            if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+            if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 7) /* 옛 .fhint */ }
             Spacer().frame(height: 40)
         }
     }

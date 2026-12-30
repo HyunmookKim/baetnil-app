@@ -532,7 +532,7 @@ private struct MarketWriteView: View {
                     field("연락", "예: 010-0000-0000 / 게시판 쪽지", $contact)
                     FField(label: "설명", v: $note, ph: "상태·수리 이력·구성품 등을 입력해 주세요", multi: true, rows: 5).padding(.top, 9)   // 옛 .frow
                     Button(I18n.tsub("+ 사진 추가 ({n}장)", ["n": photos.count])) { photoMenu = true }.buttonStyle(FChipStyle(look: Store.shared.theme)).padding(.bottom, 8)   // 옛 .fchip
-                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+                    if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 7) /* 옛 .fhint */ }
                     MarketSafety()
                     Spacer().frame(height: 30)
                 }.padding(.horizontal, 16)

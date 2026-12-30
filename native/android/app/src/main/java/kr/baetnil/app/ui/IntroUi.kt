@@ -125,7 +125,7 @@ private fun IntroWrite(b: JsonObject, intro: List<JsonObject>, onClose: () -> Un
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
             FLabel("내용")
             RichEdit(doc, t("배 소개, 연혁, 자랑거리를 자유롭게 쓰세요"))
-            if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
+            if (busy) Text(t("사진 업로드 중…"), Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)))   /* 옛 .fhint */
         }
     }
 }

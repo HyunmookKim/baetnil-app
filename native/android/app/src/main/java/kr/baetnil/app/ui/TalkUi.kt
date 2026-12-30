@@ -634,7 +634,7 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
             RichEdit(doc, t("내용을 입력해 주세요"), isError = errDoc.isNotEmpty(),
                 extra = if (boat != null) ({ PlainButton({ picking = true }) { Text(t("+ 내 배 정비 기록 추가"), fontSize = 14.sp) } }) else null)
             if (errDoc.isNotEmpty()) Text(errDoc, color = sem.red, fontSize = 13.sp)
-            if (busy) Text(t("사진 업로드 중…"), fontSize = 13.sp, color = sem.muted)
+            if (busy) Text(t("사진 업로드 중…"), Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)))   /* 옛 .fhint */
             Spacer(Modifier.height(30.dp))
         }
     }
