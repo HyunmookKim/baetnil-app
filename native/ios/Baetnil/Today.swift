@@ -361,7 +361,7 @@ private struct IntroCards: View {
         let ja = I18n.lang() == "ja"
         VStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(I18n.t("어느 쪽에 해당하시나요?")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
+                Text(I18n.t("어느 쪽에 해당하시나요?")).font(.bt(size: 12.5)).tracking(0.25).foregroundStyle(OldColor.of(0x8FB6D2, Store.shared.theme)).padding(.bottom, -2)   // 옛 .introq
                 HStack(spacing: 8) {
                     ForEach([("own", "배가 있습니다"), ("crew", "타기만 합니다")], id: \.0) { k, label in
                         if (k == "own") == own {
@@ -371,18 +371,19 @@ private struct IntroCards: View {
                         }
                     }
                 }
-                Text(I18n.t("아무것도 저장하지 않습니다. 언제든 바꿔 보실 수 있습니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
+                Text(I18n.t("아무것도 저장하지 않습니다. 언제든 바꿔 보실 수 있습니다.")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme))   // 옛 .hmute
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))
             VStack(alignment: .leading, spacing: 6) {
                 Text(I18n.t(!own ? "배가 없어도" : ja ? "출항 전 점검부터 정비와 항해까지" : "배 한 척의 기록을 한 곳에")).font(.bt(size: 18, weight: .medium)) // 옛 .hct b{font-weight:500}
-                if own { Text(I18n.t(ja ? "출항 전 점검은 법으로 정해진 의무입니다." : "정비수첩이 중심입니다.")) }
+                if own { Text(I18n.t(ja ? "출항 전 점검은 법으로 정해진 의무입니다." : "정비수첩이 중심입니다.")).font(.bt(size: 13.5)).foregroundStyle(OldColor.of(0xD6E2EC, Store.shared.theme)).padding(.bottom, 6) }   // 옛 .introsay
                 ForEach(!own ? INTRO_OPEN : ja ? INTRO_OWN_JA : INTRO_OWN, id: \.0) { k, v in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(I18n.t(k)).font(.bt(size: 15, weight: .bold)).foregroundStyle(Sem.cur.accent)
-                        Text(I18n.t(v)).font(.bt(size: 14)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
-                    }.padding(.vertical, 4)
+                        // 옛 .introl — b{13.5 · 700 · #9ed3f5} · span{12.5 · #8AA0B4} · padding 7 0
+                        Text(I18n.t(k)).font(.bt(size: 13.5, weight: .bold)).foregroundStyle(OldColor.of(0x9ED3F5, Store.shared.theme))
+                        Text(I18n.t(v)).font(.bt(size: 12.5)).lineSpacing(3).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
+                    }.padding(.vertical, 7)
                 }
                 if own {
                     Button(action: newBoat) { Text(I18n.t("배 등록하기")).frame(maxWidth: .infinity) }.buttonStyle(.ok).padding(.top, 8)
@@ -390,7 +391,7 @@ private struct IntroCards: View {
                     Button(action: community) { Text(I18n.t("커뮤니티 둘러보기")).frame(maxWidth: .infinity) }.buttonStyle(.mr).padding(.top, 8)
                 }
                 Text(I18n.t(!own ? "여기까지는 배가 없어도 바로 사용할 수 있습니다." : ja ? "기록은 이 기기에 저장되고, 파일로도 저장할 수 있습니다." : "등록하면 그 배 기준으로 날씨·물때·정비가 맞춰집니다."))
-                    .font(.bt(size: 14)).foregroundStyle(Sem.cur.muted).padding(.top, 4)
+                    .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 8)   // 옛 .hmute
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 18).fill(Sem.cur.glass))

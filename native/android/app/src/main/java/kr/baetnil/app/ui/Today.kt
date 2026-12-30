@@ -265,7 +265,7 @@ private fun IntroCards(side: String, setSide: (String) -> Unit, onNewBoat: () ->
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) {
             Column(Modifier.padding(18.dp)) {
-                Text(t("어느 쪽에 해당하시나요?"), color = sem.muted, fontSize = 14.sp)
+                Text(t("어느 쪽에 해당하시나요?"), color = OldColor.of(0x8FB6D2, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, letterSpacing = 0.25.sp)   // 옛 .introq
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((k, label) in listOf("own" to "배가 있습니다", "crew" to "타기만 합니다")) {
@@ -275,19 +275,20 @@ private fun IntroCards(side: String, setSide: (String) -> Unit, onNewBoat: () ->
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text(t("아무것도 저장하지 않습니다. 언제든 바꿔 보실 수 있습니다."), color = sem.muted, fontSize = 14.sp)
+                Text(t("아무것도 저장하지 않습니다. 언제든 바꿔 보실 수 있습니다."), color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)), fontSize = 12.sp)   // 옛 .hmute
             }
         }
         Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) {
             Column(Modifier.padding(18.dp)) {
                 Text(t(if (!own) "배가 없어도" else if (ja) "출항 전 점검부터 정비와 항해까지" else "배 한 척의 기록을 한 곳에"), fontWeight = FontWeight.Medium, fontSize = 18.sp) // 옛 .hct b{font-weight:500}
-                if (own) { Spacer(Modifier.height(4.dp)); Text(t(if (ja) "출항 전 점검은 법으로 정해진 의무입니다." else "정비수첩이 중심입니다.")) }
+                if (own) { Spacer(Modifier.height(4.dp)); Text(t(if (ja) "출항 전 점검은 법으로 정해진 의무입니다." else "정비수첩이 중심입니다."), fontSize = 13.5.sp, lineHeight = 20.sp, color = OldColor.of(0xD6E2EC, lookOf(Store.theme.collectAsState().value))) }   // 옛 .introsay
                 Spacer(Modifier.height(6.dp))
                 for ((k, v) in if (!own) INTRO_OPEN else if (ja) INTRO_OWN_JA else INTRO_OWN) {
-                    Row(Modifier.padding(vertical = 6.dp)) {
-                        Text(t(k), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    // 옛 .introl — b{13.5 · 700 · #9ed3f5} · span{12.5 · #8AA0B4} · padding 7 0
+                    Row(Modifier.padding(vertical = 7.dp)) {
+                        Text(t(k), color = OldColor.of(0x9ED3F5, lookOf(Store.theme.collectAsState().value)), fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
                         Spacer(Modifier.width(10.dp))
-                        Text(t(v), color = sem.muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text(t(v), color = OldColor.of(0x8AA0B4, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, lineHeight = 19.4.sp, modifier = Modifier.weight(1f))
                     }
                 }
                 Spacer(Modifier.height(10.dp))
@@ -295,7 +296,7 @@ private fun IntroCards(side: String, setSide: (String) -> Unit, onNewBoat: () ->
                 else PlainButton(onCommunity, Modifier.fillMaxWidth()) { Text(t("커뮤니티 둘러보기")) }
                 Spacer(Modifier.height(8.dp))
                 Text(t(if (!own) "여기까지는 배가 없어도 바로 사용할 수 있습니다." else if (ja) "기록은 이 기기에 저장되고, 파일로도 저장할 수 있습니다." else "등록하면 그 배 기준으로 날씨·물때·정비가 맞춰집니다."),
-                    color = sem.muted, fontSize = 14.sp)
+                    color = OldColor.of(0x6E8497, lookOf(Store.theme.collectAsState().value)), fontSize = 12.sp)   // 옛 .hmute
             }
         }
     }
