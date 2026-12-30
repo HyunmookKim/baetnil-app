@@ -138,7 +138,8 @@ struct AuthFlowView: View {
 private struct Note: View {
     let s: String
     var size: CGFloat = 15
-    var body: some View { Text(s).font(.bt(size: size)).foregroundStyle(Sem.cur.muted).lineSpacing(5) }
+    // ★ 옛 마지막 규칙은 크기 하나 — 12.5px #7C93A8 · 줄 1.7 (size 는 예전 부르는 곳 그대로 두려고 남김)
+    var body: some View { Text(s).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading) }
 }
 
 // 옛 .suf — 이름표 위, 칸 아래. 잘못된 것은 그 칸 바로 밑에 빨간 줄로 (옛 fieldErr)
@@ -184,7 +185,7 @@ private struct AcctLoginView: View {
                     LoginBtn(apple: true, act: onApple).modifier(MrRow())
                     LoginBtn(apple: false, act: onGoogle).modifier(MrRow())
                     ConsentLine(onLegal: onLegal)
-                    Text(I18n.t("또는 이메일로")).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity)
+                    Text(I18n.t("또는 이메일로")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).frame(maxWidth: .infinity).padding(.vertical, 6)   // 옛 .mrnone 가운데 (padding 6 0)
                     SuField(label: I18n.t("이메일"), v: $em, ph: "name@example.com", mail: true)
                     SuField(label: I18n.t("비밀번호"), v: $pw, ph: I18n.t("6자 이상"), secret: true)
                     Button(action: onEmail) { Text(I18n.t("로그인")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.ok)
@@ -214,7 +215,7 @@ private struct AcctLoginView: View {
 private struct ConsentLine: View {
     let onLegal: (String) -> Void
     var body: some View {
-        Text(line()).font(.bt(size: 15)).foregroundStyle(Sem.cur.muted).lineSpacing(5)
+        Text(line()).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).lineSpacing(4)   // 옛 .mrnone 왼쪽
             .environment(\.openURL, OpenURLAction { u in
                 onLegal(u.host ?? "terms")
                 return .handled
@@ -390,7 +391,7 @@ private struct SignupView: View {
                     Button(action: { doSignup() }) { Text(I18n.t("가입하기")).frame(maxWidth: .infinity, minHeight: 46) }.buttonStyle(.ok)
                     if !msg.isEmpty { Note(s: I18n.t(msg), size: 14) }
                     HStack(spacing: 6) {
-                        Text(I18n.t("이미 계정이 있으신가요?")).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                        Text(I18n.t("이미 계정이 있으신가요?")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, Store.shared.theme))   // 옛 .mrm
                         Button(I18n.t("로그인"), action: onCancel).buttonStyle(MiniStyle(blu: true))
                     }.frame(maxWidth: .infinity).padding(.top, 6)
                     Spacer().frame(height: 24)

@@ -34,6 +34,7 @@ import kr.baetnil.app.Auth
 import kr.baetnil.app.I18n
 import kr.baetnil.app.Loc
 import kr.baetnil.app.t
+import kr.baetnil.app.data.Store
 
 // ★ 옛 authMsg 그대로 — 파이어베이스 오류 이름(ERROR_INVALID_EMAIL …)을 옛 앱의 code(invalid-email …) 꼴로 맞춰 본다.
 //   알 수 없는 오류는 원인을 알 수 있게 코드를 함께 보여 준다. 문의를 받을 때도 이 코드가 있어야 원인을 찾을 수 있다.
@@ -130,8 +131,9 @@ fun AuthFlow(start: String, onDone: () -> Unit, onExit: (() -> Unit)? = null) {
 
 // 옛 .mrnone — 흐린 글씨 · 줄 사이 넓게
 @Composable
-private fun Note(s: String, size: Int = 15) {
-    Text(s, color = LocalSem.current.muted, fontSize = size.sp, lineHeight = (size * 1.6).sp)
+private fun Note(s: String, @Suppress("UNUSED_PARAMETER") size: Int = 15) {
+    // ★ 옛 마지막 규칙은 크기 하나 — .mrnone 12.5px #7C93A8 · 줄 1.7 (size 는 예전 부르는 곳 그대로 두려고 남김)
+    Text(s, Modifier.fillMaxWidth(), color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, lineHeight = 21.25.sp)
 }
 
 // ★ 옛 openAccount — 로그인하지 않은 사람 (로그인 화면에는 로그인만 두고, 회원가입은 따로 연다 — 5.15)
@@ -147,7 +149,7 @@ private fun AcctLogin(em: String, setEm: (String) -> Unit, pw: String, setPw: (S
         MrRow { LoginBtn(apple = false, onClick = onGoogle) }
         MrRow { LoginBtn(apple = true, onClick = onApple) }
         ConsentLine(onLegal)
-        Text(t("또는 이메일로"), Modifier.fillMaxWidth(), color = sem.muted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(t("또는 이메일로"), Modifier.fillMaxWidth().padding(vertical = 6.dp), color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         SuField(t("이메일"), em, setEm, "name@example.com", kind = KeyboardType.Email)
         SuField(t("비밀번호"), pw, setPw, t("6자 이상"), secret = true)
         OkButton(onEmail, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("로그인"), fontWeight = FontWeight.SemiBold) }
@@ -169,7 +171,7 @@ private fun ConsentLine(onLegal: (String) -> Unit) {
     val keys = Regex("\\{(terms|privacy)\\}").findAll(raw).map { it.groupValues[1] }.toList()
     FlowRow(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         parts.forEachIndexed { i, p ->
-            p.split(" ").filter { it.isNotEmpty() }.forEach { w -> Text(w, color = LocalSem.current.muted, modifier = Modifier.align(Alignment.CenterVertically)) }
+            p.split(" ").filter { it.isNotEmpty() }.forEach { w -> Text(w, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, modifier = Modifier.align(Alignment.CenterVertically)) }
             keys.getOrNull(i)?.let { k -> MiniBtn(t(if (k == "terms") "이용약관" else "개인정보처리방침"), blu = true) { onLegal(k) } }
         }
     }
@@ -308,7 +310,7 @@ private fun SignupScreen(su: SuVals, onCancel: () -> Unit, regate: () -> Unit, o
         OkButton({ doSignup() }, Modifier.fillMaxWidth().heightIn(min = 46.dp)) { Text(t("가입하기"), fontWeight = FontWeight.SemiBold) }
         if (msg.isNotEmpty()) Note(t(msg), 14)
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text(t("이미 계정이 있으신가요?"), color = LocalSem.current.muted, fontSize = 13.sp)
+            Text(t("이미 계정이 있으신가요?"), color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)), fontSize = 12.sp)   // 옛 .mrm
             Spacer(Modifier.width(6.dp))
             MiniBtn(t("로그인"), blu = true, onClick = onCancel)
         }
