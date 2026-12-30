@@ -77,13 +77,16 @@ struct AdminScreen: View {
 private struct ALbl: View {
     let s: String
     var body: some View {
-        Text(s).font(.bt(size: 12.5, weight: .bold)).foregroundStyle(Sem.cur.muted)
-            .padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 6)
+        // 옛 .ghead(마지막 규칙) — 위 30 · 밑 8 · 밑줄 var(--bd2) · b{11.5 700 #8FA6BA .04em}
+        Text(s).font(.bt(size: 11.5, weight: .bold)).tracking(0.46).foregroundStyle(OldColor.of(0x8FA6BA, Store.shared.theme))
+            .padding(.horizontal, 2).padding(.top, 30).padding(.bottom, 8).frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x132433, Store.shared.theme)).frame(height: 1) }
+            .padding(.horizontal, 16).padding(.bottom, 2)
     }
 }
 private struct ANote: View {
     let s: String
-    var body: some View { Text(s).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 16).padding(.vertical, 8) }
+    var body: some View { ONone(s: s, left: true).padding(.horizontal, 16) }   // 옛 .mrnone 왼쪽
 }
 private struct ASub: View {
     let s: String
@@ -672,17 +675,15 @@ private struct PersonBody: View {
         let name = u?.s("name") ?? ""
         let owner = isOwner(a)
         let canAppoint = News.shared.isAdmin("admin") && !owner
-        HStack {
-            Text(I18n.t("성함")).foregroundStyle(Sem.cur.muted).frame(width: 90, alignment: .leading)
-            Text(name.isEmpty ? I18n.t("(이름 없음)") : name).fontWeight(.bold)
-            Spacer()
-        }.padding(.horizontal, 16).padding(.vertical, 10)
+        // 옛 .mrrow — .mrlbl 성함 · b.mrv
+        MrRowV(label: I18n.t("성함"), look: Store.shared.theme) {
+            Text(name.isEmpty ? I18n.t("(이름 없음)") : name).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
+        } under: { EmptyView() }.padding(.horizontal, 16)
         // ★ 이메일은 보여 주지 않는다. 앱 명부에 담지도 않는다 — 목적에 필요한 최소한만 다룬다
-        HStack {
-            Text(I18n.t("회원번호")).foregroundStyle(Sem.cur.muted).frame(width: 90, alignment: .leading)
-            Text(uid).font(.bt(size: 13)).textSelection(.enabled)
-            Spacer()
-        }.padding(.horizontal, 16).padding(.vertical, 10)
+        // 옛 .mrrow — .mrlbl 회원번호 · .mrm
+        MrRowV(label: I18n.t("회원번호"), look: Store.shared.theme) {
+            Text(uid).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, Store.shared.theme)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+        } under: { EmptyView() }.padding(.horizontal, 16)
         ALbl(s: I18n.t("운영자 권한"))
         if owner { ANote(s: I18n.t("최고 관리자입니다.") + " " + I18n.t("앱 소유자이므로 앱에서 권한을 변경하거나 지정을 해제할 수 없습니다.")) }
         else if canAppoint {
@@ -694,23 +695,22 @@ private struct PersonBody: View {
         if a != nil && canAppoint {
             HStack {
                 Spacer()
-                Button(I18n.t("운영자 지정 해제"), role: .destructive) { personRemove(uid, name, a, again) }.buttonStyle(.mr)
+                Button(I18n.t("운영자 지정 해제")) { personRemove(uid, name, a, again) }.buttonStyle(.warn)   // 옛 .mrbtn.warn
             }.padding(.horizontal, 16).padding(.vertical, 8)
         }
         if News.shared.isAdmin("userBan") && !owner {
             ALbl(s: I18n.t("글쓰기 차단"))
-            HStack {
-                Text(I18n.t("글쓰기")).foregroundStyle(Sem.cur.muted).frame(width: 90, alignment: .leading)
-                Text(ban != nil ? I18n.t("차단되어 있습니다") : I18n.t("쓸 수 있습니다")).fontWeight(.bold)
-                Spacer()
-                if ban != nil { Button(I18n.t("차단 해제")) { personUnban(uid, again) }.buttonStyle(.mr) }
+            // 옛 .mrrow — .mrlbl 글쓰기 · b.mrv · .minib.grn 차단 해제 / .minib.red 차단
+            MrRowV(label: I18n.t("글쓰기"), look: Store.shared.theme) {
+                Text(ban != nil ? I18n.t("차단되어 있습니다") : I18n.t("쓸 수 있습니다")).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
+                if ban != nil { Button(I18n.t("차단 해제")) { personUnban(uid, again) }.buttonStyle(MiniStyle(grn: true)) }
                 else {
-                    Button(I18n.t("차단"), role: .destructive) {
+                    Button(I18n.t("차단")) {
                         let w = banGuard(uid, a)
                         if !w.isEmpty { Say.tell(I18n.t(w)) } else { askBan() }
-                    }.buttonStyle(.mr)
+                    }.buttonStyle(MiniStyle(red: true))
                 }
-            }.padding(.horizontal, 16).padding(.vertical, 8)
+            } under: { EmptyView() }.padding(.horizontal, 16)
             if let w = ban?.s("why"), !w.isEmpty { ANote(s: I18n.t("사유") + ": " + w) }
         }
     }

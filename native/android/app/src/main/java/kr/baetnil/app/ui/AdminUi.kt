@@ -96,10 +96,16 @@ private fun <T> Load(load: suspend () -> T, body: @Composable (T) -> Unit) {
     }
 }
 @Composable
-private fun ALbl(s: String) = Text(s, Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 6.dp),
-    fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = LocalSem.current.muted)
+private fun ALbl(s: String) {
+    // 옛 .ghead(마지막 규칙) — 위 30 · 밑 8 · 밑줄 var(--bd2) · b{11.5 700 #8FA6BA .04em}
+    val lk = lookOf(Store.theme.collectAsState().value)
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 30.dp, bottom = 2.dp)) {
+        Text(s, Modifier.padding(start = 2.dp, bottom = 8.dp), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.46.sp, color = OldColor.of(0x8FA6BA, lk))
+        HorizontalDivider(color = OldColor.of(0x132433, lk))
+    }
+}
 @Composable
-private fun ANote(s: String) = Text(s, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), fontSize = 13.sp, color = LocalSem.current.muted)
+private fun ANote(s: String) = Box(Modifier.padding(horizontal = 16.dp)) { NoneText(s, left = true) }   // 옛 .mrnone 왼쪽
 // 한 줄 (옛 앱 .fleet)
 @Composable
 private fun ARow(onClick: (() -> Unit)? = null, body: @Composable ColumnScope.() -> Unit) {
@@ -495,15 +501,11 @@ private fun PersonBody(uid: String, u: JsonObject?, a: JsonObject?, ban: JsonObj
     val canAppoint = News.isAdmin("admin") && !owner
     val perms = a?.get("perms") as? JsonObject
     var banAsk by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Text(t("성함"), Modifier.width(90.dp), color = LocalSem.current.muted)
-        Text(name.ifEmpty { t("(이름 없음)") }, fontWeight = FontWeight.Bold)
-    }
+    // 옛 .mrrow — .mrlbl 성함 · b.mrv
+    Box(Modifier.padding(horizontal = 16.dp)) { MrRow(t("성함")) { Text(name.ifEmpty { t("(이름 없음)") }, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value))) } }
     // ★ 이메일은 보여 주지 않는다. 앱 명부에 담지도 않는다 — 목적에 필요한 최소한만 다룬다
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Text(t("회원번호"), Modifier.width(90.dp), color = LocalSem.current.muted)
-        SelectionContainer { Text(uid, fontSize = 13.sp) }
-    }
+    // 옛 .mrrow — .mrlbl 회원번호 · .mrm
+    Box(Modifier.padding(horizontal = 16.dp)) { MrRow(t("회원번호")) { SelectionContainer(Modifier.weight(1f)) { Text(uid, fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value))) } } }
     ALbl(t("운영자 권한"))
     when {
         owner -> ANote(t("최고 관리자입니다.") + " " + t("앱 소유자이므로 앱에서 권한을 변경하거나 지정을 해제할 수 없습니다."))
@@ -519,19 +521,19 @@ private fun PersonBody(uid: String, u: JsonObject?, a: JsonObject?, ban: JsonObj
         else -> ANote((if (a != null) t("운영자입니다.") else t("운영자가 아닙니다.")) + " " + t("권한을 바꾸려면 운영자 지정 권한이 필요합니다."))
     }
     if (a != null && canAppoint) Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.CenterEnd) {
-        PlainButton({ personRemove(uid, name, a, again) }) { Text(t("운영자 지정 해제"), color = LocalSem.current.red) }
+        WarnButton({ personRemove(uid, name, a, again) }) { Text(t("운영자 지정 해제")) }   // 옛 .mrbtn.warn
     }
     if (News.isAdmin("userBan") && !owner) {
         ALbl(t("글쓰기 차단"))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(t("글쓰기"), Modifier.width(90.dp), color = LocalSem.current.muted)
-            Text(if (ban != null) t("차단되어 있습니다") else t("쓸 수 있습니다"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-            if (ban != null) PlainButton({ personUnban(uid, again) }) { Text(t("차단 해제"), color = LocalSem.current.green) }
-            else PlainButton({
+        // 옛 .mrrow — .mrlbl 글쓰기 · b.mrv · .minib.grn 차단 해제 / .minib.red 차단
+        Box(Modifier.padding(horizontal = 16.dp)) { MrRow(t("글쓰기")) {
+            Text(if (ban != null) t("차단되어 있습니다") else t("쓸 수 있습니다"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
+            if (ban != null) MiniBtn(t("차단 해제"), grn = true) { personUnban(uid, again) }
+            else MiniBtn(t("차단"), red = true) {
                 val why = banGuard(uid, a)
                 if (why.isNotEmpty()) Say.tell(t(why)) else banAsk = true
-            }) { Text(t("차단"), color = LocalSem.current.red) }
-        }
+            }
+        } }
         ban?.s("why")?.takeIf { it.isNotEmpty() }?.let { ANote(t("사유") + ": " + it) }
     }
     if (banAsk) {
