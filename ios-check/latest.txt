@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #786
+워크플로: iOS build check (ios-check) #787
 결과: cancelled
-커밋: ab64b61 새 앱(아이폰): 날씨 고른 시각 머리 — $0 안 쓰는 .map 닫힘 빌드 오류 고침(selHead), 같은 실수 검사 추가
-시작: 2026-12-29T23:00:30Z · 끝: 2026-12-29T23:01:00Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52632583691
+커밋: 2586dce 두 앱 첫 화면 소개 카드 글자를 옛 .introq · .introsay · .introl · .hmute 대로
+시작: 2026-12-30T00:46:04Z · 끝: 2026-12-30T00:46:28Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52648648085
 
 ── 작업: build → cancelled
 

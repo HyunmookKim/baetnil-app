@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #787
+결과: cancelled
+커밋: 2586dce 두 앱 첫 화면 소개 카드 글자를 옛 .introq · .introsay · .introl · .hmute 대로
+시작: 2026-12-30T00:46:04Z · 끝: 2026-12-30T00:46:28Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52648648085
+
+── 작업: build → cancelled
+
