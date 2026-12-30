@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #787
-결과: cancelled
-커밋: 2586dce 두 앱 첫 화면 소개 카드 글자를 옛 .introq · .introsay · .introl · .hmute 대로
-시작: 2026-12-30T00:46:04Z · 끝: 2026-12-30T00:46:28Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52648648085
+워크플로: iOS build check (ios-check) #788
+결과: failure
+커밋: 1da0469 두 앱 계정 삭제 화면 줄을 옛 .mrrow(.mrlbl · .mrm · b.mrv) · .mrnone 대로
+시작: 2026-12-30T01:29:09Z · 끝: 2026-12-30T01:44:11Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52654878545
 
 ── 작업: build → cancelled
 
