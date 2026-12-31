@@ -1,0 +1,21 @@
+워크플로: iOS build check (ios-check) #795
+결과: cancelled
+커밋: b0590b0 두 앱 도착 날짜 줄 · 수리 목록 빈 줄을 옛 .mrrow · .mrnone 대로
+시작: 2026-12-31T02:36:22Z · 끝: 2026-12-31T02:37:04Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52887539619
+
+── 작업: build → cancelled
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → success
+  5. npm install → success
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → success
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → success
+  8. cap sync ios → cancelled
+  9. pod install → skipped
+  10. build (no signing) → skipped
+  11. done → skipped
+  21. Post setup node → skipped
+  22. Post checkout → success
+  23. Complete job → success
