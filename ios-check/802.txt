@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #802
+결과: cancelled
+커밋: e57551b 두 앱 체크리스트를 옛 renderCheck 대로 마저 맞춤 (칩 개수 흐림 .55/.8 · 담당 .chip.whochip …
+시작: 2026-12-31T05:38:10Z · 끝: 2026-12-31T05:38:25Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52909916090
+
+── 작업: build → cancelled
+
