@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #794
+결과: cancelled
+커밋: 4d33926 두 앱 「배를 등록해야 사용할 수 있습니다」 안내를 옛 .mrnone(12.5 · 위 26) 대로
+시작: 2026-12-31T02:08:03Z · 끝: 2026-12-31T02:08:30Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52883911580
+
+── 작업: build → cancelled
+
