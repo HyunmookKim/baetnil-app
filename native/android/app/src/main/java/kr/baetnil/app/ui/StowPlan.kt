@@ -881,19 +881,20 @@ internal fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<J
         it.s("parentId")?.let { pid -> items.firstOrNull { x -> x.s("id") == pid }?.let { b -> p += " › 📦 " + (b.s("name") ?: "") } }
         return p
     }
-    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxWidth().fillMaxHeight(0.86f), shape = RoundedCornerShape(16.dp)) {
-            Column(Modifier.padding(16.dp)) {
-                // 옛 #panel .ph — [←](상자 안일 때만) · .pz(10.5px 600 .12em #93AABD) · .pl(19px 500 var(--th)) · .x(20px #B8CADA, 44×44) · 아래 선 .06
-                Row(Modifier.padding(top = 2.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // ★ 옛 #panel 은 마지막 판에서 창이 아니라 「화면」 이다 (SCREEN_IDS · screenPush): 머리줄 이름 = 열 때의 .pl 글
+    //   (칸 이름, 상자로 바로 열면 「📦 상자」 — 그 뒤 상자로 들어가도 그대로), 머리줄 ← 로 닫는다 (body.panelfull)
+    val title = remember { if (box != null) "📦 " + (box.s("name") ?: "") else t(l.s("label") ?: "") }
+    FullPane(title, onClose) {
+            Column(Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, top = 14.dp)) {   // 옛 #panel 안 여백 14px 20px
+                // 옛 #panel .ph — [←](상자 안일 때만) · .pz(10.5px 600 .12em #9DB3C6) · .x(20px #B8CADA, 44×44) · 아래 선 .06
+                //   화면으로 열리면(body.panelfull) .pl 은 머리줄 이름으로 올라가 여기서는 감추고, 위 여백은 0
+                Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (box != null) Box(Modifier.clickable { StowMv.inBox.value = null; open = null }.padding(horizontal = 9.dp, vertical = 3.dp)) {
                         Text("←", fontSize = px(20f), color = OldColor.of(0xB8CADA, look))
                     }
                     Column(Modifier.weight(1f)) {
                         Text(if (box != null) zl else t(l.s("zone") ?: "") + " · " + t(if (l.b("deck2")) "2층" else "1층"),
                             color = OldColor.of(0x9DB3C6, look), fontSize = px(10.5f), fontWeight = FontWeight.SemiBold, letterSpacing = 0.12.em)
-                        Text(if (box != null) "📦 " + (box.s("name") ?: "") else t(l.s("label") ?: ""),
-                            fontSize = px(19f), fontWeight = FontWeight.Medium, letterSpacing = (-0.02).em, color = OldColor.of(0xF1F7FC, look))
                     }
                     Box(Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
                         Text("×", fontSize = px(20f), color = OldColor.of(0xB8CADA, look))
@@ -938,7 +939,6 @@ internal fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<J
                     " · " + kr.baetnil.app.I18n.tsub("저장: {how}", mapOf("how" to t("대용량"))),
                     Modifier.padding(top = 6.dp), fontSize = px(11f), color = OldColor.of(0x93AABD, lookOf(Store.theme.value)))   // 옛 .pf 11px #93AABD
             }
-        }
     }
 }
 

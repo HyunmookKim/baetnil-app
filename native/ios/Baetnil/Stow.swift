@@ -150,10 +150,11 @@ struct StowView: View {
             }.modifier(LookRoot(theme: st.theme, size: st.size))
         }
         // 옛 #panel 은 도면 · 목록 어디서나 뜬다 — 목록 화면에서 연 칸 창 (도면 화면은 StowPlan 이 띄운다)
-        .sheet(isPresented: Binding(get: { mv.view != "map" && mv.open != nil && lks.contains { $0.id == mv.open } },
+        // 옛 #panel 은 창이 아니라 화면(screenPush) — 도면 화면과 같이 화면으로 띄운다
+        .fullScreenCover(isPresented: Binding(get: { mv.view != "map" && mv.open != nil && lks.contains { $0.id == mv.open } },
                                     set: { if !$0 { mv.open = nil; mv.inBox = nil } })) {
             if let l = lks.first(where: { $0.id == mv.open }) {
-                LockerPanel(l: l, items: its, lockers: lks, locked: st.locked) { mv.open = nil; mv.inBox = nil }
+                LockerScreen(l: l, items: its, lockers: lks, locked: st.locked, inBox: mv.inBox) { mv.open = nil; mv.inBox = nil }
                     .modifier(LookRoot(theme: st.theme, size: Store.shared.size))
             }
         }

@@ -786,9 +786,11 @@ struct StowPlan: View {
             pic = got; ready = true
             s = 1; tx = 0; ty = 0
         }
-        .sheet(isPresented: Binding(get: { mv.open != nil && lockers.contains { $0.id == mv.open } }, set: { if !$0 { mv.open = nil; mv.inBox = nil } })) {
+        // ★ 옛 #panel 은 마지막 판에서 창이 아니라 「화면」 이다 (SCREEN_IDS · screenPush): 탭 내용 자리에 통째로 들어오고,
+        //   머리줄 이름 = 열 때의 .pl 글(칸 이름, 상자로 바로 열면 「📦 상자」), 머리줄 ← 로 닫는다 (body.panelfull)
+        .fullScreenCover(isPresented: Binding(get: { mv.open != nil && lockers.contains { $0.id == mv.open } }, set: { if !$0 { mv.open = nil; mv.inBox = nil } })) {
             if let l = lockers.first(where: { $0.id == mv.open }) {
-                LockerPanel(l: l, items: items, lockers: lockers, locked: locked) { mv.open = nil; mv.inBox = nil }
+                LockerScreen(l: l, items: items, lockers: lockers, locked: locked, inBox: mv.inBox) { mv.open = nil; mv.inBox = nil }
                     .modifier(LookRoot(theme: store.theme, size: store.size))
             }
         }
@@ -947,6 +949,29 @@ private struct ZoomBtn: View {
 }
 
 // ── 칸 물품 창 — 옛 앱 openLocker · renderPanelItems · openBox
+// 옛 screenPush — 머리줄 이름은 화면이 뜰 때 한 번 정한다(그 뒤 상자로 들어가도 그대로). 머리줄 ← 는 닫기
+struct LockerScreen: View {
+    let l: J, items: [J], lockers: [J], locked: Bool
+    let onClose: () -> Void
+    @State private var title: String
+    init(l: J, items: [J], lockers: [J], locked: Bool, inBox: String?, onClose: @escaping () -> Void) {
+        self.l = l; self.items = items; self.lockers = lockers; self.locked = locked; self.onClose = onClose
+        let bx = inBox.flatMap { b in items.first { $0.id == b } }
+        _title = State(initialValue: bx != nil ? "📦 " + (bx!.s("name") ?? "") : I18n.t(l.s("label") ?? ""))
+    }
+    var body: some View {
+        NavigationStack {
+            LockerPanel(l: l, items: items, lockers: lockers, locked: locked, onClose: onClose)
+                .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Button { onClose() } label: { Image(systemName: "chevron.left") }.accessibilityLabel(I18n.t("뒤로"))
+                    }
+                }
+        }
+    }
+}
+
 struct LockerPanel: View {
     let l: J, items: [J], lockers: [J], locked: Bool
     let onClose: () -> Void
@@ -965,7 +990,8 @@ struct LockerPanel: View {
         let zl = I18n.t(l.s("zone") ?? "") + " · " + I18n.t(l.s("label") ?? "")
         let stray = items.filter { x in guard let k = x.s("lockerId") else { return true }; return !lockers.contains { $0.id == k } }.count
         VStack(alignment: .leading, spacing: 0) {
-            // 옛 #panel .ph — [←](상자 안일 때만) · .pz(10.5px 600 .12em #93AABD) · .pl(19px 500 var(--th)) · .x(20px #B8CADA, 44×44) · 아래 선 .06
+            // 옛 #panel .ph — [←](상자 안일 때만) · .pz(10.5px 600 .12em #9DB3C6) · .x(20px #B8CADA, 44×44) · 아래 선 .06
+            //   화면으로 열리면(body.panelfull) .pl 은 머리줄 이름으로 올라가 여기서는 감추고, 위 여백은 0
             HStack(spacing: 10) {
                 if box != nil {
                     Button { mv.inBox = nil; open = nil } label: {
@@ -975,14 +1001,12 @@ struct LockerPanel: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(box != nil ? zl : I18n.t(l.s("zone") ?? "") + " · " + I18n.t(l.b("deck2") ? "2층" : "1층"))
                         .font(.bt(size: 10.5, weight: .semibold)).tracking(1.26).foregroundStyle(OldColor.of(0x9DB3C6, look))
-                    Text(box != nil ? "📦 " + (box!.s("name") ?? "") : I18n.t(l.s("label") ?? ""))
-                        .font(.bt(size: 19, weight: .medium)).tracking(-0.38).foregroundStyle(OldColor.of(0xF1F7FC, look))
                 }
                 Spacer()
                 Button(action: onClose) {
                     Text("×").font(.bt(size: 20)).foregroundStyle(OldColor.of(0xB8CADA, look)).frame(minWidth: 44, minHeight: 44)
                 }.buttonStyle(.plain)
-            }.padding(.top, 2).padding(.bottom, 12)
+            }.padding(.bottom, 12)
             Rectangle().fill(OldColor.of(0xFFFFFF, 0.06, look)).frame(height: 1)
             if mv.pickOn { Text(I18n.tsub("{n}개 선택", ["n": mv.pickSet.count])).bold().padding(.vertical, 6) }
             List {
@@ -1023,8 +1047,7 @@ struct LockerPanel: View {
                  + " · " + I18n.tsub("저장: {how}", ["how": I18n.t("대용량")]))
                 .font(.bt(size: 11)).foregroundStyle(OldColor.of(0x93AABD, look)).padding(.top, 6)   // 옛 .pf 11px #93AABD
         }
-        .padding(16)
-        .presentationDetents([.fraction(0.86)])
+        .padding(.horizontal, 20).padding(.top, 14)   // 옛 #panel 안 여백 14px 20px
         .onChange(of: items.map(\.id)) { ids in if let b = mv.inBox, !ids.contains(b) { mv.inBox = nil } }
         .onAppear { if freshId == 0 { freshId = Store.newNumId() }; takeReq() }
         .onChange(of: mv.editReq) { _ in takeReq() }
