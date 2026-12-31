@@ -1,8 +1,21 @@
-워크플로: iOS build check (ios-check) #802
+워크플로: iOS build check (ios-check) #803
 결과: cancelled
-커밋: e57551b 두 앱 체크리스트를 옛 renderCheck 대로 마저 맞춤 (칩 개수 흐림 .55/.8 · 담당 .chip.whochip …
-시작: 2026-12-31T05:38:10Z · 끝: 2026-12-31T05:38:25Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52909916090
+커밋: ce93413 두 앱 보관함 물품 추가 칸을 옛 .pform 대로 마저 맞춤 (글자 칸 바탕 검정 .28 · 최소 수량 칸 흰 .05/.0…
+시작: 2026-12-31T06:04:22Z · 끝: 2026-12-31T06:04:39Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52913013169
 
 ── 작업: build → cancelled
-
+  1. Set up job → success
+  2. checkout → success
+  3. select Xcode → success
+  4. setup node → cancelled
+  5. npm install → skipped
+  6. 파이어베이스 설정 파일 놓기 (없으면 컴파일만 보는 빈 틀) → skipped
+  7. 내보내는 화면 파일 만들기 (5.35 — 설명 글·빈칸 빼기, 지금 쓰는 말 사전만 읽기) → skipped
+  8. cap sync ios → skipped
+  9. pod install → skipped
+  10. build (no signing) → skipped
+  11. done → skipped
+  21. Post setup node → skipped
+  22. Post checkout → success
+  23. Complete job → success
