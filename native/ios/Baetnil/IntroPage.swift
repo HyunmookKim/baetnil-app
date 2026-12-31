@@ -26,13 +26,11 @@ struct IntroPage: View {
         let sem = Sem.cur
         return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                Text(I18n.t("글과 사진을 섞어서 쓰시면 됩니다.")).font(.bt(size: 13)).foregroundStyle(sem.muted)
-                if !Pub.pubOn(b, "intro") {
-                    Text(I18n.t("소개 페이지가 꺼져 있어 다른 사람에게 보이지 않습니다.")).font(.bt(size: 13, weight: .bold)).foregroundStyle(sem.muted)
-                }
-                if intro.isEmpty {
-                    Text(I18n.t("아직 아무것도 없습니다")).font(.bt(size: 12)).foregroundStyle(sem.muted).frame(maxWidth: .infinity).padding(.top, 22)
-                }
+                // 옛 .mrnone 왼쪽(12.5 · #7C93A8 · 줄 1.7 · 위 26) — 꺼져 있으면 줄바꿈 뒤 굵게
+                (Text(I18n.t("글과 사진을 섞어서 쓰시면 됩니다."))
+                 + (Pub.pubOn(b, "intro") ? Text("") : Text("\n") + Text(I18n.t("소개 페이지가 꺼져 있어 다른 사람에게 보이지 않습니다.")).fontWeight(.bold)))
+                    .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 16)
+                if intro.isEmpty { ONone(s: I18n.t("아직 아무것도 없습니다")) }   // 옛 .mrnone
                 ForEach(Array(intro.enumerated()), id: \.offset) { i, x in IntroPageRow(b: b, intro: intro, i: i, x: x) }
                 if !st.locked { addRow(b, intro) }
                 Spacer().frame(height: 40)

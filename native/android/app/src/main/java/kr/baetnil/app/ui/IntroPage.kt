@@ -45,10 +45,15 @@ fun IntroPage(boatId: String, onClose: () -> Unit) {
     if (add == "text") { IntroText({ add = "" }) { blocks -> add = ""; save(intro + blocks) }; return }
     FullPane(t("소개 페이지"), onClose) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(t("글과 사진을 섞어서 쓰시면 됩니다."), fontSize = 13.sp, color = sem.muted)
-            if (!Pub.pubOn(b, "intro")) Text(t("소개 페이지가 꺼져 있어 다른 사람에게 보이지 않습니다."), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = sem.muted)
-            if (intro.isEmpty()) Text(t("아직 아무것도 없습니다"), Modifier.fillMaxWidth().padding(top = 22.dp), color = sem.muted, fontSize = 12.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            // 옛 .mrnone 왼쪽(12.5 · #7C93A8 · 줄 1.7 · 위 26) — 꺼져 있으면 줄바꿈 뒤 굵게
+            Text(androidx.compose.ui.text.buildAnnotatedString {
+                append(t("글과 사진을 섞어서 쓰시면 됩니다."))
+                if (!Pub.pubOn(b, "intro")) {
+                    append("\n")
+                    pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(t("소개 페이지가 꺼져 있어 다른 사람에게 보이지 않습니다.")); pop()
+                }
+            }, Modifier.fillMaxWidth().padding(top = 16.dp), fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))
+            if (intro.isEmpty()) NoneText(t("아직 아무것도 없습니다"))   // 옛 .mrnone
             intro.forEachIndexed { i, x ->
                 Column(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp)).padding(8.dp)) {
                     Blocks(listOf(x))

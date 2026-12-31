@@ -40,11 +40,14 @@ fun IntroScreen(boatId: String, onPublish: () -> Unit, onClose: () -> Unit) {
     FullPane(t("배 소개"), onClose) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             // ★ 꼬리표(<b>)가 든 문장은 통째로 사전에 넣는다 (옛 앱 그대로)
-            Text(Rich.safe(t("배를 소개하는 글입니다. <b>글과 사진을 함께 복사해 붙여넣으면 사진도 그 위치에</b> 들어갑니다.")), fontSize = 13.sp, color = sem.muted)
-            Text(Rich.safe(t(if (Pub.pubOn(b, "intro")) "지금은 <b>공개</b> 상태라 배 소개 페이지에 실립니다."
-                else "지금은 <b>꺼져 있어</b> 다른 사람에게 보이지 않습니다. 공개 설정에서 켤 수 있습니다.")), fontSize = 13.sp, color = sem.muted)
-            if (intro.isEmpty()) Text(t("아직 아무것도 없습니다"), Modifier.fillMaxWidth().padding(top = 22.dp), color = sem.muted, fontSize = 12.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            // 옛 .mrnone 왼쪽(12.5 · #7C93A8 · 줄 1.7 · 위 26) — 두 줄을 <br> 로 잇는다
+            Text(androidx.compose.ui.text.buildAnnotatedString {
+                append(Rich.safe(t("배를 소개하는 글입니다. <b>글과 사진을 함께 복사해 붙여넣으면 사진도 그 위치에</b> 들어갑니다.")))
+                append("\n")
+                append(Rich.safe(t(if (Pub.pubOn(b, "intro")) "지금은 <b>공개</b> 상태라 배 소개 페이지에 실립니다."
+                    else "지금은 <b>꺼져 있어</b> 다른 사람에게 보이지 않습니다. 공개 설정에서 켤 수 있습니다.")))
+            }, Modifier.fillMaxWidth().padding(top = 16.dp), fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))
+            if (intro.isEmpty()) NoneText(t("아직 아무것도 없습니다"))   // 옛 .mrnone
             intro.forEachIndexed { i, x ->
                 // 옛 .introrow — 한 조각 + ↑ ↓ 삭제
                 Column(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp)).padding(8.dp)) {
@@ -83,7 +86,7 @@ fun IntroScreen(boatId: String, onPublish: () -> Unit, onClose: () -> Unit) {
             } else {
                 Text(Rich.safe(t("수정하려면 <b>공개(publish)</b> 권한이 있어야 합니다.") + "\n" +
                     t(if (kr.baetnil.app.Auth.user() != null) "등급 설정에서 권한을 켜 주세요." else "먼저 로그인해 주세요. (메뉴 › 로그인)")),
-                    Modifier.fillMaxWidth().padding(top = 22.dp), color = sem.muted, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Modifier.fillMaxWidth().padding(top = 26.dp), color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, lineHeight = 21.25.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)   // 옛 .mrnone
             }
             Spacer(Modifier.height(40.dp))
         }

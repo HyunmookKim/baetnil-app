@@ -26,14 +26,13 @@ struct IntroScreen: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
                         // ★ 꼬리표(<b>)가 든 문장은 통째로 사전에 넣는다 (옛 앱 그대로)
-                        Text(Rich.safe(I18n.t("배를 소개하는 글입니다. <b>글과 사진을 함께 복사해 붙여넣으면 사진도 그 위치에</b> 들어갑니다."), nil))
-                            .font(.bt(size: 13)).foregroundStyle(sem.muted)
-                        Text(Rich.safe(I18n.t(Pub.pubOn(b, "intro") ? "지금은 <b>공개</b> 상태라 배 소개 페이지에 실립니다."
-                                              : "지금은 <b>꺼져 있어</b> 다른 사람에게 보이지 않습니다. 공개 설정에서 켤 수 있습니다."), nil))
-                            .font(.bt(size: 13)).foregroundStyle(sem.muted)
-                        if intro.isEmpty {
-                            Text(I18n.t("아직 아무것도 없습니다")).font(.bt(size: 12)).foregroundStyle(sem.muted).frame(maxWidth: .infinity).padding(.top, 22)
-                        }
+                        // 옛 .mrnone 왼쪽(12.5 · #7C93A8 · 줄 1.7 · 위 26) — 두 줄을 <br> 로 잇는다
+                        (Text(Rich.safe(I18n.t("배를 소개하는 글입니다. <b>글과 사진을 함께 복사해 붙여넣으면 사진도 그 위치에</b> 들어갑니다."), nil))
+                         + Text("\n")
+                         + Text(Rich.safe(I18n.t(Pub.pubOn(b, "intro") ? "지금은 <b>공개</b> 상태라 배 소개 페이지에 실립니다."
+                                              : "지금은 <b>꺼져 있어</b> 다른 사람에게 보이지 않습니다. 공개 설정에서 켤 수 있습니다."), nil)))
+                            .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 16)
+                        if intro.isEmpty { ONone(s: I18n.t("아직 아무것도 없습니다")) }   // 옛 .mrnone
                         ForEach(Array(intro.enumerated()), id: \.offset) { i, x in
                             // 옛 .introrow — 한 조각 + ↑ ↓ 삭제
                             VStack(alignment: .leading, spacing: 6) {
@@ -78,7 +77,7 @@ struct IntroScreen: View {
                         } else {
                             Text(Rich.safe(I18n.t("수정하려면 <b>공개(publish)</b> 권한이 있어야 합니다.") + "\n" +
                                            I18n.t(Login.user != nil ? "등급 설정에서 권한을 켜 주세요." : "먼저 로그인해 주세요. (메뉴 › 로그인)"), nil))
-                                .font(.bt(size: 12)).foregroundStyle(sem.muted).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 22)
+                                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 26)   // 옛 .mrnone
                         }
                         Spacer().frame(height: 40)
                     }.padding(.horizontal, 16)
