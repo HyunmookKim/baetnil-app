@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #791
+워크플로: iOS build check (ios-check) #792
 결과: cancelled
-커밋: aa9a6e5 두 앱 정비 항목 「이 항목 알림」 · 미루기 줄을 옛 maintNotiRow 대로 (.mrrow · .mrm · .mini…
-시작: 2026-12-30T03:23:29Z · 끝: 2026-12-30T03:23:37Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52670533893
+커밋: a63ce8c 두 앱 위치 지정 안내 · 리뷰 완성도 띠(.rvbar) · 같은 제품 리뷰 줄을 옛 index.html 대로
+시작: 2026-12-31T00:59:46Z · 끝: 2026-12-31T01:00:12Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52874965035
 
 ── 작업: build → cancelled
 
