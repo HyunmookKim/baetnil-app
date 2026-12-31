@@ -103,8 +103,10 @@ struct HelpBtn: View {
     @State private var open = false
     var body: some View {
         Button { open = true } label: {
-            Text("?").font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
-                .frame(width: 24, height: 24).overlay(Circle().stroke(Sem.cur.muted.opacity(0.6), lineWidth: 1))
+            // 옛 .helpb(마지막) — 30×30 · 14px · 바탕 #1B2733 · 테두리 #3A4B5C · 글 #8FA3B5
+            let lk = Store.shared.theme
+            Text("?").font(.bt(size: 14)).foregroundStyle(OldColor.of(0x8FA3B5, lk))
+                .frame(width: 30, height: 30).background(Circle().fill(OldColor.of(0x1B2733, lk))).overlay(Circle().stroke(OldColor.of(0x3A4B5C, lk), lineWidth: 1))
         }
         .buttonStyle(.borderless).padding(.leading, 5)
         .accessibilityLabel(I18n.t("도움말"))

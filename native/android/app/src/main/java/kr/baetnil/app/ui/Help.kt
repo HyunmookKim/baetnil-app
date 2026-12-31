@@ -10,12 +10,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kr.baetnil.app.data.Store
 import kr.baetnil.app.data.Berth
 import kr.baetnil.app.I18n
 import kotlinx.serialization.json.JsonArray
@@ -132,11 +134,13 @@ object Help {
 @Composable
 fun HelpBtn(key: String) {
     var open by remember { mutableStateOf(false) }
-    Box(Modifier.padding(start = 5.dp).size(24.dp).clip(CircleShape)
-        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+    // 옛 .helpb(마지막) — 30×30 · 14px · 바탕 #1B2733 · 테두리 #3A4B5C · 글 #8FA3B5
+    val lk = lookOf(Store.theme.collectAsState().value)
+    Box(Modifier.padding(start = 5.dp).size(30.dp).clip(CircleShape).background(OldColor.of(0x1B2733, lk))
+        .border(1.dp, OldColor.of(0x3A4B5C, lk), CircleShape)
         .clickable { open = true }.semantics { contentDescription = t("도움말") },
         contentAlignment = Alignment.Center) {
-        Text("?", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("?", fontSize = 14.sp, color = OldColor.of(0x8FA3B5, lk))
     }
     val strong = MaterialTheme.colorScheme.onSurface
     val pair: Pair<String, AnnotatedString>? = if (!open) null
