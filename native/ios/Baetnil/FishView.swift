@@ -180,8 +180,11 @@ struct FishRows: View {
                     }
                 }
             }
-            .padding(8)
-            .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+            // 옛 .fishbox — 바탕 #0b1a29 · 테두리 #12283e · 모서리 10 · 안 4 0 (안 칸들은 .mrrow 가 양옆 12)
+            .padding(.vertical, 4).padding(.horizontal, 12)
+            .background(RoundedRectangle(cornerRadius: 10).fill(OldColor.of(0x0B1A29, Store.shared.theme)))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(OldColor.of(0x12283E, Store.shared.theme), lineWidth: 1))
+            .padding(.top, 2).padding(.bottom, 10)
             // 목록에 없는 어종 — 직접 넣는다 (옛 openForm 어종 직접 입력)
             .sheet(isPresented: $other) {
                 AskSheet(title: I18n.t("어종 직접 입력"), initial: "", sub: I18n.t("목록에 없는 항목을 직접 입력해 주세요"), label: "어종", ph: "예: 열기", ok: "추가",

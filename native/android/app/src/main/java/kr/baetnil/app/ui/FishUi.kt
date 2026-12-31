@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.border
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -146,7 +147,10 @@ fun FishRows(o: JsonObject, lid: String, edit: Boolean, set: (JsonObject) -> Uni
         }
         return
     }
-    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .35f), RoundedCornerShape(10.dp)).padding(8.dp),
+    // 옛 .fishbox — 바탕 #0b1a29 · 테두리 #12283e · 모서리 10 · 안 4 0 (안 칸들은 .mrrow 가 양옆 12)
+    val fl = lookOf(Store.theme.collectAsState().value)
+    Column(Modifier.padding(top = 2.dp, bottom = 10.dp).fillMaxWidth().background(OldColor.of(0x0B1A29, fl), RoundedCornerShape(10.dp))
+        .border(1.dp, OldColor.of(0x12283E, fl), RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // 옛 .fishbox .mrrow — .mrlbl 수심 · 칸 m · .mrlbl(width auto · 왼쪽 10) 수온 · 칸 ℃
         MrRow(t("수심")) {
