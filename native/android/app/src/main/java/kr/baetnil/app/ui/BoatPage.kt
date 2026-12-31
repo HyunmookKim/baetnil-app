@@ -575,7 +575,7 @@ private fun RosterBody(x: JsonObject) {
     if (l.isEmpty()) NoneText(t("아직 입력한 내용이 없습니다."))
     l.forEach { r ->
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(r.s("name") ?: "", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(r.s("name") ?: "", fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.weight(1f))   // 옛 b.mrv
             nz(r.s("rank"))?.let { OChip(t(it)) }
         }
     }
@@ -587,10 +587,10 @@ private fun BoardBody(x: JsonObject, pv: (Pv) -> Unit) {
         val kn = Oth.POST_KINDS.firstOrNull { it.first == p.s("kind") }?.second ?: ""
         Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(p.s("title") ?: "", fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
+                Text(p.s("title") ?: "", fontSize = 16.5.sp, fontWeight = FontWeight(450), letterSpacing = (-0.33).sp, color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))   // 옛 .mr .cn
                 if (kn.isNotEmpty()) OChip(t(kn), if (p.s("kind") == "notice") "notice" else "")
             }
-            Text(joinDot(listOf(p.s("byName"), nz(p.s("ts"))?.take(10))), fontSize = 12.sp, color = LocalSem.current.muted)
+            Text(joinDot(listOf(p.s("byName"), nz(p.s("ts"))?.take(10))), Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm 위 7
             if (p.arr("blocks").isNotEmpty()) Blocks(objsOf(p["blocks"]))
             else {
                 Para(p.s("body") ?: "")

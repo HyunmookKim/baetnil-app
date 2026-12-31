@@ -782,9 +782,8 @@ private struct AdminFeat: View {
     @ObservedObject private var feat = Feat.shared
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(I18n.t("문제가 생긴 기능을 즉시 잠글 수 있습니다. 앱을 업데이트하지 않아도 모든 사용자에게 바로 적용됩니다.") + "\n"
-                 + I18n.t("잠가도 이미 올린 자료는 삭제되지 않습니다. 잠금을 해제하면 그대로 다시 보입니다."))
-                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted).padding(16)
+            ANote(s: I18n.t("문제가 생긴 기능을 즉시 잠글 수 있습니다. 앱을 업데이트하지 않아도 모든 사용자에게 바로 적용됩니다.") + "\n"
+                 + I18n.t("잠가도 이미 올린 자료는 삭제되지 않습니다. 잠금을 해제하면 그대로 다시 보입니다."))   // 옛 .mrnone 왼쪽
             ForEach(Feat.FEATURES, id: \.k) { f in
                 let on = !feat.off.contains(f.k)
                 // 옛 adminFeat — .permrow · .permname · .permsub · .permb

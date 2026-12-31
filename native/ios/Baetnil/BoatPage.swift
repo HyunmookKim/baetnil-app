@@ -561,7 +561,7 @@ struct BoatPageCover: View {
         if l.isEmpty { ONone(s: I18n.t("아직 입력한 내용이 없습니다.")) }
         ForEach(Array(l.enumerated()), id: \.offset) { _, r in
             HStack {
-                Text(r.s("name") ?? "").fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
+                Text(r.s("name") ?? "").font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)   // 옛 b.mrv
                 if let k = nz(r.s("rank")) { OChip(s: I18n.t(k)) }
             }.padding(.vertical, 6)
         }
@@ -572,10 +572,10 @@ struct BoatPageCover: View {
             let kn = Oth.POST_KINDS.first { $0.0 == p.s("kind") }?.1 ?? ""
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
-                    Text(p.s("title") ?? "").font(.bt(size: 15.5, weight: .semibold))
+                    Text(p.s("title") ?? "").font(.bt(size: 16.5)).kerning(-0.02 * 16.5).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme))   // 옛 .mr .cn
                     if !kn.isEmpty { OChip(s: I18n.t(kn), kind: p.s("kind") == "notice" ? "notice" : "") }
                 }
-                Text(joinDot([p.s("byName"), nz(p.s("ts")).map { String($0.prefix(10)) }])).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
+                Text(joinDot([p.s("byName"), nz(p.s("ts")).map { String($0.prefix(10)) }])).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, Store.shared.theme)).padding(.top, 3)   // 옛 .mrm 위 7
                 if !p.arr("blocks").isEmpty { Blocks(blocks: objs(p.arr("blocks"))) }
                 else {
                     Para(s: p.s("body") ?? "")
