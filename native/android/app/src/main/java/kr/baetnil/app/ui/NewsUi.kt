@@ -278,11 +278,11 @@ private fun ApplyBox(asked: String, look: Look, onApply: () -> Unit) {
         if (asked.isNotEmpty()) {
             Text(t("연재자 신청을 보냈습니다.") + " (" + asked.take(10) + ")", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = tx)
             Text(t("운영자가 확인 후 권한을 켜 드리면 여기에 글쓰기 버튼이 표시됩니다."), fontSize = 12.5.sp, lineHeight = 21.sp, color = tx)
-            PlainButton(onApply) { Text(t("다시 보내기")) }
+            OldFilter(false, onApply, { Text(t("다시 보내기")) })   // 옛 .fchips .tchip
         } else {
             Text(Rich.safe(t("연재는 <b>허락받은 분만</b> 올릴 수 있습니다. 다른 사람의 글을 옮겨 싣는 공간이기 때문입니다.")), fontSize = 12.5.sp, lineHeight = 21.sp, color = tx)
             Text(t("직접 쓰신 항해기나 허락을 받아 전재할 글이 있으면 신청해 주세요."), fontSize = 12.5.sp, lineHeight = 21.sp, color = tx)
-            PlainButton(onApply) { Text(t("연재자 신청")) }
+            OldFilter(false, onApply, { Text(t("연재자 신청")) })   // 옛 .fchips .tchip
         }
     }
 }
