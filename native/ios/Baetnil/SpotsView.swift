@@ -721,18 +721,18 @@ private struct BerthRevsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if let l = list {
-                        Text(I18n.t("수정할 때마다 버전이 하나씩 저장됩니다. 어느 버전으로든 되돌릴 수 있습니다.") + "\n" + I18n.t("글만 되돌립니다. 사진과 위치는 그대로 유지됩니다."))
-                            .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).padding(.vertical, 8)   // 옛 .mrnone 왼쪽
-                        if l.isEmpty { ONone(s: I18n.t("아직 수정된 적이 없습니다.")) }
+                        // 옛 .mrnone(text-align:left) — 12.5px #7C93A8 · 위 26 · 줄 1.7
+                        ONone(s: I18n.t("수정할 때마다 버전이 하나씩 저장됩니다. 어느 버전으로든 되돌릴 수 있습니다.") + "\n" + I18n.t("글만 되돌립니다. 사진과 위치는 그대로 유지됩니다."), left: true)
+                        if l.isEmpty { ONone(s: I18n.t("아직 수정된 적이 없습니다."), left: true) }
                         ForEach(Array(l.enumerated()), id: \.offset) { it in
                             revRow(l, it.offset, it.element, now)
                             Rectangle().fill(OldColor.of(0x12283E, st.theme)).frame(height: 1)     // 옛 .cmt 아래 선
                         }
                     } else {
-                        ONone(s: I18n.t("불러오는 중…"))
+                        ONone(s: I18n.t("불러오는 중…"), left: true)
                     }
                     Spacer().frame(height: 30)
-                }.padding(.horizontal, 14)
+                }.padding(.horizontal, 20)   // 옛 #mrPanel 안 여백 14px 20px
             }
             .navigationTitle(I18n.t("수정 기록"))
             .navigationBarTitleDisplayMode(.inline)
@@ -761,17 +761,21 @@ private struct BerthRevsView: View {
             Text(body0 + memo).font(.bt(size: 14)).lineSpacing(14 * 0.6 - 4).foregroundStyle(OldColor.of(0xDFE8F2, lk)).padding(.top, 4)
             HStack(spacing: 8) {
                 Button(open ? I18n.t("접기") : I18n.t("자세히")) { peek = open ? "" : r.id }.buttonStyle(MiniStyle(blu: true))
-                if !same && !st.locked { Button(I18n.t("이 버전 복원하기")) { Task { await back(r, i + 1) } }.buttonStyle(MiniStyle()) }
-            }.padding(.top, 6).padding(.bottom, 10)
+                if !same { Button(I18n.t("이 버전 복원하기")) { Task { await back(r, i + 1) } }.buttonStyle(MiniStyle()) }
+            }.padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 10)   // 옛 .mrrow style="padding:6px 12px 10px"
             if open {
-                VStack(alignment: .leading, spacing: 2) {
+                // 옛 .postbody — 안 14 · 14.5px · 줄 1.7 · #dfe8f2, b 700 var(--th)
+                VStack(alignment: .leading, spacing: 0) {
                     ForEach(Berth.REV_FIELDS.filter { $0 != "lowTide" && $0 != "depthFrom" }, id: \.self) { k in
                         let txt = fieldText(r.o[k])
-                        if !txt.isEmpty { (Text(I18n.t(Berth.REV_LABEL[k] ?? k)).bold() + Text(" — " + txt)).font(.bt(size: 14)).foregroundStyle(OldColor.of(0xDFE8F2, lk)) }
+                        if !txt.isEmpty {
+                            (Text(I18n.t(Berth.REV_LABEL[k] ?? k)).bold().foregroundColor(OldColor.of(0xF1F7FC, lk)) + Text(" — " + txt).foregroundColor(OldColor.of(0xDFE8F2, lk)))
+                                .font(.bt(size: 14.5)).lineSpacing(14.5 * 0.7 - 4)
+                        }
                     }
-                }.padding(.bottom, 10)
+                }.padding(14)
             }
-        }.padding(.top, 10)
+        }.padding(.horizontal, 14).padding(.vertical, 10)   // 옛 .cmt padding 10px 14px
     }
     private func fieldText(_ v: Any?) -> String {
         guard let v, !(v is NSNull) else { return "" }

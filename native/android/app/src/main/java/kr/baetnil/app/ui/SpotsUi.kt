@@ -733,15 +733,15 @@ private fun SpotRevs(s: JsonObject, onClose: () -> Unit, onBack: (JsonObject) ->
     }
 
     FullPane(t("수정 기록"), onClose, right = { TextButton(onClose) { Text(t("돌아가기")) } }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {   // 옛 #mrPanel 안 여백 14px 20px
             val l = list
             if (l == null) {
-                NoneText(t("불러오는 중…"))
+                NoneText(t("불러오는 중…"), left = true)
                 return@Column
             }
-            Text(t("수정할 때마다 버전이 하나씩 저장됩니다. 어느 버전으로든 되돌릴 수 있습니다.") + "\n" + t("글만 되돌립니다. 사진과 위치는 그대로 유지됩니다."),
-                color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, lineHeight = 21.sp, modifier = Modifier.padding(vertical = 8.dp))   // 옛 .mrnone 왼쪽
-            if (l.isEmpty()) NoneText(t("아직 수정된 적이 없습니다."))
+            // 옛 .mrnone(text-align:left) — 12.5px #7C93A8 · 위 26 · 줄 1.7
+            NoneText(t("수정할 때마다 버전이 하나씩 저장됩니다. 어느 버전으로든 되돌릴 수 있습니다.") + "\n" + t("글만 되돌립니다. 사진과 위치는 그대로 유지됩니다."), left = true)
+            if (l.isEmpty()) NoneText(t("아직 수정된 적이 없습니다."), left = true)
             val lk = lookOf(Store.theme.collectAsState().value)
             val now = Berth.revPick(cur)
             l.forEachIndexed { i, r ->
@@ -751,7 +751,7 @@ private fun SpotRevs(s: JsonObject, onClose: () -> Unit, onBack: (JsonObject) ->
                 val same = Berth.revDiff(r, now).isEmpty()
                 // 옛 openSpotRevs — .cmt{padding 10 14} · .cmthead{#8ab4d8 12.5px 600; span #93AABD} · .cmtbody{#dfe8f2 14px 1.6 · 위 4}
                 //   · .mrrow(padding 6 12 10) [자세히](.minib.blu) · [이 버전 복원하기](.minib.edt)
-                Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {   // 옛 .cmt padding 10px 14px
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(I18n.tsub("{n}번째 버전", mapOf("n" to i + 1)), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0x8AB4D8, lk))
                         Text(r.s("byName") ?: "", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x8AB4D8, lk))
@@ -761,11 +761,11 @@ private fun SpotRevs(s: JsonObject, onClose: () -> Unit, onBack: (JsonObject) ->
                     val memo = r.s("memo")?.takeIf { it.isNotEmpty() }?.let { "\n" + t(it) } ?: ""
                     Text((if (i == 0) t("처음 올린 버전입니다.") else if (changed.isNotEmpty()) I18n.tsub("변경된 부분: {what}", mapOf("what" to changed.joinToString(" · ")))
                         else t("글은 변경되지 않았습니다.")) + memo, Modifier.padding(top = 4.dp), fontSize = 14.sp, lineHeight = 22.4.sp, color = OldColor.of(0xDFE8F2, lk))
-                    Row(Modifier.padding(top = 6.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {   // 옛 .mrrow style="padding:6px 12px 10px"
                         MiniBtn(if (open) t("접기") else t("자세히"), blu = true) { peek = if (open) "" else (r.s("id") ?: "") }
-                        if (!same && !locked) MiniBtn(t("이 버전 복원하기")) { back(r, i + 1) }
+                        if (!same) MiniBtn(t("이 버전 복원하기")) { back(r, i + 1) }   // 옛: 잠금이어도 보이고 누르면 guardEdit
                     }
-                    if (open) Column(Modifier.padding(bottom = 10.dp)) {
+                    if (open) Column(Modifier.padding(14.dp)) {   // 옛 .postbody — 안 14 · 14.5px · 줄 1.7 · #dfe8f2, b 700 var(--th)
                         Berth.REV_FIELDS.filter { it != "lowTide" && it != "depthFrom" }.forEach { k ->
                             val v = r[k]
                             val txt = when (v) {
@@ -775,8 +775,8 @@ private fun SpotRevs(s: JsonObject, onClose: () -> Unit, onBack: (JsonObject) ->
                                 is JsonPrimitive -> numText(v)
                             }
                             if (txt.isNotEmpty()) Text(androidx.compose.ui.text.buildAnnotatedString {
-                                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(t(Berth.REV_LABEL[k] ?: k)); pop(); append(" — " + txt)
-                            }, fontSize = 14.sp, color = OldColor.of(0xDFE8F2, lk))
+                                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = OldColor.of(0xF1F7FC, lk))); append(t(Berth.REV_LABEL[k] ?: k)); pop(); append(" — " + txt)
+                            }, fontSize = 14.5.sp, lineHeight = 24.65.sp, color = OldColor.of(0xDFE8F2, lk))
                         }
                     }
                 }
