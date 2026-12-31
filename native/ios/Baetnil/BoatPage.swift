@@ -240,19 +240,23 @@ struct BoatPageCover: View {
         }
     }
     private func tabRow(_ secs: [(String, String)], _ k: String) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(secs, id: \.0) { s in
-                    Button { setTab(s.0) } label: {
-                        Text(I18n.t(s.1)).font(.bt(size: 14, weight: s.0 == k ? .bold : .regular))
-                            .padding(.horizontal, 12).padding(.vertical, 8)
-                            .foregroundStyle(s.0 == k ? Sem.cur.accent : Sem.cur.muted)
-                            .overlay(alignment: .bottom) { if s.0 == k { Rectangle().fill(Sem.cur.accent).frame(height: 2) } }
-                    }.buttonStyle(.plain)
-                }
-            }.padding(.horizontal, 10)
+        // 옛 .bsubs — 줄바꿈 · 사이 5 · 안쪽 8 10 2 · .tab(11.5px · 안 7 9 · 높이 40↑)
+        //   .bsubs .tab.on(마지막) — 바탕 rgba(0,0,0,.5) · 글 #CFE6F7 · 600 · 안쪽 선 rgba(156,198,232,.6)
+        let lk = Store.shared.theme
+        return FlowWrap(sp: 5) {
+            ForEach(secs, id: \.0) { s in
+                let on = s.0 == k
+                Button { setTab(s.0) } label: {
+                    Text(I18n.t(s.1)).font(.bt(size: 11.5, weight: on ? .semibold : .regular)).lineLimit(1)
+                        .foregroundStyle(OldColor.of(on ? 0xCFE6F7 : 0xD6E2EC, lk))
+                        .padding(.horizontal, 9).padding(.vertical, 7).frame(minHeight: 40)
+                        .background(RoundedRectangle(cornerRadius: 11).fill(on ? OldColor.of(0x000000, 0.5, lk) : OldColor.of(0x091827, 0.62, lk)))
+                        .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(on ? OldColor.of(0x9CC6E8, 0.6, lk) : OldColor.of(0xFFFFFF, 0.10, lk), lineWidth: 1))
+                }.buttonStyle(.plain)
+            }
         }
-        .frame(maxWidth: .infinity).background(Sem.cur.bg).id("top")
+        .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 2)
+        .frame(maxWidth: .infinity, alignment: .leading).background(Sem.cur.bg).id("top")
     }
 
     // ── 탭마다 (옛 앱 boatPageBody)

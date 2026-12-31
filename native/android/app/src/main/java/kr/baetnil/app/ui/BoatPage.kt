@@ -81,7 +81,7 @@ private fun PicRow(list: List<String>, big: Boolean = false, open: (Int) -> Unit
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
     BackHandler { onClose() } // 옛 앱 navNativeBack — 뒤로 가기는 이 화면만 닫음
@@ -221,15 +221,20 @@ fun BoatPage(o: BoatOpen, onClose: () -> Unit) {
                         }
                         if (secs.isNotEmpty()) {
                             stickyHeader("tabs") {
-                                Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                // 옛 .bsubs — 줄바꿈 · 사이 5 · 안쪽 8 10 2 · .tab(11.5px · 안 7 9 · 높이 40↑)
+                                //   .bsubs .tab.on(마지막) — 바탕 rgba(0,0,0,.5) · 글 #CFE6F7 · 600 · 안쪽 선 rgba(156,198,232,.6)
+                                val lk = lookOf(Store.theme.collectAsState().value)
+                                val sh = RoundedCornerShape(11.dp)
+                                FlowRow(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 2.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     secs.forEach { s ->
                                         val on = s.first == k
-                                        Column(Modifier.clickable { setTab(s.first) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(t(s.second), fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
-                                                color = if (on) MaterialTheme.colorScheme.primary else LocalSem.current.muted,
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
-                                            Box(Modifier.height(2.dp).width(40.dp).background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent))
+                                        Box(Modifier.heightIn(min = 40.dp).clip(sh)
+                                            .background(if (on) OldColor.of(0x000000, 0.5, lk) else OldColor.of(0x091827, 0.62, lk))
+                                            .border(1.dp, if (on) OldColor.of(0x9CC6E8, 0.6, lk) else OldColor.of(0xFFFFFF, 0.10, lk), sh)
+                                            .clickable { setTab(s.first) }.padding(horizontal = 9.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
+                                            Text(t(s.second), fontSize = 11.5.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1,
+                                                color = OldColor.of(if (on) 0xCFE6F7 else 0xD6E2EC, lk))
                                         }
                                     }
                                 }
