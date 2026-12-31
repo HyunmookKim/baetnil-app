@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -313,17 +314,19 @@ private fun HatPanel(place: WxPlace, locked: Boolean, onClose: () -> Unit) {
     val cur = remember(tk) { Bridge.current(c, place.lat, place.lon) }
     var form by remember { mutableStateOf<Bridge.Hat?>(null) }      // 고치는 것
     var adding by remember { mutableStateOf(false) }
-    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) { Surface(Modifier.fillMaxSize(), color = panelBg()) {
+    // ★ 옛 #hatPanelOv 는 창이 아니라 「화면」 이다 (screenPush · 머리줄 이름 = .mrtop > b · 머리줄 ← 로 닫기)
+    FullPane(t("기준값 (약최고고조위 HAT)"), onClose) {
         // 옛 #hatPanelBody — .mrtop(b · [닫기]) · .hexp · .hrowi(라디오 · <b>이름</b> 값 · [수정][삭제](.edt)) · .vsec 나라 묶음 · [+ 지역 추가](.tab.edt)
         val lk = lookOf(Store.theme.collectAsState().value)
-        Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 26.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 26.dp)) {   // 옛 화면 여백 14px 20px
             Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(t("기준값 (약최고고조위 HAT)"), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = OldColor.of(0xF1F7FC, lk))
+                // 옛 마지막 .mrtop b{10px · 600 · .16em · var(--td) #6B8298}
+                Text(t("기준값 (약최고고조위 HAT)"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold, fontSize = 10.sp, letterSpacing = 0.16.em, color = OldColor.of(0x6B8298, lk))
                 PlainButton(onClose) { Text(t("닫기")) }
             }
             // 옛 .hexp{11.5px · #84898F · 줄 1.6 · 위 4 아래 12}
             Text(t("해도의 교량 높이는 이 기준면을 기준으로 표기됩니다. 통과 높이 = 해도 높이 + (기준값 − 조위). 기준값은 지역마다 다르므로 항해하는 지역에 맞게 선택해 주세요."),
-                Modifier.padding(top = 4.dp, bottom = 12.dp), fontSize = 11.5.sp, lineHeight = (11.5 * 1.6).sp, color = OldColor.of(0x84898F, lk))
+                Modifier.padding(top = 4.dp, bottom = 12.dp), fontSize = 11.5.sp, lineHeight = (11.5 * 1.6).sp, color = OldColor.of(0x8AA0B4, lk))   // 마지막 .hexp #8AA0B4
             // 옛 .hrowi{위아래 9 · 아래 선 rgba(255,255,255,.06)} · label{14px · 450 · var(--tx) · 사이 9} · 라디오 #9CC6E8
             @Composable fun hrowi(on: Boolean, pick: () -> Unit, label: androidx.compose.ui.text.AnnotatedString, tail: @Composable RowScope.() -> Unit = {}) {
                 Row(Modifier.fillMaxWidth().drawBehind { drawRect(OldColor.of(0xFFFFFF, 0.06, lk), topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()),
@@ -364,7 +367,7 @@ private fun HatPanel(place: WxPlace, locked: Boolean, onClose: () -> Unit) {
                 Text(t("+ 지역 추가"), Modifier.oldTab(false, lk) { adding = true }, fontSize = 13.sp, color = OldColor.of(0xD6E2EC, lk))
             }
         }
-    } }
+    }
     form?.let { x -> HatForm(x.name, t("약최고고조위 (m)"), x, all) { v -> form = null; if (v != null) Bridge.editHat(c, x, v.second) } }
     if (adding) HatForm(t("약최고고조위 추가"), t("다리 통과 높이를 계산할 때 사용하는 기준값입니다"), null, all) { v ->
         adding = false; if (v != null) Bridge.addHat(c, v.first, v.second, place.lat, place.lon)

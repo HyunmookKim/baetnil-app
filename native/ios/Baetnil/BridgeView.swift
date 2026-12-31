@@ -224,7 +224,18 @@ struct BridgeCard: View {
         }
         .padding(.horizontal, 14).padding(.top, 13).padding(.bottom, 8).frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 16).fill(OldColor.of(0x091827, 0.55, look)))
-        .sheet(isPresented: $hatOpen) { HatPanel(place: place, locked: locked) }
+        // ★ 옛 #hatPanelOv 는 창이 아니라 「화면」 이다 (screenPush · 머리줄 이름 = .mrtop > b · 머리줄 ← 로 닫기)
+        .fullScreenCover(isPresented: $hatOpen) {
+            NavigationStack {
+                HatPanel(place: place, locked: locked)
+                    .navigationTitle(I18n.t("기준값 (약최고고조위 HAT)")).navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .navigationBarLeading) {
+                            Button { hatOpen = false } label: { Image(systemName: "chevron.left") }.accessibilityLabel(I18n.t("뒤로"))
+                        }
+                    }
+            }.modifier(LookRoot(theme: Store.shared.theme, size: Store.shared.size))
+        }
         .sheet(isPresented: $tideOpen) { TideInputSheet() }
     }
 
@@ -335,12 +346,13 @@ private struct HatPanel: View {
             VStack(alignment: .leading, spacing: 0) {
                 let lk = Store.shared.theme
                 HStack {
-                    Text(I18n.t("기준값 (약최고고조위 HAT)")).font(.bt(size: 16, weight: .bold)).foregroundStyle(OldColor.of(0xF1F7FC, lk)).frame(maxWidth: .infinity, alignment: .leading)
+                    // 옛 마지막 .mrtop b{10px · 600 · .16em · var(--td) #6B8298}
+                    Text(I18n.t("기준값 (약최고고조위 HAT)")).font(.bt(size: 10, weight: .semibold)).tracking(1.6).foregroundStyle(OldColor.of(0x6B8298, lk)).frame(maxWidth: .infinity, alignment: .leading)
                     Button(I18n.t("닫기")) { dismiss() }.buttonStyle(.mr)      // 옛 .mrtop .mrbtn
                 }.padding(.bottom, 8)
-                // 옛 .hexp{11.5px · #84898F · 줄 1.6 · 위 4 아래 12}
+                // 옛 .hexp{11.5px · 줄 1.6 · 위 4 아래 12}
                 Text(I18n.t("해도의 교량 높이는 이 기준면을 기준으로 표기됩니다. 통과 높이 = 해도 높이 + (기준값 − 조위). 기준값은 지역마다 다르므로 항해하는 지역에 맞게 선택해 주세요."))
-                    .font(.bt(size: 11.5)).lineSpacing(11.5 * 0.6 - 3).foregroundStyle(OldColor.of(0x84898F, lk)).padding(.top, 4).padding(.bottom, 12)
+                    .font(.bt(size: 11.5)).lineSpacing(11.5 * 0.6 - 3).foregroundStyle(OldColor.of(0x8AA0B4, lk)).padding(.top, 4).padding(.bottom, 12)   // 마지막 .hexp #8AA0B4
                 hrowi {
                     radio(Val.str(sel["mode"]) != "manual") { br.pick(nil) } label: {
                         Text(I18n.t("자동")).bold() + Text(" " + (cur.map { I18n.tsub("— 현재 위치에서 가장 가까운 지역 (지금: {n} {v})", ["n": $0.0.name, "v": f2($0.0.hat)]) } ?? ""))
@@ -357,7 +369,7 @@ private struct HatPanel: View {
                 }
                 // 옛 .tab.edt — 보기 전용이면 감춘다 (body.locked .edt)
                 if !locked { Button(I18n.t("+ 지역 추가")) { adding = true }.buttonStyle(OldTab(on: false, look: lk)).padding(.vertical, 10) }
-            }.padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 26)
+            }.padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 26)   // 옛 화면 여백 14px 20px
         }
         .sheet(item: Binding(get: { form.map { HatBox(h: $0) } }, set: { form = $0?.h })) { b in
             HatFormSheet(title: b.h.name, sub: I18n.t("약최고고조위 (m)"), edit: b.h, all: all) { v in if let v { br.editHat(b.h, v.1) } }
