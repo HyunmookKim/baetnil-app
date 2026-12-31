@@ -53,17 +53,20 @@ struct StowView: View {
         // 옛 앱 view — 처음은 「도면」. 단추 글은 갈 곳(도면이면 「목록」, 목록이면 「도면」). 옮기기 · 도면 보기가 같은 것을 바꾼다
         let view = mv.view
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Button(I18n.t(view == "map" ? "목록" : "도면")) {
-                    // 옛 toggleView — 목록으로 가면 도면이 없으니 고르기도 그만두고 칸 차림도 닫는다
-                    if view == "map" { mv.cancel(); mv.open = nil; mv.inBox = nil }
-                    mv.view = view == "map" ? "list" : "map"
-                }.buttonStyle(.mr)
-                Menu { ForEach(SORT_MODES, id: \.0) { k, v in Button(I18n.t(v)) { mv.sort = k } } }
-                    label: { Text(I18n.t(SORT_MODES.first { $0.0 == mv.sort }!.1) + " ▾") }.buttonStyle(.mr)
-                // 옛 #pickTab · #lkEditTab — 편집 중일 때만 (.edt)
-                if !st.locked { Button(I18n.t("선택")) { mv.pickStart(nil) }.buttonStyle(.mr) }
-                if !st.locked && view == "map" { lkTab() }
+            // 옛 #stowTools — 한 줄(사이 8 · 줄바꿈 없이 옆으로 밀림) [목록/도면](.tab) [가나다순 ▾](.tab) [선택](.tab.edt) [칸 그리기](.tab.edt)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    Button(I18n.t(view == "map" ? "목록" : "도면")) {
+                        // 옛 toggleView — 목록으로 가면 도면이 없으니 고르기도 그만두고 칸 차림도 닫는다
+                        if view == "map" { mv.cancel(); mv.open = nil; mv.inBox = nil }
+                        mv.view = view == "map" ? "list" : "map"
+                    }.buttonStyle(OldTab(on: false, look: st.theme))
+                    Menu { ForEach(SORT_MODES, id: \.0) { k, v in Button(I18n.t(v)) { mv.sort = k } } }
+                        label: { Text(I18n.t(SORT_MODES.first { $0.0 == mv.sort }!.1) + " ▾") }.buttonStyle(OldTab(on: false, look: st.theme))
+                    // 옛 #pickTab · #lkEditTab — 편집 중일 때만 (.edt)
+                    if !st.locked { Button(I18n.t("선택")) { mv.pickStart(nil) }.buttonStyle(OldTab(on: false, look: st.theme)) }
+                    if !st.locked && view == "map" { lkTab() }
+                }
             }
             if lkOn.on && !st.locked && view == "map" { LkToolsView(lockers: lks, shapes: lkShapes.rows.filter { !$0.b("gone") }) }
             TextField(I18n.t("물품 검색 (이름 또는 비고로 위치 찾기)"), text: $q).textFieldStyle(.oldBox)

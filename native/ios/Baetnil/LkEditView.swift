@@ -152,18 +152,18 @@ struct LkToolsView: View {
                 }
                 if lk.tool != "locker" {
                     ForEach(["wall", "part", "dash", "warn", "note"], id: \.self) { id in
-                        Button(I18n.t(SH_NAME[id] ?? "")) { drw.style = id }.buttonStyle(OldTab(on: drw.style == id, look: Store.shared.theme))
+                        Button(I18n.t(SH_NAME[id] ?? "")) { drw.style = id }.buttonStyle(OldTab(on: drw.style == id, look: Store.shared.theme, size: 12, padH: 10, padV: 5))   // 옛 .lkt.st 12px · 안 5 10
                     }
                 }
                 // 옛 toggleLkLock · toggleDgLock — 잠근 도구를 쓰고 있었으면 열려 있는 쪽으로 옮긴다
                 Button(lockLbl("수납칸@@잠금", lk.lkLocked)) {
                     let v = !lk.lkLocked; lk.setLock(v)
                     if v && lk.tool == "locker" && !drw.locked { setTool("rect", v, drw.locked) } else { setTool(lk.tool, v, drw.locked) }
-                }.buttonStyle(OldTab(on: lk.lkLocked, look: Store.shared.theme, onBg: 0x3A2A14, onA: 1, onFg: 0xF0C98A))   // 옛 .lkt.lock.on
+                }.buttonStyle(OldTab(on: lk.lkLocked, look: Store.shared.theme, onBg: 0x3A2A14, onA: 1, onFg: 0xF0C98A)).padding(.leading, 4)   // 옛 .lkt.lock.on · .lkt.lock{margin-left:4px}
                 Button(lockLbl("도형", drw.locked)) {
                     let v = !drw.locked; drw.setLock(v)
                     if v && lk.tool != "locker" && !lk.lkLocked { setTool("locker", lk.lkLocked, v) } else { setTool(lk.tool, lk.lkLocked, v) }
-                }.buttonStyle(OldTab(on: drw.locked, look: Store.shared.theme, onBg: 0x3A2A14, onA: 1, onFg: 0xF0C98A))
+                }.buttonStyle(OldTab(on: drw.locked, look: Store.shared.theme, onBg: 0x3A2A14, onA: 1, onFg: 0xF0C98A)).padding(.leading, 4)
             }.padding(.horizontal, 2)
         }
     }

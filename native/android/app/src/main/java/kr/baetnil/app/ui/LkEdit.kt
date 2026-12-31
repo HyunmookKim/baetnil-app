@@ -170,13 +170,13 @@ fun LkTools(lockers: List<JsonObject>, shapes: List<JsonObject>) {
         // 도형 도구를 쓰고 있을 때만 모양 칩을 보여준다 (옛 paintShStyles)
         // 옛 .tab.lkt.st — paintShStyles 가 고른 것에 테두리 색을 주지만 마지막 .tab 은 border:none 이라 보이는 것은 .tab / .tab.on 뿐이다
         if (tool != "locker") listOf("wall" to "벽", "part" to "칸막이", "dash" to "점선", "warn" to "주의", "note" to "표시").forEach { (id, l) ->
-            OldFilter(style == id, { MrDraw.style.value = id }, { Text(t(l)) })
+            OldFilter(style == id, { MrDraw.style.value = id }, { Text(t(l), fontSize = 12.sp) }, padH = 10.dp, padV = 5.dp)   // 옛 .lkt.st 12px · 안 5 10
         }
         // 옛 toggleLkLock · toggleDgLock — 잠근 도구를 쓰고 있었으면 열려 있는 쪽으로 옮긴다
         // 옛 .lkt.lock.on — 잠갔을 때 바탕 #3a2a14 · 글 #f0c98a (.tab.on 보다 앞선다)
-        OldFilter(lkLock, onBg = 0x3A2A14, onA = 1.0, onFg = 0xF0C98A, onClick = { val v = !lkLock; LkEdit.setLock(c, v); if (v && tool == "locker" && !dgLock) setTool("rect", v, dgLock) else setTool(tool, v, dgLock) },
+        OldFilter(lkLock, modifier = Modifier.padding(start = 4.dp), onBg = 0x3A2A14, onA = 1.0, onFg = 0xF0C98A, onClick = { val v = !lkLock; LkEdit.setLock(c, v); if (v && tool == "locker" && !dgLock) setTool("rect", v, dgLock) else setTool(tool, v, dgLock) },
             label = { Text(t("수납칸@@잠금") + " " + if (lkLock) "🔒" else "🔓") })
-        OldFilter(dgLock, onBg = 0x3A2A14, onA = 1.0, onFg = 0xF0C98A, onClick = { val v = !dgLock; MrDraw.setLock(c, v); if (v && tool != "locker" && !lkLock) setTool("locker", lkLock, v) else setTool(tool, lkLock, v) },
+        OldFilter(dgLock, modifier = Modifier.padding(start = 4.dp), onBg = 0x3A2A14, onA = 1.0, onFg = 0xF0C98A, onClick = { val v = !dgLock; MrDraw.setLock(c, v); if (v && tool != "locker" && !lkLock) setTool("locker", lkLock, v) else setTool(tool, lkLock, v) },
             label = { Text(t("도형") + " " + if (dgLock) "🔒" else "🔓") })
     }
 }
