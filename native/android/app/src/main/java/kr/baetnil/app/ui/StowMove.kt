@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -327,14 +328,18 @@ internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Bo
             }
         }
         // 열린 물품 카드 (옛 itemCardHTML) — 이 안에서 도면으로 건너간다
-        if (opened && !pickOn) Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        val itLine = OldColor.of(0xFFFFFF, 0.08, lookOf(Store.theme.collectAsState().value))
+        // 옛 .itcard{안 10 2 2 · 윗줄 rgba(255,255,255,.08) · 위 10} · .cardline{12.5 · var(--tm) · 위 4}
+        if (opened && !pickOn) Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, bottom = 12.dp, top = 10.dp)
+            .drawBehind { drawLine(itLine, androidx.compose.ui.geometry.Offset(0f, 0.5f), androidx.compose.ui.geometry.Offset(size.width, 0.5f), 1.dp.toPx()) }
+            .padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val line = MaterialTheme.colorScheme.onSurfaceVariant
-            it.s("note")?.takeIf { n -> n.isNotBlank() }?.let { n -> Text(n, fontSize = 13.sp, color = line) }
-            if (gear != null) Text(t("장비") + " · " + Gear.label(gear), fontSize = 13.sp, color = line)
+            it.s("note")?.takeIf { n -> n.isNotBlank() }?.let { n -> Text(n, fontSize = 12.5.sp, color = line) }
+            if (gear != null) Text(t("장비") + " · " + Gear.label(gear), fontSize = 12.5.sp, color = line)
             val min = it["min"]?.let { m -> (m as? JsonPrimitive)?.contentOrNull }?.takeIf { m -> m.isNotEmpty() }
             if (min != null) Text(I18n.tsub("최소 수량 {n}", mapOf("n" to min + (it.s("unit") ?: ""))) +
-                (if (Logic.stockLow(listOf(it)).isNotEmpty()) " · " + t("재고 부족") else ""), fontSize = 13.sp, color = line)
-            Text(locPath(it, items, lockers), fontSize = 13.sp, color = line)
+                (if (Logic.stockLow(listOf(it)).isNotEmpty()) " · " + t("재고 부족") else ""), fontSize = 12.5.sp, color = line)
+            Text(locPath(it, items, lockers), fontSize = 12.5.sp, color = line)
             if (photos.isNotEmpty()) Thumb(photos[0], 120, { view = 0 }, null)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 PlainButton({ StowMv.showOnMap(it, items) }) { Text(t("도면 보기")) }

@@ -306,15 +306,15 @@ struct ItemRow: View {
             }
             // 열린 물품 카드 (옛 itemCardHTML) — 이 안에서 도면으로 건너간다
             if opened && !mv.pickOn {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 4) {   // 옛 .itcard .cardline{12.5 · var(--tm) · 위 4}
                     let line = Sem.cur.muted
-                    if let n = note { Text(n).font(.bt(size: 13)).foregroundStyle(line) }
-                    if let g = gear { Text(I18n.t("장비") + " · " + Gear.label(g)).font(.bt(size: 13)).foregroundStyle(line) }
+                    if let n = note { Text(n).font(.bt(size: 12.5)).foregroundStyle(line) }
+                    if let g = gear { Text(I18n.t("장비") + " · " + Gear.label(g)).font(.bt(size: 12.5)).foregroundStyle(line) }
                     if let m = it.s("min"), !m.isEmpty {
                         Text(I18n.tsub("최소 수량 {n}", ["n": m + (it.s("unit") ?? "")]) + (Logic.stockLow([it]).isEmpty ? "" : " · " + I18n.t("재고 부족")))
-                            .font(.bt(size: 13)).foregroundStyle(line)
+                            .font(.bt(size: 12.5)).foregroundStyle(line)
                     }
-                    Text(locPath(it, items, lockers)).font(.bt(size: 13)).foregroundStyle(line)
+                    Text(locPath(it, items, lockers)).font(.bt(size: 12.5)).foregroundStyle(line)
                     if let p0 = photos.first { Thumb(src: p0, size: 120, onOpen: { view = ViewAt(id: 0) }, onDel: nil) }
                     HStack(spacing: 6) {
                         Button(I18n.t("도면 보기")) { mv.showOnMap(it, items) }.buttonStyle(.mr)
@@ -322,6 +322,9 @@ struct ItemRow: View {
                         if !locked { Button(I18n.t("더 보기")) { Task { await mv.menu(it, items, lockers, locked) } }.buttonStyle(.mr) }
                     }
                 }
+                .padding(.top, 10)
+                .overlay(alignment: .top) { Rectangle().fill(OldColor.of(0xFFFFFF, 0.08, Store.shared.theme)).frame(height: 1) }   // 옛 .itcard{안 10 2 2 · 윗줄 rgba(255,255,255,.08) · 위 10}
+                .padding(.top, 10)
                 .padding(.leading, 12).padding(.trailing, 8).padding(.bottom, 12)
             }
             if mv.moveId == id { MoveRow(it: it, items: items, lockers: lockers) }
