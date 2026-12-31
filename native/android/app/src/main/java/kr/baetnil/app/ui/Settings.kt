@@ -153,9 +153,11 @@ fun Settings(onClose: () -> Unit, onSignOut: () -> Unit, onNewBoat: () -> Unit, 
                     }) { Text(t("로그아웃")) } }
                     // 옛 wipeLink — 계정 지우기는 한 겹 안으로. 단추가 아니라 글씨 하나로 두어 손이 미끄러져 눌리는 자리에서 뺀다
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        TextButton({ page = "wipe" }) { Text(t("계정 삭제"), color = MaterialTheme.colorScheme.error) }
+                        // 옛 .wipelink — 바탕 없음 · 12.5px · #8b98a5 · 밑줄(3) · 안 6 10 / .mrnone 가운데 · padding-top 0
+                        Text(t("계정 삭제"), Modifier.padding(top = 14.dp, bottom = 4.dp).clickable { page = "wipe" }.padding(horizontal = 10.dp, vertical = 6.dp),
+                            fontSize = 12.5.sp, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline, color = OldColor.of(0x8B98A5, lookOf(Store.theme.collectAsState().value)))
                         Text(t("계정을 삭제하면 클라우드 기록과 내가 올린 정박지·중고 장터가 함께 삭제됩니다. 커뮤니티 글·댓글은 남고, 글쓴이는 「탈퇴한 회원」으로 보입니다."),
-                            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Modifier.padding(top = 26.dp), fontSize = 12.5.sp, lineHeight = 21.25.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 가운데
                     }
                 }
             }

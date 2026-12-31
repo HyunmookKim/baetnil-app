@@ -96,10 +96,13 @@ struct SettingsView: View {
                             }.buttonStyle(.warn)
                         }
                         // 옛 wipeLink — 계정 지우기는 한 겹 안으로. 단추가 아니라 글씨 하나로 두어 손이 미끄러져 눌리는 자리에서 뺀다
-                        VStack(spacing: 4) {
-                            Button { wipe = true } label: { Text(I18n.t("계정 삭제")).foregroundStyle(Sem.cur.red) }.buttonStyle(.borderless)
+                        // 옛 .wipelink — 바탕 없음 · 12.5px · #8b98a5 · 밑줄(3) · 안 6 10 / .mrnone 가운데 · padding-top 0
+                        VStack(spacing: 0) {
+                            Button { wipe = true } label: {
+                                Text(I18n.t("계정 삭제")).font(.bt(size: 12.5)).underline().foregroundStyle(OldColor.of(0x8B98A5, Store.shared.theme)).padding(.horizontal, 10).padding(.vertical, 6)
+                            }.buttonStyle(.borderless).padding(.top, 14).padding(.bottom, 4)
                             Text(I18n.t("계정을 삭제하면 클라우드 기록과 내가 올린 정박지·중고 장터가 함께 삭제됩니다. 커뮤니티 글·댓글은 남고, 글쓴이는 「탈퇴한 회원」으로 보입니다."))
-                                .font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+                                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).multilineTextAlignment(.center).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).padding(.top, 26)
                         }.frame(maxWidth: .infinity)
                     }
                 } header: { Notilbl(text: I18n.t("계정")) }
