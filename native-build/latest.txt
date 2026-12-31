@@ -1,9 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #372
+워크플로: 새 앱 빌드 (native-build) #375
 결과: success
-커밋: 30e3039 두 앱 적재표 물품 카드 단추를 옛 .pbtn 대로
-시작: 2026-12-31T03:38:34Z · 끝: 2026-12-31T04:06:00Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52895335975
+커밋: a52184d 두 앱 적재표 물품 줄 바탕을 옛 마지막 묶음 규칙(rgba(9,24,39,.55) · 상자 rgba(60,45,20,.55…
+시작: 2026-12-31T04:06:09Z · 끝: 2026-12-31T04:24:21Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52898692754
 
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -14,9 +20,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
