@@ -283,16 +283,19 @@ internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Bo
     view?.let { i -> PhotoViewer(photos, i) { view = null } }
     val gear = it.s("gearId")?.takeIf { g -> g.isNotEmpty() }?.let { g -> maint.firstOrNull { m -> m.s("id") == g && m.s("typ") == "gear" } }
     val box = it.b("box")
-    Column(Modifier.fillMaxWidth().padding(start = if (child) 24.dp else 0.dp, top = 3.dp, bottom = 3.dp)
-        .then(if (box) Modifier.background(OldColor.of(0xD9AE63, 0.10, look), RoundedCornerShape(10.dp)).border(1.dp, OldColor.of(0xD9AE63, 0.28, look), RoundedCornerShape(10.dp)) else Modifier)
+    Column(Modifier.fillMaxWidth().padding(start = if (child) 24.dp else 0.dp)
+        // 옛 마지막 .it — 바탕 rgba(255,255,255,.045) · 모서리 13 · 아래 6 / .it.isbox — rgba(217,174,99,.10) · 안쪽 선 .28
+        .padding(bottom = 6.dp)
+        .then(if (box) Modifier.background(OldColor.of(0xD9AE63, 0.10, look), RoundedCornerShape(13.dp)).border(1.dp, OldColor.of(0xD9AE63, 0.28, look), RoundedCornerShape(13.dp))
+              else Modifier.background(OldColor.of(0xFFFFFF, 0.045, look), RoundedCornerShape(13.dp)))
         // 옛 .it.hl — 검색에서 찾아온 물품 (노란 안쪽 테두리 1.5px)
-        .then(if (hl == id) Modifier.border(1.5.dp, OldColor.of(0xD9AE63, look), RoundedCornerShape(10.dp)) else Modifier)) {
+        .then(if (hl == id) Modifier.border(1.5.dp, OldColor.of(0xD9AE63, look), RoundedCornerShape(13.dp)) else Modifier)) {
         // 옛 bindHold · holdTick — 줄을 길게 누르면 그 물품 차림표 (짧은 진동 한 번). ⋮ 도 그대로 있다 (4.93)
         val hap = androidx.compose.ui.platform.LocalHapticFeedback.current
         Row(Modifier.fillMaxWidth().combinedClickable(onClick = { if (pickOn) StowMv.pickToggle(id) else onTap() },
             onLongClick = { if (!locked) { hap.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                 scope.launch { StowMv.menu(it, items, lockers, locked) } } })
-            .padding(start = 8.dp, top = 4.dp, bottom = 4.dp),
+            .heightIn(min = 60.dp).padding(start = 14.dp, end = 14.dp),   // 옛 .itrow 높이 60 · #pitems .it 안 0 14
             verticalAlignment = Alignment.CenterVertically) {
             if (pickOn) Box(Modifier.size(24.dp).clip(CircleShape)
                 .background(if (picked) OldColor.of(0x7FD1AC, look) else androidx.compose.ui.graphics.Color.Transparent)
@@ -306,13 +309,14 @@ internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Bo
                         append(" " + I18n.tsub("({n}개)", mapOf("n" to items.count { c -> c.s("parentId") == id })))
                     }
                 }, maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 14.5.sp,
-                    color = if (box) OldColor.of(0xE4C58E, look) else MaterialTheme.colorScheme.onSurface)
+                    color = OldColor.of(if (box) 0xE4C58E else 0xF1F7FC, look))   // 옛 .it .nm 14.5 · var(--th) / 상자 #E4C58E
                 val note = it.s("note")?.takeIf { n -> n.isNotBlank() }
                 if (gear != null || note != null) Text(buildAnnotatedString {
-                    if (gear != null) withStyle(SpanStyle(color = OldColor.of(0x9CC6E8, look), fontStyle = FontStyle.Italic)) { append(Gear.label(gear)) }
-                    if (gear != null && note != null) append(" ")
-                    if (note != null) withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(note) }
-                }, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // 옛 .it .meta — 11.5px · 위 4 · <i> 는 기울이지 않음(옛 font-style:normal) · 장비 #9CC6E8 · 메모 #93AABD · i 사이 8
+                    if (gear != null) withStyle(SpanStyle(color = OldColor.of(0x9CC6E8, look))) { append(Gear.label(gear)) }
+                    if (gear != null && note != null) append("  ")
+                    if (note != null) withStyle(SpanStyle(color = OldColor.of(0x93AABD, look))) { append(note) }
+                }, Modifier.padding(top = 2.dp), fontSize = 11.5.sp)
             }
             // 수량 고치는 자리 — 선택 중에는 안 보인다. 잠그면 − + 를 감춘다 (수는 그대로)
             if (!pickOn) QAdj((it.s("qty") ?: "") + (it.s("unit") ?: ""), locked, look, { step(it, -1) }, { step(it, 1) })

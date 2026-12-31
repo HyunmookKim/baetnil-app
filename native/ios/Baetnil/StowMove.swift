@@ -268,14 +268,15 @@ struct ItemRow: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     (Text((box ? "📦 " : "") + ((it.s("name") ?? "").trimmingCharacters(in: .whitespaces).isEmpty ? I18n.t("(이름 없음)") : it.s("name")!))
-                        .foregroundColor(box ? OldColor.of(0xE4C58E, look) : Sem.cur.text)
+                        .foregroundColor(OldColor.of(box ? 0xE4C58E : 0xF1F7FC, look))   // 옛 .it .nm 14.5 · var(--th) / 상자 #E4C58E
                      + (box ? Text(" " + I18n.tsub("({n}개)", ["n": items.filter { $0.s("parentId") == id }.count]))
                         .font(.bt(size: 11)).foregroundColor(OldColor.of(0xB58A3A, look)) : Text("")))
                         .font(.bt(size: 14.5)).lineLimit(2)
                     if gear != nil || note != nil {
-                        (Text(gear.map { Gear.label($0) } ?? "").foregroundColor(OldColor.of(0x9CC6E8, look)).italic()
-                         + Text(gear != nil && note != nil ? " " : "") + Text(note ?? "").italic())
-                            .font(.bt(size: 12)).foregroundStyle(Sem.cur.muted)
+                        // 옛 .it .meta — 11.5px · 위 4 · <i> 는 기울이지 않음(옛 font-style:normal) · 장비 #9CC6E8 · 메모 #93AABD · i 사이 8
+                        (Text(gear.map { Gear.label($0) } ?? "").foregroundColor(OldColor.of(0x9CC6E8, look))
+                         + Text(gear != nil && note != nil ? "  " : "") + Text(note ?? "").foregroundColor(OldColor.of(0x93AABD, look)))
+                            .font(.bt(size: 11.5)).padding(.top, 2)
                     }
                 }
                 Spacer(minLength: 4)
@@ -295,7 +296,7 @@ struct ItemRow: View {
                     }.buttonStyle(.plain)
                 }
             }
-            .padding(.leading, 8).padding(.vertical, 4)
+            .padding(.horizontal, 14).frame(minHeight: 60)   // 옛 .itrow 높이 60 · #pitems .it 안 0 14
             .contentShape(Rectangle())
             .onTapGesture { if mv.pickOn { mv.pickToggle(id) } else { onTap() } }
             // 옛 bindHold · holdTick — 줄을 길게 누르면 그 물품 차림표 (애플 햅틱 가벼운 충돌 한 번). ⋮ 도 그대로 있다 (4.93)
@@ -332,10 +333,12 @@ struct ItemRow: View {
             if mv.mergeId == id { MergePanel(it: it, items: items, lockers: lockers) }
         }
         .padding(.leading, child ? 24 : 0)
-        .background(box ? RoundedRectangle(cornerRadius: 10).fill(OldColor.of(0xD9AE63, 0.10, look)) : nil)
-        .overlay(box ? RoundedRectangle(cornerRadius: 10).stroke(OldColor.of(0xD9AE63, 0.28, look), lineWidth: 1) : nil)
+        // 옛 마지막 .it — 바탕 rgba(255,255,255,.045) · 모서리 13 · 아래 6 / .it.isbox — rgba(217,174,99,.10) · 안쪽 선 .28
+        .background(RoundedRectangle(cornerRadius: 13).fill(box ? OldColor.of(0xD9AE63, 0.10, look) : OldColor.of(0xFFFFFF, 0.045, look)))
+        .overlay(box ? RoundedRectangle(cornerRadius: 13).strokeBorder(OldColor.of(0xD9AE63, 0.28, look), lineWidth: 1) : nil)
         // 옛 .it.hl — 검색에서 찾아온 물품 (노란 안쪽 테두리 1.5px)
-        .overlay(mv.hl == id ? RoundedRectangle(cornerRadius: 10).strokeBorder(OldColor.of(0xD9AE63, look), lineWidth: 1.5) : nil)
+        .overlay(mv.hl == id ? RoundedRectangle(cornerRadius: 13).strokeBorder(OldColor.of(0xD9AE63, look), lineWidth: 1.5) : nil)
+        .padding(.bottom, 6)
         .fullScreenCover(item: $view) { v in PhotoViewer(list: photos, start: v.id) { view = nil } }
     }
 }
