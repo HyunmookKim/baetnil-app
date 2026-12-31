@@ -127,14 +127,16 @@ struct FishRows: View {
         let _ = { ref.o = o }()
         let f = Fish.of(Leg.logOf(o, lid))
         let cs = Fish.catches(f)
-        let muted = Sem.cur.muted
         if !edit {
             let info = [f.s("depth").flatMap { $0.isEmpty ? nil : $0 + "m" }, f.s("temp").flatMap { $0.isEmpty ? nil : $0 + "℃" },
                         f.s("bait").flatMap { $0.isEmpty ? nil : $0 }, f.s("rig").flatMap { $0.isEmpty ? nil : $0 }].compactMap { $0 }.joined(separator: " · ")
             let got = cs.filter { Fish.nOf($0) > 0 }
             if !info.isEmpty || !got.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(info.isEmpty ? "—" : info).font(.bt(size: 13)).foregroundStyle(muted)
+                    // 옛 .mrrow — 빈 .mrlbl · .mrm(12 · #7b8794)
+                    MrRowV(label: "", look: Store.shared.theme) {
+                        Text(info.isEmpty ? "—" : info).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).padding(.top, 7).frame(maxWidth: .infinity, alignment: .leading)
+                    } under: { EmptyView() }
                     if !got.isEmpty {
                         ChipGrid(items: got.map { c in I18n.t(c.s("sp") ?? "") + " " + I18n.tsub("{n}마리", ["n": Fish.nOf(c)])
                             + (Fish.cmOf(c) > 0 ? " · " + I18n.t("최대") + " " + Leg.numS(Fish.cmOf(c)) + "cm" : "") }) { OChip(s: $0) }
@@ -143,25 +145,26 @@ struct FishRows: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Text(I18n.t("수심")).foregroundStyle(muted)
+                // 옛 .fishbox .mrrow — .mrlbl 수심 · 칸 m · .mrlbl(width auto · 왼쪽 10) 수온 · 칸 ℃
+                MrRowV(label: I18n.t("수심"), look: Store.shared.theme) {
                     NumBox(v: f.s("depth") ?? "") { v in put { $0.with(["depth": v]) } }
                     Text("m")
-                    Text(I18n.t("수온")).foregroundStyle(muted).padding(.leading, 10)
+                    Text(I18n.t("수온")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, Store.shared.theme)).padding(.leading, 10)
                     NumBox(v: f.s("temp") ?? "") { v in put { $0.with(["temp": v]) } }
                     Text("℃")
-                }
+                    Spacer(minLength: 0)
+                } under: { EmptyView() }
                 // 미끼 · 채비 — 같은 것을 다시 누르면 해제 (옛 fishField)
                 ForEach([("bait", "미끼", Fish.BAITS), ("rig", "채비", Fish.RIGS)], id: \.0) { k, l, list in
-                    Text(I18n.t(l)).foregroundStyle(muted)
+                    MrRowV(label: I18n.t(l), look: Store.shared.theme) { Spacer(minLength: 0) } under: { EmptyView() }   // 옛 .mrrow .mrlbl
                     ChipGrid(items: list) { x in
                         Button(x) { put { $0.with([k: $0.s(k) == x ? "" : x]) } }.buttonStyle(OldTab(on: f.s(k) == x, look: Store.shared.theme))
                     }
                 }
-                HStack(spacing: 8) {
-                    Text(I18n.t("조과")).foregroundStyle(muted)
-                    Text(I18n.t("어종을 누르면 한 마리씩 추가 · 오른쪽 칸은 가장 큰 것의 길이(cm)")).font(.bt(size: 12)).foregroundStyle(muted)
-                }
+                // 옛 .mrrow — .mrlbl 조과 · .mrm(12 · #7b8794)
+                MrRowV(label: I18n.t("조과"), look: Store.shared.theme) {
+                    Text(I18n.t("어종을 누르면 한 마리씩 추가 · 오른쪽 칸은 가장 큰 것의 길이(cm)")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).padding(.top, 7).frame(maxWidth: .infinity, alignment: .leading)
+                } under: { EmptyView() }
                 ChipGrid(items: Fish.SPECIES) { x in
                     // 옛 .tchip (마지막 규칙 — .tab 과 같은 모양) — 미끼 · 채비와 같다
                     Button(I18n.t(x) + (x == "기타" ? " " + I18n.t("직접") : "")) { if x == "기타" { other = true } else { add(x) } }.buttonStyle(OldTab(on: false, look: Store.shared.theme))

@@ -138,7 +138,8 @@ fun FishRows(o: JsonObject, lid: String, edit: Boolean, set: (JsonObject) -> Uni
             f.s("bait")?.ifBlank { null }, f.s("rig")?.ifBlank { null }).joinToString(" · ")
         val got = cs.filter { (it.n("n") ?: 0.0) > 0 }
         if (info.isEmpty() && got.isEmpty()) return
-        Text(info.ifEmpty { "—" }, fontSize = 13.sp, color = sem.muted)
+        // 옛 .mrrow — 빈 .mrlbl · .mrm(12 · #7b8794)
+        MrRow("") { Text(info.ifEmpty { "—" }, Modifier.weight(1f).padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value))) }
         if (got.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             got.forEach { c -> OChip(t(c.s("sp") ?: "") + " " + I18n.tsub("{n}마리", mapOf("n" to (c.n("n") ?: 0.0).toInt())) +
                 ((c.n("cm") ?: c.s("cm")?.toDoubleOrNull())?.takeIf { it > 0 }?.let { " · " + t("최대") + " " + Fish.numS(it) + "cm" } ?: ""), "") }
@@ -147,24 +148,24 @@ fun FishRows(o: JsonObject, lid: String, edit: Boolean, set: (JsonObject) -> Uni
     }
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .35f), RoundedCornerShape(10.dp)).padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(t("수심"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // 옛 .fishbox .mrrow — .mrlbl 수심 · 칸 m · .mrlbl(width auto · 왼쪽 10) 수온 · 칸 ℃
+        MrRow(t("수심")) {
             NumBox(f.s("depth") ?: "") { v -> put { JsonObject(it + ("depth" to JsonPrimitive(v))) } }
             Text("m")
-            Text(t("수온"), Modifier.padding(start = 10.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(t("수온"), Modifier.padding(start = 10.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp, color = OldColor.of(0x8398AC, lookOf(Store.theme.collectAsState().value)))
             NumBox(f.s("temp") ?: "") { v -> put { JsonObject(it + ("temp" to JsonPrimitive(v))) } }
             Text("℃")
         }
         // 미끼 · 채비 — 같은 것을 다시 누르면 해제 (옛 fishField)
         listOf("bait" to ("미끼" to Fish.BAITS), "rig" to ("채비" to Fish.RIGS)).forEach { (k, p) ->
-            Text(t(p.first), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            MrRow(t(p.first)) {}   // 옛 .mrrow .mrlbl
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 p.second.forEach { x -> OldFilter(f.s(k) == x, { put { JsonObject(it + (k to JsonPrimitive(if (it.s(k) == x) "" else x))) } }, { Text(x) }) }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("조과"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(t("어종을 누르면 한 마리씩 추가 · 오른쪽 칸은 가장 큰 것의 길이(cm)"), fontSize = 12.sp, color = sem.muted)
+        // 옛 .mrrow — .mrlbl 조과 · .mrm(12 · #7b8794)
+        MrRow(t("조과")) {
+            Text(t("어종을 누르면 한 마리씩 추가 · 오른쪽 칸은 가장 큰 것의 길이(cm)"), Modifier.weight(1f).padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value)))
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // 옛 .tchip (마지막 규칙 — .tab 과 같은 모양) — 미끼 · 채비와 같다
