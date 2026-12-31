@@ -352,12 +352,13 @@ private struct MoveRow: View {
         let zones = lockers.compactMap { $0.s("zone") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Button { mv.fromMap(it.id, items, lockers) } label: { Text(I18n.t("도면에서 선택")).frame(maxWidth: .infinity) }.buttonStyle(.ok)
-                Button(I18n.t("취소")) { mv.cancel() }.buttonStyle(.mr)
+                // 옛 .mrrow(padding 0 · gap 6) — .minib.grn(flex 1) 「도면에서 선택」 · .minib 「취소」
+                Button { mv.fromMap(it.id, items, lockers) } label: { Text(I18n.t("도면에서 선택")).frame(maxWidth: .infinity) }.buttonStyle(MiniStyle(grn: true))
+                Button(I18n.t("취소")) { mv.cancel() }.buttonStyle(MiniStyle())
             }
             Menu {
                 ForEach(zones, id: \.self) { z in Button(I18n.t(z)) { zone = z } }
-            } label: { Text(zone.map { I18n.t($0) } ?? I18n.t("이름으로 선택 — 구역 선택…")).frame(maxWidth: .infinity) }.buttonStyle(.mr)
+            } label: { MvSel(s: zone.map { I18n.t($0) } ?? I18n.t("이름으로 선택 — 구역 선택…")) }
             if let z = zone {
                 Menu {
                     ForEach(lockers.filter { $0.s("zone") == z }) { l in
@@ -372,10 +373,27 @@ private struct MoveRow: View {
                             }
                         }
                     }
-                } label: { Text(I18n.t("칸 선택…")).frame(maxWidth: .infinity) }.buttonStyle(.mr)
+                } label: { MvSel(s: I18n.t("칸 선택…")) }
             }
         }
-        .padding(.horizontal, 8).padding(.vertical, 4)
+        .padding(.horizontal, 14).padding(.vertical, 7)
+    }
+}
+
+// 옛 select.mv — #panel select 가 이긴다: 너비 100% · 위 7 · 바탕 rgba(255,255,255,.05) · 선 rgba(255,255,255,.09) · 모서리 11 · var(--tx) · 안 11 12 · 14px 450 · 높이 44↑
+private struct MvSel: View {
+    let s: String
+    var body: some View {
+        let lk = Store.shared.theme
+        HStack {
+            Text(s).font(.bt(size: 14)).foregroundStyle(OldColor.of(0xD6E2EC, lk)).lineLimit(1)
+            Spacer(minLength: 4)
+            Text("▾").font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, lk))
+        }
+        .padding(.horizontal, 12).padding(.vertical, 11).frame(maxWidth: .infinity, minHeight: 44)
+        .background(RoundedRectangle(cornerRadius: 11).fill(OldColor.of(0xFFFFFF, 0.05, lk)))
+        .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(OldColor.of(0xFFFFFF, 0.09, lk), lineWidth: 1))
+        .padding(.top, 1)
     }
 }
 

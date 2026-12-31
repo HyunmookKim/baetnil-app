@@ -372,22 +372,23 @@ private fun MoveRow(it: JsonObject, items: List<JsonObject>, lockers: List<JsonO
     var zOpen by remember { mutableStateOf(false) }
     var lOpen by remember { mutableStateOf(false) }
     val id = it.s("id") ?: return
-    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        // 옛 .mrrow(padding 0 · gap 6) — .minib.grn(flex 1) 「도면에서 선택」 · .minib 「취소」
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OkButton({ StowMv.fromMap(id, items, lockers) }, Modifier.weight(1f)) { Text(t("도면에서 선택")) }
-            PlainButton({ StowMv.cancel() }) { Text(t("취소")) }
+            MiniBtn(t("도면에서 선택"), Modifier.weight(1f), grn = true) { StowMv.fromMap(id, items, lockers) }
+            MiniBtn(t("취소")) { StowMv.cancel() }
         }
         Box {
-            PlainButton({ zOpen = true }, Modifier.fillMaxWidth()) { Text(zone?.let { t(it) } ?: t("이름으로 선택 — 구역 선택…")) }
+            MvSel(zone?.let { t(it) } ?: t("이름으로 선택 — 구역 선택…")) { zOpen = true }
             DropdownMenu(zOpen, { zOpen = false }) {
                 lockers.mapNotNull { l -> l.s("zone") }.distinct().forEach { z ->
-                    DropdownMenuItem({ Text(t(z)) }, { zone = z; zOpen = false; lOpen = true })
+                    DropdownMenuItem({ Text(t(z)) }, { zone = z; zOpen = false })
                 }
             }
         }
         zone?.let { z ->
             Box {
-                PlainButton({ lOpen = true }, Modifier.fillMaxWidth()) { Text(t("칸 선택…")) }
+                MvSel(t("칸 선택…")) { lOpen = true }
                 DropdownMenu(lOpen, { lOpen = false }) {
                     lockers.filter { l -> l.s("zone") == z }.forEach { l ->
                         val cur = it.s("parentId") == null && it.s("lockerId") == l.s("id")
@@ -525,5 +526,19 @@ private fun PBtn(label: String, modifier: Modifier = Modifier, onClick: () -> Un
     Box(modifier.widthIn(min = 92.dp).heightIn(min = 44.dp).clip(sh).background(OldColor.of(0xFFFFFF, 0.06, lk), sh).clickable(onClick = onClick)
         .padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
         Text(label, fontSize = 12.5.sp, fontWeight = FontWeight(450), maxLines = 1, color = OldColor.of(0xD6E2EC, lk))
+    }
+}
+
+
+// 옛 select.mv — #panel select 가 이긴다: 너비 100% · 위 7 · 바탕 rgba(255,255,255,.05) · 선 rgba(255,255,255,.09) · 모서리 11 · var(--tx) · 안 11 12 · 14px 450 · 높이 44↑
+@Composable
+private fun MvSel(label: String, onClick: () -> Unit) {
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(11.dp)
+    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(sh).background(OldColor.of(0xFFFFFF, 0.05, lk), sh)
+        .border(1.dp, OldColor.of(0xFFFFFF, 0.09, lk), sh).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight(450), maxLines = 1, color = OldColor.of(0xD6E2EC, lk))
+        Text("▾", fontSize = 12.sp, color = OldColor.of(0x8AA0B4, lk))
     }
 }
