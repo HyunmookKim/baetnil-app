@@ -1,8 +1,10 @@
 워크플로: 새 앱 빌드 (native-build) #358
 결과: failure
 커밋: aa9a6e5 두 앱 정비 항목 「이 항목 알림」 · 미루기 줄을 옛 maintNotiRow 대로 (.mrrow · .mrm · .mini…
-시작: 2026-12-30T03:23:29Z · 끝: 2026-12-30T03:38:31Z
+시작: 2026-12-31T00:23:04Z · 끝: 2026-12-31T00:38:08Z
 주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52670533864
+
+── 작업: ios → cancelled
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,5 +16,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → cancelled
-
