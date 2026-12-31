@@ -468,7 +468,7 @@ struct JoinReqsScreen: View {
                 } else {
                     ForEach(list ?? []) { v in row(b, v) }
                 }
-            }.padding(.horizontal, 16)
+            }.padding(.horizontal, 20)   // 옛 #mrPanel 안 여백 14px 20px
         }
         .navigationTitle(I18n.t("참여 신청"))
         .task(id: ver) { await load() }
@@ -507,18 +507,25 @@ struct JoinReqsScreen: View {
             list = []
         }
     }
+    // 옛 .fleet — 가로 줄(사이 8 · 안 11 12 · 아래 선 #12283e): .fmain(.fname 14.5 700 #dfe8f2 + .chip 「·uid 끝 6자」 ·
+    //   .postbody(안 6 0 · 14.5 · 줄 1.7) · .fsub 12 #8a97a8 위 3) | .fbtns.edt(사이 6 · 잠금이면 감춤) [수락](.minib.blu) [거절](.minib.red)
     private func row(_ b: J?, _ v: J) -> some View {
         let nm = v.s("name") ?? ""
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                Text(nm.isEmpty ? I18n.t("이름 미등록") : nm).fontWeight(.semibold)
-                OChip(s: String((v.s("uid") ?? "").suffix(6)))
-            }
-            if let msg = v.s("msg"), !msg.isEmpty { Text(msg).padding(.vertical, 6) }
-            Text(String((v.s("ts") ?? "").prefix(10))).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+        let lk = st.theme
+        let u = v.s("uid") ?? ""
+        return HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 6) {
+                    Text(nm.isEmpty ? I18n.t("이름 미등록") : nm).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, lk))
+                    if !u.isEmpty { OChip(s: "·" + String(u.suffix(6))) }       // 옛 uidTail
+                }
+                if let msg = v.s("msg"), !msg.isEmpty {
+                    Text(msg).font(.bt(size: 14.5)).lineSpacing(14.5 * 0.7 - 4).foregroundStyle(OldColor.of(0xDFE8F2, lk)).padding(.vertical, 6)
+                }
+                Text(String((v.s("ts") ?? "").prefix(10))).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, lk)).padding(.top, 3)
+            }.frame(maxWidth: .infinity, alignment: .leading)
             if !st.locked {
                 HStack(spacing: 6) {
-                    Spacer()
                     Button(I18n.t("수락")) {
                         Task {
                             guard let b, Perm.can(b, "members", "write") else { return }
@@ -534,7 +541,9 @@ struct JoinReqsScreen: View {
                     } label: { Text(I18n.t("거절")) }.buttonStyle(MiniStyle(red: true))      // 옛 .minib.red
                 }
             }
-        }.padding(.vertical, 8)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 11)
+        .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x12283E, lk)).frame(height: 1) }
     }
 }
 

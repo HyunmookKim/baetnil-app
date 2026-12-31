@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -369,21 +370,27 @@ fun JoinReqsScreen(boatId: String, onClose: () -> Unit) {
         }
     }
     FullPane(t("참여 신청"), onClose) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {   // 옛 #mrPanel 안 여백 14px 20px
             val l = list
+            val lk = lookOf(Store.theme.collectAsState().value)
             when {
                 l == null -> NoneText(t("불러오는 중…"))
                 err.isNotEmpty() -> NoneText(err)
                 l.isEmpty() -> NoneText(t("받은 참여 신청이 없습니다"))
+                // 옛 .fleet — 가로 줄(사이 8 · 안 11 12 · 아래 선 #12283e): .fmain(.fname 14.5 700 #dfe8f2 + .chip 「·uid 끝 6자」 ·
+                //   .postbody(안 6 0 · 14.5 · 줄 1.7) · .fsub 12 #8a97a8 위 3) | .fbtns.edt(사이 6 · 잠금이면 감춤) [수락](.minib.blu) [거절](.minib.red)
                 else -> l.forEach { v ->
-                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(v.s("name")?.ifEmpty { null } ?: t("이름 미등록"), fontWeight = FontWeight.SemiBold)
-                            OChip((v.s("uid") ?: "").takeLast(6))
+                    Row(Modifier.fillMaxWidth().drawBehind { drawRect(OldColor.of(0x12283E, lk), topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) }
+                        .padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(v.s("name")?.ifEmpty { null } ?: t("이름 미등록"), fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xDFE8F2, lk))
+                                (v.s("uid") ?: "").ifEmpty { null }?.let { OChip("·" + it.takeLast(6)) }      // 옛 uidTail
+                            }
+                            v.s("msg")?.ifEmpty { null }?.let { Text(it, Modifier.padding(vertical = 6.dp), fontSize = 14.5.sp, lineHeight = 24.65.sp, color = OldColor.of(0xDFE8F2, lk)) }
+                            Text((v.s("ts") ?: "").take(10), Modifier.padding(top = 3.dp), fontSize = 12.sp, color = OldColor.of(0x8A97A8, lk))
                         }
-                        v.s("msg")?.ifEmpty { null }?.let { Text(it, modifier = Modifier.padding(vertical = 6.dp)) }
-                        Text((v.s("ts") ?: "").take(10), fontSize = 13.sp, color = LocalSem.current.muted)
-                        if (!locked) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
+                        if (!locked) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             MiniBtn(t("수락"), blu = true) {
                                 scope.launch {
                                     if (b == null || !Perm.can(b, "members", "write")) return@launch
@@ -399,7 +406,6 @@ fun JoinReqsScreen(boatId: String, onClose: () -> Unit) {
                             }
                         }
                     }
-                    HorizontalDivider()
                 }
             }
         }
