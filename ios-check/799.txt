@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #799
+결과: cancelled
+커밋: c1a5409 두 앱 휴지통 줄을 옛 마지막 .trow(바탕 rgba(9,24,39,.55) · 모서리 13 · 안 11 13) · 이름 …
+시작: 2026-12-31T04:30:15Z · 끝: 2026-12-31T04:30:30Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52901713792
+
+── 작업: build → cancelled
+
