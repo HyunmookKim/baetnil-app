@@ -1,15 +1,9 @@
-워크플로: 새 앱 빌드 (native-build) #377
+워크플로: 새 앱 빌드 (native-build) #378
 결과: success
-커밋: c1a5409 두 앱 휴지통 줄을 옛 마지막 .trow(바탕 rgba(9,24,39,.55) · 모서리 13 · 안 11 13) · 이름 …
-시작: 2026-12-31T04:30:15Z · 끝: 2026-12-31T04:44:49Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52901713609
+커밋: 0d3496e 새 앱 빌드
+시작: 2026-12-31T04:34:54Z · 끝: 2026-12-31T04:53:53Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52902301230
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -20,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
