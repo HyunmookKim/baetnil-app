@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #361
+결과: success
+커밋: a63ce8c 두 앱 위치 지정 안내 · 리뷰 완성도 띠(.rvbar) · 같은 제품 리뷰 줄을 옛 index.html 대로
+시작: 2026-12-31T00:59:46Z · 끝: 2026-12-31T01:18:25Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52874965059
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
