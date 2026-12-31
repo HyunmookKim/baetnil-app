@@ -333,9 +333,9 @@ struct ItemRow: View {
             if mv.mergeId == id { MergePanel(it: it, items: items, lockers: lockers) }
         }
         .padding(.leading, child ? 24 : 0)
-        // 옛 마지막 .it — 바탕 rgba(255,255,255,.045) · 모서리 13 · 아래 6 / .it.isbox — rgba(217,174,99,.10) · 안쪽 선 .28
-        .background(RoundedRectangle(cornerRadius: 13).fill(box ? OldColor.of(0xD9AE63, 0.10, look) : OldColor.of(0xFFFFFF, 0.045, look)))
-        .overlay(box ? RoundedRectangle(cornerRadius: 13).strokeBorder(OldColor.of(0xD9AE63, 0.28, look), lineWidth: 1) : nil)
+        // 옛 마지막 .it — 바탕 rgba(9,24,39,.55)(2246줄 묶음 규칙) · 모서리 13 · 아래 6 / .it.isbox — rgba(60,45,20,.55) · 안쪽 선 rgba(217,174,99,.34)
+        .background(RoundedRectangle(cornerRadius: 13).fill(box ? OldColor.of(0x3C2D14, 0.55, look) : OldColor.of(0x091827, 0.55, look)))
+        .overlay(box ? RoundedRectangle(cornerRadius: 13).strokeBorder(OldColor.of(0xD9AE63, 0.34, look), lineWidth: 1) : nil)
         // 옛 .it.hl — 검색에서 찾아온 물품 (노란 안쪽 테두리 1.5px)
         .overlay(mv.hl == id ? RoundedRectangle(cornerRadius: 13).strokeBorder(OldColor.of(0xD9AE63, look), lineWidth: 1.5) : nil)
         .padding(.bottom, 6)

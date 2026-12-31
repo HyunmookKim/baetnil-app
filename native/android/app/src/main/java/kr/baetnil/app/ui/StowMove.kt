@@ -284,10 +284,10 @@ internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Bo
     val gear = it.s("gearId")?.takeIf { g -> g.isNotEmpty() }?.let { g -> maint.firstOrNull { m -> m.s("id") == g && m.s("typ") == "gear" } }
     val box = it.b("box")
     Column(Modifier.fillMaxWidth().padding(start = if (child) 24.dp else 0.dp)
-        // 옛 마지막 .it — 바탕 rgba(255,255,255,.045) · 모서리 13 · 아래 6 / .it.isbox — rgba(217,174,99,.10) · 안쪽 선 .28
+        // 옛 마지막 .it — 바탕 rgba(9,24,39,.55)(2246줄 묶음 규칙) · 모서리 13 · 아래 6 / .it.isbox — rgba(60,45,20,.55) · 안쪽 선 rgba(217,174,99,.34)
         .padding(bottom = 6.dp)
-        .then(if (box) Modifier.background(OldColor.of(0xD9AE63, 0.10, look), RoundedCornerShape(13.dp)).border(1.dp, OldColor.of(0xD9AE63, 0.28, look), RoundedCornerShape(13.dp))
-              else Modifier.background(OldColor.of(0xFFFFFF, 0.045, look), RoundedCornerShape(13.dp)))
+        .then(if (box) Modifier.background(OldColor.of(0x3C2D14, 0.55, look), RoundedCornerShape(13.dp)).border(1.dp, OldColor.of(0xD9AE63, 0.34, look), RoundedCornerShape(13.dp))
+              else Modifier.background(OldColor.of(0x091827, 0.55, look), RoundedCornerShape(13.dp)))
         // 옛 .it.hl — 검색에서 찾아온 물품 (노란 안쪽 테두리 1.5px)
         .then(if (hl == id) Modifier.border(1.5.dp, OldColor.of(0xD9AE63, look), RoundedCornerShape(13.dp)) else Modifier)) {
         // 옛 bindHold · holdTick — 줄을 길게 누르면 그 물품 차림표 (짧은 진동 한 번). ⋮ 도 그대로 있다 (4.93)
