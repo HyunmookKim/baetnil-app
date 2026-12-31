@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #379
+워크플로: 새 앱 빌드 (native-build) #381
 결과: success
-커밋: 0d3496e 두 앱 물품 옮기기 줄을 옛 rowHTML moveId · renderMoveSub 대로 (.minib.grn · .mini…
-시작: 2026-12-31T04:55:00Z · 끝: 2026-12-31T05:14:01Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52904692152
+커밋: 53cc0d5 두 앱 적재표 칸 창 머리 .pz · 물품 추가 제목을 옛 마지막 색 #9DB3C6 대로
+시작: 2026-12-31T05:14:22Z · 끝: 2026-12-31T05:32:56Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52907033837
 
 ── 작업: ios → success
   1. Set up job → success
