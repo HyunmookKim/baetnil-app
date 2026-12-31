@@ -1,0 +1,22 @@
+워크플로: 새 앱 빌드 (native-build) #383
+결과: success
+커밋: e57551b 두 앱 체크리스트를 옛 renderCheck 대로 마저 맞춤 (칩 개수 흐림 .55/.8 · 담당 .chip.whochip …
+시작: 2026-12-31T05:38:10Z · 끝: 2026-12-31T06:07:13Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52909916199
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success

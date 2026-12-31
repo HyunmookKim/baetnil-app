@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #384
+워크플로: 새 앱 빌드 (native-build) #383
 결과: success
-커밋: ce93413 새 앱 빌드
-시작: 2026-12-31T05:41:24Z · 끝: 2026-12-31T06:03:04Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52910296394
+커밋: e57551b 두 앱 체크리스트를 옛 renderCheck 대로 마저 맞춤 (칩 개수 흐림 .55/.8 · 담당 .chip.whochip …
+시작: 2026-12-31T05:38:10Z · 끝: 2026-12-31T06:07:13Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52909916199
 
 ── 작업: android → success
   1. Set up job → success
