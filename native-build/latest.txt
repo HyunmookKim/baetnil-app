@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #363
+워크플로: 새 앱 빌드 (native-build) #364
 결과: success
-커밋: 8ea7ad1 새 앱 빌드
-시작: 2026-12-31T01:23:45Z · 끝: 2026-12-31T01:40:22Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52876175217
+커밋: 8ea7ad1 두 앱 배 소개 · 소개 페이지 안내 글을 옛 .mrnone(마지막 12.5 · #7C93A8 · 위 26) 대로
+시작: 2026-12-31T01:41:26Z · 끝: 2026-12-31T01:59:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52880521066
 
 ── 작업: ios → success
   1. Set up job → success
