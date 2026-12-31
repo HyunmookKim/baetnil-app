@@ -145,7 +145,7 @@ fun Shell(onSignOut: () -> Unit) {
                     onFleet = { setStart = "berth"; settings = true }, onMenu = { drawer = true }, onAcct = { setStart = "acct"; settings = true })
                 if (main.subs.isNotEmpty()) {
                     val sel = subSel[main] ?: main.subs.first().first
-                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {   // 옛 #hNav — 높이 40 · 양옆 20
                         val fresh by kr.baetnil.app.data.News.fresh.collectAsState()
                         val wxOn by kr.baetnil.app.data.News.wxOn.collectAsState()
                         val featOff by kr.baetnil.app.data.Feat.off.collectAsState()
@@ -158,10 +158,11 @@ fun Shell(onSignOut: () -> Unit) {
                             val on = k == sel
                             // ★ 옛 앱 .hsub — 글씨만 있는 탭. 고른 것은 진한 글씨(550) · 강조색 2px 밑줄, 나머지는 흐린 글씨(450). 탭 사이 18
                             val ac = MaterialTheme.colorScheme.primary
-                            Row(Modifier.padding(end = 18.dp).clickable { subSel[main] = k }.padding(top = 10.dp)
+                            Row(Modifier.padding(end = 8.dp).clickable { subSel[main] = k }
                                 .drawBehind { if (on) drawRect(ac, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 2.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx())) }
-                                .padding(top = 2.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(if (closed) kr.baetnil.app.I18n.tsub("{name} (닫힘)", mapOf("name" to t(label))) else t(label), fontSize = 17.sp,
+                                .padding(start = 6.dp, end = 6.dp, top = 9.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                // ★ 옛 마지막 .hsub — 15px · -.02em · 안 9 6 8 · 사이 8 (#hNav 높이 40)
+                                Text(if (closed) kr.baetnil.app.I18n.tsub("{name} (닫힘)", mapOf("name" to t(label))) else t(label), fontSize = 15.sp, letterSpacing = (-0.3).sp,
                                     fontWeight = androidx.compose.ui.text.font.FontWeight(if (on) 550 else 450),
                                     color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                                 // 옛 앱 .dot — 새 소식 · 특보가 있으면 붉은 점 (#e0574c, 7px)

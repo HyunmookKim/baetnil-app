@@ -88,7 +88,7 @@ struct ShellView: View {
                     header
                     if !m.subs.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 18) {
+                            HStack(spacing: 8) {   // 옛 마지막 .hsub margin-right 8
                                 ForEach(subsOf(m), id: \.0) { k, label in
                                     let on = (sub[m] ?? m.subs[0].0) == k
                                     // ★ 옛 앱 comSubList — 운영자가 닫은 곳은 탭에서 뺀다. 운영자에게는 「(닫힘)」 을 붙여 보여 준다
@@ -100,12 +100,12 @@ struct ShellView: View {
                                             if k == "news" && (nw.fresh || nw.wxOn) { Circle().fill(Color(hex: 0xE0574C)).frame(width: 7, height: 7) }
                                         }
                                     }
-                                    // ★ 옛 앱 .hsub — 글씨만 있는 탭. 고른 것은 진한 글씨(550) · 강조색 2px 밑줄, 나머지는 흐린 글씨(450). 탭 사이 18
-                                    .font(.bt(size: 17, weight: on ? .semibold : .regular)).foregroundStyle(on ? Sem.cur.text : Sem.cur.muted)
-                                    .padding(.top, 2).padding(.bottom, 6)
+                                    // ★ 옛 앱 .hsub(마지막) — 15px · -.02em · 글씨만 있는 탭. 고른 것은 var(--th) 550 · 강조색 2px 밑줄, 나머지는 var(--tm) 450 · 안 9 6 8 · 사이 8
+                                    .font(.bt(size: 15, weight: on ? .semibold : .regular)).kerning(-0.3).foregroundStyle(on ? OldColor.of(0xF1F7FC, Store.shared.theme) : Sem.cur.muted)
+                                    .padding(.horizontal, 6).padding(.top, 9).padding(.bottom, 8)
                                     .overlay(alignment: .bottom) { if on { Rectangle().fill(Sem.cur.accent).frame(height: 2) } }
                                 }
-                            }.padding(.horizontal, 16).padding(.vertical, 6)
+                            }.padding(.horizontal, 20).frame(minHeight: 40)   // 옛 #hNav — 높이 40 · 양옆 20
                         }
                     }
                     content(m).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
