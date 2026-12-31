@@ -93,7 +93,7 @@ internal fun PForm(e: JsonObject, all: List<JsonObject>, isNew: Boolean, incard:
     Column(Modifier.fillMaxWidth().then(if (incard) Modifier.padding(top = 2.dp, bottom = 6.dp)
         else Modifier.drawBottomLine(line).padding(top = 14.dp, bottom = 12.dp))) {
         if (!incard) Text(t("물품 추가"), Modifier.padding(bottom = 10.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.12.em, color = OldColor.of(0x93AABD, look))
+            letterSpacing = 0.12.em, color = OldColor.of(0x9DB3C6, look))   // 옛 마지막 #panel .pform .t #9DB3C6
         PInput(name, { name = it }, t("물품명"), Modifier.fillMaxWidth())
         FlowRow(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             PInput(qty, { qty = it }, t("수량"), Modifier.width(emDp(3.6f, 26)))

@@ -891,7 +891,7 @@ internal fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<J
                     }
                     Column(Modifier.weight(1f)) {
                         Text(if (box != null) zl else t(l.s("zone") ?: "") + " · " + t(if (l.b("deck2")) "2층" else "1층"),
-                            color = OldColor.of(0x93AABD, look), fontSize = px(10.5f), fontWeight = FontWeight.SemiBold, letterSpacing = 0.12.em)
+                            color = OldColor.of(0x9DB3C6, look), fontSize = px(10.5f), fontWeight = FontWeight.SemiBold, letterSpacing = 0.12.em)
                         Text(if (box != null) "📦 " + (box.s("name") ?: "") else t(l.s("label") ?: ""),
                             fontSize = px(19f), fontWeight = FontWeight.Medium, letterSpacing = (-0.02).em, color = OldColor.of(0xF1F7FC, look))
                     }

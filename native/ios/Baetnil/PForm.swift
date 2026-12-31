@@ -36,7 +36,7 @@ struct PForm: View {
         VStack(alignment: .leading, spacing: 0) {
             if !incard {
                 Text(I18n.t("물품 추가")).font(.bt(size: 10.5, weight: .semibold)).tracking(1.26)
-                    .foregroundStyle(OldColor.of(0x93AABD, look)).padding(.bottom, 10)
+                    .foregroundStyle(OldColor.of(0x9DB3C6, look)).padding(.bottom, 10)   // 옛 마지막 #panel .pform .t #9DB3C6
             }
             pin(I18n.t("물품명"), $name)
             HStack(spacing: 6) {

@@ -974,7 +974,7 @@ struct LockerPanel: View {
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     Text(box != nil ? zl : I18n.t(l.s("zone") ?? "") + " · " + I18n.t(l.b("deck2") ? "2층" : "1층"))
-                        .font(.bt(size: 10.5, weight: .semibold)).tracking(1.26).foregroundStyle(OldColor.of(0x93AABD, look))
+                        .font(.bt(size: 10.5, weight: .semibold)).tracking(1.26).foregroundStyle(OldColor.of(0x9DB3C6, look))
                     Text(box != nil ? "📦 " + (box!.s("name") ?? "") : I18n.t(l.s("label") ?? ""))
                         .font(.bt(size: 19, weight: .medium)).tracking(-0.38).foregroundStyle(OldColor.of(0xF1F7FC, look))
                 }
