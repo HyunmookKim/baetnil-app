@@ -304,8 +304,8 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
         // 옛 voyDateIn — 도착 날짜 (며칠짜리 항해). 도착 시각이 있을 때만
         if (slot == "in" && edit && time.isNotEmpty()) {
             val di = (o.s("dateIn")?.ifBlank { null } ?: o.s("date") ?: "").take(10)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(t("날짜"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // 옛 .mrrow — .mrlbl 「날짜」 · 날짜 칸
+            MrRow(t("날짜")) {
                 // 날짜 칸은 이 앱의 다른 날짜 칸과 같게 글자로 (2026-12-19), 다 치면 넣는다
                 var dt by remember(di) { mutableStateOf(di) }
                 OutlinedTextField(dt, { dt = it }, Modifier.width(160.dp), singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())

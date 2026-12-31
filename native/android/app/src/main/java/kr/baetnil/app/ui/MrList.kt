@@ -97,8 +97,7 @@ object MrList {
         val open = rows.filter { it.s("status") != "done" }.sortedWith(compareBy<JsonObject> { rk[it.s("status")] ?: 0 }.thenByDescending { it.s("created") ?: "" })
         val done = rows.filter { it.s("status") == "done" }.sortedByDescending { it.s("doneDate") ?: "" }
         if (open.isEmpty()) scope.item(key = "none") {
-            Text(t(if (q.isNotBlank()) "검색 결과 없음" else "진행 중인 항목이 없습니다"), Modifier.fillMaxWidth().padding(vertical = 18.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            NoneText(t(if (q.isNotBlank()) "검색 결과 없음" else "진행 중인 항목이 없습니다"))   // 옛 .mrnone (아이폰 RecSec note 와 같다)
         }
         scope.items(open, key = { it.s("id") ?: "" }) { row(it) }
         if (done.isNotEmpty()) {

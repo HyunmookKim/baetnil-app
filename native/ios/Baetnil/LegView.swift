@@ -328,12 +328,13 @@ struct LegBox: View {
             }
             // 옛 voyDateIn — 도착 날짜 (며칠짜리 항해). 도착 시각이 있을 때만
             if slot == "in" && edit && !time.isEmpty {
-                HStack {
-                    Text(I18n.t("날짜")).foregroundStyle(grey).frame(width: 80, alignment: .leading)
+                // 옛 .mrrow — .mrlbl 「날짜」 · 날짜 칸
+                MrRowV(label: I18n.t("날짜"), look: Store.shared.theme) {
                     TextField("", text: $dt).font(.bt(size: 16)).textFieldStyle(.oldBox).frame(width: 160)
                         .onAppear { dt = dIn }
                         .onSubmit { dateIn() }
-                }
+                    Spacer(minLength: 0)
+                } under: { EmptyView() }
             }
             // 옛 voyGaugeRow — 계기판 게이지를 보는 배: 출항 · 입항 때 눈금을 누른다 (한 번 누르면 끝)
             if !log { VoyGaugeRow(o: o, leg: slot, edit: edit) }
