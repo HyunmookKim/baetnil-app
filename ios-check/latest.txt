@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #792
+워크플로: iOS build check (ios-check) #793
 결과: cancelled
-커밋: a63ce8c 두 앱 위치 지정 안내 · 리뷰 완성도 띠(.rvbar) · 같은 제품 리뷰 줄을 옛 index.html 대로
-시작: 2026-12-31T00:59:46Z · 끝: 2026-12-31T01:00:12Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52874965035
+커밋: 8ea7ad1 두 앱 배 소개 · 소개 페이지 안내 글을 옛 .mrnone(마지막 12.5 · #7C93A8 · 위 26) 대로
+시작: 2026-12-31T01:41:26Z · 끝: 2026-12-31T01:41:53Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52880520947
 
 ── 작업: build → cancelled
 
