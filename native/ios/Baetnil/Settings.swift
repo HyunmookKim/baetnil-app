@@ -396,8 +396,8 @@ struct TrashView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     if !r.tag.isEmpty { OChip(s: r.tag) }
-                    (Text(r.name) + Text(r.qty.isEmpty ? "" : " " + r.qty).foregroundColor(OldColor.of(0x7AEFAA, look)))
-                        .font(.bt(size: 13, weight: .semibold))
+                    (Text(r.name).foregroundColor(OldColor.of(0xD7D9DC, look)) + Text(r.qty.isEmpty ? "" : " " + r.qty).foregroundColor(OldColor.of(0x7AEFAA, look)))
+                        .font(.bt(size: 13, weight: .semibold))   // 옛 13px · #D7D9DC · 600
                 }
                 if !r.sub.isEmpty { Text(r.sub).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x5A5F66, look)) }
             }
@@ -407,6 +407,9 @@ struct TrashView: View {
             Button(I18n.t("완전삭제")) { ask = (r.purgeMsg, r.purge); asking = true }
                 .buttonStyle(TrashBtnStyle(restore: false, look: look))
         }
+        // 옛 마지막 .trow — 바탕 rgba(9,24,39,.55) · 모서리 13 · 안 11 13 · 아래 7
+        .listRowBackground(RoundedRectangle(cornerRadius: 13).fill(OldColor.of(0x091827, 0.55, look)).padding(.vertical, 3.5))
+        .listRowInsets(EdgeInsets(top: 11, leading: 13, bottom: 11, trailing: 13))
     }
 
     var body: some View {

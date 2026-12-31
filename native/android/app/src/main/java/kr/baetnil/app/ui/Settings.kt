@@ -480,14 +480,16 @@ fun Trash(onClose: () -> Unit) {
                 // 갈래를 골라 놓은 때는 머리줄을 또 적지 않는다 — 칩이 이미 그 이름이다
                 if (sub == "all" && r.g != last) { last = r.g; item { Secl(t(TRASH_GRPS.first { it.first == r.g }.second), top = 10.dp, bottom = 4.dp) } }   // 옛 .secl(margin 10 0 4)
                 item {
-                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // 옛 마지막 .trow — 바탕 rgba(9,24,39,.55) · 모서리 13 · 안 11 13 · 아래 7
+                    Row(Modifier.fillMaxWidth().padding(bottom = 7.dp).background(OldColor.of(0x091827, 0.55, look), androidx.compose.foundation.shape.RoundedCornerShape(13.dp))
+                        .padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (r.thumb.isNotEmpty()) PhotoImg(r.thumb, Modifier.padding(end = 8.dp).size(34.dp).clip(RoundedCornerShape(4.dp))
                             .border(1.dp, OldColor.of(0x2A5A8A, look), RoundedCornerShape(4.dp)), want = 120)
                         else if (anyThumb) Spacer(Modifier.padding(end = 8.dp).size(34.dp))     // 옛 5.30 — 사진 자리만큼 비워 줄을 맞춘다
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (r.tag.isNotEmpty()) { OChip(r.tag); Spacer(Modifier.width(6.dp)) }
-                                Text(r.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
+                                Text(r.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0xD7D9DC, look), modifier = Modifier.weight(1f, fill = false))   // 옛 13px · #D7D9DC · 600
                                 if (r.qty.isNotEmpty()) Text(" " + r.qty, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x7AEFAA, look))
                             }
                             if (r.sub.isNotEmpty()) Text(r.sub, fontSize = 11.sp, color = OldColor.of(0x5A5F66, look))
