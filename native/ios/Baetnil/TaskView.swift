@@ -25,14 +25,14 @@ struct TaskRow: View {
     @State private var pick = false
     var body: some View {
         let who = o.s("who") ?? ""
-        HStack(spacing: 6) {
-            Text(I18n.t("담당")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-            Text(who.isEmpty ? I18n.t("없음") : Tasks.ownerName(st.boat, who)).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+        // 옛 .mrrow — .mrlbl 「담당」 · b.mrv(flex 1) · .minib.blu 「담당자 지정」
+        MrRowV(label: I18n.t("담당"), look: st.theme) {
+            Text(who.isEmpty ? I18n.t("없음") : Tasks.ownerName(st.boat, who)).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, st.theme)).frame(maxWidth: .infinity, alignment: .leading)
             if Perm.can(st.boat, "task", "write") {
                 // 옛 pickAssignee — 누를 때 권한을 다시 본다
-                Button(I18n.t("담당자 지정")) { if Perm.can(st.boat, "task", "write") { pick = true } else { Say.tell(I18n.t("할 일을 배정할 권한이 없습니다")) } }.buttonStyle(.mr)
+                Button(I18n.t("담당자 지정")) { if Perm.can(st.boat, "task", "write") { pick = true } else { Say.tell(I18n.t("할 일을 배정할 권한이 없습니다")) } }.buttonStyle(MiniStyle(blu: true))
             }
-        }
+        } under: { EmptyView() }
         .sheet(isPresented: $pick) {
             // 옛 pickAssignee openForm — sub 「담당자」 · 칸 하나(「담당」 .fopt) · 맨 아래 [취소] [담당자 지정]
             PickPane(title: (o.s("name") ?? "").isEmpty ? I18n.t("정기점검") : o.s("name")!, label: "담당", opts: whoOpts(st.boat), cur: who, okText: "담당자 지정", sub: "담당자") { v in
@@ -67,10 +67,7 @@ struct MyTasksScreen: View {
                     ForEach(mine) { tk in TaskLine(tk: tk) { tap(tk) } }
                 }
                 if seeAll && !free.isEmpty {
-                    HStack(spacing: 8) {
-                        Text(I18n.t("담당자 없는 업무")).fontWeight(.bold)
-                        Text(String(free.count)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
-                    }.padding(.top, 16).padding(.bottom, 4)
+                    OldGHead(name: I18n.t("담당자 없는 업무"), n: free.count)   // 옛 .ghead · .gcnt
                     ForEach(free) { tk in TaskLine(tk: tk) { tap(tk) } }
                 }
                 Spacer(minLength: 30)
@@ -108,20 +105,21 @@ private struct TaskLine: View {
     let tk: TaskItem
     let onTap: () -> Void
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        // 옛 .fleet{padding 11 12 · 밑줄 #12283e} · .fname{14.5 · 700 · #dfe8f2} · .fsub{12 · #8a97a8 · 위 3}
+        VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                Text(tk.name.isEmpty ? I18n.t("(이름 없음)") : tk.name).fontWeight(.semibold)
+                Text(tk.name.isEmpty ? I18n.t("(이름 없음)") : tk.name).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
                 if tk.late { OChip(s: I18n.t("기한 지남"), kind: "late") }
                 OChip(s: I18n.t(tk.kind == "maint" ? "정기점검" : "체크리스트"))
             }
             let s = sub()
-            if !s.isEmpty { Text(s).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+            if !s.isEmpty { Text(s).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme)) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 12).padding(.vertical, 11)
+        .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x12283E, Store.shared.theme)).frame(height: 1) }
         .contentShape(Rectangle())
         .onTapGesture { onTap() }
-        Divider()
     }
     private func sub() -> String {
         if tk.kind != "maint" {

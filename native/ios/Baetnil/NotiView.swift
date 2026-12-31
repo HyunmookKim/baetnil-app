@@ -311,7 +311,7 @@ struct HmField: View {
                 .onChange(of: focus) { f in if !f { commit() } }
                 .onSubmit { commit() }
             let say = Hm.say(txt)
-            if !say.isEmpty { Text(say).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted) }
+            if !say.isEmpty { Text(say).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).lineLimit(1).frame(width: 90).padding(.top, 3) }   // 옛 .hmsay
         }
         .onAppear { txt = Hm.norm(value) }
         .onChange(of: value) { v in txt = Hm.norm(v) }
@@ -465,7 +465,7 @@ private struct AlarmLine: View {
             : l.n > 0 ? I18n.tsub("설정된 알람 {n}개", ["n": l.n])
             : I18n.t("설정할 기한이 없습니다. 정비 항목에 마지막 정비일을 입력하면 알람이 설정됩니다.")
         HStack(spacing: 8) {
-            Text(msg).font(.bt(size: 12.5)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity, alignment: .leading)
+            Text(msg).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)).padding(.top, 7).frame(maxWidth: .infinity, alignment: .leading)   // 옛 .mrm · color:#7b8794
             Button(I18n.t("다시 설정")) { Task { @MainActor in await Alarm.shared.sync() } }.buttonStyle(.mr)
         }.padding(.horizontal, 20).padding(.vertical, 4)
     }
@@ -477,7 +477,7 @@ private struct FcmLine: View {
     var body: some View {
         let (ok, msg) = p.line()
         HStack(spacing: 8) {
-            Text(msg).font(.bt(size: 12.5)).foregroundStyle(ok ? Color(red: 0x5F / 255.0, green: 0xB8 / 255.0, blue: 0x94 / 255.0) : Sem.cur.muted)
+            Text(msg).font(.bt(size: 12)).foregroundStyle(OldColor.of(ok ? 0x5FB894 : 0x7B8794, Store.shared.theme)).padding(.top, 7)   // 옛 .mrm · fcmline
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(I18n.t("다시 등록")) {
                 Task { @MainActor in

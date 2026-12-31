@@ -60,11 +60,12 @@ private fun nmText(nm: Double): String = (if (nm < 10) String.format(java.util.L
 // ★ 뱃일은 항해용 앱이 아니다 — 정박지 화면에 늘 붙인다 (옛 앱 spotDisclaimer)
 @Composable
 private fun SpotDisclaimer() {
-    val sem = LocalSem.current
-    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-        Text(t("뱃일은 항해용 앱이 아닙니다."), fontWeight = FontWeight.Bold, color = sem.amber, fontSize = 14.sp)
-        Text(t("여기에 나온 위치 · 수심 · 요금 · 연락처는 공개 자료와 이용자가 올린 정보로, 정확하지 않을 수 있습니다."), color = sem.amber, fontSize = 14.sp)
-        Text(t("실제 항해와 접안 전에는 반드시 공식 해도와 해당 시설에 확인하십시오."), color = sem.amber, fontSize = 14.sp)
+    // 옛 .hwarn(마지막 규칙) — 12.5px · #E9A79E · 줄 1.65 · 위 7 · 첫 줄 굵게
+    val c = OldColor.of(0xE9A79E, lookOf(Store.theme.collectAsState().value))
+    Column(Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 10.dp)) {
+        Text(t("뱃일은 항해용 앱이 아닙니다."), fontWeight = FontWeight.Bold, color = c, fontSize = 12.5.sp, lineHeight = 20.6.sp)
+        Text(t("여기에 나온 위치 · 수심 · 요금 · 연락처는 공개 자료와 이용자가 올린 정보로, 정확하지 않을 수 있습니다."), color = c, fontSize = 12.5.sp, lineHeight = 20.6.sp)
+        Text(t("실제 항해와 접안 전에는 반드시 공식 해도와 해당 시설에 확인하십시오."), color = c, fontSize = 12.5.sp, lineHeight = 20.6.sp)
     }
 }
 // ★ 출처 표기 (ODbL). 지우지 마십시오 (옛 앱 spotFromLine)
@@ -72,8 +73,9 @@ private fun SpotDisclaimer() {
 private fun SpotFrom(cc: String) {
     val lines = Berth.fromLines(cc)
     if (lines.isEmpty()) return
-    Text(lines.joinToString("\n"), fontSize = 11.5.sp, lineHeight = 18.sp, color = LocalSem.current.muted,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp))
+    // 옛 spotFromLine — .mrnone 왼쪽 · 11.5px · 줄 1.6
+    Text(lines.joinToString("\n"), fontSize = 11.5.sp, lineHeight = 18.4.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)),
+        modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 26.dp))
 }
 
 // ── 목록 · 지도 (옛 앱 renderSpots)
@@ -472,7 +474,7 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
     }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
             // 표에 적힌 이름으로 보일 때는 원래 이름을 밑에 둔다 — 현지 표지판 · 해도와 맞춰야 한다
-            if (Berth.nmRow(s) != null && name != (s.s("name") ?: "")) Text(s.s("name") ?: "", color = sem.muted, fontSize = 14.sp)
+            if (Berth.nmRow(s) != null && name != (s.s("name") ?: "")) Text(s.s("name") ?: "", color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, lineHeight = 21.25.sp)   // 옛 .mrnone 왼쪽 · padding-top 0
             // 옛 .postmeta{padding:10px 14px; #8a97a8; 12.5px; border-bottom #12283e}
             val slook = lookOf(Store.theme.collectAsState().value)
             Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically,
@@ -538,7 +540,7 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
                 PlainButton({ revs = true }) { Text(t("수정 기록")) }
             }
             SpotDisclaimer()
-            Berth.fromOf(s).takeIf { it.isNotEmpty() }?.let { Text(it, fontSize = 11.5.sp, color = sem.muted) }
+            Berth.fromOf(s).takeIf { it.isNotEmpty() }?.let { Text(it, Modifier.fillMaxWidth().padding(top = 26.dp), fontSize = 11.5.sp, lineHeight = 19.5.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value))) }   // 옛 .mrnone 왼쪽 · 11.5px
             // ── 다녀온 이야기 (옛 앱 spotCmtHtml)
             OldGHead(t("다녀온 이야기"), all.size)
             if (all.isEmpty()) Text(t("아직 없습니다. 다녀오셨다면 어땠는지 남겨 주세요.") + "\n" + t("사진도 함께 올리실 수 있습니다."), fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)), modifier = Modifier.padding(top = 26.dp))   /* 옛 .mrnone 왼쪽 */
@@ -1033,7 +1035,7 @@ private fun SpotPickPlace(cur: LL?, onCancel: () -> Unit, onNext: (LL) -> Unit) 
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SeaMap(st, Modifier.fillMaxWidth().height((h * 0.48f).dp), pickMode = true, onPick = { picked = it })
             Text(t("지도를 누르면 그 위치가 지정됩니다 · 끌어서 이동 · 두 손가락으로 확대") + "\n" + t("배를 대는 위치에 최대한 가깝게 표시해 주세요."),
-                color = LocalSem.current.muted)
+                fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.fillMaxWidth().padding(top = 26.dp))   // 옛 .mrnone 왼쪽
             err?.let { Text(it, color = LocalSem.current.red) }
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 PlainButton({
@@ -1066,10 +1068,10 @@ private fun SpotDepthCalc(lat: Double, lon: Double, cur: Double?, onCancel: () -
     val ta = remember(tide, ts, raw, hcv) { Berth.tideAtPlace(lat, lon, ts) }
     val low = ta?.let { Berth.lowTideDepth(raw, it.v) }
     val col = when {
-        low == null -> sem.muted
-        low < 1 -> sem.red
-        low < 2 -> sem.amber
-        else -> sem.green
+        low == null -> OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value))
+        low < 1 -> OldColor.of(0xF05B52, lookOf(Store.theme.collectAsState().value))
+        low < 2 -> OldColor.of(0xE8B33C, lookOf(Store.theme.collectAsState().value))
+        else -> OldColor.of(0x46B87C, lookOf(Store.theme.collectAsState().value))
     }
     val cal = Calendar.getInstance().apply { timeInMillis = ts }
     val wtxt = "${cal.get(Calendar.MONTH) + 1}/${cal.get(Calendar.DAY_OF_MONTH)} " +
@@ -1101,7 +1103,7 @@ private fun SpotDepthCalc(lat: Double, lon: Double, cur: Double?, onCancel: () -
         // 옛 .tab.nvsave — 환산할 값이 있을 때만 .on
         OldFilter(low != null, { if (low != null) apply() }, { Text(t("적용"), fontWeight = FontWeight.ExtraBold) })
     }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
             if (loading) {
                 NoneText(t("물때 정보를 불러오는 중…"))
                 return@Column
@@ -1115,17 +1117,17 @@ private fun SpotDepthCalc(lat: Double, lon: Double, cur: Double?, onCancel: () -
                     pop()
                     append(" " + t("저조위 기준으로 환산합니다."))
                 }
-            }, fontSize = 14.sp, color = sem.muted, modifier = Modifier.padding(top = 8.dp))
-            Text(t("수심계 표시값"), fontWeight = FontWeight.Bold)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            }, fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.fillMaxWidth().padding(top = 26.dp))   // 옛 .mrnone 왼쪽
+            OldGHead(t("수심계 표시값"))
+            Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {   // 옛 .mrrow margin 7
                 B("−1") { raw = Math.round(maxOf(0.0, raw - 1) * 10) / 10.0 }
                 B("−0.1") { raw = Math.round(maxOf(0.0, raw - 0.1) * 10) / 10.0 }
                 Text(Oth.nU(r1(raw), "m"), fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 88.dp))
                 B("+0.1") { raw = Math.round((raw + 0.1) * 10) / 10.0 }
                 B("+1") { raw = Math.round((raw + 1) * 10) / 10.0 }
             }
-            Text(t("측정 시각"), fontWeight = FontWeight.Bold)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            OldGHead(t("측정 시각"))
+            Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {   // 옛 .mrrow margin 7
                 // 앞날은 못 잰다 — 지금보다 뒤로는 안 간다
                 B(t("−1시간")) { ts = minOf(System.currentTimeMillis(), ts - 60 * 60000L) }
                 B(t("−10분")) { ts = minOf(System.currentTimeMillis(), ts - 10 * 60000L) }
@@ -1133,8 +1135,8 @@ private fun SpotDepthCalc(lat: Double, lon: Double, cur: Double?, onCancel: () -
                 B(t("+10분")) { ts = minOf(System.currentTimeMillis(), ts + 10 * 60000L) }
                 B(t("+1시간")) { ts = minOf(System.currentTimeMillis(), ts + 60 * 60000L) }
             }
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { PlainButton({ ts = System.currentTimeMillis() }) { Text(t("현재 시각")) } }
-            Text(t("환산"), fontWeight = FontWeight.Bold)
+            Box(Modifier.fillMaxWidth().padding(vertical = 7.dp), contentAlignment = Alignment.Center) { PlainButton({ ts = System.currentTimeMillis() }) { Text(t("현재 시각")) } }
+            OldGHead(t("환산"))
             if (ta != null) {
                 Text(androidx.compose.ui.text.buildAnnotatedString {
                     append(t("가까운 조위관측소"))
@@ -1143,12 +1145,12 @@ private fun SpotDepthCalc(lat: Double, lon: Double, cur: Double?, onCancel: () -
                     pop()
                     append(" · " + Math.round(ta.dist) + "km\n")
                     append(I18n.tsub("측정값 {raw}m에서 그 시각의 조위 {v}m를 뺍니다.", mapOf("v" to String.format(java.util.Locale.US, "%.2f", ta.v), "raw" to r1(raw))))
-                }, fontSize = 14.sp, color = sem.muted)
+                }, fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.fillMaxWidth().padding(top = 26.dp))   // 옛 .mrnone 왼쪽
                 if (ta.dist > 50) Text(I18n.tsub("가장 가까운 조위관측소가 {km}km 떨어져 있습니다. 해도 수심과 함께 확인해 주세요.", mapOf("km" to Math.round(ta.dist).toString())),
-                    fontSize = 14.sp, color = sem.amber)
+                    fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0xE8B33C, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.fillMaxWidth().padding(top = 26.dp))   // 옛 .mrnone 왼쪽 #E8B33C
                 Text(I18n.tsub("저조위 기준 {v}", mapOf("v" to (if (low == null) "—" else Oth.nU(r1(low), "m")))), fontSize = 30.sp, fontWeight = FontWeight.Bold,
-                    color = col, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                if (low != null && low < 0) Text(t("계산 결과가 0보다 작습니다. 측정값이나 측정 시각을 다시 확인해 주세요."), color = sem.red, fontSize = 14.sp)
+                    color = col, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp))
+                if (low != null && low < 0) Text(t("계산 결과가 0보다 작습니다. 측정값이나 측정 시각을 다시 확인해 주세요."), textAlign = TextAlign.Center, fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0xF05B52, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.fillMaxWidth().padding(top = 26.dp))   // 옛 .mrnone #F05B52
             } else {
                 Text(Rich.safe(t("이 위치·이 시각은 조위 자료가 없어 <b>환산할 수 없습니다</b>.")).let { a ->
                     androidx.compose.ui.text.buildAnnotatedString {
@@ -1156,7 +1158,7 @@ private fun SpotDepthCalc(lat: Double, lon: Double, cur: Double?, onCancel: () -
                         append("\n" + t("관측소 자료가 없는 해역이거나, 측정 시각이 자료 기간을 벗어났습니다. 임의의 값을 넣으면 좌초 위험이 있어 비워 둡니다."))
                         append("\n" + t("수심을 직접 입력하고, 기준을 아시면 '저조위 기준'을 눌러 주세요."))
                     }
-                }, fontSize = 14.sp, color = sem.red)
+                }, fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0xF05B52, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.fillMaxWidth().padding(top = 26.dp))   // 옛 .mrnone 왼쪽 #F05B52
             }
             Spacer(Modifier.height(24.dp))
         }

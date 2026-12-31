@@ -51,9 +51,9 @@ struct SearchBox: View {
         //   앞에 돋보기, 바탕 rgba(0,0,0,.30), 테두리 1px rgba(255,255,255,.10), 모서리 13 (흰색 테마는 btLook light() 값)
         let light = !Sem.cur.dark
         HStack(spacing: 9) {
-            Image(systemName: "magnifyingglass").font(.bt(size: 15)).foregroundStyle(Sem.cur.muted)
+            Image(systemName: "magnifyingglass").font(.bt(size: 15)).foregroundStyle(OldColor.of(0x93AABD, Store.shared.theme))   // 옛 .qbox 돋보기 stroke #93AABD
             // prompt 는 Text 여야 한다 — Text 를 돌려주는 foregroundStyle 은 iOS 17 부터라 foregroundColor (빌드 #102 실패)
-            TextField("", text: $q, prompt: Text(ph).foregroundColor(Sem.cur.muted)).font(.bt(size: 16)).autocorrectionDisabled()
+            TextField("", text: $q, prompt: Text(ph).foregroundColor(OldColor.of(0x8AA0B4, Store.shared.theme)))   /* 옛 .qbox ::placeholder #8AA0B4 */.font(.bt(size: 16)).autocorrectionDisabled()
         }
         .padding(.horizontal, 14).padding(.vertical, 13)
         .background(RoundedRectangle(cornerRadius: 13).fill(light ? Color(hex: 0xFAFAFA).opacity(0.30) : Color.black.opacity(0.30)))
@@ -109,7 +109,6 @@ struct OthersView: View {
                 ForEach(Array(rows.prefix(200).enumerated()), id: \.offset) { _, o in
                     Button { open = BoatOpen(boatId: o.b.id, sec: kind == "boatrv" ? "review" : kind, rid: o.r.id) } label: { ExpRow(kind: kind, o: o) }
                         .buttonStyle(.plain)
-                    Divider()
                 }
                 // ★ 4.70 — 목록 제목부터 옮긴다. 배마다 한 번만 부른다 (서버가 배 하나를 통째로 옮겨 담아 둔다)
                 Color.clear.frame(height: 0).task(id: rows.prefix(30).map { $0.b.id + ":" + $0.r.id }.joined(separator: ",")) {
@@ -146,18 +145,22 @@ private struct ExpRow: View {
     @ObservedObject private var tr = Tr.shared
     var body: some View {
         let r = o.r
+        // 옛 .fleet{padding 11 12 · 밑줄 #12283e} · .fname{14.5 · 700 · #dfe8f2 · 사이 6} · .fsub{12 · #8a97a8 · 위 3}
+        let fs = OldColor.of(0x8A97A8, Store.shared.theme)
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                Text(title).fontWeight(.bold).lineLimit(2)
+                Text(title).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
                 if kind == "voyage", !r.arr("photos").isEmpty { OChip(s: I18n.tsub("사진 {n}", ["n": r.arr("photos").count])) }
                 if kind == "maint" { OChip(s: I18n.tsub("{n}단계", ["n": r.arr("how").count])) }
                 if kind == "maint", let h = Pub.num(r.o["hard"]), h > 0 { Text(Gear.hardText(Int(h))).font(.bt(size: 12.5)).kerning(1).foregroundStyle(OldColor.of(0xE8B33C, Store.shared.theme))   /* 옛 .rvst */ }
                 if (kind == "review" || kind == "boatrv"), (Pub.num(r.o["stars"]) ?? 0) > 0 { Text(Oth.rvStarText(r.o["stars"])).font(.bt(size: 12.5)).kerning(1).foregroundStyle(OldColor.of(0xE8B33C, Store.shared.theme))   /* 옛 .rvst */ }
             }
-            ForEach(subs, id: \.self) { s in Text(s).font(.bt(size: 13.5)).foregroundStyle(Sem.cur.muted).lineLimit(2) }
+            ForEach(subs, id: \.self) { s in Text(s).font(.bt(size: 12)).foregroundStyle(fs) }
             Text([o.b.s("name"), o.b.s("port")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                .font(.bt(size: 13.5)).foregroundStyle(Sem.cur.muted)
-        }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                .font(.bt(size: 12)).foregroundStyle(fs)
+        }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 11)
+        .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x12283E, Store.shared.theme)).frame(height: 1) }
+        .contentShape(Rectangle())
     }
     private var title: String {
         let r = o.r

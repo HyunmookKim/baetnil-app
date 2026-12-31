@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -311,7 +312,7 @@ fun HmField(value: String, modifier: Modifier = Modifier, onSet: (String) -> Uni
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { commit() }), shape = OldFieldShape, colors = oldFieldColors())
         val say = Hm.say(txt)
-        if (say.isNotEmpty()) Text(say, fontSize = 12.sp, color = LocalSem.current.muted)
+        if (say.isNotEmpty()) Text(say, Modifier.width(110.dp).padding(top = 3.dp), fontSize = 11.sp, lineHeight = 13.2.sp, color = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value)), textAlign = TextAlign.Center, maxLines = 1, softWrap = false)   // 옛 .hmsay
     }
 }
 
@@ -323,7 +324,7 @@ private fun AlarmLine() {
         else if (al.n > 0) I18n.tsub("설정된 알람 {n}개", mapOf("n" to al.n))
         else t("설정할 기한이 없습니다. 정비 항목에 마지막 정비일을 입력하면 알람이 설정됩니다.")
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(msg, Modifier.weight(1f), fontSize = 12.5.sp, color = LocalSem.current.muted)
+        Text(msg, Modifier.weight(1f).padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm · color:#7b8794
         PlainButton({ notiScope.launch { kr.baetnil.app.Alarm.sync(I18n.app()) } }) { Text(t("다시 설정")) }
     }
 }
@@ -334,7 +335,7 @@ private fun FcmLine() {
     val st by kr.baetnil.app.Push.st.collectAsState()
     val (ok, msg) = kr.baetnil.app.Push.line(st)
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(msg, Modifier.weight(1f), fontSize = 12.5.sp, color = if (ok) Color(0xFF5FB894) else LocalSem.current.muted)
+        Text(msg, Modifier.weight(1f).padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(if (ok) 0x5FB894 else 0x7B8794, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm · fcmline
         PlainButton({
             notiScope.launch {
                 if (Noti.get().on && notiAsk() == "denied") deniedTell()

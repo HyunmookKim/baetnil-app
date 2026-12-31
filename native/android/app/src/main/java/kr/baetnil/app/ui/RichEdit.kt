@@ -490,9 +490,10 @@ fun RichEdit(doc: RichDoc, placeholder: String, isError: Boolean = false, extra:
             if (doc.selPhoto != null) Tb({ Text(t("사진 삭제")) }, red = true) { doc.delPhoto() }
             extra?.invoke()
         }
+        // 옛 .rich — 글자 var(--tx) · .ql-blank:before 같은 색 .45 · 목록 점·번호도 글자 색 (Quill 기본)
         val txtCol = MaterialTheme.colorScheme.onSurface.toArgb()
-        val hintCol = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
-        val muted = sem.muted.toArgb()
+        val hintCol = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f).toArgb()
+        val muted = MaterialTheme.colorScheme.onSurface.toArgb()
         val line = if (isError) sem.red else sem.line
         Column(Modifier.fillMaxWidth().border(1.dp, line, MaterialTheme.shapes.small).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val empty = doc.rows.size == 1 && (doc.rows[0] as? TRow)?.text()?.isEmpty() == true

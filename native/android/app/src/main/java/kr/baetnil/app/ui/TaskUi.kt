@@ -9,6 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,11 +40,11 @@ fun TaskRow(o: JsonObject, set: (JsonObject) -> Unit) {
     val boat by Store.boat.collectAsState(initial = null)
     var pick by remember { mutableStateOf(false) }
     val who = o.s("who") ?: ""
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(t("담당"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(if (who.isNotEmpty()) Tasks.ownerName(boat, who) else t("없음"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
+    // 옛 .mrrow — .mrlbl 「담당」 · b.mrv(flex 1) · .minib.blu 「담당자 지정」
+    MrRow(t("담당")) {
+        Text(if (who.isNotEmpty()) Tasks.ownerName(boat, who) else t("없음"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
         // 옛 pickAssignee — 누를 때 권한을 다시 본다
-        if (Perm.can(boat, "task", "write")) PlainButton({ if (Perm.can(boat, "task", "write")) pick = true else Say.tell(t("할 일을 배정할 권한이 없습니다")) }) { Text(t("담당자 지정")) }
+        if (Perm.can(boat, "task", "write")) MiniBtn(t("담당자 지정"), blu = true) { if (Perm.can(boat, "task", "write")) pick = true else Say.tell(t("할 일을 배정할 권한이 없습니다")) }
     }
     if (pick) {
         // 옛 pickAssignee openForm — sub 「담당자」 · 칸 하나(「담당」 .fopt) · 맨 아래 [취소] [담당자 지정]
@@ -86,10 +88,7 @@ fun MyTasksScreen(onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             if (mine.isEmpty()) NoneText(t("담당한 작업이 없습니다")) else mine.forEach { TaskLine(it) { tap(it) } }
             if (seeAll && free.isNotEmpty()) {
-                Row(Modifier.padding(top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(t("담당자 없는 업무"), fontWeight = FontWeight.Bold)
-                    Text(free.size.toString(), fontSize = 13.sp, color = sem.muted)
-                }
+                OldGHead(t("담당자 없는 업무"), free.size)   // 옛 .ghead · .gcnt
                 free.forEach { TaskLine(it) { tap(it) } }
             }
             Spacer(Modifier.height(30.dp))
@@ -101,10 +100,13 @@ fun MyTasksScreen(onClose: () -> Unit) {
 // 할 일 한 줄 (옛 앱 openMyTasks 의 row)
 @Composable
 private fun TaskLine(tk: Tasks.Tk, onTap: () -> Unit) {
-    val sem = LocalSem.current
-    Column(Modifier.fillMaxWidth().clickable { onTap() }.padding(vertical = 10.dp)) {
+    // 옛 .fleet{padding 11 12 · 밑줄 #12283e} · .fname{14.5 · 700 · #dfe8f2} · .fsub{12 · #8a97a8 · 위 3}
+    val look = lookOf(Store.theme.collectAsState().value)
+    val line = OldColor.of(0x12283E, look)
+    Column(Modifier.fillMaxWidth().clickable { onTap() }.drawBehind { drawLine(line, Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+        .padding(horizontal = 12.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(tk.name.ifEmpty { t("(이름 없음)") }, fontWeight = FontWeight.SemiBold)
+            Text(tk.name.ifEmpty { t("(이름 없음)") }, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xDFE8F2, look))
             if (tk.late) OChip(t("기한 지남"), "late")
             OChip(t(if (tk.kind == "maint") "정기점검" else "체크리스트"))
         }
@@ -113,7 +115,6 @@ private fun TaskLine(tk: Tasks.Tk, onTap: () -> Unit) {
                 (tk.days?.let { d -> " · " + (if (d < 0) I18n.tsub("{n}일 지남", mapOf("n" to -d)) else I18n.tsub("{n}일 남음", mapOf("n" to d))) } ?: "")
             else t("기록 없음")
         } else tk.grp.trim().let { if (it.isEmpty()) "" else t(it) }
-        if (sub.isNotEmpty()) Text(sub, fontSize = 13.sp, color = sem.muted)
+        if (sub.isNotEmpty()) Text(sub, fontSize = 12.sp, color = OldColor.of(0x8A97A8, look))
     }
-    HorizontalDivider()
 }

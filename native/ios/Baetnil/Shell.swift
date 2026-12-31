@@ -505,7 +505,7 @@ struct DrawerView: View {
                         HStack {
                             Text(boatName ?? I18n.t("뱃일")).font(.bt(size: 15, weight: .heavy)).foregroundStyle(Sem.cur.text).lineLimit(1)
                             Spacer()
-                            Button { onClose() } label: { Text("✕").font(.bt(size: 14)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 8).padding(.vertical, 4) }
+                            Button { onClose() } label: { Text("✕").font(.bt(size: 14)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme)).padding(.horizontal, 8).padding(.vertical, 4) }
                                 .buttonStyle(.plain)
                         }.padding(.leading, 20).padding(.trailing, 12).padding(.top, 6).padding(.bottom, 14)
                         Divider().padding(.bottom, 6)
@@ -524,7 +524,7 @@ struct DrawerView: View {
                         Divider().padding(.vertical, 8)
                         // .dver — 옛 paintVer: t('뱃일') + ' ' + APP_VER
                         Text(I18n.t("뱃일") + " " + ((Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""))
-                            .font(.bt(size: 11.5)).foregroundStyle(Sem.cur.muted).padding(.horizontal, 16).padding(.vertical, 12)
+                            .font(.bt(size: 11.5)).lineSpacing(3).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme)).padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 14)   // 옛 .dver · 마지막 규칙 #8AA0B4
                     }.padding(.vertical, 14)
                 }
                 .frame(width: min(290, g.size.width * 0.82))

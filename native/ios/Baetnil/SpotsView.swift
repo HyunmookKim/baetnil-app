@@ -21,11 +21,12 @@ private struct BPv: Identifiable { let id = UUID(); let list: [String]; let star
 // ★ 뱃일은 항해용 앱이 아니다 — 정박지 화면에 늘 붙인다 (옛 앱 spotDisclaimer)
 private struct BerthDisclaimer: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(I18n.t("뱃일은 항해용 앱이 아닙니다.")).font(.bt(size: 14, weight: .bold)).foregroundStyle(Sem.cur.amber)
-            Text(I18n.t("여기에 나온 위치 · 수심 · 요금 · 연락처는 공개 자료와 이용자가 올린 정보로, 정확하지 않을 수 있습니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber)
-            Text(I18n.t("실제 항해와 접안 전에는 반드시 공식 해도와 해당 시설에 확인하십시오.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber)
-        }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10)
+        // 옛 .hwarn(마지막 규칙) — 12.5px · #E9A79E · 줄 1.65 · 위 7 · 첫 줄 굵게 · 줄바꿈 두 번
+        let c = OldColor.of(0xE9A79E, Store.shared.theme)
+        (Text(I18n.t("뱃일은 항해용 앱이 아닙니다.")).font(.bt(size: 12.5, weight: .bold))
+         + Text("\n" + I18n.t("여기에 나온 위치 · 수심 · 요금 · 연락처는 공개 자료와 이용자가 올린 정보로, 정확하지 않을 수 있습니다.") + "\n"
+                + I18n.t("실제 항해와 접안 전에는 반드시 공식 해도와 해당 시설에 확인하십시오.")).font(.bt(size: 12.5)))
+            .foregroundStyle(c).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 7).padding(.bottom, 10)
     }
 }
 // ★ 출처 표기 (ODbL). 지우지 마십시오 (옛 앱 spotFromLine)
@@ -34,8 +35,9 @@ private struct BerthFrom: View {
     var body: some View {
         let lines = Berth.fromLines(cc)
         if !lines.isEmpty {
-            Text(lines.joined(separator: "\n")).font(.bt(size: 11.5)).foregroundStyle(Sem.cur.muted)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 8)
+            // 옛 spotFromLine — .mrnone 왼쪽 · 11.5px · 줄 1.6
+            Text(lines.joined(separator: "\n")).font(.bt(size: 11.5)).lineSpacing(3).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.top, 26)
         }
     }
 }
@@ -326,7 +328,7 @@ private struct BerthOpenView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 4) {
                         // 표에 적힌 이름으로 보일 때는 원래 이름을 밑에 둔다 — 현지 표지판 · 해도와 맞춰야 한다
-                        if Berth.nmRow(x) != nil && name != (x.s("name") ?? "") { Text(x.s("name") ?? "").font(.bt(size: 14)).foregroundStyle(Sem.cur.muted) }
+                        if Berth.nmRow(x) != nil && name != (x.s("name") ?? "") { Text(x.s("name") ?? "").font(.bt(size: 12.5)).lineSpacing(4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)) }   // 옛 .mrnone 왼쪽 · padding-top 0
                         HStack(spacing: 6) {
                             OChip(s: Berth.kindName(x.s("kind")))
                             if let r = x.s("region"), !r.isEmpty { OChip(s: Berth.regionName(r)) }
@@ -391,7 +393,7 @@ private struct BerthOpenView: View {
                         }
                         BerthDisclaimer()
                         let fo = Berth.fromOf(x)
-                        if !fo.isEmpty { Text(fo).font(.bt(size: 11.5)).foregroundStyle(Sem.cur.muted) }
+                        if !fo.isEmpty { Text(fo).font(.bt(size: 11.5)).lineSpacing(4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 26) }   // 옛 .mrnone 왼쪽 · 11.5px
                         // ── 다녀온 이야기 (옛 앱 spotCmtHtml)
                         OldGHead(name: I18n.t("다녀온 이야기"), n: all.count)
                         if all.isEmpty { Text(I18n.t("아직 없습니다. 다녀오셨다면 어땠는지 남겨 주세요.") + "\n" + I18n.t("사진도 함께 올리실 수 있습니다.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).padding(.top, 26)   /* 옛 .mrnone 왼쪽 */ }
@@ -1124,7 +1126,7 @@ private struct BerthPickView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         SeaMap(st: st, pickMode: true, onPick: { picked = $0 }).frame(height: geo.size.height * 0.48)
                         Text(I18n.t("지도를 누르면 그 위치가 지정됩니다 · 끌어서 이동 · 두 손가락으로 확대") + "\n" + I18n.t("배를 대는 위치에 최대한 가깝게 표시해 주세요."))
-                            .foregroundStyle(Sem.cur.muted)
+                            .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 18)   // 옛 .mrnone 왼쪽
                         if let e = err { Text(e).foregroundStyle(Sem.cur.red) }
                         Button {
                             err = nil
@@ -1173,20 +1175,20 @@ private struct BerthDepthView: View {
         let _ = hcj.ver
         let ta = Berth.tideAtPlace(lat, lon, ts)
         let low = ta.flatMap { Berth.lowTideDepth(raw, $0.v) }
-        let col: Color = low == nil ? Sem.cur.muted : (low! < 1 ? Sem.cur.red : (low! < 2 ? Sem.cur.amber : Sem.cur.green))
+        let col: Color = OldColor.of(low == nil ? 0x7B8794 : (low! < 1 ? 0xF05B52 : (low! < 2 ? 0xE8B33C : 0x46B87C)), Store.shared.theme)
         let d = Date(timeIntervalSince1970: ts / 1000)
         let c = Calendar.current.dateComponents([.month, .day, .hour, .minute], from: d)
         let wtxt = "\(c.month ?? 0)/\(c.day ?? 0) " + String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 0) {
                     if loading {
                         ONone(s: I18n.t("물때 정보를 불러오는 중…"))
                     } else {
                         (Text(Rich.safe(I18n.t("수심계 값은 <b>측정한 시점의 수위 기준</b>입니다. 만조 때 측정한 값을 그대로 입력하면 저조 때 좌초할 수 있습니다.")))
                          + Text("\n" + I18n.t("측정값과 측정 시각을 입력하면 그 시각")) + Text(I18n.t("조위를 빼서")).fontWeight(.bold) + Text(" " + I18n.t("저조위 기준으로 환산합니다.")))
-                            .font(.bt(size: 14)).foregroundStyle(Sem.cur.muted).padding(.top, 8)
-                        Text(I18n.t("수심계 표시값")).fontWeight(.bold)
+                            .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 26)   // 옛 .mrnone 왼쪽
+                        OldGHead(name: I18n.t("수심계 표시값"))
                         HStack(spacing: 6) {
                             Spacer(minLength: 0)
                             stepBtn("−1") { raw = (max(0, raw - 1) * 10).rounded() / 10 }
@@ -1195,8 +1197,8 @@ private struct BerthDepthView: View {
                             stepBtn("+0.1") { raw = ((raw + 0.1) * 10).rounded() / 10 }
                             stepBtn("+1") { raw = ((raw + 1) * 10).rounded() / 10 }
                             Spacer(minLength: 0)
-                        }
-                        Text(I18n.t("측정 시각")).fontWeight(.bold)
+                        }.padding(.vertical, 7)   // 옛 .mrrow margin 7
+                        OldGHead(name: I18n.t("측정 시각"))
                         HStack(spacing: 6) {
                             Spacer(minLength: 0)
                             // 앞날은 못 잰다 — 지금보다 뒤로는 안 간다
@@ -1206,29 +1208,29 @@ private struct BerthDepthView: View {
                             stepBtn(I18n.t("+10분")) { ts = min(nowMs(), ts + 600_000) }
                             stepBtn(I18n.t("+1시간")) { ts = min(nowMs(), ts + 3_600_000) }
                             Spacer(minLength: 0)
-                        }
+                        }.padding(.vertical, 7)   // 옛 .mrrow margin 7
                         HStack {
                             Spacer()
                             Button(I18n.t("현재 시각")) { ts = nowMs() }.buttonStyle(.mr)
                             Spacer()
-                        }
-                        Text(I18n.t("환산")).fontWeight(.bold)
+                        }.padding(.vertical, 7)
+                        OldGHead(name: I18n.t("환산"))
                         if let ta {
                             (Text(I18n.t("가까운 조위관측소")) + Text(Names.nameFor(ta.spot)).fontWeight(.bold) + Text(" · \(Int(ta.dist.rounded()))km\n")
                              + Text(I18n.tsub("측정값 {raw}m에서 그 시각의 조위 {v}m를 뺍니다.", ["v": String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), ta.v), "raw": r1(raw)])))
-                                .font(.bt(size: 14)).foregroundStyle(Sem.cur.muted)
+                                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 26)   // 옛 .mrnone 왼쪽
                             if ta.dist > 50 {
                                 Text(I18n.tsub("가장 가까운 조위관측소가 {km}km 떨어져 있습니다. 해도 수심과 함께 확인해 주세요.", ["km": Int(ta.dist.rounded())]))
-                                    .font(.bt(size: 14)).foregroundStyle(Sem.cur.amber)
+                                    .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0xE8B33C, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 26)   // 옛 .mrnone 왼쪽 #E8B33C
                             }
                             Text(I18n.tsub("저조위 기준 {v}", ["v": low == nil ? "—" : Oth.nU(r1(low!), "m")])).font(.bt(size: 30, weight: .bold))
-                                .foregroundStyle(col).frame(maxWidth: .infinity)
-                            if let low, low < 0 { Text(I18n.t("계산 결과가 0보다 작습니다. 측정값이나 측정 시각을 다시 확인해 주세요.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.red) }
+                                .foregroundStyle(col).frame(maxWidth: .infinity).padding(.vertical, 7)
+                            if let low, low < 0 { Text(I18n.t("계산 결과가 0보다 작습니다. 측정값이나 측정 시각을 다시 확인해 주세요.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).multilineTextAlignment(.center).foregroundStyle(OldColor.of(0xF05B52, Store.shared.theme)).frame(maxWidth: .infinity).padding(.top, 26) }   // 옛 .mrnone #F05B52
                         } else {
                             (Text(Rich.safe(I18n.t("이 위치·이 시각은 조위 자료가 없어 <b>환산할 수 없습니다</b>.")))
                              + Text("\n" + I18n.t("관측소 자료가 없는 해역이거나, 측정 시각이 자료 기간을 벗어났습니다. 임의의 값을 넣으면 좌초 위험이 있어 비워 둡니다."))
                              + Text("\n" + I18n.t("수심을 직접 입력하고, 기준을 아시면 '저조위 기준'을 눌러 주세요.")))
-                                .font(.bt(size: 14)).foregroundStyle(Sem.cur.red)
+                                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0xF05B52, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 26)   // 옛 .mrnone 왼쪽 #F05B52
                         }
                     }
                     Spacer().frame(height: 24)

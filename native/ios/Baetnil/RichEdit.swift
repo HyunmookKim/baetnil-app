@@ -608,12 +608,12 @@ struct RichEdit: View {
                 ForEach(doc.rows, id: \.id) { r in
                     if let t = r as? TRow {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            if t.fmt == "bul" { Text("•").foregroundStyle(Sem.cur.muted).frame(width: 22, alignment: .trailing) }
-                            if t.fmt == "num" { Text("\(doc.numOf(t)).").foregroundStyle(Sem.cur.muted).frame(width: 22, alignment: .trailing) }
+                            if t.fmt == "bul" { Text("•").foregroundStyle(Sem.cur.text).frame(width: 22, alignment: .trailing) }
+                            if t.fmt == "num" { Text("\(doc.numOf(t)).").foregroundStyle(Sem.cur.text).frame(width: 22, alignment: .trailing) }
                             RLine(doc: doc, row: t, fmt: t.fmt, want: t.want)
                                 .overlay(alignment: .topLeading) {
                                     if empty && t.text().length == 0 {
-                                        Text(placeholder).font(.bt(size: 16)).foregroundStyle(Sem.cur.muted).allowsHitTesting(false)
+                                        Text(placeholder).font(.bt(size: 16)).foregroundStyle(Sem.cur.text.opacity(0.45))   /* 옛 .ql-blank:before — 글자 색 · .45 */.allowsHitTesting(false)
                                     }
                                 }
                         }

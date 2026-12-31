@@ -244,7 +244,6 @@ fun Shell(onSignOut: () -> Unit) {
 private fun Drawer(boatName: String?, onClose: () -> Unit, onPick: (String) -> Unit) {
     val adm by kr.baetnil.app.data.News.admin.collectAsState()
     val user = kr.baetnil.app.Auth.user()
-    val dim = MaterialTheme.colorScheme.onSurfaceVariant
     BoxWithConstraints(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xAA000000)).clickable(
         interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { onClose() }) {
         val w = minOf(290.dp, maxWidth * 0.82f)
@@ -256,7 +255,7 @@ private fun Drawer(boatName: String?, onClose: () -> Unit, onPick: (String) -> U
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 6.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(boatName ?: t("뱃일"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("✕", Modifier.clickable { onClose() }.padding(horizontal = 8.dp, vertical = 4.dp), fontSize = 14.sp, color = dim)
+                Text("✕", Modifier.clickable { onClose() }.padding(horizontal = 8.dp, vertical = 4.dp), fontSize = 14.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.collectAsState().value)))   // 옛 .dclose
             }
             HorizontalDivider(Modifier.padding(bottom = 6.dp))
             @Composable fun item(label: String, k: String) {
@@ -276,7 +275,7 @@ private fun Drawer(boatName: String?, onClose: () -> Unit, onPick: (String) -> U
             item(t("고객센터 · 건의하기"), "support")
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             // .dver — 옛 paintVer: t('뱃일') + ' ' + APP_VER
-            Text(t("뱃일") + " " + kr.baetnil.app.BuildConfig.VERSION_NAME, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), fontSize = 11.5.sp, color = dim)
+            Text(t("뱃일") + " " + kr.baetnil.app.BuildConfig.VERSION_NAME, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp), fontSize = 11.5.sp, lineHeight = 17.25.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.collectAsState().value)))   // 옛 .dver · 마지막 규칙
         }
     }
 }

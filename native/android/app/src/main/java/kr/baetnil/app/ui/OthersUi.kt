@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
@@ -91,9 +92,9 @@ fun SearchBox(ph: String, q: String, onQ: (String) -> Unit) {
         decorationBox = { inner ->
             Row(Modifier.fillMaxWidth().clip(shape).background(if (light) Color(0x4DFAFAFA) else Color(if (focus) 0x6B000000 else 0x4D000000))
                 .border(1.dp, bd, shape).padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(androidx.compose.material.icons.Icons.Outlined.Search, null, Modifier.size(17.dp), tint = sem.muted)
+                Icon(androidx.compose.material.icons.Icons.Outlined.Search, null, Modifier.size(17.dp), tint = OldColor.of(0x93AABD, lookOf(Store.theme.value)))   // 옛 .qbox 돋보기 #93AABD
                 Spacer(Modifier.width(9.dp))
-                Box(Modifier.weight(1f)) { if (q.isEmpty()) Text(ph, color = sem.muted, fontSize = 16.sp, maxLines = 1); inner() }
+                Box(Modifier.weight(1f)) { if (q.isEmpty()) Text(ph, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.value)), fontSize = 16.sp, maxLines = 1)   /* 옛 ::placeholder */; inner() }
             }
         })
 }
@@ -162,7 +163,6 @@ fun OthersScreen(kind: String) {
                         Box(Modifier.fillMaxWidth().clickable {
                             open = BoatOpen(o.b.s("id") ?: "", if (kind == "boatrv") "review" else kind, o.r.s("id") ?: "")
                         }) { ExpRow(kind, o) }
-                        HorizontalDivider()
                     }
                     }
                 }
@@ -177,7 +177,6 @@ fun OthersScreen(kind: String) {
 @Composable
 private fun ExpRow(kind: String, o: Oth.Row) {
     val r = o.r
-    val muted = LocalSem.current.muted
     Tr.ver.collectAsState().value
     val bid = o.b.s("id") ?: ""
     val rid = r.s("id") ?: ""
@@ -208,16 +207,21 @@ private fun ExpRow(kind: String, o: Oth.Row) {
             listOf(Tr.inArr("review", rid, "text", r.s("text") ?: "", bid).take(70), tags.joinToString(" · ")).filter { it.isNotEmpty() }
         }
     }
-    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    // 옛 .fleet{padding 11 12 · 밑줄 #12283e} · .fname{14.5 · 700 · #dfe8f2 · 사이 6} · .fsub{12 · #8a97a8 · 위 3}
+    val look = lookOf(Store.theme.value)
+    val fs = OldColor.of(0x8A97A8, look)
+    val line = OldColor.of(0x12283E, look)
+    Column(Modifier.fillMaxWidth().drawBehind { drawLine(line, Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+        .padding(horizontal = 12.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            Text(title, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xDFE8F2, look), modifier = Modifier.weight(1f, fill = false))
             if (kind == "voyage" && r.arr("photos").isNotEmpty()) OChip(I18n.tsub("사진 {n}", mapOf("n" to r.arr("photos").size)))
             if (kind == "maint") OChip(I18n.tsub("{n}단계", mapOf("n" to r.arr("how").size)))
             if (kind == "maint") numOf(r["hard"])?.takeIf { it > 0 }?.let { Text(Gear.hardText(it.toInt()), fontSize = 12.5.sp, letterSpacing = 1.sp, color = OldColor.of(0xE8B33C, lookOf(Store.theme.value)))   /* 옛 .rvst */ }
             if ((kind == "review" || kind == "boatrv") && (numOf(r["stars"]) ?: 0.0) > 0) Text(Oth.rvStarText(r["stars"]), fontSize = 12.5.sp, letterSpacing = 1.sp, color = OldColor.of(0xE8B33C, lookOf(Store.theme.value)))   /* 옛 .rvst */
         }
-        subs.forEach { Text(it, fontSize = 13.5.sp, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-        Text(listOf(o.b.s("name"), o.b.s("port")).filter { !it.isNullOrEmpty() }.joinToString(" · "), fontSize = 13.5.sp, color = muted)
+        subs.forEach { Text(it, fontSize = 12.sp, color = fs) }
+        Text(listOf(o.b.s("name"), o.b.s("port")).filter { !it.isNullOrEmpty() }.joinToString(" · "), fontSize = 12.sp, color = fs)
     }
 }
 
