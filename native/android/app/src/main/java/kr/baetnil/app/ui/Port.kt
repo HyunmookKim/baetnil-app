@@ -315,7 +315,7 @@ fun PortPick(b: JsonObject, onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SeaMap(st, Modifier.fillMaxWidth().height((h * 0.52f).dp), pickMode = true, onPick = { picked = it })
             Text(t("지도를 누르면 위치가 지정됩니다 · 끌어서 이동 · 두 손가락으로 확대") + "\n" + t("정박지나 계류장 위치를 지정해 주세요."),
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.fillMaxWidth().padding(top = 18.dp))   // 옛 .mrnone 왼쪽
             err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 PlainButton({ err = null; gps(false) }, Modifier.heightIn(min = 52.dp)) { Text(t("현재 위치로"), fontSize = 16.sp) }

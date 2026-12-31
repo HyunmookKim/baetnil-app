@@ -343,7 +343,7 @@ struct PortPick: View {
                     VStack(alignment: .leading, spacing: 8) {
                         SeaMap(st: st, pickMode: true, onPick: { picked = $0 }).frame(height: geo.size.height * 0.52)
                         Text(I18n.t("지도를 누르면 위치가 지정됩니다 · 끌어서 이동 · 두 손가락으로 확대") + "\n" + I18n.t("정박지나 계류장 위치를 지정해 주세요."))
-                            .foregroundStyle(Sem.cur.muted)
+                            .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 18)   // 옛 .mrnone 왼쪽
                         if let e = err { Text(e).foregroundStyle(Sem.cur.red) }
                         Button { err = nil; gps(false) } label: { Text(I18n.t("현재 위치로")).font(.bt(size: 16)).frame(minHeight: 52) }
                             .buttonStyle(.mr).frame(maxWidth: .infinity)

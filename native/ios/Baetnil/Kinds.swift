@@ -430,7 +430,16 @@ enum Kinds {
     static func reviewFoot(_ o: J, _ edit: Bool, _ set: @escaping (J) -> Void) -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 6) {
             RvMates(o: o)
-            Text(rvFullLine(o)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted)
+            // 옛 .rvbar — 위 2 · 아래 10 · 안 9 12 · 모서리 11 · 바탕 rgba(255,255,255,.045) · 12px var(--tm) · 줄 1.6 · b 는 var(--th) 600
+            let full = rvFullLine(o)
+            let cut = full.range(of: " · ")
+            let lk = Store.shared.theme
+            (Text(cut.map { String(full[..<$0.lowerBound]) } ?? full).fontWeight(.semibold).foregroundColor(OldColor.of(0xF1F7FC, lk))
+             + Text(cut.map { String(full[$0.lowerBound...]) } ?? ""))
+                .font(.bt(size: 12)).lineSpacing(3).foregroundStyle(Sem.cur.muted)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 9)
+                .background(RoundedRectangle(cornerRadius: 11).fill(OldColor.of(0xFFFFFF, 0.045, lk)))
+                .padding(.top, 2).padding(.bottom, 10)
         })
     }
     // 옛 rvFull — 별점 · 얼마나 써 봤나 · 써 보니(20자 이상) · 아쉬운 점 · 사진, 0~5
@@ -623,7 +632,7 @@ private struct RvMates: View {
     var body: some View {
         let key = Pub.prodKey(o.s("maker"), o.s("model"))
         Group {
-            if !key.isEmpty { Text(line(key)).font(.bt(size: 13)).foregroundStyle(Sem.cur.muted) }
+            if !key.isEmpty { Text(line(key)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, st.theme)).padding(.leading, 74).padding(.bottom, 8) }   // 옛 .mrm · padding 0 0 8 74 · #7b8794
         }
         .onAppear { all.watch(st.boat?.id, "reviews") }
     }

@@ -1,6 +1,8 @@
 package kr.baetnil.app.ui
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
@@ -374,9 +376,23 @@ object Kinds {
                 val isB = o.s("typ") == "boat"
                 val mates = all.count { it.s("typ") != "boat" && it.s("id") != o.s("id") && Pub.prodKey(it.s("maker"), it.s("model")) == key }
                 Text(if (mates > 0) I18n.tsub(if (isB) "이 배 리뷰가 {n}건 더 있습니다." else "이 제품 리뷰가 {n}건 더 있습니다.", mapOf("n" to mates))
-                     else t(if (isB) "이 배의 첫 리뷰입니다." else "이 제품의 첫 리뷰입니다."), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                     else t(if (isB) "이 배의 첫 리뷰입니다." else "이 제품의 첫 리뷰입니다."),
+                     androidx.compose.ui.Modifier.padding(start = 74.dp, bottom = 8.dp), fontSize = 12.sp,
+                     color = OldColor.of(0x7B8794, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm · padding 0 0 8 74 · #7b8794
             }
-            Text(rvFullLine(o), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // 옛 .rvbar — 위 2 · 아래 10 · 안 9 12 · 모서리 11 · 바탕 rgba(255,255,255,.045) · 12px var(--tm) · 줄 1.6 · b 는 var(--th) 600
+            val lk = lookOf(Store.theme.collectAsState().value)
+            val full = rvFullLine(o)
+            val cut = full.indexOf(" · ")
+            Text(androidx.compose.ui.text.buildAnnotatedString {
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = OldColor.of(0xF1F7FC, lk), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+                    append(if (cut >= 0) full.substring(0, cut) else full)
+                    pop()
+                    if (cut >= 0) append(full.substring(cut))
+                },
+                androidx.compose.ui.Modifier.padding(top = 2.dp, bottom = 10.dp).fillMaxWidth()
+                    .background(OldColor.of(0xFFFFFF, 0.045, lk), androidx.compose.foundation.shape.RoundedCornerShape(11.dp)).padding(horizontal = 12.dp, vertical = 9.dp),
+                fontSize = 12.sp, lineHeight = 19.2.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         })
 
     // 옛 rvFull — 별점 · 얼마나 써 봤나 · 써 보니(20자 이상) · 아쉬운 점 · 사진, 0~5

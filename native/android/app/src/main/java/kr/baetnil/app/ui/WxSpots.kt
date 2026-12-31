@@ -148,7 +148,7 @@ fun SpotPick(cur: JsonObject?, onCancel: () -> Unit, onSaved: () -> Unit) {
             }
             nameErr?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             SeaMap(st, Modifier.fillMaxWidth().height((h * 0.48f).dp), pickMode = true, onPick = { picked = it })
-            Text(t("지도를 누르면 그 위치가 지정됩니다 · 끌어서 이동 · 두 손가락으로 확대"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(t("지도를 누르면 그 위치가 지정됩니다 · 끌어서 이동 · 두 손가락으로 확대"), fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), modifier = Modifier.fillMaxWidth().padding(top = 18.dp))   // 옛 .mrnone 왼쪽
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 PlainButton({ gps(false) }, Modifier.heightIn(min = 52.dp)) { Text(t("현재 위치로"), fontSize = 16.sp) }
             }
