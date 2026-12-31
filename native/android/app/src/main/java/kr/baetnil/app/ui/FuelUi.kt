@@ -239,9 +239,7 @@ fun FuelScreen() {
 
 @Composable
 private fun Tag(s: String, c: androidx.compose.ui.graphics.Color? = null) {
-    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceVariant) {
-        Text(s, Modifier.padding(horizontal = 6.dp, vertical = 2.dp), fontSize = 12.sp, color = c ?: MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    OChip(s, if (c != null) "warn" else "")   // 옛 .chip · .nchip · .chip.warn(가동 중)
 }
 
 // 옛 앱 fuelEditLph — L/시간 창

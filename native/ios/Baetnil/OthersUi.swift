@@ -23,10 +23,10 @@ struct OChip: View {
     private var chip: some View {
         let look = Store.shared.theme
         let fg: Int = kind == "notice" ? 0xFFE0B0 : (kind == "late" || kind == "engoff") ? 0xFF9A8A
-            : (kind == "good" || kind == "engon") ? 0x7AEFAA : kind == "mute" ? 0x7B8794 : kind == "who" ? 0x9ED0F5 : kind == "yel" ? 0xE8B33C : 0x8AA0B4   // yel — 옛 style="color:#E8B33C" (재고 부족)
+            : (kind == "good" || kind == "engon") ? 0x7AEFAA : kind == "mute" ? 0x7B8794 : kind == "who" ? 0x9ED0F5 : kind == "yel" ? 0xE8B33C : kind == "warn" ? 0xD9AE63 : 0x8AA0B4   // yel — 옛 style="color:#E8B33C" (재고 부족)
         let bg: Color = kind == "notice" ? OldColor.of(0x7A5A2A, look) : kind == "late" ? OldColor.of(0x7A3A30, look)
             : kind == "good" ? OldColor.of(0x17453A, look) : (kind == "engon" || kind == "who") ? OldColor.of(0x14304A, look)
-            : kind == "engoff" ? OldColor.of(0x2A1A1A, look) : kind == "mute" ? OldColor.of(0x1A2430, look) : OldColor.of(0x091827, 0.62, look)
+            : kind == "engoff" ? OldColor.of(0x2A1A1A, look) : kind == "mute" ? OldColor.of(0x1A2430, look) : kind == "warn" ? OldColor.of(0x3A2A18, look) : OldColor.of(0x091827, 0.62, look)   // warn — 옛 .chip.warn{#3A2A18 · var(--yel)}
         return Text(s).font(.bt(size: 11, weight: .medium)).foregroundStyle(OldColor.of(fg, look)).lineLimit(1)
             .padding(.horizontal, 9).padding(.vertical, 3)
             .background(bg, in: Capsule())

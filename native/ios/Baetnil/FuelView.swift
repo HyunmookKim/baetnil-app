@@ -267,9 +267,7 @@ private struct Tag: View {
     let s: String
     var c: Color? = nil
     var body: some View {
-        Text(s).font(.bt(size: 12)).foregroundStyle(c ?? Color.secondary)
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(Color.secondary.opacity(0.15), in: RoundedRectangle(cornerRadius: 6))
+        OChip(s: s, kind: c != nil ? "warn" : "")   // 옛 .chip · .nchip · .chip.warn(가동 중)
     }
 }
 

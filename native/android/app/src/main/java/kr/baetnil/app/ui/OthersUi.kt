@@ -58,12 +58,12 @@ fun OChip(s: String, kind: String = "") {
     // 옛 마지막 규칙 — .chip{border:none; 11px; weight 500; padding 3px 9px; 바탕 rgba(9,24,39,.62); 글 var(--tm) #8AA0B4;
     //   box-shadow inset 1px rgba(255,255,255,.09)} · .nchip 도 같음 · .chip.late/.notice/.good/… 는 바탕·글색만 제 것
     val fg = when (kind) {
-        "notice" -> 0xFFE0B0; "late", "engoff" -> 0xFF9A8A; "good", "engon" -> 0x7AEFAA; "mute" -> 0x7B8794; "who" -> 0x9ED0F5; "yel" -> 0xE8B33C   /* yel — 옛 style="color:#E8B33C" (재고 부족) */
+        "notice" -> 0xFFE0B0; "late", "engoff" -> 0xFF9A8A; "good", "engon" -> 0x7AEFAA; "mute" -> 0x7B8794; "who" -> 0x9ED0F5; "yel" -> 0xE8B33C; "warn" -> 0xD9AE63   /* yel — 옛 style="color:#E8B33C" (재고 부족) */
         else -> 0x8AA0B4
     }
     val bg = when (kind) {
         "notice" -> OldColor.of(0x7A5A2A, look); "late" -> OldColor.of(0x7A3A30, look); "good" -> OldColor.of(0x17453A, look)
-        "engon", "who" -> OldColor.of(0x14304A, look); "engoff" -> OldColor.of(0x2A1A1A, look); "mute" -> OldColor.of(0x1A2430, look)
+        "engon", "who" -> OldColor.of(0x14304A, look); "engoff" -> OldColor.of(0x2A1A1A, look); "mute" -> OldColor.of(0x1A2430, look); "warn" -> OldColor.of(0x3A2A18, look)   // warn — 옛 .chip.warn
         else -> OldColor.of(0x091827, 0.62, look)
     }
     Text(s, fontSize = 11.sp, fontWeight = FontWeight.Medium, color = OldColor.of(fg, look), maxLines = 1,
