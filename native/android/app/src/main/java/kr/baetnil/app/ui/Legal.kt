@@ -22,6 +22,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
@@ -72,21 +73,21 @@ fun LegalScreen(start: String = "terms", onClose: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             IconButton(onClose) { Icon(Icons.Outlined.ArrowBack, contentDescription = t("뒤로")) }
-            Text(t("약관 및 정책"), style = MaterialTheme.typography.titleLarge)
+            // 옛 머리줄 이름 #hNav .htit{19px; 500; -.03em; var(--th)} (FullPane 과 같다)
+            Text(t("약관 및 정책"), fontWeight = FontWeight.Medium, fontSize = 19.sp, letterSpacing = (-0.03).em, color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
         }
-        // 옛 앱 .subrow .tab — 고른 것은 강조색 옅은 바탕 · 강조색 글씨, 나머지는 테두리만
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // 옛 .subrow(사이 8 · 안 12 20 0) .tab — .subrow button 15px 450(고른 것 550) -.015em · 글 var(--tm), 고른 것 var(--th) · 바탕은 .tab
+        val lk = lookOf(Store.theme.collectAsState().value)
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 40.dp, end = 40.dp, top = 26.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             keys.forEach { k ->
                 val sel = k == key
-                OutlinedButton({ key = k }, shape = RoundedCornerShape(999.dp),
-                    border = BorderStroke(1.dp, if (sel) Color(0xFF2A5673) else LocalSem.current.line),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = if (sel) cs.primary.copy(alpha = 0.19f) else Color.Transparent,
-                        contentColor = if (sel) cs.primary else LocalSem.current.muted)) {
-                    Text(LegalDocs.doc(k).first, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Box(Modifier.oldTab(sel, lk) { key = k }, contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    Text(LegalDocs.doc(k).first, fontSize = 15.sp, fontWeight = if (sel) FontWeight(550) else FontWeight(450), letterSpacing = (-0.015).em,
+                        maxLines = 1, color = OldColor.of(if (sel) 0xF1F7FC else 0x8AA0B4, lk))
                 }
             }
         }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {   // 옛 #mrPanel.full 안 여백 20
             SelectionContainer {
                 // 옛 .postbody{#dfe8f2 · 14.5px} + 줄 1.65 · padding 12
                 Text(LegalDocs.bold(LegalDocs.doc(key).second), Modifier.padding(12.dp).fillMaxWidth(), fontSize = 14.5.sp, lineHeight = (14.5 * 1.65).sp,

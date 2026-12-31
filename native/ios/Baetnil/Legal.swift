@@ -45,13 +45,14 @@ struct LegalView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                // 옛 앱 .subrow .tab
+                // 옛 .subrow(사이 8 · 안 12 20 0) .tab — .subrow button 15px 450(고른 것 550) · 글 var(--tm), 고른 것 var(--th) · 바탕은 .tab
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(LegalDocs.keys, id: \.self) { k in
-                            Button(LegalDocs.doc(k, lang).title) { key = k }.buttonStyle(TabChip(on: k == key))
+                            Button(LegalDocs.doc(k, lang).title) { key = k }
+                                .buttonStyle(OldTab(on: k == key, look: Store.shared.theme, size: 15, fg: 0x8AA0B4, onFg: 0xF1F7FC))
                         }
-                    }.padding(.horizontal, 16).padding(.top, 10)
+                    }.padding(.horizontal, 20).padding(.top, 12)
                 }
                 // 옛 .postbody{#dfe8f2 · 14.5px} + 줄 1.65 · padding 12
                 Text(LegalDocs.bold(LegalDocs.doc(key, lang).body))
@@ -78,7 +79,7 @@ struct LegalView: View {
                     .padding(.horizontal, 12).padding(.vertical, 10)
                 }
                 Spacer().frame(height: 24)
-            }
+            }.padding(.horizontal, 20).padding(.top, 14)   // 옛 #mrPanel.full 안 여백 14px 20px
         }
         .navigationTitle(I18n.t("약관 및 정책"))
         .navigationBarTitleDisplayMode(.inline)
