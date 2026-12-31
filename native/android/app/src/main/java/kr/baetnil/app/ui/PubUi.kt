@@ -160,7 +160,7 @@ fun TrkPubBox(o: JsonObject, set: (JsonObject) -> Unit) {
         }, enabled = !locked)
     }
     if (on) Text(t("배의 계류 위치는 공개되지 않습니다. 가림 반경은 메뉴 › 계류장 › 공개설정에서 변경할 수 있습니다."),
-        fontSize = 13.sp, lineHeight = 20.sp, color = greyColor())
+        Modifier.fillMaxWidth().padding(top = 14.dp), fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
 }
 
 // ── 배 정보의 공개 두 줄 (옛 앱 openBoat('info') — 배 둘러보기 · 영업용)

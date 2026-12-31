@@ -97,7 +97,7 @@ struct BoardScreen: View {
     private var empty: some View {
         let s = q.trimmingCharacters(in: .whitespaces)
         let msg = s.isEmpty ? I18n.t("아직 글이 없습니다") : I18n.t("'{q}' 로 찾은 글이 없습니다").replacingOccurrences(of: "{q}", with: s)
-        return Text(msg).font(.bt(size: 12)).foregroundStyle(Sem.cur.muted).frame(maxWidth: .infinity).padding(.top, 22)
+        return ONone(s: msg)   // 옛 .mrnone(마지막 12.5 · #7C93A8 · 위 26)
     }
 }
 

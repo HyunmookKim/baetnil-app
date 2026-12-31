@@ -186,7 +186,8 @@ struct TrkPubBox: View {
                 }
                 if on {
                     Text(I18n.t("배의 계류 위치는 공개되지 않습니다. 가림 반경은 메뉴 › 계류장 › 공개설정에서 변경할 수 있습니다."))
-                        .font(.bt(size: 13)).lineSpacing(4).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
+                        .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 14)   // 옛 .mrnone 왼쪽
                 }
             }
         }

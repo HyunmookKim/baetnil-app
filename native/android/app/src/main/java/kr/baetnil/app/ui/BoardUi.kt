@@ -96,8 +96,7 @@ fun BoardScreen(boatId: String, onClose: () -> Unit) {
                 }
                 HorizontalDivider()
             }
-            if (rows.isEmpty()) Text(if (q.isNotBlank()) t("'{q}' 로 찾은 글이 없습니다").replace("{q}", q.trim()) else t("아직 글이 없습니다"),
-                Modifier.fillMaxWidth().padding(top = 22.dp), color = sem.muted, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            if (rows.isEmpty()) NoneText(if (q.isNotBlank()) t("'{q}' 로 찾은 글이 없습니다").replace("{q}", q.trim()) else t("아직 글이 없습니다"))   // 옛 .mrnone
             Spacer(Modifier.height(40.dp))
         }
     }
