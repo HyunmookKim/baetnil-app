@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #797
+결과: cancelled
+커밋: 30e3039 두 앱 적재표 물품 카드 단추를 옛 .pbtn 대로
+시작: 2026-12-31T03:38:34Z · 끝: 2026-12-31T03:38:55Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52895335995
+
+── 작업: build → cancelled
+
