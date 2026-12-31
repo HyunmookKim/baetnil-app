@@ -1,0 +1,18 @@
+워크플로: 새 앱 빌드 (native-build) #366
+결과: failure
+커밋: 4d33926 두 앱 「배를 등록해야 사용할 수 있습니다」 안내를 옛 .mrnone(12.5 · 위 26) 대로
+시작: 2026-12-31T02:08:03Z · 끝: 2026-12-31T02:23:05Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52883911585
+
+── 작업: android → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. Run actions/setup-java@v4 → success
+  4. Run gradle/actions/setup-gradle@v4 → success
+  5. 안드로이드 → success
+  8. Post Run gradle/actions/setup-gradle@v4 → success
+  9. Post Run actions/setup-java@v4 → success
+  10. Post Run actions/checkout@v4 → success
+  11. Complete job → success
+── 작업: ios → cancelled
+
