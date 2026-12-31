@@ -1,15 +1,9 @@
-워크플로: 새 앱 빌드 (native-build) #370
+워크플로: 새 앱 빌드 (native-build) #371
 결과: success
-커밋: aff0a46 두 앱 배 소개 글 줄을 옛 .introrow(안 12 14 · 밑줄 #12283e) 대로
-시작: 2026-12-31T03:11:34Z · 끝: 2026-12-31T03:29:11Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52891952622
+커밋: 30e3039 새 앱 빌드
+시작: 2026-12-31T03:16:06Z · 끝: 2026-12-31T03:37:06Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52892531135
 
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
 ── 작업: android → success
   1. Set up job → success
   2. Run actions/checkout@v4 → success
@@ -20,3 +14,9 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
+── 작업: ios → success
+  1. Set up job → success
+  2. Run actions/checkout@v4 → success
+  3. 아이폰 → success
+  6. Post Run actions/checkout@v4 → success
+  7. Complete job → success
