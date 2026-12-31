@@ -42,7 +42,7 @@ struct PForm: View {
             HStack(spacing: 6) {
                 pin(I18n.t("수량"), $qty).frame(width: 16 * 3.6 + 26)
                 pin(I18n.t("단위"), $unit).focused($unitFocus).frame(width: 16 * 2.6 + 44)
-                pin(I18n.t("최소 수량"), $min, kb: .numberPad).frame(width: 16 * 6 + 26)
+                pin(I18n.t("최소 수량"), $min, kb: .numberPad, num: true).frame(width: 16 * 6 + 26)
             }.padding(.top, 6)
             pin(I18n.t("비고"), $note).padding(.top, 6)
             // 옛 <input list="unitList"> — 단위 칸에 있을 때 맞는 단위를 밑에 보여 준다 (datalist)
@@ -74,7 +74,7 @@ struct PForm: View {
             }.padding(.vertical, 6)
             if !gears.isEmpty {       // 옛 gearSelSync — 장비가 하나도 없으면 줄을 감춘다
                 HStack(spacing: 8) {
-                    Text(I18n.t("장비")).font(.bt(size: 12.5)).foregroundStyle(tm)
+                    Text(I18n.t("장비")).font(.bt(size: 12)).foregroundStyle(tm)   // 옛 .fglbl 12px
                     PickField(label: "", opts: [GOpt(v: "", name: "선택 안 함")] + gears.map { GOpt(v: $0.id, name: I18n.t(Gear.sysOf($0)) + " · " + Gear.label($0), tr: false) },
                               cur: gearId) { gearId = $0 }
                 }.padding(.vertical, 6)
@@ -96,7 +96,7 @@ struct PForm: View {
                 }.buttonStyle(.plain)
                 if !isNew {
                     Button { reset(); onDone() } label: {
-                        Text(I18n.t("취소")).font(.bt(size: 13)).foregroundStyle(tm).padding(.horizontal, 10).padding(.vertical, 12)
+                        Text(I18n.t("취소")).font(.bt(size: 13)).foregroundStyle(tm).padding(.horizontal, 10).padding(.vertical, 8)   // 옛 .bs 안 8 10
                             .background(OldColor.of(0xFFFFFF, 0.06, look), in: RoundedRectangle(cornerRadius: 12))
                     }.buttonStyle(.plain)
                 }
@@ -109,13 +109,14 @@ struct PForm: View {
         .fullScreenCover(item: $view) { v in PhotoViewer(list: photos, start: v.id) { view = nil } }
     }
 
-    private func pin(_ ph: String, _ v: Binding<String>, kb: UIKeyboardType = .default) -> some View {
+    // 옛 마지막 #panel input[type=text] 바탕 검정 .28 · 줄 흰 .08 — 최소 수량(type=number)은 #panel input 흰 .05 · 줄 .09
+    private func pin(_ ph: String, _ v: Binding<String>, kb: UIKeyboardType = .default, num: Bool = false) -> some View {
         let look = store.theme
         return TextField("", text: v, prompt: Text(ph).foregroundColor(OldColor.of(0x6E8497, look)))
             .font(.bt(size: 16)).foregroundStyle(OldColor.of(0xD6E2EC, look)).keyboardType(kb)
             .padding(.horizontal, 12).padding(.vertical, 11)
-            .background(OldColor.of(0xFFFFFF, 0.05, look), in: RoundedRectangle(cornerRadius: 11))
-            .overlay(RoundedRectangle(cornerRadius: 11).stroke(OldColor.of(0xFFFFFF, 0.08, look), lineWidth: 1))
+            .background(num ? OldColor.of(0xFFFFFF, 0.05, look) : OldColor.of(0x000000, 0.28, look), in: RoundedRectangle(cornerRadius: 11))
+            .overlay(RoundedRectangle(cornerRadius: 11).stroke(OldColor.of(0xFFFFFF, num ? 0.09 : 0.08, look), lineWidth: 1))
     }
     private func gearsSorted() -> [J] {
         func si(_ g: J) -> Int { Gear.SYS.firstIndex(of: Gear.sysOf(g)) ?? 99 }

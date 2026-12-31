@@ -98,7 +98,7 @@ internal fun PForm(e: JsonObject, all: List<JsonObject>, isNew: Boolean, incard:
         FlowRow(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             PInput(qty, { qty = it }, t("수량"), Modifier.width(emDp(3.6f, 26)))
             UnitInput(unit, { unit = it }, Modifier.width(emDp(2.6f, 44)))
-            PInput(min, { min = it.filter { c -> c.isDigit() } }, t("최소 수량"), Modifier.width(emDp(6f, 26)), KeyboardType.Number)
+            PInput(min, { min = it.filter { c -> c.isDigit() } }, t("최소 수량"), Modifier.width(emDp(6f, 26)), KeyboardType.Number, num = true)
             PInput(note, { note = it }, t("비고"), Modifier.weight(1f).widthIn(min = emDp(8f, 0)))
         }
         FlowRow(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -107,7 +107,7 @@ internal fun PForm(e: JsonObject, all: List<JsonObject>, isNew: Boolean, incard:
             photos.forEachIndexed { i, p -> Thumb(p, 42, { view = i }, { photos = photos.filterIndexed { j, _ -> j != i } }) }
         }
         if (gears.isNotEmpty()) Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t("장비"), fontSize = 12.5.sp, color = tm)
+            Text(t("장비"), fontSize = 12.sp, color = tm)   // 옛 .fglbl 12px
             Box(Modifier.weight(1f)) {
                 PickField("", listOf(Opt("", "선택 안 함")) + gears.map { g -> Opt(g.s("id") ?: "", t(Gear.sysOf(g)) + " · " + Gear.label(g), tr = false) }, gearId) { gearId = it }
             }
@@ -124,7 +124,7 @@ internal fun PForm(e: JsonObject, all: List<JsonObject>, isNew: Boolean, incard:
                 Text(t(if (isNew) "+ 추가" else "수정 완료"), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = OldColor.of(0x9CC6E8, look))
             }
             if (!isNew) Box(Modifier.clip(RoundedCornerShape(12.dp)).background(OldColor.of(0xFFFFFF, 0.06, look)).clickable { reset(); onDone() }
-                .padding(horizontal = 10.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+                .padding(horizontal = 10.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
                 Text(t("취소"), fontSize = 13.sp, color = tm)
             }
         }
@@ -138,14 +138,15 @@ private fun Modifier.drawBottomLine(c: androidx.compose.ui.graphics.Color) = thi
 private fun emDp(em: Float, px: Int): Dp = (16f * em + px).dp
 
 @Composable
-private fun PInput(v: String, on: (String) -> Unit, ph: String, mod: Modifier, kb: KeyboardType = KeyboardType.Text) {
+// 옛 마지막 #panel input[type=text] 바탕 검정 .28 · 줄 흰 .08 — 최소 수량(type=number)은 #panel input 흰 .05 · 줄 .09
+private fun PInput(v: String, on: (String) -> Unit, ph: String, mod: Modifier, kb: KeyboardType = KeyboardType.Text, num: Boolean = false) {
     val look = lookOf(Store.theme.collectAsState().value)
     val shape = RoundedCornerShape(11.dp)
     val tx = OldColor.of(0xD6E2EC, look)
     BasicTextField(v, on, mod, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = kb),
         textStyle = TextStyle(fontSize = 16.sp, color = tx), cursorBrush = SolidColor(tx),
         decorationBox = { inner ->
-            Box(Modifier.clip(shape).background(OldColor.of(0xFFFFFF, 0.05, look)).border(1.dp, OldColor.of(0xFFFFFF, 0.08, look), shape)
+            Box(Modifier.clip(shape).background(if (num) OldColor.of(0xFFFFFF, 0.05, look) else OldColor.of(0x000000, 0.28, look)).border(1.dp, OldColor.of(0xFFFFFF, if (num) 0.09 else 0.08, look), shape)
                 .padding(horizontal = 12.dp, vertical = 11.dp)) {
                 if (v.isEmpty()) Text(ph, fontSize = 16.sp, color = OldColor.of(0x6E8497, look), maxLines = 1)
                 inner()
