@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #366
+워크플로: 새 앱 빌드 (native-build) #368
 결과: success
-커밋: 4d33926 두 앱 「배를 등록해야 사용할 수 있습니다」 안내를 옛 .mrnone(12.5 · 위 26) 대로
-시작: 2026-12-31T02:25:12Z · 끝: 2026-12-31T02:51:38Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52883911585
+커밋: b0590b0 두 앱 도착 날짜 줄 · 수리 목록 빈 줄을 옛 .mrrow · .mrnone 대로
+시작: 2026-12-31T02:36:22Z · 끝: 2026-12-31T02:55:26Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52887539642
 
 ── 작업: ios → success
   1. Set up job → success
