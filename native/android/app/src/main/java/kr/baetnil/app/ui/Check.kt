@@ -115,9 +115,9 @@ fun Check() {
                         textDecoration = if (on) TextDecoration.LineThrough else null,
                         color = if (on) OldColor.of(0x8AA0B4, lk) else OldColor.of(0xD6E2EC, lk))
                     // 옛 앱 renderCheck — 담당자가 있으면 이름 칩 (whochip)
-                    c.s("who")?.ifEmpty { null }?.let { OChip(Tasks.ownerName(boat, it)) }
+                    c.s("who")?.ifEmpty { null }?.let { OChip(Tasks.ownerName(boat, it), "who") }   // 옛 .chip.whochip
                     // 옛 .ckacts — 링크를 넣어 둔 항목은 [바로가기](.mrbtn.cklink, 밖의 브라우저로 연다) · [수정](.minib)
-                    c.s("url")?.ifEmpty { null }?.let { u -> PlainButton({ openLink(ctx, u) }) { Text(t("바로가기")) } }
+                    c.s("url")?.ifEmpty { null }?.let { u -> PlainButton({ openLink(ctx, u) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 5.dp)) { Text(t("바로가기"), fontSize = 11.sp) } }   // 옛 .mrbtn.cklink 11px · 안 5 10
                     if (!locked) MiniBtn(t("수정")) { editItem = c }
                 }
             }

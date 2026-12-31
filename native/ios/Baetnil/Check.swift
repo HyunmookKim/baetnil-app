@@ -37,7 +37,7 @@ struct CheckView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(chips(lists, orph), id: \.0) { k, l in
-                        Button { if k == "__add" { editList = J(o: ["id": Store.newId(), "typ": "list", "name": "", "cycle": "d"]) } else { pick(k) } } label: { ckChipLabel(l) }
+                        Button { if k == "__add" { editList = J(o: ["id": Store.newId(), "typ": "list", "name": "", "cycle": "d"]) } else { pick(k) } } label: { ckChipLabel(l, on: k == (cur?.id ?? "")) }
                             .buttonStyle(CkChipStyle(on: k == (cur?.id ?? ""), add: k == "__add", look: st.theme))
                     }
                 }.padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 2)
@@ -60,11 +60,12 @@ struct CheckView: View {
         .sheet(item: $editItem) { c in ItemEdit(c: c, isNew: !all.rows.contains { $0.id == c.id }, lists: Logic.ckLists(all.rows)) { editItem = nil } }
     }
     // 옛 .ckchip 글 — 이름 뒤 개수는 <i>(11.5px · 흐리게 .55, 고른 칩은 .8 · 왼쪽 6)
-    private func ckChipLabel(_ l: String) -> some View {
+    // 옛 .ckchip i — 11.5px · 흐리게 .55 (고른 칩 .8) · 왼쪽 6 · 굵기는 칩(700)을 따름
+    private func ckChipLabel(_ l: String, on: Bool) -> some View {
         let p = l.components(separatedBy: "\u{1F}")
         return HStack(spacing: 6) {
             Text(p[0])
-            if p.count > 1 { Text(p[1]).font(.bt(size: 11.5, weight: .bold)).opacity(0.7) }
+            if p.count > 1 { Text(p[1]).font(.bt(size: 11.5, weight: .bold)).opacity(on ? 0.8 : 0.55) }
         }
     }
     @ViewBuilder private func listBody(_ cur: J, _ its: [J], _ isOrph: Bool) -> some View {
@@ -121,9 +122,9 @@ struct CheckView: View {
                 .foregroundStyle(on ? OldColor.of(0x8AA0B4, look) : OldColor.of(0xD6E2EC, look))
                 .frame(maxWidth: .infinity, alignment: .leading)
             // 옛 앱 renderCheck — 담당자가 있으면 이름 칩 (whochip)
-            if let w = c.s("who"), !w.isEmpty { OChip(s: Tasks.ownerName(st.boat, w)) }
+            if let w = c.s("who"), !w.isEmpty { OChip(s: Tasks.ownerName(st.boat, w), kind: "who") }   // 옛 .chip.whochip
             // 옛 .ckacts — 링크를 넣어 둔 항목은 [바로가기](.mrbtn.cklink, 밖의 브라우저로 연다) · [수정](.minib)
-            if let u = linkOf(c) { Button(I18n.t("바로가기")) { openURL(u) }.buttonStyle(.mr) }
+            if let u = linkOf(c) { Button(I18n.t("바로가기")) { openURL(u) }.buttonStyle(.mr).font(.bt(size: 11)) }   // 옛 .mrbtn.cklink 11px
             if !st.locked { Button(I18n.t("수정")) { editItem = c }.buttonStyle(MiniStyle()) }
         }
         .padding(.horizontal, 15).padding(.vertical, 14)
