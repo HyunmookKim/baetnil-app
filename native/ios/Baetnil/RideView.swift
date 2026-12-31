@@ -30,27 +30,22 @@ struct RideBox: View {
             let look = st.theme
             let grey = OldColor.of(0x7B8794, look)
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 6) {
-                    Text(I18n.t("예정")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                    Text(I18n.t("아직 출항하지 않은 항해입니다")).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
-                    // 옛 .minib.grn — [출항했습니다]
+                // 옛 .mrrow — .mrlbl 「예정」 · b.mrv(flex 1) · .minib.grn [출항했습니다]
+                MrRowV(label: I18n.t("예정"), look: look) {
+                    Text(I18n.t("아직 출항하지 않은 항해입니다")).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, look)).frame(maxWidth: .infinity, alignment: .leading)
                     if edit {
-                        Button {
+                        Button(I18n.t("출항했습니다")) {
                             let cur = o, boat = st.boat
                             Task { @MainActor in await planStart(cur, boat) }
-                        } label: {
-                            Text(I18n.t("출항했습니다")).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x5FB894, look))
-                                .padding(.horizontal, 14).padding(.vertical, 7).frame(minHeight: 34)
-                                .background(RoundedRectangle(cornerRadius: 11).fill(OldColor.of(0x5FB894, look).opacity(0.22)))
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(MiniStyle(grn: true))
                     }
-                }
+                } under: { EmptyView() }
                 if !o.b("rideOn") {
-                    HStack(spacing: 6) {
-                        Text(I18n.t("같이 타기")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                        Text(I18n.t("모집하면 게시판에 올라갑니다")).foregroundStyle(grey).frame(maxWidth: .infinity, alignment: .leading)
+                    // 옛 .mrrow — .mrlbl 「같이 타기」 · .mrm(12 · #7b8794) · .mrbtn.ok [크루 모집]
+                    MrRowV(label: I18n.t("같이 타기"), look: look) {
+                        Text(I18n.t("모집하면 게시판에 올라갑니다")).font(.bt(size: 12)).foregroundStyle(grey).padding(.top, 7).frame(maxWidth: .infinity, alignment: .leading)
                         if edit { Button(I18n.t("크루 모집")) { openForm() }.buttonStyle(.ok) }
-                    }
+                    } under: { EmptyView() }
                 } else {
                     RideSummary(o: o, grey: grey)
                     if edit {

@@ -411,17 +411,18 @@ private struct VoyGaugeRow: View {
         Group {
             if Fuel.how(st.boat) == "gauge" && tank > 0 && !Ride.isPlan(o) && !o.id.isEmpty {
                 let r = fuel.rows.first { $0.s("kind") == "level" && $0.s("vid") == o.id && $0.s("leg") == leg }
-                HStack(spacing: 6) {
-                    Text(I18n.t("연료 게이지")).foregroundStyle(Sem.cur.muted).frame(width: 80, alignment: .leading)
-                    if !edit {
-                        if let r { Text(Fuel.gaugeShow(r.s("gauge")).isEmpty ? Leg.numS(r.n("level") ?? 0) + " L" : Fuel.gaugeShow(r.s("gauge"))).fontWeight(.bold) }
-                        else { Text("—") }
-                    } else {
-                        ForEach(Fuel.GAUGE, id: \.0) { g, fr in
-                            if r?.s("gauge") == g { Button(Fuel.gaugeShow(g)) {}.buttonStyle(.ok) }
-                            else { Button(Fuel.gaugeShow(g)) { put(r, g, fr, tank) }.buttonStyle(.mr) }
+                // 옛 voyGaugeRow — .mrrow(.mrlbl 연료 게이지) · 잠겨 있으면 b.mrv(기록 없으면 줄도 없음) · 풀려 있으면 .minib / 고른 것 .minib.grn
+                if edit || r != nil {
+                    MrRowV(label: I18n.t("연료 게이지"), look: st.theme) {
+                        if !edit {
+                            if let r { Text(Fuel.gaugeShow(r.s("gauge")).isEmpty ? Leg.numS(r.n("level") ?? 0) + " L" : Fuel.gaugeShow(r.s("gauge"))).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, st.theme)) }
+                        } else {
+                            ForEach(Fuel.GAUGE, id: \.0) { g, fr in
+                                Button(Fuel.gaugeShow(g)) { if r?.s("gauge") != g { put(r, g, fr, tank) } }.buttonStyle(MiniStyle(grn: r?.s("gauge") == g))
+                            }
                         }
-                    }
+                        Spacer(minLength: 0)
+                    } under: { EmptyView() }
                 }
             }
         }

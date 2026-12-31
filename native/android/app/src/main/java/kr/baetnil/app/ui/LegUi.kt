@@ -367,17 +367,17 @@ private fun VoyGaugeRow(o: JsonObject, leg: String, edit: Boolean) {
     if (Fuel.how(boat) != "gauge" || tank <= 0 || Ride.isPlan(o)) return
     val vid = o.s("id") ?: return
     val r = fuel.firstOrNull { it.s("kind") == "level" && it.s("vid") == vid && it.s("leg") == leg }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(t("연료 게이지"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // 옛 voyGaugeRow — .mrrow(.mrlbl 연료 게이지) · 잠겨 있으면 b.mrv(기록 없으면 줄도 없음) · 풀려 있으면 .minib / 고른 것 .minib.grn
+    if (!edit && r == null) return
+    MrRow(t("연료 게이지")) {
         if (!edit) {
-            if (r != null) Text(Fuel.gaugeShow(r.s("gauge")).ifEmpty { Leg.numS(r.n("level") ?: 0.0) + " L" }, fontWeight = FontWeight.Bold)
-            else Text("—")
-            return@Row
+            if (r != null) Text(Fuel.gaugeShow(r.s("gauge")).ifEmpty { Leg.numS(r.n("level") ?: 0.0) + " L" }, fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
+            return@MrRow
         }
         Fuel.GAUGE.forEach { (g, fr) ->
             val on = r?.s("gauge") == g
-            if (on) OkButton({}, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(Fuel.gaugeShow(g)) }
-            else PlainButton({
+            MiniBtn(Fuel.gaugeShow(g), grn = on) {
+                if (on) return@MiniBtn
                 // 옛 voyGauge — 날짜 · 시각은 그 칸의 것(없으면 지금), 잔량 = 탱크 × 눈금
                 val day = if (leg == "in") (o.s("dateIn")?.take(10)?.ifBlank { null } ?: o.s("date")?.take(10)?.ifBlank { null } ?: today())
                     else (o.s("date")?.take(10)?.ifBlank { null } ?: today())
@@ -390,7 +390,7 @@ private fun VoyGaugeRow(o: JsonObject, leg: String, edit: Boolean) {
                     "level" to JsonPrimitive(Math.round(tank * fr)))))
                 // ★ 다른 기록(연료 기록)에 들어가는 것은 말 없이 넣지 않는다
                 if (r == null) Say.snack(t("연료 기록에 추가했습니다"), "good")
-            }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text(Fuel.gaugeShow(g)) }
+            }
         }
     }
 }

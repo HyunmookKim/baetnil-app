@@ -100,9 +100,8 @@ fun ProfileView(uid: String, name: String, onClose: () -> Unit) {
             if (rk != null) PRow("등급", rk.rankName)
             when {
                 !loaded -> NoneText(t("불러오는 중…"))
-                failed -> Text(t("소개를 불러오지 못했습니다. 인터넷을 확인해 주세요."), color = LocalSem.current.muted, modifier = Modifier.padding(vertical = 12.dp))
-                !Prof.has(p) -> Text(if (mine) t("아직 소개를 작성하지 않으셨습니다.") else t("이 회원은 소개를 작성하지 않았거나 나에게 공개하지 않았습니다."),
-                    color = LocalSem.current.muted, modifier = Modifier.padding(vertical = 12.dp))
+                failed -> NoneText(t("소개를 불러오지 못했습니다. 인터넷을 확인해 주세요."), left = true)   // 옛 .mrnone 왼쪽
+                !Prof.has(p) -> NoneText(if (mine) t("아직 소개를 작성하지 않으셨습니다.") else t("이 회원은 소개를 작성하지 않았거나 나에게 공개하지 않았습니다."), left = true)   // 옛 .mrnone 왼쪽
                 else -> {
                     PRow("소개", p?.s("intro") ?: "")
                     PRow("자주 타는 바다", p?.s("seas") ?: "")

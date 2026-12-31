@@ -42,19 +42,15 @@ fun RideBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
     var post by remember { mutableStateOf<JsonObject?>(null) }
     fun put(x: JsonObject) { set(x); rideSave(x) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(t("예정"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(t("아직 출항하지 않은 항해입니다"), Modifier.weight(1f), fontWeight = FontWeight.Bold)
-            // 옛 .minib.grn — [출항했습니다]
-            if (edit) Box(Modifier.heightIn(min = 34.dp).clip(RoundedCornerShape(11.dp)).background(OldColor.of(0x5FB894, 0.22, look))
-                .clickable { scope.launch { planStart(o, boat, set) } }.padding(horizontal = 14.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
-                Text(t("출항했습니다"), color = OldColor.of(0x5FB894, look), fontSize = 12.5.sp)
-            }
+        // 옛 .mrrow — .mrlbl 「예정」 · b.mrv(flex 1) · .minib.grn [출항했습니다]
+        MrRow(t("예정")) {
+            Text(t("아직 출항하지 않은 항해입니다"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))
+            if (edit) MiniBtn(t("출항했습니다"), grn = true) { scope.launch { planStart(o, boat, set) } }
         }
         if (!o.b("rideOn")) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(t("같이 타기"), Modifier.width(80.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(t("모집하면 게시판에 올라갑니다"), Modifier.weight(1f), color = grey)
+            // 옛 .mrrow — .mrlbl 「같이 타기」 · .mrm(12 · #7b8794) · .mrbtn.ok [크루 모집]
+            MrRow(t("같이 타기")) {
+                Text(t("모집하면 게시판에 올라갑니다"), Modifier.weight(1f).padding(top = 7.dp), fontSize = 12.sp, color = grey)
                 if (edit) OkButton({
                     // 옛 rideEdit 첫머리
                     if (Me.uid().isEmpty()) { Say.tell(t("로그인해야 같이 탈 사람을 구할 수 있습니다")); return@OkButton }

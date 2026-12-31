@@ -95,10 +95,9 @@ struct ProfileView: View {
                     if !loaded {
                         ONone(s: I18n.t("불러오는 중…"))
                     } else if failed {
-                        Text(I18n.t("소개를 불러오지 못했습니다. 인터넷을 확인해 주세요.")).foregroundStyle(Sem.cur.muted).padding(.vertical, 12)
+                        ONone(s: I18n.t("소개를 불러오지 못했습니다. 인터넷을 확인해 주세요."), left: true)   // 옛 .mrnone 왼쪽
                     } else if !Prof.has(p) {
-                        Text(mine ? I18n.t("아직 소개를 작성하지 않으셨습니다.") : I18n.t("이 회원은 소개를 작성하지 않았거나 나에게 공개하지 않았습니다."))
-                            .foregroundStyle(Sem.cur.muted).padding(.vertical, 12)
+                        ONone(s: mine ? I18n.t("아직 소개를 작성하지 않으셨습니다.") : I18n.t("이 회원은 소개를 작성하지 않았거나 나에게 공개하지 않았습니다."), left: true)   // 옛 .mrnone 왼쪽
                     } else {
                         ProfRow(lbl: "소개", v: p?.s("intro") ?? "")
                         ProfRow(lbl: "자주 타는 바다", v: p?.s("seas") ?? "")
