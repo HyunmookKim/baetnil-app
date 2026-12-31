@@ -327,10 +327,11 @@ private fun NoBoat(what: String?, onNew: () -> Unit) {
     // ★ 2026-12-17 #98 사진 대조 — 옛 앱 needBoatCard(what) 그대로: 그 화면 이름(굵게) · 「배를 등록해야 …」 · [배 등록하기]
     //   .mrnone{color:#7C93A8} — 막지 않고 알려만 준다. 다른 탭은 그대로 쓸 수 있다.
     val c = if (LocalSem.current.look == Look.Light) androidx.compose.ui.graphics.Color(0xFF2C4962) else androidx.compose.ui.graphics.Color(0xFF7C93A8)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp)) {
-        Text(t(what ?: "이 화면"), color = c, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-        Text(t("배를 등록해야 사용할 수 있습니다. 등록하면 이 화면이 바로 열립니다."), color = c)
-        Spacer(Modifier.height(20.dp))
+    // 옛 .mrnone 왼쪽 — 12.5px · 줄 1.7 · 위 26
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 20.dp)) {
+        Text(t(what ?: "이 화면"), color = c, fontSize = 12.5.sp, lineHeight = 21.25.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        Text(t("배를 등록해야 사용할 수 있습니다. 등록하면 이 화면이 바로 열립니다."), color = c, fontSize = 12.5.sp, lineHeight = 21.25.sp)
+        Spacer(Modifier.height(21.dp))
         OkButton(onNew) { Text(t("배 등록하기")) }
     }
 }
