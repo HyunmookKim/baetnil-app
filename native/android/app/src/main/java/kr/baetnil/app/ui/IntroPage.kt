@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,7 +56,10 @@ fun IntroPage(boatId: String, onClose: () -> Unit) {
             }, Modifier.fillMaxWidth().padding(top = 16.dp), fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))
             if (intro.isEmpty()) NoneText(t("아직 아무것도 없습니다"))   // 옛 .mrnone
             intro.forEachIndexed { i, x ->
-                Column(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp)).padding(8.dp)) {
+                val ln = OldColor.of(0x12283E, lookOf(Store.theme.collectAsState().value))
+                // 옛 .introrow{padding 12 14 · 밑줄 #12283e}
+                Column(Modifier.fillMaxWidth().drawBehind { drawLine(ln, androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f), androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+                    .padding(horizontal = 14.dp, vertical = 12.dp)) {
                     Blocks(listOf(x))
                     // ★ 보기 전용일 때는 손대는 단추를 감춘다
                     if (!locked) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {

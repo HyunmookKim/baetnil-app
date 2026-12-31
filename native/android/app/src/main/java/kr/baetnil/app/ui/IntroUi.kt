@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -50,7 +51,10 @@ fun IntroScreen(boatId: String, onPublish: () -> Unit, onClose: () -> Unit) {
             if (intro.isEmpty()) NoneText(t("아직 아무것도 없습니다"))   // 옛 .mrnone
             intro.forEachIndexed { i, x ->
                 // 옛 .introrow — 한 조각 + ↑ ↓ 삭제
-                Column(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp)).padding(8.dp)) {
+                val ln = OldColor.of(0x12283E, lookOf(Store.theme.collectAsState().value))
+                // 옛 .introrow{padding 12 14 · 밑줄 #12283e}
+                Column(Modifier.fillMaxWidth().drawBehind { drawLine(ln, androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f), androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+                    .padding(horizontal = 14.dp, vertical = 12.dp)) {
                     Blocks(listOf(x))
                     if (canEd) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
                         MiniBtn("↑") { scope.launch {

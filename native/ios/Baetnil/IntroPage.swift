@@ -101,8 +101,8 @@ private struct IntroPageRow: View {
                 }
             }
         }
-        .padding(8)
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.3), lineWidth: 1))
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x12283E, Store.shared.theme)).frame(height: 1) }   // 옛 .introrow{padding 12 14 · 밑줄 #12283e}
     }
     private func del() {
         Task { @MainActor in
