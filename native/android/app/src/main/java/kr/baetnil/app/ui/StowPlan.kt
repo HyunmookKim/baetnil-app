@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -616,16 +617,16 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
                         val shShown = if (dr == null || (dr.mode != "shMove" && dr.mode != "shSize")) plan else plan.map { sh ->
                             if (sh.s("id") != dr.id) sh else if (dr.mode == "shMove") MrDraw.moved(sh, dr.px - dr.x0, dr.py - dr.y0)
                             else MrDraw.sized(sh, dr.ow + (dr.px - dr.x0), dr.oh + (dr.py - dr.y0)) ?: sh }
-                        val ghostC = OldColor.of(0x4AD9FF, look)
+                        val ghostC = OldColor.of(0x9CC6E8, look)      // 옛 마지막 #lkGhost{2px dashed #9CC6E8; 바탕 rgba(156,198,232,.14)}
                         Canvas(Modifier.fillMaxSize()) {
-                            drawShapeList(shShown, look, dn)
+                            drawShapeList(shShown, look, dn, edit = lkOn && !locked)
                             // 옛 #lkGhost — 새로 그리는 자리 (점선 테두리 · 옅은 바탕)
                             if (dr != null && (dr.mode == "new" || dr.mode == "shape")) {
                                 val r = MrDraw.rect(dr.x0, dr.y0, dr.px, dr.py)
                                 val kx = size.width / 100f; val ky = size.height / 100f
                                 val tl = Offset((r[0] * kx).toFloat(), (r[1] * ky).toFloat())
                                 val sz = Size((r[2] * kx).toFloat(), (r[3] * ky).toFloat())
-                                drawRect(ghostC.copy(alpha = 0.13f), tl, sz)
+                                drawRect(ghostC.copy(alpha = 0.14f), tl, sz)
                                 drawRect(ghostC, tl, sz, style = Stroke(2 * dn / s, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5 * dn / s, 4 * dn / s))))
                             }
                         }
@@ -639,7 +640,8 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
                             val id = l.s("id") ?: return@forEach
                             val n = counts[id] ?: 0
                             LockerBox(l, n, openId == id, look, mw, mh,
-                                mv = mvPick != null, from = mvPick != null && items.firstOrNull { it.s("id") == mvPick }?.s("lockerId") == id, flash = flashId == id)
+                                mv = mvPick != null, from = mvPick != null && items.firstOrNull { it.s("id") == mvPick }?.s("lockerId") == id, flash = flashId == id,
+                                edit = lkOn && !locked, lkon = lkDrag?.let { (it.mode == "move" || it.mode == "size") && it.id == id } ?: false)
                         }
                         // 방위 표시 (.mark) — 도면이 없으면 숨긴다 (#map.nodg .mark)
                         if (pic != null) Marks(look)
@@ -736,7 +738,8 @@ fun StowPlan(lockers: List<JsonObject>, items: List<JsonObject>, locked: Boolean
 
 
 // 옛 앱 shSvg — 그려 둔 도형 (0~100 좌표, 선 굵기는 화면 px). 적재표 · 정비 도면이 같이 쓴다
-internal fun DrawScope.drawShapeList(plan: List<JsonObject>, look: Look, dn: Float) {
+// edit — 옛 #map.lkedit #shLayer line{stroke-width:3} (그리는 중에는 선이 굵어져 잡기 쉽다)
+internal fun DrawScope.drawShapeList(plan: List<JsonObject>, look: Look, dn: Float, edit: Boolean = false) {
     val kx = size.width / 100f; val ky = size.height / 100f
     plan.forEach { sh ->
         val st = SH_STYLES[sh.s("s")] ?: SH_STYLES["wall"]!!
@@ -748,7 +751,7 @@ internal fun DrawScope.drawShapeList(plan: List<JsonObject>, look: Look, dn: Flo
         val ax = minOf(x, x + w) * kx; val ay = minOf(y, y + h) * ky
         val aw = kotlin.math.abs(w) * kx; val ah = kotlin.math.abs(h) * ky
         when (sh.s("t")) {
-            "line" -> drawLine(col, Offset(x * kx, y * ky), Offset((x + w) * kx, (y + h) * ky), st.w * dn,
+            "line" -> drawLine(col, Offset(x * kx, y * ky), Offset((x + w) * kx, (y + h) * ky), (if (edit) 3f else st.w) * dn,
                 pathEffect = stroke.pathEffect)
             "rect" -> { drawRect(fill, Offset(ax, ay), Size(aw, ah)); drawRect(col, Offset(ax, ay), Size(aw, ah), style = stroke) }
             "tri" -> {
@@ -784,7 +787,10 @@ private fun lkColors(deck2: Boolean, wall: Boolean, has: Boolean, sel: Boolean, 
 }
 
 @Composable
-private fun LockerBox(l: JsonObject, n: Int, sel: Boolean, look: Look, mw: Dp, mh: Dp, mv: Boolean = false, from: Boolean = false, flash: Boolean = false) {
+// edit · lkon — 옛 #map.lkedit .box: 점선 1px rgba(156,198,232,.55) 바깥 테두리 · 잡은 칸(.lkon) 2px #9CC6E8 ·
+//   오른쪽 아래 크기 손잡이(::after 16×16 · -6 · #9CC6E8 · 테두리 2px #071522 · 모서리 4, 칸 overflow 에 잘려 10×10 만 보인다)
+private fun LockerBox(l: JsonObject, n: Int, sel: Boolean, look: Look, mw: Dp, mh: Dp, mv: Boolean = false, from: Boolean = false, flash: Boolean = false,
+                      edit: Boolean = false, lkon: Boolean = false) {
     val x = (l.n("x") ?: 0.0).toFloat(); val y = (l.n("y") ?: 0.0).toFloat()
     val w = (l.n("w") ?: 0.0).toFloat(); val h = (l.n("h") ?: 0.0).toFloat()
     val shape = l.s("shape").let { if (it == "circ" || it == "tri") it else "rect" }
@@ -815,9 +821,20 @@ private fun LockerBox(l: JsonObject, n: Int, sel: Boolean, look: Look, mw: Dp, m
                 else if (mv) drawPath(outline(-dn), green, style = Stroke(2f * dn, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * dn, 3 * dn))))
                 // 옛 .zflash — 안쪽 흰 테두리
                 if (flash && flashOn) drawPath(outline(-1.5f * dn), white, style = Stroke(3f * dn))
+                if (edit) clipRect {
+                    val tl = Offset(size.width - 10 * dn, size.height - 10 * dn); val hs = Size(16 * dn, 16 * dn)
+                    drawRoundRect(OldColor.of(0x9CC6E8, look), tl, hs, CornerRadius(4 * dn))
+                    drawRoundRect(OldColor.of(0x071522, look), Offset(tl.x + dn, tl.y + dn), Size(14 * dn, 14 * dn), CornerRadius(3 * dn), style = Stroke(2f * dn))
+                }
             }
             // 세모 칸은 옛 앱 clip-path 그대로 — 네모 칸을 세모로 잘라 낸다
             if (shape == "tri") clipPath(tri) { body() } else body()
+            // outline 은 칸 바깥에 그린다 (세모 칸은 clip-path 에 같이 잘린다)
+            if (edit && shape != "tri") {
+                val w0 = (if (lkon) 2f else 1f) * dn
+                drawPath(outline(w0 / 2), if (lkon) OldColor.of(0x9CC6E8, look) else OldColor.of(0x9CC6E8, 0.55, look),
+                    style = Stroke(w0, pathEffect = if (lkon) null else PathEffect.dashPathEffect(floatArrayOf(3 * dn, 3 * dn))))
+            }
         }
         .clipToBounds(), contentAlignment = Alignment.Center) {
         Text(l.s("label").orEmpty() + (if (n > 0) " ($n)" else "") + (if (mv && from) " ←" else ""), color = if (mv && from) gold else label, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,

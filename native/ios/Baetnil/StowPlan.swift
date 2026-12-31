@@ -586,8 +586,8 @@ struct StowPlan: View {
         let r = MrDraw.rect(d.x0, d.y0, d.px, d.py)
         let kx = size.width / 100, ky = size.height / 100
         let rr = CGRect(x: CGFloat(r.0) * kx, y: CGFloat(r.1) * ky, width: CGFloat(r.2) * kx, height: CGFloat(r.3) * ky)
-        let gc = OldColor.of(0x4AD9FF, look)
-        g.fill(Path(rr), with: .color(gc.opacity(0.13)))
+        let gc = OldColor.of(0x9CC6E8, look)      // 옛 마지막 #lkGhost{2px dashed #9CC6E8; 바탕 rgba(156,198,232,.14)}
+        g.fill(Path(rr), with: .color(gc.opacity(0.14)))
         g.stroke(Path(rr), with: .color(gc), style: StrokeStyle(lineWidth: 2 / s, dash: [5 / s, 4 / s]))
     }
     // 옛 lkAdd — 가까운 칸 · 가장자리에 붙이고, 겹치면 묻는다
@@ -703,11 +703,12 @@ struct StowPlan: View {
                                 .shadow(color: p.photo ? .black.opacity(0.6) : .clear, radius: p.photo ? 7.5 : 0, y: p.photo ? 4 : 0)
                         }
                         // 그려 둔 도형 (#shLayer) — 0~100 좌표, 선 굵기는 화면 px
-                        Canvas { g, size in drawShapeList(g, size, lkShapes(plan), look); lkGhost(g, size, look) }
+                        Canvas { g, size in drawShapeList(g, size, lkShapes(plan), look, edit: lk.on && !locked); lkGhost(g, size, look) }
                         // 수납칸 (.box)
                         ForEach(lkBoxes()) { l in
                             LockerBox(l: l, n: counts[l.id] ?? 0, sel: openId == l.id, look: look, mw: mw, mh: mh,
-                                      mv: mv.pick != nil, from: mv.pick != nil && mvFrom == l.id, flash: flashId == l.id)
+                                      mv: mv.pick != nil, from: mv.pick != nil && mvFrom == l.id, flash: flashId == l.id,
+                                      edit: lk.on && !locked, lkon: lkDrag.map { ($0.mode == "move" || $0.mode == "size") && $0.id == l.id } ?? false)
                         }
                         // 방위 표시 (.mark) — 도면이 없으면 숨긴다 (#map.nodg .mark)
                         if pic != nil { Marks(look: look, mw: mw, mh: mh) }
@@ -824,7 +825,8 @@ struct StowPlan: View {
 
 
 // 옛 앱 shSvg — 그려 둔 도형 (0~100 좌표, 선 굵기는 화면 px). 적재표 · 정비 도면이 같이 쓴다
-func drawShapeList(_ g: GraphicsContext, _ size: CGSize, _ plan: [J], _ look: String) {
+// edit — 옛 #map.lkedit #shLayer line{stroke-width:3} (그리는 중에는 선이 굵어져 잡기 쉽다)
+func drawShapeList(_ g: GraphicsContext, _ size: CGSize, _ plan: [J], _ look: String, edit: Bool = false) {
     let kx = size.width / 100, ky = size.height / 100
     for sh in plan {
         let st = SH_STYLES[sh.s("s") ?? ""] ?? SH_STYLES["wall"]!
@@ -835,7 +837,7 @@ func drawShapeList(_ g: GraphicsContext, _ size: CGSize, _ plan: [J], _ look: St
         switch sh.s("t") {
         case "line":
             var p = Path(); p.move(to: CGPoint(x: x * kx, y: y * ky)); p.addLine(to: CGPoint(x: (x + w) * kx, y: (y + h) * ky))
-            g.stroke(p, with: .color(col), style: style)
+            g.stroke(p, with: .color(col), style: edit ? StrokeStyle(lineWidth: 3, dash: st.dash ?? []) : style)
         case "rect":
             g.fill(Path(r), with: .color(fill)); g.stroke(Path(r), with: .color(col), style: style)
         case "tri":
@@ -865,6 +867,9 @@ private func lkColors(_ deck2: Bool, _ wall: Bool, _ has: Bool, _ sel: Bool, _ l
 private struct LockerBox: View {
     let l: J, n: Int, sel: Bool, look: String, mw: CGFloat, mh: CGFloat
     var mv = false, from = false, flash = false
+    // 옛 #map.lkedit .box — 점선 1px rgba(156,198,232,.55) 바깥 테두리 · 잡은 칸(.lkon) 2px #9CC6E8 ·
+    //   오른쪽 아래 크기 손잡이(::after 16×16 · -6 · #9CC6E8 · 테두리 2px #071522 · 모서리 4, 칸 overflow 에 잘려 10×10 만 보인다)
+    var edit = false, lkon = false
     @State private var flashOn = false
     var body: some View {
         let x = CGFloat(l.n("x") ?? 0), y = CGFloat(l.n("y") ?? 0), w = CGFloat(l.n("w") ?? 0), h = CGFloat(l.n("h") ?? 0)
@@ -898,6 +903,11 @@ private struct LockerBox: View {
                 else if mv { c.stroke(outline(-1), with: .color(OldColor.of(0x3E8F68, look)), style: StrokeStyle(lineWidth: 2, dash: [4, 3])) }
                 // 옛 .zflash — 안쪽 흰 테두리
                 if flash && flashOn { c.stroke(outline(-1.5), with: .color(white), lineWidth: 3) }
+                if edit {
+                    let hr = CGRect(x: size.width - 10, y: size.height - 10, width: 16, height: 16)
+                    c.fill(Path(roundedRect: hr, cornerRadius: 4), with: .color(OldColor.of(0x9CC6E8, look)))
+                    c.stroke(Path(roundedRect: hr.insetBy(dx: 1, dy: 1), cornerRadius: 3), with: .color(OldColor.of(0x071522, look)), lineWidth: 2)
+                }
             }
             Text((l.s("label") ?? "") + (n > 0 ? " (\(n))" : "") + (mv && from ? " ←" : ""))
                 .font(.bt(size: 6.4)).foregroundStyle(mv && from ? OldColor.of(0xD9AE63, look) : label).lineLimit(1).fixedSize()
@@ -907,6 +917,16 @@ private struct LockerBox: View {
         }
         .frame(width: bw, height: bh)
         .clipped()
+        .overlay {
+            // outline 은 칸 바깥에 그린다 (세모 칸은 clip-path 에 같이 잘린다)
+            if edit && shape != "tri" {
+                let w0: CGFloat = lkon ? 2 : 1
+                let col = lkon ? OldColor.of(0x9CC6E8, look) : OldColor.of(0x9CC6E8, 0.55, look)
+                let st = StrokeStyle(lineWidth: w0, dash: lkon ? [] : [3, 3])
+                if shape == "circ" { Ellipse().stroke(col, style: st).padding(-w0 / 2) }
+                else { RoundedRectangle(cornerRadius: 3 + w0 / 2).stroke(col, style: st).padding(-w0 / 2) }
+            }
+        }
         .offset(x: mw * x / 100, y: mh * y / 100)
         .task(id: flash) {
             guard flash else { flashOn = false; return }
