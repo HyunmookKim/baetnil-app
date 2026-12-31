@@ -341,10 +341,11 @@ internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Bo
                 (if (Logic.stockLow(listOf(it)).isNotEmpty()) " · " + t("재고 부족") else ""), fontSize = 12.5.sp, color = line)
             Text(locPath(it, items, lockers), fontSize = 12.5.sp, color = line)
             if (photos.isNotEmpty()) Thumb(photos[0], 120, { view = 0 }, null)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                PlainButton({ StowMv.showOnMap(it, items) }) { Text(t("도면 보기")) }
-                if (!locked) PlainButton(onEdit) { Text(t("수정")) }
-                if (!locked) PlainButton({ scope.launch { StowMv.menu(it, items, lockers, locked) } }) { Text(t("더 보기")) }
+            // 옛 .itcard .cardrow — 사이 8 · 위 10 · 단추 .pbtn(flex 1 · 높이 44↑ · 폭 92↑)
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PBtn(t("도면 보기"), Modifier.weight(1f)) { StowMv.showOnMap(it, items) }
+                if (!locked) PBtn(t("수정"), Modifier.weight(1f), onEdit)
+                if (!locked) PBtn(t("더 보기"), Modifier.weight(1f)) { scope.launch { StowMv.menu(it, items, lockers, locked) } }
             }
         }
         if (moveId == id) MoveRow(it, items, lockers)
@@ -508,5 +509,17 @@ private fun QAdj(q: String, locked: Boolean, look: Look, minus: () -> Unit, plus
         Box(Modifier.width(1.dp).fillMaxHeight().background(line))
         Qn()
         Btn("+", plus)
+    }
+}
+
+
+// 옛 마지막 .pbtn — 바탕 rgba(255,255,255,.06) · 테두리 없음 · 모서리 10 · 글 var(--tx) · 안 8 12 · 12.5px 450 (.cardrow 안: flex 1 · 높이 44↑ · 폭 92↑)
+@Composable
+private fun PBtn(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
+    Box(modifier.widthIn(min = 92.dp).heightIn(min = 44.dp).clip(sh).background(OldColor.of(0xFFFFFF, 0.06, lk), sh).clickable(onClick = onClick)
+        .padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+        Text(label, fontSize = 12.5.sp, fontWeight = FontWeight(450), maxLines = 1, color = OldColor.of(0xD6E2EC, lk))
     }
 }

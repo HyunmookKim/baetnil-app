@@ -316,11 +316,12 @@ struct ItemRow: View {
                     }
                     Text(locPath(it, items, lockers)).font(.bt(size: 12.5)).foregroundStyle(line)
                     if let p0 = photos.first { Thumb(src: p0, size: 120, onOpen: { view = ViewAt(id: 0) }, onDel: nil) }
-                    HStack(spacing: 6) {
-                        Button(I18n.t("도면 보기")) { mv.showOnMap(it, items) }.buttonStyle(.mr)
-                        if !locked { Button(I18n.t("수정"), action: onEdit).buttonStyle(.mr) }
-                        if !locked { Button(I18n.t("더 보기")) { Task { await mv.menu(it, items, lockers, locked) } }.buttonStyle(.mr) }
-                    }
+                    // 옛 .itcard .cardrow — 사이 8 · 위 10 · 단추 .pbtn(flex 1 · 높이 44↑ · 폭 92↑)
+                    HStack(spacing: 8) {
+                        Button(I18n.t("도면 보기")) { mv.showOnMap(it, items) }.buttonStyle(PBtnStyle())
+                        if !locked { Button(I18n.t("수정"), action: onEdit).buttonStyle(PBtnStyle()) }
+                        if !locked { Button(I18n.t("더 보기")) { Task { await mv.menu(it, items, lockers, locked) } }.buttonStyle(PBtnStyle()) }
+                    }.padding(.top, 6)
                 }
                 .padding(.top, 10)
                 .overlay(alignment: .top) { Rectangle().fill(OldColor.of(0xFFFFFF, 0.08, Store.shared.theme)).frame(height: 1) }   // 옛 .itcard{안 10 2 2 · 윗줄 rgba(255,255,255,.08) · 위 10}
@@ -533,5 +534,17 @@ private struct QAdj: View {
         Button(action: f) {
             Text(s).font(.bt(size: 18)).foregroundStyle(OldColor.of(0xF1F7FC, look)).frame(width: 38, height: 42).background(OldColor.of(0xFFFFFF, 0.05, look))
         }.buttonStyle(.plain)
+    }
+}
+
+
+// 옛 마지막 .pbtn — 바탕 rgba(255,255,255,.06) · 테두리 없음 · 모서리 10 · 글 var(--tx) · 안 8 12 · 12.5px 450 (.cardrow 안: flex 1 · 높이 44↑ · 폭 92↑)
+private struct PBtnStyle: ButtonStyle {
+    func makeBody(configuration c: Configuration) -> some View {
+        let lk = Sem.cur.dark ? (Sem.cur.bg == Sem.black.bg ? "black" : "sunset") : "light"
+        return c.label.font(.bt(size: 12.5)).lineLimit(1).foregroundStyle(OldColor.of(0xD6E2EC, lk))
+            .padding(.horizontal, 12).padding(.vertical, 8).frame(minWidth: 92, maxWidth: .infinity, minHeight: 44)
+            .background(RoundedRectangle(cornerRadius: 10).fill(OldColor.of(0xFFFFFF, 0.06, lk)))
+            .opacity(c.isPressed ? 0.7 : 1)
     }
 }
