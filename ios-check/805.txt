@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #805
+결과: cancelled
+커밋: e8f6b37 두 앱 머리줄 잠금 단추를 옛 마지막 #lockBtn 대로 (보기 전용 유리 바탕 · 안쪽 흰 선 .10 · 편집 중 rgb…
+시작: 2027-01-01T00:50:27Z · 끝: 2027-01-01T00:50:44Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53064880860
+
+── 작업: build → cancelled
+
