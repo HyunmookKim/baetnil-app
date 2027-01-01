@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #399
+워크플로: 새 앱 빌드 (native-build) #400
 결과: success
-커밋: 021bdd5 두 앱 기록 창 보기 전용 글 칸을 옛 b.mrv 대로 — 값 15/450, 비면 —, 점검 이름 (이름 없음) · 수리 내…
-시작: 2027-01-01T02:21:17Z · 끝: 2027-01-01T02:29:26Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53075168732
+커밋: 3972c5e 새 앱 빌드
+시작: 2027-01-01T02:24:56Z · 끝: 2027-01-01T02:43:19Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53075565501
 
 ── 작업: ios → success
   1. Set up job → success
