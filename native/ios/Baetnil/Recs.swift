@@ -810,12 +810,34 @@ private struct FieldView: View {
         let look = Store.shared.theme
         let th = OldColor.of(0xF1F7FC, look), tm = OldColor.of(0x8AA0B4, look)
         switch f.type {
-        case .check:
+        case .check where f.key == "pubPrice":
+            // 옛 리뷰 「가격 공개」 — .permb [공개] [나만 보기] · 보기 전용이면 b.mrv · 밑 .mrm(#7b8794) 안내
             MrRowV(label: label, help: f.help, look: look) {
-                Spacer(minLength: 0)
-                if edit { OldCheck(on: o.b(f.key), look: look) { set(!o.b(f.key)) } }
-                else { Text(o.b(f.key) ? I18n.t("예") : "—").font(.bt(size: 15, weight: .bold)).foregroundStyle(th) }   // 옛 b.mrv
-            } under: { note(look) }
+                if edit {
+                    HStack(spacing: 4) {   // 옛 .permb 사이 4
+                        LvButton(label: I18n.t("공개"), on: o.b(f.key)) { set(true) }
+                        LvButton(label: I18n.t("나만 보기"), on: !o.b(f.key)) { set(false) }
+                    }
+                    Spacer(minLength: 0)
+                } else { Text(I18n.t(o.b(f.key) ? "공개" : "나만 보기")).font(.bt(size: 15, weight: .bold)).foregroundStyle(th) }
+            } under: {
+                if let err { Text(err).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xE4756A, look)).padding(.leading, 15) }
+                else if !f.hint.isEmpty { Text(I18n.t(f.hint)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, look)).padding(.leading, 15).fixedSize(horizontal: false, vertical: true) }
+            }
+        case .check:
+            // 옛 만탱크 — 체크 칸 + 같은 줄 안내(13px #7b8794) · 보기 전용이면 b.mrv 예 / —
+            MrRowV(label: label, help: f.help, look: look) {
+                if edit { HStack(spacing: 6) {   // 옛 label{gap 6}
+                    OldCheck(on: o.b(f.key), look: look) { set(!o.b(f.key)) }
+                    if !f.hint.isEmpty {
+                        Text(I18n.t(f.hint)).font(.bt(size: 13)).foregroundStyle(OldColor.of(0x7B8794, look))
+                            .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                            .contentShape(Rectangle()).onTapGesture { set(!o.b(f.key)) }   // 옛 label — 글을 눌러도 켜진다
+                    } else { Spacer(minLength: 0) }
+                } } else { Text(o.b(f.key) ? I18n.t("예") : "—").font(.bt(size: 15, weight: .bold)).foregroundStyle(th) }   // 옛 b.mrv
+            } under: {
+                if let err { Text(err).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xE4756A, look)).padding(.leading, 15) }
+            }
         case .select:
             MrRowV(label: label, help: f.help, look: look) {
                 Menu {

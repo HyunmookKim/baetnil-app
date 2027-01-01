@@ -607,10 +607,27 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
         else if (f.hint.isNotEmpty() && (edit || f.type != FT.Check)) Text(t(f.hint), Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = tm)
     }
     when (f.type) {
-        FT.Check -> MrRow(label, f.help, { note() }) {
-            Spacer(Modifier.weight(1f))
-            if (edit) OldCheck(o.b(f.key)) { set(JsonPrimitive(!o.b(f.key))) }
-            else Text(if (o.b(f.key)) t("예") else "—", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))   // 옛 b.mrv
+        // 옛 리뷰 「가격 공개」 — .permb [공개] [나만 보기] · 보기 전용이면 b.mrv · 밑 .mrm(#7b8794) 안내
+        FT.Check -> if (f.key == "pubPrice") MrRow(label, f.help, {
+            if (err != null) Text(err, Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = OldColor.of(0xE4756A, look))
+            else if (f.hint.isNotEmpty()) Text(t(f.hint), Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, look))
+        }) {
+            if (edit) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    PermB(t("공개"), o.b(f.key)) { set(JsonPrimitive(true)) }
+                    PermB(t("나만 보기"), !o.b(f.key)) { set(JsonPrimitive(false)) }
+                }
+                Spacer(Modifier.weight(1f))
+            } else Text(t(if (o.b(f.key)) "공개" else "나만 보기"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xF1F7FC, look))
+        } else MrRow(label, f.help, {
+            if (err != null) Text(err, Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = OldColor.of(0xE4756A, look))
+        }) {
+            // 옛 만탱크 — 체크 칸 + 같은 줄 안내(13px #7b8794) · 보기 전용이면 b.mrv 예 / —
+            if (edit) {
+                OldCheck(o.b(f.key)) { set(JsonPrimitive(!o.b(f.key))) }
+                if (f.hint.isNotEmpty()) Text(t(f.hint), Modifier.weight(1f).clickable { set(JsonPrimitive(!o.b(f.key))) }, fontSize = 13.sp, color = OldColor.of(0x7B8794, look))
+                else Spacer(Modifier.weight(1f))
+            } else Text(if (o.b(f.key)) t("예") else "—", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xF1F7FC, look))   // 옛 b.mrv
         }
         FT.Select -> {
             var open by remember { mutableStateOf(false) }
