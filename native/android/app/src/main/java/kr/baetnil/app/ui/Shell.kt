@@ -253,12 +253,12 @@ private fun Drawer(boatName: String?, onClose: () -> Unit, onPick: (String) -> U
             .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {}
             .statusBarsPadding().navigationBarsPadding().padding(vertical = 14.dp).verticalScroll(rememberScrollState())) {
             // .dhead — 배 이름(옛 updateHeader 가 서랍 머리에도 적는다), 배가 없으면 「뱃일」
-            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 6.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(boatName ?: t("뱃일"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))   // .dhead var(--th)
                 Text("✕", Modifier.clickable { onClose() }.padding(horizontal = 8.dp, vertical = 4.dp), fontSize = 14.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.collectAsState().value)))   // 옛 .dclose
             }
-            HorizontalDivider(Modifier.padding(bottom = 6.dp))
+            HorizontalDivider(Modifier.padding(bottom = 6.dp), color = OldColor.of(0x1F2226, lookOf(Store.theme.collectAsState().value)))   // .dhead 아랫줄 #1F2226
             @Composable fun item(label: String, k: String) {
                 Text(label, Modifier.fillMaxWidth().clickable { onPick(k) }.padding(horizontal = 20.dp, vertical = 13.dp),
                     fontSize = 14.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight(650))
@@ -271,10 +271,10 @@ private fun Drawer(boatName: String?, onClose: () -> Unit, onPick: (String) -> U
             val supN by kr.baetnil.app.data.News.supNew.collectAsState()
             if (adm != null && kr.baetnil.app.data.News.isAdmin(null) && !kr.baetnil.app.data.News.amSeriesOnly())
                 item(t("운영자") + if (supN > 0) " ($supN)" else "", "admin")
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = OldColor.of(0x1F2226, lookOf(Store.theme.collectAsState().value)))   // .ddiv #1F2226
             item(t("설정"), "")
             item(t("고객센터 · 건의하기"), "support")
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = OldColor.of(0x1F2226, lookOf(Store.theme.collectAsState().value)))
             // .dver — 옛 paintVer: t('뱃일') + ' ' + APP_VER
             Text(t("뱃일") + " " + kr.baetnil.app.BuildConfig.VERSION_NAME, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp), fontSize = 11.5.sp, lineHeight = 17.25.sp, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.collectAsState().value)))   // 옛 .dver · 마지막 규칙
         }

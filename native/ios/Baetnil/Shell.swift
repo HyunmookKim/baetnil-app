@@ -507,12 +507,12 @@ struct DrawerView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         // .dhead — 배 이름(옛 updateHeader 가 서랍 머리에도 적는다), 배가 없으면 「뱃일」
                         HStack {
-                            Text(boatName ?? I18n.t("뱃일")).font(.bt(size: 15, weight: .heavy)).foregroundStyle(Sem.cur.text).lineLimit(1)
+                            Text(boatName ?? I18n.t("뱃일")).font(.bt(size: 15, weight: .heavy)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).lineLimit(1)   // .dhead var(--th)
                             Spacer()
                             Button { onClose() } label: { Text("✕").font(.bt(size: 14)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme)).padding(.horizontal, 8).padding(.vertical, 4) }
                                 .buttonStyle(.plain)
-                        }.padding(.leading, 20).padding(.trailing, 12).padding(.top, 6).padding(.bottom, 14)
-                        Divider().padding(.bottom, 6)
+                        }.padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 14)
+                        Rectangle().fill(OldColor.of(0x1F2226, Store.shared.theme)).frame(height: 1).padding(.bottom, 6)   // .dhead 아랫줄 #1F2226 · 아래 6
                         // 옛 acctBtn — 로그인했으면 앱 안 이름(없으면 「계정」), 메일 주소는 띄우지 않는다
                         if let u = Login.user {
                             let nm = MyName.set().isEmpty ? (u.displayName ?? "").trimmingCharacters(in: .whitespaces) : MyName.set()
@@ -522,10 +522,10 @@ struct DrawerView: View {
                         item(I18n.t("내 승선 이력"), "crew")
                         // 옛 paintSupDot — 「운영자 (n)」
                         if nw.admin != nil && nw.isAdmin(nil) && !nw.amSeriesOnly() { item(I18n.t("운영자") + (nw.supNew > 0 ? " (\(nw.supNew))" : ""), "admin") }
-                        Divider().padding(.vertical, 8)
+                        Rectangle().fill(OldColor.of(0x1F2226, Store.shared.theme)).frame(height: 1).padding(.vertical, 8)   // .ddiv 1px #1F2226 · 위아래 8
                         item(I18n.t("설정"), "")
                         item(I18n.t("고객센터 · 건의하기"), "support")
-                        Divider().padding(.vertical, 8)
+                        Rectangle().fill(OldColor.of(0x1F2226, Store.shared.theme)).frame(height: 1).padding(.vertical, 8)   // .ddiv 1px #1F2226 · 위아래 8
                         // .dver — 옛 paintVer: t('뱃일') + ' ' + APP_VER
                         Text(I18n.t("뱃일") + " " + ((Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""))
                             .font(.bt(size: 11.5)).lineSpacing(3).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme)).padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 14)   // 옛 .dver · 마지막 규칙 #8AA0B4
