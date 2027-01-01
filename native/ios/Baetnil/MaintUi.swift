@@ -95,3 +95,60 @@ struct RunOnBox: View {
         }
     }
 }
+
+// ★ 옛 앱 mCycleRow — .mrrow 「주기」(?) 한 줄: [숫자 56] [일·주·개월] · 「엔진」 [숫자 64] 「시간」, 밑 .mrm(74 들여씀 · #7b8794) 안내
+//   보기 전용이면 b.mrv 「12개월 · 엔진 100시간」 (둘 다 없으면 —)
+struct CycleRow: View {
+    let o: J; let edit: Bool; var err: String? = nil
+    let set: (String, Any) -> Void
+    var body: some View {
+        let look = Store.shared.theme
+        let th = OldColor.of(0xF1F7FC, look), tm = OldColor.of(0x8AA0B4, look)
+        let hasM = Logic.mHasMonths(o)
+        let per = Logic.pf(o, "hrs") ?? 0
+        let unit = (o.s("unit") ?? "").isEmpty ? "m" : o.s("unit")!
+        let uName: String = unit == "d" ? "일" : unit == "w" ? "주" : "개월"
+        let mTxt: String = hasM ? numU(Double(Logic.pi(o, "months") ?? 0), I18n.t(uName)) : ""
+        let hTxt: String = per > 0 ? I18n.tsub("엔진 {n}시간", ["n": Logic.n1(per)]) : ""
+        let lockTxt: String = [mTxt, hTxt].filter { !$0.isEmpty }.joined(separator: " · ")
+        let hint: String = per > 0 && !hasM ? "" : per > 0 ? I18n.t("달력과 엔진 시간 중 먼저 돌아오는 기한을 알려 드립니다.")
+            : I18n.t("엔진 시간 기준으로 하는 작업이면 「엔진」 칸에 시간을 입력하세요. 비워 두면 달력으로만 계산합니다.")
+        MrRowV(label: I18n.t("주기"), help: "cycle", look: look) {
+            if !edit {
+                Text(lockTxt.isEmpty ? "—" : lockTxt).font(.bt(size: 15)).foregroundStyle(th).frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                FlowWrap(sp: 10) {
+                    HStack(spacing: 6) {
+                        TextField("", text: Binding(get: { hasM ? String(Logic.pi(o, "months") ?? 0) : "" }, set: { v in
+                            set("months", v.isEmpty ? "" as Any : (Int64(v).map { $0 > 0 ? $0 as Any : "" as Any } ?? "" as Any))
+                        })).keyboardType(.numberPad).frame(width: 56)
+                        Menu {
+                            ForEach([("d", "일"), ("w", "주"), ("m", "개월")], id: \.0) { k, n in Button(I18n.t(n)) { set("unit", k) } }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(I18n.t(uName)).font(.bt(size: 16)).foregroundStyle(th)
+                                Image(systemName: "chevron.down").font(.bt(size: 11, weight: .semibold)).foregroundStyle(OldColor.of(0x6E8497, look))
+                            }.frame(minHeight: 44)
+                        }
+                    }
+                    HStack(spacing: 6) {
+                        Text(I18n.t("엔진")).font(.bt(size: 12)).foregroundStyle(tm)
+                        TextField("", text: Binding(get: { Logic.pf(o, "hrs").map { Logic.n1($0) } ?? "" }, set: { v in
+                            set("hrs", v.isEmpty ? "" as Any : (Double(v).map { $0 > 0 ? $0 as Any : "" as Any } ?? "" as Any))
+                        })).keyboardType(.decimalPad).frame(width: 64)
+                        Text(I18n.t("시간")).font(.bt(size: 12)).foregroundStyle(tm)
+                    }
+                }
+                .font(.bt(size: 16)).foregroundStyle(th).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } under: {
+            if let err { Text(err).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xE4756A, look)).padding(.leading, 15) }
+            else if edit && !hint.isEmpty {
+                Text(hint).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, look)).padding(.leading, 74).padding(.bottom, 8)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .listRowBackground(Color.clear).listRowSeparator(.hidden)
+        .listRowInsets(EdgeInsets(top: 4.5, leading: 0, bottom: 4.5, trailing: 0))
+    }
+}

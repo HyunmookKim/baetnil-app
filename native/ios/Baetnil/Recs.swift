@@ -486,9 +486,18 @@ struct RecEditView: View {
                     if voy && !Ride.isPlan(o) && f.key == "nm" {      // 옛 마지막 #mrPanel.full .mrsecthead — 10.5px 600 .15em #8398AC
                         Text(I18n.t("이 항해")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x8398AC, Store.shared.theme))
                             .padding(.top, 20).padding(.bottom, 4).listRowBackground(Color.clear).listRowSeparator(.hidden) }
+                    // 옛 mCycleRow — 정기점검 「주기」 는 한 줄(주기 숫자 · 일/주/개월 · 엔진 n 시간) — 단위 · 엔진 칸은 그 줄 안에
+                    if k.kind == "maint" && (f.key == "unit" || f.key == "hrs") { EmptyView() }
+                    else if k.kind == "maint" && f.key == "months" {
+                        CycleRow(o: o, edit: !locked, err: errs["months"] ?? errs["hrs"]) { key, v in
+                            errs["months"] = nil; errs["hrs"] = nil
+                            let n = k.onSet(o, key, v); o = n.b("seed") ? n.with(["seed": false]) : n
+                        }
+                    } else {
                     FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint", err: errs[f.key]) { v in
                         if errs[f.key] != nil { errs[f.key] = nil }
                         let n = k.onSet(o, f.key, v); o = n.b("seed") ? n.with(["seed": false]) : n
+                    }
                     }
                     if voy && !Ride.isPlan(o) && f.key == "nm" { VoyNmNote(o: o, edit: !locked) { v in o = o.with(["nm": v]) } }
                     // 옛 fillSailHours · fillEngineHours — 칸 옆 계산 단추

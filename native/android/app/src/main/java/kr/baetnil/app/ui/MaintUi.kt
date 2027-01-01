@@ -3,6 +3,7 @@ package kr.baetnil.app.ui
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -89,6 +90,54 @@ fun RunOnBox(o: JsonObject, set: (JsonObject) -> Unit) {
                 Store.put("runs", x); set(x)
                 Logic.runMins(x)?.let { Say.tell(I18n.tsub("엔진을 껐습니다. 가동 시간 {v}", mapOf("v" to Logic.durText(it / 60.0))), kind = "good") }
             } }, Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 56.dp)) { Text(t("지금 껐습니다"), fontSize = 17.sp, fontWeight = FontWeight.Bold) }   // 옛 .runstop 17 · 700 · 높이 56
+        }
+    }
+}
+
+// ★ 옛 앱 mCycleRow — .mrrow 「주기」(?) 한 줄: [숫자 56] [일·주·개월] · 「엔진」 [숫자 64] 「시간」, 밑 .mrm(74 들여씀 · #7b8794) 안내
+//   보기 전용이면 b.mrv 「12개월 · 엔진 100시간」 (둘 다 없으면 —)
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CycleRow(o: JsonObject, edit: Boolean, err: String?, set: (String, JsonElement) -> Unit) {
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val th = OldColor.of(0xF1F7FC, lk); val tm = OldColor.of(0x8AA0B4, lk)
+    val hasM = Logic.mHasMonths(o)
+    val per = Logic.pf(o, "hrs") ?: 0.0
+    val unit = o.s("unit")?.ifEmpty { null } ?: "m"
+    val uName = when (unit) { "d" -> "일"; "w" -> "주"; else -> "개월" }
+    val mTxt = if (hasM) numU((Logic.pi(o, "months") ?: 0).toDouble(), t(uName)) else ""
+    val hTxt = if (per > 0) I18n.tsub("엔진 {n}시간", mapOf("n" to Logic.n1(per))) else ""
+    val lockTxt = listOf(mTxt, hTxt).filter { it.isNotEmpty() }.joinToString(" · ")
+    val hint = if (per > 0 && !hasM) "" else if (per > 0) t("달력과 엔진 시간 중 먼저 돌아오는 기한을 알려 드립니다.")
+        else t("엔진 시간 기준으로 하는 작업이면 「엔진」 칸에 시간을 입력하세요. 비워 두면 달력으로만 계산합니다.")
+    MrRow(t("주기"), "cycle", {
+        if (err != null) Text(err, Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = OldColor.of(0xE4756A, lk))
+        else if (edit && hint.isNotEmpty()) Text(hint, Modifier.padding(start = 74.dp, top = 4.dp, bottom = 8.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, lk))
+    }) {
+        if (!edit) Text(lockTxt.ifEmpty { "—" }, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = th)
+        else FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MrInput(if (hasM) (Logic.pi(o, "months") ?: 0).toString() else "", { v ->
+                    set("months", if (v.isBlank()) JsonPrimitive("") else v.toLongOrNull()?.takeIf { it > 0 }?.let { JsonPrimitive(it) } ?: JsonPrimitive(""))
+                }, Modifier.width(56.dp), true, num = true)
+                var open by remember { mutableStateOf(false) }
+                Box {
+                    Row(Modifier.heightIn(min = 44.dp).clickable { open = true }, verticalAlignment = Alignment.CenterVertically) {
+                        Text(t(uName), fontSize = 16.sp, color = th)
+                        Text(" ▾", fontSize = 11.sp, color = OldColor.of(0x6E8497, lk))
+                    }
+                    DropdownMenu(open, { open = false }) {
+                        listOf("d" to "일", "w" to "주", "m" to "개월").forEach { (k, n) -> DropdownMenuItem({ Text(t(n)) }, { open = false; set("unit", JsonPrimitive(k)) }) }
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(t("엔진"), fontSize = 12.sp, color = tm)
+                MrInput(Logic.pf(o, "hrs")?.let { Logic.n1(it) } ?: "", { v ->
+                    set("hrs", if (v.isBlank()) JsonPrimitive("") else v.toDoubleOrNull()?.takeIf { it > 0 }?.let { JsonPrimitive(it) } ?: JsonPrimitive(""))
+                }, Modifier.width(64.dp), true, num = true)
+                Text(t("시간"), fontSize = 12.sp, color = tm)
+            }
         }
     }
 }

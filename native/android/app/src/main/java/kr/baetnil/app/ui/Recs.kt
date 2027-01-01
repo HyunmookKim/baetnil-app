@@ -427,7 +427,10 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         // ★ 옛 앱 4.99 — 항해 전체를 말하는 숫자들도 제 묶음 「이 항해」 (출발·도착 칸 바로 밑에 이름표 없이 붙으면 「도착의 거리」 로 읽힌다)
                         if (voy && !Ride.isPlan(o) && f.key == "nm") Text(t("이 항해"), Modifier.padding(top = 20.dp, bottom = 4.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold,
                             letterSpacing = 0.15.em, color = OldColor.of(0x8398AC, lookOf(Store.theme.value)))      // 옛 마지막 #mrPanel.full .mrsecthead
-                        Field(f, o, !locked, seed = k.kind == "maint", err = errs[f.key]) { v -> if (errs.containsKey(f.key)) errs = errs - f.key; set(f.key, v) }
+                        // 옛 mCycleRow — 정기점검 「주기」 는 한 줄(주기 숫자 · 일/주/개월 · 엔진 n 시간) — 단위 · 엔진 칸은 그 줄 안에
+                        if (k.kind == "maint" && (f.key == "unit" || f.key == "hrs")) Unit
+                        else if (k.kind == "maint" && f.key == "months") CycleRow(o, !locked, errs["months"] ?: errs["hrs"]) { key, v -> errs = errs - "months" - "hrs"; set(key, v) }
+                        else Field(f, o, !locked, seed = k.kind == "maint", err = errs[f.key]) { v -> if (errs.containsKey(f.key)) errs = errs - f.key; set(f.key, v) }
                         if (voy && !Ride.isPlan(o) && f.key == "nm") VoyNmNote(o, !locked) { v -> set("nm", JsonPrimitive(v)) }
                         // 옛 fillSailHours · fillEngineHours — 칸 옆 계산 단추
                         if (voy && !locked && !Ride.isPlan(o) && (f.key == "hours" || f.key == "engineH")) {
