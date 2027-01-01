@@ -391,7 +391,9 @@ private struct SetupField: View {
 
 // ★ 내 배 갈래 안의 작은 갈래 — 옛 앱 그대로: 정비(정비수첩·수리·연료) · 장비(장비 목록·정기점검·리뷰) · 문서(문서·연락처)
 struct Chips: View {
-    let list: [(String, String)]; let sel: String; var tags: [String: DueTag] = [:]; let onSel: (String) -> Void
+    let list: [(String, String)]; let sel: String; var tags: [String: DueTag] = [:]
+    var padH: CGFloat = 20; var padT: CGFloat = 12; var padB: CGFloat = 4     // 휴지통 .trchips 처럼 자리만 다른 것
+    let onSel: (String) -> Void
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
@@ -399,7 +401,7 @@ struct Chips: View {
                     Button { onSel(k) } label: { HStack(spacing: 5) { Text(I18n.t(l)); if let g = tags[k] { DueBadge(g: g) } } }
                         .buttonStyle(OldTab(on: k == sel, look: Store.shared.theme))
                 }
-            }.padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 4)
+            }.padding(.horizontal, padH).padding(.top, padT).padding(.bottom, padB)
         }
     }
 }

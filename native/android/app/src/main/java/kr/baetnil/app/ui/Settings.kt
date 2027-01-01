@@ -469,12 +469,13 @@ fun Trash(onClose: () -> Unit) {
                 fontSize = 13.sp, color = OldColor.of(0x3A5A7A, look))
             return@Column
         }
-        if (has.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp),
+        // 옛 #trashBody(안 10 14) .trchips(안 8 0 6 · 위 -10 · 아래 2) · .tfilt 사이 6 — 화면 여백 20 + 14
+        if (has.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 34.dp, end = 34.dp, top = 8.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OldFilter(sub == "all", { sub = "all" }, { Text(t("전체") + " " + ordered.size) })
             has.forEach { g -> OldFilter(sub == g.first, { sub = g.first }, { Text(t(g.second) + " " + ordered.count { it.g == g.first }) }) }
         }
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 34.dp)) {   // 옛 화면 여백 20 + #trashBody 14
             var last = ""
             shown.forEach { r ->
                 // 갈래를 골라 놓은 때는 머리줄을 또 적지 않는다 — 칩이 이미 그 이름이다

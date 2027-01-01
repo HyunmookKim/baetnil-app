@@ -428,7 +428,8 @@ struct TrashView: View {
                 if has.count > 1 {
                     let chips = [("all", I18n.t("전체") + " " + String(all.count))]
                         + has.map { g in (g.0, I18n.t(g.1) + " " + String(all.filter { $0.g == g.0 }.count)) }
-                    Chips(list: chips, sel: cur) { sub = $0 }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                    // 옛 #trashBody(안 10 14) .trchips(안 8 0 6 · 위 -10 · 아래 2) — 화면 여백 20 + 14
+                    Chips(list: chips, sel: cur, padH: 34, padT: 8, padB: 8) { sub = $0 }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 }
                 if cur == "all" {
                     ForEach(has, id: \.0) { g, label in
