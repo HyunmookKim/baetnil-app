@@ -110,27 +110,28 @@ struct HelpBtn: View {
         }
         .buttonStyle(.borderless).padding(.leading, 5)
         .accessibilityLabel(I18n.t("도움말"))
-        .sheet(isPresented: $open) { HelpBox(key: key) { open = false } }
+        // ★ 옛 #helpOv 는 마지막 판에서 창이 아니라 「화면」 이다 (SCREEN_IDS)
+        .fullScreenCover(isPresented: $open) { HelpBox(key: key) { open = false }.modifier(LookRoot(theme: Store.shared.theme, size: Store.shared.size)) }
     }
 }
 
 private struct HelpBox: View {
     let key: String; let close: () -> Void
     var body: some View {
-        let sem = Sem.cur
-        let h = Help.of(key, sem.text)
-        VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Text(h?.0 ?? "").font(.bt(size: 17, weight: .bold)).frame(maxWidth: .infinity, alignment: .leading)
-                Button(I18n.t("닫기")) { close() }.buttonStyle(.mr)
-            }.padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 10)
-            Divider()
-            ScrollView {
-                Text(h?.1 ?? AttributedString()).font(.bt(size: 15)).lineSpacing(9)
+        let lk = Store.shared.theme
+        let h = Help.of(key, OldColor.of(0xDFE6EE, lk))      // 옛 .helpbd b #DFE6EE
+        // 옛 .helpbox(화면 여백 14 20) — .helphd.pinbar(안 14 14 10 · 사이 8 · 아래 선 없음) b 15px · [닫기](.tab)
+        //   · .helpbd(안 14 · 13px · 줄 1.85 · #C6D3DF)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    Text(h?.0 ?? "").font(.bt(size: 15, weight: .bold)).foregroundStyle(OldColor.of(0xD6E2EC, lk)).frame(maxWidth: .infinity, alignment: .leading)
+                    Button(I18n.t("닫기")) { close() }.buttonStyle(OldTab(on: false, look: lk))
+                }.padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 10)
+                Text(h?.1 ?? AttributedString()).font(.bt(size: 13)).lineSpacing(13 * 0.85).foregroundStyle(OldColor.of(0xC6D3DF, lk))
                     .frame(maxWidth: .infinity, alignment: .leading).padding(14)
-            }
+            }.padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 24)
         }
-        .presentationDetents([.medium, .large])
     }
 }
 

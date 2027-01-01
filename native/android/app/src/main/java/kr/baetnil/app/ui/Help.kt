@@ -142,18 +142,24 @@ fun HelpBtn(key: String) {
         contentAlignment = Alignment.Center) {
         Text("?", fontSize = 14.sp, color = OldColor.of(0x8FA3B5, lk))
     }
-    val strong = MaterialTheme.colorScheme.onSurface
+    val strong = OldColor.of(0xDFE6EE, lk)      // 옛 .helpbd b #DFE6EE
     val pair: Pair<String, AnnotatedString>? = if (!open) null
         else if (key.startsWith("border_")) Help.border(key.removePrefix("border_"), strong, Color(0xFF7B8794))
         else Help.of(key)?.let { (ti, body) -> ti to Rich.safe(body, strong) }
+    // ★ 옛 #helpOv 는 마지막 판에서 창이 아니라 「화면」 이다 (SCREEN_IDS)
+    //   .helpbox(화면 여백 14 20) — .helphd.pinbar(안 14 14 10 · 사이 8) b 15px · [닫기](.tab) · .helpbd(안 14 · 13px · 줄 1.85 · #C6D3DF)
     if (open) pair?.let { (ti, body) ->
-        AlertDialog(onDismissRequest = { open = false },
-            title = { Text(ti, fontWeight = FontWeight.Bold, fontSize = 17.sp) },
-            text = {
-                Box(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
-                    Text(body, fontSize = 15.sp, lineHeight = 26.sp)
+        androidx.compose.ui.window.Dialog({ open = false }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(Modifier.fillMaxSize(), color = panelBg()) {
+                Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 24.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(ti, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = OldColor.of(0xD6E2EC, lk))
+                        OldFilter(false, { open = false }, { Text(t("닫기")) })
+                    }
+                    Text(body, Modifier.padding(14.dp), fontSize = 13.sp, lineHeight = (13 * 1.85).sp, color = OldColor.of(0xC6D3DF, lk))
                 }
-            },
-            confirmButton = { TextButton({ open = false }) { Text(t("닫기")) } })
+            }
+        }
     }
 }
