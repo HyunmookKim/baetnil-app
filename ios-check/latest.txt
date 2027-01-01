@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #809
+워크플로: iOS build check (ios-check) #810
 결과: cancelled
-커밋: 3972c5e 두 앱 정기점검 창 「다음」 을 옛대로 제 칸 한 줄(.mrrow · .mrlbl 58), 가동시간·상태 줄 · 이력 줄 안…
-시작: 2027-01-01T02:44:32Z · 끝: 2027-01-01T02:45:21Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53077684260
+커밋: 07b0b55 두 앱 정기점검 창 「주기」 를 옛 mCycleRow 대로 한 줄(숫자 · 일/주/개월 · 엔진 n 시간 + 안내), 인증서…
+시작: 2027-01-01T03:10:26Z · 끝: 2027-01-01T03:11:14Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53080386429
 
 ── 작업: build → cancelled
   1. Set up job → success
