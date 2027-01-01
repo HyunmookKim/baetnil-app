@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #803
+워크플로: iOS build check (ios-check) #804
 결과: cancelled
-커밋: ce93413 두 앱 보관함 물품 추가 칸을 옛 .pform 대로 마저 맞춤 (글자 칸 바탕 검정 .28 · 최소 수량 칸 흰 .05/.0…
-시작: 2026-12-31T06:04:22Z · 끝: 2026-12-31T06:04:39Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/52913013169
+커밋: 3d675ed 두 앱 적재표 물품 목록을 옛 renderPanelItems 대로 마저 (고치는 물품 .it.editing 바탕 · 카드 안…
+시작: 2027-01-01T00:31:32Z · 끝: 2027-01-01T00:31:51Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53062658524
 
 ── 작업: build → cancelled
   1. Set up job → success
