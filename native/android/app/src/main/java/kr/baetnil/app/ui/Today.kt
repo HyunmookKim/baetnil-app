@@ -201,7 +201,7 @@ fun Today(onNewBoat: () -> Unit = {}, onLogin: () -> Unit = {}, go: (main: Main,
                 low.take(4).forEach { o ->
                     val u = o.it.s("unit") ?: ""
                     Line(if (o.have == 0.0) t("없음") else num(o.have) + u, if (o.have == 0.0) RED else AMBER,
-                        (o.it.s("name") ?: "") + "  " + t("(최소 {n})").replace("{n}", num(o.need) + u))
+                        o.it.s("name") ?: "", mute = t("(최소 {n})").replace("{n}", num(o.need) + u))
                 }
             }
         }
@@ -229,7 +229,10 @@ fun Today(onNewBoat: () -> Unit = {}, onLogin: () -> Unit = {}, go: (main: Main,
         val lastV = voyages.filter { !kr.baetnil.app.data.Ride.isPlan(it) }.maxByOrNull { it.s("date") ?: "" }
         if (lastV != null) item(key = "lastv") {
             HomeCard(t("마지막 항해"), t("항해일지"), { go(Main.Boat, "voyage", null) }) {
-                Text((lastV.s("date") ?: "") + " " + Kinds.voyName(lastV))
+                // 옛 .hrow2 — <b>날짜</b> 항해 이름 (13.5px var(--tx) · 줄 1.9)
+                Text(androidx.compose.ui.text.buildAnnotatedString {
+                    pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(lastV.s("date") ?: ""); pop(); append(" " + Kinds.voyName(lastV))
+                }, fontSize = 13.5.sp, lineHeight = 25.6.sp, color = OldColor.of(0xD6E2EC, lookOf(Store.theme.collectAsState().value)))
             }
         }
     }
@@ -306,10 +309,13 @@ private fun num(d: Double) = if (d % 1.0 == 0.0) d.toLong().toString() else d.to
 
 @Composable
 // 옛 마지막 .hrow2{13.5px; 400; line-height 1.9; var(--tx)} — 앞 말은 굵게 제 색
-private fun Line(tag: String, c: Color, text: String) = Row(verticalAlignment = Alignment.CenterVertically) {
-    val tx = OldColor.of(0xD6E2EC, lookOf(Store.theme.collectAsState().value))
+// mute — 뒤에 붙는 span.hmute(12px var(--tm)), 옛 재고 부족 「(최소 n)」
+private fun Line(tag: String, c: Color, text: String, mute: String = "") = Row(verticalAlignment = Alignment.CenterVertically) {
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val tx = OldColor.of(0xD6E2EC, lk)
     Text(tag, color = c, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, lineHeight = 25.6.sp); Spacer(Modifier.width(6.dp))
     Text(text, color = tx, fontSize = 13.5.sp, lineHeight = 25.6.sp)
+    if (mute.isNotEmpty()) { Spacer(Modifier.width(6.dp)); Text(mute, color = OldColor.of(0x8AA0B4, lk), fontSize = 12.sp) }
 }
 
 @Composable

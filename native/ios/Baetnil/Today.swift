@@ -125,7 +125,7 @@ struct TodayView: View {
                             ForEach(Array(low.prefix(4).enumerated()), id: \.offset) { _, o in
                                 let u = o.it.s("unit") ?? ""
                                 line(o.have == 0 ? I18n.t("없음") : num(o.have) + u, o.have == 0 ? RED : AMBER,
-                                     (o.it.s("name") ?? "") + "  " + I18n.tsub("(최소 {n})", ["n": num(o.need) + u]))
+                                     o.it.s("name") ?? "", mute: I18n.tsub("(최소 {n})", ["n": num(o.need) + u]))
                             }
                         }
                     }
@@ -156,7 +156,9 @@ struct TodayView: View {
                     // ── 최근 항해 (★ 예정 항해는 거른다 — 아직 가지도 않은 항해가 「마지막 항해」 로 뜨지 않게)
                     if let v = lastVoy() {
                         card(I18n.t("마지막 항해"), I18n.t("항해일지"), { go(.boat, "voyage", nil) }) {
-                            Text((v.s("date") ?? "") + " " + Kinds.voyName(v))
+                            // 옛 .hrow2 — <b>날짜</b> 항해 이름 (13.5px var(--tx) · 줄 1.9)
+                            (Text(v.s("date") ?? "").bold() + Text(" " + Kinds.voyName(v)))
+                                .font(.bt(size: 13.5)).foregroundStyle(OldColor.of(0xD6E2EC, st.theme)).padding(.vertical, 3)
                         }
                     }
                 }
@@ -228,9 +230,14 @@ struct TodayView: View {
     }
     private func needEdit() { Say.tell(I18n.t("먼저 오른쪽 위 [보기 전용]을 [편집 중]으로 바꿔 주세요.")) }
     private func num(_ d: Double) -> String { d == d.rounded() ? String(Int64(d)) : String(d) }
-    private func line(_ tag: String, _ c: Color, _ text: String) -> some View {
+    // mute — 뒤에 붙는 span.hmute(12px var(--tm)), 옛 재고 부족 「(최소 n)」
+    private func line(_ tag: String, _ c: Color, _ text: String, mute: String = "") -> some View {
         // 옛 마지막 .hrow2{13.5px; 400; line-height 1.9; var(--tx)} — 앞 말은 굵게 제 색
-        HStack(spacing: 6) { Text(tag).bold().foregroundStyle(c); Text(text).foregroundStyle(OldColor.of(0xD6E2EC, st.theme)); Spacer() }
+        HStack(spacing: 6) {
+            Text(tag).bold().foregroundStyle(c); Text(text).foregroundStyle(OldColor.of(0xD6E2EC, st.theme))
+            if !mute.isEmpty { Text(mute).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, st.theme)) }
+            Spacer()
+        }
             .font(.bt(size: 13.5)).padding(.vertical, 3)
     }
     // ── 연료 잔량 (★ 잔량은 「오늘 나갈 수 있나」 에 속한다. 탱크 용량을 안 적었거나 만탱크 기록이 없으면 아무것도 안 뜬다)
