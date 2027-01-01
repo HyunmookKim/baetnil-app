@@ -287,7 +287,7 @@ private fun Header(name: String?, onFleet: () -> Unit, onMenu: () -> Unit, onAcc
     val status by Store.status.collectAsState()
     val locked by Store.locked.collectAsState()
     val scope = rememberCoroutineScope()
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 5.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {   // 옛 마지막 .hrow{padding:5px 20px 2px}
         // 옛 마지막 .sub{12px} · #boatSub{var(--th); 450; 넘치면 …; 폭 62% 까지} · #syncState{10.5px; 500; #8AA0B4; .02em}
         val look = lookOf(Store.theme.collectAsState().value)
         Text((name ?: t("배 등록하기")) + if (name != null) " ▾" else " ▸", fontSize = 12.sp, fontWeight = FontWeight(450),

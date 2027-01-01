@@ -303,7 +303,7 @@ struct ShellView: View {
                     if nw.fresh || nw.wxOn || nw.supNew > 0 { Circle().fill(Color(hex: 0xF05B52)).frame(width: 8, height: 8).padding(.top, 2).padding(.trailing, 6) }
                 } }
                 .buttonStyle(PlainStyle(tight: true)).accessibilityLabel(I18n.t("메뉴"))
-        }.padding(.horizontal, 12).padding(.vertical, 6)
+        }.padding(.horizontal, 20).padding(.top, 5).padding(.bottom, 2)   // 옛 마지막 .hrow{padding:5px 20px 2px}
     }
 }
 
