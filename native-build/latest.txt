@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #386
+워크플로: 새 앱 빌드 (native-build) #387
 결과: success
-커밋: 9932381 새 앱 빌드
-시작: 2026-12-31T23:47:37Z · 끝: 2027-01-01T00:08:04Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53057633651
+커밋: 3d675ed 새 앱 빌드
+시작: 2027-01-01T00:08:58Z · 끝: 2027-01-01T00:27:56Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53060003608
 
 ── 작업: android → success
   1. Set up job → success
