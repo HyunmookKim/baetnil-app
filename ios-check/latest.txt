@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #808
+워크플로: iOS build check (ios-check) #809
 결과: cancelled
-커밋: 021bdd5 두 앱 기록 창 보기 전용 글 칸을 옛 b.mrv 대로 — 값 15/450, 비면 —, 점검 이름 (이름 없음) · 수리 내…
-시작: 2027-01-01T02:21:16Z · 끝: 2027-01-01T02:22:04Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53075168657
+커밋: 3972c5e 두 앱 정기점검 창 「다음」 을 옛대로 제 칸 한 줄(.mrrow · .mrlbl 58), 가동시간·상태 줄 · 이력 줄 안…
+시작: 2027-01-01T02:44:32Z · 끝: 2027-01-01T02:45:21Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53077684260
 
 ── 작업: build → cancelled
   1. Set up job → success
