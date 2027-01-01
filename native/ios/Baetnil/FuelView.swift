@@ -110,6 +110,7 @@ struct FuelView: View {
                 }
                 ForEach(rows.map { ($0.0 + "/" + $0.1.id, $0.0, $0.1) }, id: \.0) { _, k, o in
                     FuelRow(k: k, o: o, look: look)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20)).listRowSeparator(.hidden)   // 옛 .mr{margin 0 20}
                         .contentShape(Rectangle())
                         .onTapGesture { open = FOpen(k: k == "fuel" ? Kinds.fuel : Kinds.run, o: o, isNew: false) }
                 }
@@ -239,7 +240,10 @@ private struct FuelRow: View {
                 }
             }
             Text(sub).font(.bt(size: 12)).lineSpacing(3).foregroundStyle(OldColor.of(0x8098AD, look)).padding(.top, 7)
-        }.padding(.vertical, 8)
+        }
+        .padding(.horizontal, 2).padding(.vertical, 17)   // 옛 .mr{padding 17 2}
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x132433, look)).frame(height: 1) }   // 옛 .mr 밑줄 var(--bd2)
     }
     private func runText(_ on: Bool) -> String {
         if on { let s = Logic.durText((Logic.runMins(o) ?? 0) / 60); return s.isEmpty ? I18n.t("0분") : s }

@@ -1,6 +1,7 @@
 package kr.baetnil.app.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -133,7 +134,7 @@ fun FuelScreen() {
         "+ 주유" to { isNew = true; open = Kinds.fuel to Kinds.fuel.fresh() },
         "+ 엔진가동" to { isNew = true; open = Kinds.run to Kinds.run.fresh() }))
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentPadding = PaddingValues(bottom = 110.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 20.dp), contentPadding = PaddingValues(bottom = 110.dp)) {   // 옛 .statrow · .mr 좌우 20
             item {
                 // 옛 renderFuel head — .statrow 두 줄 (잔량 · 항해 가능 시간 · L/시간 / 가동 시간 · 총 가동)
                 OldStatRow(buildList {
@@ -181,12 +182,15 @@ fun FuelScreen() {
                 HorizontalDivider()
             }
             if (rows.isEmpty()) item {
-                Text(t("기록이 없습니다. 주유와 엔진 가동을 기록하면 소비량과 잔량이 계산됩니다."), Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 26.dp),
+                Text(t("기록이 없습니다. 주유와 엔진 가동을 기록하면 소비량과 잔량이 계산됩니다."), Modifier.fillMaxWidth().padding(top = 26.dp),
                     fontSize = 12.5.sp, lineHeight = 21.sp, textAlign = TextAlign.Center, color = OldColor.of(0x7C93A8, look))   // 옛 .mrnone
             }
             items(rows, key = { it.first + (it.second.s("id") ?: "") }) { (k, o) ->
                 // 옛 .mr — .cn{16.5 · 450 · #F1F7FC} · .chip · .nchip · .mrm{12 · #8098AD · 위 7} · padding 17 2
-                Column(Modifier.fillMaxWidth().clickable { isNew = false; open = (if (k == "fuel") Kinds.fuel else Kinds.run) to o }.padding(horizontal = 2.dp, vertical = 17.dp)) {
+                val mrLine = OldColor.of(0x132433, look)
+                Column(Modifier.fillMaxWidth().clickable { isNew = false; open = (if (k == "fuel") Kinds.fuel else Kinds.run) to o }
+                    .drawBehind { drawLine(mrLine, androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f), androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }   // 옛 .mr 밑줄 var(--bd2)
+                    .padding(horizontal = 2.dp, vertical = 17.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         when {
                             k == "fuel" && o.s("kind") == "level" -> {
@@ -218,7 +222,6 @@ fun FuelScreen() {
                         (o.s("note")?.ifEmpty { null }?.let { " · " + it.take(40) } ?: "")
                     Text(sub, Modifier.padding(top = 7.dp), fontSize = 12.sp, lineHeight = 18.6.sp, color = OldColor.of(0x8098AD, look))
                 }
-                HorizontalDivider()
             }
         }
     }
