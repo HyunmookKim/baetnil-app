@@ -134,7 +134,7 @@ private struct IntroPageText: View {
                     FormPhotos(list: photos, onFiles: { files in resizeEach(files) { photos.append($0) } }, onDel: { i in if photos.indices.contains(i) { photos.remove(at: i) } })
                     FHint()   // 옛 photos 칸 밑 .fhint
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 7) /* 옛 .fhint */ }
-                }.padding(.horizontal, 16).padding(.vertical, 12)
+                }.padding(.horizontal, 36).padding(.vertical, 12)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .navigationTitle(I18n.t("글"))
             .navigationBarTitleDisplayMode(.inline)

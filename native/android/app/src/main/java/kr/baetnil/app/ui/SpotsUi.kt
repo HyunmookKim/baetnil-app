@@ -621,7 +621,7 @@ private fun SpotReport(onClose: () -> Unit, onOk: (String) -> Unit) {
     var why by remember { mutableStateOf(Report.REASONS.first().v) }
     // 옛 openForm — 맨 아래 [취소] [신고]
     FullPane(t("정박지 신고"), onClose, foot = { FormFoot("신고", { onOk(why) }, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub("무엇이 잘못됐나요?")
             FoptPick("사유", Report.REASONS.map { Opt(it.v, it.name, it.sub) }, why) { why = it }
         }
@@ -677,7 +677,7 @@ private fun SpotComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
     }
     FullPane(t("다녀온 이야기"), onClose, foot = { FormFoot("등록", okGo, onClose, enabled = !busy) }) {
         // 옛 #formBody — #formSub · .frow
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub("수심 · 바닥 · 접안 상태처럼 다음 사람에게 도움이 될 내용을 남겨 주세요")
             FField("내용", text, { text = it; err = "" }, ph = "언제 다녀오셨는지도 함께 입력해 주시면 좋습니다", multi = true, rows = 4, err = err,
                 onImages = { pk.paste(it) })   // 옛 onFormPaste

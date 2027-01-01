@@ -127,7 +127,7 @@ private struct IntroWrite: View {
                     FLabel(text: "내용")
                     RichEdit(doc: doc, placeholder: I18n.t("배 소개, 연혁, 자랑거리를 자유롭게 쓰세요"))
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 7) /* 옛 .fhint */ }
-                }.padding(.horizontal, 16)
+                }.padding(.horizontal, 36)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .navigationTitle(I18n.t("배 소개글"))
             .navigationBarTitleDisplayMode(.inline)

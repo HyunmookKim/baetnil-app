@@ -677,7 +677,7 @@ struct FormFoot: View {
                 if let delText, let onDel { fb(delText, nil, 0x7A3A30, 0xFF9A8A, .semibold, grow: false, on: true, onDel) }
                 fb("취소", 0x14304A, 0x2A5A8A, 0x9ED0F5, .bold, grow: true, on: true, onCancel)
                 fb(okText, 0x14304A, 0x4AD9FF, 0xCFEFFF, .bold, grow: true, on: enabled, onOk)
-            }.padding(.horizontal, 16).padding(.vertical, 12)
+            }.padding(.horizontal, 36).padding(.vertical, 12)   // 옛 .formBox 안 20 + .formFoot 안 16
         }.background(Sem.cur.bg)
     }
     private func fb(_ label: String, _ bg: Int?, _ bd: Int, _ fg: Int, _ w: Font.Weight, grow: Bool, on: Bool, _ f: @escaping () -> Void) -> some View {
@@ -928,7 +928,7 @@ struct OForm<Content: View>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if !sub.isEmpty { FormSub(text: sub) }
                     content()
-                }.padding(.horizontal, 16).padding(.vertical, 12)
+                }.padding(.horizontal, 36).padding(.vertical, 12)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .navigationTitle(I18n.t(title)).navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: okText, onOk: onOk, onCancel: onCancel) }
@@ -950,9 +950,9 @@ struct PickPane: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                if !sub.isEmpty { FormSub(text: sub).padding(.horizontal, 16).padding(.top, 12) }
+                if !sub.isEmpty { FormSub(text: sub).padding(.horizontal, 36).padding(.top, 12) }   // 옛 .formBox 20 + #formSub 16
                 FoptPick(label: label, opts: opts.map { ($0.v, $0.tr ? I18n.t($0.name) : $0.name, $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, cur: v ?? cur) { v = $0 }
-                    .padding(16)
+                    .padding(.horizontal, 36).padding(.vertical, 16)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: okText, onOk: { done(v ?? cur) }, onCancel: { done(nil) }) }

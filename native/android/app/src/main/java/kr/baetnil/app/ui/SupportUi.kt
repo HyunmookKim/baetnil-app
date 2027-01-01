@@ -52,7 +52,7 @@ fun SupportScreen(where: String, onClose: () -> Unit) {
     }
     FullPane(t("고객센터"), { onClose() }, foot = { FormFoot("보내기", okGo, { onClose() }) }) {
         // 옛 #formBody — #formSub · .frow
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
                     FormSub("불편한 점, 이상한 점, 필요한 기능을 알려 주세요")
                     // 옛 .fpick · .fopt — 넷이라 펼친다 (이름 · 설명)
                     FoptPick("문의 유형", News.SUPPORT_ASK.map { Opt(it.v, it.name, it.sub) }, kind) { kind = it }

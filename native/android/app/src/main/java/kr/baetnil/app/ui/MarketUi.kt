@@ -441,7 +441,7 @@ private fun MarketReport(onClose: () -> Unit, onOk: (String) -> Unit) {
     var why by remember { mutableStateOf(Report.REASONS.first().v) }
     // 옛 openForm — 맨 아래 [취소] [신고]
     FullPane(t("물건 신고"), onClose, foot = { FormFoot("신고", { onOk(why) }, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub("무엇이 잘못됐나요?")
             FoptPick("사유", Report.REASONS.map { Opt(it.v, it.name, it.sub) }, why) { why = it }
         }

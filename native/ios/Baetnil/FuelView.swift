@@ -284,7 +284,7 @@ private struct LphForm: View {
                      : I18n.t("만탱크 주유 기록이 2회 이상 있으면 자동으로 계산됩니다. 그 전에는 여기에 입력해 주세요."))
                 FField(label: "L/시간", v: $v, ph: rate.map { f1($0) } ?? "3.0", err: err, num: true)
                     .onChange(of: v) { _ in err = "" }
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t("L/시간")).navigationBarTitleDisplayMode(.inline)
             // 옛 fuelEditLph openForm — 맨 아래 [취소] [저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -329,7 +329,7 @@ private struct LeftForm: View {
                 }
                 FField(label: "연료 잔량 (L)", v: $v, ph: tank > 0 ? String(jr(tank)) : "", err: err, num: true)
                     .onChange(of: v) { _ in err = "" }
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t("현재 잔량")).navigationBarTitleDisplayMode(.inline)
             // 옛 fuelEditLeft openForm — 맨 아래 [취소] [저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -367,7 +367,7 @@ private struct PickForm: View {
                 } else {
                     FDate(label: "시작일", d: $day, err: err).onChange(of: day) { _ in err = "" }
                 }
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t(step == 0 ? "시작 시점" : "직접 입력")).navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 FormFoot(okText: "적용", onOk: {

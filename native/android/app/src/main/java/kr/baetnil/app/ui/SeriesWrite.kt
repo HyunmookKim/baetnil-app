@@ -104,7 +104,7 @@ fun SeriesWrite(x: JsonObject?, rows: List<JsonObject>, onClose: () -> Unit, onS
     FullPane(t(if (x != null) "연재 수정" else "연재 글 올리기"), onClose,
         foot = { FormFoot(if (x != null) "저장" else "올리기", { ok() }, onClose, enabled = !busy) }) {
         // 옛 #formBody — #formSub · .frow (칸 사이 13px)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub("옮긴 글은 저자 · 매체 · 원문 링크가 반드시 있어야 합니다 (허락 조건). 직접 쓴 글은 저자만 있으면 됩니다.")
             FormPick("글 종류", listOf(Opt("1", "직접 쓴 글", "기고 · 연재"), Opt("0", "옮긴 글", "원작자 허락을 받아 옮긴 글")), if (mine) "1" else "0") { mine = it == "1" }
             Spacer(Modifier.height(13.dp))

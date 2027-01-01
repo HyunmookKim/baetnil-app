@@ -203,7 +203,7 @@ private fun CommentWrite(onClose: () -> Unit, onOk: (String) -> Unit) {
             onOk(s)
     }
     FullPane(t("댓글"), onClose, foot = { FormFoot("올리기", okGo, onClose) }) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(horizontal = 36.dp, vertical = 16.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FField("내용", v, { v = it; err = "" }, ph = "댓글을 입력해 주세요", multi = true, rows = 3, err = err)
         }
     }
@@ -270,7 +270,7 @@ private fun PostWrite(b: JsonObject, id: String?, onClose: () -> Unit, onSaved: 
     FullPane(t(if (p != null) "글 수정" else "새 글"), onClose,
         foot = { FormFoot(if (p != null) "저장" else "올리기", { ok() }, onClose, enabled = !busy, delText = "글 삭제", onDel = delGo) }) {
         // 옛 #formBody — .frow (칸 사이 13px)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormPick("말머리", kinds, kind) { kind = it }
             Spacer(Modifier.height(13.dp))
             FField("제목", title, { title = it; err = "" }, ph = "제목", err = err)

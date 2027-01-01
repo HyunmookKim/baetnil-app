@@ -437,7 +437,7 @@ private struct HatFormSheet: View {
                 FormSub(text: sub)
                 if edit == nil { FField(label: "지역 이름", v: $name, ph: "예: 사키토마리", err: errN) }
                 FField(label: "약최고고조위 (m)", v: $hat, ph: "3.62", err: errH, num: true)
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             // 옛 약최고고조위 추가 · 수정 openForm — 맨 아래 [취소] [추가/저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -472,7 +472,7 @@ private struct TideInputSheet: View {
             ScrollView { VStack(alignment: .leading, spacing: 0) {
                 FormSub(text: "한 줄에 하나씩 · 시각,높이cm")
                 FField(label: "만조·간조 시각과 높이", v: $txt, ph: "04:08,88\n10:01,291\n15:59,56\n22:35,335", multi: true, rows: 6, err: err)
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t("오늘 물때 입력")).navigationBarTitleDisplayMode(.inline)
             // 옛 tideInput openForm — 맨 아래 [취소] [저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {

@@ -21,7 +21,7 @@ struct SupportView: View {
                         .padding(.bottom, 13)
                     FField(label: "내용", v: $text, ph: "어떤 화면에서 무엇을 하셨을 때 문제가 생겼는지 입력해 주시면 빨리 수정할 수 있습니다", multi: true, rows: 6,
                            err: err ? I18n.t("내용을 입력해 주세요") : "")
-                }.padding(.horizontal, 16).padding(.vertical, 12)
+                }.padding(.horizontal, 36).padding(.vertical, 12)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .navigationTitle(I18n.t("고객센터"))
             .navigationBarTitleDisplayMode(.inline)

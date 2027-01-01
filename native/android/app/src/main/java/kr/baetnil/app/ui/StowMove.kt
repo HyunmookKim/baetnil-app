@@ -461,7 +461,7 @@ fun MvAskBox(lid: String, boxes: List<JsonObject>, items: List<JsonObject>, lock
         boxes.map { b -> Triple("B:" + b.s("id"), "📦 " + (b.s("name") ?: ""), t("이 상자 안에 넣습니다")) }
     // 옛 mvAskBox openForm — 화면 전체, 고르기는 .fopt, 맨 아래 [취소] [추가]
     FullPane(t("어디에 넣을까요"), onClose, foot = { FormFoot("추가", { onClose(); StowMv.mvDo(v, lid, items, lockers) }, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub(I18n.tsub("{locker} 안에 상자가 있습니다.", mapOf("locker" to t(l?.s("label") ?: ""))))   // 옛 #formSub
             FoptPick("", opts.map { (k, name, sub) -> Opt(k, name, sub, tr = false) }, v) { v = it }
         }

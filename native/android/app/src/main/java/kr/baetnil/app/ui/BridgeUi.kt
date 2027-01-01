@@ -396,7 +396,7 @@ private fun HatForm(title: String, sub: String, edit: Bridge.Hat?, all: List<Bri
     }
     FullPane(title, { onDone(null) }, foot = { FormFoot(if (edit == null) "추가" else "저장", okGo, { onDone(null) }) }) {
         // 옛 #formBody — #formSub · .frow
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
                 FormSub(sub)
                 if (edit == null) FField("지역 이름", name, { name = it; errN = "" }, ph = "예: 사키토마리", err = errN)
                 FField("약최고고조위 (m)", hat, { hat = it; errH = "" }, ph = "3.62", err = errH, num = true, phRaw = true)
@@ -420,7 +420,7 @@ private fun TideInput(onClose: () -> Unit) {
     }
     FullPane(t("오늘 물때 입력"), onClose, foot = { FormFoot("저장", okGo, onClose) }) {
         // 옛 #formBody — #formSub · .frow
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
                 FormSub("한 줄에 하나씩 · 시각,높이cm")
                 FField("만조·간조 시각과 높이", txt, { txt = it; err = "" }, ph = "04:08,88\n10:01,291\n15:59,56\n22:35,335", multi = true, rows = 6, err = err, phRaw = true)
         }

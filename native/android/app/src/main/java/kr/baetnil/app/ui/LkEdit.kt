@@ -203,7 +203,7 @@ fun LkForm(edit: JsonObject?, n: Int, zones: List<String>, onDel: () -> Unit, on
     FullPane(t(if (edit == null) "새 수납칸" else "수납칸 수정"), { onDone(null) },
         foot = { FormFoot(if (edit == null) "만들기" else "저장", okGo, { onDone(null) }, delText = if (edit != null) "수납칸 삭제" else null, onDel = if (edit != null) onDel else null) }) {
         // 옛 #formBody — #formSub · .frow · .fchips · .fpick(.fopt — 칸이 여럿이어도 둘 · 셋이라 펼친다)
-        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub(if (edit == null) "물품이 들어가는 칸입니다. 벽이나 구획선은 \"선·네모·세모\"로 그리세요."
                 else if (n > 0) I18n.tsub("이 칸에 물품 {n}개가 들어 있습니다", mapOf("n" to n)) else t("이 칸은 비어 있습니다"))
             FField("칸 이름", label, { label = it; err = "" }, ph = "예: 싱크대 아래", err = if (errK == "label") err else "")
@@ -229,7 +229,7 @@ fun ShForm(sh: JsonObject, onDel: () -> Unit, onDone: (String?) -> Unit) {
     // 옛 shMenu openForm — sub · 「모양」 고르기(.fopt 다섯) · 맨 아래 [도형 삭제] [취소] [저장]
     FullPane(t("도형 수정"), { onDone(null) }, foot = { FormFoot("저장", { onDone(st) }, { onDone(null) }, delText = "도형 삭제", onDel = onDel) }) {
         // 옛 #formBody — #formSub · .fpick
-        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub("도형은 그림일 뿐이라 물품이나 수납칸에는 영향이 없습니다.")
             FoptPick("모양", listOf("wall" to "벽", "part" to "칸막이", "dash" to "점선", "warn" to "주의", "note" to "표시").map { (id, l) -> Opt(id, l) }, st) { st = it }
         }

@@ -322,7 +322,7 @@ private fun SeriesApply(look: Look, onClose: () -> Unit, onSent: () -> Unit) {
     }
     FullPane(t("연재자 신청"), onClose, foot = { FormFoot("보내기", okGo, onClose) }) {
                 // 옛 #formBody — #formSub · .frow
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
                     FormSub("운영자가 확인한 후 켜 드립니다. 켜지면 뉴스 ▸ 연재에 글쓰기 버튼이 나타납니다.")
                     // 옛 .fopt 둘 (6개 밑이라 펼친다)
                     FoptPick("글 종류", listOf(Opt("1", "직접 쓴 글", "항해기 · 정비기 · 기고"), Opt("0", "옮긴 글", "원작자 허락을 받아 옮긴 글")), if (mine) "1" else "0") { mine = it == "1" }

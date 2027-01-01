@@ -129,7 +129,7 @@ private fun IntroText(onClose: () -> Unit, onOk: (List<JsonObject>) -> Unit) {
     // 옛 introAdd openForm — 맨 아래 [취소] [추가]
     FullPane(t("글"), onClose, foot = { FormFoot("추가", { ok() }, onClose, enabled = !busy) }) {
         // 옛 #formBody — .frow
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FField("내용", v, { v = it; err = "" }, ph = "배 소개, 연혁, 자랑거리 (사진과 함께 복사해 붙여넣어도 됩니다)", multi = true, rows = 5, err = err,
                 onImages = { picker.paste(it) })   // 옛 onFormPaste
             // 옛 openForm 의 photos 칸 (label 「사진」 · 64 썸네일 · 번호 · ✕ · 「아직 사진이 없습니다」 · [+ 사진 추가])

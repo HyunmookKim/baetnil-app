@@ -418,7 +418,7 @@ private struct MarketReportForm: View {
                 FormSub(text: "무엇이 잘못됐나요?")
                 // 옛 openForm pick — 칸이 하나뿐이라 .fopt 를 다 보인다
                 FoptPick(label: "사유", opts: Report.REASONS.map { ($0.v, I18n.t($0.name), I18n.t($0.sub)) }, cur: why) { why = $0 }
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t("물건 신고"))
             .navigationBarTitleDisplayMode(.inline)
             // 옛 openForm — 맨 아래 [취소] [신고]

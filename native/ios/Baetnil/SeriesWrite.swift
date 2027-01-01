@@ -56,7 +56,7 @@ struct SeriesWriteView: View {
                     if let e = err["doc"] { Text(e).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 7) /* 옛 .fhint */ }
                     Spacer().frame(height: 30)
-                }.padding(.horizontal, 16).padding(.vertical, 12)
+                }.padding(.horizontal, 36).padding(.vertical, 12)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .navigationTitle(I18n.t(x != nil ? "연재 수정" : "연재 글 올리기"))
             .navigationBarTitleDisplayMode(.inline)

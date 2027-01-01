@@ -391,7 +391,7 @@ private fun BpComment(onClose: () -> Unit, onOk: (String) -> Unit) {
             onOk(v)
     }
     FullPane(t("댓글"), onClose, foot = { FormFoot("등록", okGo, onClose) }) {
-        Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 16.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub("해 보셨거나 가 보셨다면 경험을 남겨 주세요")
             FField("내용", text, { text = it; err = "" }, multi = true, rows = 4, err = err)
         }

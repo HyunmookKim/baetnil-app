@@ -619,7 +619,7 @@ private fun TalkWrite(po: JsonObject?, onClose: () -> Unit, onDeleted: () -> Uni
     FullPane(t(if (po != null) "글 수정" else "새 글"), onClose,
         foot = { FormFoot(if (po != null) "저장" else "올리기", { ok() }, onClose, enabled = !busy, delText = "글 삭제", onDel = delGo) }) {
         // 옛 #formBody — #formSub · .frow (칸 사이 13px)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             // ★★★ 4.103 — 「올리면 누구나 본다」 를 올리기 전에 말한다
             FormSub("올린 글은 누구나 볼 수 있습니다. 이름·연락처를 입력하시면 함께 공개됩니다. 올린 뒤에도 직접 삭제할 수 있습니다.")
             FormPick("말머리", Talk.KINDS.map { Opt(it.v, it.name, it.sub) }, kind) { kind = it }
@@ -837,7 +837,7 @@ private fun TalkComment(onClose: () -> Unit, onOk: (JsonObject) -> Unit) {
             })
     }
     FullPane(t("댓글"), onClose, foot = { FormFoot("올리기", okGo, onClose) }) {
-        Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 16.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FField("내용", text, { text = it; err = "" }, ph = "댓글을 입력해 주세요", multi = true, rows = 4, err = err)
         }
     }
@@ -862,7 +862,7 @@ private fun TalkReport(po: JsonObject, onClose: () -> Unit, onOk: (JsonObject) -
             })
     }
     FullPane(t("글 신고"), onClose, foot = { FormFoot("신고", okGo, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub("신고 사유를 선택해 주세요")
             FormPick("사유", Report.REASONS.map { Opt(it.v, it.name, it.sub) }, why) { why = it }
             FField("추가 내용", memo, { memo = it }, ph = "없으면 비워 두세요", multi = true, rows = 3)

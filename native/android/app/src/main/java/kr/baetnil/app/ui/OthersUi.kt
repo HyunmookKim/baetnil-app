@@ -379,7 +379,7 @@ fun ReportForm(kind: String, target: String, extra: JsonObject = JsonObject(empt
             }
     }
     FullPane(t("신고하기"), onClose, foot = { FormFoot("보내기", okGo, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub("무엇이 문제인지 알려 주세요")
             // 옛 openForm pick — 칸이 둘이고 사유가 여섯이라 접어 둔다(누르면 목록)
             FormPick("사유", Report.REASONS.map { Opt(it.v, it.name, it.sub) }, reason) { reason = it }
@@ -405,7 +405,7 @@ fun JoinForm(boatId: String, boatName: String, onClose: () -> Unit) {
             }
     }
     FullPane(t("참여 신청@@보내기"), onClose, foot = { FormFoot("신청", okGo, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub((if (boatName.isEmpty()) "" else "$boatName — ") + t("선주가 승인하면 배 목록에 나타납니다."))
             FField("선장님께 한마디", msg, { msg = it; err = false }, ph = "누구인지, 어떻게 알게 되었는지 입력해 주세요", multi = true, rows = 4,
                 err = if (err) t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.") else "")
@@ -426,7 +426,7 @@ fun FormFoot(okText: String, onOk: () -> Unit, onCancel: () -> Unit, enabled: Bo
             Text(label, fontSize = 15.sp, fontWeight = w, color = OldColor.of(fg, look), maxLines = 1)
         }
     Row(Modifier.fillMaxWidth().drawBehind { drawLine(line, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), 1.dp.toPx()) }
-        .navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+        .navigationBarsPadding().imePadding().padding(horizontal = 36.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
         if (delText != null && onDel != null) Fb(t(delText), Modifier, null, 0x7A3A30, 0xFF9A8A, FontWeight.SemiBold, true, onDel)
         Fb(t("취소"), Modifier.weight(1f), 0x14304A, 0x2A5A8A, 0x9ED0F5, FontWeight.Bold, true, onCancel)
         Fb(t(okText), Modifier.weight(1f), 0x14304A, 0x4AD9FF, 0xCFEFFF, FontWeight.Bold, enabled, onOk)

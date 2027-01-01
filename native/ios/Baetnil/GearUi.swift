@@ -126,7 +126,7 @@ struct AskSheet: View {
                     VStack(alignment: .leading, spacing: 0) {
                         if !sub.isEmpty { FormSub(text: sub) }
                         FField(label: label, v: $v, ph: ph, err: err)
-                    }.padding(.horizontal, 16).padding(.vertical, 12)
+                    }.padding(.horizontal, 36).padding(.vertical, 12)   // 옛 .formBox 안 20 + #formBody 안 16
                 }
                 .onChange(of: v) { _ in err = "" }
                 .navigationTitle(title)

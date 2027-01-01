@@ -207,7 +207,7 @@ struct LkFormSheet: View {
                     picker("종류", $kind, [("box", "수납칸", "물품을 보관합니다"), ("wall", "벽면·선반", "점선으로 표시")])
                     picker("크기", $size, [("0.8", "작게", "20% 축소"), ("1", "그대로", "원본"), ("1.2", "크게", "20% 확대")])
                 }
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t(edit == nil ? "새 수납칸" : "수납칸 수정")).navigationBarTitleDisplayMode(.inline)
             // 옛 openForm — 맨 아래 [수납칸 삭제](고칠 때) [취소] [만들기/저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -247,7 +247,7 @@ struct ShFormSheet: View {
                 FormSub(text: "도형은 그림일 뿐이라 물품이나 수납칸에는 영향이 없습니다.")
                 // 옛 shMenu openForm — 「모양」 고르기(.fopt 다섯)
                 FoptPick(label: "모양", opts: ["wall", "part", "dash", "warn", "note"].map { ($0, I18n.t(SH_NAME[$0] ?? ""), "") }, cur: st) { st = $0 }
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t("도형 수정")).navigationBarTitleDisplayMode(.inline)
             // 맨 아래 [도형 삭제] [취소] [저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {

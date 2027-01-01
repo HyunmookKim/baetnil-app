@@ -175,7 +175,7 @@ private struct ListEdit: View {
                 FField(label: "목록 이름", v: $name, ph: "예: 출항 전 점검", err: err.map { I18n.t($0) } ?? "")
                 // 옛 .fpick · .fopt — 셋을 다 보여 준다
                 FoptPick(label: "반복", opts: CK_OPTS.map { ($0.0, I18n.t($0.1), I18n.t($0.2)) }, cur: cyc) { cyc = $0 }
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t(isNew ? "새 체크리스트" : "체크리스트 수정"))
             // 옛 addCheckList · editCheckList openForm — 맨 아래 [목록 삭제](고칠 때) [취소] [만들기/저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -243,7 +243,7 @@ private struct ItemEdit: View {
                 if canList {
                     FormPick(label: "목록", opts: lists.map { GOpt(v: $0.id, name: $0.s("name") ?? "", sub: cycName($0), tr: false) }, cur: lid) { lid = $0 }
                 }
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t(isNew ? "점검 항목 추가" : "점검 항목 수정"))
             // 옛 addCheckItem · editCheckItem openForm — 맨 아래 [항목 삭제](고칠 때) [취소] [추가/저장]
             .safeAreaInset(edge: .bottom, spacing: 0) {

@@ -152,7 +152,7 @@ private fun RideForm(o: JsonObject, boat: JsonObject?, onClose: () -> Unit, onOk
                             "rideNote" to JsonPrimitive(note.trim()))))
     }
     FullPane(t(if (on) "모집 수정" else "같이 탈 사람 구하기"), { onClose() }, foot = { FormFoot(if (on) "저장" else "게시판에 올리기", okGo, { onClose() }) }) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
                     Text(Talk.rideLaw(), fontSize = 13.sp, lineHeight = 20.sp, color = grey)
                     Lbl("모집 인원")
                     Chips(listOf(Talk.K("1", "1자리", ""), Talk.K("2", "2자리", ""), Talk.K("3", "3자리", ""), Talk.K("4", "4자리", ""), Talk.K("5", "5자리 이상", "")),

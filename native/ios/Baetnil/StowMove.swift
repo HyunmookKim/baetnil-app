@@ -477,7 +477,7 @@ struct MvAskBox: View {
                 VStack(alignment: .leading, spacing: 8) {
                     FormSub(text: I18n.tsub("{locker} 안에 상자가 있습니다.", ["locker": lname]))   // 옛 #formSub
                     FoptPick(opts: opts, cur: cur) { v = $0 }
-                }.padding(16)
+                }.padding(.horizontal, 36).padding(.vertical, 16)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .navigationTitle(I18n.t("어디에 넣을까요")).navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom, spacing: 0) {

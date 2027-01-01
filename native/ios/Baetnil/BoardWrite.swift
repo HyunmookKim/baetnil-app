@@ -28,7 +28,7 @@ struct PostWrite: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView { form.padding(.horizontal, 16).padding(.vertical, 12) }
+            ScrollView { form.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
                 // 옛 writePost openForm — 맨 아래 [글 삭제](고칠 때) [취소] [올리기/저장]
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     FormFoot(okText: p != nil ? "저장" : "올리기", onOk: { ok() }, onCancel: onClose, enabled: !busy,
@@ -125,7 +125,7 @@ struct CommentWrite: View {
                 FField(label: "내용", v: $v, ph: "댓글을 입력해 주세요", multi: true, rows: 3, err: err)
                 Spacer()
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
+            .padding(.horizontal, 36).padding(.vertical, 12)   // 옛 .formBox 안 20 + #formBody 안 16
             .onChange(of: v) { _ in err = "" }
             .navigationTitle(I18n.t("댓글"))
             .navigationBarTitleDisplayMode(.inline)

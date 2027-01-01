@@ -811,7 +811,7 @@ fun FDate(label: String, v: String, err: String = "", onClick: () -> Unit) {
 fun PickPane(title: String, label: String, opts: List<Opt>, cur: String, okText: String = "선택", sub: String = "", onDone: (String?) -> Unit) {
     var v by remember { mutableStateOf(cur) }
     FullPane(title, { onDone(null) }, foot = { FormFoot(okText, { onDone(v) }, { onDone(null) }) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             if (sub.isNotEmpty()) FormSub(sub)
             FoptPick(label, opts, v) { v = it }
         }

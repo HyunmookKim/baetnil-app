@@ -608,7 +608,7 @@ private struct BerthReportForm: View {
                 FormSub(text: "무엇이 잘못됐나요?")
                 // 옛 openForm pick — 칸이 하나뿐이라 .fopt 를 다 보인다
                 FoptPick(label: "사유", opts: Report.REASONS.map { ($0.v, I18n.t($0.name), I18n.t($0.sub)) }, cur: why) { why = $0 }
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t("정박지 신고"))
             .navigationBarTitleDisplayMode(.inline)
             // 옛 openForm — 맨 아래 [취소] [신고]
@@ -641,7 +641,7 @@ private struct BerthCmtForm: View {
                     FormPhotos(list: shots, canAdd: shots.count < Berth.CMT_PH_MAX, onFiles: { take($0) }, onDel: { i in if shots.indices.contains(i) { shots.remove(at: i) } })
                     FHint()   // 옛 photos 칸 밑 .fhint
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 7) /* 옛 .fhint */ }
-                }.padding(.horizontal, 16).padding(.vertical, 12)
+                }.padding(.horizontal, 36).padding(.vertical, 12)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .onChange(of: text) { _ in err = "" }
             .navigationTitle(I18n.t("다녀온 이야기"))

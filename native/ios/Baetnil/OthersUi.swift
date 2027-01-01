@@ -320,7 +320,7 @@ struct ReportForm: View {
                 // 옛 openForm pick — 칸이 둘이고 사유가 여섯이라 접어 둔다(누르면 목록)
                 FormPick(label: "사유", opts: Report.REASONS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: reason) { reason = $0 }.padding(.bottom, 13)
                 FField(label: "설명 (선택)", v: $note, ph: "상황 설명", multi: true, rows: 3)
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t("신고하기"))
             // 옛 openForm — 맨 아래 [취소] [보내기]
             .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "보내기", onOk: { send() }, onCancel: onClose) }
@@ -351,7 +351,7 @@ struct JoinForm: View {
                 FormSub(text: (boatName.isEmpty ? "" : boatName + " — ") + I18n.t("선주가 승인하면 배 목록에 나타납니다."))
                 FField(label: "선장님께 한마디", v: $msg, ph: "누구인지, 어떻게 알게 되었는지 입력해 주세요", multi: true, rows: 4,
                        err: err ? I18n.t("메시지를 입력해 주세요. 선주가 보고 승인 여부를 결정합니다.") : "")
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t("참여 신청@@보내기"))
             // 옛 openForm — 맨 아래 [취소] [신청]
             .safeAreaInset(edge: .bottom, spacing: 0) { FormFoot(okText: "신청", onOk: { send() }, onCancel: onClose) }

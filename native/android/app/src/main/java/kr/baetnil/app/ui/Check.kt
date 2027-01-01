@@ -159,7 +159,7 @@ fun Check() {
         FullPane(t(if (isNew) "점검 항목 추가" else "점검 항목 수정"), { editItem = null },
             foot = { FormFoot(if (isNew) "추가" else "저장", okGo, { editItem = null }, delText = if (!isNew) "항목 삭제" else null, onDel = if (!isNew) delGo else null) }) {
             // 옛 #formBody — #formSub · .frow
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
                 if (isNew) FormSub("링크를 넣어 두면 항목에서 바로 열 수 있습니다")
                 FField("점검 항목", label, { label = it; err = null }, ph = "예: 연료 잔량 확인", err = err?.let { t(it) } ?: "")
                 FField("링크 (없으면 비워 두세요)", url, { url = it }, ph = "https://", phRaw = true)
@@ -204,7 +204,7 @@ private fun ListForm(l: JsonObject, all: List<JsonObject>, lists: List<JsonObjec
     FullPane(t(if (isNew) "새 체크리스트" else "체크리스트 수정"), { onDone(null) },
         foot = { FormFoot(if (isNew) "만들기" else "저장", okGo, { onDone(null) }, delText = if (!isNew) "목록 삭제" else null, onDel = if (!isNew) ({ del(); Unit }) else null) }) {
         // 옛 #formBody — #formSub · .frow
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             if (isNew) FormSub("출항 전, 입항 후처럼 상황별로 나눠 두면 찾기 쉽습니다")
             FField("목록 이름", name, { name = it; err = null }, ph = "예: 출항 전 점검", err = err?.let { t(it) } ?: "")
             FoptPick("반복", CK_OPTS.map { (k, n, sub) -> Opt(k, n, sub) }, cyc) { cyc = it }

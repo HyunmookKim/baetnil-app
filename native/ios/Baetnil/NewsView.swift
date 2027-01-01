@@ -341,7 +341,7 @@ private struct SeriesApply: View {
                     FField(label: "작성할 글 소개", v: $about, ph: "무엇을 얼마나 쓰실 생각인지 입력해 주세요", multi: true, rows: 5,
                            err: err ? I18n.t("어떤 글인지 입력해 주세요") : "")
                     FField(label: "그동안 쓰신 글 (선택)", v: $link, ph: "https://…", url: true)
-                }.padding(.horizontal, 16).padding(.vertical, 12)
+                }.padding(.horizontal, 36).padding(.vertical, 12)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .navigationTitle(I18n.t("연재자 신청"))
             .navigationBarTitleDisplayMode(.inline)

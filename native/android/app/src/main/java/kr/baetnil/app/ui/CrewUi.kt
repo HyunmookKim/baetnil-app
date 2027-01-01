@@ -216,7 +216,7 @@ private fun RosterEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
             }
     }
     FullPane(m.name, onClose, foot = { FormFoot("저장", okGo, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub((if (nd != null) I18n.tsub("다음 납부일 {d}", mapOf("d" to nd)) else t("회비 없음")) +
                 (if (paid > 0) " · " + I18n.tsub("납부 {n}회", mapOf("n" to paid)) else ""))
             // 옛 openForm pick — 넷이라 펼친다
@@ -508,7 +508,7 @@ private fun MemberEdit(b: JsonObject, m: Crew.Mem, onClose: () -> Unit) {
     // 옛 editMember openForm — sub 「이 사람의 등급」 · 「등급」(.fopt, 칸 하나라 펼친다) · 맨 아래 [내보내기] [취소] [저장]
     FullPane(m.name, onClose, foot = { FormFoot("저장", { Crew.assignRank(b, m.uid, role)?.let { Store.saveBoat(it) }; onClose() }, onClose,
         delText = "내보내기", onDel = delGo) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub("이 사람의 등급")
             FoptPick("등급", rankOpts(b), role) { role = it }
         }
@@ -550,7 +550,7 @@ fun JoinByCode(onClose: () -> Unit) {
             }
     }
     FullPane(t("참여 코드로 신청"), onClose, foot = { FormFoot("신청", okGo, onClose) }) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FormSub("「배 둘러보기」에 없는 배는 선주에게 받은 참여 코드로 신청합니다")
             FField("참여 코드", code, { code = it; errCode = "" }, ph = "b1723…", err = errCode, phRaw = true)
             FField("선장님께 한마디", msg, { msg = it; errMsg = "" }, ph = "누구인지, 어떻게 알게 되었는지 입력해 주세요", multi = true, rows = 4, err = errMsg)

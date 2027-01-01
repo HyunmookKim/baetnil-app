@@ -249,7 +249,7 @@ private struct RosterEdit: View {
                 CrewField(label: "복귀 예정일", ph: "2026-08-20", v: $awayTo, err: errAway)
                 CrewField(label: "부재 사유", ph: I18n.t("예: 출장"), v: $awayNote)
                 CrewField(label: "메모", ph: I18n.t("메모"), v: $memo, multi: true)
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .onChange(of: from) { _ in errFrom = "" }
             .onChange(of: awayTo) { _ in errAway = "" }
             .navigationTitle(m.name)
@@ -627,7 +627,7 @@ private struct MemberEdit: View {
                 VStack(alignment: .leading, spacing: 0) {
                     FormSub(text: "이 사람의 등급")
                     FoptPick(label: "등급", opts: rankOpts(b).map { ($0.v, $0.name, $0.sub.isEmpty ? "" : I18n.t($0.sub)) }, cur: role) { role = $0 }
-                }.padding(.horizontal, 16).padding(.vertical, 12)
+                }.padding(.horizontal, 36).padding(.vertical, 12)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .navigationTitle(m.name)
             .navigationBarTitleDisplayMode(.inline)
@@ -664,7 +664,7 @@ struct JoinByCode: View {
             FormSub(text: "「배 둘러보기」에 없는 배는 선주에게 받은 참여 코드로 신청합니다")
             CrewField(label: "참여 코드", ph: "b1723…", v: $code, err: errCode)
             CrewField(label: "선장님께 한마디", ph: I18n.t("누구인지, 어떻게 알게 되었는지 입력해 주세요"), v: $msg, err: errMsg, multi: true)
-        }.padding(.horizontal, 16).padding(.vertical, 12) }
+        }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
         .onChange(of: code) { _ in errCode = "" }
         .onChange(of: msg) { _ in errMsg = "" }
         .navigationTitle(I18n.t("참여 코드로 신청"))

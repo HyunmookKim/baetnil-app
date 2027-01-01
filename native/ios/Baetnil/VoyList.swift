@@ -191,7 +191,7 @@ struct VoyPerPick: View {
             ScrollView { VStack(alignment: .leading, spacing: 0) {
                 FDate(label: "시작일", d: $a)
                 FDate(label: "종료일", d: $b)
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t("직접 입력")).navigationBarTitleDisplayMode(.inline)
             // 옛 voyPerPick openForm — 맨 아래 [취소] [적용]
             .safeAreaInset(edge: .bottom, spacing: 0) {

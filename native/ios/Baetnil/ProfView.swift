@@ -450,7 +450,7 @@ private struct BpComment: View {
                 VStack(alignment: .leading, spacing: 0) {
                     FormSub(text: "해 보셨거나 가 보셨다면 경험을 남겨 주세요")
                     FField(label: "내용", v: $text, multi: true, rows: 4, err: err)
-                }.padding(.horizontal, 16).padding(.vertical, 12)
+                }.padding(.horizontal, 36).padding(.vertical, 12)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .onChange(of: text) { _ in err = "" }
             .navigationTitle(I18n.t("댓글"))

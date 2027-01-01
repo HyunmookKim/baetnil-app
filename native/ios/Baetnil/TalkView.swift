@@ -587,7 +587,7 @@ private struct TalkWriteView: View {
                     if !errDoc.isEmpty { Text(errDoc).font(.bt(size: 13)).foregroundStyle(Sem.cur.red) }
                     if busy { Text(I18n.t("사진 업로드 중…")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x6E8497, Store.shared.theme)).padding(.top, 7) /* 옛 .fhint */ }
                     Spacer().frame(height: 30)
-                }.padding(.horizontal, 16).padding(.vertical, 12)
+                }.padding(.horizontal, 36).padding(.vertical, 12)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .onChange(of: title) { _ in errTitle = "" }
             // 옛 writeTalk openForm — 맨 아래 [글 삭제](지울 수 있을 때) [취소] [올리기/저장]
@@ -863,7 +863,7 @@ private struct TalkCommentForm: View {
             // 옛 #formBody — #formSub · .frow(칸 이름 위 · 어두운 칸)
             ScrollView { VStack(alignment: .leading, spacing: 0) {
                 FField(label: "내용", v: $text, ph: "댓글을 입력해 주세요", multi: true, rows: 4, err: err)
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .onChange(of: text) { _ in err = "" }
             .navigationTitle(I18n.t("댓글"))
             .navigationBarTitleDisplayMode(.inline)
@@ -897,7 +897,7 @@ private struct TalkReportForm: View {
                 // 옛 openForm pick — 칸이 둘이고 사유가 여섯이라 접어 둔다(누르면 목록)
                 FormPick(label: "사유", opts: Report.REASONS.map { GOpt(v: $0.v, name: $0.name, sub: $0.sub) }, cur: why) { why = $0 }.padding(.bottom, 13)
                 FField(label: "추가 내용", v: $memo, ph: "없으면 비워 두세요", multi: true, rows: 3)
-            }.padding(.horizontal, 16).padding(.vertical, 12) }
+            }.padding(.horizontal, 36).padding(.vertical, 12) }   // 옛 .formBox 안 20 + #formBody 안 16
             .navigationTitle(I18n.t("글 신고"))
             .navigationBarTitleDisplayMode(.inline)
             // 옛 openForm — 맨 아래 [취소] [신고]

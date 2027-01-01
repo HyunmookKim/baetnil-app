@@ -202,7 +202,7 @@ private fun PerPick(r: VoyPer.R?, onDone: (String?, String?) -> Unit) {
     }
     FullPane(t("직접 입력"), { onDone(null, null) }, foot = { FormFoot("적용", okGo, { onDone(null, null) }) }) {
         // 옛 #formBody — .frow 날짜 칸 둘
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 36.dp, vertical = 12.dp)) {   // 옛 .formBox 안 20 + #formBody 안 16
             FDate("시작일", a, err = if (err.isNotEmpty() && !Logic.isDay(a)) err else "") { pickDay(a) { a = it; err = "" } }
             FDate("종료일", b, err = if (err.isNotEmpty() && Logic.isDay(a)) err else "") { pickDay(b) { b = it; err = "" } }
         }

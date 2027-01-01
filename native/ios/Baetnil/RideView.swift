@@ -231,7 +231,7 @@ private struct RideForm: View {
                         .onChange(of: note) { _ in err = nil }
                     errText("note")
                     Spacer(minLength: 40)
-                }.padding(16)
+                }.padding(.horizontal, 36).padding(.vertical, 16)   // 옛 .formBox 안 20 + #formBody 안 16
             }
             .navigationTitle(I18n.t(on ? "모집 수정" : "같이 탈 사람 구하기"))
             .navigationBarTitleDisplayMode(.inline)
