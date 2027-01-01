@@ -947,6 +947,12 @@ private struct FieldView: View {
             }
         default:
             MrRowV(label: label, help: f.help, look: look) {
+                if !edit && f.type != .multi {
+                    // 옛 보기 전용 — b.mrv(15 · 450) 값, 비면 「—」 (점검 이름은 「(이름 없음)」 · 수리 내용은 「(제목 없음)」)
+                    let empty: String = f.ph == "점검 항목 이름" ? I18n.t("(이름 없음)") : f.ph == "고장·수리 내용" ? I18n.t("(제목 없음)") : "—"
+                    Text(cur.isEmpty ? empty : cur).font(.bt(size: 15)).foregroundStyle(th)
+                        .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                } else {
                 Group {
                     if f.type == .multi {
                         TextField("", text: Binding(get: { cur }, set: { set($0) }), prompt: Text(I18n.t(f.ph)).foregroundColor(OldColor.of(0x7C93A8, look)), axis: .vertical)
@@ -961,6 +967,7 @@ private struct FieldView: View {
                     }
                 }
                 .font(.bt(size: 16)).foregroundStyle(th).frame(minHeight: 44).disabled(!edit)
+                }
                 if !f.unit.isEmpty { Text(I18n.t(f.unit)).font(.bt(size: 14)).foregroundStyle(tm) }
                 else if f.cells > 0 { Text("\(wCells(cur))/\(f.cells)").font(.bt(size: 12)).foregroundStyle(tm) }
                 // 옛 앱 openMR('maint') 이름 줄 — 초안이면 「초안」 + helpBtn('seed')

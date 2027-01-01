@@ -738,6 +738,11 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
                 }
             }
             MrRow(label, f.help, { note() }) {
+                if (!edit && f.type != FT.Multi) {
+                    // 옛 보기 전용 — b.mrv(15 · 450) 값, 비면 「—」 (점검 이름은 「(이름 없음)」 · 수리 내용은 「(제목 없음)」)
+                    val empty = if (f.ph == "점검 항목 이름") t("(이름 없음)") else if (f.ph == "고장·수리 내용") t("(제목 없음)") else "—"
+                    Text(cur.ifEmpty { empty }, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = th)
+                } else
                 MrInput(cur, { v ->
                     set(when (f.type) {
                         FT.Num -> if (v.isBlank()) JsonPrimitive("") else v.toDoubleOrNull()?.let { d -> if (f.int || d % 1.0 == 0.0) JsonPrimitive(d.toLong()) else JsonPrimitive(d) } ?: JsonPrimitive(v)
