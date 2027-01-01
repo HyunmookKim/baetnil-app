@@ -250,7 +250,18 @@ private fun NotiText(title: String, sub: String, mod: Modifier) {
 private fun NotiRow(title: String, sub: String, on: Boolean, onFlip: () -> Unit) {
     NotiCell(onFlip) {
         NotiText(title, sub, Modifier.weight(1f))
-        Switch(on, { onFlip() })
+        NotiSw(on) { onFlip() }
+    }
+}
+
+// 옛 .notisw — 52×31 · 모서리 999 · 바탕 #2A3F55 (켜면 #5FB894) · 흰 동그라미 25 (왼쪽 3 → 24) · .16초
+@Composable
+internal fun NotiSw(on: Boolean, tap: () -> Unit) {
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val x by androidx.compose.animation.core.animateDpAsState(if (on) 24.dp else 3.dp, androidx.compose.animation.core.tween(160), label = "notisw")
+    Box(Modifier.size(width = 52.dp, height = 31.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+        .background(OldColor.of(if (on) 0x5FB894 else 0x2A3F55, lk)).clickable { tap() }) {
+        Box(Modifier.offset(x = x, y = 3.dp).size(25.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Color.White))
     }
 }
 
@@ -370,7 +381,7 @@ fun NotiScreen(onClose: () -> Unit) {
                     else flip { it.copy(on = true) }
                 }
             }
-            Column(Modifier.alpha(if (d.on) 1f else 0.45f)) {
+            Column(Modifier.alpha(if (d.on) 1f else 0.42f)) {   // 옛 .notioff{opacity:.42}
                 NotiLbl(t("나에게 오는 알림"))
                 NotiRow(t("내 글에 댓글"), t("게시판 · 정박지"), d.myComment) { flip { it.copy(myComment = !it.myComment) } }
                 FcmLine()
@@ -432,12 +443,13 @@ fun MaintNotiRow(o: JsonObject, locked: Boolean, set: (JsonObject) -> Unit) {
                 fontSize = 12.sp, color = OldColor.of(0x7B8794, lk))
         }
         // ★ 5.42 — 보기 전용이면 감춘다. 배 기록 it.noti 를 바꾼다
-        if (!locked) Switch(on, { v ->
+        if (!locked) NotiSw(on) {
+            val v = !on
             put {
                 this["noti"] = JsonPrimitive(v)
                 if (v) this["snooze"] = JsonPrimitive("")
             }
-        })
+        }
     }
     if (locked || !on) return
     MrRow("") {

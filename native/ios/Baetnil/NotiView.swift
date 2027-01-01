@@ -248,7 +248,7 @@ private struct NotiRow: View {
     var body: some View {
         HStack {
             NotiText(title: title, sub: sub)
-            Toggle("", isOn: Binding(get: { on }, set: { _ in flip() })).labelsHidden()
+            NotiSw(on: on, look: Store.shared.theme) { flip() }
         }.modifier(NotiCell())
     }
 }
@@ -381,7 +381,7 @@ struct NotiScreen: View {
                         Text("~").foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme))
                         HmField(value: d.to) { v in if !v.isEmpty { flip { $0.to = v } } }
                     }.modifier(NotiCell())
-                }.opacity(d.on ? 1 : 0.45)
+                }.opacity(d.on ? 1 : 0.42).disabled(!d.on)   // 옛 .notioff{opacity:.42; pointer-events:none}
                 // 옛 notiSoonHtml2 · 휴대폰 차단 안내 — .mrnone 왼쪽
                 ONone(s: I18n.t("정비 · 점검 기한 알림은 휴대폰에서 직접 울립니다. 댓글 · 구독한 연재 · 관심 분야 알림은 로그인 후 앱에서만 받을 수 있습니다."), left: true).padding(.horizontal, 20)
                 ONone(s: I18n.t("휴대폰에서 알림이 차단되어 있으면 여기서 켜도 알림이 오지 않습니다. 휴대폰 설정에서도 허용해 주세요."), left: true).padding(.horizontal, 20)
@@ -419,12 +419,13 @@ struct MaintNotiRow: View {
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 // ★ 5.42 — 보기 전용이면 감춘다. 배 기록 it.noti 를 바꾼다
                 if !locked {
-                    Toggle("", isOn: Binding(get: { on }, set: { v in
+                    NotiSw(on: on, look: Store.shared.theme) {
+                        let v = !on
                         put { m in
                             m["noti"] = v
                             if v { m["snooze"] = "" }
                         }
-                    })).labelsHidden()
+                    }
                 }
             } under: { EmptyView() }
             if !locked && on {
@@ -521,5 +522,24 @@ private struct NotiText: View {
             Text(title).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme))
             if !sub.isEmpty { Text(sub).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme)) }
         }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+
+// 옛 .notisw — 52×31 · 모서리 999 · 바탕 #2A3F55 (켜면 #5FB894) · 흰 동그라미 25 (왼쪽 3 → 24) · .16초
+struct NotiSw: View {
+    let on: Bool; let look: String
+    let tap: () -> Void
+    var body: some View {
+        Button(action: tap) {
+            ZStack(alignment: .leading) {
+                Capsule().fill(OldColor.of(on ? 0x5FB894 : 0x2A3F55, look))
+                Circle().fill(Color.white).frame(width: 25, height: 25).offset(x: on ? 24 : 3)
+            }
+            .frame(width: 52, height: 31)
+            .animation(.easeInOut(duration: 0.16), value: on)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? [.isSelected] : [])
     }
 }
