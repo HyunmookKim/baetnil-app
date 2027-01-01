@@ -266,8 +266,9 @@ fun locPath(it: JsonObject, items: List<JsonObject>, lockers: List<JsonObject>):
 // ── 물품 줄 (옛 renderPanelItems 의 .it) — 누르면 열린다 · − + 수량 · 사진 · ⋮
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
+// editing · edForm — 옛 .it.editing · itemCardHTML 의 .itcard.edcard: 고치는 물품은 카드 자리에 물품 칸(.pform.incard)이 들어온다
 internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Boolean, items: List<JsonObject>, lockers: List<JsonObject>,
-                     onTap: () -> Unit, onEdit: () -> Unit) {
+                     onTap: () -> Unit, onEdit: () -> Unit, editing: Boolean = false, edForm: (@Composable () -> Unit)? = null) {
     val look = lookOf(Store.theme.collectAsState().value)
     val scope = rememberCoroutineScope()
     val pickOn by StowMv.pickOn.collectAsState()
@@ -287,7 +288,8 @@ internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Bo
         // 옛 마지막 .it — 바탕 rgba(9,24,39,.55)(2246줄 묶음 규칙) · 모서리 13 · 아래 6 / .it.isbox — rgba(60,45,20,.55) · 안쪽 선 rgba(217,174,99,.34)
         .padding(bottom = 6.dp)
         .then(if (box) Modifier.background(OldColor.of(0x3C2D14, 0.55, look), RoundedCornerShape(13.dp)).border(1.dp, OldColor.of(0xD9AE63, 0.34, look), RoundedCornerShape(13.dp))
-              else Modifier.background(OldColor.of(0x091827, 0.55, look), RoundedCornerShape(13.dp)))
+              // .it.editing — rgba(156,198,232,.14) (상자는 뒤의 .it.isbox 묶음 규칙이 이긴다)
+              else Modifier.background(if (editing) OldColor.of(0x9CC6E8, 0.14, look) else OldColor.of(0x091827, 0.55, look), RoundedCornerShape(13.dp)))
         // 옛 .it.hl — 검색에서 찾아온 물품 (노란 안쪽 테두리 1.5px)
         .then(if (hl == id) Modifier.border(1.5.dp, OldColor.of(0xD9AE63, look), RoundedCornerShape(13.dp)) else Modifier)) {
         // 옛 bindHold · holdTick — 줄을 길게 누르면 그 물품 차림표 (짧은 진동 한 번). ⋮ 도 그대로 있다 (4.93)
@@ -334,7 +336,11 @@ internal fun ItemRow(it: JsonObject, child: Boolean, opened: Boolean, locked: Bo
         // 열린 물품 카드 (옛 itemCardHTML) — 이 안에서 도면으로 건너간다
         val itLine = OldColor.of(0xFFFFFF, 0.08, lookOf(Store.theme.collectAsState().value))
         // 옛 .itcard{안 10 2 2 · 윗줄 rgba(255,255,255,.08) · 위 10} · .cardline{12.5 · var(--tm) · 위 4}
-        if (opened && !pickOn) Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, bottom = 12.dp, top = 10.dp)
+        // 옛 .itcard.edcard{위 2} — 고치는 중이면 카드 안이 물품 칸 하나뿐이다
+        if (editing && edForm != null) Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, bottom = 12.dp, top = 10.dp)
+            .drawBehind { drawLine(itLine, androidx.compose.ui.geometry.Offset(0f, 0.5f), androidx.compose.ui.geometry.Offset(size.width, 0.5f), 1.dp.toPx()) }
+            .padding(top = 2.dp)) { edForm() }
+        else if (opened && !pickOn) Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, bottom = 12.dp, top = 10.dp)
             .drawBehind { drawLine(itLine, androidx.compose.ui.geometry.Offset(0f, 0.5f), androidx.compose.ui.geometry.Offset(size.width, 0.5f), 1.dp.toPx()) }
             .padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val line = MaterialTheme.colorScheme.onSurfaceVariant

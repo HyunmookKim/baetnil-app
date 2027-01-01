@@ -245,6 +245,9 @@ func locPath(_ it: J, _ items: [J], _ lockers: [J]) -> String {
 struct ItemRow: View {
     let it: J, child: Bool, opened: Bool, locked: Bool, items: [J], lockers: [J]
     let onTap: () -> Void, onEdit: () -> Void
+    // 옛 .it.editing · itemCardHTML 의 .itcard.edcard — 고치는 물품은 카드 자리에 물품 칸(.pform.incard)이 들어온다
+    var editing = false
+    var edForm: AnyView? = nil
     @ObservedObject private var mv = StowMv.shared
     @ObservedObject private var maint = StowMv.shared.maint
     @ObservedObject private var store = Store.shared
@@ -305,8 +308,15 @@ struct ItemRow: View {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 Task { await mv.menu(it, items, lockers, locked) }
             }
+            // 옛 .itcard.edcard{위 2} — 고치는 중이면 카드 안이 물품 칸 하나뿐이다
+            if editing, let f = edForm {
+                f.padding(.top, 2)
+                    .overlay(alignment: .top) { Rectangle().fill(OldColor.of(0xFFFFFF, 0.08, Store.shared.theme)).frame(height: 1) }
+                    .padding(.top, 10)
+                    .padding(.leading, 12).padding(.trailing, 8).padding(.bottom, 12)
+            }
             // 열린 물품 카드 (옛 itemCardHTML) — 이 안에서 도면으로 건너간다
-            if opened && !mv.pickOn {
+            else if opened && !mv.pickOn {
                 VStack(alignment: .leading, spacing: 4) {   // 옛 .itcard .cardline{12.5 · var(--tm) · 위 4}
                     let line = Sem.cur.muted
                     if let n = note { Text(n).font(.bt(size: 12.5)).foregroundStyle(line) }
@@ -334,7 +344,8 @@ struct ItemRow: View {
         }
         .padding(.leading, child ? 24 : 0)
         // 옛 마지막 .it — 바탕 rgba(9,24,39,.55)(2246줄 묶음 규칙) · 모서리 13 · 아래 6 / .it.isbox — rgba(60,45,20,.55) · 안쪽 선 rgba(217,174,99,.34)
-        .background(RoundedRectangle(cornerRadius: 13).fill(box ? OldColor.of(0x3C2D14, 0.55, look) : OldColor.of(0x091827, 0.55, look)))
+        //   .it.editing — rgba(156,198,232,.14) (상자는 뒤의 .it.isbox 묶음 규칙이 이긴다)
+        .background(RoundedRectangle(cornerRadius: 13).fill(box ? OldColor.of(0x3C2D14, 0.55, look) : editing ? OldColor.of(0x9CC6E8, 0.14, look) : OldColor.of(0x091827, 0.55, look)))
         .overlay(box ? RoundedRectangle(cornerRadius: 13).strokeBorder(OldColor.of(0xD9AE63, 0.34, look), lineWidth: 1) : nil)
         // 옛 .it.hl — 검색에서 찾아온 물품 (노란 안쪽 테두리 1.5px)
         .overlay(mv.hl == id ? RoundedRectangle(cornerRadius: 13).strokeBorder(OldColor.of(0xD9AE63, look), lineWidth: 1.5) : nil)

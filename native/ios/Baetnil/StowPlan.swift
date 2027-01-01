@@ -1041,15 +1041,13 @@ struct LockerPanel: View {
                         .frame(maxWidth: .infinity).padding(.top, 14).listRowBackground(Color.clear)
                 }
                 ForEach(list) { it in
+                    // ★ 옛 pformPlace — 고치는 중이면 물품 칸이 그 물품 카드 안으로 옮겨 간다 (.pform.incard · .it.editing)
+                    let ed = !locked && edit?.id == it.id
                     ItemRow(it: it, child: false, opened: open == it.id, locked: locked, items: items, lockers: lockers,
                             onTap: { if it.b("box") && box == nil { mv.inBox = it.id; open = nil } else { open = open == it.id ? nil : it.id } },
-                            onEdit: { isNew = false; edit = it })
+                            onEdit: { isNew = false; edit = it },
+                            editing: ed, edForm: ed ? AnyView(PForm(e: it, all: items, isNew: false, incard: true) { edit = nil }) : nil)
                         .listRowBackground(Color.clear)
-                    // ★ 옛 pformPlace — 고치는 중이면 물품 칸이 그 물품 카드 안으로 옮겨 간다 (.pform.incard)
-                    if !locked && edit?.id == it.id {
-                        PForm(e: it, all: items, isNew: false, incard: true) { edit = nil }
-                            .listRowBackground(Color.clear).listRowSeparator(.hidden)
-                    }
                 }
                 // 옛 bindHold 둘째 갈래 — 빈 곳에서 길게 누르면 고르기 모드 (애플 햅틱 가벼운 충돌 한 번)
                 Color.clear.frame(height: 160).contentShape(Rectangle())
@@ -1065,7 +1063,9 @@ struct LockerPanel: View {
                  + (stray > 0 ? " · " + I18n.tsub("미배치 {n}개", ["n": stray]) : "")
                  // 옛 #pf — 「저장: 대용량 / 기본(5MB 제한)」. 앱은 늘 기기 데이터베이스에 담으니 대용량이다
                  + " · " + I18n.tsub("저장: {how}", ["how": I18n.t("대용량")]))
-                .font(.bt(size: 11)).foregroundStyle(OldColor.of(0x93AABD, look)).padding(.top, 6)   // 옛 .pf 11px #93AABD
+                .font(.bt(size: 11)).foregroundStyle(OldColor.of(0x93AABD, look))
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 8)
+                .overlay(alignment: .top) { Rectangle().fill(OldColor.of(0x1E3A5A, look)).frame(height: 1) }   // 옛 .pf{안 8 14 · 윗줄 #1e3a5a · 11px #93AABD}
         }
         .padding(.horizontal, 20).padding(.top, 14)   // 옛 #panel 안 여백 14px 20px
         .onChange(of: items.map(\.id)) { ids in if let b = mv.inBox, !ids.contains(b) { mv.inBox = nil } }

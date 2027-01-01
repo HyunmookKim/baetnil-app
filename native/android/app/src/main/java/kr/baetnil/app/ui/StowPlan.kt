@@ -935,9 +935,10 @@ internal fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<J
                     }
                     items(list, key = { it.s("id")!! }) { it ->
                         val tap = if (it.b("box") && box == null) ({ StowMv.inBox.value = it.s("id"); open = null }) else ({ open = if (open == it.s("id")) null else it.s("id") })
-                        ItemRow(it, false, open == it.s("id"), locked, items, lockers, tap, { edit = it })
-                        // ★ 옛 pformPlace — 고치는 중이면 물품 칸이 그 물품 카드 안으로 옮겨 간다 (.pform.incard)
-                        if (!locked && edit?.s("id") == it.s("id")) PForm(it, items, isNew = false, incard = true) { edit = null }
+                        // ★ 옛 pformPlace — 고치는 중이면 물품 칸이 그 물품 카드 안으로 옮겨 간다 (.pform.incard · .it.editing)
+                        val ed = !locked && edit?.s("id") == it.s("id")
+                        ItemRow(it, false, open == it.s("id"), locked, items, lockers, tap, { edit = it },
+                            editing = ed, edForm = if (ed) ({ PForm(it, items, isNew = false, incard = true) { edit = null } }) else null)
                     }
                     // 옛 bindHold 둘째 갈래 — 빈 곳에서 길게 누르면 고르기 모드 (짧은 진동 한 번). 손가락이 움직이면 넘기기다
                     item {
@@ -954,7 +955,8 @@ internal fun LockerPanel(l: JsonObject, items: List<JsonObject>, lockers: List<J
                     (if (stray > 0) " · " + kr.baetnil.app.I18n.tsub("미배치 {n}개", mapOf("n" to stray)) else "") +
                     // 옛 #pf — 「저장: 대용량 / 기본(5MB 제한)」. 앱은 늘 기기 데이터베이스에 담으니 대용량이다
                     " · " + kr.baetnil.app.I18n.tsub("저장: {how}", mapOf("how" to t("대용량"))),
-                    Modifier.padding(top = 6.dp), fontSize = px(11f), color = OldColor.of(0x93AABD, lookOf(Store.theme.value)))   // 옛 .pf 11px #93AABD
+                    Modifier.fillMaxWidth().drawBehind { drawLine(OldColor.of(0x1E3A5A, look), androidx.compose.ui.geometry.Offset(0f, 0.5f), androidx.compose.ui.geometry.Offset(size.width, 0.5f), 1.dp.toPx()) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp), fontSize = px(11f), color = OldColor.of(0x93AABD, look))   // 옛 .pf{안 8 14 · 윗줄 #1e3a5a · 11px #93AABD}
             }
     }
 }
