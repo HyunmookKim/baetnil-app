@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #400
+워크플로: 새 앱 빌드 (native-build) #401
 결과: success
-커밋: 3972c5e 새 앱 빌드
-시작: 2027-01-01T02:24:56Z · 끝: 2027-01-01T02:43:19Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53075565501
+커밋: 3972c5e 두 앱 정기점검 창 「다음」 을 옛대로 제 칸 한 줄(.mrrow · .mrlbl 58), 가동시간·상태 줄 · 이력 줄 안…
+시작: 2027-01-01T02:44:32Z · 끝: 2027-01-01T03:03:11Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53077684236
 
 ── 작업: ios → success
   1. Set up job → success
