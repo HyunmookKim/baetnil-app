@@ -229,18 +229,21 @@ struct SunsetSky: View {
 //   편집 중: #12291F 바탕 · #86D6B0 글씨. 흰색은 옛 light() 로 바꾼 값(#DDF7EA · #00300A),
 //   검정은 옛 유리 바탕 rgba(95,184,148,.16) 을 검은 바탕에 얹은 값(#101E18) · 글씨는 그대로. 안드로이드 Shell.kt LockChip 과 같다.
 struct LockStyle: ButtonStyle {
-    let locked: Bool
+    let locked: Bool; let look: String      // 테마는 부르는 쪽(메인 스레드)에서 넘긴다
     func makeBody(configuration c: Configuration) -> some View {
-        let s = Sem.cur
-        let black = s.bg == Sem.black.bg
-        let fill = locked ? MiniStyle.sf2(s) : Color(hex: !s.dark ? 0xDDF7EA : black ? 0x101E18 : 0x12291F)
-        let fg = locked ? s.muted : Color(hex: s.dark ? 0x86D6B0 : 0x00300A)
+        // 옛 마지막 규칙 — #lockBtn{바탕 rgba(9,24,39,.62) · 안쪽 흰 1px .10 · var(--tm)} (.tab 묶음)
+        //   #lockBtn.unlocked{바탕 rgba(16,44,34,.72) · 안쪽 1px rgba(95,184,148,.38) · #86D6B0} · 12.5px · 안 6 12 · 높이 40↑
+        let lk = look
+        let fill = locked ? OldColor.of(0x091827, 0.62, lk) : OldColor.of(0x102C22, 0.72, lk)
+        let line = locked ? OldColor.of(0xFFFFFF, 0.10, lk) : OldColor.of(0x5FB894, 0.38, lk)
+        let fg = locked ? OldColor.of(0x8AA0B4, lk) : OldColor.of(0x86D6B0, lk)
         return c.label
             .font(.bt(size: 12.5))
             .foregroundStyle(fg)
             .padding(.horizontal, 12).padding(.vertical, 6)
             .frame(minHeight: 40)
             .background(RoundedRectangle(cornerRadius: 11).fill(fill))
+            .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(line, lineWidth: 1))
             .opacity(c.isPressed ? 0.7 : 1)
     }
 }

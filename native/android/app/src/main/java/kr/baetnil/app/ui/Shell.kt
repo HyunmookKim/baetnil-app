@@ -563,14 +563,14 @@ private fun BoatSub(sub: String, inner: MutableMap<String, String>) {
 //   검정은 옛 유리 바탕 rgba(95,184,148,.16) 을 검은 바탕에 얹은 값(#101E18) · 글씨는 그대로.
 @Composable
 private fun LockChip(locked: Boolean, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val light = cs.background.luminance() >= 0.5f
-    val black = cs.background == androidx.compose.ui.graphics.Color(0xFF010102)
-    val bg = if (locked) cs.surfaceVariant
-        else androidx.compose.ui.graphics.Color(if (light) 0xFFDDF7EA else if (black) 0xFF101E18 else 0xFF12291F)
-    val fg = if (locked) cs.onSurfaceVariant
-        else androidx.compose.ui.graphics.Color(if (light) 0xFF00300A else 0xFF86D6B0)
-    Box(Modifier.heightIn(min = 40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp)).background(bg)
+    // 옛 마지막 규칙 — #lockBtn{바탕 rgba(9,24,39,.62) · 안쪽 흰 1px .10 · var(--tm)} (.tab 묶음)
+    //   #lockBtn.unlocked{바탕 rgba(16,44,34,.72) · 안쪽 1px rgba(95,184,148,.38) · #86D6B0}
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val bg = if (locked) OldColor.of(0x091827, 0.62, lk) else OldColor.of(0x102C22, 0.72, lk)
+    val line = if (locked) OldColor.of(0xFFFFFF, 0.10, lk) else OldColor.of(0x5FB894, 0.38, lk)
+    val fg = if (locked) OldColor.of(0x8AA0B4, lk) else OldColor.of(0x86D6B0, lk)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(11.dp)
+    Box(Modifier.heightIn(min = 40.dp).clip(sh).background(bg).border(1.dp, line, sh)
         .clickable(onClickLabel = t(if (locked) "누르면 편집할 수 있습니다" else "누르면 보기 전용으로 바뀝니다"), onClick = onClick)   // 옛 applyLock 의 b.title
         .padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
         Text(t(if (locked) "보기 전용" else "편집 중"), color = fg, fontSize = 12.5.sp)
