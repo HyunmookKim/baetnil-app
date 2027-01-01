@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #806
+워크플로: iOS build check (ios-check) #807
 결과: cancelled
-커밋: ce4d0aa 두 앱 연료 목록 줄을 옛 .mr 대로 — 좌우 20 · 안 여백 17 2 · 밑줄 var(--bd2)
-시작: 2027-01-01T01:21:13Z · 끝: 2027-01-01T01:22:26Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53068446327
+커밋: 69a7730 두 앱 기록 창 체크 칸: 만탱크는 옛대로 같은 줄 안내(13px #7b8794)·글 눌러도 켜짐, 리뷰 가격 공개는 옛 .…
+시작: 2027-01-01T01:54:20Z · 끝: 2027-01-01T01:55:07Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53072164684
 
 ── 작업: build → cancelled
   1. Set up job → success
