@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #402
+워크플로: 새 앱 빌드 (native-build) #403
 결과: success
-커밋: 07b0b55 새 앱 빌드
-시작: 2027-01-01T02:49:19Z · 끝: 2027-01-01T03:09:00Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53078199783
+커밋: 07b0b55 두 앱 정기점검 창 「주기」 를 옛 mCycleRow 대로 한 줄(숫자 · 일/주/개월 · 엔진 n 시간 + 안내), 인증서…
+시작: 2027-01-01T03:10:26Z · 끝: 2027-01-01T03:28:00Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53080386418
 
 ── 작업: android → success
   1. Set up job → success
