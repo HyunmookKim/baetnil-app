@@ -608,7 +608,9 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
     }
     when (f.type) {
         FT.Check -> MrRow(label, f.help, { note() }) {
-            Spacer(Modifier.weight(1f)); Switch(o.b(f.key), { set(JsonPrimitive(it)) }, enabled = edit)
+            Spacer(Modifier.weight(1f))
+            if (edit) OldCheck(o.b(f.key)) { set(JsonPrimitive(!o.b(f.key))) }
+            else Text(if (o.b(f.key)) t("예") else "—", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))   // 옛 b.mrv
         }
         FT.Select -> {
             var open by remember { mutableStateOf(false) }

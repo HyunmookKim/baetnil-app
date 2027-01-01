@@ -467,3 +467,20 @@ fun MaintNotiRow(o: JsonObject, locked: Boolean, set: (JsonObject) -> Unit) {
         }
     }
 }
+
+// 옛 input[type=checkbox] — 22×22 · accent-color #5FB894 · 어두운 화면은 color-scheme:dark
+@Composable
+internal fun OldCheck(on: Boolean, tap: () -> Unit) {
+    val th = Store.theme.collectAsState().value
+    val lk = lookOf(th)
+    val light = th == "light"
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(4.dp)
+    Box(Modifier.size(44.dp).clickable { tap() }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(22.dp).clip(sh)
+            .background(if (on) OldColor.of(0x5FB894, lk) else if (light) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color(0xFF3B3B3B))
+            .then(if (on) Modifier else Modifier.border(1.dp, if (light) androidx.compose.ui.graphics.Color(0xFF767676) else androidx.compose.ui.graphics.Color(0xFF858585), sh)),
+            contentAlignment = Alignment.Center) {
+            if (on) Text("✓", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color.White)
+        }
+    }
+}

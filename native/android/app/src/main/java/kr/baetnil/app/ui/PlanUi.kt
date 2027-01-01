@@ -208,7 +208,7 @@ private fun WhoPicker(o: JsonObject, start: Pick, onClose: () -> Unit, onDone: (
                         // 옛 .mrrow.notirow{min-height 56} — .mrv 이름 · .notisw
                         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(PlanNoti.whoName(boat, u), Modifier.weight(1f), fontSize = 15.sp, color = th)
-                            Switch(u in who, { on -> who = if (on) who + u else who - u })
+                            NotiSw(u in who) { who = if (u in who) who - u else who + u }   // 옛 .notisw
                         }
                     }
                     // 옛 .mrrow(gap 8 · 오른쪽 끝 · 위 10) [선택 해제] [이대로 그룹으로 저장]

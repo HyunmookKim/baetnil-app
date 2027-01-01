@@ -215,8 +215,9 @@ private struct WhoPicker: View {
                     // 옛 .mrrow.notirow{min-height 56} — .mrv 이름 · .notisw
                     HStack(spacing: 8) {
                         Text(PlanNoti.whoName(boat, u)).font(.bt(size: 15)).foregroundStyle(th).frame(maxWidth: .infinity, alignment: .leading)
-                        Toggle("", isOn: Binding(get: { who.contains(u) },
-                            set: { on in if on { if !who.contains(u) { who.append(u) } } else { who.removeAll { $0 == u } } })).labelsHidden()
+                        NotiSw(on: who.contains(u), look: Store.shared.theme) {   // 옛 .notisw
+                            if who.contains(u) { who.removeAll { $0 == u } } else { who.append(u) }
+                        }
                     }.frame(minHeight: 56)
                 }
                 // 옛 .mrrow(gap 8 · 오른쪽 끝 · 위 10) [선택 해제] [이대로 그룹으로 저장]

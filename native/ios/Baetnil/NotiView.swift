@@ -543,3 +543,22 @@ struct NotiSw: View {
         .accessibilityAddTraits(on ? [.isSelected] : [])
     }
 }
+
+// 옛 input[type=checkbox] — 22×22 · accent-color #5FB894 · 어두운 화면은 color-scheme:dark
+struct OldCheck: View {
+    let on: Bool; let look: String
+    let tap: () -> Void
+    var body: some View {
+        Button(action: tap) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(on ? OldColor.of(0x5FB894, look) : (look == "light" ? Color.white : Color(white: 0.23)))
+                RoundedRectangle(cornerRadius: 4)
+                    .stroke(on ? Color.clear : (look == "light" ? Color(white: 0.46) : Color(white: 0.52)), lineWidth: 1)
+                if on { Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.white) }
+            }.frame(width: 22, height: 22).frame(minWidth: 44, minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? [.isSelected] : [])
+    }
+}

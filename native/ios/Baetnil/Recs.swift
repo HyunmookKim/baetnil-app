@@ -813,7 +813,8 @@ private struct FieldView: View {
         case .check:
             MrRowV(label: label, help: f.help, look: look) {
                 Spacer(minLength: 0)
-                Toggle("", isOn: Binding(get: { o.b(f.key) }, set: { set($0) })).labelsHidden().disabled(!edit)
+                if edit { OldCheck(on: o.b(f.key), look: look) { set(!o.b(f.key)) } }
+                else { Text(o.b(f.key) ? I18n.t("예") : "—").font(.bt(size: 15, weight: .bold)).foregroundStyle(th) }   // 옛 b.mrv
             } under: { note(look) }
         case .select:
             MrRowV(label: label, help: f.help, look: look) {

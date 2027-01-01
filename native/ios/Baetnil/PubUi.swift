@@ -175,14 +175,14 @@ struct TrkPubBox: View {
                         Text(I18n.t("항적 표시")).fontWeight(.bold)
                         Text(sub).font(.bt(size: 14)).foregroundStyle(grey).fixedSize(horizontal: false, vertical: true)
                     }.frame(maxWidth: .infinity, alignment: .leading)
-                    Toggle("", isOn: Binding(get: { on }, set: { _ in
+                    NotiSw(on: on, look: st.theme) {   // 옛 .notisw (trkPubToggle)
                         let cur = o
                         Task { @MainActor in
                             if !(await needEdit("항적 공개 여부를 변경합니다.")) { return }
                             let x = cur.with(["pubTrk": !on])
                             set(x); Trk.saveVoyage(x)      // 저장하면 공개 자료도 다시 올라간다 (옛 pushPublic)
                         }
-                    })).labelsHidden().disabled(st.locked).opacity(st.locked ? 0.45 : 1)   // 옛 body.locked .notisw[data-lkro]
+                    }.disabled(st.locked).opacity(st.locked ? 0.45 : 1)   // 옛 body.locked .notisw[data-lkro]
                 }
                 if on {
                     Text(I18n.t("배의 계류 위치는 공개되지 않습니다. 가림 반경은 메뉴 › 계류장 › 공개설정에서 변경할 수 있습니다."))

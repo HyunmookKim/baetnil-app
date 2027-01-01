@@ -151,13 +151,14 @@ fun TrkPubBox(o: JsonObject, set: (JsonObject) -> Unit) {
             Text(if (on) I18n.tsub("출발·도착 지점 반경 {n}해리를 가리고 {k}개 지점을 표시합니다", mapOf("n" to nmS, "k" to kept.toString()))
                  else t("공개 항해일지에 지나온 경로를 표시합니다"), fontSize = 14.sp, color = greyColor())
         }
-        Switch(on, {
+        Box(Modifier.alpha(if (locked) 0.45f else 1f)) { NotiSw(on) {   // 옛 .notisw (trkPubToggle) · 보기 전용 .45
+            if (locked) return@NotiSw
             ui.launch {
                 if (!needEdit("항적 공개 여부를 변경합니다.")) return@launch
                 val x = JsonObject(o + ("pubTrk" to JsonPrimitive(!on)))
                 set(x); kr.baetnil.app.Trk.saveVoyage(x)      // 저장하면 공개 자료도 다시 올라간다 (옛 pushPublic)
             }
-        }, enabled = !locked)
+        } }
     }
     if (on) Text(t("배의 계류 위치는 공개되지 않습니다. 가림 반경은 메뉴 › 계류장 › 공개설정에서 변경할 수 있습니다."),
         Modifier.fillMaxWidth().padding(top = 14.dp), fontSize = 12.5.sp, lineHeight = 21.25.sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrnone 왼쪽
