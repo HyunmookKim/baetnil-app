@@ -606,6 +606,8 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
         if (err != null) Text(err, Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = OldColor.of(0xE4756A, look))
         else if (f.hint.isNotEmpty() && (edit || f.type != FT.Check)) Text(t(f.hint), Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = tm)
     }
+    // 옛 수리 — 보기 전용이면 발견 · 완료 날짜 줄은 없고 상태 줄 .mrv2 에 붙는다
+    if (!edit && f.type == FT.Date && (f.key == "created" || f.key == "doneDate")) return
     when (f.type) {
         // 옛 리뷰 「가격 공개」 — .permb [공개] [나만 보기] · 보기 전용이면 b.mrv · 밑 .mrm(#7b8794) 안내
         FT.Check -> if (f.key == "pubPrice") MrRow(label, f.help, {
@@ -618,7 +620,7 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
                     PermB(t("나만 보기"), !o.b(f.key)) { set(JsonPrimitive(false)) }
                 }
                 Spacer(Modifier.weight(1f))
-            } else Text(t(if (o.b(f.key)) "공개" else "나만 보기"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xF1F7FC, look))
+            } else Text(t(if (o.b(f.key)) "공개" else "나만 보기"), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))
         } else MrRow(label, f.help, {
             if (err != null) Text(err, Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = OldColor.of(0xE4756A, look))
         }) {
@@ -627,9 +629,18 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
                 OldCheck(o.b(f.key)) { set(JsonPrimitive(!o.b(f.key))) }
                 if (f.hint.isNotEmpty()) Text(t(f.hint), Modifier.weight(1f).clickable { set(JsonPrimitive(!o.b(f.key))) }, fontSize = 13.sp, color = OldColor.of(0x7B8794, look))
                 else Spacer(Modifier.weight(1f))
-            } else Text(if (o.b(f.key)) t("예") else "—", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OldColor.of(0xF1F7FC, look))   // 옛 b.mrv
+            } else Text(if (o.b(f.key)) t("예") else "—", fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))   // 옛 b.mrv
         }
-        FT.Select -> {
+        FT.Select -> if (!edit && f.help == "status") {
+            // 옛 수리 보기 전용 — .st(고장 빨강 · 진행중 노랑 · 완료 흐림) + .mrv2 「발견 {d} · 완료 {d}」
+            val stv = o.s("status") ?: "open"
+            MrRow(label, f.help) {
+                Text(t(f.opts.firstOrNull { it.first == stv }?.second ?: "고장"), fontSize = 12.5.sp, fontWeight = if (stv == "open") FontWeight.SemiBold else FontWeight.Medium,
+                    color = OldColor.of(if (stv == "open") 0xE4756A else if (stv == "progress") 0xD9AE63 else 0x6B8298, look))
+                Text(t("발견") + " " + (o.s("created")?.ifEmpty { null } ?: "—") + (o.s("doneDate")?.ifEmpty { null }?.let { " · " + t("완료") + " " + it } ?: ""),
+                    Modifier.weight(1f), fontSize = 12.sp, color = tm)
+            }
+        } else {
             var open by remember { mutableStateOf(false) }
             MrRow(label, f.help, { note() }) {
                 Box(Modifier.weight(1f)) {

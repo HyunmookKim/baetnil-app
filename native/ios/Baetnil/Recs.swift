@@ -810,6 +810,22 @@ private struct FieldView: View {
         let look = Store.shared.theme
         let th = OldColor.of(0xF1F7FC, look), tm = OldColor.of(0x8AA0B4, look)
         switch f.type {
+        case .date where !edit && (f.key == "created" || f.key == "doneDate"):
+            EmptyView()   // 옛 수리 — 보기 전용이면 발견 · 완료 날짜 줄은 없고 상태 줄 .mrv2 에 붙는다
+        case .select where !edit && f.help == "status":
+            // 옛 수리 보기 전용 — .st(고장 빨강 · 진행중 노랑 · 완료 흐림) + .mrv2 「발견 {d} · 완료 {d}」
+            let stv = o.s("status") ?? "open"
+            let cd: String = (o.s("created") ?? "").isEmpty ? "—" : o.s("created")!
+            let dd: String = o.s("doneDate") ?? ""
+            let dtail: String = dd.isEmpty ? "" : " · " + I18n.t("완료") + " " + dd
+            let mrv2: String = I18n.t("발견") + " " + cd + dtail
+            MrRowV(label: label, help: f.help, look: look) {
+                Text(I18n.t(f.opts.first(where: { $0.0 == stv })?.1 ?? "고장"))
+                    .font(.bt(size: 12.5, weight: stv == "open" ? .semibold : .medium)).kerning(0.01 * 12.5)
+                    .foregroundStyle(OldColor.of(stv == "open" ? 0xE4756A : stv == "progress" ? 0xD9AE63 : 0x6B8298, look))
+                Text(mrv2).font(.bt(size: 12)).foregroundStyle(tm)
+                Spacer(minLength: 0)
+            } under: { EmptyView() }
         case .check where f.key == "pubPrice":
             // 옛 리뷰 「가격 공개」 — .permb [공개] [나만 보기] · 보기 전용이면 b.mrv · 밑 .mrm(#7b8794) 안내
             MrRowV(label: label, help: f.help, look: look) {
@@ -819,7 +835,7 @@ private struct FieldView: View {
                         LvButton(label: I18n.t("나만 보기"), on: !o.b(f.key)) { set(false) }
                     }
                     Spacer(minLength: 0)
-                } else { Text(I18n.t(o.b(f.key) ? "공개" : "나만 보기")).font(.bt(size: 15, weight: .bold)).foregroundStyle(th) }
+                } else { Text(I18n.t(o.b(f.key) ? "공개" : "나만 보기")).font(.bt(size: 15)).foregroundStyle(th) }
             } under: {
                 if let err { Text(err).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xE4756A, look)).padding(.leading, 15) }
                 else if !f.hint.isEmpty { Text(I18n.t(f.hint)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, look)).padding(.leading, 15).fixedSize(horizontal: false, vertical: true) }
@@ -834,7 +850,7 @@ private struct FieldView: View {
                             .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                             .contentShape(Rectangle()).onTapGesture { set(!o.b(f.key)) }   // 옛 label — 글을 눌러도 켜진다
                     } else { Spacer(minLength: 0) }
-                } } else { Text(o.b(f.key) ? I18n.t("예") : "—").font(.bt(size: 15, weight: .bold)).foregroundStyle(th) }   // 옛 b.mrv
+                } } else { Text(o.b(f.key) ? I18n.t("예") : "—").font(.bt(size: 15)).foregroundStyle(th) }   // 옛 b.mrv
             } under: {
                 if let err { Text(err).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xE4756A, look)).padding(.leading, 15) }
             }
