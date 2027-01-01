@@ -607,11 +607,9 @@ private fun AdminFeat() {
     Feat.FEATURES.forEach { f ->
         val on = f.k !in off
         // 옛 adminFeat — .permrow · .permname · .permsub · .permb
-        Box(Modifier.padding(horizontal = 12.dp)) {
-            PermRow(t(f.name), t(f.why)) {
-                PermB(t("잠금"), !on) { setFeat(f.k, false) }
-                PermB(t("열림"), on) { setFeat(f.k, true) }
-            }
+        PermRow(t(f.name), t(f.why)) {   // 옛 .permrow 좌우 12 는 PermRow 안에
+            PermB(t("잠금"), !on) { setFeat(f.k, false) }
+            PermB(t("열림"), on) { setFeat(f.k, true) }
         }
     }
 }

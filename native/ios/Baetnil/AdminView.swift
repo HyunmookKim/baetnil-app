@@ -790,7 +790,7 @@ private struct AdminFeat: View {
                 PermRow(name: I18n.t(f.name), sub: I18n.t(f.why)) {
                     LvButton(label: I18n.t("잠금"), on: !on) { setFeat(f.k, false) }
                     LvButton(label: I18n.t("열림"), on: on) { setFeat(f.k, true) }
-                }.padding(.horizontal, 12)
+                }   // 옛 .permrow 좌우 12 는 PermRow 안에
             }
         }
     }

@@ -239,7 +239,7 @@ struct PublishScreen: View {
         let shown = Pub.isPublic(b)
         let head = shown ? "<b>" + I18n.t("지금 공개 중입니다.") + "</b> " + I18n.t("배 이름과 선종은 항상 함께 보입니다.")
             : "<b>" + I18n.t("지금은 비공개입니다.") + "</b> " + (Pub.listedOff(b) ? "" : I18n.t("하나라도 켜면 배 둘러보기에 표시됩니다."))
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 0) {
             // 맨 위 — 배 둘러보기에 표시 (옛 4.x listed)
             OnOffRow(name: I18n.t("배 둘러보기에 표시"),
                      sub: I18n.t(shown ? "지금 커뮤니티 › 배 둘러보기에 이 배가 보입니다."
@@ -247,8 +247,7 @@ struct PublishScreen: View {
                      on: shown, edit: edit, master: true) { on in if PubUi.need(b) { st.saveBoat(Pub.setListed(b, on)) } }
             Text(Rich.safe(head + "<br>" + I18n.t("물품 위치, 좌표, 회비, 개인 메모는 <b>켜도 공개되지 않습니다.</b>")))
                 .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)   // 옛 .mrnone 왼쪽
-            Divider()
+                .padding(.top, 26)   // 옛 .mrnone 왼쪽(위 26) — 바로 밑은 .permrow 들, 사이에 선 없음
             ForEach(Pub.KEYS, id: \.k) { k in
                 if k.k == "spec" { SpecRow(b: b, name: k.name, edit: edit, grey: grey) }
                 else {
@@ -260,7 +259,6 @@ struct PublishScreen: View {
             }
             // 옛 앱 trkHideRows — 항해일지를 켰을 때만
             if Pub.pubOn(b, "voyage") {
-                Divider()
                 TrkHideRows(b: b, edit: edit, grey: grey)
             }
             // 옛 openPublish 맨 아래 — 「소개 페이지 작성」 (옛 openIntro — 쓸 권한이 없으면 열지 않고 말해 준다)
@@ -272,7 +270,7 @@ struct PublishScreen: View {
                 Spacer()
             }.padding(.vertical, 14)
             Spacer(minLength: 40)
-        }.padding(16)
+        }.padding(.horizontal, 20).padding(.top, 14)   // 옛 #mrPanel 안 여백 14px 20px
     }
 }
 
@@ -304,8 +302,11 @@ private struct TrkHideRows: View {
         let cur = Pub.trkHideNm(b)
         let lk = Store.shared.theme
         // 옛 trkHideRows — .notilbl 「항적 숨기기」 · .optrow.lkro 「가림 반경」 + .optb · .mrnone 설명
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 0) {
+            // 옛 .notilbl{12px 600 #7b8794; 14px 12px 2px}
             Text(I18n.t("항적 숨기기")).font(.bt(size: 12, weight: .semibold)).foregroundStyle(OldColor.of(0x7B8794, lk))
+                .padding(.top, 14).padding(.horizontal, 12).padding(.bottom, 2)
+            // 옛 .mrrow.optrow{margin 7 0 · padding 2 0 10 · gap 6}
             HStack(alignment: .top, spacing: 6) {
                 Text(I18n.t("가림 반경")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, lk)).frame(width: 74, alignment: .leading).padding(.top, 10)
                 FlowWrap(sp: 6) {
@@ -318,9 +319,10 @@ private struct TrkHideRows: View {
                         }
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
-            }
+            }.padding(.top, 9).padding(.bottom, 17)
             Text(I18n.t("항적을 켠 항해는 출발·도착 지점에서 이 반경 안의 항적을 잘라내고 표시합니다. 배의 계류 위치를 가리기 위한 것입니다."))
                 .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, lk)).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 26)   // 옛 .mrnone 왼쪽 (위 26)
         }
     }
 }
@@ -358,9 +360,13 @@ struct PermRow<B: View>: View {
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 4) { btns() }
-            }.padding(.vertical, 9)
+            }.padding(.horizontal, master ? 15 : 12).padding(.vertical, master ? 14 : 9)   // 옛 .permrow{9 12} · .pubmaster{14 15}
             Rectangle().fill(OldColor.of(0x12283E, lk)).frame(height: 1)
         }
+        // 옛 .pubmaster{바탕 rgba(156,198,232,.08) · 모서리 14 · 위 6 아래 4}
+        .background(master ? RoundedRectangle(cornerRadius: 14).fill(OldColor.of(0x9CC6E8, 0.08, lk)) : nil)
+        .clipShape(RoundedRectangle(cornerRadius: master ? 14 : 0))
+        .padding(.top, master ? 6 : 0).padding(.bottom, master ? 4 : 0)
     }
 }
 

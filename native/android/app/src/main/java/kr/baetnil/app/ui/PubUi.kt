@@ -216,7 +216,7 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
         if (b == null) return@Column
         val grey = greyColor()
         fun need(): Boolean { if (!Perm.can(b, "publish", "write")) { Say.tell(t("공개 설정을 바꿀 권한이 없습니다")); return false }; return true }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 16.dp)) {   // 옛 #mrPanel 14px 20px · 줄 사이 없음
             val shown = Pub.isPublic(b)
             // 맨 위 — 배 둘러보기에 표시 (옛 4.x listed)
             OnOffRow(t("배 둘러보기에 표시"), t(if (shown) "지금 커뮤니티 › 배 둘러보기에 이 배가 보입니다."
@@ -228,7 +228,6 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
                 else "<b>" + t("지금은 비공개입니다.") + "</b> " + (if (listedOff) "" else t("하나라도 켜면 배 둘러보기에 표시됩니다."))
             Text(Rich.safe(head + "<br>" + t("물품 위치, 좌표, 회비, 개인 메모는 <b>켜도 공개되지 않습니다.</b>")),
                 Modifier.padding(top = 26.dp), fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))   /* 옛 .mrnone 왼쪽 */
-            HorizontalDivider()
             Pub.KEYS.forEach { k ->
                 if (k.k == "spec") {
                     // 옛 — 제원도 .permrow, 오른쪽 .permbtns 에 세 단계 .permb
@@ -248,12 +247,11 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
             }
             // 옛 앱 trkHideRows — 항해일지를 켰을 때만
             if (Pub.pubOn(b, "voyage")) {
-                HorizontalDivider()
                 // 옛 trkHideRows — .notilbl 「항적 숨기기」 · .optrow.lkro 「가림 반경」 + .optb · .mrnone 설명
                 val tlk = lookOf(Store.theme.value)
-                Text(t("항적 숨기기"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x7B8794, tlk))
+                Text(t("항적 숨기기"), Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0x7B8794, tlk))   // 옛 .notilbl
                 val cur = Pub.trkHideNm(b)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.padding(top = 9.dp, bottom = 17.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {   // 옛 .mrrow.optrow margin 7 0 · padding 2 0 10
                     Text(t("가림 반경"), Modifier.width(74.dp).padding(top = 10.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, tlk))
                     FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Pub.TRK_HIDE.forEach { v ->
@@ -264,7 +262,7 @@ fun PublishScreen(boatId: String, onClose: () -> Unit) {
                     }
                 }
                 Text(t("항적을 켠 항해는 출발·도착 지점에서 이 반경 안의 항적을 잘라내고 표시합니다. 배의 계류 위치를 가리기 위한 것입니다."),
-                    fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, tlk))
+                    Modifier.padding(top = 26.dp), fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, tlk))   // 옛 .mrnone 왼쪽
             }
             // 옛 openPublish 맨 아래 — 「소개 페이지 작성」 (옛 openIntro — 쓸 권한이 없으면 열지 않고 말해 준다)
             Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center) {
@@ -292,8 +290,10 @@ private fun OnOffRow(name: String, sub: String, on: Boolean, edit: Boolean, mast
 @Composable
 fun PermRow(name: String, sub: String, master: Boolean = false, btns: @Composable RowScope.() -> Unit) {
     val look = lookOf(Store.theme.collectAsState().value)
-    Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 옛 .pubmaster{바탕 rgba(156,198,232,.08) · 모서리 14 · 14px 15px · 위 6 아래 4}
+    val mm = if (master) Modifier.padding(top = 6.dp, bottom = 4.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).background(OldColor.of(0x9CC6E8, 0.08, look)) else Modifier
+    Column(Modifier.fillMaxWidth().then(mm)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = if (master) 15.dp else 12.dp, vertical = if (master) 14.dp else 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(name, fontSize = if (master) 16.sp else 13.5.sp, fontWeight = if (master) FontWeight.ExtraBold else FontWeight.Normal, color = OldColor.of(0xDFE8F2, look))
                 if (sub.isNotEmpty()) Text(sub, Modifier.padding(top = 2.dp), fontSize = 11.5.sp, color = OldColor.of(0x93AABD, look))
