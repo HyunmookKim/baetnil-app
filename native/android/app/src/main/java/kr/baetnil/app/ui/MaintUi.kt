@@ -32,7 +32,7 @@ fun MaintLast(o: JsonObject) {
     val hrsOn = (Logic.pf(o, "hrs") ?: 0.0) > 0
     val used = remember(o, vr) { if (hrsOn) Logic.mHoursUsed(o, vr) else null }
     val left = remember(o, vr) { Logic.mHourLeft(o, vr) }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {   // 옛 칸 안쪽 15
         // 옛 mLastRow — .mrv2(12px var(--tm)) 「가동시간 n시간」 · .st(12.5 · 500, 지남 600) ok/none var(--td) · soon var(--yel) · late var(--red)
         val lk = lookOf(Store.theme.collectAsState().value)
         if (used != null) Text(t("가동시간") + " " + numU(used, t("시간")), fontSize = 12.sp, color = OldColor.of(0x8AA0B4, lk))
@@ -45,11 +45,10 @@ fun MaintLast(o: JsonObject) {
         if (hrsOn && left != null) add(if (left < 0) I18n.tsub("{n}시간 지남", mapOf("n" to Logic.n1(-left)))
             else I18n.tsub("{n}시간 남음", mapOf("n" to Logic.n1(left))))
     }
-    if (next.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
-        // 옛 .mrlbl 「다음」 · b.mrv(450)
+    // 옛 「다음」 은 제 .mrrow 한 줄(칸 바탕 · .mrlbl 58) · b.mrv(450)
+    if (next.isNotEmpty()) MrRow(t("다음")) {
         val lk = lookOf(Store.theme.collectAsState().value)
-        Text(t("다음"), Modifier.width(80.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.12 * 10.5).sp, color = OldColor.of(0x8398AC, lk))
-        Text(next.joinToString(" · "), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lk))
+        Text(next.joinToString(" · "), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lk))
     }
 }
 
@@ -57,7 +56,7 @@ fun MaintLast(o: JsonObject) {
 @Composable
 fun MaintFoot(o: JsonObject) {
     val h = o.arr("history").mapNotNull { (it as? JsonObject)?.s("date") }
-    if (h.isNotEmpty()) Text(t("이력") + ": " + h.joinToString(" · "), Modifier.padding(vertical = 4.dp), fontSize = 11.sp,
+    if (h.isNotEmpty()) Text(t("이력") + ": " + h.joinToString(" · "), Modifier.padding(vertical = 4.dp, horizontal = 15.dp), fontSize = 11.sp,   /* #mrPanel.full .mhist{padding:0 15px} */
         color = OldColor.of(0x8AA0B4, lookOf(Store.theme.collectAsState().value)))   // 옛 .mhist{11px · var(--tm) · 위아래 4}
 }
 

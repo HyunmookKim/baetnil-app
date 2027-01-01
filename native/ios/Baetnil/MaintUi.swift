@@ -32,13 +32,12 @@ struct MaintLast: View {
                 Spacer()
                 Text(s.text).font(.bt(size: 12.5, weight: s.k == "late" ? .semibold : .medium)).kerning(0.01 * 12.5).lineLimit(1)
                     .foregroundStyle(s.k == "late" ? sem.red : s.k == "soon" ? sem.amber : OldColor.of(0x6B8298, look))
-            }
+            }.padding(.horizontal, 15)   // 옛 칸 안쪽 15
             if !next.isEmpty {
-                HStack {
-                    // 옛 .mrlbl 「다음」 · b.mrv(450)
-                    Text(I18n.t("다음")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, Store.shared.theme)).frame(width: 80, alignment: .leading)
+                // 옛 「다음」 은 제 .mrrow 한 줄(칸 바탕 · .mrlbl 58) · b.mrv(450)
+                MrRowV(label: I18n.t("다음"), look: Store.shared.theme) {
                     Text(next.joined(separator: " · ")).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, Store.shared.theme)).frame(maxWidth: .infinity, alignment: .leading)
-                }
+                } under: { EmptyView() }
             }
         }
     }
@@ -50,7 +49,7 @@ struct MaintFoot: View {
     let o: J
     var body: some View {
         let h = o.arr("history").compactMap { ($0 as? [String: Any]).map { J(o: $0) }?.s("date") }
-        if !h.isEmpty { Text(I18n.t("이력") + ": " + h.joined(separator: " · ")).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme)).padding(.vertical, 4) }   // 옛 .mhist{11px · var(--tm) · 위아래 4}
+        if !h.isEmpty { Text(I18n.t("이력") + ": " + h.joined(separator: " · ")).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme)).padding(.vertical, 4).padding(.horizontal, 15) }   // #mrPanel.full .mhist{padding:0 15px} · 옛 .mhist{11px · var(--tm) · 위아래 4}
     }
 }
 
