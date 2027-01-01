@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.*
@@ -212,5 +213,7 @@ private fun PerPick(r: VoyPer.R?, onDone: (String?, String?) -> Unit) {
 // 옛 .vsec — 「예정된 항해」 · 「지난 항해」
 @Composable
 fun VoySec(s: String) {
-    Text(t(s), Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = LocalSem.current.muted)
+    // 옛 .vsec{padding 14 20 4 · var(--tm) · 12.5px · .02em}
+    Text(t(s), Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 4.dp), fontSize = 12.5.sp, letterSpacing = 0.02.em,
+        color = OldColor.of(0x8AA0B4, lookOf(Store.theme.collectAsState().value)))
 }

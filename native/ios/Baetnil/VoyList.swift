@@ -208,7 +208,9 @@ struct VoyPerPick: View {
 struct VoySec: View {
     let s: String
     var body: some View {
-        Text(I18n.t(s)).font(.bt(size: 13, weight: .bold)).foregroundStyle(Sem.cur.muted).padding(.top, 8)
+        // 옛 .vsec{padding 14 20 4 · var(--tm) · 12.5px · .02em}
+        Text(I18n.t(s)).font(.bt(size: 12.5)).kerning(0.02 * 12.5).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme))
+            .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 4)
     }
 }
 
