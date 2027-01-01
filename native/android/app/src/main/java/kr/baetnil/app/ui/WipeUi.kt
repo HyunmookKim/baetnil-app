@@ -110,14 +110,16 @@ fun WipeScreen(onClose: () -> Unit, onSignOut: () -> Unit) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { MiniBtn(t("새로고침"), big = true) { restart() }   /* 옛 .mrbtn.big */ }
                 }
                 else -> {
+                    // 옛 .mrnone(text-align:left) — 12.5px #7C93A8 · 위 26 · 줄 1.7
                     Text(Rich.safe(wEsc(t("삭제하면")) + " <b>" + wEsc(t("되돌릴 수 없습니다.")) + "</b> " +
-                        wEsc(t("먼저 파일로 저장해 두시길 권합니다.")), MaterialTheme.colorScheme.onSurface))
+                        wEsc(t("먼저 파일로 저장해 두시길 권합니다.")), OldColor.of(0x7C93A8, lookOf(Store.theme.value))), Modifier.padding(top = 26.dp),
+                        fontSize = 12.5.sp, lineHeight = (12.5 * 1.7).sp, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))
                     // 옛 openWipe — <button class="mrbtn big" onclick="backupData()">파일로 먼저 저장하기</button> (가운데)
                     Box(Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 12.dp), contentAlignment = Alignment.Center) {
                         MiniBtn(t("파일로 먼저 저장하기"), big = true) { scope.launch { backupData() } }
                     }
                     Text(t("삭제되는 항목"), Modifier.padding(top = 14.dp, bottom = 2.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.em,
-                        color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))   /* 옛 #mrPanel.full .mrsecthead */
+                        color = OldColor.of(0x8398AC, lookOf(Store.theme.value)))   /* 옛 마지막 #mrPanel.full .mrsecthead #8398AC */
                     Line(t("내 배"), if (mine.isNotEmpty()) mine.joinToString(", ") { it.s("name") ?: "" } else t("없음"),
                         I18n.tsub("{n}척", mapOf("n" to mine.size)))
                     Line(t("배 기록"), t("물품·정비·수리·항해일지·서류·도면·게시판"))
@@ -132,7 +134,7 @@ fun WipeScreen(onClose: () -> Unit, onSignOut: () -> Unit) {
                         Text(t("그 배의 기록은 삭제되지 않습니다. 다만 명부에 이름이 남을 수 있으니, 먼저 그 배의 선주에게 내보내 달라고 요청하시는 것이 좋습니다."), color = OldColor.of(0x7C93A8, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, lineHeight = 21.25.sp)
                     }
                     Text(t("남는 것"), Modifier.padding(top = 14.dp, bottom = 2.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.em,
-                        color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))   /* 옛 #mrPanel.full .mrsecthead */
+                        color = OldColor.of(0x8398AC, lookOf(Store.theme.value)))   /* 옛 마지막 #mrPanel.full .mrsecthead #8398AC */
                     Line(t("커뮤니티 글·댓글"), t("글쓴이는 「탈퇴한 회원」으로 보입니다"),
                         if (cntFail) t("계산 불가") else cnt?.let { I18n.tsub("글 {a}개 · 댓글 {b}개", mapOf("a" to it.keep, "b" to it.cmt)) } ?: t("집계 중…"))
                     Text(t("탈퇴해도 커뮤니티에 쓴 글과 댓글은 삭제되지 않습니다. 삭제하고 싶은 글·댓글은 탈퇴하기 전에 직접 삭제해 주세요."), fontSize = 12.5.sp, lineHeight = 1.7.em, color = OldColor.of(0x7C93A8, lookOf(Store.theme.value)))   /* 옛 .mrnone 왼쪽 */

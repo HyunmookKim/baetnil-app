@@ -97,12 +97,13 @@ struct WipeView: View {
                     Button(I18n.t("새로고침")) { if stt == "done" { stt = "gone"; restart() } }
                         .buttonStyle(MiniStyle(big: true)).frame(maxWidth: .infinity)   // 옛 .mrbtn.big
                 default:
-                    Text(Rich.safe(esc(I18n.t("삭제하면")) + " <b>" + esc(I18n.t("되돌릴 수 없습니다.")) + "</b> " + esc(I18n.t("먼저 파일로 저장해 두시길 권합니다.")), Sem.cur.text))
-                        .foregroundStyle(Sem.cur.text)
+                    // 옛 .mrnone(text-align:left) — 12.5px #7C93A8 · 위 26 · 줄 1.7
+                    Text(Rich.safe(esc(I18n.t("삭제하면")) + " <b>" + esc(I18n.t("되돌릴 수 없습니다.")) + "</b> " + esc(I18n.t("먼저 파일로 저장해 두시길 권합니다.")), OldColor.of(0x7C93A8, Store.shared.theme)))
+                        .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).padding(.top, 26)
                     // 옛 openWipe — <button class="mrbtn big" onclick="backupData()">파일로 먼저 저장하기</button> (가운데)
                     Button { backupData() } label: { Text(I18n.t("파일로 먼저 저장하기")) }
                         .buttonStyle(MiniStyle(big: true)).frame(maxWidth: .infinity).padding(.vertical, 10).padding(.horizontal, 12)
-                    Text(I18n.t("삭제되는 항목")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).padding(.top, 14)   // 옛 .mrsecthead
+                    Text(I18n.t("삭제되는 항목")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x8398AC, Store.shared.theme)).padding(.top, 14)   // 옛 .mrsecthead
                     line(I18n.t("내 배"), mine.isEmpty ? I18n.t("없음") : mine.map { $0.s("name") ?? "" }.joined(separator: ", "), I18n.tsub("{n}척", ["n": mine.count]))
                     line(I18n.t("배 기록"), I18n.t("물품·정비·수리·항해일지·서류·도면·게시판"))
                     line(I18n.t("커뮤니티"), I18n.t("내가 올린 정박지·중고 장터"),
@@ -116,7 +117,7 @@ struct WipeView: View {
                         Text(I18n.t("그 배의 기록은 삭제되지 않습니다. 다만 명부에 이름이 남을 수 있으니, 먼저 그 배의 선주에게 내보내 달라고 요청하시는 것이 좋습니다."))
                             .font(.bt(size: 12.5)).lineSpacing(4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))
                     }
-                    Text(I18n.t("남는 것")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme)).padding(.top, 14)   // 옛 .mrsecthead
+                    Text(I18n.t("남는 것")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x8398AC, Store.shared.theme)).padding(.top, 14)   // 옛 .mrsecthead
                     line(I18n.t("커뮤니티 글·댓글"), I18n.t("글쓴이는 「탈퇴한 회원」으로 보입니다"),
                          cntFail ? I18n.t("계산 불가") : cnt.map { I18n.tsub("글 {a}개 · 댓글 {b}개", ["a": $0.keep, "b": $0.cmt]) } ?? I18n.t("집계 중…"))
                     Text(I18n.t("탈퇴해도 커뮤니티에 쓴 글과 댓글은 삭제되지 않습니다. 삭제하고 싶은 글·댓글은 탈퇴하기 전에 직접 삭제해 주세요.")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
