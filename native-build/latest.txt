@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #396
+워크플로: 새 앱 빌드 (native-build) #397
 결과: success
-커밋: 69a7730 새 앱 빌드
-시작: 2027-01-01T01:35:01Z · 끝: 2027-01-01T01:53:12Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53070014000
+커밋: 69a7730 두 앱 기록 창 체크 칸: 만탱크는 옛대로 같은 줄 안내(13px #7b8794)·글 눌러도 켜짐, 리뷰 가격 공개는 옛 .…
+시작: 2027-01-01T01:54:20Z · 끝: 2027-01-01T02:13:24Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53072164628
 
 ── 작업: android → success
   1. Set up job → success
