@@ -302,7 +302,9 @@ struct RecSecHead: View {
             Spacer()
             Text(String(sec.n)).font(.bt(size: 10.5)).foregroundStyle(tm)
         }
-        .padding(.top, 24).padding(.bottom, 1)
+        .padding(.horizontal, 2).padding(.top, 24).padding(.bottom, 9)   // 옛 .ghead{padding 0 2 9}
+        .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0xFFFFFF, 0.055, look)).frame(height: 1) }   // 옛 .ghead 아랫줄 rgba(255,255,255,.055)
+        .padding(.bottom, 2)
         .contentShape(Rectangle())
         .onTapGesture { sec.tap?() }
     }
