@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #807
+워크플로: iOS build check (ios-check) #808
 결과: cancelled
-커밋: 69a7730 두 앱 기록 창 체크 칸: 만탱크는 옛대로 같은 줄 안내(13px #7b8794)·글 눌러도 켜짐, 리뷰 가격 공개는 옛 .…
-시작: 2027-01-01T01:54:20Z · 끝: 2027-01-01T01:55:07Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53072164684
+커밋: 021bdd5 두 앱 기록 창 보기 전용 글 칸을 옛 b.mrv 대로 — 값 15/450, 비면 —, 점검 이름 (이름 없음) · 수리 내…
+시작: 2027-01-01T02:21:16Z · 끝: 2027-01-01T02:22:04Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53075168657
 
 ── 작업: build → cancelled
   1. Set up job → success
