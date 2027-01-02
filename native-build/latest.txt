@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #405
+워크플로: 새 앱 빌드 (native-build) #406
 결과: success
-커밋: 733f2c5 새 앱 빌드
-시작: 2027-01-02T07:54:36Z · 끝: 2027-01-02T08:13:10Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53268855851
+커밋: 733f2c5 두 앱 중간 기록 고치는 칸을 옛 .mrrow 세 줄로(시각 hmField · 종류 · 내용 · 엔진 .engb 40)
+시작: 2027-01-02T08:14:30Z · 끝: 2027-01-02T08:26:50Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53270860785
 
 ── 작업: android → success
   1. Set up job → success
