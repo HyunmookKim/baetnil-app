@@ -502,10 +502,16 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         MrPhotoRow(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
                         if (pinHere) PinRow(k.kind, o, !locked, { x -> o = x }) { leave() }
                     }
-                    if (!locked) k.acts(o).forEach { (label, fn) -> OkButton({   // 옛 .mrrow.edt > .mrbtn.ok 「완료 처리」
-                        val q = k.actAsk?.invoke(o, label)
-                        if (q == null) o = fn(o) else actScope.launch { if (Say.ask(q, ok = t(label))) o = fn(o) }
-                    }, Modifier.padding(vertical = 8.dp)) { Text(t(label)) } }
+                    // 옛 .mrrow.edt > .mrbtn.ok 「완료 처리」 · .mrbtn 「아직 가동 중입니다」
+                    if (!locked) k.acts(o).forEach { (label, fn) ->
+                        val go = {
+                            val q = k.actAsk?.invoke(o, label)
+                            if (q == null) o = fn(o) else actScope.launch { if (Say.ask(q, ok = t(label))) o = fn(o) }
+                            Unit
+                        }
+                        if (label == "완료 처리") OkButton(go, Modifier.padding(vertical = 8.dp)) { Text(t(label)) }
+                        else PlainButton(go, Modifier.padding(vertical = 8.dp)) { Text(t(label)) }
+                    }
                     k.foot?.invoke(o, !locked) { x -> o = x }
                     Spacer(Modifier.height(40.dp))
                 }

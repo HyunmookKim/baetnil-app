@@ -549,12 +549,12 @@ struct RecEditView: View {
                     MrPhotoRow(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
                     if pinHere { PinRow(type: k.kind, o: o, edit: !locked, set: { x in o = x }) { leave() } }
                 }
-                if !locked { ForEach(Array(k.acts(o).enumerated()), id: \.offset) { _, a in Button(I18n.t(a.0)) {
+                if !locked { ForEach(Array(k.acts(o).enumerated()), id: \.offset) { _, a in ActBtn(label: I18n.t(a.0), ok: a.0 == "완료 처리") {
                     if let q = k.actAsk?(o, a.0) {
                         let fn = a.1, label = I18n.t(a.0)
                         Task { @MainActor in if await Say.ask(q, ok: label) { o = fn(o) } }
                     } else { o = a.1(o) }
-                }.buttonStyle(.ok)   // 옛 .mrrow.edt > .mrbtn.ok 「완료 처리」 — 바탕 없는 줄(위아래 2 · 사이 6)
+                }   // 옛 .mrrow.edt > .mrbtn.ok 「완료 처리」 · .mrbtn 「아직 가동 중입니다」 — 바탕 없는 줄(위아래 2 · 사이 6)
                 .listRowBackground(Color.clear).listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0)) } }
                 if let foot = k.foot, k.kind != "gear" { foot(o, !locked) { x in o = x } }
@@ -1115,5 +1115,13 @@ struct RecDate: View {
         }
         .frame(minWidth: 142, minHeight: 44, alignment: .leading)
         .contentShape(Rectangle())
+    }
+}
+
+// 기록 창 맨 아래 할 일 단추 — 옛 .mrbtn.ok(완료 처리) · .mrbtn(그 밖)
+private struct ActBtn: View {
+    let label: String; let ok: Bool; let go: () -> Void
+    var body: some View {
+        if ok { Button(label, action: go).buttonStyle(.ok) } else { Button(label, action: go).buttonStyle(.mr) }
     }
 }
