@@ -202,6 +202,7 @@ struct BoatInfo: View {
     var onNew: () -> Void = {}
     var onJoin: () -> Void = {}
     @ObservedObject private var st = Store.shared
+    @Environment(\.dismiss) private var dismiss      // 옛 「배 목록 ▾」 — 계류장(배 목록)으로 돌아간다
     @State private var pick = false
     @State private var pub = false
     @State private var crew: String? = nil
@@ -214,12 +215,10 @@ struct BoatInfo: View {
                     VStack(alignment: .leading, spacing: 12) {
                         // 옛 앱 BOAT_TABS2 — 회원명부 · 등급 설정 · 참여신청 · 공개설정
                         // 옛 boatHead — 기본정보 · 제원 · … (제원은 그 배의 칸 편집기, SpecView.swift)
-                        HStack(spacing: 8) {
-                            // 옛 boatHead .bsubs .tab — 기본정보(지금 화면) · 제원 · 배 소개
-                            Button(I18n.t("제원")) { crew = "spec" }.buttonStyle(OldTab(on: false, look: Store.shared.theme))
-                            Button(I18n.t("배 소개")) { crew = "intro" }.buttonStyle(OldTab(on: false, look: Store.shared.theme))
-                        }
-                        CrewTabs(b: b) { crew = $0 }
+                        // 옛 boatHead .bsubs — [배 목록 ▾](.fleetc) · 기본정보(지금 화면 .on) · 제원 · 배 소개 · 회원명부 … 한 묶음
+                        CrewTabs(b: b, head: [("fleet", "배 목록"), ("info", "기본정보"), ("spec", "제원"), ("intro", "배 소개")], cur: "info") { k in
+                            if k == "fleet" { dismiss() } else if k != "info" { crew = k }
+                        }.padding(.horizontal, -6)   // 옛 .bsubs 안쪽 10 = 바깥 16 - 6
                         BoatText(b: b, key: "name", label: "이름", ph: "예: 여수 Sunshine", locked: locked) { field(b, "name", $0) }
                         if locked { RoRow(label: I18n.t("종류"), v: I18n.t(Store.BOAT_TYPES.first { $0.0 == b.s("type") }?.1 ?? "")) }
                         else { TypePick(type: b.s("type") ?? "other", enabled: true) { v in field(b, "type", v); BoatType.changed(b.s("type"), v, maintL.rows) } }

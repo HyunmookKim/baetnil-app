@@ -26,6 +26,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -226,12 +227,13 @@ fun BoatInfo(boatId: String, onNew: () -> Unit = {}, onJoin: () -> Unit = {}, on
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // 옛 boatHead — 기본정보 · 제원 · … (제원은 그 배의 칸 편집기, SpecUi.kt)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // 옛 boatHead .bsubs .tab — 기본정보(지금 화면) · 제원 · 배 소개
-                OldFilter(false, { crew = "spec" }, { Text(t("제원")) })
-                OldFilter(false, { crew = "intro" }, { Text(t("배 소개")) })
+            // 옛 boatHead .bsubs — [배 목록 ▾](.fleetc) · 기본정보(지금 화면 .on) · 제원 · 배 소개 · 회원명부 … 한 묶음
+            Box(Modifier.layout { m, c ->   // 옛 .bsubs 안쪽 10 = 바깥 16 - 6
+                val p = m.measure(c.copy(maxWidth = c.maxWidth + 12.dp.roundToPx())); layout(c.maxWidth, p.height) { p.place(-6.dp.roundToPx(), 0) } }) {
+                CrewTabs(b, head = listOf("fleet" to "배 목록", "info" to "기본정보", "spec" to "제원", "intro" to "배 소개"), cur = "info") { k ->
+                    if (k == "fleet") onClose() else if (k != "info") crew = k
+                }
             }
-            CrewTabs(b) { crew = it }
             BoatText(b, "name", "이름", "예: 여수 Sunshine", locked) { field("name", JsonPrimitive(it)) }
             if (locked) RoRow(t("종류"), t(Store.BOAT_TYPES[b.s("type")] ?: ""))
             else TypePick(b.s("type") ?: "other", true) { val was = b.s("type"); field("type", JsonPrimitive(it)); BoatType.changed(was, it, maintAll) }

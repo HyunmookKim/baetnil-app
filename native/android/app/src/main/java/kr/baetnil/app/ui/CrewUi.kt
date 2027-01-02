@@ -6,6 +6,7 @@ import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -40,22 +41,48 @@ val CREW_TABS = listOf(Triple("roster", "회원명부", "roster"), Triple("ranks
     Triple("board", "게시판", "board"), Triple("tasks", "할일", ""), Triple("joins", "참여신청", "members"), Triple("publish", "공개설정", "publish"))
 
 @Composable
-fun CrewTabs(b: JsonObject, onOpen: (String) -> Unit) {
+@OptIn(ExperimentalLayoutApi::class)
+fun CrewTabs(b: JsonObject, head: List<Pair<String, String>> = emptyList(), cur: String = "", onOpen: (String) -> Unit) {
     val list = CREW_TABS.filter { it.third.isEmpty() || Perm.can(b, it.third, "view") }
+    fun tap(k: String) {
+        // 옛 앱 openMyTasks — 볼 권한이 없으면 열지 않고 말해 준다
+        if (k == "tasks" && !Perm.can(b, "task", "view")) Say.tell(t("할 일을 볼 권한이 없습니다"))
+        // 옛 앱 openRoster · openRanks — 볼(쓸) 권한이 없으면 열지 않고 말해 준다
+        else if (k == "roster" && !Perm.can(b, "roster", "view")) Say.tell(t("명부를 볼 권한이 없습니다"))
+        else if (k == "ranks" && !Perm.can(b, "ranks", "write")) Say.tell(t("등급을 설정할 권한이 없습니다"))
+        else if (k == "board" && !Perm.can(b, "board", "view")) Say.tell(t("게시판을 볼 권한이 없습니다"))
+        else onOpen(k)
+    }
+    if (head.isNotEmpty()) {
+        // 옛 boatHead .bsubs — [배 목록 ▾](.fleetc) · 기본정보 · 제원 · 배 소개 · 회원명부 … 한 묶음 (줄바꿈 · 사이 5 · 안쪽 8 10 2)
+        FlowRow(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            head.forEach { (k, n) -> BsubTab(t(n) + if (k == "fleet") " ▾" else "", on = k == cur, fleet = k == "fleet") { onOpen(k) } }
+            list.forEach { (k, n, _) -> BsubTab(t(n), on = k == cur) { tap(k) } }
+        }
+        return
+    }
     if (list.isEmpty()) return
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         list.forEach { (k, n, _) ->
             // 옛 boatHead .bsubs .tab
-            OldFilter(false, onClick = {
-                // 옛 앱 openMyTasks — 볼 권한이 없으면 열지 않고 말해 준다
-                if (k == "tasks" && !Perm.can(b, "task", "view")) Say.tell(t("할 일을 볼 권한이 없습니다"))
-                // 옛 앱 openRoster · openRanks — 볼(쓸) 권한이 없으면 열지 않고 말해 준다
-                else if (k == "roster" && !Perm.can(b, "roster", "view")) Say.tell(t("명부를 볼 권한이 없습니다"))
-                else if (k == "ranks" && !Perm.can(b, "ranks", "write")) Say.tell(t("등급을 설정할 권한이 없습니다"))
-                else if (k == "board" && !Perm.can(b, "board", "view")) Say.tell(t("게시판을 볼 권한이 없습니다"))
-                else onOpen(k)
-            }, label = { Text(t(n)) })
+            OldFilter(false, onClick = { tap(k) }, label = { Text(t(n)) })
         }
+    }
+}
+
+// 옛 boatHead .bsubs .tab — 11.5px · 안 7 9 · 높이 40↑ · 유리 바탕 / .on(마지막) 바탕 rgba(0,0,0,.5) · #CFE6F7 · 600 · 안쪽 선 rgba(156,198,232,.6)
+//   .fleetc(「배 목록 ▾」) 바탕 #123047 · 테두리 #2f6c96 · 글 #9ed3f5
+@Composable
+fun BsubTab(s: String, on: Boolean = false, fleet: Boolean = false, onClick: () -> Unit) {
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val bg = if (fleet) OldColor.of(0x123047, lk) else if (on) OldColor.of(0x000000, 0.5, lk) else OldColor.of(0x091827, 0.62, lk)
+    val bd = if (fleet) OldColor.of(0x2F6C96, lk) else if (on) OldColor.of(0x9CC6E8, 0.6, lk) else OldColor.of(0xFFFFFF, 0.10, lk)
+    val sh = androidx.compose.foundation.shape.RoundedCornerShape(11.dp)
+    Box(Modifier.heightIn(min = 40.dp).background(bg, sh).border(1.dp, bd, sh).clickable(onClick = onClick).padding(horizontal = 9.dp, vertical = 7.dp),
+        contentAlignment = Alignment.Center) {
+        Text(s, fontSize = 11.5.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1,
+            color = OldColor.of(if (fleet) 0x9ED3F5 else if (on) 0xCFE6F7 else 0xD6E2EC, lk))
     }
 }
 

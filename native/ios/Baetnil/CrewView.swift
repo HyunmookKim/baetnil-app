@@ -13,12 +13,42 @@ import UIKit
 let CREW_TABS: [(String, String, String)] = [("roster", "회원명부", "roster"), ("ranks", "등급 설정", "ranks"), ("board", "게시판", "board"), ("tasks", "할일", ""),
                                              ("joins", "참여신청", "members"), ("publish", "공개설정", "publish")]
 
+// 옛 boatHead .bsubs .tab — 11.5px · 안 7 9 · 높이 40↑ · 유리 바탕 / .on(마지막) 바탕 rgba(0,0,0,.5) · #CFE6F7 · 600 · 안쪽 선 rgba(156,198,232,.6)
+//   .fleetc(「배 목록 ▾」) 바탕 #123047 · 테두리 #2f6c96 · 글 #9ed3f5
+struct BsubTab: ButtonStyle {
+    var on = false
+    var fleet = false
+    func makeBody(configuration c: Configuration) -> some View {
+        let lk = UserDefaults.standard.string(forKey: "bt_theme") ?? "sunset"      // PlainStyle 과 같다 (makeBody 는 메인 스레드 약속이 없다)
+        let bg = fleet ? OldColor.of(0x123047, lk) : on ? OldColor.of(0x000000, 0.5, lk) : OldColor.of(0x091827, 0.62, lk)
+        let bd = fleet ? OldColor.of(0x2F6C96, lk) : on ? OldColor.of(0x9CC6E8, 0.6, lk) : OldColor.of(0xFFFFFF, 0.10, lk)
+        return c.label.font(.bt(size: 11.5, weight: on ? .semibold : .regular)).lineLimit(1)
+            .foregroundStyle(OldColor.of(fleet ? 0x9ED3F5 : on ? 0xCFE6F7 : 0xD6E2EC, lk))
+            .padding(.horizontal, 9).padding(.vertical, 7).frame(minHeight: 40)
+            .background(RoundedRectangle(cornerRadius: 11).fill(bg).opacity(c.isPressed ? 0.8 : 1))
+            .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(bd, lineWidth: 1))
+    }
+}
+
 struct CrewTabs: View {
     let b: J
+    // 옛 boatHead — 앞에 붙는 탭 [키, 이름] (「fleet」 = 배 목록 ▾ · 「info」 = 지금 화면)
+    var head: [(String, String)] = []
+    var cur = ""
     let onOpen: (String) -> Void
     var body: some View {
         let list = CREW_TABS.filter { $0.2.isEmpty || Perm.can(b, $0.2, "view") }
-        if !list.isEmpty {
+        if !head.isEmpty {
+            // 옛 .bsubs — 한 묶음으로 줄바꿈 · 사이 5 · 안쪽 8 10 2
+            FlowWrap(sp: 5) {
+                ForEach(head, id: \.0) { k, n in
+                    Button(I18n.t(n) + (k == "fleet" ? " ▾" : "")) { onOpen(k) }.buttonStyle(BsubTab(on: k == cur, fleet: k == "fleet"))
+                }
+                ForEach(list, id: \.0) { k, n, _ in
+                    Button(I18n.t(n)) { tap(k) }.buttonStyle(BsubTab(on: k == cur))
+                }
+            }.padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 2).frame(maxWidth: .infinity, alignment: .leading)
+        } else if !list.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(list, id: \.0) { k, n, _ in
@@ -39,6 +69,13 @@ struct CrewTabs: View {
                 }
             }
         }
+    }
+    private func tap(_ k: String) {
+        if k == "tasks" && !Perm.can(b, "task", "view") { Say.tell(I18n.t("할 일을 볼 권한이 없습니다")) }
+        else if k == "roster" && !Perm.can(b, "roster", "view") { Say.tell(I18n.t("명부를 볼 권한이 없습니다")) }
+        else if k == "ranks" && !Perm.can(b, "ranks", "write") { Say.tell(I18n.t("등급을 설정할 권한이 없습니다")) }
+        else if k == "board" && !Perm.can(b, "board", "view") { Say.tell(I18n.t("게시판을 볼 권한이 없습니다")) }
+        else { onOpen(k) }
     }
 }
 
