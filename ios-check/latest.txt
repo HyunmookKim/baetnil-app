@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #814
+워크플로: iOS build check (ios-check) #815
 결과: cancelled
-커밋: 00a231a 두 앱 배 정보: 배 둘러보기 · 영업용 · 참여 코드 · 신청 받기 줄을 옛 .mrrow 카드(칸 이름 58)로
-시작: 2027-01-02T10:03:39Z · 끝: 2027-01-02T10:03:53Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53282083122
+커밋: 2ff517a 두 앱 배 소개: 「소개글 쓰기 · 수정」 단추 옛 .mrbtn.big.ok
+시작: 2027-01-02T10:34:53Z · 끝: 2027-01-02T10:35:08Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53285385012
 
 ── 작업: build → cancelled
 
