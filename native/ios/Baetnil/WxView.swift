@@ -78,12 +78,12 @@ struct WxView: View {
                 if let p = place {
                     // 머리 — 옛 앱 .wxspots: 「현재 위치」 · 지점마다 하나(이름은 nameFor) · 「지점 관리」(편집 중일 때만)
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: 7) {   // 옛 .wxspots{gap 7}
                             Button(I18n.t("현재 위치")) { useGps() }.buttonStyle(OldTab(on: p.id == "gps", look: Store.shared.theme)).font(.bt(size: 16))
                             ForEach(sp.list().map { J(o: $0) }) { s2 in
                                 Button(Names.nameFor(s2.s("name"))) { Spots.shared.pick(s2.id) }.buttonStyle(OldTab(on: p.id == s2.id, look: Store.shared.theme)).font(.bt(size: 16))
                             }
-                            if !st.locked { Button(I18n.t("지점 관리")) { page = "list" }.buttonStyle(.mr).font(.bt(size: 16)) }
+                            if !st.locked { Button(I18n.t("지점 관리")) { page = "list" }.buttonStyle(OldTab(on: false, look: Store.shared.theme)).font(.bt(size: 16)) }   // 옛 .tab.edt
                         }
                     }
                     // 옛 wxUseGPS — 「현재 위치」 를 누르고 받는 동안
