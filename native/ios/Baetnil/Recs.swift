@@ -502,7 +502,7 @@ struct RecEditView: View {
                     // 옛 durRow(…, .minib.blu 「출발·도착 시각으로 계산」 · 「중간 기록으로 계산」) — 계산 단추는 그 칸 줄 끝에
                     let calcTrail: AnyView? = (voy && !locked && !Ride.isPlan(o) && (f.key == "hours" || f.key == "engineH"))
                         ? AnyView(Button(I18n.t(f.key == "engineH" ? "중간 기록으로 계산" : "출발·도착 시각으로 계산")) { calc(f.key == "engineH") }.buttonStyle(MiniStyle(blu: true)))
-                        : nil
+                        : (k.kind == "vdoc" && f.key == "expiry" ? Vdoc.due(o) : nil)
                     FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint", err: errs[f.key], trail: calcTrail) { v in
                         if errs[f.key] != nil { errs[f.key] = nil }
                         let n = k.onSet(o, f.key, v); o = n.b("seed") ? n.with(["seed": false]) : n
@@ -815,6 +815,8 @@ private struct FieldView: View {
     // 틀린 곳 · 안내 — 줄 밑에
     @ViewBuilder private func note(_ look: String) -> some View {
         if let err { Text(err).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xE4756A, look)).padding(.leading, 15) }
+        // 옛 문서 미리 알림 밑 .mrm{padding 0 0 8 74 · #7b8794} — 값 칸 줄에 맞춘다
+        else if !f.hint.isEmpty && f.key == "before" { Text(I18n.t(f.hint)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, look)).padding(.leading, 74).padding(.bottom, 8) }
         else if !f.hint.isEmpty && (edit || f.type != .check) { Text(I18n.t(f.hint)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, look)).padding(.leading, 15) }
     }
     // 옛 allGrps (maintRows = 장비 · 정비수첩이 아닌 것) — 지금 값이 목록에 없으면 끝에 붙인다
@@ -977,6 +979,7 @@ private struct FieldView: View {
             // 옛 input[type=date] — 투명 칸(15 · 450 · th · 폭 142 이상), 누르면 휴대폰 날짜 고르기
             MrRowV(label: label, help: f.help, look: look) {
                 RecDate(value: cur) { set($0) }
+                if let trail { trail }   // 옛 문서 만료일 — 같은 줄 뒤 b.mrv 「{n}일 지남 · 남음」
                 Spacer(minLength: 0)
             } under: { note(look) }
         case .dur:
@@ -1001,8 +1004,13 @@ private struct FieldView: View {
                 if !edit && f.type != .multi {
                     // 옛 보기 전용 — b.mrv(15 · 450) 값, 비면 「—」 (점검 이름은 「(이름 없음)」 · 수리 내용은 「(제목 없음)」)
                     let empty: String = f.ph == "점검 항목 이름" ? I18n.t("(이름 없음)") : f.ph == "고장·수리 내용" ? I18n.t("(제목 없음)") : "—"
+                    if let trail {
+                        Text(cur.isEmpty ? empty : cur).font(.bt(size: 15)).foregroundStyle(th)
+                        trail; Spacer(minLength: 0)
+                    } else {
                     Text(cur.isEmpty ? empty : cur).font(.bt(size: 15)).foregroundStyle(th)
                         .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                    }
                 } else {
                 Group {
                     if f.type == .multi {

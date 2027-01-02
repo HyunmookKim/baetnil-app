@@ -29,8 +29,11 @@ enum Vdoc {
             let h = cycleHint(o.s("dkind"))
             return h.isEmpty ? AnyView(EmptyView()) : AnyView(Text(I18n.t(h)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, Store.shared.theme)).padding(.horizontal, 14).padding(.bottom, 8))   // 옛 .mrm · padding 0 14 8
         }
-        guard f.key == "expiry", let d = Logic.vdocDue(o) else { return AnyView(EmptyView()) }
-        // 옛 b.mrv — 15 · 450 · late #F05B52 · soon #E8B33C · 그 밖 #7b8794
+        return AnyView(EmptyView())
+    }
+    // 만료일 줄 끝(같은 줄) — 옛 b.mrv 15 · 450 · late #F05B52 · soon #E8B33C · 그 밖 #7b8794
+    @MainActor static func due(_ o: J) -> AnyView? {
+        guard let d = Logic.vdocDue(o) else { return nil }
         let c = OldColor.of(d.k == "late" ? 0xF05B52 : d.k == "soon" ? 0xE8B33C : 0x7B8794, Store.shared.theme)
         let s = d.k == "late" ? I18n.tsub("{n}일 지남", ["n": -d.days]) : I18n.tsub("{n}일 남음", ["n": d.days])
         return AnyView(Text(s).font(.bt(size: 15)).foregroundStyle(c))

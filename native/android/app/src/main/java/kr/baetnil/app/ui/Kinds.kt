@@ -533,7 +533,7 @@ object Kinds {
             (if (!o.s("expiry").isNullOrBlank()) listOf(F("before", "미리 알림", FT.Num, unit = "일 전부터", int = true, ph = Vdoc.BEFORE.toString(),
                 hint = "선박검사·보험처럼 발급에 시간이 걸리는 서류는 알림을 넉넉히 설정해 두세요.")) else emptyList()) +
             listOf(F("note", "메모", FT.Multi)) },
-        after = { f, o, _, _ -> when (f.key) { "dkind" -> VdocCycle(o); "expiry" -> VdocDue(o) } },
+        after = { f, o, _, _ -> when (f.key) { "dkind" -> VdocCycle(o) } },   // 만료일 「{n}일 지남 · 남음」은 그 줄 끝 (Recs 의 trail)
         fresh = { obj("id" to Store.newId(), "title" to "", "note" to "", "photos" to empty) },
         // 옛 renderContacts 문서 — 제목 가나다순
         order = { l -> val ko = java.text.Collator.getInstance(java.util.Locale.KOREAN); l.sortedWith { a, b -> ko.compare(a.s("title") ?: "", b.s("title") ?: "") } },

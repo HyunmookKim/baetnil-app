@@ -451,7 +451,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                             }
                             val trail: (@Composable () -> Unit)? = if (voy && !locked && !Ride.isPlan(o) && (f.key == "hours" || f.key == "engineH")) {
                                 { MiniBtn(t(if (eng) "중간 기록으로 계산" else "출발·도착 시각으로 계산"), blu = true) { calc() } }
-                            } else null
+                            } else if (k.kind == "vdoc" && f.key == "expiry" && Logic.vdocDue(o) != null) { { VdocDue(o) } } else null
                             Field(f, o, !locked, seed = k.kind == "maint", err = errs[f.key], trail = trail) { v -> if (errs.containsKey(f.key)) errs = errs - f.key; set(f.key, v) }
                         }
                         if (voy && !Ride.isPlan(o) && f.key == "nm") VoyNmNote(o, !locked) { v -> set("nm", JsonPrimitive(v)) }
@@ -620,6 +620,8 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
     val tm = OldColor.of(0x8AA0B4, look); val th = OldColor.of(0xF1F7FC, look)
     @Composable fun note() {
         if (err != null) Text(err, Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = OldColor.of(0xE4756A, look))
+        // 옛 문서 미리 알림 밑 .mrm{padding 0 0 8 74 · #7b8794} — 값 칸 줄에 맞춘다
+        else if (f.hint.isNotEmpty() && f.key == "before") Text(t(f.hint), Modifier.padding(start = 74.dp, bottom = 8.dp), fontSize = 12.sp, color = OldColor.of(0x7B8794, look))
         else if (f.hint.isNotEmpty() && (edit || f.type != FT.Check)) Text(t(f.hint), Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = tm)
     }
     // 옛 수리 — 보기 전용이면 발견 · 완료 날짜 줄은 없고 상태 줄 .mrv2 에 붙는다
@@ -759,8 +761,12 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
         // 옛 input[type=date] — 투명 칸(16 · th · 폭 142 이상), 누르면 휴대폰 날짜 고르기
         FT.Date -> if (edit) MrRow(label, f.help, { note() }) {
             RecDate(cur) { set(JsonPrimitive(it)) }
+            trail?.invoke()   // 옛 문서 만료일 — 같은 줄 뒤 b.mrv 「{n}일 지남 · 남음」
             Spacer(Modifier.weight(1f))
-        } else MrRow(label, f.help) { Text(cur.ifEmpty { "—" }, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = th) }
+        } else MrRow(label, f.help) {
+            if (trail != null) { Text(cur.ifEmpty { "—" }, fontSize = 15.sp, fontWeight = FontWeight(450), color = th); trail(); Spacer(Modifier.weight(1f)) }
+            else Text(cur.ifEmpty { "—" }, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = th)
+        }
         else -> {
             val fr = remember { androidx.compose.ui.focus.FocusRequester() }
             val biv = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
