@@ -1,0 +1,8 @@
+워크플로: iOS build check (ios-check) #818
+결과: cancelled
+커밋: a36a89b 두 앱 회원 명부: 회비 · 부재 알림 상자 옛 .rosteral (#3a2a14 · #f0c98a · 12.5 · 밑줄 #…
+시작: 2027-01-02T11:57:01Z · 끝: 2027-01-02T11:57:09Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53293968042
+
+── 작업: build → cancelled
+
