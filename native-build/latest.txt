@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #407
+워크플로: 새 앱 빌드 (native-build) #409
 결과: success
-커밋: 71911c8 새 앱 빌드
-시작: 2027-01-02T08:30:52Z · 끝: 2027-01-02T08:55:37Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53272555710
+커밋: 8db2452 새 앱 빌드
+시작: 2027-01-02T08:57:58Z · 끝: 2027-01-02T09:16:53Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53275262591
 
 ── 작업: ios → success
   1. Set up job → success
