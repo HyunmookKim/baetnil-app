@@ -113,10 +113,8 @@ enum Gear {
         if ph > 0 { tags.append(I18n.tsub("사진 {n}", ["n": ph])) }
         let s0 = sub(g)
         let s = s0.isEmpty ? I18n.t("제조사·모델을 입력하세요") : s0
-        var head: [String] = []
-        if let k = nz(g.s("kind")), k != label(g) { head.append(I18n.t(k)) }
-        head.append(s)
-        return head.joined(separator: " · ") + (tags.isEmpty ? "" : " · " + tags.joined(separator: " · "))
+        // 옛 renderGear — 종류는 이름 옆 .chip 으로 (둘째 줄에는 안 넣는다)
+        return s + (tags.isEmpty ? "" : " · " + tags.joined(separator: " · "))
     }
 
     // ── 교체 이력 (옛 앱 gearPast · gearSpan · gearHist)

@@ -215,6 +215,8 @@ object Kinds {
     // ★ 옛 앱 gearRows · renderGear — 교체된 장비는 목록에 안 나온다(교체 이력에서 연다). 줄에는 gearSub · 딸린 수 · 상태
     val gear = Kind("gear", "maint", "장비", match = { it.s("typ") == "gear" && !Gear.isRetired(it) },
         name = ::gearName, sub = { o -> Gear.listSub(Gear.db.value, o) },
+        // 옛 renderGear — 이름 옆 .chip 종류 (이름과 같으면 안 단다)
+        chip = { o, _ -> listOfNotNull(o.s("kind")?.ifEmpty { null }?.takeIf { it != Gear.label(o) }?.let { t(it) to "" }) },
         badge = { o -> Gear.state(Gear.db.value, o.s("id") ?: "", Logic.vrFlow.value).takeIf { it.label.isNotEmpty() }?.let { it.label to it.k } },
         fields = listOf(
             F("name", "이름", ph = "입력하지 않으면 종류나 모델명이 대신 표시됩니다"),

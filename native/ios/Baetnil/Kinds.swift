@@ -304,6 +304,8 @@ enum Kinds {
         onSet: gearSet,
         after: gearAfter,
         badge: gearBadge,
+        // 옛 renderGear — 이름 옆 .chip 종류 (이름과 같으면 안 단다)
+        chip: { o, _ in nz(o.s("kind")).flatMap { $0 == Gear.label(o) ? nil : [(t($0), "")] } ?? [] },
         foot: gearFoot)
 
     nonisolated static let UNIT = ["d": "일", "w": "주", "m": "개월"]

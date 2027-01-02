@@ -104,8 +104,8 @@ object Gear {
             if (g["pin"] is JsonObject) t("핀") else null,
             g.arr("photos").size.takeIf { it > 0 }?.let { I18n.tsub("사진 {n}", mapOf("n" to it)) })
         val s = sub(g).ifEmpty { t("제조사·모델을 입력하세요") }
-        val kind = g.s("kind")?.ifEmpty { null }?.takeIf { it != label(g) }?.let { t(it) }
-        return listOfNotNull(kind, s).joinToString(" · ") + if (tags.isNotEmpty()) " · " + tags.joinToString(" · ") else ""
+        // 옛 renderGear — 종류는 이름 옆 .chip 으로 (둘째 줄에는 안 넣는다)
+        return s + if (tags.isNotEmpty()) " · " + tags.joinToString(" · ") else ""
     }
 
     // ── 교체 이력 (옛 앱 gearPast · gearSpan · gearHist)
