@@ -202,16 +202,15 @@ struct BoatPubRows: View {
         let canPub = Perm.can(b, "publish", "write")
         let biz = Pub.pubOn(b, "biz")
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(I18n.t("배 둘러보기")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, st.theme)).frame(width: 80, alignment: .leading)   // 옛 .mrlbl
+            // 옛 .mrrow 카드 — .mrlbl(칸 이름 자리 58) · .mrm · .minib
+            MrRowV(label: I18n.t("배 둘러보기"), look: st.theme) {
                 Text(I18n.t(Pub.isPublic(b) ? "켜짐" : "꺼짐")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, st.theme)).frame(maxWidth: .infinity, alignment: .leading)   // 옛 .mrm
                 if canPub { Button(I18n.t("배 공개 설정"), action: onPublish).buttonStyle(MiniStyle(blu: true)) }   // 옛 .minib.blu
-            }
-            HStack {
-                Text(I18n.t("영업용")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, st.theme)).frame(width: 80, alignment: .leading)   // 옛 .mrlbl
+            } under: { EmptyView() }
+            MrRowV(label: I18n.t("영업용"), look: st.theme) {
                 Text(I18n.t(biz ? "영업용 배입니다" : "개인 배입니다")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, st.theme)).frame(maxWidth: .infinity, alignment: .leading)   // 옛 .mrm
                 if canPub && !st.locked { Button(I18n.t(biz ? "개인용으로 전환" : "영업용으로 전환")) { PubUi.setBiz(b, !biz) }.buttonStyle(MiniStyle(blu: !biz, grn: biz)) }   // 옛 .minib.edt grn/blu
-            }
+            } under: { EmptyView() }
             Text(Rich.safe(I18n.t(biz ? "커뮤니티 <b>배 둘러보기 › 영업</b> 에 게시되어 있습니다. 손님이 검색해 볼 수 있습니다."
                 : "낚싯배·유어선·체험처럼 손님을 받는 배라면 켜 주세요. <b>배 둘러보기 › 영업</b> 에 게시됩니다.") + "<br>"
                 + I18n.t("나중에 사정이 바뀌면 여기서 언제든 되돌릴 수 있습니다.")))

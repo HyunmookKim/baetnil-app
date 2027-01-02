@@ -469,9 +469,9 @@ fun CrewInfoRows(b: JsonObject) {
     val sem = LocalSem.current
     var who by remember { mutableStateOf<Crew.Mem?>(null) }
     val id = b.s("id") ?: ""
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(t("참여 코드"), Modifier.width(80.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp, color = OldColor.of(0x8398AC, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrlbl
-        Text(id, Modifier.weight(1f), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+    // 옛 .mrrow 카드 — 참여 코드 b.mrv(15 · 450 · th · 글자 사이 1) · [복사](.minib.blu)
+    MrRow(t("참여 코드")) {
+        Text(id, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), letterSpacing = 1.sp, color = OldColor.of(0xF1F7FC, lookOf(Store.theme.collectAsState().value)))
         MiniBtn(t("복사"), blu = true) {
             val ok = runCatching {
                 (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("code", id))
@@ -480,8 +480,7 @@ fun CrewInfoRows(b: JsonObject) {
         }   /* 옛 .minib.blu */
     }
     val open = b["openJoin"]?.let { (it as? JsonPrimitive)?.booleanOrNull } != false
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(t("신청 받기"), Modifier.width(80.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp, color = OldColor.of(0x8398AC, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrlbl
+    MrRow(t("신청 받기")) {
         Text(t(if (open) "받는 중" else "받지 않음"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm
         if (Perm.can(b, "members", "write") && !locked) MiniBtn(t(if (open) "닫기" else "열기"), blu = !open, grn = open, onClick = {
             scope.launch {

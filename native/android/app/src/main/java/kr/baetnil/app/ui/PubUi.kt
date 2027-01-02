@@ -170,13 +170,12 @@ fun BoatPubRows(b: JsonObject, onPublish: () -> Unit) {
     val canPub = Perm.can(b, "publish", "write")
     val biz = Pub.pubOn(b, "biz")
     val locked by Store.locked.collectAsState()
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(t("배 둘러보기"), Modifier.width(80.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp, color = OldColor.of(0x8398AC, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrlbl
+    // 옛 .mrrow 카드 — .mrlbl(칸 이름 자리 58) · .mrm · .minib
+    MrRow(t("배 둘러보기")) {
         Text(t(if (Pub.isPublic(b)) "켜짐" else "꺼짐"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm
         if (canPub) MiniBtn(t("배 공개 설정"), blu = true, onClick = onPublish)   // 옛 .minib.blu
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(t("영업용"), Modifier.width(80.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.26.sp, color = OldColor.of(0x8398AC, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrlbl
+    MrRow(t("영업용")) {
         Text(t(if (biz) "영업용 배입니다" else "개인 배입니다"), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x8098AD, lookOf(Store.theme.collectAsState().value)))   // 옛 .mrm
         // 옛 .edt — 보기 전용이면 감춘다
         if (canPub && !locked) MiniBtn(t(if (biz) "개인용으로 전환" else "영업용으로 전환"), blu = !biz, grn = biz) { setBiz(b, !biz) }   // 옛 .minib.edt grn/blu

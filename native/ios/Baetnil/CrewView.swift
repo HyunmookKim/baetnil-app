@@ -593,16 +593,15 @@ struct CrewInfoRows: View {
         let locked = st.locked
         let open = (b.o["openJoin"] as? Bool) != false
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(I18n.t("참여 코드")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, st.theme)).frame(width: 80, alignment: .leading)
-                Text(b.id).fontWeight(.bold).tracking(1).frame(maxWidth: .infinity, alignment: .leading)
+            // 옛 .mrrow 카드 — 참여 코드 b.mrv(15 · 450 · th · 글자 사이 1) · [복사](.minib.blu)
+            MrRowV(label: I18n.t("참여 코드"), look: st.theme) {
+                Text(b.id).font(.bt(size: 15)).tracking(1).foregroundStyle(OldColor.of(0xF1F7FC, st.theme)).frame(maxWidth: .infinity, alignment: .leading)
                 Button(I18n.t("복사")) {
                     UIPasteboard.general.string = b.id
                     Say.tell(I18n.t("참여 코드를 복사했습니다.\n\n") + b.id, kind: "good")
                 }.buttonStyle(MiniStyle(blu: true))   // 옛 .minib.blu
-            }
-            HStack {
-                Text(I18n.t("신청 받기")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.12 * 10.5).foregroundStyle(OldColor.of(0x8398AC, st.theme)).frame(width: 80, alignment: .leading)
+            } under: { EmptyView() }
+            MrRowV(label: I18n.t("신청 받기"), look: st.theme) {
                 Text(I18n.t(open ? "받는 중" : "받지 않음")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, st.theme)).frame(maxWidth: .infinity, alignment: .leading)   // 옛 .mrm
                 if Perm.can(b, "members", "write") && !locked {
                     Button(I18n.t(open ? "닫기" : "열기")) {
@@ -612,7 +611,7 @@ struct CrewInfoRows: View {
                         }
                     }.buttonStyle(MiniStyle(blu: !open, grn: open))   // 옛 .minib.edt grn(받는 중) / blu
                 }
-            }
+            } under: { EmptyView() }
             Text(Rich.safe(I18n.t("함께 관리할 사람에게 참여 코드를 알려 주세요.") + "<br>"
                            + I18n.t("그 사람이 <b>메뉴 › 계류장 › 참여 코드로 신청</b>에서 코드를 입력하면 신청이 들어옵니다.") + "<br>"
                            + I18n.t("신청을 받지 않으려면 위에서 닫아 두세요.")))
