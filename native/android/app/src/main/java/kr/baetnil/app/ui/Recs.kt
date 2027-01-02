@@ -430,6 +430,8 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         if (voy && !Ride.isPlan(o) && f.key == "nm") Box(Modifier.padding(start = 18.dp, bottom = 4.dp)) { Secl(t("이 항해")) }
                         // 옛 mCycleRow — 정기점검 「주기」 는 한 줄(주기 숫자 · 일/주/개월 · 엔진 n 시간) — 단위 · 엔진 칸은 그 줄 안에
                         if (k.kind == "maint" && (f.key == "unit" || f.key == "hrs" || f.key == "lastDate")) Unit   // 마지막 칸은 MaintLast 가 그린다
+                        // 옛 legRow — 출발 · 도착의 지명 · 시각 칸은 그 칸(.legc) 안에 (LegBox 가 그린다)
+                        else if (voy && !Ride.isPlan(o) && f.key in listOf("from", "timeOut", "to", "timeIn")) Unit
                         else if (k.kind == "maint" && f.key == "soonDays") SoonRow(o, !locked) { v -> set("soonDays", v) }
                         else if (k.kind == "maint" && f.key == "months") CycleRow(o, !locked, errs["months"] ?: errs["hrs"]) { key, v -> errs = errs - "months" - "hrs"; set(key, v) }
                         else {
@@ -460,8 +462,8 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         if (voy && !Ride.isPlan(o) && (f.key == "timeOut" || f.key == "timeIn")) {
                             val slot = if (f.key == "timeOut") "out" else "in"
                             // 옛 legRow — 지금 출발 / 도착 · 다시 시작 · 도착 날짜 · 날씨 · 좌표 (LegUi.kt)
-                            LegBox(o, slot, !locked) { x -> o = x }
-                            VoyPhotoBox(Photos.slotGet(o, slot), !locked, { addPhotos(slot, it) }, { delPhoto(slot, it) })
+                            // 옛 .legc 한 칸 — ● 출발/도착 · 단추 · [지명][시각] · 날짜 · 게이지 · 날씨 · 좌표 · 그 자리 사진
+                            LegBox(o, slot, !locked, tail = { VoyPhotoBox(Photos.slotGet(o, slot), !locked, { addPhotos(slot, it) }, { delPhoto(slot, it) }) }) { x -> o = x }
                         }
                         // 옛 앱 항해일지 — 엔진 시간 바로 밑에 항적 지도 (점이 하나도 없어도 지도는 늘 있다)
                         //   기록 중이면 아직 저장 안 된 점까지 그린다 (옛 trkRaw)

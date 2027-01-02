@@ -240,10 +240,11 @@ struct LegBox: View {
     let slot: String
     let edit: Bool
     let set: (J) -> Void
+    var tail: AnyView? = nil      // 옛 legRow 끝 — 그 자리 사진(vphBox) 도 칸 안에
     // 무엇에 쓰려고 — 위치정보 확인자료에 그대로 남는다 (안드로이드 LegBox 의 rememberFix 와 같은 글)
     @StateObject private var gate: FixGate
-    init(o: J, slot: String, edit: Bool, set: @escaping (J) -> Void) {
-        self.o = o; self.slot = slot; self.edit = edit; self.set = set
+    init(o: J, slot: String, edit: Bool, tail: AnyView? = nil, set: @escaping (J) -> Void) {
+        self.o = o; self.slot = slot; self.edit = edit; self.set = set; self.tail = tail
         _gate = StateObject(wrappedValue: FixGate(slot.hasPrefix("log:") ? "항해일지 중간 기록 위치" : slot == "out" ? "항해일지 출발 위치" : "항해일지 도착 위치"))
     }
     private var log: Bool { Leg.isLog(slot) }
@@ -304,6 +305,14 @@ struct LegBox: View {
         here(true) { y in wx(y) }
         Rate.soon()   // ★ 옛 5.46 — 항해를 마친 때가 스토어 평가를 물을 자연스러운 때다
     }
+    // 옛 voyTime — 시각을 넣고, 도착 시각이면 그것이 도착(저장하면 항적이 멈춘다), 항해 · 엔진 시간을 다시, 비우면 그 자리 날씨를 지운다
+    private func voyTime(_ v: String) {
+        let tk = Leg.timeKey(slot)
+        var x = Leg.withHours(cur.with([tk: v, "seed": false]))
+        if v.isEmpty { x = x.with([Leg.wxKey(slot): NSNull()]) }
+        put(x); Trk.saveVoyage(x)
+        if !v.isEmpty { wx(x) }
+    }
     private func resume() {
         var m = o.o; m["timeIn"] = ""; m["posIn"] = NSNull(); m["wxIn"] = NSNull(); m["seed"] = false; m.removeValue(forKey: "dateIn")
         let x = J(o: m); put(x); Trk.saveVoyage(x)
@@ -314,7 +323,21 @@ struct LegBox: View {
         let _ = { ref.o = o }()
         let time = Leg.timeOf(o, slot).trimmingCharacters(in: .whitespaces)
         let grey = Sem.cur.muted
+        let lkc = Store.shared.theme
         VStack(alignment: .leading, spacing: 6) {
+            // 옛 .legh — ● 출발 / ● 도착 (16 · 800 · #DFE6EE), 보기 전용이면 오른쪽 .lsub 시각(11.5 · 500 · #7b8794)
+            if !log {
+                HStack(spacing: 8) {
+                    Circle().fill(OldColor.of(slot == "out" ? 0x4ADE80 : 0xFF5A3C, lkc)).frame(width: 11, height: 11)
+                    Text(I18n.t(slot == "out" ? "출발" : "도착")).font(.bt(size: 16, weight: .heavy)).foregroundStyle(OldColor.of(0xDFE6EE, lkc))
+                    Spacer(minLength: 0)
+                    if !edit {
+                        let multi: String = slot == "in" && Leg.multiDay(o) ? String((o.s("dateIn") ?? "").prefix(10)) + " " : ""
+                        let tsay: String = time.isEmpty ? I18n.t("시각 없음") : Logic.hm(time)
+                        Text(multi + tsay).font(.bt(size: 11.5, weight: .medium)).foregroundStyle(OldColor.of(0x7B8794, lkc))
+                    }
+                }.padding(.horizontal, 2).padding(.top, 9).padding(.bottom, 6)
+            }
             // 「한 번에」 단추 — 칸 안 맨 위. 이미 적어 둔 시각이 있으면 안 내민다
             if !log && edit && time.isEmpty {
                 Button { slot == "out" ? departNow() : arriveNow() } label: {
@@ -326,52 +349,69 @@ struct LegBox: View {
             if slot == "in" && edit && !time.isEmpty && !Ride.isPlan(o) && dIn == Leg.todayS() {
                 Button { resume() } label: { Text(I18n.t("다시 시작")).frame(maxWidth: .infinity, minHeight: 44) }.buttonStyle(.mr)
             }
+            // 옛 legRow — .mrrow [지명 칸(flex 1)] [시각 칸 hmField] (이름표 없음)
+            if !log {
+                let pk = slot == "out" ? "from" : "to"
+                MrRowV(label: "", look: lkc) {
+                    if edit {
+                        TextField("", text: Binding(get: { cur.s(pk) ?? "" }, set: { v in put(cur.with([pk: v, "seed": false])) }),
+                                  prompt: Text(I18n.t("지명")).foregroundColor(OldColor.of(0x7C93A8, lkc)))
+                            .font(.bt(size: 16)).foregroundStyle(OldColor.of(0xF1F7FC, lkc)).frame(minWidth: 60, minHeight: 44)
+                        RecHm(value: time) { v in voyTime(v) }
+                    } else {
+                        Text((o.s(pk) ?? "").isEmpty ? "—" : o.s(pk)!).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, lkc)).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(time.isEmpty ? "—" : Logic.hm(time)).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, lkc))
+                    }
+                } under: { EmptyView() }
+            }
             // 옛 voyDateIn — 도착 날짜 (며칠짜리 항해). 도착 시각이 있을 때만
             if slot == "in" && edit && !time.isEmpty {
                 // 옛 .mrrow — .mrlbl 「날짜」 · 날짜 칸
                 MrRowV(label: I18n.t("날짜"), look: Store.shared.theme) {
-                    TextField("", text: $dt).font(.bt(size: 16)).textFieldStyle(.oldBox).frame(width: 160)
-                        .onAppear { dt = dIn }
-                        .onSubmit { dateIn() }
+                    RecDate(value: dIn) { v in dt = v; dateIn() }   // 옛 input[type=date] onchange="voyDateIn(this.value)"
                     Spacer(minLength: 0)
                 } under: { EmptyView() }
             }
             // 옛 voyGaugeRow — 계기판 게이지를 보는 배: 출항 · 입항 때 눈금을 누른다 (한 번 누르면 끝)
             if !log { VoyGaugeRow(o: o, leg: slot, edit: edit) }
-            // 옛 wxLine — 날씨 한 줄 + [날씨 불러오기 / 새로고침] (시각이 있을 때만)
+            // 옛 wxLine — .posrow(12px #B9C6D2 · 사이 6 · 아래 8): 굵은 #dfe6ee 날씨 · 흐린 「 · 시각 · {곳} 예보」 · .minib.grn [날씨 불러오기 / 새로고침]
             let w = Leg.wxOf(o, slot) as? [String: Any]
             let wt = Oth.wxText(Leg.wxOf(o, slot))
-            HStack {
-                if w == nil || wt.isEmpty { Text(I18n.t("날씨 —")).foregroundStyle(grey) }
+            let lk = Store.shared.theme
+            let dim = OldColor.of(0x7B8794, lk)
+            FlowWrap(sp: 6) {
+                if w == nil || wt.isEmpty { Text(I18n.t("날씨 —")).foregroundStyle(dim) }
                 else {
                     let isPos = (w?["pos"] as? NSNumber)?.intValue == 1
                     let where0 = isPos ? I18n.t("이 위치") : (w?["spot"] as? String ?? "")
                     let at = w?["at"] as? String ?? ""
-                    let sub = [at, where0.isEmpty ? "" : I18n.tsub("{s} 예보", ["s": where0])].filter { !$0.isEmpty }.joined(separator: " · ")
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(wt).fontWeight(.bold)
-                        if !sub.isEmpty { Text(sub).font(.bt(size: 13)).foregroundStyle(grey) }
-                    }
+                    let tail: String = (at.isEmpty ? "" : " · " + at) + (where0.isEmpty ? "" : " · " + I18n.tsub("{s} 예보", ["s": where0]))
+                    (Text(wt).fontWeight(.bold).foregroundColor(OldColor.of(0xDFE6EE, lk)) + Text(tail).foregroundColor(dim))
                 }
-                Spacer()
                 if edit && !time.isEmpty {
-                    Button(I18n.t(w != nil && !wt.isEmpty ? "새로고침" : "날씨 불러오기")) { wx(o) }.buttonStyle(.mr)
+                    Button(I18n.t(w != nil && !wt.isEmpty ? "새로고침" : "날씨 불러오기")) { wx(o) }.buttonStyle(MiniStyle(grn: true))
                 }
             }
-            // 옛 posLine — 📍 좌표 ±오차 + [지금 여기 / 다시] · [지도에서] · [삭제]
+            .font(.bt(size: 12)).foregroundStyle(OldColor.of(0xB9C6D2, lk)).lineSpacing(12 * 0.6 - 2)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 2).padding(.bottom, 8)
+            // 옛 posLine — .posrow: 📍 좌표 · 흐린 ±오차 · .minib.grn [지금 여기 / 다시] · .minib.blu [지도에서] · .minib [삭제]
             let p = Leg.pos(o, slot)
-            if let p {
-                let acc = p.2.map { " ±\(Int($0.rounded()))m" } ?? ""
-                Text("📍 " + Leg.fmtDeg(p.0, ("N", "S")) + " " + Leg.fmtDeg(p.1, ("E", "W")) + acc)
-            } else { Text(I18n.t("위치 —")).foregroundStyle(grey) }
-            if edit {
-                HStack(spacing: 6) {
-                    Button(I18n.t(p != nil ? "다시" : "지금 여기")) { here(false) }.buttonStyle(.mr)
-                    Button(I18n.t("지도에서")) { pick = true }.buttonStyle(.mr)
-                    if p != nil { Button(I18n.t("삭제")) { let x = Leg.putPos(o, slot, NSNull()); put(x); Trk.saveVoyage(x) }.buttonStyle(.mr) }
+            FlowWrap(sp: 6) {
+                if let p {
+                    let acc: String = p.2.map { " ±" + String(Int($0.rounded())) + "m" } ?? ""
+                    (Text("📍 " + Leg.fmtDeg(p.0, ("N", "S")) + " " + Leg.fmtDeg(p.1, ("E", "W"))) + Text(acc).foregroundColor(dim))
+                } else { Text(I18n.t("위치 —")).foregroundStyle(dim) }
+                if edit {
+                    Button(I18n.t(p != nil ? "다시" : "지금 여기")) { here(false) }.buttonStyle(MiniStyle(grn: true))
+                    Button(I18n.t("지도에서")) { pick = true }.buttonStyle(MiniStyle(blu: true))
+                    if p != nil { Button(I18n.t("삭제")) { let x = Leg.putPos(o, slot, NSNull()); put(x); Trk.saveVoyage(x) }.buttonStyle(MiniStyle()) }
                 }
             }
+            .font(.bt(size: 12)).foregroundStyle(OldColor.of(0xB9C6D2, lk)).lineSpacing(12 * 0.6 - 2)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 2).padding(.bottom, 8)
+            if let tail { tail }
         }
+        .modifier(LegCardMod(on: !log, slot: slot))   // 옛 .legc.out / .legc.in 칸
         .loginAsk(gate)
         .onAppear { autoGo() }
         .onChange(of: auto.want) { _ in autoGo() }
@@ -643,5 +683,22 @@ private struct LegPick: View {
             if let c = start { st.go(c.lat, c.lon, fitView([c], 360, 300).z) }
             else if let c = Spots.shared.cur(), let la = (c["lat"] as? NSNumber)?.doubleValue, let lo = (c["lon"] as? NSNumber)?.doubleValue { st.go(la, lo, 11) }
         }
+    }
+}
+
+// 옛 .legc{margin 12 10 · 모서리 12 · 바탕 rgba(12,30,48,.55) · 선 #1e4060 · 왼쪽 5 (.out #4ade80 · .in #ff5a3c) · 안 2 10 8}
+struct LegCardMod: ViewModifier {
+    let on: Bool; let slot: String
+    func body(content: Content) -> some View {
+        if on {
+            let lk = Store.shared.theme
+            content
+                .padding(.leading, 10 + 5).padding(.trailing, 10).padding(.top, 2).padding(.bottom, 8)
+                .background(OldColor.of(0x0C1E30, 0.55, lk), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(alignment: .leading) { Rectangle().fill(OldColor.of(slot == "out" ? 0x4ADE80 : 0xFF5A3C, lk)).frame(width: 5) }
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(OldColor.of(0x1E4060, lk), lineWidth: 1))
+                .padding(.horizontal, 10).padding(.vertical, 12 - 4.5)
+        } else { content }
     }
 }

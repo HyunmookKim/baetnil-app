@@ -227,8 +227,9 @@ private fun fmtDeg(v: Double, ns: Pair<String, String>): String {
 }
 
 /** 출발(slot "out") · 도착("in") 칸에 딸린 것. 기록 창(Recs)이 시각 칸 바로 밑에 그린다 */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit) {
+fun LegBox(o: JsonObject, slot: String, edit: Boolean, tail: (@Composable () -> Unit)? = null, set: (JsonObject) -> Unit) {
     val scope = rememberCoroutineScope()
     val look = lookOf(Store.theme.collectAsState().value)
     val grey = OldColor.of(0x7B8794, look)
@@ -274,7 +275,30 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
     LaunchedEffect(hereWant) {
         if (slot == "out" && hereWant != null && hereWant == o.s("id")) { LegHere.want.value = null; here(cur.value, false) }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // 옛 voyTime — 시각을 넣고, 도착 시각이면 그것이 도착(저장하면 항적이 멈춘다), 항해 · 엔진 시간을 다시, 비우면 그 자리 날씨를 지운다
+    fun voyTime(v: String) {
+        var x = Leg.withHours(JsonObject(cur.value + mapOf(Leg.timeKey(slot) to JsonPrimitive(v), "seed" to JsonPrimitive(false))))
+        if (v.isEmpty()) x = JsonObject(x + (Leg.wxKey(slot) to JsonNull))
+        set(x); kr.baetnil.app.Trk.saveVoyage(x)
+        if (v.isNotEmpty()) wx(x)
+    }
+    // 옛 .legc{margin 12 10 · 모서리 12 · 바탕 rgba(12,30,48,.55) · 선 #1e4060 · 왼쪽 5 (.out #4ade80 · .in #ff5a3c) · 안 2 10 8}
+    val cardSh = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+    val band = OldColor.of(if (slot == "out") 0x4ADE80 else 0xFF5A3C, look)
+    val cardMod = if (log) Modifier else Modifier.padding(horizontal = 10.dp, vertical = 12.dp).fillMaxWidth().clip(cardSh)
+        .background(OldColor.of(0x0C1E30, 0.55, look)).border(1.dp, OldColor.of(0x1E4060, look), cardSh)
+        .drawBehind { drawRect(band, size = androidx.compose.ui.geometry.Size(5.dp.toPx(), size.height)) }
+        .padding(start = 15.dp, end = 10.dp, top = 2.dp, bottom = 8.dp)
+    Column(cardMod, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // 옛 .legh — ● 출발 / ● 도착 (16 · 800 · #DFE6EE), 보기 전용이면 오른쪽 .lsub 시각(11.5 · 500 · #7b8794)
+        if (!log) Row(Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 9.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(11.dp).clip(androidx.compose.foundation.shape.CircleShape).background(band))
+            Text(t(if (slot == "out") "출발" else "도착"), Modifier.weight(1f), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = OldColor.of(0xDFE6EE, look))
+            if (!edit) {
+                val multi = if (slot == "in" && Leg.multiDay(o)) (o.s("dateIn") ?: "").take(10) + " " else ""
+                Text(multi + (if (time.isEmpty()) t("시각 없음") else Logic.hm(time)), fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = grey)
+            }
+        }
         // 「한 번에」 단추 — 칸 안 맨 위. 이미 적어 둔 시각이 있으면 안 내민다
         if (!log && edit && time.isEmpty()) OkButton({
             val now = Leg.nowHm()
@@ -301,53 +325,68 @@ fun LegBox(o: JsonObject, slot: String, edit: Boolean, set: (JsonObject) -> Unit
                 val x = JsonObject(o + mapOf("timeIn" to JsonPrimitive(""), "posIn" to JsonNull, "wxIn" to JsonNull, "seed" to JsonPrimitive(false)) - "dateIn")
                 set(x); kr.baetnil.app.Trk.saveVoyage(x); x.s("id")?.let { kr.baetnil.app.Trk.startSay(it) }
             }, Modifier.fillMaxWidth()) { Text(t("다시 시작")) }
+        // 옛 legRow — .mrrow [지명 칸(flex 1)] [시각 칸 hmField] (이름표 없음)
+        if (!log) {
+            val pk = if (slot == "out") "from" else "to"
+            MrRow("") {
+                if (edit) {
+                    MrInput(o.s(pk) ?: "", { v -> set(JsonObject(cur.value + mapOf(pk to JsonPrimitive(v), "seed" to JsonPrimitive(false)))) }, Modifier.weight(1f).widthIn(min = 60.dp), true, t("지명"))
+                    RecHm(time) { v -> voyTime(v) }
+                } else {
+                    Text(o.s(pk)?.ifEmpty { null } ?: "—", Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))
+                    Text(if (time.isEmpty()) "—" else Logic.hm(time), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))
+                }
+            }
+        }
         // 옛 voyDateIn — 도착 날짜 (며칠짜리 항해). 도착 시각이 있을 때만
         if (slot == "in" && edit && time.isNotEmpty()) {
             val di = (o.s("dateIn")?.ifBlank { null } ?: o.s("date") ?: "").take(10)
             // 옛 .mrrow — .mrlbl 「날짜」 · 날짜 칸
             MrRow(t("날짜")) {
-                // 날짜 칸은 이 앱의 다른 날짜 칸과 같게 글자로 (2026-12-19), 다 치면 넣는다
-                var dt by remember(di) { mutableStateOf(di) }
-                OutlinedTextField(dt, { dt = it }, Modifier.width(160.dp), singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-                LaunchedEffect(dt) {
-                    val d = dt.trim()
-                    if (d == di || !Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(d)) return@LaunchedEffect
-                    kotlinx.coroutines.delay(900)
-                    if ((o.s("date") ?: "").take(10).let { it.isNotEmpty() && d < it }) { Say.tell(t("도착 날짜가 출발 날짜보다 앞입니다."), kind = "bad"); dt = di; return@LaunchedEffect }
-                    val x = Leg.withHours(JsonObject(cur.value + mapOf("dateIn" to JsonPrimitive(d), "seed" to JsonPrimitive(false))))
-                    set(x); kr.baetnil.app.Trk.saveVoyage(x); wx(x)
+                // 옛 input[type=date] onchange="voyDateIn(this.value)"
+                RecDate(di) { d ->
+                    if ((o.s("date") ?: "").take(10).let { it.isNotEmpty() && d < it }) { Say.tell(t("도착 날짜가 출발 날짜보다 앞입니다."), kind = "bad") }
+                    else {
+                        val x = Leg.withHours(JsonObject(cur.value + mapOf("dateIn" to JsonPrimitive(d), "seed" to JsonPrimitive(false))))
+                        set(x); kr.baetnil.app.Trk.saveVoyage(x); wx(x)
+                    }
                 }
+                Spacer(Modifier.weight(1f))
             }
         }
         // 옛 voyGaugeRow — 계기판 게이지를 보는 배: 출항 · 입항 때 눈금을 누른다 (한 번 누르면 끝)
         if (!log) VoyGaugeRow(o, slot, edit)
-        // 옛 wxLine — 날씨 한 줄 + [날씨 불러오기 / 새로고침] (시각이 있을 때만)
+        // 옛 wxLine — .posrow(12px #B9C6D2 · 사이 6 · 아래 8): 굵은 #dfe6ee 날씨 · 흐린 「 · 시각 · {곳} 예보」 · .minib.grn [날씨 불러오기 / 새로고침]
         val w = Leg.wxOf(o, slot) as? JsonObject
         val wt = Oth.wxText(Leg.wxOf(o, slot))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (w == null || wt.isEmpty()) Text(t("날씨 —"), Modifier.weight(1f), color = grey)
+        val posTxt = OldColor.of(0xB9C6D2, look)
+        FlowRow(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (w == null || wt.isEmpty()) Text(t("날씨 —"), Modifier.align(Alignment.CenterVertically), fontSize = 12.sp, color = grey)
             else {
                 val where = if ((w["pos"] as? JsonPrimitive)?.intOrNull == 1) t("이 위치") else (w.s("spot") ?: "")
-                Column(Modifier.weight(1f)) {
-                    Text(wt, fontWeight = FontWeight.Bold)
-                    val sub = listOfNotNull(w.s("at")?.ifBlank { null }, where.ifBlank { null }?.let { I18n.tsub("{s} 예보", mapOf("s" to it)) }).joinToString(" · ")
-                    if (sub.isNotEmpty()) Text(sub, fontSize = 13.sp, color = grey)
-                }
+                val tail = (w.s("at")?.ifBlank { null }?.let { " · $it" } ?: "") + (where.ifBlank { null }?.let { " · " + I18n.tsub("{s} 예보", mapOf("s" to it)) } ?: "")
+                Text(androidx.compose.ui.text.buildAnnotatedString {
+                    pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = OldColor.of(0xDFE6EE, look))); append(wt); pop()
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = grey)); append(tail); pop()
+                }, Modifier.align(Alignment.CenterVertically), fontSize = 12.sp, lineHeight = 19.sp, color = posTxt)
             }
-            if (edit && time.isNotEmpty()) PlainButton({ wx(o) }) { Text(t(if (w != null && wt.isNotEmpty()) "새로고침" else "날씨 불러오기")) }
+            if (edit && time.isNotEmpty()) MiniBtn(t(if (w != null && wt.isNotEmpty()) "새로고침" else "날씨 불러오기"), grn = true) { wx(o) }
         }
-        // 옛 posLine — 📍 좌표 ±오차 + [지금 여기 / 다시] · [지도에서] · [삭제]
+        // 옛 posLine — .posrow: 📍 좌표 · 흐린 ±오차 · .minib.grn [지금 여기 / 다시] · .minib.blu [지도에서] · .minib [삭제]
         val p = Leg.pos(o, slot)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (p != null) Text("📍 " + fmtDeg(p.n("lat")!!, "N" to "S") + " " + fmtDeg(p.n("lon")!!, "E" to "W") +
-                (p.n("acc")?.let { " ±" + Math.round(it) + "m" } ?: ""), Modifier.weight(1f))
-            else Text(t("위치 —"), Modifier.weight(1f), color = grey)
+        FlowRow(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (p != null) Text(androidx.compose.ui.text.buildAnnotatedString {
+                append("📍 " + fmtDeg(p.n("lat")!!, "N" to "S") + " " + fmtDeg(p.n("lon")!!, "E" to "W"))
+                p.n("acc")?.let { pushStyle(androidx.compose.ui.text.SpanStyle(color = grey)); append(" ±" + Math.round(it) + "m"); pop() }
+            }, Modifier.align(Alignment.CenterVertically), fontSize = 12.sp, color = posTxt)
+            else Text(t("위치 —"), Modifier.align(Alignment.CenterVertically), fontSize = 12.sp, color = grey)
+            if (edit) {
+                MiniBtn(t(if (p != null) "다시" else "지금 여기"), grn = true) { here(o, false) }
+                MiniBtn(t("지도에서"), blu = true) { pick = true }
+                if (p != null) MiniBtn(t("삭제")) { val x = Leg.putPos(o, slot, JsonNull); set(x); kr.baetnil.app.Trk.saveVoyage(x) }
+            }
         }
-        if (edit) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            PlainButton({ here(o, false) }) { Text(t(if (p != null) "다시" else "지금 여기")) }
-            PlainButton({ pick = true }) { Text(t("지도에서")) }
-            if (p != null) PlainButton({ val x = Leg.putPos(o, slot, JsonNull); set(x); kr.baetnil.app.Trk.saveVoyage(x) }) { Text(t("삭제")) }
-        }
+        tail?.invoke()
     }
     // 옛 posPick — 지도를 눌러 그 자리를 찍는다 (manual)
     if (pick) LegPick(Leg.pos(o, slot)?.let { LL(it.n("lat")!!, it.n("lon")!!) }, { pick = false }) { ll ->

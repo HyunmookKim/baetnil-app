@@ -487,7 +487,9 @@ struct RecEditView: View {
                         Secl(text: I18n.t("이 항해")).padding(.top, 16).padding(.leading, 18)
                             .listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4.5, trailing: 0)) }
                     // 옛 mCycleRow — 정기점검 「주기」 는 한 줄(주기 숫자 · 일/주/개월 · 엔진 n 시간) — 단위 · 엔진 칸은 그 줄 안에
-                    if k.kind == "maint" && (f.key == "unit" || f.key == "hrs" || f.key == "lastDate") { EmptyView() }   // 마지막 칸은 MaintLast 가 그린다
+                    if k.kind == "maint" && (f.key == "unit" || f.key == "hrs" || f.key == "lastDate") { EmptyView() }
+                    // 옛 legRow — 출발 · 도착의 지명 · 시각 칸은 그 칸(.legc) 안에 (LegBox 가 그린다)
+                    else if voy && !Ride.isPlan(o) && ["from", "timeOut", "to", "timeIn"].contains(f.key) { EmptyView() }   // 마지막 칸은 MaintLast 가 그린다
                     else if k.kind == "maint" && f.key == "soonDays" {
                         SoonRow(o: o, edit: !locked) { v in o = k.onSet(o, "soonDays", v).with(["seed": false]) }
                     }
@@ -515,10 +517,12 @@ struct RecEditView: View {
                     if voy && !Ride.isPlan(o) && (f.key == "timeOut" || f.key == "timeIn") {
                         let slot = f.key == "timeOut" ? "out" : "in"
                         // 옛 legRow — 지금 출발 / 도착 · 다시 시작 · 도착 날짜 · 날씨 · 좌표 (LegView.swift)
-                        LegBox(o: o, slot: slot, edit: !locked) { x in o = x }
-                        if !locked || !Photos.slotGet(o, slot).isEmpty {
-                            VoyPhotoBox(list: Photos.slotGet(o, slot), edit: !locked, onFiles: { addPhotos(slot, $0) }, onDel: { delPhoto(slot, $0) })
-                        }
+                        // 옛 .legc 한 칸 — ● 출발/도착 · 단추 · [지명][시각] · 날짜 · 게이지 · 날씨 · 좌표 · 그 자리 사진
+                        let ph: AnyView? = (!locked || !Photos.slotGet(o, slot).isEmpty)
+                            ? AnyView(VoyPhotoBox(list: Photos.slotGet(o, slot), edit: !locked, onFiles: { addPhotos(slot, $0) }, onDel: { delPhoto(slot, $0) }))
+                            : nil
+                        LegBox(o: o, slot: slot, edit: !locked, tail: ph) { x in o = x }
+                            .listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                     }
                     // 항해일지 — 엔진 시간 다음에 항적 지도 (옛 앱 openVoyage 의 trkmap 자리)
                     //   기록 중이면 아직 저장 안 된 점까지 그린다 (옛 trkRaw)
