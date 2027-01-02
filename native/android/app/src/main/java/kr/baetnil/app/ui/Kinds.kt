@@ -119,7 +119,14 @@ object Kinds {
         emptyLines = listOf("기록이 없습니다. 주유와 엔진 가동을 기록하면 소비량과 잔량이 계산됩니다."),
         addLabel = "+ 주유",
         // ★ 옛 앱 5.24 — 잔량 확인 창: 날짜 · 시각 · 남은 양 · 연료 게이지(탱크 용량을 알 때)
-        fieldsOf = { o -> if (o.s("kind") != "level") null else buildList {
+        fieldsOf = { o -> if (o.s("kind") != "level") listOf(
+            // 옛 주유 창 — 금액 칸 뒤에 화폐 단위(curNow · 적은 기록은 적을 때의 단위)
+            F("date", "날짜", FT.Date),
+            F("time", "시각", FT.Time, hint = "주유한 시각입니다. 다르면 수정해 주세요"),
+            F("liters", "주유량", FT.Num, unit = "L"),
+            F("full", "만탱크", FT.Check, hint = "가득 주유했다면 켜 주세요. 연료 잔량 추정의 기준이 됩니다"),
+            F("cost", "금액", FT.Num, unit = if (o["cur"] is JsonPrimitive && (o["cur"] as JsonPrimitive).isString) Gear.curOf(o) else Gear.curNow()),
+            F("note", "메모", FT.Multi)) else buildList {
             add(F("date", "날짜", FT.Date))
             add(F("time", "시각", FT.Time, hint = "확인한 시각입니다. 다르면 수정해 주세요"))
             add(F("level", "남은 양", FT.Num, unit = "L"))
@@ -140,7 +147,9 @@ object Kinds {
                 val g = (v as? JsonPrimitive)?.content ?: ""
                 val fr = Fuel.GAUGE.firstOrNull { it.first == g }?.second
                 if (fr == null || !(tank > 0)) o else JsonObject(o + mapOf("gauge" to JsonPrimitive(g), "level" to JsonPrimitive(Math.round(tank * fr))))
-            } else JsonObject(o + (k to v))
+            } else if (k == "cost" && o["cur"].let { it !is JsonPrimitive || !it.isString } && (v as? JsonPrimitive)?.content?.isNotBlank() == true)
+                JsonObject(o + mapOf(k to v, "cur" to JsonPrimitive(Gear.curNow())))   // 옛 mrField — 돈을 처음 적을 때 화폐 단위를 함께 담는다
+            else JsonObject(o + (k to v))
         })
 
     // 옛 앱 runSync — 끈 시각이 있으면 가동시간을 셈해 넣는다 (돌고 있으면 그대로)

@@ -139,11 +139,22 @@ enum Kinds {
                 guard let fr = Fuel.GAUGE.first(where: { $0.0 == g })?.1, tank > 0 else { return o }
                 return o.with(["gauge": g, "level": Int64(Logic.jsRound(tank * fr))])
             }
+            // 옛 앱 mrField — 돈을 처음 적을 때 그 사람 나라의 화폐 단위를 함께 담는다
+            if k == "cost" && !Gear.hasCur(o) && !Val.str(v).trimmingCharacters(in: .whitespaces).isEmpty { return o.with([k: v, "cur": Gear.curNow()]) }
             return o.with([k: v])
         },
         // ★ 옛 앱 5.24 — 잔량 확인 창: 날짜 · 시각 · 남은 양 · 연료 게이지(탱크 용량을 알 때)
         fieldsOf: { o in
-            guard o.s("kind") == "level" else { return nil }
+            guard o.s("kind") == "level" else {
+                // 옛 주유 창 — 금액 칸 뒤에 화폐 단위(curNow · 적은 기록은 적을 때의 단위)
+                let cur = Gear.hasCur(o) ? Gear.curOf(o) : Gear.curNow()
+                return [F(key: "date", label: "날짜", type: .date),
+                        F(key: "time", label: "시각", type: .time, hint: "주유한 시각입니다. 다르면 수정해 주세요"),
+                        F(key: "liters", label: "주유량", type: .num, unit: "L"),
+                        F(key: "full", label: "만탱크", type: .check, hint: "가득 주유했다면 켜 주세요. 연료 잔량 추정의 기준이 됩니다"),
+                        F(key: "cost", label: "금액", type: .num, unit: cur),
+                        F(key: "note", label: "메모", type: .multi)]
+            }
             var l = [F(key: "date", label: "날짜", type: .date),
                      F(key: "time", label: "시각", type: .time, hint: "확인한 시각입니다. 다르면 수정해 주세요"),
                      F(key: "level", label: "남은 양", type: .num, unit: "L")]

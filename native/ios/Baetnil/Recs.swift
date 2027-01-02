@@ -873,6 +873,15 @@ private struct FieldView: View {
             } under: {
                 if let err { Text(err).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xE4756A, look)).padding(.leading, 15) }
             }
+        case .select where edit && f.key == "gauge":
+            // 옛 잔량 확인 창 — 연료 게이지는 .minib 단추들(고른 것 .grn)
+            MrRowV(label: label, help: f.help, look: look) {
+                FlowWrap(sp: 6) {
+                    ForEach(f.opts.filter { !$0.0.isEmpty }, id: \.0) { v, l in
+                        Button(l) { set(v) }.buttonStyle(MiniStyle(grn: cur == v))
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            } under: { note(look) }
         case .select:
             MrRowV(label: label, help: f.help, look: look) {
                 Menu {

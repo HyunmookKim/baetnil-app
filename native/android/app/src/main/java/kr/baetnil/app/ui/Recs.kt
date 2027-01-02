@@ -600,7 +600,7 @@ fun MrInput(v: String, onV: (String) -> Unit, mod: Modifier, edit: Boolean, ph: 
         } })
 }
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err: String? = null, set: (JsonElement) -> Unit) {
     val cur = o.s(f.key) ?: ""
@@ -636,7 +636,12 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
                 else Spacer(Modifier.weight(1f))
             } else Text(if (o.b(f.key)) t("예") else "—", fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))   // 옛 b.mrv
         }
-        FT.Select -> if (!edit && f.help == "status") {
+        // 옛 잔량 확인 창 — 연료 게이지는 .minib 단추들(고른 것 .grn)
+        FT.Select -> if (edit && f.key == "gauge") MrRow(label, f.help, { note() }) {
+            FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                f.opts.filter { it.first.isNotEmpty() }.forEach { (v, l) -> MiniBtn(l, grn = cur == v) { set(JsonPrimitive(v)) } }
+            }
+        } else if (!edit && f.help == "status") {
             // 옛 수리 보기 전용 — .st(고장 빨강 · 진행중 노랑 · 완료 흐림) + .mrv2 「발견 {d} · 완료 {d}」
             val stv = o.s("status") ?: "open"
             MrRow(label, f.help) {
