@@ -236,30 +236,32 @@ fun ExploreScreen() {
     var open by remember { mutableStateOf<BoatOpen?>(null) }
     var hidden by remember { mutableStateOf(false) }
     LaunchedEffect(biz) { Explore.load(biz) }
-    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
-        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 옛 .fleet 줄은 화면 끝까지 — 바깥 여백 14 는 위 거르기 줄 · 찾기 칸 · 안내 글에만
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OldFilter(!biz, { Explore.biz.value = false }, { Text(t("전체")) })
             OldFilter(biz, { Explore.biz.value = true }, { Text(t("영업")) })
         }
-        SearchBox(t("배 이름 · 항구 · 제조사 · 모델로 찾기"), q) { q = it }
+        Box(Modifier.padding(horizontal = 14.dp)) { SearchBox(t("배 이름 · 항구 · 제조사 · 모델로 찾기"), q) { q = it } }
         val e = errs[biz]; val got = rowsAll[biz]
         when {
-            e != null && got == null -> NoneText(e)
-            got == null -> NoneText(t("불러오는 중…"))
+            e != null && got == null -> Box(Modifier.padding(horizontal = 14.dp)) { NoneText(e) }
+            got == null -> Box(Modifier.padding(horizontal = 14.dp)) { NoneText(t("불러오는 중…")) }
             else -> {
                 val list = remember(got, q, hv) { Oth.boatFilter(Explore.visible(Hide.filterHidden(Explore.seen(biz))), q) }
                 val hid = remember(hv) { Hide.hiddenBoats().size }
                 // ★ 4.81 — 배도 문서 길로 미리 옮겨 둔다. 이름 · 매어 둔 곳은 기계로 옮기지 않는다(nameFor)
                 LaunchedEffect(list) { Tr.listAuto("boatPublic", list) { x -> (x.s("name") ?: "") + " " + (x.s("port") ?: "") } }
                 LazyColumn(Modifier.fillMaxSize()) {
-                    if (list.isEmpty()) item { NoneText(t(if (q.isNotEmpty()) "찾는 배가 없습니다" else if (biz) "영업 배가 아직 없습니다" else "공개된 배가 아직 없습니다")) }
+                    if (list.isEmpty()) item { Box(Modifier.padding(horizontal = 14.dp)) { NoneText(t(if (q.isNotEmpty()) "찾는 배가 없습니다" else if (biz) "영업 배가 아직 없습니다" else "공개된 배가 아직 없습니다")) } }
                     items(list) { x ->
                         Box(Modifier.fillMaxWidth().clickable { open = BoatOpen(x.s("id") ?: "") }) { ExpBoatRow(x) }
-                        HorizontalDivider()
+                        HorizontalDivider(color = OldColor.of(0x12283E, lookOf(Store.theme.value)))   // 옛 .fleet 밑줄 #12283e
                     }
                     if (hid > 0) item {
+                        // 옛 .mrrow(가운데 · padding 12) [숨긴 배 {n}척 보기](.minib)
                         Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
-                            PlainButton({ hidden = true }) { Text(I18n.tsub("숨긴 배 {n}척 보기", mapOf("n" to hid))) }
+                            MiniBtn(I18n.tsub("숨긴 배 {n}척 보기", mapOf("n" to hid))) { hidden = true }
                         }
                     }
                 }
@@ -273,10 +275,11 @@ fun ExploreScreen() {
 private fun ExpBoatRow(x: JsonObject) {
     // 옛 .fleet{padding:11px 12px} .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8; 위 3}
     val look = lookOf(Store.theme.collectAsState().value)
-    Column(Modifier.fillMaxWidth().padding(vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text((x.s("name") ?: "").ifEmpty { t("이름 없음") }, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = OldColor.of(0xDFE8F2, look))
             OChip(t(x.s("typeName") ?: ""))
+            if (Pub.truthy(x["adminHidden"])) OChip(t("숨김"), "notice")   // 옛 x.adminHidden — 운영자에게만 보이는 줄
             if (Pub.truthy(x["biz"])) OChip(t("영업"), "notice")
         }
         Text(listOf(x.s("port"), x.s("maker"), x.s("model")).filter { !it.isNullOrEmpty() }.joinToString(" · "),

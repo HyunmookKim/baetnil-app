@@ -225,12 +225,15 @@ struct ExploreView: View {
             Color.clear.frame(height: 0).task(id: list.prefix(15).map { $0.id }.joined(separator: ",")) {
                 Tr.shared.listAuto("boatPublic", list) { x in (x.s("name") ?? "") + " " + (x.s("port") ?? "") }
             }
-            ForEach(list) { x in
-                Button { open = BoatOpen(boatId: x.id) } label: { ExpBoatRow(x: x) }.buttonStyle(.plain)
-                Divider()
-            }
+            // 옛 .fleet 줄은 화면 끝까지 (바깥 여백 14 를 되돌린다) · 줄 사이는 밑줄만
+            VStack(spacing: 0) {
+                ForEach(list) { x in
+                    Button { open = BoatOpen(boatId: x.id) } label: { ExpBoatRow(x: x) }.buttonStyle(.plain)
+                }
+            }.padding(.horizontal, -14)
             if hid > 0 {
-                Button(I18n.tsub("숨긴 배 {n}척 보기", ["n": hid])) { hidden = true }.buttonStyle(.mr).frame(maxWidth: .infinity)
+                // 옛 .mrrow(가운데 · padding 12) [숨긴 배 {n}척 보기](.minib)
+                HStack { Spacer(); Button(I18n.tsub("숨긴 배 {n}척 보기", ["n": hid])) { hidden = true }.buttonStyle(MiniStyle()); Spacer() }.padding(12)
             }
         }
     }
@@ -243,11 +246,16 @@ private struct ExpBoatRow: View {
                 // 옛 .fleet .fname{14.5px; 700; #dfe8f2} · .fsub{12px; #8a97a8}
                 Text((x.s("name") ?? "").isEmpty ? I18n.t("이름 없음") : x.s("name")!).font(.bt(size: 14.5, weight: .bold)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
                 OChip(s: I18n.t(x.s("typeName") ?? ""))
+                if Pub.truthy(x.o["adminHidden"]) { OChip(s: I18n.t("숨김"), kind: "notice") }   // 옛 x.adminHidden — 운영자에게만 보이는 줄
                 if Pub.truthy(x.o["biz"]) { OChip(s: I18n.t("영업"), kind: "notice") }
             }
             Text([x.s("port"), x.s("maker"), x.s("model")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                 .font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
-        }.padding(.vertical, 5).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+        }
+        // 옛 .fleet{padding 11 12 · 밑줄 #12283e}
+        .padding(.horizontal, 12).padding(.vertical, 11).frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x12283E, Store.shared.theme)).frame(height: 1) }
+        .contentShape(Rectangle())
     }
 }
 
