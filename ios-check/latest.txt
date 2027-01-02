@@ -1,8 +1,8 @@
-워크플로: iOS build check (ios-check) #819
+워크플로: iOS build check (ios-check) #820
 결과: cancelled
-커밋: eebb932 두 앱 등급 설정: 위 안내 글 옛 .mrnone 위 26
-시작: 2027-01-02T12:22:26Z · 끝: 2027-01-02T12:22:37Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53296757187
+커밋: 7b53ae4 두 앱 제원: 보기 전용 값 옛 b.mrv(15 · 450 · th) · 아이폰 저장 단추 .mrbtn.big.ok
+시작: 2027-01-02T12:52:02Z · 끝: 2027-01-02T12:52:14Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53299948318
 
 ── 작업: build → cancelled
   1. Set up job → success
