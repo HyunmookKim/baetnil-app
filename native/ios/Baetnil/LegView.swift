@@ -591,31 +591,46 @@ struct LogsBox: View {
                     }.padding(.top, 9).padding(.bottom, 6)
                     if edit {
                         // ★ 고치는 칸은 한 줄에 몰아넣지 않는다 — 시각·종류 / 내용 / 엔진, 세 줄
-                        HStack(alignment: .top, spacing: 6) {
-                            HmField(value: g.s("time") ?? "") { v in field(id, "time", v) }
+                        // 옛 .logrow — .mrrow(gap 6) [hmField][.logkind 136 select] / .mrrow [.logtext] / .mrrow [.engsw]
+                        MrRowV(label: "", look: look) {
+                            RecHm(value: g.s("time") ?? "") { v in field(id, "time", v) }
                             let kinds = Leg.logKinds(store.boat)
                             Menu {
                                 ForEach(kinds, id: \.self) { k in Button(I18n.t(k)) { field(id, "kind", k) } }
                             } label: {
-                                Text(I18n.t(kinds.contains(g.s("kind") ?? "") ? (g.s("kind") ?? "") : kinds[0])).frame(maxWidth: .infinity)
-                            }.buttonStyle(.mr)
-                        }
-                        // 친 그대로 창의 기록에 넣는다 ([저장] 이 그대로 담는다)
-                        TextField(I18n.t("내용"), text: Binding(get: { g.s("text") ?? "" }, set: { v in put(Leg.putLog(cur, id) { $0.with(["text": v]) }.with(["seed": false])) }))
-                            .font(.bt(size: 16)).textFieldStyle(.oldBox)
-                        HStack(spacing: 4) {
-                            Text(I18n.t("엔진")).font(.bt(size: 12)).foregroundStyle(grey)
-                            ForEach([("on", "켜짐"), ("off", "꺼짐"), ("keep", "그대로")], id: \.0) { v, l in
-                                let on = eng == v
-                                Button { field(id, "eng", v) } label: {
-                                    Text(I18n.t(l)).font(.bt(size: 11.5)).foregroundStyle(OldColor.of(on ? 0xDFF2FF : 0x8AB4D8, look))
-                                        .padding(.horizontal, 9).padding(.vertical, 5)
-                                        .background(OldColor.of(on ? 0x2A5A8A : 0x0C1E30, look), in: RoundedRectangle(cornerRadius: 7))
-                                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(OldColor.of(on ? 0x4AD9FF : 0x24486C, look), lineWidth: 1))
-                                }.buttonStyle(.plain)
+                                HStack {
+                                    Text(I18n.t(kinds.contains(g.s("kind") ?? "") ? (g.s("kind") ?? "") : kinds[0])).font(.bt(size: 16)).foregroundStyle(OldColor.of(0xF1F7FC, look)).lineLimit(1)
+                                    Spacer(minLength: 0)
+                                    Image(systemName: "chevron.down").font(.bt(size: 11, weight: .semibold)).foregroundStyle(OldColor.of(0x6E8497, look))
+                                }.frame(minWidth: 136, minHeight: 44).contentShape(Rectangle())
                             }
-                        }
-                    } else if !(g.s("text") ?? "").isEmpty { Text(g.s("text") ?? "").fontWeight(.bold) }
+                        } under: { EmptyView() }
+                        // 친 그대로 창의 기록에 넣는다 ([저장] 이 그대로 담는다)
+                        MrRowV(label: "", look: look) {
+                            TextField("", text: Binding(get: { g.s("text") ?? "" }, set: { v in put(Leg.putLog(cur, id) { $0.with(["text": v]) }.with(["seed": false])) }),
+                                      prompt: Text(I18n.t("내용")).foregroundColor(OldColor.of(0x7C93A8, look)))
+                                .font(.bt(size: 16)).foregroundStyle(OldColor.of(0xF1F7FC, look)).frame(minHeight: 44)
+                        } under: { EmptyView() }
+                        // 옛 .engsw(12px #7b8794 · 사이 4) · .engb(높이 40 · 좌우 13 · 모서리 7)
+                        MrRowV(label: "", look: look) {
+                            HStack(spacing: 4) {
+                                Text(I18n.t("엔진")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, look))
+                                ForEach([("on", "켜짐"), ("off", "꺼짐"), ("keep", "그대로")], id: \.0) { v, l in
+                                    let on = eng == v
+                                    Button { field(id, "eng", v) } label: {
+                                        Text(I18n.t(l)).font(.bt(size: 11.5)).foregroundStyle(OldColor.of(on ? 0xDFF2FF : 0x8AB4D8, look))
+                                            .padding(.horizontal, 13).frame(minHeight: 40)
+                                            .background(OldColor.of(on ? 0x2A5A8A : 0x0C1E30, look), in: RoundedRectangle(cornerRadius: 7))
+                                            .overlay(RoundedRectangle(cornerRadius: 7).stroke(OldColor.of(on ? 0x4AD9FF : 0x24486C, look), lineWidth: 1))
+                                    }.buttonStyle(.plain)
+                                }
+                            }
+                            Spacer(minLength: 0)
+                        } under: { EmptyView() }
+                    } else if !(g.s("text") ?? "").isEmpty {
+                        // 옛 보기 전용 — .mrrow > b.mrv(15 · 450)
+                        MrRowV(label: "", look: look) { Text(g.s("text") ?? "").font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, look)).frame(maxWidth: .infinity, alignment: .leading) } under: { EmptyView() }
+                    }
                     // 날씨 · 좌표 줄 (옛 wxLine · posLine 의 log: 갈래)
                     LegBox(o: o, slot: slot, edit: edit, set: set)
                     if Leg.pos(o, slot) != nil {

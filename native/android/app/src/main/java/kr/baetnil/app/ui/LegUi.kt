@@ -506,13 +506,15 @@ fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                 }
                 if (edit) {
                     // ★ 고치는 칸은 한 줄에 몰아넣지 않는다 — 시각·종류 / 내용 / 엔진, 세 줄
-                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        HmField(g.s("time") ?: "") { v -> field(id, "time", JsonPrimitive(v)); fresh.value = "wx:$id" }
+                    // 옛 .logrow — .mrrow(gap 6) [hmField][.logkind 136 select] / .mrrow [.logtext] / .mrrow [.engsw]
+                    MrRow("") {
+                        RecHm(g.s("time") ?: "") { v -> field(id, "time", JsonPrimitive(v)); fresh.value = "wx:$id" }
                         var open by remember { mutableStateOf(false) }
-                        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
-                            PlainButton({ open = true }, Modifier.fillMaxWidth()) {
+                        androidx.compose.foundation.layout.Box(Modifier.weight(1f).widthIn(min = 136.dp)) {
+                            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { open = true }, verticalAlignment = Alignment.CenterVertically) {
                                 val kinds = Leg.logKinds(boat)
-                                Text(t(if (g.s("kind") in kinds) g.s("kind")!! else kinds.first()))
+                                Text(t(if (g.s("kind") in kinds) g.s("kind")!! else kinds.first()), Modifier.weight(1f), fontSize = 16.sp, maxLines = 1, color = OldColor.of(0xF1F7FC, look))
+                                Text("▾", fontSize = 11.sp, color = OldColor.of(0x6E8497, look))
                             }
                             DropdownMenu(open, { open = false }) {
                                 Leg.logKinds(boat).forEach { k -> DropdownMenuItem({ Text(t(k)) }, { open = false; field(id, "kind", JsonPrimitive(k)) }) }
@@ -520,20 +522,27 @@ fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                         }
                     }
                     // 친 그대로 창의 기록에 넣는다 ([저장] 이 그대로 담는다)
-                    OutlinedTextField(g.s("text") ?: "", { v -> set(JsonObject(Leg.putLog(cur.value, id) { JsonObject(it + ("text" to JsonPrimitive(v))) } + ("seed" to JsonPrimitive(false)))) },
-                        Modifier.fillMaxWidth(), placeholder = { Text(t("내용")) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(t("엔진"), color = grey, fontSize = 12.sp)
+                    MrRow("") {
+                        MrInput(g.s("text") ?: "", { v -> set(JsonObject(Leg.putLog(cur.value, id) { JsonObject(it + ("text" to JsonPrimitive(v))) } + ("seed" to JsonPrimitive(false)))) },
+                            Modifier.weight(1f), true, t("내용"))
+                    }
+                    // 옛 .engsw(12px #7b8794 · 사이 4) · .engb(높이 40 · 좌우 13 · 모서리 7)
+                    MrRow("") {
+                        Text(t("엔진"), Modifier.padding(end = 4.dp), color = grey, fontSize = 12.sp)
                         listOf("on" to "켜짐", "off" to "꺼짐", "keep" to "그대로").forEach { (v, l) ->
                             val on = eng == v
-                            Text(t(l), Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(7.dp))
+                            Box(Modifier.padding(end = 4.dp).heightIn(min = 40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(7.dp))
                                 .background(OldColor.of(if (on) 0x2A5A8A else 0x0C1E30, look))
                                 .border(1.dp, OldColor.of(if (on) 0x4AD9FF else 0x24486C, look), androidx.compose.foundation.shape.RoundedCornerShape(7.dp))
-                                .clickable { field(id, "eng", JsonPrimitive(v)) }.padding(horizontal = 9.dp, vertical = 5.dp),
-                                color = OldColor.of(if (on) 0xDFF2FF else 0x8AB4D8, look), fontSize = 11.5.sp)
+                                .clickable { field(id, "eng", JsonPrimitive(v)) }.padding(horizontal = 13.dp), contentAlignment = Alignment.Center) {
+                                Text(t(l), color = OldColor.of(if (on) 0xDFF2FF else 0x8AB4D8, look), fontSize = 11.5.sp)
+                            }
                         }
+                        Spacer(Modifier.weight(1f))
                     }
-                } else if (!g.s("text").isNullOrBlank()) Text(g.s("text")!!, fontWeight = FontWeight.Bold)
+                } else if (!g.s("text").isNullOrBlank()) MrRow("") {   // 옛 보기 전용 — .mrrow > b.mrv(15 · 450)
+                    Text(g.s("text")!!, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))
+                }
                 // 날씨 · 좌표 줄 (옛 wxLine · posLine 의 log: 갈래)
                 LegBox(o, slot, edit, set = set)   // tail 이 set 앞에 있어 이름을 붙인다
                 if (Leg.pos(o, slot) != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
