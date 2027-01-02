@@ -38,7 +38,7 @@ fun ContactRowBtns(o: JsonObject) {
     val ph = o.s("phone").orEmpty(); val em = o.s("email").orEmpty(); val st = o.s("site").orEmpty()
     fun go(i: Intent) { runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     val pad = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {   // 옛 .crow{gap 10}
         if (ph.isNotEmpty()) PlainButton({ go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + ph))) }, contentPadding = pad) { Text(t("전화 걸기")) }
         if (em.isNotEmpty()) PlainButton({ go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + em))) }, contentPadding = pad) { Text(t("메일")) }
         if (st.isNotEmpty()) PlainButton({ openLink(ctx, if (st.startsWith("http://") || st.startsWith("https://")) st else "https://" + st) }, contentPadding = pad) { Text(t("사이트")) }

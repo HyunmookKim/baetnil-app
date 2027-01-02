@@ -40,7 +40,7 @@ struct ContactRowBtns: View {
     @Environment(\.openURL) private var openURL
     var body: some View {
         let ph = o.s("phone") ?? "", em = o.s("email") ?? "", st = o.s("site") ?? ""
-        HStack(spacing: 6) {
+        HStack(spacing: 10) {   // 옛 .crow{gap 10}
             if !ph.isEmpty { Button(I18n.t("전화 걸기")) { dial("tel:" + ph.replacingOccurrences(of: " ", with: "")) }.buttonStyle(.mr) }
             if !em.isEmpty { Button(I18n.t("메일")) { dial("mailto:" + em) }.buttonStyle(.mr) }
             if !st.isEmpty { Button(I18n.t("사이트")) { dial((st.hasPrefix("http://") || st.hasPrefix("https://")) ? st : "https://" + st) }.buttonStyle(.mr) }
