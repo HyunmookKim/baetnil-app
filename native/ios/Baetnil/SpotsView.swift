@@ -171,18 +171,24 @@ struct SpotsView: View {
             }
         if offline {
             Text(I18n.t("인터넷이 없습니다 — 공공 자료 정박지는 그대로 보입니다. 사람들이 올린 곳과 다녀온 이야기는 연결되면 보입니다."))
-                .font(.bt(size: 14)).foregroundStyle(Sem.cur.amber).padding(.horizontal, 14).padding(.vertical, 8)
+                // 옛 .spotoff{margin 10 14 2 · padding 10 12 · 모서리 12 · 바탕 rgba(217,174,99,.10) · 테두리 .35 · #D9AE63 · 12.5 · 1.55}
+                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.55 - 3).foregroundStyle(OldColor.of(0xD9AE63, Store.shared.theme))
+                .padding(.horizontal, 12).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12).fill(OldColor.of(0xD9AE63, 0.10, Store.shared.theme)))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(OldColor.of(0xD9AE63, 0.35, Store.shared.theme), lineWidth: 1))
+                .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 2)
         }
         // 지금 자료에 실제로 있는 나라만 띠에 올린다 — 한 나라뿐이면 띠를 안 보인다 (옛 앱 spotCcBar)
         if ccs.count >= 2 { Chips(list: [("", "전체")] + ccs.map { ($0.k, $0.name) }, sel: ccNow) { setCc($0) } }
         if !rgs.isEmpty { Chips(list: [("", "전 지역")] + rgs.map { ($0, Berth.regionName($0)) }, sel: rgNow) { srg = $0 } }
         // 다른 나라에서 배로 들어올 때 (옛 앱 borderLine · borderHelp)
         if Berth.border(ccNow) != nil {
-            HStack {
-                Text(I18n.t("다른 국가에서 배로 입국할 때는 지정된 항구로만 입항할 수 있습니다.")).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber)
-                Spacer(minLength: 4)
-                HelpBtn(key: "border_" + ccNow)  // 옛 borderLine — helpBtn('border_'+cc) → openHelp 상자
-            }.padding(.horizontal, 14).padding(.vertical, 6)
+            // 옛 borderLine — .wxwarn(margin 12 16 0 · 11px var(--tm)) 안에 글 + helpBtn('border_'+cc) → openHelp 상자
+            HStack(spacing: 4) {
+                Text(I18n.t("다른 국가에서 배로 입국할 때는 지정된 항구로만 입항할 수 있습니다."))
+                HelpBtn(key: "border_" + ccNow)
+                Spacer(minLength: 0)
+            }.modifier(WxWarn()).padding(.horizontal, 16)
         }
         HStack(spacing: 6) {
             Chips(list: [("", "전체")] + Berth.KINDS.map { ($0.v, $0.name) }, sel: kindNow) { setKind($0) }

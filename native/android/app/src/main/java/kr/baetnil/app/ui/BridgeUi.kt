@@ -466,7 +466,7 @@ private fun QRes(look: Look, content: @Composable ColumnScope.() -> Unit) {
 }
 
 // 옛 .wxwarn — 노란 옅은 바탕 rgba(217,174,99,.10) · 왼쪽 선 2px rgba(217,174,99,.5) · 오른쪽 모서리 8 · 안쪽 9×12 · 위 12
-private fun Modifier.wxWarn(lk: Look): Modifier = this.padding(top = 12.dp).fillMaxWidth()
+internal fun Modifier.wxWarn(lk: Look): Modifier = this.padding(top = 12.dp).fillMaxWidth()
     .background(OldColor.of(0xD9AE63, 0.10, lk), RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp))
     .drawBehind { drawRect(OldColor.of(0xD9AE63, 0.5, lk), size = androidx.compose.ui.geometry.Size(2.dp.toPx(), size.height)) }
     .padding(horizontal = 12.dp, vertical = 9.dp)

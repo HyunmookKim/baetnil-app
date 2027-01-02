@@ -528,7 +528,7 @@ struct HcNote: View {
 }
 
 // 옛 .wxwarn — 노란 옅은 바탕 rgba(217,174,99,.10) · 왼쪽 선 2px rgba(217,174,99,.5) · 오른쪽 모서리 8 · 안쪽 9×12 · 11px var(--tm) · 줄 1.65
-private struct WxWarn: ViewModifier {
+struct WxWarn: ViewModifier {
     func body(content: Content) -> some View {
         let lk = Store.shared.theme
         return content.font(.bt(size: 11)).lineSpacing(11 * 0.65 - 3).foregroundStyle(OldColor.of(0x8AA0B4, lk))
@@ -539,7 +539,7 @@ private struct WxWarn: ViewModifier {
     }
 }
 // 옛 border-radius:0 8px 8px 0 (iOS 16 에는 UnevenRoundedRectangle 이 없다)
-private struct RightRound8: Shape {
+struct RightRound8: Shape {
     func path(in r: CGRect) -> Path {
         var p = Path(); let c: CGFloat = min(8, r.height / 2)
         p.move(to: CGPoint(x: r.minX, y: r.minY))

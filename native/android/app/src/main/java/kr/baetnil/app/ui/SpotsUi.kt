@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -223,8 +224,13 @@ fun SpotScreen() {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {   // 옛 body.hasfab
         item("head") {
             Column {
+                // 옛 .spotoff{margin 10 14 2 · padding 10 12 · 모서리 12 · 바탕 rgba(217,174,99,.10) · 테두리 .35 · #D9AE63 · 12.5 · 1.55}
+                val slk = lookOf(Store.theme.collectAsState().value)
                 if (offline) Text(t("인터넷이 없습니다 — 공공 자료 정박지는 그대로 보입니다. 사람들이 올린 곳과 다녀온 이야기는 연결되면 보입니다."),
-                    color = sem.amber, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                    color = OldColor.of(0xD9AE63, slk), fontSize = 12.5.sp, lineHeight = 1.55.em,
+                    modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 2.dp).fillMaxWidth()
+                        .background(OldColor.of(0xD9AE63, 0.10, slk), RoundedCornerShape(12.dp)).border(1.dp, OldColor.of(0xD9AE63, 0.35, slk), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 10.dp))
                 // 지금 자료에 실제로 있는 나라만 띠에 올린다 — 한 나라뿐이면 띠를 안 보인다 (옛 앱 spotCcBar)
                 if (ccs.size >= 2) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -238,9 +244,10 @@ fun SpotScreen() {
                 }
                 // 다른 나라에서 배로 들어올 때 (옛 앱 borderLine · borderHelp)
                 Berth.border(ccNow)?.let { _ ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(t("다른 국가에서 배로 입국할 때는 지정된 항구로만 입항할 수 있습니다."), color = sem.amber, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                        HelpBtn("border_$ccNow")  // 옛 borderLine — helpBtn('border_'+cc) → openHelp 상자
+                    // 옛 borderLine — .wxwarn(margin 12 16 0 · 11px var(--tm)) 안에 글 + helpBtn('border_'+cc) → openHelp 상자
+                    Row(Modifier.padding(horizontal = 16.dp).wxWarn(slk), verticalAlignment = Alignment.CenterVertically) {
+                        Text(t("다른 국가에서 배로 입국할 때는 지정된 항구로만 입항할 수 있습니다."), color = OldColor.of(0x8AA0B4, slk), fontSize = 11.sp, lineHeight = (11 * 1.65).sp, modifier = Modifier.weight(1f, fill = false))
+                        HelpBtn("border_$ccNow")
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
