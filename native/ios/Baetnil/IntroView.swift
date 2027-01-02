@@ -69,7 +69,7 @@ struct IntroScreen: View {
                                         if !Perm.can(st.boats.first(where: { $0.id == boatId }), "publish", "write") { Say.tell(I18n.t("수정할 권한이 없습니다")); return }
                                         if await needEdit("배 소개글을 수정합니다.") { writing = true }
                                     }
-                                }.buttonStyle(.ok)
+                                }.buttonStyle(MiniStyle(blu: true, big: true))   // 옛 .mrbtn.big.ok (14 · 20/11 · 높이 46 · 모서리 9)
                                 Button("+ " + I18n.t("유튜브")) { Task { @MainActor in if await needEdit("배 소개에 추가합니다.") { video = true } } }.buttonStyle(.mr)
                                 Spacer()
                             }.padding(.vertical, 14)
