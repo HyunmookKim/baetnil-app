@@ -22,7 +22,8 @@ fun ContactLinks(o: JsonObject) {
     val st = o.s("site")?.trim().orEmpty()
     if (ph.isEmpty() && em.isEmpty() && st.isEmpty()) return
     fun go(i: Intent) { runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 옛 openMR('contact') — 단추들도 .mrrow 한 칸(카드 · gap 12) 안에
+    MrRow("") {
         if (ph.isNotEmpty()) OkButton({ go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + ph))) }) { Text(t("전화 걸기")) }   // 옛 .mrbtn.ok
         if (em.isNotEmpty()) PlainButton({ go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + em))) }) { Text(t("메일 쓰기")) }
         if (st.isNotEmpty()) PlainButton({

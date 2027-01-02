@@ -16,7 +16,9 @@ struct ContactLinks: View {
     var body: some View {
         let ph = v("phone"), em = v("email"), st = v("site")
         if !ph.isEmpty || !em.isEmpty || !st.isEmpty {
-            HStack(spacing: 8) {
+            // 옛 openMR('contact') — 단추들도 .mrrow 한 칸(카드 · gap 12) 안에
+            MrRowV(label: "", look: Store.shared.theme) {
+            HStack(spacing: 12) {
                 if !ph.isEmpty {
                     Button(I18n.t("전화 걸기")) { go("tel:" + ph.replacingOccurrences(of: " ", with: "")) }
                         .buttonStyle(.ok)      // 옛 .mrbtn.ok
@@ -28,6 +30,7 @@ struct ContactLinks: View {
                     Button(I18n.t("사이트 열기")) { if let u = siteURL { openURL(u) } }.buttonStyle(.mr)
                 }
             }
+            } under: { EmptyView() }
         }
     }
 
