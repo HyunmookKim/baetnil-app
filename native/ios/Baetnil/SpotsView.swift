@@ -349,7 +349,8 @@ private struct BerthOpenView: View {
                         }
                         if seed { seedBox(x) }
                         let sh = Berth.shelterText(x)
-                        if !sh.isEmpty { Text(sh).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber).padding(.vertical, 6) }
+                        // 옛 .hwarn 마지막 규칙{margin-top 7 · 12.5px · 400 · #E9A79E · 1.65}
+                        if !sh.isEmpty { Text(sh).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.65 - 4).foregroundStyle(OldColor.of(0xE9A79E, Store.shared.theme)).padding(.top, 7).padding(.bottom, 6) }
                         BRowL(label: I18n.t("수심"), v: Berth.depthText(x))
                         BRowL(label: I18n.t("바닥"), v: x.s("bottom") ?? "")
                         BRowL(label: I18n.t("물때"), v: x.s("tideNote") ?? "")
@@ -363,10 +364,8 @@ private struct BerthOpenView: View {
                         BRowL(label: I18n.t("요금"), v: x.s("fee") ?? "")
                         BRowL(label: I18n.t("연락처"), v: x.s("tel") ?? "")
                         if let note = x.s("note"), !note.isEmpty {
-                            // 옛 .ghead(마지막 규칙) — 위 30 · 밑 8 · 밑줄 var(--bd2) · b{11.5 700 #8FA6BA .04em}
-                            Text(I18n.t("한마디")).font(.bt(size: 11.5, weight: .bold)).tracking(0.46).foregroundStyle(OldColor.of(0x8FA6BA, Store.shared.theme))
-                                .padding(.horizontal, 2).padding(.top, 30).padding(.bottom, 8).frame(maxWidth: .infinity, alignment: .leading)
-                                .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x132433, Store.shared.theme)).frame(height: 1) }.padding(.bottom, 2)
+                            // 옛 .ghead 마지막 규칙(위 32 · 밑 9 · b{10.5 600 #8FA6BA .15em} · 밑줄 흰 .055) — 다른 화면과 같은 OldGHead
+                            OldGHead(name: I18n.t("한마디"))
                             Text(seed ? Berth.showNote(x) : tr.pick(tv, "note", note)).font(.bt(size: 15))
                         }
                         if !photos.isEmpty {

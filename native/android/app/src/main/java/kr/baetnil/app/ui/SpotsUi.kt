@@ -506,7 +506,8 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
                 if (Me.uid().isNotEmpty() && !locked) OkButton({ writeSpot() }, Modifier.padding(top = 10.dp)) { Text(t("상세 정보 입력")) }
             }
             val sh = Berth.shelterText(s)
-            if (sh.isNotEmpty()) Text(sh, color = sem.amber, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
+            // 옛 .hwarn 마지막 규칙{margin-top 7 · 12.5px · 400 · #E9A79E · 1.65}
+            if (sh.isNotEmpty()) Text(sh, color = OldColor.of(0xE9A79E, lookOf(Store.theme.collectAsState().value)), fontSize = 12.5.sp, lineHeight = 1.65.em, modifier = Modifier.padding(top = 7.dp, bottom = 6.dp))
             SRow(t("수심"), Berth.depthText(s))
             SRow(t("바닥"), s.s("bottom") ?: "")
             SRow(t("물때"), s.s("tideNote") ?: "")
@@ -518,11 +519,8 @@ private fun SpotOpen(s0: JsonObject, onClose: () -> Unit, onOpen: (JsonObject) -
             SRow(t("요금"), s.s("fee") ?: "")
             SRow(t("연락처"), s.s("tel") ?: "")
             s.s("note")?.takeIf { it.isNotEmpty() }?.let { note ->
-                // 옛 .ghead(마지막 규칙) — 위 30 · 밑 8 · 밑줄 var(--bd2) · b{11.5 700 #8FA6BA .04em}
-                Column(Modifier.fillMaxWidth().padding(top = 30.dp, bottom = 2.dp)) {
-                    Text(t("한마디"), Modifier.padding(start = 2.dp, bottom = 8.dp), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.46.sp, color = OldColor.of(0x8FA6BA, lookOf(Store.theme.collectAsState().value)))
-                    HorizontalDivider(color = OldColor.of(0x132433, lookOf(Store.theme.collectAsState().value)))
-                }
+                // 옛 .ghead 마지막 규칙(위 32 · 밑 9 · b{10.5 600 #8FA6BA .15em} · 밑줄 흰 .055) — 다른 화면과 같은 OldGHead
+                OldGHead(t("한마디"))
                 Text(if (seed) Berth.showNote(s) else Tr.pick(tv, "note", note), fontSize = 15.sp)
             }
             if (photos.isNotEmpty()) {
