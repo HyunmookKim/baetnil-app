@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #417
+워크플로: 새 앱 빌드 (native-build) #418
 결과: success
-커밋: 77f83bd 새 앱 빌드
-시작: 2027-01-02T11:08:07Z · 끝: 2027-01-02T11:31:24Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53288819852
+커밋: 77f83bd 두 앱 배 둘러보기 갈래 목록(항해일지 · 정비 · 리뷰): .fleet 줄 화면 끝까지 · 리뷰 쓰기 단추 높이 40
+시작: 2027-01-02T11:33:05Z · 끝: 2027-01-02T11:54:03Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53291472910
 
 ── 작업: ios → success
   1. Set up job → success
