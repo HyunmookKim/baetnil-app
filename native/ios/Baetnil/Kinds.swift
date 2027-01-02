@@ -569,7 +569,24 @@ enum Kinds {
         addLabel: "+", onSet: pubSet,
         // ★ 옛 앱 — 예정 항해에는 「나간 뒤」 칸(도착·거리·시간·항적)을 안 보여 준다. 시각은 날짜 바로 밑 (4.132)
         fieldsOf: { o in
-            if (o.o["plan"] as? Bool) != true { return nil }
+            if (o.o["plan"] as? Bool) != true {
+                // 옛 voyBody 끝 — 옛 기록에 날씨 글이 있으면 「날씨(이전 기록)」 칸 (메모 앞)
+                guard nz(o.s("weather")) != nil else { return nil }
+                var l = [F(key: "title", label: "제목", ph: "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다", cells: 60),
+                         F(key: "date", label: "날짜", type: .date),
+                         F(key: "kind", label: "종류", ph: "선택하거나 직접 입력하세요"),
+                         F(key: "crew", label: "동승자"),
+                         F(key: "from", label: "출발", ph: "지명"),
+                         F(key: "timeOut", label: "출발", type: .time),
+                         F(key: "to", label: "도착", ph: "지명"),
+                         F(key: "timeIn", label: "도착", type: .time),
+                         F(key: "nm", label: "거리", type: .num, unit: "NM"),
+                         F(key: "hours", label: "항해 시간", type: .dur),
+                         F(key: "engineH", label: "엔진 시간", type: .dur)]
+                l.append(F(key: "weather", label: "날씨(이전 기록)"))
+                l.append(F(key: "note", label: "메모", type: .multi))
+                return l
+            }
             return [F(key: "title", label: "제목", ph: "입력하지 않으면 「출발 → 도착」이 대신 들어갑니다", cells: 60),
                     F(key: "date", label: "날짜", type: .date),
                     F(key: "timeOut", label: "출항 시각", type: .time),
