@@ -138,8 +138,12 @@ fun RosterScreen(boatId: String, onClose: () -> Unit) {
         val canMem = Perm.can(b, "members", "write")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             val al = if (seeDues) Crew.alerts(b) else emptyList()
-            if (al.isNotEmpty()) Text(al.joinToString("\n"), color = LocalSem.current.amber, fontSize = 14.sp,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp))
+            // 옛 .rosteral{바탕 #3a2a14 · 밑줄 #7a5a2a · #f0c98a · 12.5px · padding 10 14 · 줄 1.6}
+            val rlk = lookOf(Store.theme.collectAsState().value)
+            if (al.isNotEmpty()) Text(al.joinToString("\n"), color = OldColor.of(0xF0C98A, rlk), fontSize = 12.5.sp, lineHeight = 20.sp,
+                modifier = Modifier.fillMaxWidth().background(OldColor.of(0x3A2A14, rlk))
+                    .drawBehind { drawRect(OldColor.of(0x7A5A2A, rlk), topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) }
+                    .padding(horizontal = 14.dp, vertical = 10.dp))
             Crew.rows(b).forEach { m ->
                 val r = Crew.rosterOf(b, m.uid)
                 val bits = mutableListOf<String>()

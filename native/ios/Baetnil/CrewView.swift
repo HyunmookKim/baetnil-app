@@ -168,8 +168,11 @@ struct RosterScreen: View {
         let al = seeDues ? Crew.alerts(b) : []
         return VStack(alignment: .leading, spacing: 0) {
             if !al.isEmpty {
-                Text(al.joined(separator: "\n")).font(.bt(size: 14)).foregroundStyle(Sem.cur.amber)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 10)
+                // 옛 .rosteral{바탕 #3a2a14 · 밑줄 #7a5a2a · #f0c98a · 12.5px · padding 10 14 · 줄 1.6}
+                Text(al.joined(separator: "\n")).font(.bt(size: 12.5)).lineSpacing(12.5 * 0.6 - 4).foregroundStyle(OldColor.of(0xF0C98A, st.theme))
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 10)
+                    .background(OldColor.of(0x3A2A14, st.theme))
+                    .overlay(alignment: .bottom) { Rectangle().fill(OldColor.of(0x7A5A2A, st.theme)).frame(height: 1) }
             }
             ForEach(Crew.rows(b)) { m in
                 MemRow(m: m, sub: bits(b, m, seeDues)) {
