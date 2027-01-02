@@ -292,7 +292,7 @@ struct WxView: View {
         return cur.nearAt(p.lat, p.lon)
     }
     @ViewBuilder private func curCells(_ c: Cur.At?) -> some View {
-        let teal = Color(hex: 0x7FC8C2)
+        let teal = OldColor.of(0x7FC8C2, Store.shared.theme)
         if let d = c?.dir {
             Text("➤").font(.bt(size: 11)).rotationEffect(.degrees(d - 90)).foregroundStyle(teal).frame(height: 28)
         } else {
@@ -416,21 +416,21 @@ private struct BoatWxCard: View {
         let ms = Wx.missing(spec, n, cur, curNear)
         let bad = ws.contains { $0.high }
         let okAll = ws.isEmpty && rf == nil && ms.isEmpty
-        let bd: Color = bad ? Color(hex: 0x7A3A30) : Color(hex: 0x24486C)
+        let bd: Color = bad ? OldColor.of(0x7A3A30, Store.shared.theme) : OldColor.of(0x24486C, Store.shared.theme)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(whenLine()).font(.bt(size: 11.5)).foregroundStyle(Color(hex: 0x93AABD)).padding(.horizontal, 13).padding(.top, 8)
+            Text(whenLine()).font(.bt(size: 11.5)).foregroundStyle(OldColor.of(0x93AABD, Store.shared.theme)).padding(.horizontal, 13).padding(.top, 8)
             if let k = Wx.nearKm() {
                 Text(I18n.tsub("파도 값은 {km}km 떨어진 먼바다 지점의 값입니다", ["km": k])).font(.bt(size: 11.5))
-                    .foregroundStyle(Color(hex: 0x93AABD)).padding(.horizontal, 13).padding(.top, 8)
+                    .foregroundStyle(OldColor.of(0x93AABD, Store.shared.theme)).padding(.horizontal, 13).padding(.top, 8)
             }
             // 옛 .bwrow — 줄 사이 밑줄 #12283e(마지막 없음) · b 14px(.high #FF9A8A · .mid #f0c98a · .ok #7aefaa · .nodata #9fb6cc 바탕 #0e1f30) · span 12px #8a97a8
             let rows = rowList(okAll, rf, ws, ms)
             ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
-                row(r.0, r.1, r.2).overlay(alignment: .bottom) { if i < rows.count - 1 { Rectangle().fill(Color(hex: 0x12283E)).frame(height: 1) } }
+                row(r.0, r.1, r.2).overlay(alignment: .bottom) { if i < rows.count - 1 { Rectangle().fill(OldColor.of(0x12283E, Store.shared.theme)).frame(height: 1) } }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(hex: 0x0A1828)).clipShape(RoundedRectangle(cornerRadius: 10))
+        .background(OldColor.of(0x0A1828, Store.shared.theme)).clipShape(RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(bd))
     }
     // ★ 값이 안 들어온 칸은 「못 쟀다」고 그대로 적는다. 조용히 넘기지 않는다
@@ -445,10 +445,10 @@ private struct BoatWxCard: View {
     private func row(_ head: String, _ sub: String, _ k: String) -> some View {
         let c: Int = k == "high" ? 0xFF9A8A : k == "mid" ? 0xF0C98A : k == "ok" ? 0x7AEFAA : k == "nodata" ? 0x9FB6CC : 0xDFE8F2
         return VStack(alignment: .leading, spacing: 2) {
-            Text(head).font(.bt(size: 14, weight: .bold)).foregroundStyle(Color(hex: c))
-            Text(sub).font(.bt(size: 12)).foregroundStyle(Color(hex: 0x8A97A8))
+            Text(head).font(.bt(size: 14, weight: .bold)).foregroundStyle(OldColor.of(c, Store.shared.theme))
+            Text(sub).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8A97A8, Store.shared.theme))
         }.padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
-        .background(k == "nodata" ? Color(hex: 0x0E1F30) : Color.clear)
+        .background(k == "nodata" ? OldColor.of(0x0E1F30, Store.shared.theme) : Color.clear)
     }
     // 옛 fmtMD + fmtHM — 「{when} 기준」
     private func whenLine() -> String {

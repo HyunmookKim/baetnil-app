@@ -250,7 +250,7 @@ fun WxScreen(onLogin: () -> Unit) {
                             h.dir?.let { Text("➤", Modifier.rotate((it + 90).toFloat()), color = windColor(h.wind ?: 0.0)) }
                         }
                         // 옛 표 — 값 칸은 굵게(.wcv), 돌풍·기온은 흐리게(.wcv.dim), 빈 칸은 「·」, 풍속은 그 색을 옅게 바탕에
-                        val dimC = Color(0xFF84898F); val noneC = Color(0xFF5A5F66)
+                        val dimC = OldColor.of(0x84898F, lookOf(Store.theme.value)); val noneC = OldColor.of(0x5A5F66, lookOf(Store.theme.value))
                         h.wind?.let { k -> Box(Modifier.background(windColor(k).copy(alpha = 0x22 / 255f))) { Cell(Math.round(k).toString(), color = windColor(k), w = FontWeight.Bold) } }
                             ?: Cell("·", color = noneC)
                         Cell(h.gust?.let { Math.round(it).toString() } ?: "·", color = dimC, w = FontWeight.SemiBold)
@@ -266,9 +266,9 @@ fun WxScreen(onLogin: () -> Unit) {
                             val cc = curs[i]
                             Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
                                 val cd = cc?.dir
-                                if (cd != null) Text("➤", Modifier.rotate((cd - 90).toFloat()), color = Color(0xFF7FC8C2), fontSize = 11.sp) else Text("·")
+                                if (cd != null) Text("➤", Modifier.rotate((cd - 90).toFloat()), color = OldColor.of(0x7FC8C2, lookOf(Store.theme.value)), fontSize = 11.sp) else Text("·")
                             }
-                            Cell(cc?.let { Oth.decL("%.1f".format(java.util.Locale.US, it.kt)) } ?: "·", color = Color(0xFF7FC8C2))
+                            Cell(cc?.let { Oth.decL("%.1f".format(java.util.Locale.US, it.kt)) } ?: "·", color = OldColor.of(0x7FC8C2, lookOf(Store.theme.value)))
                         }
                         val tv = tideAt(tt, tp)
                         Box(Modifier.height(28.dp).fillMaxWidth()) {
@@ -276,7 +276,7 @@ fun WxScreen(onLogin: () -> Unit) {
                                 val lo = tp.minOf { it.v }; val hi = tp.maxOf { it.v }
                                 Canvas(Modifier.fillMaxSize()) {
                                     val y = size.height * (1 - ((tv - lo) / (hi - lo).coerceAtLeast(0.01)).toFloat())
-                                    drawCircle(Color(0xFF7FA8C9), 3f, Offset(size.width / 2, y))
+                                    drawCircle(OldColor.of(0x7FA8C9, lookOf(Store.theme.value)), 3f, Offset(size.width / 2, y))
                                 }
                             }
                         }
@@ -359,13 +359,13 @@ private fun BoatWxCard(boat: JsonObject, n: Wx.Now, ts: Long, d: LocalDateTime, 
     val near = Wx.nearKm()
     val bad = ws.any { it.high }
     val okAll = ws.isEmpty() && rf == null && ms.isEmpty()
-    val bd = if (bad) Color(0xFF7A3A30) else Color(0xFF24486C)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF0A1828)).border(1.dp, bd, RoundedCornerShape(10.dp))) {
+    val bd = if (bad) OldColor.of(0x7A3A30, lookOf(Store.theme.value)) else OldColor.of(0x24486C, lookOf(Store.theme.value))
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(OldColor.of(0x0A1828, lookOf(Store.theme.value))).border(1.dp, bd, RoundedCornerShape(10.dp))) {
         // 옛 .bwwhen — 「{when} 기준」 (고른 시각)
         Text(I18n.tsub("{when} 기준", mapOf("when" to mdW(d) + " " + I18n.tsub("{h}시", mapOf("h" to "%02d".format(d.hour))))),
-            Modifier.padding(start = 13.dp, end = 13.dp, top = 8.dp), color = Color(0xFF93AABD), fontSize = 11.5.sp)
+            Modifier.padding(start = 13.dp, end = 13.dp, top = 8.dp), color = OldColor.of(0x93AABD, lookOf(Store.theme.value)), fontSize = 11.5.sp)
         if (near != null) Text(I18n.tsub("파도 값은 {km}km 떨어진 먼바다 지점의 값입니다", mapOf("km" to near)),
-            Modifier.padding(start = 13.dp, end = 13.dp, top = 8.dp), color = Color(0xFF93AABD), fontSize = 11.5.sp)
+            Modifier.padding(start = 13.dp, end = 13.dp, top = 8.dp), color = OldColor.of(0x93AABD, lookOf(Store.theme.value)), fontSize = 11.5.sp)
         val wind = I18n.tsub("바람 {n}kt", mapOf("n" to Math.round(n.wind ?: 0.0)))
         val rows = buildList {
             if (okAll) add(Triple(t("정해 둔 기준 안에 있습니다"), wind, "ok"))
@@ -383,12 +383,12 @@ private fun BoatWxCard(boat: JsonObject, n: Wx.Now, ts: Long, d: LocalDateTime, 
 @Composable
 private fun BwRow(head: String, sub: String, k: String, last: Boolean) {
     // 옛 .bwrow — 줄 사이 밑줄 #12283e(마지막 없음) · b 14px(.high #FF9A8A · .mid #f0c98a · .ok #7aefaa · .nodata #9fb6cc 바탕 #0e1f30) · span 12px #8a97a8
-    val c = when (k) { "high" -> 0xFFFF9A8A; "mid" -> 0xFFF0C98A; "ok" -> 0xFF7AEFAA; "nodata" -> 0xFF9FB6CC; else -> 0xFFDFE8F2 }
-    Column(Modifier.fillMaxWidth().background(if (k == "nodata") Color(0xFF0E1F30) else Color.Transparent)
-        .drawBehind { if (!last) drawLine(Color(0xFF12283E), androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f), androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+    val c = when (k) { "high" -> 0xFF9A8A; "mid" -> 0xF0C98A; "ok" -> 0x7AEFAA; "nodata" -> 0x9FB6CC; else -> 0xDFE8F2 }   // 테마에 따라 OldColor 로 바꾼다
+    Column(Modifier.fillMaxWidth().background(if (k == "nodata") OldColor.of(0x0E1F30, lookOf(Store.theme.value)) else Color.Transparent)
+        .drawBehind { if (!last) drawLine(OldColor.of(0x12283E, lookOf(Store.theme.value)), androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f), androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
         .padding(horizontal = 13.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(head, color = Color(c), fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        Text(sub, color = Color(0xFF8A97A8), fontSize = 12.sp)
+        Text(head, color = OldColor.of(c, lookOf(Store.theme.value)), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Text(sub, color = OldColor.of(0x8A97A8, lookOf(Store.theme.value)), fontSize = 12.sp)
     }
 }
 
