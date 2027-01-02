@@ -86,7 +86,7 @@ private struct NoneText: View {
 
 private struct NDivider: View {
     let look: String
-    var body: some View { Rectangle().fill(OldColor.of(0x132433, look)).frame(height: 1).padding(.horizontal, 16) }
+    var body: some View { Rectangle().fill(OldColor.of(0x132433, look)).frame(height: 1).padding(.horizontal, 20) }   // 옛 마지막 .mr{margin 0 20}
 }
 
 struct NewsView: View {
@@ -237,7 +237,7 @@ struct NewsView: View {
                 Spacer()
                 NLinkBtn(s: I18n.t("원문"), look: look) { openLink(n.s("link")) }
             }
-        }.padding(.horizontal, 18).padding(.vertical, 15)
+        }.padding(.horizontal, 22).padding(.vertical, 16)   // 옛 마지막 .mr{margin 0 20 · padding 16 2}
         NDivider(look: look)
     }
     // 기사 한 줄 (옛 앱 wwRow)
@@ -257,7 +257,7 @@ struct NewsView: View {
                 Spacer()
                 NLinkBtn(s: I18n.t("원문 보기"), look: look) { openLink(n.s("link")) }
             }
-        }.padding(.horizontal, 18).padding(.vertical, 15)
+        }.padding(.horizontal, 22).padding(.vertical, 16)   // 옛 마지막 .mr{margin 0 20 · padding 16 2}
         NDivider(look: look)
     }
 
@@ -282,14 +282,14 @@ struct NewsView: View {
                     }.padding(.horizontal, 22).padding(.bottom, 6)
                     ForEach(Array(g.items.enumerated()), id: \.offset) { _, x in
                         Button { open = x } label: {
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: 7) {   // 옛 .mrm{margin-top 7}
                                 HStack(spacing: 6) {
                                     if let no = x.s("no"), !no.isEmpty, no != "0" { NChip(s: I18n.tsub("{n}편", ["n": noStr(no)]), look: look) }
-                                    Text(tr.row("series", x.id, "title", x.s("title"))).font(.bt(size: 16, weight: .semibold)).foregroundStyle(OldColor.of(0xF1F7FC, look)).multilineTextAlignment(.leading)
+                                    Text(tr.row("series", x.id, "title", x.s("title"))).font(.bt(size: 16.5)).tracking(-0.33).foregroundStyle(OldColor.of(0xF1F7FC, look)).multilineTextAlignment(.leading)
                                 }
                                 let meta = [x.s("author") ?? "", x.s("source") ?? "", String((x.s("date") ?? "").prefix(10))].filter { !$0.isEmpty }.joined(separator: " · ")
-                                if !meta.isEmpty { Text(meta).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0x8098AD, look)) }
-                            }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18).padding(.vertical, 15).contentShape(Rectangle())
+                                if !meta.isEmpty { Text(meta).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8098AD, look)) }   // 옛 .mrm 12px
+                            }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 22).padding(.vertical, 16).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                         NDivider(look: look)
                     }

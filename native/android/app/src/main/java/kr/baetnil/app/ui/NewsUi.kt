@@ -159,15 +159,15 @@ fun NewsScreen() {
                                 SubBtn(g.name)
                             }
                             g.items.forEach { x ->
-                                Column(Modifier.fillMaxWidth().clickable { open = x }.padding(horizontal = 18.dp, vertical = 15.dp)) {
+                                Column(Modifier.fillMaxWidth().clickable { open = x }.padding(horizontal = 22.dp, vertical = 16.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         x.s("no")?.takeIf { it.isNotEmpty() && it != "0" }?.let { Chip(tsub("{n}편", mapOf("n" to noStr(it))), look) }
-                                        Text(Tr.row("series", x.s("id") ?: "", "title", x.s("title")), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = th)
+                                        Text(Tr.row("series", x.s("id") ?: "", "title", x.s("title")), fontSize = 16.5.sp, fontWeight = FontWeight(450), letterSpacing = (-0.02).em, color = th)   // 옛 .cn 마지막
                                     }
                                     val meta = listOf(x.s("author") ?: "", x.s("source") ?: "", (x.s("date") ?: "").take(10)).filter { it.isNotEmpty() }.joinToString(" · ")
-                                    if (meta.isNotEmpty()) Text(meta, Modifier.padding(top = 4.dp), fontSize = 12.5.sp, color = OldColor.of(0x8098AD, look))
+                                    if (meta.isNotEmpty()) Text(meta, Modifier.padding(top = 7.dp), fontSize = 12.sp, color = OldColor.of(0x8098AD, look))   // 옛 .mrm
                                 }
-                                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = bd2)
+                                HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = bd2)
                             }
                         }
                     }
@@ -238,7 +238,7 @@ private fun NewsTrBar(rows: List<JsonObject>) {
 @Composable
 private fun KrRow(n: JsonObject, seenAt: String, look: Look) {
     val c = LocalContext.current
-    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 15.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (News.isNew(n, seenAt)) Chip(t("신규"), look)
             Text(Tr.newsShow(News.title(n)), fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))
@@ -248,13 +248,13 @@ private fun KrRow(n: JsonObject, seenAt: String, look: Look) {
             LinkBtn(t("원문"), look) { openLink(c, n.s("link")) }
         }
     }
-    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = OldColor.of(0x132433, look))
+    HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = OldColor.of(0x132433, look))   // 옛 마지막 .mr{margin 0 20}
 }
 // 기사 한 줄 (옛 앱 wwRow)
 @Composable
 private fun WwRow(n: JsonObject, seenAt: String, look: Look) {
     val c = LocalContext.current
-    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 15.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 16.dp)) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (News.isNew(n, seenAt)) Chip(t("신규"), look)
@@ -268,7 +268,7 @@ private fun WwRow(n: JsonObject, seenAt: String, look: Look) {
             LinkBtn(t("원문 보기"), look) { openLink(c, n.s("link")) }
         }
     }
-    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = OldColor.of(0x132433, look))
+    HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = OldColor.of(0x132433, look))   // 옛 마지막 .mr{margin 0 20}
 }
 
 // 연재자 신청 (옛 앱 seriesApplyHtml)
