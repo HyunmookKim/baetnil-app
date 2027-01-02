@@ -1,8 +1,10 @@
-워크플로: 새 앱 빌드 (native-build) #410
-결과: success
-커밋: 8db2452 두 앱 정박지 목록: 인터넷 없음 .spotoff 상자 · 입국 안내 .wxwarn (옛 renderSpots · borde…
-시작: 2027-01-02T09:18:02Z · 끝: 2027-01-02T09:37:07Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53277388867
+워크플로: 새 앱 빌드 (native-build) #411
+결과: failure
+커밋: 00a231a 새 앱 빌드
+시작: 2027-01-02T09:26:54Z · 끝: 2027-01-02T09:41:57Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53278324046
+
+── 작업: ios → cancelled
 
 ── 작업: android → success
   1. Set up job → success
@@ -14,9 +16,3 @@
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
   11. Complete job → success
-── 작업: ios → success
-  1. Set up job → success
-  2. Run actions/checkout@v4 → success
-  3. 아이폰 → success
-  6. Post Run actions/checkout@v4 → success
-  7. Complete job → success
