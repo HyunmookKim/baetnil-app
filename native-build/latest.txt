@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #423
+워크플로: 새 앱 빌드 (native-build) #424
 결과: success
-커밋: 7b53ae4 새 앱 빌드
-시작: 2027-01-02T12:27:44Z · 끝: 2027-01-02T12:50:53Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53297329697
+커밋: 7b53ae4 두 앱 제원: 보기 전용 값 옛 b.mrv(15 · 450 · th) · 아이폰 저장 단추 .mrbtn.big.ok
+시작: 2027-01-02T12:52:02Z · 끝: 2027-01-02T13:11:28Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53299948552
 
 ── 작업: android → success
   1. Set up job → success
