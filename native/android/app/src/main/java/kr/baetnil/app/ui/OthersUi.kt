@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
@@ -128,7 +129,7 @@ fun OthersScreen(kind: String) {
                 if (kind == "boatrv") o = JsonObject(o + mapOf("typ" to JsonPrimitive("boat"), "maker" to JsonPrimitive(b.s("maker") ?: ""),
                     "model" to JsonPrimitive(b.s("model") ?: ""), "year" to (b["year"] ?: JsonPrimitive("")), "kind" to JsonPrimitive(""), "sys" to JsonPrimitive("")))
                 write = o
-            }, Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 44.dp)) { Text(t(if (kind == "boatrv") "+ 내 배 리뷰" else "+ 제품 리뷰")) }
+            }, Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 40.dp)) { Text(t(if (kind == "boatrv") "+ 내 배 리뷰" else "+ 제품 리뷰")) }
         }
         val e = errs[biz]; val got = rowsAll[biz]
         when {
@@ -158,7 +159,12 @@ fun OthersScreen(kind: String) {
                         //   옛 앱 4.81 「보이는 모든 글자는 보는 사람 말로」 — 문서 길로 못 가는 글자는 trText(옛 앱 trWordsAuto) 로 옮긴다.
                         if (kind == "maint") Tr.wordsAuto(rows.take(30).flatMap { o -> listOfNotNull(if (o.old) o.r.s("title") else null, o.r.s("gear")) }.filter { it.isNotBlank() })
                     }
-                    LazyColumn(Modifier.fillMaxSize()) {
+                    // 옛 .fleet 줄은 화면 끝까지 — 바깥 여백 14 를 되돌린다
+                    LazyColumn(Modifier.fillMaxSize().layout { m, c ->
+                        val w = 14.dp.roundToPx()
+                        val p = m.measure(c.copy(minWidth = c.maxWidth + 2 * w, maxWidth = c.maxWidth + 2 * w))
+                        layout(c.maxWidth, p.height) { p.place(-w, 0) }
+                    }) {
                     items(rows.take(200)) { o ->
                         Box(Modifier.fillMaxWidth().clickable {
                             open = BoatOpen(o.b.s("id") ?: "", if (kind == "boatrv") "review" else kind, o.r.s("id") ?: "")

@@ -96,7 +96,7 @@ struct OthersView: View {
                 o = o.with(["typ": "boat", "maker": b.s("maker") ?? "", "model": b.s("model") ?? "", "year": b.o["year"] ?? "", "kind": "", "sys": ""])
             }
             write = CalOpen(k: Kinds.review, o: o, isNew: true)
-        } label: { Text(I18n.t(kind == "boatrv" ? "+ 내 배 리뷰" : "+ 제품 리뷰")).frame(maxWidth: .infinity).frame(minHeight: 44) }
+        } label: { Text(I18n.t(kind == "boatrv" ? "+ 내 배 리뷰" : "+ 제품 리뷰")).frame(maxWidth: .infinity).frame(minHeight: 40) }   // 옛 .mrbtn.ok 높이 40↑
         .buttonStyle(.ok)
     }
     @ViewBuilder private var content: some View {
@@ -106,10 +106,13 @@ struct OthersView: View {
             let rows = Oth.rows(ex.seen(ex.biz), kind, q)
             if rows.isEmpty { empty }
             else {
-                ForEach(Array(rows.prefix(200).enumerated()), id: \.offset) { _, o in
-                    Button { open = BoatOpen(boatId: o.b.id, sec: kind == "boatrv" ? "review" : kind, rid: o.r.id) } label: { ExpRow(kind: kind, o: o) }
-                        .buttonStyle(.plain)
-                }
+                // 옛 .fleet 줄은 화면 끝까지 (바깥 여백 14 를 되돌린다) · 줄 사이는 밑줄만
+                VStack(spacing: 0) {
+                    ForEach(Array(rows.prefix(200).enumerated()), id: \.offset) { _, o in
+                        Button { open = BoatOpen(boatId: o.b.id, sec: kind == "boatrv" ? "review" : kind, rid: o.r.id) } label: { ExpRow(kind: kind, o: o) }
+                            .buttonStyle(.plain)
+                    }
+                }.padding(.horizontal, -14)
                 // ★ 4.70 — 목록 제목부터 옮긴다. 배마다 한 번만 부른다 (서버가 배 하나를 통째로 옮겨 담아 둔다)
                 Color.clear.frame(height: 0).task(id: rows.prefix(30).map { $0.b.id + ":" + $0.r.id }.joined(separator: ",")) {
                     var seen = Set<String>()
