@@ -281,7 +281,7 @@ fun RanksScreen(boatId: String, onClose: () -> Unit) {
             // 옛 openRanks — .mrnone 왼쪽 글 · 등급마다 .fleet(.fname 이름 · 칩 · .fsub 요약 · .fbtns [수정](.minib.blu))
             val lk = lookOf(Store.theme.collectAsState().value)
             Text(t("위에 있을수록 높은 등급입니다. 자신보다 낮은 등급만 수정할 수 있습니다."), fontSize = 12.5.sp, lineHeight = 21.sp, color = OldColor.of(0x7C93A8, lk),
-                modifier = Modifier.padding(vertical = 8.dp))
+                modifier = Modifier.padding(top = 26.dp, bottom = 4.dp))   // 옛 .mrnone{margin-top 26}
             Crew.rankList(b).forEach { r ->
                 val id = r.s("id") ?: ""
                 val n = Crew.memberCount(b, id)

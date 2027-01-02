@@ -356,7 +356,7 @@ struct RanksScreen: View {
         return VStack(alignment: .leading, spacing: 0) {
             // 옛 openRanks — .mrnone 왼쪽 글 · 등급마다 .fleet(.fname 이름 · 칩 · .fsub 요약 · .fbtns [수정](.minib.blu))
             Text(I18n.t("위에 있을수록 높은 등급입니다. 자신보다 낮은 등급만 수정할 수 있습니다."))
-                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).padding(.vertical, 8)
+                .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, st.theme)).padding(.top, 26).padding(.bottom, 4)   // 옛 .mrnone{margin-top 26}
             ForEach(Crew.rankList(b)) { r in
                 let own = r.b("owner")
                 let lk = st.theme
