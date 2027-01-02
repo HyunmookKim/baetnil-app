@@ -155,9 +155,11 @@ object Gear {
             cost.takeIf { it.isNotEmpty() }?.let { c -> (c.replace(Regex("[^0-9.]"), "").toDoubleOrNull() ?: 0.0).let { v ->
                 java.text.NumberFormat.getInstance(java.util.Locale.getDefault()).format(v) } + curOf(x) },
             x.arr("photos").size.takeIf { it > 0 }?.let { I18n.tsub("사진 {n}", mapOf("n" to it)) })
-        val chips = listOfNotNull(gearOf(d, str(x, "gearId"))?.let { label(it) }, if (x.b("pub")) t("공개") else null)
-        return (chips + listOf(str(x, "date") + if (tags.isNotEmpty()) " · " + tags.joinToString(" · ") else "")).joinToString(" · ")
+        // 옛 renderMLog — 장비 · 공개는 이름 옆 .chip (둘째 줄은 날짜 · 단계 · 시간 · 비용 · 사진)
+        return str(x, "date") + if (tags.isNotEmpty()) " · " + tags.joinToString(" · ") else ""
     }
+    fun mlogChips(d: Db, x: JsonObject): List<Pair<String, String>> =
+        listOfNotNull(gearOf(d, str(x, "gearId"))?.let { label(it) to "" }, if ((x["pub"] as? JsonPrimitive)?.booleanOrNull == true) t("공개") to "" else null)
 
     // ── 화폐 단위 (옛 앱 CUR_BY_CC · curNow · curOf)
     private val CUR_BY_CC = mapOf("kr" to "원", "jp" to "円", "ru" to "₽")

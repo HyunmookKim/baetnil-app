@@ -61,7 +61,8 @@ enum Kinds {
         onSet: mlogSet,
         fieldsOf: mlogFields,
         after: mlogAfter,
-        badge: mlogBadge)
+        badge: mlogBadge,
+        chip: { o, _ in Gear.mlogChips(Gear.snap, o) })   // 옛 renderMLog — .rvst 난이도 뒤 .chip 장비 · .chip 공개
 
     static let STATUS: [(String, String)] = [("open","고장"),("progress","진행중"),("done","완료")]
     // 옛 앱 openMR('repair') — 완료 날짜는 완료일 때만

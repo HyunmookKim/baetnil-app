@@ -175,10 +175,14 @@ enum Gear {
         }
         let ph = x.arr("photos").count
         if ph > 0 { tags.append(I18n.tsub("사진 {n}", ["n": ph])) }
-        var chips: [String] = []
-        if let g = gearOf(d, str(x, "gearId")) { chips.append(label(g)) }
-        if x.b("pub") { chips.append(I18n.t("공개")) }
-        return (chips + [str(x, "date") + (tags.isEmpty ? "" : " · " + tags.joined(separator: " · "))]).joined(separator: " · ")
+        // 옛 renderMLog — 장비 · 공개는 이름 옆 .chip (둘째 줄은 날짜 · 단계 · 시간 · 비용 · 사진)
+        return str(x, "date") + (tags.isEmpty ? "" : " · " + tags.joined(separator: " · "))
+    }
+    static func mlogChips(_ d: Db, _ x: J) -> [(String, String)] {
+        var out: [(String, String)] = []
+        if let g = gearOf(d, str(x, "gearId")) { out.append((label(g), "")) }
+        if x.o["pub"] as? Bool == true { out.append((I18n.t("공개"), "")) }
+        return out
     }
 
     // ── 화폐 단위 (옛 앱 CUR_BY_CC · curNow · curOf)

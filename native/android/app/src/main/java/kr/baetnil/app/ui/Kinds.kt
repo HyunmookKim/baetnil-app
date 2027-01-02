@@ -40,6 +40,7 @@ object Kinds {
         // 옛 앱 renderMLog — 제목이 없으면 정기점검 · 수리 · 장비 이름 · 둘째 줄은 날짜 · {n}단계 · 걸린 시간 · 비용 · 사진
         name = { Gear.mlogTitle(Gear.db.value, it) }, sub = { Gear.mlogSub(Gear.db.value, it) },
         badge = { o -> Gear.hardText(o.n("hard")?.toInt() ?: 0).ifEmpty { null }?.let { it to "none" } },
+        chip = { o, _ -> Gear.mlogChips(Gear.db.value, o) },   // 옛 renderMLog — .rvst 난이도 뒤 .chip 장비 · .chip 공개
         fields = listOf(
             F("date", "날짜", FT.Date),
             F("title", "정비 내용", ph = "해수펌프 임펠러 교체"),
