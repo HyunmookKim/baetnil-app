@@ -65,6 +65,11 @@ step "스위프트 한 파일 안 같은 func 두 번 (swift-dup-func-check.py)"
 out=$(python3 scripts/swift-dup-func-check.py 2>&1); echo "$out" | tail -3
 echo "$out" | grep -q "실패 0" || bad "swift-dup-func-check.py"
 
+# ★ 2027-01-02 — Text( … fontFeatureSettings = …) 는 없는 이름이라 컴파일이 깨졌다 (568e317 Recs.kt RecDate). TextStyle( 안에만 쓴다.
+step "코틀린 Text 에 fontFeatureSettings 바로 넘김"
+ff=$(grep -rn 'fontFeatureSettings *=' native/android --include=*.kt | grep 'Text(' | grep -v 'TextStyle(' || true)
+if [ -n "$ff" ]; then echo "$ff" | head -5; bad "fontFeatureSettings 는 style = TextStyle(…) 안에"; fi
+
 step "코틀린 Compose 이름 import 빠짐 · 꼬리표 두 번 (kt-compose-import-check.py)"
 out=$(python3 scripts/kt-compose-import-check.py 2>&1); echo "$out" | tail -3
 echo "$out" | grep -q "실패 0" || bad "kt-compose-import-check.py"

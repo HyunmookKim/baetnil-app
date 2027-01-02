@@ -483,9 +483,9 @@ struct RecEditView: View {
                     // 옛 앱 — 출발 칸과 도착 칸 사이에 중간 기록 (출발 → 중간 기록 → 도착 순서로 읽힌다)
                     if voy && !Ride.isPlan(o) && f.key == "to" { LogsBox(o: o, edit: !locked) { x in o = x }.id("vlogs") }
                     // ★ 옛 앱 4.99 — 항해 전체를 말하는 숫자들도 제 묶음 「이 항해」
-                    if voy && !Ride.isPlan(o) && f.key == "nm" {      // 옛 마지막 #mrPanel.full .mrsecthead — 10.5px 600 .15em #8398AC
-                        Text(I18n.t("이 항해")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x8398AC, Store.shared.theme))
-                            .padding(.top, 20).padding(.bottom, 4).listRowBackground(Color.clear).listRowSeparator(.hidden) }
+                    if voy && !Ride.isPlan(o) && f.key == "nm" {      // 옛 <div class="secl">이 항해</div> — .secl(11.5 · 800 · .1em · #A8BCCC · margin 16 18 0)
+                        Secl(text: I18n.t("이 항해")).padding(.top, 16).padding(.leading, 18)
+                            .listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4.5, trailing: 0)) }
                     // 옛 mCycleRow — 정기점검 「주기」 는 한 줄(주기 숫자 · 일/주/개월 · 엔진 n 시간) — 단위 · 엔진 칸은 그 줄 안에
                     if k.kind == "maint" && (f.key == "unit" || f.key == "hrs" || f.key == "lastDate") { EmptyView() }   // 마지막 칸은 MaintLast 가 그린다
                     else if k.kind == "maint" && f.key == "soonDays" {
@@ -497,18 +497,18 @@ struct RecEditView: View {
                             let n = k.onSet(o, key, v); o = n.b("seed") ? n.with(["seed": false]) : n
                         }
                     } else {
-                    FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint", err: errs[f.key]) { v in
+                    // 옛 durRow(…, .minib.blu 「출발·도착 시각으로 계산」 · 「중간 기록으로 계산」) — 계산 단추는 그 칸 줄 끝에
+                    let calcTrail: AnyView? = (voy && !locked && !Ride.isPlan(o) && (f.key == "hours" || f.key == "engineH"))
+                        ? AnyView(Button(I18n.t(f.key == "engineH" ? "중간 기록으로 계산" : "출발·도착 시각으로 계산")) { calc(f.key == "engineH") }.buttonStyle(MiniStyle(blu: true)))
+                        : nil
+                    FieldView(f: f, o: o, edit: !locked, seed: k.kind == "maint", err: errs[f.key], trail: calcTrail) { v in
                         if errs[f.key] != nil { errs[f.key] = nil }
                         let n = k.onSet(o, f.key, v); o = n.b("seed") ? n.with(["seed": false]) : n
                     }
                     }
-                    if voy && !Ride.isPlan(o) && f.key == "nm" { VoyNmNote(o: o, edit: !locked) { v in o = o.with(["nm": v]) } }
+                    if voy && !Ride.isPlan(o) && f.key == "nm" { VoyNmNote(o: o, edit: !locked) { v in o = o.with(["nm": v]) }.listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)) }
                     // 옛 fillSailHours · fillEngineHours — 칸 옆 계산 단추
-                    if voy && !locked && !Ride.isPlan(o) && (f.key == "hours" || f.key == "engineH") {
-                        let eng = f.key == "engineH"
-                        Button(I18n.t(eng ? "중간 기록으로 계산" : "출발·도착 시각으로 계산")) { calc(eng) }.buttonStyle(.borderless)
-                    }
-                    if voy && !Ride.isPlan(o) && f.key == "engineH" { VoyEngNote(o: o, edit: !locked) { v in o = o.with(["engineH": v]) } }
+                    if voy && !Ride.isPlan(o) && f.key == "engineH" { VoyEngNote(o: o, edit: !locked) { v in o = o.with(["engineH": v]) }.listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)) }
                     // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
                     if voy && f.key == "crew" { PlanNotiBox(o: o) { x in o = x } }
                     // 옛 앱 항해일지 — 출발 · 도착 칸에 그 자리 사진 (phOut · phIn)
@@ -527,11 +527,12 @@ struct RecEditView: View {
                         VoyageMap(o: Trk.withLive(o), onLine: locked ? nil : { la, lo, tm in voyLogAt(la, lo, tm) }).id("trkMap")
                         // ★ 옛 앱 4.99 — 자리와 상관없는 사진은 지도 밑 「이 항해 사진」
                         VStack(alignment: .leading, spacing: 6) {
-                            Secl(text: I18n.t("이 항해 사진"))      // 옛 .secl
+                            Secl(text: I18n.t("이 항해 사진")).padding(.top, 16).padding(.leading, 18)      // 옛 .secl(margin 16 18 0)
                             Text(I18n.t("출발·도착·중간 기록에 넣지 않은 사진입니다")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, Store.shared.theme))   // 옛 .mrm(padding 2 14 6)
                                 .padding(.horizontal, 14).padding(.top, 2 - 6).padding(.bottom, 6 - 6)
                             VoyPhotoBox(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
                         }
+                        .listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4.5, trailing: 0))
                     }
                     if let after = k.after {
                         // 칸 밑에 붙는 줄들(장비 · 담당 · 알림 · 마지막 · 정비수첩 …)도 칸과 같은 판 — 회색 목록 바탕 없이, 좌우 0 · 위아래 4.5
@@ -787,7 +788,7 @@ struct MrRowV<B: View, U: View>: View {
 }
 
 private struct FieldView: View {
-    let f: F; let o: J; let edit: Bool; var seed = false; var err: String? = nil; let set: (Any) -> Void
+    let f: F; let o: J; let edit: Bool; var seed = false; var err: String? = nil; var trail: AnyView? = nil; let set: (Any) -> Void
     @State private var hh = ""
     @State private var mm = ""
     @State private var grpPop: GPop? = nil              // 옛 grpPick 창 (kind: pick · type)
@@ -983,6 +984,7 @@ private struct FieldView: View {
                     TextField("", text: $mm).keyboardType(.numberPad).font(.bt(size: 16)).foregroundStyle(th).frame(width: 56).onChange(of: mm) { _ in push() }
                     Text(I18n.t("분")).font(.bt(size: 14)).foregroundStyle(tm)
                 }.disabled(!edit)
+                if let trail { trail }
                 Spacer(minLength: 0)
             } under: { note(look) }
             .onAppear {

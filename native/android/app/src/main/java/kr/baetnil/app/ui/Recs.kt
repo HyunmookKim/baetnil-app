@@ -426,21 +426,19 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         // 옛 앱 — 출발 칸과 도착 칸 사이에 중간 기록 (출발 → 중간 기록 → 도착 순서로 읽힌다)
                         if (voy && !Ride.isPlan(o) && f.key == "to") LogsBox(o, !locked) { x -> o = x }
                         // ★ 옛 앱 4.99 — 항해 전체를 말하는 숫자들도 제 묶음 「이 항해」 (출발·도착 칸 바로 밑에 이름표 없이 붙으면 「도착의 거리」 로 읽힌다)
-                        if (voy && !Ride.isPlan(o) && f.key == "nm") Text(t("이 항해"), Modifier.padding(top = 20.dp, bottom = 4.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 0.15.em, color = OldColor.of(0x8398AC, lookOf(Store.theme.value)))      // 옛 마지막 #mrPanel.full .mrsecthead
+                        // 옛 <div class="secl">이 항해</div> — .secl(11.5 · 800 · .1em · #A8BCCC · margin 16 18 0)
+                        if (voy && !Ride.isPlan(o) && f.key == "nm") Box(Modifier.padding(start = 18.dp, bottom = 4.dp)) { Secl(t("이 항해")) }
                         // 옛 mCycleRow — 정기점검 「주기」 는 한 줄(주기 숫자 · 일/주/개월 · 엔진 n 시간) — 단위 · 엔진 칸은 그 줄 안에
                         if (k.kind == "maint" && (f.key == "unit" || f.key == "hrs" || f.key == "lastDate")) Unit   // 마지막 칸은 MaintLast 가 그린다
                         else if (k.kind == "maint" && f.key == "soonDays") SoonRow(o, !locked) { v -> set("soonDays", v) }
                         else if (k.kind == "maint" && f.key == "months") CycleRow(o, !locked, errs["months"] ?: errs["hrs"]) { key, v -> errs = errs - "months" - "hrs"; set(key, v) }
-                        else Field(f, o, !locked, seed = k.kind == "maint", err = errs[f.key]) { v -> if (errs.containsKey(f.key)) errs = errs - f.key; set(f.key, v) }
-                        if (voy && !Ride.isPlan(o) && f.key == "nm") VoyNmNote(o, !locked) { v -> set("nm", JsonPrimitive(v)) }
-                        // 옛 fillSailHours · fillEngineHours — 칸 옆 계산 단추
-                        if (voy && !locked && !Ride.isPlan(o) && (f.key == "hours" || f.key == "engineH")) {
+                        else {
+                            // 옛 fillSailHours · fillEngineHours — durRow 끝의 .minib.blu 계산 단추 (그 칸 줄 안)
                             val eng = f.key == "engineH"
-                            TextButton({
+                            val calc: () -> Unit = calc@{
                                 val h = if (eng) Leg.engineHours(o) else Leg.sailHours(o)
-                                if (h == null) { Say.tell(t("출발 시각과 도착 시각을 먼저 입력해 주세요")); return@TextButton }
-                                if (!eng) { set("hours", JsonPrimitive(h)); return@TextButton }
+                                if (h == null) { Say.tell(t("출발 시각과 도착 시각을 먼저 입력해 주세요")); return@calc }
+                                if (!eng) { set("hours", JsonPrimitive(h)); return@calc }
                                 val n = Leg.logs(o).count { Leg.SAIL_ENGINE.containsKey(it.s("kind")) || it.s("kind") == "엔진ON" || it.s("kind") == "엔진OFF" }
                                 if (n > 0) set("engineH", JsonPrimitive(h))
                                 else actScope.launch {
@@ -448,8 +446,13 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                                             kr.baetnil.app.I18n.tsub("항해 내내 엔진을 켠 것으로 간주하고 {h}시간으로 입력할까요?", mapOf("h" to Leg.numS(h))) + "\n" +
                                             t("세일링을 하셨다면 중간 기록에 \"세일 올림\"을 먼저 추가해 주세요."), ok = t("추가"))) set("engineH", JsonPrimitive(h))
                                 }
-                            }) { Text(t(if (eng) "중간 기록으로 계산" else "출발·도착 시각으로 계산")) }
+                            }
+                            val trail: (@Composable () -> Unit)? = if (voy && !locked && !Ride.isPlan(o) && (f.key == "hours" || f.key == "engineH")) {
+                                { MiniBtn(t(if (eng) "중간 기록으로 계산" else "출발·도착 시각으로 계산"), blu = true) { calc() } }
+                            } else null
+                            Field(f, o, !locked, seed = k.kind == "maint", err = errs[f.key], trail = trail) { v -> if (errs.containsKey(f.key)) errs = errs - f.key; set(f.key, v) }
                         }
+                        if (voy && !Ride.isPlan(o) && f.key == "nm") VoyNmNote(o, !locked) { v -> set("nm", JsonPrimitive(v)) }
                         if (voy && !Ride.isPlan(o) && f.key == "engineH") VoyEngNote(o, !locked) { v -> set("engineH", JsonPrimitive(v)) }
                         // 옛 앱 — 동승 칸 바로 밑에 출항 예정 알림 (planNotiBox, 예정 항해에서만)
                         if (voy && f.key == "crew") PlanNotiBox(o) { x -> o = x }
@@ -485,7 +488,7 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                             })
                             // ★ 옛 앱 4.99 — 자리와 상관없는 사진은 지도 밑 「이 항해 사진」
                             val look = lookOf(Store.theme.collectAsState().value)
-                            Secl(t("이 항해 사진"))      // 옛 .secl
+                            Box(Modifier.padding(start = 18.dp)) { Secl(t("이 항해 사진")) }      // 옛 .secl(margin 16 18 0)
                             Text(t("출발·도착·중간 기록에 넣지 않은 사진입니다"), Modifier.padding(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 6.dp),
                                 fontSize = 12.sp, color = OldColor.of(0x7B8794, look))   // 옛 .mrm(padding 2 14 6)
                             VoyPhotoBox(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
@@ -608,7 +611,7 @@ fun MrInput(v: String, onV: (String) -> Unit, mod: Modifier, edit: Boolean, ph: 
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err: String? = null, set: (JsonElement) -> Unit) {
+private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err: String? = null, trail: (@Composable () -> Unit)? = null, set: (JsonElement) -> Unit) {
     val cur = o.s(f.key) ?: ""
     val label = t(f.label)
     val look = lookOf(Store.theme.collectAsState().value)
@@ -739,6 +742,7 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     MrInput(hh, { hh = it; push() }, Modifier.width(56.dp), edit, num = true); Text(t("시간"), color = tm, fontSize = 14.sp)
                     MrInput(mm, { mm = it; push() }, Modifier.width(56.dp), edit, num = true); Text(t("분"), color = tm, fontSize = 14.sp)
+                    trail?.invoke()
                 }
             }
         }
@@ -984,6 +988,6 @@ fun RecDate(value: String, onSet: (String) -> Unit) {
         val d = m?.groupValues?.get(3)?.toInt() ?: c.get(java.util.Calendar.DAY_OF_MONTH)
         android.app.DatePickerDialog(ctx, { _, yy, mm, dd -> onSet(String.format(java.util.Locale.US, "%04d-%02d-%02d", yy, mm + 1, dd)) }, y, mo, d).show()
     }, contentAlignment = Alignment.CenterStart) {
-        Text(v, fontSize = 16.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look), fontFeatureSettings = "tnum")
+        Text(v, fontSize = 16.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look), style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
     }
 }
