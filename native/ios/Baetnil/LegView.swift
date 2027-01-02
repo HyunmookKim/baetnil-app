@@ -623,7 +623,7 @@ struct LogsBox: View {
                         HStack { Spacer(); Button(I18n.t("지도에서 보기")) {
                             if let p = Leg.pos(o, slot) { VoyMapGo.shared.want = .init(key: slot, lat: p.0, lon: p.1) }
                             else { Say.tell(I18n.t("이 기록에는 위치가 없습니다.")) }
-                        }.buttonStyle(.mr) }
+                        }.buttonStyle(MiniStyle(blu: true)) }   // 옛 .posrow · .minib.blu
                     }
                     // 낚시배의 포인트에는 수심 · 수온 · 미끼 · 채비 · 잡은 것이 따라붙는다 (옛 fishRows)
                     if Fish.isFishing(store.boat) && g.s("kind") == "포인트" { FishRows(o: o, lid: id, edit: edit, set: set) }

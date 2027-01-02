@@ -538,10 +538,10 @@ fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                 LegBox(o, slot, edit, set)
                 if (Leg.pos(o, slot) != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     // 옛 logShowOnMap — 누를 때 위치를 다시 본다. 없으면 「이 기록에는 위치가 없습니다.」
-                    PlainButton({
+                    MiniBtn(t("지도에서 보기"), blu = true) {   // 옛 .posrow · .minib.blu
                         val p = Leg.pos(o, slot); val la = p?.n("lat"); val lo = p?.n("lon")
                         if (la == null || lo == null) Say.tell(t("이 기록에는 위치가 없습니다.")) else VoyMapGo.want.value = slot to LL(la, lo)
-                    }) { Text(t("지도에서 보기")) }
+                    }
                 }
                 // 낚시배의 포인트에는 수심 · 수온 · 미끼 · 채비 · 잡은 것이 따라붙는다 (옛 fishRows)
                 if (Fish.isFishing(boat) && g.s("kind") == "포인트") FishRows(o, id, edit, set)
