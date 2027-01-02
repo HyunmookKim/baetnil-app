@@ -502,10 +502,10 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         MrPhotoRow(Photos.slotGet(o, "all"), !locked, { addPhotos("all", it) }, { delPhoto("all", it) })
                         if (pinHere) PinRow(k.kind, o, !locked, { x -> o = x }) { leave() }
                     }
-                    if (!locked) k.acts(o).forEach { (label, fn) -> PlainButton({
+                    if (!locked) k.acts(o).forEach { (label, fn) -> OkButton({   // 옛 .mrrow.edt > .mrbtn.ok 「완료 처리」
                         val q = k.actAsk?.invoke(o, label)
                         if (q == null) o = fn(o) else actScope.launch { if (Say.ask(q, ok = t(label))) o = fn(o) }
-                    }, Modifier.fillMaxWidth()) { Text(t(label)) } }
+                    }, Modifier.padding(vertical = 8.dp)) { Text(t(label)) } }
                     k.foot?.invoke(o, !locked) { x -> o = x }
                     Spacer(Modifier.height(40.dp))
                 }

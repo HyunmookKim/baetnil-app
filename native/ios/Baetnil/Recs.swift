@@ -554,7 +554,9 @@ struct RecEditView: View {
                         let fn = a.1, label = I18n.t(a.0)
                         Task { @MainActor in if await Say.ask(q, ok: label) { o = fn(o) } }
                     } else { o = a.1(o) }
-                } } }
+                }.buttonStyle(.ok)   // 옛 .mrrow.edt > .mrbtn.ok 「완료 처리」 — 바탕 없는 줄(위아래 2 · 사이 6)
+                .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0)) } }
                 if let foot = k.foot, k.kind != "gear" { foot(o, !locked) { x in o = x } }
             }
             .scrollContentBackground(.hidden)      // 옛 판 바탕(#071522)이 보이게
