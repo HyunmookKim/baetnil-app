@@ -131,7 +131,7 @@ struct SpecScreen: View {
                             }.frame(minHeight: 44).contentShape(Rectangle())
                         }
                     } else {
-                        Text(I18n.t(Pub.specLvOne(b).name)).font(.bt(size: 15)).foregroundStyle(Sem.cur.text).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(I18n.t(Pub.specLvOne(b).name)).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, lk)).frame(maxWidth: .infinity, alignment: .leading)   // 옛 b.mrv th
                     }
                 } under: { EmptyView() }
                 if may && edit {
@@ -150,7 +150,7 @@ struct SpecScreen: View {
                     HStack(spacing: 8) {
                         Spacer()
                         // 옛 saveSpecNow — 칸을 모두 한 번에 저장
-                        Button { saveAll(b) } label: { Text(I18n.t("저장")).font(.bt(size: 14, weight: .semibold)).frame(minHeight: 46).padding(.horizontal, 8) }.buttonStyle(.ok)   // 옛 .mrbtn.big.ok
+                        Button(I18n.t("저장")) { saveAll(b) }.buttonStyle(MiniStyle(blu: true, big: true))   // 옛 .mrbtn.big.ok
                         // 옛 refillWxLimits — 배 길이 · 선종으로 다시 계산 (직접 고친 값도 덮어쓴다)
                         Button(I18n.t("날씨 한계값 다시 계산")) { refill(b) }.buttonStyle(MiniStyle(big: true))   // 옛 .mrbtn.big
                         Spacer()
@@ -186,7 +186,7 @@ struct SpecScreen: View {
         MrRowV(label: I18n.t(d.1), help: "spec_" + k, look: lk, lc: auto ? 0xD8B878 : 0x8398AC) {
             if !edit {
                 let v = SpecDef.raw(b, k)
-                Text(v.isEmpty ? "—" : Oth.decL(v) + (u.isEmpty ? "" : " " + u)).font(.bt(size: 15)).foregroundStyle(Sem.cur.text).frame(maxWidth: .infinity, alignment: .leading)
+                Text(v.isEmpty ? "—" : Oth.decL(v) + (u.isEmpty ? "" : " " + u)).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, lk))   // 옛 b.mrv 15 · 450 · th.frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 let bind = Binding<String>(get: { vals[k] ?? "" }, set: { vals[k] = $0; errs[k] = nil })
                 if SpecDef.TEXT.contains(k) {

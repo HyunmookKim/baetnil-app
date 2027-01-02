@@ -128,7 +128,7 @@ fun SpecScreen(boatId: String, onClose: () -> Unit) {
                             Store.saveBoat(Pub.setPub(b, "spec", when (x.k) { "none" -> JsonPrimitive(false); "full" -> JsonPrimitive("full"); else -> JsonPrimitive(true) })!!)
                         }) }
                     }
-                } else Text(t(Pub.specLvOne(b).name), Modifier.weight(1f), fontSize = 15.sp)
+                } else Text(t(Pub.specLvOne(b).name), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))   // 옛 b.mrv th
             }
             if (may && edit) Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp)) {
                 Pub.SPEC_LEVELS.forEach { x ->
@@ -147,7 +147,7 @@ fun SpecScreen(boatId: String, onClose: () -> Unit) {
                     lc = if (auto) 0xD8B878 else 0x8398AC) {
                     if (!edit) {
                         val v = SpecDef.raw(sp, d.k)
-                        Text(if (v.isNotEmpty()) Oth.decL(v) + (if (unit.isEmpty()) "" else " $unit") else "—", Modifier.weight(1f), fontSize = 15.sp, color = th)
+                        Text(if (v.isNotEmpty()) Oth.decL(v) + (if (unit.isEmpty()) "" else " $unit") else "—", Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = th)   // 옛 b.mrv 15 · 450 · th
                     } else if (d.k in SpecDef.TEXT) {
                         MrInput(vals[d.k] ?: "", { vals[d.k] = it }, Modifier.weight(1f), true, ph = t("예: Yanmar 4JH4E"))
                         LaunchedEffect(vals[d.k]) { if ((vals[d.k] ?: "") != SpecDef.raw(sp, d.k)) { kotlinx.coroutines.delay(700); one(d.k) } }
