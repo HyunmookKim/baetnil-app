@@ -535,7 +535,7 @@ fun LogsBox(o: JsonObject, edit: Boolean, set: (JsonObject) -> Unit) {
                     }
                 } else if (!g.s("text").isNullOrBlank()) Text(g.s("text")!!, fontWeight = FontWeight.Bold)
                 // 날씨 · 좌표 줄 (옛 wxLine · posLine 의 log: 갈래)
-                LegBox(o, slot, edit, set)
+                LegBox(o, slot, edit, set = set)   // tail 이 set 앞에 있어 이름을 붙인다
                 if (Leg.pos(o, slot) != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     // 옛 logShowOnMap — 누를 때 위치를 다시 본다. 없으면 「이 기록에는 위치가 없습니다.」
                     MiniBtn(t("지도에서 보기"), blu = true) {   // 옛 .posrow · .minib.blu
