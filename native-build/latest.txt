@@ -1,15 +1,15 @@
-워크플로: 새 앱 빌드 (native-build) #403
-결과: success
-커밋: 07b0b55 두 앱 정기점검 창 「주기」 를 옛 mCycleRow 대로 한 줄(숫자 · 일/주/개월 · 엔진 n 시간 + 안내), 인증서…
-시작: 2027-01-01T03:10:26Z · 끝: 2027-01-01T03:28:00Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53080386418
+워크플로: 새 앱 빌드 (native-build) #404
+결과: failure
+커밋: 568e317 새 앱 빌드
+시작: 2027-01-02T07:23:33Z · 끝: 2027-01-02T07:42:06Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53265788735
 
-── 작업: android → success
+── 작업: android → failure
   1. Set up job → success
   2. Run actions/checkout@v4 → success
   3. Run actions/setup-java@v4 → success
   4. Run gradle/actions/setup-gradle@v4 → success
-  5. 안드로이드 → success
+  5. 안드로이드 → failure
   8. Post Run gradle/actions/setup-gradle@v4 → success
   9. Post Run actions/setup-java@v4 → success
   10. Post Run actions/checkout@v4 → success
@@ -20,3 +20,209 @@
   3. 아이폰 → success
   6. Post Run actions/checkout@v4 → success
   7. Complete job → success
+
+── 실패한 작업 164954813139 — 로그 끝 200줄
+(오류 줄만 먼저)
+2027-01-02T07:25:37.8605739Z > Task :app:compileDebugKotlin FAILED
+2027-01-02T07:25:37.9641207Z BUILD FAILED in 1m 24s
+(로그 끝)
+2027-01-02T07:24:11.0507830Z STARNAME	androidx.room.concurrent	ThreadLocal$annotations
+2027-01-02T07:24:11.0508081Z STARNAME	androidx.room.concurrent	asContextElement
+2027-01-02T07:24:11.0508331Z STARNAME	androidx.room.concurrent	currentThreadId
+2027-01-02T07:24:11.0508569Z STARNAME	androidx.room.concurrent	ifNotClosed
+2027-01-02T07:24:11.0508790Z STARNAME	androidx.room.concurrent	loop
+2027-01-02T07:24:11.0509034Z STARNAME	androidx.room.concurrent	synchronized
+2027-01-02T07:24:11.0509255Z STARNAME	androidx.room.concurrent	withLock
+2027-01-02T07:24:11.0509641Z STARNAME	androidx.room.coroutines	ConnectionElement
+2027-01-02T07:24:11.0509920Z STARNAME	androidx.room.coroutines	ConnectionElementKey
+2027-01-02T07:24:11.0510175Z STARNAME	androidx.room.coroutines	ConnectionPool
+2027-01-02T07:24:11.0510442Z STARNAME	androidx.room.coroutines	ConnectionPoolImpl
+2027-01-02T07:24:11.0510696Z STARNAME	androidx.room.coroutines	ConnectionWithLock
+2027-01-02T07:24:11.0510919Z STARNAME	androidx.room.coroutines	FlowUtil
+2027-01-02T07:24:11.0511188Z STARNAME	androidx.room.coroutines	LOG_TIMEOUT_EXCEPTION
+2027-01-02T07:24:11.0511464Z STARNAME	androidx.room.coroutines	PassthroughConnection
+2027-01-02T07:24:11.0511759Z STARNAME	androidx.room.coroutines	PassthroughConnectionPool
+2027-01-02T07:24:11.0512111Z STARNAME	androidx.room.coroutines	Pool
+2027-01-02T07:24:11.0512373Z STARNAME	androidx.room.coroutines	PooledConnectionImpl
+2027-01-02T07:24:11.0512639Z STARNAME	androidx.room.coroutines	RawConnectionAccessor
+2027-01-02T07:24:11.0512912Z STARNAME	androidx.room.coroutines	THROW_TIMEOUT_EXCEPTION
+2027-01-02T07:24:11.0513285Z STARNAME	androidx.room.coroutines	newConnectionPool
+2027-01-02T07:24:11.0513572Z STARNAME	androidx.room.coroutines	newConnectionPool$default
+2027-01-02T07:24:11.0513851Z STARNAME	androidx.room.coroutines	newSingleConnectionPool
+2027-01-02T07:24:11.0514167Z STARNAME	androidx.room.coroutines	newSingleConnectionPool$default
+2027-01-02T07:24:11.0514466Z STARNAME	androidx.room.coroutines	runBlockingUninterruptible
+2027-01-02T07:24:11.0514724Z STARNAME	androidx.room.migration	AutoMigrationSpec
+2027-01-02T07:24:11.0514950Z STARNAME	androidx.room.migration	Migration
+2027-01-02T07:24:11.0515198Z STARNAME	androidx.room.migration	MigrationImpl
+2027-01-02T07:24:11.0515461Z STARNAME	androidx.room.paging	CursorSQLiteStatement
+2027-01-02T07:24:11.0515713Z STARNAME	androidx.room.paging	LimitOffsetDataSource
+2027-01-02T07:24:11.0515942Z STARNAME	androidx.room.support	AutoCloser
+2027-01-02T07:24:11.0516225Z STARNAME	androidx.room.support	AutoClosingRoomOpenHelper
+2027-01-02T07:24:11.0516550Z STARNAME	androidx.room.support	AutoClosingRoomOpenHelperFactory
+2027-01-02T07:24:11.0516833Z STARNAME	androidx.room.support	PrePackagedCopyOpenHelper
+2027-01-02T07:24:11.0517139Z STARNAME	androidx.room.support	PrePackagedCopyOpenHelperFactory
+2027-01-02T07:24:11.0517414Z STARNAME	androidx.room.support	QueryInterceptorDatabase
+2027-01-02T07:24:11.0517690Z STARNAME	androidx.room.support	QueryInterceptorOpenHelper
+2027-01-02T07:24:11.0518011Z STARNAME	androidx.room.support	QueryInterceptorOpenHelperFactory
+2027-01-02T07:24:11.0518281Z STARNAME	androidx.room.support	QueryInterceptorProgram
+2027-01-02T07:24:11.0518552Z STARNAME	androidx.room.support	QueryInterceptorStatement
+2027-01-02T07:24:11.0518795Z STARNAME	androidx.room.util	ByteArrayWrapper
+2027-01-02T07:24:11.0519014Z STARNAME	androidx.room.util	CursorUtil
+2027-01-02T07:24:11.0519236Z STARNAME	androidx.room.util	DBUtil
+2027-01-02T07:24:11.0519561Z STARNAME	androidx.room.util	FileUtil
+2027-01-02T07:24:11.0519821Z STARNAME	androidx.room.util	ForeignKeyWithSequence
+2027-01-02T07:24:11.0520061Z STARNAME	androidx.room.util	FtsTableInfo
+2027-01-02T07:24:11.0520280Z STARNAME	androidx.room.util	KClassUtil
+2027-01-02T07:24:11.0520587Z STARNAME	androidx.room.util	MappedColumnsSQLiteStatementWrapper
+2027-01-02T07:24:11.0520813Z STARNAME	androidx.room.util	MigrationUtil
+2027-01-02T07:24:11.0521031Z STARNAME	androidx.room.util	RelationUtil
+2027-01-02T07:24:11.0521276Z STARNAME	androidx.room.util	SQLiteConnectionUtil
+2027-01-02T07:24:11.0521508Z STARNAME	androidx.room.util	SQLiteResultCode
+2027-01-02T07:24:11.0521760Z STARNAME	androidx.room.util	SQLiteStatementUtil
+2027-01-02T07:24:11.0521974Z STARNAME	androidx.room.util	StringUtil
+2027-01-02T07:24:11.0522201Z STARNAME	androidx.room.util	TableInfo
+2027-01-02T07:24:11.0522417Z STARNAME	androidx.room.util	UUIDUtil
+2027-01-02T07:24:11.0522628Z STARNAME	androidx.room.util	ViewInfo
+2027-01-02T07:24:11.0522849Z STARNAME	androidx.room.util	columnIndex
+2027-01-02T07:24:11.0523072Z STARNAME	androidx.room.util	columnIndexOf
+2027-01-02T07:24:11.0523321Z STARNAME	androidx.room.util	columnIndexOfCommon
+2027-01-02T07:24:11.0523566Z STARNAME	androidx.room.util	columnIndexOrThrow
+2027-01-02T07:24:11.0523805Z STARNAME	androidx.room.util	coroutineContext
+2027-01-02T07:24:11.0524068Z STARNAME	androidx.room.util	createCancellationSignal
+2027-01-02T07:24:11.0524322Z STARNAME	androidx.room.util	defaultValueEqualsCommon
+2027-01-02T07:24:11.0524561Z STARNAME	androidx.room.util	dropFtsSyncTriggers
+2027-01-02T07:24:11.0524784Z STARNAME	androidx.room.util	equalsCommon
+2027-01-02T07:24:11.0525004Z STARNAME	androidx.room.util	findAffinity
+2027-01-02T07:24:11.0525230Z STARNAME	androidx.room.util	foreignKeyCheck
+2027-01-02T07:24:11.0525574Z STARNAME	androidx.room.util	formatString
+2027-01-02T07:24:11.0525796Z STARNAME	androidx.room.util	hashCodeCommon
+2027-01-02T07:24:11.0526019Z STARNAME	androidx.room.util	internalPerform
+2027-01-02T07:24:11.0526243Z STARNAME	androidx.room.util	parseFtsOptions
+2027-01-02T07:24:11.0526461Z STARNAME	androidx.room.util	performBlocking
+2027-01-02T07:24:11.0526864Z STARNAME	androidx.room.util	performInTransactionSuspending
+2027-01-02T07:24:11.0527117Z STARNAME	androidx.room.util	performSuspending
+2027-01-02T07:24:11.0527338Z STARNAME	androidx.room.util	query
+2027-01-02T07:24:11.0527567Z STARNAME	androidx.room.util	readFtsColumns
+2027-01-02T07:24:11.0527796Z STARNAME	androidx.room.util	readFtsOptions
+2027-01-02T07:24:11.0528023Z STARNAME	androidx.room.util	readTableInfo
+2027-01-02T07:24:11.0528248Z STARNAME	androidx.room.util	readVersion
+2027-01-02T07:24:11.0528472Z STARNAME	androidx.room.util	readViewInfo
+2027-01-02T07:24:11.0528739Z STARNAME	androidx.room.util	recursiveFetchArrayMap
+2027-01-02T07:24:11.0529004Z STARNAME	androidx.room.util	recursiveFetchHashMap
+2027-01-02T07:24:11.0529292Z STARNAME	androidx.room.util	recursiveFetchLongSparseArray
+2027-01-02T07:24:11.0529636Z STARNAME	androidx.room.util	recursiveFetchMap
+2027-01-02T07:24:11.0529884Z STARNAME	androidx.room.util	toSQLiteConnection
+2027-01-02T07:24:11.0530110Z STARNAME	androidx.room.util	toStringCommon
+2027-01-02T07:24:11.0530358Z STARNAME	androidx.room.util	wrapMappedColumns
+2027-01-02T07:24:12.5214428Z 이름 겹침 검사: 실패 0 · 경고 0
+2027-01-02T07:24:12.7397325Z en 3501 줄
+2027-01-02T07:24:12.7527640Z ru 3501 줄
+2027-01-02T07:24:12.7625260Z ja 3501 줄
+2027-01-02T07:24:12.9027021Z seeds: MAINT_COMMON 16 · MAINT_BY_TYPE 4 · GRP_MAP 15 · CHECK_DEFAULTS 28 · CONTACT_COMMON 1 · CONTACT_BY_CC 3 · SPOT_SEED 152 · HAT_BUILTIN 7 · SPOT_NM 569 · SPOT_NOTE 482 · JP_PREF 47 · BORDER 3 · KANA_어두 122 · KANA_어중 15
+2027-01-02T07:24:12.9793037Z legal: ver 2.2 terms · privacy · location ko 4674/5725/3407 · en 10511/11945/7999 · ru 11010/12586/8164 · ja 4754/7065/3249
+2027-01-02T07:24:13.0481248Z dg: first45 png 104950 · sail svg 1113 · power svg 959 · fishing svg 878
+2027-01-02T07:24:13.1291894Z hc.js 943372 bytes
+2027-01-02T07:24:13.1934291Z cc.json 249 나라 ko,en,ja,ru
+2027-01-02T07:24:13.8029793Z google-services.json 넣음
+2027-01-02T07:24:14.7614696Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2027-01-02T07:24:19.7606177Z Daemon will be stopped at the end of the build 
+2027-01-02T07:24:32.0626824Z > Task :app:preBuild UP-TO-DATE
+2027-01-02T07:24:32.0643903Z > Task :app:preDebugBuild UP-TO-DATE
+2027-01-02T07:24:32.0660755Z > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+2027-01-02T07:24:32.1607069Z > Task :app:generateDebugBuildConfig
+2027-01-02T07:24:32.1610304Z > Task :app:generateDebugResources
+2027-01-02T07:24:32.1611053Z > Task :app:processDebugGoogleServices
+2027-01-02T07:24:32.2606289Z > Task :app:packageDebugResources
+2027-01-02T07:24:33.0605676Z > Task :app:processDebugNavigationResources
+2027-01-02T07:24:34.4661056Z > Task :app:generateDebugAssets UP-TO-DATE
+2027-01-02T07:24:34.5640846Z > Task :app:javaPreCompileDebug
+2027-01-02T07:24:34.5661109Z > Task :app:parseDebugLocalResources
+2027-01-02T07:24:34.6636402Z > Task :app:mergeDebugAssets
+2027-01-02T07:24:34.7605803Z > Task :app:generateDebugRFile
+2027-01-02T07:24:34.7631020Z > Task :app:compressDebugAssets
+2027-01-02T07:24:39.1630951Z > Task :app:generateDebugGlobalSynthetics
+2027-01-02T07:24:39.4611100Z > Task :app:desugarDebugFileDependencies
+2027-01-02T07:24:39.4612357Z > Task :app:checkDebugDuplicateClasses
+2027-01-02T07:24:39.6620993Z > Task :app:checkDebugAarMetadata
+2027-01-02T07:24:39.8721181Z > Task :app:mapDebugSourceSetPaths
+2027-01-02T07:24:39.9620673Z > Task :app:mergeLibDexDebug
+2027-01-02T07:24:39.9668781Z > Task :app:compileDebugNavigationResources
+2027-01-02T07:24:44.1623758Z > Task :app:createDebugCompatibleScreenManifests
+2027-01-02T07:24:44.1670375Z > Task :app:extractDeepLinksDebug
+2027-01-02T07:24:45.6620876Z > Task :app:processDebugMainManifest
+2027-01-02T07:24:45.9606368Z > Task :app:processDebugManifest
+2027-01-02T07:24:46.5611684Z > Task :app:processDebugManifestForPackage
+2027-01-02T07:24:46.5630289Z > Task :app:mergeDebugJniLibFolders
+2027-01-02T07:24:46.9642003Z > Task :app:mergeDebugResources
+2027-01-02T07:24:47.1616455Z > Task :app:mergeDebugNativeLibs
+2027-01-02T07:24:47.7650007Z 
+2027-01-02T07:24:47.7761618Z > Task :app:stripDebugDebugSymbols
+2027-01-02T07:24:47.7763486Z Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+2027-01-02T07:24:49.0640070Z 
+2027-01-02T07:24:49.0690539Z > Task :app:processDebugResources
+2027-01-02T07:24:49.7645993Z > Task :app:validateSigningDebug
+2027-01-02T07:24:49.8610618Z > Task :app:writeDebugAppMetadata
+2027-01-02T07:24:49.8630445Z > Task :app:writeDebugSigningConfigVersions
+2027-01-02T07:24:49.8730439Z > Task :app:preDebugUnitTestBuild UP-TO-DATE
+2027-01-02T07:24:49.8750546Z > Task :app:javaPreCompileDebugUnitTest
+2027-01-02T07:24:57.8620824Z > Task :app:kspDebugKotlin
+2027-01-02T07:24:59.5610708Z > Task :app:mergeExtDexDebug
+2027-01-02T07:25:27.8611593Z > Task :app:compileDebugKotlin
+2027-01-02T07:25:37.7627418Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Recs.kt:987:9 None of the following candidates is applicable:
+2027-01-02T07:25:37.7639423Z 
+2027-01-02T07:25:37.7664325Z fun Text(text: String, modifier: Modifier = ..., color: Color = ..., autoSize: TextAutoSize? = ..., fontSize: TextUnit = ..., fontStyle: FontStyle? = ..., fontWeight: FontWeight? = ..., fontFamily: FontFamily? = ..., letterSpacing: TextUnit = ..., textDecoration: TextDecoration? = ..., textAlign: TextAlign? = ..., lineHeight: TextUnit = ..., overflow: TextOverflow = ..., softWrap: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., onTextLayout: ((TextLayoutResult) -> Unit)? = ..., style: TextStyle = ...): Unit
+2027-01-02T07:25:37.7673241Z fun Text(text: String, color: ColorProducer, modifier: Modifier = ..., autoSize: TextAutoSize? = ..., fontSize: TextUnit = ..., fontStyle: FontStyle? = ..., fontWeight: FontWeight? = ..., fontFamily: FontFamily? = ..., letterSpacing: TextUnit = ..., textDecoration: TextDecoration? = ..., textAlign: TextAlign? = ..., lineHeight: TextUnit = ..., overflow: TextOverflow = ..., softWrap: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., onTextLayout: ((TextLayoutResult) -> Unit)? = ..., style: TextStyle = ...): Unit:
+2027-01-02T07:25:37.7677591Z   Argument type mismatch: actual type is 'Color', but 'ColorProducer' was expected.
+2027-01-02T07:25:37.7678629Z 
+2027-01-02T07:25:37.7682658Z fun Text(text: AnnotatedString, modifier: Modifier = ..., color: Color = ..., autoSize: TextAutoSize? = ..., fontSize: TextUnit = ..., fontStyle: FontStyle? = ..., fontWeight: FontWeight? = ..., fontFamily: FontFamily? = ..., letterSpacing: TextUnit = ..., textDecoration: TextDecoration? = ..., textAlign: TextAlign? = ..., lineHeight: TextUnit = ..., overflow: TextOverflow = ..., softWrap: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., inlineContent: Map<String, InlineTextContent> = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., style: TextStyle = ...): Unit:
+2027-01-02T07:25:37.7708642Z   Argument type mismatch: actual type is 'String', but 'AnnotatedString' was expected.
+2027-01-02T07:25:37.7709956Z 
+2027-01-02T07:25:37.7713792Z fun Text(text: AnnotatedString, color: ColorProducer, modifier: Modifier = ..., autoSize: TextAutoSize? = ..., fontSize: TextUnit = ..., fontStyle: FontStyle? = ..., fontWeight: FontWeight? = ..., fontFamily: FontFamily? = ..., letterSpacing: TextUnit = ..., textDecoration: TextDecoration? = ..., textAlign: TextAlign? = ..., lineHeight: TextUnit = ..., overflow: TextOverflow = ..., softWrap: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., inlineContent: Map<String, InlineTextContent> = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., style: TextStyle = ...): Unit:
+2027-01-02T07:25:37.7718798Z   Argument type mismatch: actual type is 'String', but 'AnnotatedString' was expected.
+2027-01-02T07:25:37.7720702Z   Argument type mismatch: actual type is 'Color', but 'ColorProducer' was expected.
+2027-01-02T07:25:37.7750239Z e: file:///home/runner/work/baetnil-app/baetnil-app/native/android/app/src/main/java/kr/baetnil/app/ui/Recs.kt:987:102 No parameter with name 'fontFeatureSettings' found.
+2027-01-02T07:25:37.8604133Z 
+2027-01-02T07:25:37.8605739Z > Task :app:compileDebugKotlin FAILED
+2027-01-02T07:25:37.9606337Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798874663491.json
+2027-01-02T07:25:37.9623123Z 
+2027-01-02T07:25:37.9625866Z FAILURE: Build failed with an exception.
+2027-01-02T07:25:37.9627014Z 
+2027-01-02T07:25:37.9627655Z * What went wrong:
+2027-01-02T07:25:37.9629130Z Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+2027-01-02T07:25:37.9631631Z > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+2027-01-02T07:25:37.9633263Z    > Compilation error. See log for more details
+2027-01-02T07:25:37.9634033Z 
+2027-01-02T07:25:37.9634521Z * Try:
+2027-01-02T07:25:37.9635614Z > Run with --stacktrace option to get the stack trace.
+2027-01-02T07:25:37.9636891Z > Run with --info or --debug option to get more log output.
+2027-01-02T07:25:37.9638300Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2027-01-02T07:25:37.9639920Z > Get more help at https://help.gradle.org.
+2027-01-02T07:25:37.9640675Z 
+2027-01-02T07:25:37.9641207Z BUILD FAILED in 1m 24s
+2027-01-02T07:25:37.9642183Z 34 actionable tasks: 34 executed
+2027-01-02T07:25:38.4293507Z ##[error***Process completed with exit code 1.
+2027-01-02T07:25:38.4520185Z Post job cleanup.
+2027-01-02T07:25:38.7114423Z In post-action step
+2027-01-02T07:25:38.7128175Z Cache is read-only: will not save state for use in subsequent builds.
+2027-01-02T07:25:38.7136969Z Generating Job Summary
+2027-01-02T07:25:38.7164353Z Completed post-action step
+2027-01-02T07:25:38.7345448Z Post job cleanup.
+2027-01-02T07:25:38.8935939Z (node:3534) [DEP0040*** DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2027-01-02T07:25:38.8937925Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2027-01-02T07:25:38.9235339Z Post job cleanup.
+2027-01-02T07:25:39.0240848Z [command***/usr/bin/git version
+2027-01-02T07:25:39.0293004Z git version 2.56.1
+2027-01-02T07:25:39.0341104Z Temporarily overriding HOME='/home/runner/work/_temp/f459590f-3428-4f71-9767-ee328a393836' before making global git config changes
+2027-01-02T07:25:39.0343477Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-02T07:25:39.0370914Z [command***/usr/bin/git config --global --add safe.directory /home/runner/work/baetnil-app/baetnil-app
+2027-01-02T07:25:39.0390557Z [command***/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-02T07:25:39.0431363Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-02T07:25:39.0816131Z [command***/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-02T07:25:39.0844290Z http.https://github.com/.extraheader
+2027-01-02T07:25:39.0862696Z [command***/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2027-01-02T07:25:39.0931710Z [command***/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-02T07:25:39.1252010Z [command***/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-02T07:25:39.1296917Z [command***/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-02T07:25:39.1733446Z Cleaning up orphan processes
+2027-01-02T07:25:39.2101429Z Terminate orphan process: pid (3469) (java)
+2027-01-02T07:25:39.2166030Z ##[warning***Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
