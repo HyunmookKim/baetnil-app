@@ -30,6 +30,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
+import androidx.compose.ui.focus.onFocusChanged
 import kr.baetnil.app.data.*
 import kr.baetnil.app.t
 
@@ -428,7 +429,8 @@ fun RecEdit(k: Kind, start: JsonObject, isNew: Boolean, locked: Boolean, onClose
                         if (voy && !Ride.isPlan(o) && f.key == "nm") Text(t("이 항해"), Modifier.padding(top = 20.dp, bottom = 4.dp), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold,
                             letterSpacing = 0.15.em, color = OldColor.of(0x8398AC, lookOf(Store.theme.value)))      // 옛 마지막 #mrPanel.full .mrsecthead
                         // 옛 mCycleRow — 정기점검 「주기」 는 한 줄(주기 숫자 · 일/주/개월 · 엔진 n 시간) — 단위 · 엔진 칸은 그 줄 안에
-                        if (k.kind == "maint" && (f.key == "unit" || f.key == "hrs")) Unit
+                        if (k.kind == "maint" && (f.key == "unit" || f.key == "hrs" || f.key == "lastDate")) Unit   // 마지막 칸은 MaintLast 가 그린다
+                        else if (k.kind == "maint" && f.key == "soonDays") SoonRow(o, !locked) { v -> set("soonDays", v) }
                         else if (k.kind == "maint" && f.key == "months") CycleRow(o, !locked, errs["months"] ?: errs["hrs"]) { key, v -> errs = errs - "months" - "hrs"; set(key, v) }
                         else Field(f, o, !locked, seed = k.kind == "maint", err = errs[f.key]) { v -> if (errs.containsKey(f.key)) errs = errs - f.key; set(f.key, v) }
                         if (voy && !Ride.isPlan(o) && f.key == "nm") VoyNmNote(o, !locked) { v -> set("nm", JsonPrimitive(v)) }
@@ -729,6 +731,19 @@ private fun Field(f: F, o: JsonObject, edit: Boolean, seed: Boolean = false, err
                 }
             }
         }
+        // 옛 hmRow — .hmwrap(128 · 왼쪽 12) 숫자만 치는 시각 칸 + 밑 .hmsay, 안내가 있으면 같은 줄 .mrm(flex 1 · #7b8794)
+        FT.Time -> if (edit) MrRow(label, f.help, {
+            if (err != null) Text(err, Modifier.padding(start = 15.dp, top = 4.dp), fontSize = 12.sp, color = OldColor.of(0xE4756A, look))
+        }) {
+            RecHm(cur) { set(JsonPrimitive(it)) }
+            if (f.hint.isNotEmpty()) Text(t(f.hint), Modifier.weight(1f), fontSize = 12.sp, color = OldColor.of(0x7B8794, look))
+            else Spacer(Modifier.weight(1f))
+        } else MrRow(label, f.help) { Text(cur.ifEmpty { "—" }, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = th) }
+        // 옛 input[type=date] — 투명 칸(16 · th · 폭 142 이상), 누르면 휴대폰 날짜 고르기
+        FT.Date -> if (edit) MrRow(label, f.help, { note() }) {
+            RecDate(cur) { set(JsonPrimitive(it)) }
+            Spacer(Modifier.weight(1f))
+        } else MrRow(label, f.help) { Text(cur.ifEmpty { "—" }, Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight(450), color = th) }
         else -> {
             val fr = remember { androidx.compose.ui.focus.FocusRequester() }
             val biv = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
@@ -909,5 +924,55 @@ private fun TrkBgRow(o: JsonObject, look: Look) {
         Text(kr.baetnil.app.I18n.tsub("화면이 꺼져 있는 동안 위치 정보가 수신되지 않은 경우가 {n}번 있었습니다 (총 {m}분).", mapOf("n" to n.toLong(), "m" to min)),
             color = OldColor.of(0xD9AE63, look))
         PlainButton({ kr.baetnil.app.Trk.wakeHelpSay() }) { Text(t("해결 방법 보기")) }
+    }
+}
+
+// 옛 기록 창 시각 칸 (hmField · .tin.logtime) — 숫자 자판, 친 것을 다듬어 넣고 밑에 말로 되비친다(.hmsay). 비우면 지운다
+@Composable
+fun RecHm(value: String, onSet: (String) -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val th = OldColor.of(0xF1F7FC, look)
+    var txt by remember(value) { mutableStateOf(Hm.norm(value)) }
+    var had by remember { mutableStateOf(false) }
+    fun commit() {
+        val v = Hm.parse(txt)
+        if (v == null) { Say.tell(t("시각은 0000~2359 사이로 입력해 주세요.")); txt = Hm.norm(value); return }
+        txt = v
+        if (v != Hm.norm(value)) onSet(v)
+    }
+    Column(Modifier.width(128.dp).padding(start = 12.dp)) {
+        androidx.compose.foundation.text.BasicTextField(txt, { txt = Hm.type(it) },
+            Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) had = true else if (had) commit() },
+            singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, fontWeight = FontWeight(450), color = th, letterSpacing = (0.08 * 16).sp,
+                fontFeatureSettings = "tnum"),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(th),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { commit() }),
+            decorationBox = { inner -> Box(Modifier.heightIn(min = 44.dp), contentAlignment = Alignment.CenterStart) {
+                if (txt.isEmpty()) Text("--:--", fontSize = 16.sp, color = OldColor.of(0x7C93A8, look))
+                inner()
+            } })
+        val say = Hm.say(txt)
+        if (say.isNotEmpty()) Text(say, Modifier.padding(top = 3.dp), fontSize = 11.sp, lineHeight = 13.2.sp, maxLines = 1, color = OldColor.of(0x7B8794, look))
+    }
+}
+
+// 옛 기록 창 날짜 칸 (input[type=date]) — 글자는 칸 그대로, 누르면 휴대폰 날짜 고르기 창
+@Composable
+fun RecDate(value: String, onSet: (String) -> Unit) {
+    val look = lookOf(Store.theme.collectAsState().value)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val v = value.take(10)
+    val m = Regex("^(\\d{4})-(\\d{2})-(\\d{2})$").find(v)
+    Box(Modifier.widthIn(min = 142.dp).heightIn(min = 44.dp).clickable {
+        val c = java.util.Calendar.getInstance()
+        val y = m?.groupValues?.get(1)?.toInt() ?: c.get(java.util.Calendar.YEAR)
+        val mo = (m?.groupValues?.get(2)?.toInt() ?: (c.get(java.util.Calendar.MONTH) + 1)) - 1
+        val d = m?.groupValues?.get(3)?.toInt() ?: c.get(java.util.Calendar.DAY_OF_MONTH)
+        android.app.DatePickerDialog(ctx, { _, yy, mm, dd -> onSet(String.format(java.util.Locale.US, "%04d-%02d-%02d", yy, mm + 1, dd)) }, y, mo, d).show()
+    }, contentAlignment = Alignment.CenterStart) {
+        Text(v, fontSize = 16.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look), fontFeatureSettings = "tnum")
     }
 }

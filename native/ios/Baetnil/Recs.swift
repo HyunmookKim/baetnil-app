@@ -487,7 +487,10 @@ struct RecEditView: View {
                         Text(I18n.t("이 항해")).font(.bt(size: 10.5, weight: .semibold)).kerning(0.15 * 10.5).foregroundStyle(OldColor.of(0x8398AC, Store.shared.theme))
                             .padding(.top, 20).padding(.bottom, 4).listRowBackground(Color.clear).listRowSeparator(.hidden) }
                     // 옛 mCycleRow — 정기점검 「주기」 는 한 줄(주기 숫자 · 일/주/개월 · 엔진 n 시간) — 단위 · 엔진 칸은 그 줄 안에
-                    if k.kind == "maint" && (f.key == "unit" || f.key == "hrs") { EmptyView() }
+                    if k.kind == "maint" && (f.key == "unit" || f.key == "hrs" || f.key == "lastDate") { EmptyView() }   // 마지막 칸은 MaintLast 가 그린다
+                    else if k.kind == "maint" && f.key == "soonDays" {
+                        SoonRow(o: o, edit: !locked) { v in o = k.onSet(o, "soonDays", v).with(["seed": false]) }
+                    }
                     else if k.kind == "maint" && f.key == "months" {
                         CycleRow(o: o, edit: !locked, err: errs["months"] ?? errs["hrs"]) { key, v in
                             errs["months"] = nil; errs["hrs"] = nil
@@ -530,7 +533,12 @@ struct RecEditView: View {
                             VoyPhotoBox(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
                         }
                     }
-                    if let after = k.after { after(f, o, !locked) { x in o = x } }
+                    if let after = k.after {
+                        // 칸 밑에 붙는 줄들(장비 · 담당 · 알림 · 마지막 · 정비수첩 …)도 칸과 같은 판 — 회색 목록 바탕 없이, 좌우 0 · 위아래 4.5
+                        after(f, o, !locked) { x in o = x }
+                            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                            .listRowInsets(EdgeInsets(top: 4.5, leading: 0, bottom: 4.5, trailing: 0))
+                    }
                     // 옛 앱 기록 창 — 메모 밑 「사진」 줄 (정기점검 · 장비 · 정비수첩 · 리뷰 · 수리 · 문서)
                     if hasPhotos && f.key == "note" {
                         MrPhotoRow(list: Photos.slotGet(o, "all"), edit: !locked, onFiles: { addPhotos("all", $0) }, onDel: { delPhoto("all", $0) })
@@ -938,6 +946,23 @@ private struct FieldView: View {
                 } }
                 Spacer(minLength: 0)
             } under: { note(look) }
+        case .time where edit:
+            // 옛 hmRow — .hmwrap(128 · 왼쪽 12) 숫자만 치는 시각 칸 + 밑 .hmsay, 안내가 있으면 같은 줄 .mrm(flex 1 · #7b8794)
+            MrRowV(label: label, help: f.help, look: look) {
+                RecHm(value: cur) { set($0) }
+                if !f.hint.isEmpty {
+                    Text(I18n.t(f.hint)).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x7B8794, look))
+                        .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                } else { Spacer(minLength: 0) }
+            } under: {
+                if let err { Text(err).font(.bt(size: 12)).foregroundStyle(OldColor.of(0xE4756A, look)).padding(.leading, 15) }
+            }
+        case .date where edit:
+            // 옛 input[type=date] — 투명 칸(15 · 450 · th · 폭 142 이상), 누르면 휴대폰 날짜 고르기
+            MrRowV(label: label, help: f.help, look: look) {
+                RecDate(value: cur) { set($0) }
+                Spacer(minLength: 0)
+            } under: { note(look) }
         case .dur:
             // 옛 앱 durJoin — 시간 + 분/60, 소수 둘째 자리, 둘 다 0 이면 ''
             MrRowV(label: label, help: f.help, look: look) {
@@ -1026,4 +1051,58 @@ private let TRK_TAP = 26.0   // 손가락 굵기. 이보다 작으면 배 위에
         time = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
     }
     return (fix5(lat), fix5(lon), time)
+}
+
+// 옛 기록 창 시각 칸 (hmField · .tin.logtime) — 숫자 자판, 친 것을 다듬어 넣고 밑에 말로 되비친다(.hmsay). 비우면 지운다
+struct RecHm: View {
+    let value: String
+    let onSet: (String) -> Void
+    @State private var txt = ""
+    @FocusState private var focus: Bool
+    var body: some View {
+        let look = Store.shared.theme
+        VStack(alignment: .leading, spacing: 0) {
+            TextField("", text: $txt, prompt: Text("--:--").foregroundColor(OldColor.of(0x7C93A8, look)))
+                .keyboardType(.numberPad).font(.bt(size: 16)).monospacedDigit().kerning(0.08 * 16)
+                .foregroundStyle(OldColor.of(0xF1F7FC, look)).frame(minHeight: 44)
+                .focused($focus)
+                .onChange(of: txt) { v in let x = Hm.type(v); if x != v { txt = x } }
+                .onChange(of: focus) { f in if !f { commit() } }
+                .onSubmit { commit() }
+            let say = Hm.say(txt)
+            if !say.isEmpty { Text(say).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x7B8794, look)).lineLimit(1).padding(.top, 3) }
+        }
+        .padding(.leading, 12).frame(width: 128, alignment: .leading)
+        .onAppear { txt = Hm.norm(value) }
+        .onChange(of: value) { v in if !focus { txt = Hm.norm(v) } }
+    }
+    private func commit() {
+        guard let v = Hm.parse(txt) else {
+            Say.tell(I18n.t("시각은 0000~2359 사이로 입력해 주세요."))
+            txt = Hm.norm(value)
+            return
+        }
+        txt = v
+        if v != Hm.norm(value) { onSet(v) }
+    }
+}
+
+// 옛 기록 창 날짜 칸 (input[type=date]) — 글자는 칸 그대로, 누르면 휴대폰 달력(투명하게 덮은 날짜 고르기)
+struct RecDate: View {
+    let value: String
+    let onSet: (String) -> Void
+    private static let fmt: DateFormatter = {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.calendar = Calendar(identifier: .gregorian); f.dateFormat = "yyyy-MM-dd"; return f
+    }()
+    var body: some View {
+        let look = Store.shared.theme
+        let d: Date = Self.fmt.date(from: String(value.prefix(10))) ?? Date()
+        ZStack(alignment: .leading) {
+            Text(value.isEmpty ? " " : String(value.prefix(10))).font(.bt(size: 16)).monospacedDigit().foregroundStyle(OldColor.of(0xF1F7FC, look))
+            DatePicker("", selection: Binding(get: { d }, set: { onSet(Self.fmt.string(from: $0)) }), displayedComponents: .date)
+                .labelsHidden().datePickerStyle(.compact).opacity(0.011)
+        }
+        .frame(minWidth: 142, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
+    }
 }

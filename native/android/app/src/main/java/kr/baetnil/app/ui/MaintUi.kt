@@ -26,21 +26,24 @@ private fun numU(n: Double, u: String): String {
 
 // ★ 옛 앱 mLastRow — 「마지막」 날짜 밑: 그 뒤 가동시간(앱이 기록에서 센다) · 상태, 「다음」 줄
 @Composable
-fun MaintLast(o: JsonObject) {
+fun MaintLast(o: JsonObject, edit: Boolean = false, set: (JsonObject) -> Unit = {}) {
     val vr by Logic.vrFlow.collectAsState()
     val sem = LocalSem.current
     val s = remember(o, vr) { Logic.mStatus(o, vr) }
     val hrsOn = (Logic.pf(o, "hrs") ?: 0.0) > 0
     val used = remember(o, vr) { if (hrsOn) Logic.mHoursUsed(o, vr) else null }
     val left = remember(o, vr) { Logic.mHourLeft(o, vr) }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {   // 옛 칸 안쪽 15
-        // 옛 mLastRow — .mrv2(12px var(--tm)) 「가동시간 n시간」 · .st(12.5 · 500, 지남 600) ok/none var(--td) · soon var(--yel) · late var(--red)
+    // 옛 mLastRow — 한 칸: 「마지막」 [날짜] · .mrv2(12px var(--tm) · 왼쪽 10) 「가동시간 n시간」 · .st(12.5 · 500, 지남 600)
+    MrRow(t("마지막")) {
         val lk = lookOf(Store.theme.collectAsState().value)
-        if (used != null) Text(t("가동시간") + " " + numU(used, t("시간")), fontSize = 12.sp, color = OldColor.of(0x8AA0B4, lk))
-        Spacer(Modifier.weight(1f))
+        if (edit) RecDate(o.s("lastDate") ?: "") { v -> set(JsonObject(o + mapOf("lastDate" to JsonPrimitive(v), "seed" to JsonPrimitive(false)))) }   // 옛 mrField — 고치면 초안 표시가 사라진다
+        else Text(o.s("lastDate")?.ifEmpty { null } ?: "—", fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lk))
+        if (used != null) Text(t("가동시간") + " " + numU(used, t("시간")), Modifier.padding(start = 10.dp), fontSize = 12.sp, maxLines = 1, color = OldColor.of(0x8AA0B4, lk))
         Text(s.text, fontSize = 12.5.sp, fontWeight = if (s.k == "late") FontWeight.SemiBold else FontWeight.Medium, letterSpacing = (0.01 * 12.5).sp, maxLines = 1,
             color = when (s.k) { "late" -> sem.red; "soon" -> sem.amber; else -> OldColor.of(0x6B8298, lk) })
+        Spacer(Modifier.weight(1f))
     }
+    Spacer(Modifier.height(9.dp))
     val next = buildList {
         s.next?.let { add(it.toString()) }
         if (hrsOn && left != null) add(if (left < 0) I18n.tsub("{n}시간 지남", mapOf("n" to Logic.n1(-left)))
@@ -139,5 +142,23 @@ fun CycleRow(o: JsonObject, edit: Boolean, err: String?, set: (String, JsonEleme
                 Text(t("시간"), fontSize = 12.sp, color = tm)
             }
         }
+    }
+}
+
+// ★ 옛 앱 mSoonRow — 「임박」 [숫자 70] .mrv2 「일 전부터」, 보기 전용이면 b.mrv 「30일 전부터」(한국어는 붙여 쓴다)
+@Composable
+fun SoonRow(o: JsonObject, edit: Boolean, set: (JsonElement) -> Unit) {
+    val lk = lookOf(Store.theme.collectAsState().value)
+    val raw = Logic.pi(o, "soonDays") ?: 0
+    val n = if (raw > 0) minOf(365, raw) else 30          // 옛 mSoonDays — 없으면 MAINT_SOON 30
+    val sp = if (I18n.lang() == "ko") "" else " "
+    if (!Logic.mHasMonths(o)) return
+    MrRow(t("임박")) {
+        if (edit) {
+            var txt by remember { mutableStateOf(n.toString()) }
+            MrInput(txt, { v -> txt = v.filter { it.isDigit() }.take(3); set(JsonPrimitive(txt.toLongOrNull() ?: 0L)) }, Modifier.width(70.dp), true, num = true)
+            Text(t("일 전부터"), Modifier.padding(start = 6.dp), fontSize = 12.sp, color = OldColor.of(0x8AA0B4, lk))
+        } else Text(n.toString() + sp + t("일 전부터"), fontSize = 15.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, lk))
+        Spacer(Modifier.weight(1f))
     }
 }

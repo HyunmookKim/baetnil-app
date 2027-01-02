@@ -11,6 +11,8 @@ private func numU(_ n: Double, _ u: String) -> String {
 // ★ 옛 앱 mLastRow — 「마지막」 날짜 밑: 그 뒤 가동시간(앱이 기록에서 센다) · 상태, 「다음」 줄
 struct MaintLast: View {
     let o: J
+    var edit = false
+    var set: (J) -> Void = { _ in }
     @ObservedObject private var hub = VRHub.shared
     var body: some View {
         let vr = hub.vr
@@ -24,15 +26,17 @@ struct MaintLast: View {
         if hrsOn, let l = left {
             next.append(l < 0 ? I18n.tsub("{n}시간 지남", ["n": Logic.n1(-l)]) : I18n.tsub("{n}시간 남음", ["n": Logic.n1(l)]))
         }
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
-                // 옛 mLastRow — .mrv2(12px var(--tm)) 「가동시간 n시간」 · .st(12.5 · 500, 지남 600) ok/none var(--td) · soon var(--yel) · late var(--red)
-                let look = Store.shared.theme
-                if let u = used { Text(I18n.t("가동시간") + " " + numU(u, I18n.t("시간"))).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, look)) }
-                Spacer()
+        let look = Store.shared.theme
+        return VStack(alignment: .leading, spacing: 9) {
+            // 옛 mLastRow — 한 칸: 「마지막」 [날짜] · .mrv2(12px var(--tm) · 왼쪽 10) 「가동시간 n시간」 · .st(12.5 · 500, 지남 600)
+            MrRowV(label: I18n.t("마지막"), look: look) {
+                if edit { RecDate(value: o.s("lastDate") ?? "") { v in set(o.with(["lastDate": v, "seed": false])) } }   // 옛 mrField — 고치면 초안 표시가 사라진다
+                else { Text((o.s("lastDate") ?? "").isEmpty ? "—" : o.s("lastDate")!).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, look)) }
+                if let u = used { Text(I18n.t("가동시간") + " " + numU(u, I18n.t("시간"))).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, look)).lineLimit(1).padding(.leading, 10) }
                 Text(s.text).font(.bt(size: 12.5, weight: s.k == "late" ? .semibold : .medium)).kerning(0.01 * 12.5).lineLimit(1)
                     .foregroundStyle(s.k == "late" ? sem.red : s.k == "soon" ? sem.amber : OldColor.of(0x6B8298, look))
-            }.padding(.horizontal, 15)   // 옛 칸 안쪽 15
+                Spacer(minLength: 0)
+            } under: { EmptyView() }
             if !next.isEmpty {
                 // 옛 「다음」 은 제 .mrrow 한 줄(칸 바탕 · .mrlbl 58) · b.mrv(450)
                 MrRowV(label: I18n.t("다음"), look: Store.shared.theme) {
@@ -150,5 +154,36 @@ struct CycleRow: View {
         }
         .listRowBackground(Color.clear).listRowSeparator(.hidden)
         .listRowInsets(EdgeInsets(top: 4.5, leading: 0, bottom: 4.5, trailing: 0))
+    }
+}
+
+// ★ 옛 앱 mSoonRow — 달력 주기가 있을 때만: 「임박」 [숫자 70] .mrv2 「일 전부터」, 보기 전용이면 b.mrv 「30일 전부터」(한국어는 붙여 쓴다)
+struct SoonRow: View {
+    let o: J; let edit: Bool
+    let set: (Any) -> Void
+    @State private var txt = ""
+    var body: some View {
+        let look = Store.shared.theme
+        let raw = Logic.pi(o, "soonDays") ?? 0
+        let n = raw > 0 ? min(365, raw) : 30          // 옛 mSoonDays — 없으면 MAINT_SOON 30
+        let sp = I18n.lang() == "ko" ? "" : " "
+        if Logic.mHasMonths(o) {
+            MrRowV(label: I18n.t("임박"), look: look) {
+                if edit {
+                    HStack(spacing: 6) {
+                        TextField("", text: $txt).keyboardType(.numberPad).font(.bt(size: 16)).foregroundStyle(OldColor.of(0xF1F7FC, look))
+                            .frame(width: 70, alignment: .leading).frame(minHeight: 44)
+                            .onChange(of: txt) { v in if let x = Int(v) { set(Int64(x)) } else if v.isEmpty { set(Int64(0)) } }
+                        Text(I18n.t("일 전부터")).font(.bt(size: 12)).foregroundStyle(OldColor.of(0x8AA0B4, look))
+                    }
+                } else {
+                    Text(String(n) + sp + I18n.t("일 전부터")).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xF1F7FC, look))
+                }
+                Spacer(minLength: 0)
+            } under: { EmptyView() }
+            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 4.5, leading: 0, bottom: 4.5, trailing: 0))
+            .onAppear { txt = String(n) }
+        }
     }
 }

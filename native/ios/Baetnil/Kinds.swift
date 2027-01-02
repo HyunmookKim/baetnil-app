@@ -317,8 +317,8 @@ enum Kinds {
         let pickAt = Logic.mHasMonths(o) ? "soonDays" : "lastDate"
         let last = f.key == "lastDate", pick = f.key == pickAt
         if !last && !pick { return AnyView(EmptyView()) }
-        return AnyView(VStack(alignment: .leading, spacing: 10) {
-            if last { MaintLast(o: o) }
+        return AnyView(VStack(alignment: .leading, spacing: 9) {   // 옛 .mrrow margin 9 0
+            if last { MaintLast(o: o, edit: edit, set: set) }   // 옛 mLastRow — 「마지막」 칸째로 (날짜 · 가동시간 · 상태) + 「다음」
             if pick {
                 GearPickRow(o: o, edit: edit, set: set)
                 // 옛 앱 — 장비 줄 밑에 「담당」 줄 (pickAssignee), 그 밑에 이 항목 알림 (maintNotiRow)

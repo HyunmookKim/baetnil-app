@@ -288,7 +288,7 @@ object Kinds {
         // ★ 옛 앱 mLastRow — 마지막 날짜 밑에 「그 뒤 가동시간」 · 상태, 그리고 「다음」 줄 (계산해서 보여만 준다)
         // 옛 앱 — 임박 줄 밑에 장비 줄 (gearPickRow)
         after = { f, o, edit, set ->
-            if (f.key == "lastDate") MaintLast(o)
+            if (f.key == "lastDate") MaintLast(o, edit, set)   // 옛 mLastRow — 「마지막」 칸째로 (날짜 · 가동시간 · 상태) + 「다음」
             if (f.key == (if (Logic.mHasMonths(o)) "soonDays" else "lastDate")) {
                 GearPickRow(o, edit, set)
                 // 옛 앱 — 장비 줄 밑에 「담당」 줄 (pickAssignee), 그 밑에 이 항목 알림 (maintNotiRow)
