@@ -198,13 +198,14 @@ struct WxView: View {
             let curOn: Bool = curs.contains { $0 != nil }
             if let b = st.boat { BoatWxCard(boat: b, n: n, comp: comp, cur: curKt(ts, cn), curNear: cn != nil, onSpec: { specOpen = true }) }
             HStack(alignment: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    Color.clear.frame(height: 22)   // 날짜 머리 줄 자리
-                    ForEach(["시각","바람","풍속 kt","돌풍","파고 m","기온","비 mm"], id: \.self) { cell(I18n.t($0), bold: true) }
+                // 옛 .wlbl — 폭 62(러시아어 84) · 10px 600 var(--tm) · 안쪽 6 · 높이 26, 단위는 <i> 9px var(--td)
+                VStack(alignment: .leading, spacing: 0) {
+                    Color.clear.frame(height: 18)   // 옛 .wdrow 날짜 머리 줄 자리(18)
+                    wlbl("시각"); wlbl("바람"); wlbl("풍속", Oth.uSym("kt")); wlbl("돌풍"); wlbl("파고", Oth.uSym("m")); wlbl("기온"); wlbl("비", Oth.uSym("mm"))
                     // ── 조류 (5.10): 10km 안에 조류예보 지점이 있고, 값이 하나라도 있을 때만
-                    if curOn { cell(I18n.t("조류"), bold: true); cell(Oth.uSym("kt"), bold: true) }
-                    cell(I18n.t("조위 cm"), bold: true)
-                }.frame(width: 58)
+                    if curOn { wlbl("조류"); wlbl("", Oth.uSym("kt")) }
+                    wlbl("조위").frame(height: 44); wlbl("", Oth.uSym("cm"))
+                }.frame(width: I18n.lang() == "ru" ? 84 : 62)
                 ScrollViewReader { pr in
                     ScrollView(.horizontal, showsIndicators: false) {
                       VStack(alignment: .leading, spacing: 0) {
@@ -218,7 +219,7 @@ struct WxView: View {
                                     if s.n >= 8, let su = sun(s.key) {
                                         Text(I18n.t("일출") + " " + su.0 + " · " + I18n.t("일몰") + " " + su.1).font(.bt(size: 10, weight: .medium)).foregroundStyle(OldColor.of(0x9AA7B4, lk)).lineLimit(1)
                                     }
-                                }.padding(.leading, 6).frame(width: CGFloat(s.n * 54), height: 22, alignment: .leading)
+                                }.padding(.leading, 6).frame(width: CGFloat(s.n * 34), height: 18, alignment: .leading)   // 옛 COLW 34 · .wdrow 18
                                 .overlay(alignment: .leading) { Rectangle().fill(OldColor.of(0xFFFFFF, 0.09, lk)).frame(width: 1) }
                                 .overlay(Rectangle().frame(width: 1).foregroundStyle(Color.primary.opacity(0.15)), alignment: .leading)
                                 .clipped()
@@ -228,9 +229,11 @@ struct WxView: View {
                             ForEach(Array(hours.enumerated()), id: \.offset) { k, x in
                                 let h = x.1
                                 VStack(spacing: 0) {
-                                    cell(String(format: "%02d", cal.component(.hour, from: Date(timeIntervalSince1970: x.0 / 1000))))
+                                    // 옛 .wch — 10px 500 var(--tm)
+                                    Text(String(format: "%02d", cal.component(.hour, from: Date(timeIntervalSince1970: x.0 / 1000))))
+                                        .font(.bt(size: 10, weight: .medium)).foregroundStyle(OldColor.of(0x8AA0B4, Store.shared.theme)).frame(height: 26)
                                         .frame(maxWidth: .infinity).background(isNight(x.0, cal) ? Color.black.opacity(0.22) : Color.clear)
-                                    Text("➤").rotationEffect(.degrees((h.dir ?? 0) + 90)).foregroundStyle(windColor(h.wind ?? 0)).frame(height: 28).opacity(h.dir == nil ? 0 : 1)
+                                    Text("➤").font(.bt(size: 12)).rotationEffect(.degrees((h.dir ?? 0) + 90)).foregroundStyle(windColor(h.wind ?? 0)).frame(height: 26).opacity(h.dir == nil ? 0 : 1)   // 옛 .wxarrow.sm 12px
                                     // 옛 표 — 값 칸은 굵게(.wcv), 돌풍·기온은 흐리게(.wcv.dim), 빈 칸은 「·」, 풍속은 그 색을 옅게 바탕에
                                     if let k = h.wind { cell("\(Int(k.rounded()))", windColor(k), bold: true).frame(maxWidth: .infinity).background(windColor(k).opacity(Double(0x22) / 255.0)) }
                                     else { cell("·", Self.noneC) }
@@ -240,9 +243,11 @@ struct WxView: View {
                                     // 옛 wxRainStyle — 안 오면 흐리게, 1mm · 5mm 를 넘을수록 짙게 (5mm 넘으면 바탕까지)
                                     rainCell(h.rain ?? 0)
                                     if curOn { curCells(curs[k]) }
+                                    // 옛 조위 줄(높이 44) — 그 시각 물높이를 점으로, 밑 줄에 cm 숫자
+                                    TideDot(v: Wx.tideAt(x.0, tp), lo: tp.map(\.v).min() ?? 0, hi: tp.map(\.v).max() ?? 1)
                                     cell(Wx.tideAt(x.0, tp).map { "\(Int(($0 * 100).rounded()))" } ?? "—")
                                 }
-                                .frame(width: 54)
+                                .frame(width: 34)   // 옛 COLW 34
                                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(k == i ? Color.primary : Color.clear))
                                 .onTapGesture { sel = k }
                                 .id(k)
@@ -294,7 +299,7 @@ struct WxView: View {
     @ViewBuilder private func curCells(_ c: Cur.At?) -> some View {
         let teal = OldColor.of(0x7FC8C2, Store.shared.theme)
         if let d = c?.dir {
-            Text("➤").font(.bt(size: 11)).rotationEffect(.degrees(d - 90)).foregroundStyle(teal).frame(height: 28)
+            Text("➤").font(.bt(size: 11)).rotationEffect(.degrees(d - 90)).foregroundStyle(teal).frame(height: 26)
         } else {
             cell("·")
         }
@@ -380,8 +385,16 @@ struct WxView: View {
             .padding(.horizontal, 4)
             .background(rn >= 5 ? Color(red: 46.0 / 255.0, green: 134.0 / 255.0, blue: 212.0 / 255.0).opacity(0.16) : Color.clear, in: RoundedRectangle(cornerRadius: 5))
     }
+    // 옛 .wc{34 · 높이 26 · 11px} · .wcv{750} · .wcv.dim{#84898F · 600}
+    private func wlbl(_ k: String, _ unit: String = "") -> some View {
+        let lk = Store.shared.theme
+        return HStack(spacing: 2) {
+            if !k.isEmpty { Text(I18n.t(k)).font(.bt(size: 10, weight: .semibold)).foregroundStyle(OldColor.of(0x8AA0B4, lk)) }
+            if !unit.isEmpty { Text(unit).font(.bt(size: 9)).foregroundStyle(OldColor.of(0x6B8298, lk)) }
+        }.lineLimit(1).padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 26, maxHeight: 26, alignment: .leading)
+    }
     private func cell(_ s: String, _ c: Color? = nil, bold: Bool = false) -> some View {
-        Text(s).font(.bt(size: 13, weight: bold ? .bold : .regular)).foregroundStyle(c ?? .primary).lineLimit(1).frame(height: 28)
+        Text(s).font(.bt(size: 11, weight: bold ? .heavy : (c == Self.dimC ? .semibold : .regular))).monospacedDigit().foregroundStyle(c ?? .primary).lineLimit(1).frame(height: 26)
     }
 }
 
@@ -513,5 +526,17 @@ private struct BoatWxCard: View {
         }
         out += AttributedString(String(rest))
         return out
+    }
+}
+
+// 옛 조위 줄 — 44 높이 안에 그 시각 물높이를 점(#7FA8C9 · 반지름 3)으로
+private struct TideDot: View {
+    let v: Double?; let lo: Double; let hi: Double
+    var body: some View {
+        Canvas { ctx, size in
+            guard let v else { return }
+            let y = size.height * (1 - CGFloat((v - lo) / max(hi - lo, 0.01)))
+            ctx.fill(Path(ellipseIn: CGRect(x: size.width / 2 - 3, y: y - 3, width: 6, height: 6)), with: .color(OldColor.of(0x7FA8C9, Store.shared.theme)))
+        }.frame(height: 44)
     }
 }

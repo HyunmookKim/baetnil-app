@@ -210,13 +210,14 @@ fun WxScreen(onLogin: () -> Unit) {
         val curOn = curs.any { it != null }
         // 시각별 가로 표
         val hs = rememberScrollState()
-        LaunchedEffect(wx) { hs.scrollTo((nowIdx * 54 * c.resources.displayMetrics.density).toInt()) }
+        LaunchedEffect(wx) { hs.scrollTo((nowIdx * 34 * c.resources.displayMetrics.density).toInt()) }   // 옛 COLW 34
         Row {
-            Column(Modifier.width(58.dp)) {
-                Spacer(Modifier.height(22.dp))   // 날짜 머리 줄 자리
-                listOf("시각", "바람", "풍속 kt", "돌풍", "파고 m", "기온", "비 mm").forEach { Cell(t(it), bold = true) }
-                if (curOn) { Cell(t("조류"), bold = true); Cell(Oth.uSym("kt"), bold = true) }
-                listOf("조위", "cm").forEach { Cell(t(it), bold = true) }
+            // 옛 .wlbl — 폭 62(러시아어 84) · 10px 600 var(--tm) · 안쪽 6 · 높이 26, 단위는 <i> 9px var(--td)
+            Column(Modifier.width(if (I18n.lang() == "ru") 84.dp else 62.dp)) {
+                Spacer(Modifier.height(18.dp))   // 옛 .wdrow 날짜 머리 줄 자리(18)
+                Wlbl("시각"); Wlbl("바람"); Wlbl("풍속", Oth.uSym("kt")); Wlbl("돌풍"); Wlbl("파고", Oth.uSym("m")); Wlbl("기온"); Wlbl("비", Oth.uSym("mm"))
+                if (curOn) { Wlbl("조류"); Wlbl("", Oth.uSym("kt")) }
+                Wlbl("조위", h = 44); Wlbl("", Oth.uSym("cm"))
             }
             Column(Modifier.horizontalScroll(hs)) {
             // 옛 rowDate — 날짜 머리 (0시마다 새 칸). 8칸 이상이면 그날 일출·일몰을 곁들인다
@@ -229,7 +230,7 @@ fun WxScreen(onLogin: () -> Unit) {
                 spans.forEach { (x, _, cnt) ->
                     // 옛 마지막 .wdate{10px · 600 · #8FA6B8 · 왼쪽 선 rgba(255,255,255,.09) · 왼쪽 6} · .wsun{500 · #9AA7B4 · 왼쪽 8}
                     val dlk = lookOf(Store.theme.collectAsState().value)
-                    Row(Modifier.width((cnt * 54).dp).height(22.dp).drawBehind { drawLine(OldColor.of(0xFFFFFF, 0.09, dlk), Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
+                    Row(Modifier.width((cnt * 34).dp).height(18.dp).drawBehind { drawLine(OldColor.of(0xFFFFFF, 0.09, dlk), Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx()) }
                         .padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(mdW(x), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, color = OldColor.of(0x8FA6B8, dlk))
                         if (cnt >= 8) sun(wx, x.toLocalDate())?.let { (a, b) ->
@@ -241,13 +242,16 @@ fun WxScreen(onLogin: () -> Unit) {
             }
             Row {
                 hours.forEachIndexed { i, (tt, h) ->
-                    Column(Modifier.width(54.dp).clickable { sel = i }
+                    Column(Modifier.width(34.dp).clickable { sel = i }   // 옛 COLW 34
                         .then(if (i == sel) Modifier.border(1.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(8.dp)) else Modifier),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         // ★ 5.36 — 밤 칸은 그 날 실제 일출·일몰로 칠한다. 일출·일몰을 못 받았으면 6시 전·20시 뒤로 어림
-                        Box(Modifier.background(if (isNight(wx, ldt(tt))) Color.Black.copy(alpha = .22f) else Color.Transparent)) { Cell("%02d".format(ldt(tt).hour)) }
-                        Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
-                            h.dir?.let { Text("➤", Modifier.rotate((it + 90).toFloat()), color = windColor(h.wind ?: 0.0)) }
+                        // 옛 .wch — 10px 500 var(--tm)
+                        Box(Modifier.height(26.dp).fillMaxWidth().background(if (isNight(wx, ldt(tt))) Color.Black.copy(alpha = .22f) else Color.Transparent), contentAlignment = Alignment.Center) {
+                            Text("%02d".format(ldt(tt).hour), fontSize = 10.sp, fontWeight = FontWeight.Medium, color = OldColor.of(0x8AA0B4, lookOf(Store.theme.value)))
+                        }
+                        Box(Modifier.height(26.dp), contentAlignment = Alignment.Center) {
+                            h.dir?.let { Text("➤", Modifier.rotate((it + 90).toFloat()), color = windColor(h.wind ?: 0.0), fontSize = 12.sp) }   // 옛 .wxarrow.sm 12px
                         }
                         // 옛 표 — 값 칸은 굵게(.wcv), 돌풍·기온은 흐리게(.wcv.dim), 빈 칸은 「·」, 풍속은 그 색을 옅게 바탕에
                         val dimC = OldColor.of(0x84898F, lookOf(Store.theme.value)); val noneC = OldColor.of(0x5A5F66, lookOf(Store.theme.value))
@@ -264,14 +268,14 @@ fun WxScreen(onLogin: () -> Unit) {
                         }
                         if (curOn) {
                             val cc = curs[i]
-                            Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.height(26.dp), contentAlignment = Alignment.Center) {
                                 val cd = cc?.dir
                                 if (cd != null) Text("➤", Modifier.rotate((cd - 90).toFloat()), color = OldColor.of(0x7FC8C2, lookOf(Store.theme.value)), fontSize = 11.sp) else Text("·")
                             }
                             Cell(cc?.let { Oth.decL("%.1f".format(java.util.Locale.US, it.kt)) } ?: "·", color = OldColor.of(0x7FC8C2, lookOf(Store.theme.value)))
                         }
                         val tv = tideAt(tt, tp)
-                        Box(Modifier.height(28.dp).fillMaxWidth()) {
+                        Box(Modifier.height(44.dp).fillMaxWidth()) {   // 옛 조위 줄 높이 44
                             if (tv != null) {
                                 val lo = tp.minOf { it.v }; val hi = tp.maxOf { it.v }
                                 Canvas(Modifier.fillMaxSize()) {
@@ -314,9 +318,21 @@ fun WxScreen(onLogin: () -> Unit) {
 
 @Composable
 private fun Cell(s: String, bold: Boolean = false, color: Color? = null, w: FontWeight? = null) =
-    Box(Modifier.height(28.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Text(s, fontSize = 13.sp, fontWeight = w ?: if (bold) FontWeight.Bold else FontWeight.Normal, color = color ?: MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 1)
+    // 옛 .wc{34 · 높이 26 · 11px} · .wcv{750} · .wcv.dim{#84898F · 600}
+    Box(Modifier.height(26.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Text(s, fontSize = 11.sp, fontWeight = w?.let { if (it == FontWeight.Bold) FontWeight.ExtraBold else it } ?: if (bold) FontWeight.ExtraBold else FontWeight.Normal,
+            color = color ?: MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 1,
+            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
     }
+
+@Composable
+private fun Wlbl(k: String, unit: String = "", h: Int = 26) {
+    val lk = lookOf(Store.theme.collectAsState().value)
+    Row(Modifier.height(h.dp).fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        if (k.isNotEmpty()) Text(t(k), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, color = OldColor.of(0x8AA0B4, lk))
+        if (unit.isNotEmpty()) Text(unit, fontSize = 9.sp, maxLines = 1, color = OldColor.of(0x6B8298, lk))
+    }
+}
 
 private fun isNight(wx: JsonObject?, x: LocalDateTime): Boolean {
     val m = x.hour * 60 + x.minute + 30
