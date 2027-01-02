@@ -16,10 +16,7 @@ private struct NChip: View {
     let s: String
     let look: String
     var body: some View {
-        Text(s).font(.bt(size: 11)).foregroundStyle(OldColor.of(0x8AA0B4, look)).lineLimit(1)
-            .padding(.horizontal, 9).padding(.vertical, 3)
-            .background(Capsule().fill(OldColor.of(0x132633, look)))
-            .overlay(Capsule().stroke(OldColor.of(0x22323F, look), lineWidth: 1))
+        OChip(s: s)   // 옛 마지막 .chip 규칙(유리 바탕 rgba(9,24,39,.62) · 안쪽 흰 .09 · 11px 500 · #8AA0B4)
     }
 }
 
@@ -28,10 +25,14 @@ private struct NLinkBtn: View {
     let look: String
     let on: () -> Void
     var body: some View {
+        // 옛 .mrbtn 마지막 규칙(13px · 450 · 15/9 · 높이 40↑ · 모서리 11 · 유리 바탕) + .newsm a{color:#C4C8CD}
+        let bg = look == "light" ? Color(hex: 0xEBF0F6).opacity(0.62) : look == "black" ? Color(hex: 0x1D1E20).opacity(0.92) : Color(hex: 0x091827).opacity(0.62)
+        let bd = look == "light" ? Color(hex: 0x010101).opacity(0.10) : Color.white.opacity(0.10)
         Button(action: on) {
-            Text(s).font(.bt(size: 12.5, weight: .semibold)).foregroundStyle(OldColor.of(0xD6E2EC, look))
-                .padding(.horizontal, 14).padding(.vertical, 8)
-                .overlay(Capsule().stroke(OldColor.of(0x1B2E3E, look), lineWidth: 1))
+            Text(s).font(.bt(size: 13)).foregroundStyle(OldColor.of(0xC4C8CD, look))
+                .padding(.horizontal, 15).padding(.vertical, 9).frame(minHeight: 40)
+                .background(RoundedRectangle(cornerRadius: 11).fill(bg))
+                .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(bd, lineWidth: 1))
         }.buttonStyle(.plain)
     }
 }
@@ -228,7 +229,7 @@ struct NewsView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 if News.isNew(n, seenAt) { NChip(s: I18n.t("신규"), look: look) }
-                Text(tr.newsShow(News.title(n))).font(.bt(size: 14, weight: .semibold)).lineSpacing(3).foregroundStyle(OldColor.of(0xF1F7FC, look))
+                Text(tr.newsShow(News.title(n))).font(.bt(size: 14)).lineSpacing(3).foregroundStyle(OldColor.of(0xF1F7FC, look))
             }
             HStack {
                 let press = n.s("press") ?? ""
@@ -245,7 +246,7 @@ struct NewsView: View {
             HStack(alignment: .top, spacing: 8) {
                 HStack(spacing: 6) {
                     if News.isNew(n, seenAt) { NChip(s: I18n.t("신규"), look: look) }
-                    Text(tr.newsShow(News.title(n))).font(.bt(size: 15, weight: .semibold)).lineSpacing(4).foregroundStyle(OldColor.of(0xF1F7FC, look))
+                    Text(tr.newsShow(News.title(n))).font(.bt(size: 15)).lineSpacing(4).foregroundStyle(OldColor.of(0xF1F7FC, look))
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 if let cat = n.s("cat"), !cat.isEmpty { NChip(s: News.catName(cat), look: look) }
             }

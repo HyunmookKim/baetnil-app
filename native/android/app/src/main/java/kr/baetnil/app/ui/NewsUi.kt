@@ -46,14 +46,15 @@ fun openLink(c: android.content.Context, url: String?) {
 }
 
 @Composable
-private fun Chip(s: String, look: Look) =
-    Text(s, Modifier.background(OldColor.of(0x132633, look), RoundedCornerShape(999.dp)).border(1.dp, OldColor.of(0x22323F, look), RoundedCornerShape(999.dp)).padding(horizontal = 9.dp, vertical = 3.dp),
-        fontSize = 11.sp, color = OldColor.of(0x8AA0B4, look), maxLines = 1)
+@Suppress("UNUSED_PARAMETER")
+private fun Chip(s: String, look: Look) = OChip(s)   // 옛 마지막 .chip 규칙(유리 바탕 rgba(9,24,39,.62) · 안쪽 흰 .09 · 11px 500 · #8AA0B4)
 
 @Composable
 private fun LinkBtn(s: String, look: Look, on: () -> Unit) =
-    Text(s, Modifier.border(1.dp, OldColor.of(0x1B2E3E, look), RoundedCornerShape(999.dp)).clickable(onClick = on).padding(horizontal = 14.dp, vertical = 8.dp),
-        fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0xD6E2EC, look))
+    // 옛 .mrbtn 마지막 규칙(13px · 450 · 15/9 · 높이 40↑ · 모서리 11 · 유리 바탕) + .newsm a{color:#C4C8CD}
+    PlainButton(on, Modifier.heightIn(min = 40.dp), contentPadding = PaddingValues(horizontal = 15.dp, vertical = 9.dp)) {
+        Text(s, color = OldColor.of(0xC4C8CD, look))
+    }
 
 // 옛 앱 toLocaleDateString(ko-KR / en / ru / ja)
 private fun localDate(iso: String?): String {
@@ -240,7 +241,7 @@ private fun KrRow(n: JsonObject, seenAt: String, look: Look) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 15.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (News.isNew(n, seenAt)) Chip(t("신규"), look)
-            Text(Tr.newsShow(News.title(n)), fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0xF1F7FC, look))
+            Text(Tr.newsShow(News.title(n)), fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text((n.s("source") ?: "") + (n.s("press")?.takeIf { it.isNotEmpty() }?.let { " · $it" } ?: ""), Modifier.weight(1f), fontSize = 11.sp, color = OldColor.of(0x6B8298, look))
@@ -257,7 +258,7 @@ private fun WwRow(n: JsonObject, seenAt: String, look: Look) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (News.isNew(n, seenAt)) Chip(t("신규"), look)
-                Text(Tr.newsShow(News.title(n)), fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = OldColor.of(0xF1F7FC, look))
+                Text(Tr.newsShow(News.title(n)), fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight(450), color = OldColor.of(0xF1F7FC, look))
             }
             n.s("cat")?.takeIf { it.isNotEmpty() }?.let { Chip(News.catName(it), look) }
         }
