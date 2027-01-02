@@ -1,8 +1,8 @@
-워크플로: 새 앱 빌드 (native-build) #414
+워크플로: 새 앱 빌드 (native-build) #415
 결과: success
-커밋: 2ff517a 두 앱 배 소개: 「소개글 쓰기 · 수정」 단추 옛 .mrbtn.big.ok
-시작: 2027-01-02T10:34:53Z · 끝: 2027-01-02T11:03:27Z
-주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53285385015
+커밋: 1a07773 새 앱 빌드
+시작: 2027-01-02T10:38:31Z · 끝: 2027-01-02T11:03:53Z
+주소: https://github.com/HyunmookKim/baetnil-app/actions/runs/53285759169
 
 ── 작업: ios → success
   1. Set up job → success
