@@ -139,7 +139,10 @@ struct CiEditScreen: View {
                 .font(.bt(size: 12.5)).lineSpacing(12.5 * 0.7 - 4).foregroundStyle(OldColor.of(0x7C93A8, Store.shared.theme))   // 옛 .mrnone 왼쪽
             ForEach($draft) { $d in
                 let id = d.id
-                Section { CiLine(d: $d, first: draft.first?.id == id, err: errs[id], up: { up(id) }, del: { draft.removeAll { $0.id == id } }) }
+                // 옛 .ciedit{bg rgba(255,255,255,.045) · radius 14 · padding 12 · margin 9 0}
+                Section { CiLine(d: $d, first: draft.first?.id == id, err: errs[id], up: { up(id) }, del: { draft.removeAll { $0.id == id } })
+                    .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
+                    .listRowBackground(RoundedRectangle(cornerRadius: 14).fill(OldColor.of(0xFFFFFF, 0.045, Store.shared.theme))) }
             }
             // 옛 .mrrow(padding 10 0) [+ 연락처 추가](.tab)
             if draft.count < Ci.MAX { Button(I18n.t("+ 연락처 추가")) { draft.append(Ci.D()) }.buttonStyle(OldTab(on: false, look: Store.shared.theme)).padding(.vertical, 10) }
@@ -162,19 +165,23 @@ private struct CiLine: View {
     let up: () -> Void; let del: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {   // 옛 .ciline{gap 6}
                 Menu { ForEach(Oth.CI_KINDS, id: \.0) { k, n in Button(I18n.t(n)) { d.t = k } } } label: { box(I18n.t(Oth.ciKindName(d.t))) }
                 if d.lab == "custom" {
-                    HStack(spacing: 4) {
-                        TextField(I18n.t("직접 입력"), text: $d.cl).font(.bt(size: 16)).textFieldStyle(.oldBox)
-                        Button("▾") { d.lab = "" }      // ▾ 를 누르면 다시 목록에서 고른다
-                    }
+                    // 옛 .cicus — 칸 안 오른쪽 끝에 ▾(.cicx 30×34 · 15px #9ed0f5)
+                    TextField(I18n.t("직접 입력"), text: $d.cl).font(.bt(size: 15)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
+                        .padding(.leading, 8).padding(.trailing, 34).frame(maxWidth: .infinity, minHeight: 44).modifier(CiBoxMod())
+                        .overlay(alignment: .trailing) {
+                            Button { d.lab = "" } label: { Text("▾").font(.bt(size: 15)).foregroundStyle(OldColor.of(0x9ED0F5, Store.shared.theme)).frame(width: 30, height: 34) }
+                                .buttonStyle(.plain).padding(.trailing, 4) }   // ▾ 를 누르면 다시 목록에서 고른다
                 } else {
                     Menu { ForEach(Oth.CI_LABS, id: \.0) { k, n in Button(I18n.t(n)) { d.lab = k } } } label: { box(labName) }
                 }
             }
+            // 옛 .ciinput{16px · padding 10 12 · min-height 44 · radius 10 · bg #0c1e30 · border #24486c}
             TextField(I18n.t(Ci.ph(d.t)), text: $d.v).font(.bt(size: 16)).keyboardType(Ci.kb(d.t))
-                .textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.oldBox)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme))
+                .padding(.horizontal, 12).padding(.vertical, 10).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).modifier(CiBoxMod())
             if let err { Text(err).font(.bt(size: 12.5)).foregroundStyle(OldColor.of(0xE4756A, Store.shared.theme)).padding(.top, 5 - 8) }   // 옛 .ferr
             HStack(spacing: 8) {
                 Spacer()
@@ -186,8 +193,16 @@ private struct CiLine: View {
     }
     private var labName: String { I18n.t(Oth.CI_LABS.first { $0.0 == d.lab }?.1 ?? "선택 안 함") }
     private func box(_ s: String) -> some View {
-        Text(s + " ▾").font(.bt(size: 16)).foregroundStyle(Sem.cur.text).lineLimit(1)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Sem.cur.muted.opacity(0.6), lineWidth: 1))
+        // 옛 .cisel{15px · min-height 44 · radius 10 · padding 0 8 · bg #0c1e30 · color #dfe8f2 · border #24486c}
+        Text(s + " ▾").font(.bt(size: 15)).foregroundStyle(OldColor.of(0xDFE8F2, Store.shared.theme)).lineLimit(1)
+            .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).modifier(CiBoxMod())
+    }
+}
+
+private struct CiBoxMod: ViewModifier {
+    func body(content: Content) -> some View {
+        let lk = Store.shared.theme
+        content.background(RoundedRectangle(cornerRadius: 10).fill(OldColor.of(0x0C1E30, lk)))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(OldColor.of(0x24486C, lk), lineWidth: 1))
     }
 }

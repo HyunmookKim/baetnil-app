@@ -4,6 +4,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -157,34 +161,59 @@ fun CiEditScreen(b: JsonObject, onClose: () -> Unit) {
 
 @Composable
 private fun CiLine(draft: SnapshotStateList<Ci.D>, i: Int, c: Ci.D, err: String?) {
-    Card(Modifier.fillMaxWidth(), shape = OldCardShape, colors = oldCardColors()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                CiMenu(t(Oth.ciKindName(c.t)), Oth.CI_KINDS, Modifier.weight(1f)) { draft[i] = c.copy(t = it) }
-                if (c.lab == "custom") Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(c.cl, { v -> draft[i] = c.copy(cl = v.take(20)) }, Modifier.weight(1f), singleLine = true,
-                        placeholder = { Text(t("직접 입력"), fontSize = 16.sp) }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-                    TextButton({ draft[i] = c.copy(lab = "") }) { Text("▾") }      // ▾ 를 누르면 다시 목록에서 고른다
+    val lk = lookOf(Store.theme.collectAsState().value)
+    // 옛 .ciedit{bg rgba(255,255,255,.045) · radius 14 · padding 12 · gap 8} — 바깥 줄 사이 12 = 옛 margin 9 0 (겹침) 과 비슷
+    Column(Modifier.fillMaxWidth().background(OldColor.of(0xFFFFFF, 0.045, lk), RoundedCornerShape(14.dp)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {   // 옛 .ciline{gap 6}
+            CiMenu(t(Oth.ciKindName(c.t)), Oth.CI_KINDS, Modifier.weight(1f)) { draft[i] = c.copy(t = it) }
+            if (c.lab == "custom") Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                // 옛 .cicus — 칸 안 오른쪽 끝에 ▾(.cicx 30×34 · 15px #9ed0f5)
+                CiField(c.cl, { v -> draft[i] = c.copy(cl = v.take(20)) }, t("직접 입력"), 15, KeyboardType.Text, lk,
+                    Modifier.fillMaxWidth(), PaddingValues(start = 8.dp, end = 34.dp))
+                Box(Modifier.padding(end = 4.dp).size(30.dp, 34.dp).clickable { draft[i] = c.copy(lab = "") }, contentAlignment = Alignment.Center) {
+                    Text("▾", fontSize = 15.sp, color = OldColor.of(0x9ED0F5, lk))      // ▾ 를 누르면 다시 목록에서 고른다
                 }
-                else CiMenu(t(Oth.CI_LABS.firstOrNull { it.first == c.lab }?.second ?: "선택 안 함"), Oth.CI_LABS, Modifier.weight(1f)) { draft[i] = c.copy(lab = it) }
             }
-            OutlinedTextField(c.v, { v -> draft[i] = c.copy(v = v) }, Modifier.fillMaxWidth(), singleLine = true, isError = err != null,
-                placeholder = { Text(t(Ci.ph(c.t)), fontSize = 16.sp) }, keyboardOptions = KeyboardOptions(keyboardType = Ci.kb(c.t)),
-                supportingText = err?.let { e -> @Composable { Text(e) } }, textStyle = LocalTextStyle.current.copy(fontSize = 16.sp), shape = OldFieldShape, colors = oldFieldColors())
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                // 옛 .ciline — [위로 이동](.minib) 또는 「대표」 · [삭제](.minib.red)
-                if (i > 0) MiniBtn(t("위로 이동")) { val x = draft.removeAt(i); draft.add(i - 1, x) } else OChip(t("대표"), "good")
-                MiniBtn(t("삭제"), red = true) { draft.removeAt(i) }
-            }
+            else CiMenu(t(Oth.CI_LABS.firstOrNull { it.first == c.lab }?.second ?: "선택 안 함"), Oth.CI_LABS, Modifier.weight(1f)) { draft[i] = c.copy(lab = it) }
+        }
+        // 옛 .ciinput{16px · padding 10 12 · min-height 44 · radius 10 · bg #0c1e30 · border #24486c}
+        CiField(c.v, { v -> draft[i] = c.copy(v = v) }, t(Ci.ph(c.t)), 16, Ci.kb(c.t), lk, Modifier.fillMaxWidth(), PaddingValues(horizontal = 12.dp, vertical = 10.dp))
+        if (err != null) Text(err, fontSize = 12.5.sp, color = OldColor.of(0xE4756A, lk))   // 옛 .ferr
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+            // 옛 .ciline — [위로 이동](.minib) 또는 「대표」 · [삭제](.minib.red)
+            if (i > 0) MiniBtn(t("위로 이동")) { val x = draft.removeAt(i); draft.add(i - 1, x) } else OChip(t("대표"), "good")
+            MiniBtn(t("삭제"), red = true) { draft.removeAt(i) }
         }
     }
+}
+
+// 옛 .cisel · .ciinput 의 칸 모양 — radius 10 · bg #0c1e30 · border #24486c · 글자 #dfe8f2 · min-height 44
+private fun Modifier.ciBox(lk: Look): Modifier =
+    this.heightIn(min = 44.dp).background(OldColor.of(0x0C1E30, lk), RoundedCornerShape(10.dp))
+        .border(1.dp, OldColor.of(0x24486C, lk), RoundedCornerShape(10.dp))
+
+@Composable
+private fun CiField(v: String, on: (String) -> Unit, ph: String, size: Int, kb: KeyboardType, lk: Look, m: Modifier, pad: PaddingValues) {
+    BasicTextField(v, on, m.ciBox(lk), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = kb),
+        textStyle = TextStyle(fontSize = size.sp, color = OldColor.of(0xDFE8F2, lk)), cursorBrush = SolidColor(OldColor.of(0xDFE8F2, lk)),
+        decorationBox = { inner ->
+            Box(Modifier.padding(pad), contentAlignment = Alignment.CenterStart) {
+                if (v.isEmpty()) Text(ph, fontSize = size.sp, color = OldColor.of(0x7B8794, lk), maxLines = 1)
+                inner()
+            }
+        })
 }
 
 @Composable
 private fun CiMenu(cur: String, opts: List<Pair<String, String>>, m: Modifier, onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    val lk = lookOf(Store.theme.collectAsState().value)
     Box(m) {
-        PlainButton({ open = true }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("$cur ▾", fontSize = 16.sp, maxLines = 1) }
+        // 옛 .cisel{15px · padding 0 8}
+        Box(Modifier.fillMaxWidth().ciBox(lk).clickable { open = true }.padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
+            Text("$cur ▾", fontSize = 15.sp, maxLines = 1, color = OldColor.of(0xDFE8F2, lk))
+        }
         DropdownMenu(open, { open = false }) {
             opts.forEach { (k, n) -> DropdownMenuItem({ Text(t(n), fontSize = 16.sp) }, { onPick(k); open = false }) }
         }
